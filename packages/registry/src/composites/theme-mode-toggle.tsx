@@ -1,9 +1,10 @@
 "use client";
 
 import { isValidElement, useId, useState } from "react";
-import type { ReactNode, Ref } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
+import { Menu } from "@/ui/composites/menu";
 import { useOptionalThemeMode } from "@/ui/base/theme-mode-provider";
 import { THEME_MODES, type ThemeMode } from "@/ui/base/theme-mode-script";
 import {
@@ -26,7 +27,11 @@ export type ThemeModeToggleRadius = SegmentedControlRadius;
  * settings page. `button` is one control that cycles through them, its icon showing the
  * mode in force, for a navbar where there is room for one thing.
  */
-export const THEME_MODE_TOGGLE_VARIANTS = ["segmented", "button"] as const;
+export const THEME_MODE_TOGGLE_VARIANTS = [
+  "segmented",
+  "button",
+  "menu",
+] as const;
 /** The toggle's shape: `segmented` (a radio group) or `button` (one button that cycles). */
 export type ThemeModeToggleVariant =
   (typeof THEME_MODE_TOGGLE_VARIANTS)[number];
@@ -101,7 +106,10 @@ const ICONS: Record<ThemeMode, ReactNode> = {
 };
 
 /** The props every `ThemeModeToggle` takes, whether the mode comes from the provider or from `mode`. */
-export interface ThemeModeToggleBaseProps {
+export interface ThemeModeToggleBaseProps extends Omit<
+  HTMLAttributes<HTMLElement>,
+  "children" | "onChange" | "defaultValue" | "color" | "dir"
+> {
   /**
    * The modes on offer, in the order the button cycles through them. Defaults
    * to all three; a product that wants no "follow the OS" passes `["light", "dark"]`.
@@ -109,10 +117,12 @@ export interface ThemeModeToggleBaseProps {
    * @default ["light", "dark", "system"]
    */
   modes?: readonly ThemeMode[];
-  /** The shape: `segmented` shows every mode as a radio, `button` is one button that cycles through them. */
+  /** The shape: `segmented` shows every mode as a radio, `button` is one button that cycles through them, and `menu` is one button that opens a menu of the modes. */
   variant?: ThemeModeToggleVariant;
   /** `button` only: the mode's name beside the icon. Off, the button is the icon alone. */
   showModeLabel?: boolean;
+  /** Hides the mode names in the `segmented` variant and shows only their icons. Screen readers still hear each name. */
+  hideOptionLabels?: boolean;
   /** `button` only: shows the mode a press switches to, not the one in force, and names the button for that action ("Switch to Dark"), through `labels.switchTo`. */
   showNextMode?: boolean;
   /** Group name for assistive tech ("Theme"). */
@@ -138,7 +148,7 @@ export interface ThemeModeToggleBaseProps {
   disabled?: boolean;
   /** Classes for the button, or the `fieldset` of the segmented variant, merged after the toggle's own. */
   className?: string;
-  /** Lands on the button, or the `fieldset` of the segmented variant. */
+  /** Lands on the button, or the `fieldset` of the segmented variant. Your other attributes land there too. */
   ref?: Ref<HTMLElement>;
 }
 
@@ -188,6 +198,7 @@ export function ThemeModeToggle({
   variant = "segmented",
   showModeLabel = false,
   showNextMode = false,
+  hideOptionLabels = false,
   label = "Theme",
   showGroupLabel = false,
   labels,
@@ -199,6 +210,7 @@ export function ThemeModeToggle({
   disabled = false,
   className,
   ref,
+  ...props
 }: ThemeModeToggleProps) {
   const text = { ...DEFAULT_THEME_MODE_TOGGLE_LABELS, ...labels };
   /* Unique per toggle: a copy hidden for another breakpoint must not join this radio group. */
@@ -217,6 +229,40 @@ export function ThemeModeToggle({
     ownMode ??
     (modes.includes(provided!.mode) ? provided!.mode : provided!.resolvedMode);
   const onModeChange = onOwnModeChange ?? provided!.setMode;
+
+  if (variant === "menu") {
+    const current = getNodeText(text[mode]);
+    return (
+      <Menu
+        label={label}
+        className={className}
+        trigger={
+          <IconButton
+            ref={ref as Ref<HTMLButtonElement>}
+            {...props}
+            /* The button that opens the menu of modes, showing the current one. */
+            data-slot="theme-mode-toggle"
+            label={text.current(label, current)}
+            variant="ghost"
+            tone="neutral"
+            size={size}
+            radius={radius}
+            disabled={disabled}
+          >
+            {ICONS[mode]}
+          </IconButton>
+        }
+        items={modes.map((option) => ({
+          id: option,
+          label: text[option],
+          icon: ICONS[option],
+          type: "radio" as const,
+          checked: option === mode,
+          onSelect: () => onModeChange(option),
+        }))}
+      />
+    );
+  }
 
   if (variant === "button") {
     const next = getNextMode(mode, modes);
@@ -248,6 +294,7 @@ export function ThemeModeToggle({
       <Button
         /* Sound: React only ever writes this button into the ref. */
         ref={ref as Ref<HTMLButtonElement>}
+        {...props}
         /* The button that cycles through the modes, with the mode's name beside its icon. */
         data-slot="theme-mode-toggle"
         variant="ghost"
@@ -272,6 +319,7 @@ export function ThemeModeToggle({
     ) : (
       <IconButton
         ref={ref as Ref<HTMLButtonElement>}
+        {...props}
         /* The icon-only button that cycles through the modes. */
         data-slot="theme-mode-toggle"
         label={name}
@@ -297,6 +345,7 @@ export function ThemeModeToggle({
   return (
     <SegmentedControl
       ref={ref as Ref<HTMLFieldSetElement>}
+      {...props}
       /* The `<fieldset>` of radios, one per mode, in the segmented variant. */
       data-slot="theme-mode-toggle"
       label={label}
@@ -306,7 +355,12 @@ export function ThemeModeToggle({
       onValueChange={(next) => onModeChange(next as ThemeMode)}
       options={modes.map((option) => ({
         value: option,
-        label: text[option],
+        /* Hidden but still the radio's name, so an icon-only toggle stays labeled. */
+        label: hideOptionLabels ? (
+          <span className="sr-only">{text[option]}</span>
+        ) : (
+          text[option]
+        ),
         icon: ICONS[option],
       }))}
       size={size}

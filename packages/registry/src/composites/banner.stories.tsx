@@ -11,13 +11,6 @@ import {
   TONES,
 } from "@/lib/utils/scales";
 
-/* Generated, so the story needs no network. */
-const PHOTO =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f2a44"/><stop offset="0.5" stop-color="#7c5b83"/><stop offset="1" stop-color="#93556a"/></linearGradient></defs><rect width="960" height="120" fill="url(#g)"/><circle cx="180" cy="40" r="70" fill="#ffffff" opacity="0.12"/><circle cx="760" cy="90" r="90" fill="#ffffff" opacity="0.1"/></svg>`,
-  );
-
 const SparkIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -61,10 +54,14 @@ const meta = {
       description:
         'Replaces the router\'s link for this bar, such as "a" for a plain anchor',
     },
-    backgroundImage: {
-      control: false,
+    defaultOpen: {
+      control: "boolean",
+      description: "Whether the bar renders at first, when `open` isn't passed",
+    },
+    dismissible: {
+      control: "boolean",
       description:
-        "The address of a photo behind the bar, with a scrim and light text",
+        "Shows a close button; on by default when `onOpenChange` is passed",
     },
     label: {
       control: "text",
@@ -321,13 +318,13 @@ export const ClickableBar: Story = {
   args: {
     href: "/launch",
     icon: <SparkIcon />,
-    children: "Adire UI 1.0 is out — read the notes",
+    children: "Adire UI 1.0 is out: read the notes",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* Named by what it shows, so a speech-input user can say the words they see. */
     const link = canvas.getByRole("link", {
-      name: "Adire UI 1.0 is out — read the notes",
+      name: "Adire UI 1.0 is out: read the notes",
     });
     await expect(link).toHaveAttribute("href", "/launch");
     /* One stop for the strip, and no control nested inside it. */
@@ -335,14 +332,9 @@ export const ClickableBar: Story = {
   },
 };
 
-/** A photo behind the bar gets a scrim and light text, since the image is unknown. */
-export const WithBackgroundImage: Story = {
-  args: {
-    href: "/workshops",
-    backgroundImage: PHOTO,
-    size: "lg",
-    children: "Two dates left for the December workshop",
-  },
+/** A bar that closes itself, with no state of your own: `dismissible` shows the close button. */
+export const ClosesItself: Story = {
+  args: { open: undefined, dismissible: true },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -395,6 +387,36 @@ export const ClosingKeepsFocusNearby: Story = {
     await waitFor(() =>
       expect(canvas.getByRole("link", { name: "Workshops" })).toHaveFocus(),
     );
+  },
+};
+
+/** An uncontrolled bar hides itself when closed, and reports the close if asked. */
+export const UncontrolledBarHidesItself: Story = {
+  args: { open: undefined, dismissible: true, onOpenChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("complementary")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close announcement" }),
+    );
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
+  },
+};
+
+/** The message is a `<div>`, so it can hold a list or other block content without breaking the HTML. */
+export const MessageHoldsBlockContent: Story = {
+  args: {
+    children: (
+      <ul role="list">
+        <li>Workshops every other Saturday</li>
+      </ul>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const content = canvasElement.querySelector('[data-slot="banner-content"]');
+    await expect(content?.tagName).toBe("DIV");
+    await expect(within(canvasElement).getByRole("list")).toBeVisible();
   },
 };
 

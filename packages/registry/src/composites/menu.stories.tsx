@@ -18,6 +18,20 @@ const ITEMS: MenuItem[] = [
   { id: "delete", label: "Delete palette", onSelect: fn() },
 ];
 
+const SHARE_ITEMS: MenuItem[] = [
+  { id: "edit", label: "Edit palette", onSelect: fn() },
+  {
+    id: "share",
+    label: "Share",
+    items: [
+      { id: "link", label: "Copy link", onSelect: fn() },
+      { id: "email", label: "Email", onSelect: fn() },
+      { id: "dyers", label: "Send to dyers", disabled: true },
+    ],
+  },
+  { id: "delete", label: "Delete palette", onSelect: fn() },
+];
+
 const meta = {
   title: "Composites/Overlay/Menu",
   component: Menu,
@@ -55,6 +69,21 @@ const meta = {
       control: false,
       description:
         "Called with the new open state on a trigger click, or `false` when an item runs or the menu is dismissed",
+    },
+    defaultOpen: {
+      control: "boolean",
+      description:
+        "Whether the menu is open at first, when `open` isn't passed",
+    },
+    onSelect: {
+      control: false,
+      description:
+        "Called with the item the reader chose, for one handler for the whole menu",
+    },
+    closeOnSelect: {
+      control: "boolean",
+      description:
+        "Whether choosing an action closes the menu; an item's own `closeOnSelect` wins",
     },
     label: {
       control: "text",
@@ -390,6 +419,77 @@ export const Sizes: Story = {
   },
 };
 
+/** Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open. */
+export const CheckboxAndRadioItems: Story = {
+  render: function Render() {
+    const [showDyed, setShowDyed] = useState(true);
+    const [sort, setSort] = useState("newest");
+    return (
+      <Menu
+        label="View options"
+        defaultOpen
+        trigger={
+          <Button variant="outline" tone="neutral">
+            View
+          </Button>
+        }
+        items={[
+          {
+            id: "dyed",
+            label: "Show dyed cloths",
+            type: "checkbox",
+            checked: showDyed,
+            onSelect: () => setShowDyed(!showDyed),
+          },
+          {
+            id: "newest",
+            label: "Newest first",
+            type: "radio",
+            checked: sort === "newest",
+            groupLabel: "Sort",
+            separatorBefore: true,
+            onSelect: () => setSort("newest"),
+          },
+          {
+            id: "price",
+            label: "Price",
+            type: "radio",
+            checked: sort === "price",
+            groupLabel: "Sort",
+            onSelect: () => setSort("price"),
+          },
+        ]}
+      />
+    );
+  },
+};
+
+/** A second line under an item's label, and its shortcut drawn as a key. */
+export const DescriptionsAndShortcuts: Story = {
+  args: {
+    defaultOpen: true,
+    open: undefined,
+    items: [
+      {
+        id: "duplicate",
+        label: "Duplicate",
+        description: "A copy with the same colors",
+        shortcut: "⌘D",
+      },
+      {
+        id: "archive",
+        label: "Archive",
+        description: "Hidden from the market, kept for you",
+      },
+    ],
+  },
+};
+
+/** An item with `items` opens a submenu beside it, marked with an arrow. */
+export const WithASubmenu: Story = {
+  args: { items: SHARE_ITEMS },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -649,6 +749,180 @@ export const SpaceFollowsALink: Story = {
     } finally {
       document.removeEventListener("click", onClick);
     }
+  },
+};
+
+/** A checkbox item toggles, stays open and reads as checked; an action closes the menu. */
+export const CheckboxItemStaysOpen: Story = {
+  render: function Render() {
+    const [on, setOn] = useState(false);
+    return (
+      <Menu
+        label="View options"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            View
+          </Button>
+        }
+        items={[
+          {
+            id: "dyed",
+            label: "Show dyed cloths",
+            type: "checkbox",
+            checked: on,
+            onSelect: () => setOn(!on),
+          },
+          { id: "reset", label: "Reset the view" },
+        ]}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "View" }));
+    const item = await canvas.findByRole("menuitemcheckbox", {
+      name: "Show dyed cloths",
+    });
+    await expect(item).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(item);
+    await expect(item).toHaveAttribute("aria-checked", "true");
+    /* Waited for: the menu opened a moment ago, and WebKit can still be at the start of
+       its fade-in. It stays open, which is what this checks; a closed one never shows. */
+    await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "View" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(
+      canvas.getByRole("menuitem", { name: "Reset the view" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** Typing the same letter again moves on to the next match, past a disabled one. */
+export const TypeaheadCyclesMatches: Story = {
+  args: {
+    open: undefined,
+    items: [
+      { id: "dye", label: "Dye again" },
+      { id: "delete", label: "Delete", disabled: true },
+      { id: "duplicate", label: "Duplicate" },
+      { id: "archive", label: "Archive" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const dye = await canvas.findByRole("menuitem", { name: "Dye again" });
+    await waitFor(() => expect(dye).toHaveFocus());
+    await userEvent.keyboard("d");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Duplicate" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("d");
+    await expect(dye).toHaveFocus();
+  },
+};
+
+/** A disabled link has no address, so neither a click nor a middle-click opens it. */
+export const DisabledLinkHasNoAddress: Story = {
+  args: {
+    open: undefined,
+    items: [
+      { id: "report", label: "Open the report", href: "#", disabled: true },
+      { id: "help", label: "Help", href: "#" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const disabled = await canvas.findByRole("menuitem", {
+      name: "Open the report",
+    });
+    await expect(disabled).not.toHaveAttribute("href");
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Help" }),
+    ).toHaveAttribute("href", "#");
+  },
+};
+
+/** The menu's `onSelect` hears every item chosen, with the item. */
+export const MenuOnSelectHearsEveryItem: Story = {
+  args: { open: undefined, onSelect: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await userEvent.click(
+      await canvas.findByRole("menuitem", { name: "Duplicate" }),
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "duplicate" }),
+    );
+  },
+};
+
+/** The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item. */
+export const SubmenuOpensAndClosesWithArrows: Story = {
+  args: { items: SHARE_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await expect(share).toHaveAttribute("aria-haspopup", "menu");
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(canvas.getByRole("menuitem", { name: "Edit palette" })).toHaveFocus());
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(share).toHaveFocus();
+    /* The arrow into a submenu follows the reading direction, so it's the left one in right to left. */
+    const rtl = document.documentElement.dir === "rtl";
+    await userEvent.keyboard(rtl ? "{ArrowLeft}" : "{ArrowRight}");
+    await expect(share).toHaveAttribute("aria-expanded", "true");
+    const submenu = await canvas.findByRole("menu", { name: "Share" });
+    await waitFor(() => expect(within(submenu).getByRole("menuitem", { name: "Copy link" })).toHaveFocus());
+    await userEvent.keyboard(rtl ? "{ArrowRight}" : "{ArrowLeft}");
+    await expect(share).toHaveFocus();
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+    /* The top menu stays open: only the submenu closed. */
+    await expect(canvas.getByRole("menu", { name: "Palette actions" })).toBeVisible();
+  },
+};
+
+/** Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu. */
+export const ChoosingInASubmenuClosesAll: Story = {
+  args: { items: SHARE_ITEMS, onSelect: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await userEvent.click(share);
+    const submenu = await canvas.findByRole("menu", { name: "Share" });
+    await waitFor(() => expect(within(submenu).getByRole("menuitem", { name: "Copy link" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await expect(share).toHaveFocus();
+    await expect(canvas.getByRole("menu", { name: "Palette actions" })).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(await within(submenu).findByRole("menuitem", { name: "Email" }));
+    await expect(args.onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "email" }));
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it. */
+export const HoverOpensASubmenu: Story = {
+  args: { items: SHARE_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await userEvent.hover(share);
+    await expect(share).toHaveAttribute("aria-expanded", "true");
+    /* Waits out the panel's fade-in, during which its opacity reads as hidden. */
+    await waitFor(() => expect(canvas.getByRole("menu", { name: "Share" })).toBeVisible());
+    await expect(share).toHaveFocus();
+    await userEvent.hover(canvas.getByRole("menuitem", { name: "Delete palette" }));
+    await expect(share).toHaveAttribute("aria-expanded", "false");
   },
 };
 

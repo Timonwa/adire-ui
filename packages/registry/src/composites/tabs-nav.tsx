@@ -8,10 +8,12 @@ import {
   type TabsAxes,
 } from "@/ui/composites/tabs-shared";
 
+export { TABS_ORIENTATIONS, TABS_VARIANTS } from "@/ui/composites/tabs-shared";
 export type {
   TabsOrientation,
   TabsSize,
   TabsTone,
+  TabsVariant,
 } from "@/ui/composites/tabs-shared";
 
 /** One link in the row, as an entry in `items`. */
@@ -61,10 +63,11 @@ export function TabsNav({
   size = "md",
   orientation = "horizontal",
   fullWidth = false,
+  variant = "line",
   className,
   ...props
 }: TabsNavProps) {
-  const axes = { tone, size, orientation, fullWidth };
+  const axes = { tone, size, orientation, fullWidth, variant };
 
   return (
     <nav

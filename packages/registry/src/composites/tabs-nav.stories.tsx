@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Badge } from "@/ui/base/badge";
-import { TabsNav, type TabsNavItem } from "@/ui/composites/tabs-nav";
+import {
+  TABS_ORIENTATIONS,
+  TABS_VARIANTS,
+  TabsNav,
+  type TabsNavItem,
+} from "@/ui/composites/tabs-nav";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
@@ -49,6 +54,12 @@ const meta = {
     fullWidth: false,
   },
   argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: [...TABS_VARIANTS],
+      description:
+        "How the links are drawn: `line` underlines the current one, `pills` raises it in a tinted tray",
+    },
     items: {
       control: "object",
       description:
@@ -78,7 +89,7 @@ const meta = {
     },
     orientation: {
       control: "inline-radio",
-      options: ["horizontal", "vertical"],
+      options: [...TABS_ORIENTATIONS],
       description: "Lays the links out in a row, or in a column for a sidebar",
     },
     fullWidth: {
@@ -173,6 +184,11 @@ export const Sizes: Story = {
 /** A count or status after a link's label, read as part of the link's name. */
 export const WithBadges: Story = {
   args: { items: BADGED_ITEMS },
+};
+
+/** The `pills` look: the current page raised in a tinted tray. */
+export const Pills: Story = {
+  args: { variant: "pills" },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

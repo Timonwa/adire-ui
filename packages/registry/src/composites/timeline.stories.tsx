@@ -112,6 +112,38 @@ export const WithIcons: Story = {
   ),
 };
 
+/** An item's `tone` colors its marker, such as a delivered order, with the same news in its words. */
+export const Tones: Story = {
+  args: { marker: "dot", "aria-label": "Order 1042" },
+  render: (args) => (
+    <Timeline {...args}>
+      <TimelineItem>
+        <p className="font-semibold text-heading">Ordered, 2 March</p>
+      </TimelineItem>
+      <TimelineItem tone="warning">
+        <p className="font-semibold text-heading">
+          Delayed at the dye works, 4 March
+        </p>
+      </TimelineItem>
+      <TimelineItem tone="success">
+        <p className="font-semibold text-heading">Delivered, 9 March</p>
+      </TimelineItem>
+    </Timeline>
+  ),
+  play: async ({ canvasElement }) => {
+    const markers = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="timeline-marker"]',
+    );
+    const [plain, , delivered] = [...markers].map(
+      (marker) => getComputedStyle(marker).backgroundColor,
+    );
+    /* Forced colors paints every dot the system color, by design. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(delivered).not.toBe(plain);
+    }
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen

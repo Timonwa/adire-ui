@@ -2,14 +2,19 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Stepper, type StepperStep } from "@/ui/composites/stepper";
+import {
+  STEPPER_ORIENTATIONS,
+  STEPPER_TONES,
+  Stepper,
+  type StepperStep,
+} from "@/ui/composites/stepper";
 import { SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
-  { id: "swatches", label: "Swatches", description: "Pick the colors" },
-  { id: "contrast", label: "Contrast", description: "Check every pairing" },
-  { id: "name", label: "Name", description: "What it will install as" },
-  { id: "done", label: "Published" },
+  { id: "pattern", label: "Pattern", description: "Pick the pattern" },
+  { id: "cloth", label: "Cloth", description: "Choose the length" },
+  { id: "delivery", label: "Delivery", description: "Where it goes" },
+  { id: "placed", label: "Placed" },
 ];
 
 const meta = {
@@ -34,7 +39,7 @@ const meta = {
     },
     orientation: {
       control: "inline-radio",
-      options: ["horizontal", "vertical"],
+      options: [...STEPPER_ORIENTATIONS],
       description:
         "A row while the stepper is wide enough, or stacked at every width",
     },
@@ -53,9 +58,16 @@ const meta = {
       description:
         "The list's accessible name, or the navigation landmark's when steps are links or buttons",
     },
-    completeLabel: {
-      control: "text",
-      description: "The word screen readers hear after a finished step's label",
+    labels: {
+      control: "object",
+      description:
+        "The words for finished, failed and optional steps, to replace any of the English defaults",
+    },
+    tone: {
+      control: "select",
+      options: [...STEPPER_TONES],
+      description:
+        "The color of finished steps, the current step and the rules between them",
     },
     onStepChange: {
       control: false,
@@ -133,25 +145,23 @@ export const FinishedStepsAreNavigable: Story = {
     await expect(new Set(markers).size).toBe(1);
 
     /* A finished step is a real button: focusable, and reachable by keyboard alone. */
-    const swatches = canvas.getByRole("button", { name: /Swatches/ });
+    const swatches = canvas.getByRole("button", { name: /Pattern/ });
     swatches.focus();
     await expect(swatches).toHaveFocus();
     /* The step you are on is not a control — there is nowhere to go — so its
 		   aria-current stays on the list item. */
     await expect(
       canvas.getByRole("listitem", { current: "step" }),
-    ).toHaveTextContent("Name");
+    ).toHaveTextContent("Delivery");
     /* Navigable, so it is a landmark now. */
     await expect(
       canvas.getByRole("navigation", { name: "Progress" }),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: /Swatches/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Pattern/ }));
     await expect(args.onStepChange).toHaveBeenCalledWith(0);
 
     /* The step ahead is not a control: the flow has not validated it yet. */
-    await expect(
-      canvas.queryByRole("button", { name: /Published/ }),
-    ).toBeNull();
+    await expect(canvas.queryByRole("button", { name: /Placed/ })).toBeNull();
   },
 };
 
@@ -160,9 +170,7 @@ export const StepsAheadReachable: Story = {
   args: { current: 1, onStepChange: fn(), allowAhead: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: /Published/ }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /Placed/ })).toBeVisible();
   },
 };
 
@@ -170,13 +178,14 @@ export const StepsAheadReachable: Story = {
 export const RealLinks: Story = {
   args: {
     current: 2,
-    href: (step: StepperStep) => `#/publish/${step.id}`,
+    href: (step: StepperStep) => `#/order/${step.id}`,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: /Contrast/ }),
-    ).toHaveAttribute("href", "#/publish/contrast");
+    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
+      "href",
+      "#/order/cloth",
+    );
   },
 };
 
@@ -234,6 +243,40 @@ export const Sizes: Story = {
   ),
 };
 
+/** A step that needs fixing shows a mark in the danger color and says so to screen readers; an optional one says it can be skipped. */
+export const StepStatuses: Story = {
+  args: {
+    current: 2,
+    steps: [
+      { id: "pattern", label: "Pattern", description: "Pick the pattern" },
+      {
+        id: "cloth",
+        label: "Cloth",
+        description: "Choose the length",
+        status: "error",
+      },
+      {
+        id: "note",
+        label: "Note",
+        description: "A note for the dyer",
+        status: "optional",
+      },
+      { id: "placed", label: "Placed" },
+    ],
+  },
+};
+
+/** Each tone of the progress through the steps. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {STEPPER_TONES.map((tone) => (
+        <Stepper {...args} key={tone} tone={tone} label={`Progress, ${tone}`} />
+      ))}
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -251,7 +294,7 @@ export const StatesAreAnnounced: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
     const current = canvas.getByRole("listitem", { current: "step" });
-    await expect(current).toHaveTextContent("Contrast");
+    await expect(current).toHaveTextContent("Cloth");
   },
 };
 

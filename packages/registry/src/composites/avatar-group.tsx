@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils/cn";
 import { RADIUS_CLASSES } from "@/lib/utils/scales";
 import {
   Avatar,
+  type AvatarPickedTone,
   type AvatarRadius,
   type AvatarSize,
   type AvatarTone,
@@ -56,14 +57,23 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
   people: AvatarGroupPerson[];
   /** The list's accessible name, such as "Attendees" or "Reviewers". */
   label: string;
-  /** How many faces to show. Anyone past it is counted in a circle after the last face. */
+  /** How many faces to show. Anyone past it is counted in a circle after the last face. Below 0, it shows none. */
   maxVisible?: number;
+  /** How many people there are in all, when `people` holds only some of them, such as the first page from your server. The count covers everyone not shown. */
+  total?: number;
+  /** Adds the hidden people's names to the count: as a tooltip on hover, and in the words screen readers hear. Only names in `people` can be listed. */
+  showRemainingNames?: boolean;
   /** Sets each face's diameter, the count's size and the overlap together. */
   size?: AvatarSize;
   /** The corners of each face and the count. Defaults to `full`, a circle. */
   radius?: AvatarRadius;
   /** The color behind initials. `auto` picks one from each name, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
+  /**
+   * The tones `tone="auto"` picks from for each face.
+   * @default Every tone but auto
+   */
+  allowedTones?: readonly AvatarPickedTone[];
   /**
    * Returns the words a screen reader hears for the count, in place of the visible "+3".
    * @default (count) => `${count} more`
@@ -87,6 +97,9 @@ export function AvatarGroup({
   people,
   label,
   maxVisible = 4,
+  total,
+  showRemainingNames = false,
+  allowedTones,
   size = "md",
   radius = "full",
   tone = "auto",
@@ -95,8 +108,16 @@ export function AvatarGroup({
   className,
   ...props
 }: AvatarGroupProps) {
-  const shown = people.slice(0, maxVisible);
-  const remaining = people.length - shown.length;
+  /* A negative or fractional limit would slice from the end or round oddly. */
+  const visibleCount = Math.max(0, Math.floor(maxVisible));
+  const shown = people.slice(0, visibleCount);
+  const remaining = Math.max(total ?? 0, people.length) - shown.length;
+  const remainingNames = showRemainingNames
+    ? people
+        .slice(visibleCount)
+        .map((person) => person.name)
+        .join(", ")
+    : "";
 
   return (
     <div
@@ -127,6 +148,7 @@ export function AvatarGroup({
               size={size}
               radius={radius}
               tone={tone}
+              allowedTones={allowedTones}
               className={cn("ring-2", ringClassName)}
             />
           </li>
@@ -141,6 +163,7 @@ export function AvatarGroup({
             <span
               /* The circle showing how many people aren't shown. */
               data-slot="avatar-group-count"
+              title={remainingNames || undefined}
               className={cn(
                 "flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",
                 ringClassName,
@@ -153,7 +176,11 @@ export function AvatarGroup({
               {/* A label, not just "+3": the count is information, and the plus
 							    sign alone reads as punctuation. Hidden text, not aria-label,
 							    which a role-less span may not carry. */}
-              <span className="sr-only">{remainingLabel(remaining)}</span>
+              <span className="sr-only">
+                {remainingNames
+                  ? `${remainingLabel(remaining)}: ${remainingNames}`
+                  : remainingLabel(remaining)}
+              </span>
             </span>
           </li>
         )}

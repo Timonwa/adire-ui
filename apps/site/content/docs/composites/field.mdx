@@ -1,6 +1,6 @@
 ---
 title: "Field"
-description: "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package."
+description: "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package, with the label above it or beside it."
 ---
 
 ```tsx preview
@@ -8,7 +8,11 @@ import { Field } from "@/ui/composites/field";
 
 export default function MarketDay() {
   return (
-    <Field label="Market day" className="w-full max-w-xs">
+    <Field
+      label="Market day"
+      description="The day the cloth goes on sale."
+      className="w-full max-w-xs"
+    >
       <input type="date" name="marketDay" />
     </Field>
   );
@@ -27,7 +31,7 @@ Import Field from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Field } from "@/ui/composites/field";
 ```
 
-Pass the `label` and put one control inside as `children`:
+Pass a `label` and put one control inside as `children`:
 
 ```tsx
 <Field label="Market day" description="The day the cloth goes on sale.">
@@ -35,11 +39,11 @@ Pass the `label` and put one control inside as `children`:
 </Field>
 ```
 
-Field doesn't wrap the control in a `<label>`. It clones the control and gives it an `id`, `aria-describedby`, `aria-invalid` and `aria-required`, then points its own `<label>` at that `id`. A component you pass as the control has to put those props on its focusable element. Field renders only the first element in `children`.
+Field doesn't wrap the control in a `<label>`. It clones the control and gives it an `id`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`, then points its own `<label>` at that `id`. A component you pass as the control has to put those props on its focusable element. Field renders only the first element in `children`, and needs no client JavaScript, so a server component can render it.
 
 ## When to use it
 
-Use Field for one control that can't take a label, a hint and an error itself. Examples are a native date input, a control from another package or one you built. These do nearby jobs:
+Use Field for one control that can't take a label, a hint and an error itself, such as a native date input, a control from another package or one you built. These do nearby jobs:
 
 - **[Input](/docs/base/input)**, **[Textarea](/docs/base/textarea)** and **[NativeSelect](/docs/base/native-select)** take `label`, `description` and `error` themselves, so they don't need Field.
 - **[Select](/docs/composites/select)** takes the same props, for a list styled to your theme.
@@ -48,29 +52,9 @@ Use Field for one control that can't take a label, a hint and an error itself. E
 
 ## Examples
 
-### Add a hint
-
-`description` puts a hint under the control, such as a format or a rule. Field adds its id to the control's `aria-describedby`, so a screen reader reads it after the label:
-
-```tsx preview
-import { Field } from "@/ui/composites/field";
-
-export default function Hint() {
-  return (
-    <Field
-      label="Market day"
-      description="The day the cloth goes on sale."
-      className="w-full max-w-xs"
-    >
-      <input type="date" name="marketDay" />
-    </Field>
-  );
-}
-```
-
 ### Show an error
 
-`error` puts a message under the hint and sets `aria-invalid` on the control. The hint stays, because it states the rule the reader needs while fixing the error. Field adds both ids to `aria-describedby`, the hint first:
+`error` puts a message under the hint and sets `aria-invalid` on the control. The hint stays, since it states the rule the reader needs while fixing the error. Both reach the control through `aria-describedby`, the hint first:
 
 ```tsx preview
 import { Field } from "@/ui/composites/field";
@@ -89,19 +73,69 @@ export default function ShowAnError() {
 }
 ```
 
-Field doesn't style the control for the error. A native `<input>` gets no danger border from `aria-invalid`, so style it yourself or use [Input](/docs/base/input).
+`error={true}` marks the control invalid with no message, such as when a message for the whole form sits elsewhere. Field doesn't style the control for the error: a native `<input>` gets no danger border from `aria-invalid`, so style it yourself or use [Input](/docs/base/input).
 
-### Mark the field as required
+### Mark it required or optional
 
-`required` adds an asterisk after the label and sets `aria-required` on the control. The asterisk is hidden from screen readers, which say "required" from the control instead. Set `required` on the control too, so the browser checks it before a form submits:
+`required` adds an asterisk after the label and sets `aria-required` on the control. The asterisk is hidden from screen readers, which say "required" from the control instead. Set `required` on the control too, so the browser checks it before a form submits. `optionalLabel` puts a note such as "Optional" beside the label of a field that isn't required, for a form where most fields are:
 
 ```tsx preview
 import { Field } from "@/ui/composites/field";
 
-export default function Required() {
+export default function RequiredAndOptional() {
   return (
-    <Field label="Market day" required className="w-full max-w-xs">
-      <input type="date" name="marketDay" required />
+    <div className="grid w-full max-w-xs gap-4">
+      <Field label="Market day" required>
+        <input type="date" name="marketDay" required />
+      </Field>
+      <Field label="Closing day" optionalLabel="Optional">
+        <input type="date" name="closingDay" />
+      </Field>
+    </div>
+  );
+}
+```
+
+The note sits outside the `<label>`, so it never joins the control's name.
+
+### Put the label beside the control
+
+`orientation="horizontal"` puts the label in a column of its own beside the control, with the hint and the error under the control, such as on a settings page. It defaults to `vertical`, the label above:
+
+```tsx preview
+import { Field } from "@/ui/composites/field";
+
+export default function Horizontal() {
+  return (
+    <div className="grid w-full max-w-lg gap-4">
+      <Field
+        orientation="horizontal"
+        label="Market day"
+        description="The day the cloth goes on sale."
+      >
+        <input type="date" name="marketDay" />
+      </Field>
+      <Field orientation="horizontal" label="Closing day">
+        <input type="date" name="closingDay" />
+      </Field>
+    </div>
+  );
+}
+```
+
+The label column is up to 12rem wide, so the controls of fields stacked together line up.
+
+### Turn it off
+
+`disabled` sets `disabled` on the control and dims the label, so the whole field reads as off:
+
+```tsx preview
+import { Field } from "@/ui/composites/field";
+
+export default function Disabled() {
+  return (
+    <Field label="Market day" disabled className="w-full max-w-xs">
+      <input type="date" name="marketDay" />
     </Field>
   );
 }
@@ -114,21 +148,23 @@ export default function Required() {
 ```tsx preview
 import { Field } from "@/ui/composites/field";
 
-const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
-
 export default function Sizes() {
   return (
     <div className="grid w-full max-w-xs gap-5">
-      {SIZES.map((size) => (
-        <Field
-          key={size}
-          size={size}
-          label={`Size ${size}`}
-          description="The day the cloth goes on sale."
-        >
-          <input type="date" />
-        </Field>
-      ))}
+      <Field
+        size="sm"
+        label="Small"
+        description="The day the cloth goes on sale."
+      >
+        <input type="date" />
+      </Field>
+      <Field
+        size="lg"
+        label="Large"
+        description="The day the cloth goes on sale."
+      >
+        <input type="date" />
+      </Field>
     </div>
   );
 }
@@ -165,7 +201,7 @@ export default function OwnControl() {
 
 ### Keep the control's own wiring
 
-An `id`, `aria-invalid` or `aria-required` you set on the control stays, and the label points at your `id`. An `aria-describedby` you set stays too, read before Field's hint and error. Here the control reads the note above the field, then the hint:
+An `id`, `aria-invalid`, `aria-required` or `disabled` you set on the control stays, and the label points at your `id`. An `aria-describedby` you set stays too, read before Field's hint and error:
 
 ```tsx preview
 import { Field } from "@/ui/composites/field";
@@ -188,9 +224,13 @@ export default function OwnWiring() {
 }
 ```
 
+Here the control reads the note above the field, then the hint.
+
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the label, the hint and the error start at the right edge. The control follows the direction as it would without Field. This example uses Arabic text ("Market day" and "The day the cloth goes on sale"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the label, the hint and the error start at the right edge, and a horizontal field puts its label at the right. The control follows the direction as it would without Field.
+
+This example's Arabic text says "Market day" and "The day the cloth goes on sale", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Field } from "@/ui/composites/field";
@@ -222,40 +262,32 @@ Field handles these, on top of what [Accessibility](/docs/guides/accessibility) 
 
 - It renders a `<label>` whose `htmlFor` points at the control's `id`, so the label names the control and clicking it focuses a native control.
 - The hint and the error reach the control through `aria-describedby`, so the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the control, and the error renders with `role="alert"`.
-- `required` sets `aria-required` on the control. The asterisk after the label is hidden from screen readers.
-- An `id`, `aria-invalid` or `aria-required` you set on the control wins over Field's.
+- `error` sets `aria-invalid` on the control. The error is described, not announced as it appears, so it isn't read twice; move focus to the field on submit.
+- `required` sets `aria-required` on the control. The asterisk after the label is hidden from screen readers, and `optionalLabel` sits outside the label's name.
+- An `id`, `aria-invalid`, `aria-required` or `disabled` you set on the control wins over Field's.
 
 Your part:
 
-- Make sure the control puts `id`, `aria-describedby`, `aria-invalid` and `aria-required` on its focusable element. A component that drops them breaks the wiring.
+- Make sure the control puts `id`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled` on its focusable element. A component that drops them breaks the wiring.
 - A `<label>` names only a native control, such as an `<input>`, `<select>`, `<textarea>` or `<button>`. For a control built on another element, such as a `<div>` with a `role`, give it `aria-label` or `aria-labelledby` yourself.
 - Write an `error` that says how to fix the value, not only that it's wrong.
 - After a failed submit, move focus to the first field with an error, through a `ref` on the control.
 
-### Keyboard
-
-Field takes no keyboard input of its own, and it adds nothing to the Tab order. The keys are the control's.
+Field takes no keyboard input of its own and adds nothing to the Tab order, so the keys are the control's.
 
 ## Styling
 
-`className` adds your classes to the wrapping `<div>`, after Field's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To style the control, put classes on the control:
+`className` adds your classes to the wrapping `<div>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To style the control, put classes on the control.
 
-```tsx
-<Field label="Market day" className="max-w-xs">
-  <input type="date" name="marketDay" />
-</Field>
-```
-
-To change every field, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the labels in small capitals:
+The wrapper carries `data-invalid` with an error and `data-disabled` when it's off, so your styles can follow the state. To change every field, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to color the label of a field with an error:
 
 ```css
-[data-slot="field-label"] {
-  font-variant-caps: all-small-caps;
+[data-slot="field"][data-invalid] [data-slot="field-label"] {
+  color: var(--danger-text);
 }
 ```
 
-Field is your own file in `ui/composites/field.tsx`, so you can also edit it directly. To change Field for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Field is your own file in `ui/composites/field.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -275,7 +307,7 @@ Field reads these tokens from your [theme](/docs/theming/themes). The [Token ref
 | ----------------------------- | ------------------------------------------------------ |
 | `--text`                      | The label                                              |
 | `--danger`                    | The required asterisk                                  |
-| `--muted`                     | The hint                                               |
+| `--muted`                     | The hint and the optional note                         |
 | `--danger-text`               | The error                                              |
 | `--type-root`, `--type-ratio` | The text size of the label, the hint and the error     |
 | `--density`                   | The space between the label, the control and the lines |
@@ -289,12 +321,6 @@ Field reads these tokens from your [theme](/docs/theming/themes). The [Token ref
 <Cards>
   <Card title="Fieldset" href="/docs/composites/fieldset">
     One name, hint and error for several controls that answer one question.
-  </Card>
-  <Card title="Input" href="/docs/base/input">
-    A text field that takes its own label, hint and error.
-  </Card>
-  <Card title="Label" href="/docs/base/label">
-    A label on its own, for a control you tie it to yourself.
   </Card>
   <Card title="Build forms" href="/docs/guides/forms">
     Fields, labels, errors and a submit button together in one form.

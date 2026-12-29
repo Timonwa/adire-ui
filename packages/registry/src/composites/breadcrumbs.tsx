@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { ComponentProps, ElementType, ReactNode } from "react";
+import type { ComponentProps, ElementType, MouseEvent, ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -17,8 +17,22 @@ import {
 export type BreadcrumbsTone = Tone;
 /** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
 export type BreadcrumbsSize = Size;
+/** The values of `overflow`: what a trail too wide for its container does. */
+export const BREADCRUMBS_OVERFLOWS = ["wrap", "scroll"] as const;
 /** A value of `overflow`: `wrap` breaks a long trail onto more lines, `scroll` keeps it on one line that scrolls sideways. */
-export type BreadcrumbsOverflow = "wrap" | "scroll";
+export type BreadcrumbsOverflow = (typeof BREADCRUMBS_OVERFLOWS)[number];
+
+/* The padding keeps the first and last crumbs clear of the fade when the trail is at rest. */
+const SCROLL_FADE =
+  "px-6 [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]";
+
+/* Opens a scrolling trail at its end, where the current page is. scrollLeft runs
+   negative in right to left, so the end is the far negative edge there. */
+function scrollToCurrentPage(list: HTMLOListElement | null) {
+  if (!list) return;
+  const isRightToLeft = getComputedStyle(list).direction === "rtl";
+  list.scrollLeft = isRightToLeft ? -list.scrollWidth : list.scrollWidth;
+}
 
 /* Local: the tone marks where you are as text color alone — a trail is type, not
    a surface. */
@@ -131,6 +145,14 @@ export interface BreadcrumbsProps extends Omit<
   /** How many entries a collapsed trail keeps after the "…" button, the current page included. */
   keepEnd?: number;
   /**
+   * Called when a link in the trail is pressed, with its entry and the click. Call
+   * `event.preventDefault()` to navigate in your own code in place of following the link.
+   */
+  onNavigate?: (
+    entry: BreadcrumbEntry,
+    event: MouseEvent<HTMLAnchorElement>,
+  ) => void;
+  /**
    * Returns the "…" button's accessible name, given how many entries it hides.
    * @default (count) => `Show ${count} hidden levels`
    */
@@ -155,6 +177,7 @@ export function Breadcrumbs({
   keepStart = 1,
   keepEnd = 1,
   expandLabel = defaultExpandLabel,
+  onNavigate,
   className,
   ...props
 }: BreadcrumbsProps) {
@@ -229,13 +252,18 @@ export function Breadcrumbs({
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
       <ol
-        ref={listRef}
+        ref={(list) => {
+          listRef.current = list;
+          if (!wrap) scrollToCurrentPage(list);
+        }}
         /* The ordered list of entries. */
         data-slot="breadcrumbs-list"
         role="list"
         className={cn(
           "flex list-none items-center",
-          wrap ? "flex-wrap" : "overflow-x-auto scrollbar-none",
+          wrap
+            ? "flex-wrap"
+            : cn("overflow-x-auto scrollbar-none", SCROLL_FADE),
           sizes.gap,
         )}
       >
@@ -310,6 +338,7 @@ export function Breadcrumbs({
                 <Link
                   as={linkAs}
                   href={item.href}
+                  onClick={onNavigate && ((event) => onNavigate(item, event))}
                   className={cn(
                     "flex items-center gap-1.5 rounded-xs text-nav-item underline-offset-2",
                     wrap ? LABEL_WRAP : "whitespace-nowrap",

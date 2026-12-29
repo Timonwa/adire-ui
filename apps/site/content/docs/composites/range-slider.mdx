@@ -1,27 +1,15 @@
 ---
 title: "RangeSlider"
-description: "Picks a low and a high value on one track, with two thumbs to drag and a typed field for each, inside a fieldset with one legend."
+description: "Picks a low and a high value on one track, with two thumbs to drag and a typed field for each, inside a fieldset with one legend, controlled or not."
 ---
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
 export default function SwatchCount() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
   return (
     <div className="w-full max-w-sm">
-      <RangeSlider
-        label="Swatches"
-        min={0}
-        max={100}
-        value={swatches}
-        onValueChange={setSwatches}
-      />
+      <RangeSlider label="Swatches" min={0} max={100} defaultValue={[20, 60]} />
     </div>
   );
 }
@@ -42,7 +30,7 @@ import {
 } from "@/ui/composites/range-slider";
 ```
 
-Keep the range in state as `[low, high]`, and pass RangeSlider a `label`, the `min` and `max` of the track, the `value` and `onValueChange`:
+Pass a `label`, the `min` and `max` of the track, and either a `defaultValue` to start from or a `value` you keep in state as `[low, high]` with `onValueChange`:
 
 ```tsx
 const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
@@ -56,7 +44,7 @@ const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
 />;
 ```
 
-RangeSlider is always controlled, so `value` and `onValueChange` are required. It renders a `<fieldset>` with `label` as its legend, the range as text above the track, two thumbs and a typed field for each bound. Dragging a thumb, pressing a key on it or typing a bound all call `onValueChange` with the new pair. The low value never passes the high one.
+RangeSlider renders a `<fieldset>` with `label` as its legend, the range as text above the track, two thumbs and a typed field for each bound. Dragging a thumb, pressing a key on it, pressing the track or typing a bound all call `onValueChange` with the new pair. The low value never passes the high one. Without `value` or `defaultValue`, the range starts at `[min, max]`.
 
 ## When to use it
 
@@ -68,9 +56,9 @@ Use RangeSlider to narrow a list to a span of values, such as a price range or a
 
 ## Examples
 
-### Set the step
+### Commit the range once
 
-`step` sets how far one arrow key moves a thumb and the steps every value snaps to, typed values included. Without it, the step is about 1% of the span and never below 1. Here prices move in steps of 500:
+`onValueCommit` reports `[low, high]` once the reader lets go of a thumb, releases a key that moved one, or leaves a typed field, such as to run a search once rather than on every move:
 
 ```tsx preview
 import { useState } from "react";
@@ -79,9 +67,37 @@ import {
   type RangeSliderValue,
 } from "@/ui/composites/range-slider";
 
-export default function SetTheStep() {
-  const [price, setPrice] = useState<RangeSliderValue>([5000, 20000]);
+export default function Commit() {
+  const [searched, setSearched] = useState<RangeSliderValue>([5000, 20000]);
 
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      <RangeSlider
+        label="Price in naira"
+        min={0}
+        max={30000}
+        step={500}
+        defaultValue={[5000, 20000]}
+        onValueCommit={setSearched}
+      />
+      <p className="text-sm">
+        Searching ₦{searched[0]} to ₦{searched[1]}.
+      </p>
+    </div>
+  );
+}
+```
+
+`step` sets how far one arrow key moves a thumb and the steps every value snaps to, typed values included. Without it, the step is about 1% of the span, in whole numbers for a span of 1 or more, and in hundredths of a narrower one.
+
+### Keep the thumbs apart
+
+`minStepsBetweenThumbs` sets how many steps apart the thumbs must stay, so the range never closes up, such as a price range that's at least ₦1,000 wide:
+
+```tsx preview
+import { RangeSlider } from "@/ui/composites/range-slider";
+
+export default function KeepApart() {
   return (
     <div className="w-full max-w-sm">
       <RangeSlider
@@ -89,38 +105,31 @@ export default function SetTheStep() {
         min={0}
         max={30000}
         step={500}
-        value={price}
-        onValueChange={setPrice}
+        minStepsBetweenThumbs={2}
+        defaultValue={[5000, 20000]}
       />
     </div>
   );
 }
 ```
 
-For a span narrower than 100, such as 0 to 1, pass `step`, since the default never goes below 1.
+Each thumb's bounds, the keys and the typed fields all keep the gap.
 
 ### Add a unit
 
-`formatValue` writes each value in the summary above the track, and in what a screen reader hears for each thumb. A screen reader then reads "5 km", not "5". `fieldEnd` puts the unit inside each typed field, and `fieldStart` puts content at the start, such as a currency sign:
+`formatValue` writes each value in the summary above the track and in what a screen reader hears for each thumb, so it reads "5 km", not "5". `fieldEnd` puts the unit inside each typed field, and `fieldStart` puts content at the start, such as a currency sign:
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
 export default function AddAUnit() {
-  const [distance, setDistance] = useState<RangeSliderValue>([5, 20]);
-
   return (
     <div className="w-full max-w-sm">
       <RangeSlider
         label="Distance to the market"
         min={0}
         max={50}
-        value={distance}
-        onValueChange={setDistance}
+        defaultValue={[5, 20]}
         formatValue={(km) => `${km} km`}
         fieldEnd={<span>km</span>}
       />
@@ -129,18 +138,16 @@ export default function AddAUnit() {
 }
 ```
 
-Without `formatValue`, RangeSlider writes each number in US English, such as "1,200".
+Without `formatValue`, RangeSlider writes each number with grouped digits in `locale`, which defaults to US English, such as "1,200"; `locale="de-DE"` writes "1.200".
 
 ### Type amounts in another unit
 
-You might store an amount in one unit while the reader types it in another, such as kobo stored and naira typed. `formatFieldValue` writes a value as the field's text, and `parseFieldValue` reads the text back. `parseRangeFieldValue`, the default reader, drops separators and units and returns `null` while the field isn't a number yet, so you can build on it:
+You might store an amount in one unit while the reader types it in another, such as kobo stored and naira typed. `formatFieldValue` writes a value as the field's text, and `parseFieldValue` reads the text back. The default reader, `parseRangeFieldValue`, drops units, reads either `1,234.5` or `1.234,5`, a typographic minus and `1e3`, and returns `null` while the field isn't a number yet, so you can build on it:
 
 ```tsx preview
-import { useState } from "react";
 import {
   parseRangeFieldValue,
   RangeSlider,
-  type RangeSliderValue,
 } from "@/ui/composites/range-slider";
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -149,9 +156,6 @@ const naira = new Intl.NumberFormat("en-NG", {
 });
 
 export default function TypeInAnotherUnit() {
-  // Stored in kobo: 100 kobo make one naira.
-  const [price, setPrice] = useState<RangeSliderValue>([500_000, 2_500_000]);
-
   return (
     <div className="w-full max-w-sm">
       <RangeSlider
@@ -159,8 +163,8 @@ export default function TypeInAnotherUnit() {
         min={0}
         max={5_000_000}
         step={50_000}
-        value={price}
-        onValueChange={setPrice}
+        // Stored in kobo: 100 kobo make one naira.
+        defaultValue={[500_000, 2_500_000]}
         formatValue={(kobo) => naira.format(kobo / 100)}
         formatFieldValue={(kobo) => String(kobo / 100)}
         parseFieldValue={(text) => {
@@ -178,26 +182,19 @@ A typed value outside the range is clamped, never rejected: the thumb moves to t
 
 ### Hide the typed fields
 
-`hideFields` leaves only the summary and the track, for a compact filter row. Each thumb's hit area is at least 24px across at every size. A press near a thumb still lands on it, which matters when the thumbs are the only way to set a bound.
+`hideFields` leaves only the summary and the track, for a compact filter row. A press anywhere on the track moves the nearer thumb there and keeps dragging it, and each thumb's hit area is at least 24px across at every size:
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
 export default function HideTheFields() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
   return (
     <div className="w-full max-w-sm">
       <RangeSlider
         label="Swatches"
         min={0}
         max={100}
-        value={swatches}
-        onValueChange={setSwatches}
+        defaultValue={[20, 60]}
         hideFields
       />
     </div>
@@ -207,7 +204,7 @@ export default function HideTheFields() {
 
 ### Add a description and an error
 
-`description` adds a line under the legend, and `error` adds one after it and marks the whole group invalid. Both are tied to the `<fieldset>` with `aria-describedby`, so a screen reader reads them with the group. The error is announced when it appears:
+`description` adds a line under the legend, and `error` adds one after it and marks the whole group invalid. Both reach the `<fieldset>` through `aria-describedby`, so a screen reader reads them with the group:
 
 ```tsx preview
 import { useState } from "react";
@@ -237,80 +234,34 @@ export default function DescriptionAndError() {
 }
 ```
 
-### Choose a tone
+### Choose a tone and size
 
-`tone` picks the color of the span between the thumbs and of the thumbs' rings, from `primary`, the default, to `info`.
-
-```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderTone,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
-
-const TONES: RangeSliderTone[] = [
-  "primary",
-  "secondary",
-  "neutral",
-  "success",
-  "warning",
-  "danger",
-  "info",
-];
-
-export default function Tones() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
-  return (
-    <div className="grid w-full max-w-sm gap-6">
-      {TONES.map((tone) => (
-        <RangeSlider
-          key={tone}
-          label={tone}
-          tone={tone}
-          min={0}
-          max={100}
-          value={swatches}
-          onValueChange={setSwatches}
-          hideFields
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-### Set the size
-
-`size` sets the track height, the thumb size, the legend and the typed fields together, from `xs` to `3xl`. It defaults to `md`.
+`tone` picks the color of the span between the thumbs and of the thumbs' rings, from `primary`, the default, to `info`. `size` sets the track height, the thumb size, the legend and the typed fields together, from `xs` to `3xl`, and defaults to `md`:
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderSize,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
-const SIZES: RangeSliderSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
-
-export default function Sizes() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
+export default function ToneAndSize() {
   return (
     <div className="grid w-full max-w-sm gap-8">
-      {SIZES.map((size) => (
-        <RangeSlider
-          key={size}
-          label={size}
-          size={size}
-          min={0}
-          max={100}
-          value={swatches}
-          onValueChange={setSwatches}
-        />
-      ))}
+      <RangeSlider
+        label="Secondary, small"
+        tone="secondary"
+        size="sm"
+        min={0}
+        max={100}
+        defaultValue={[20, 60]}
+        hideFields
+      />
+      <RangeSlider
+        label="Success, large"
+        tone="success"
+        size="lg"
+        min={0}
+        max={100}
+        defaultValue={[20, 60]}
+        hideFields
+      />
     </div>
   );
 }
@@ -321,15 +272,9 @@ export default function Sizes() {
 `name` adds two hidden inputs with that name, low then high, so the form submits both bounds:
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
 export default function SubmitWithAForm() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
   return (
     <form className="w-full max-w-sm">
       <RangeSlider
@@ -337,8 +282,7 @@ export default function SubmitWithAForm() {
         name="swatches"
         min={0}
         max={100}
-        value={swatches}
-        onValueChange={setSwatches}
+        defaultValue={[20, 60]}
       />
     </form>
   );
@@ -400,30 +344,25 @@ export default function SnapYourOwnValue() {
 }
 ```
 
-`resolveRangeKeyDelta` returns how far a key moves a thumb, given the step and the writing direction. Use it for a control of your own that follows the same keys.
+`resolveRangeKeyDelta` returns how far a key moves a thumb, given the step and the writing direction, for a control of your own that follows the same keys.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the track runs from the right: the low thumb sits at the right and the high thumb at the left. The Left arrow key raises a value. `labels` names the two typed fields and the two thumbs, here in Arabic. This example uses Arabic text ("Swatches", with "Minimum" and "Maximum" for the fields and the thumbs), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the track runs from the right: the low thumb sits at the right and the high thumb at the left, and the Left arrow key raises a value. `labels` names the two typed fields and the two thumbs, so a translated name keeps your language's word order.
+
+This example's Arabic text says "Swatches", with "Minimum" and "Maximum" for the fields and the thumbs, and `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
-import { useState } from "react";
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 
 export default function RightToLeft() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
   return (
     <div dir="rtl" lang="ar" className="w-full max-w-sm">
       <RangeSlider
         label="العينات"
         min={0}
         max={100}
-        value={swatches}
-        onValueChange={setSwatches}
+        defaultValue={[20, 60]}
         labels={{
           low: "الحد الأدنى",
           high: "الحد الأقصى",
@@ -436,36 +375,26 @@ export default function RightToLeft() {
 }
 
 export function English() {
-  const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
   return (
     <div className="w-full max-w-sm">
-      <RangeSlider
-        label="Swatches"
-        min={0}
-        max={100}
-        value={swatches}
-        onValueChange={setSwatches}
-      />
+      <RangeSlider label="Swatches" min={0} max={100} defaultValue={[20, 60]} />
     </div>
   );
 }
 ```
-
-Each thumb's accessible name comes from `labels.lowThumb` and `labels.highThumb`, given `label`, so a translated name keeps your language's word order. By default it's `label` followed by "minimum" or "maximum".
 
 ## Accessibility
 
 RangeSlider handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - It renders a `<fieldset>` with `label` as its `<legend>`, so a screen reader reads the legend with each thumb and field inside it.
-- Each thumb has the slider role, a name such as "Swatches minimum", its bounds and `aria-valuetext` with the formatted value. The low thumb's maximum is the high value, and the high thumb's minimum is the low value.
+- Each thumb has the slider role, a name such as "Swatches minimum", its bounds and `aria-valuetext` with the formatted value. The low thumb's maximum is the high value, less any gap, and the high thumb's minimum the low value, plus it.
 - Each thumb takes keyboard focus and moves with the arrow, Page Up, Page Down, Home and End keys. The arrow keys follow the reading direction.
+- A press on the track focuses the thumb it moved, so the keys go on from there.
 - Each bound can also be typed in a labeled field, so the range can be set without dragging.
 - Each thumb's hit area is at least 24px across, even at the smallest size.
-- `description` and `error` are tied to the group with `aria-describedby`, and the error is announced when it appears.
-- `disabled` disables the typed fields, takes the thumbs out of the Tab order and sets `aria-disabled` on them.
-- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- `description` and `error` reach the group through `aria-describedby`. The error is described, not announced as it appears.
+- `disabled` turns off the typed fields, takes the thumbs out of the Tab order and sets `aria-disabled` on them.
 - In Windows forced colors mode, the track gets an edge and the span between the thumbs takes the system highlight color.
 
 Your part:
@@ -484,9 +413,11 @@ These keys work on a focused thumb, and the typed fields take the keys of any te
 | Arrow keys           | Move the thumb by one `step`. Up and the arrow toward the end of the track raise it. |
 | <kbd>Page Up</kbd>   | Raises the thumb by ten steps.                                                       |
 | <kbd>Page Down</kbd> | Lowers the thumb by ten steps.                                                       |
-| <kbd>Home</kbd>      | Moves the low thumb to `min`, or the high thumb down to the low value.               |
-| <kbd>End</kbd>       | Moves the high thumb to `max`, or the low thumb up to the high value.                |
+| <kbd>Home</kbd>      | Moves the low thumb to `min`, or the high thumb down as far as the low one allows.   |
+| <kbd>End</kbd>       | Moves the high thumb to `max`, or the low thumb up as far as the high one allows.    |
 | <kbd>Enter</kbd>     | In a typed field, leaves the field and shows the value it was clamped to.            |
+
+Letting go of a key that moved a thumb calls `onValueCommit`.
 
 ## Styling
 
@@ -498,8 +429,7 @@ These keys work on a focused thumb, and the typed fields take the keys of any te
   label="Swatches"
   min={0}
   max={100}
-  value={swatches}
-  onValueChange={setSwatches}
+  defaultValue={[20, 60]}
 />
 ```
 
@@ -511,7 +441,7 @@ To change every range slider, target its parts in your `overrides.css`; [Slots](
 }
 ```
 
-RangeSlider is your own file in `ui/composites/range-slider.tsx`, so you can also edit it directly. To change RangeSlider for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+RangeSlider is your own file in `ui/composites/range-slider.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -553,8 +483,5 @@ RangeSlider reads these tokens from your [theme](/docs/theming/themes). The fill
   <Card title="Fieldset" href="/docs/composites/fieldset">
     The fieldset and legend RangeSlider is built on, for your own groups of
     controls.
-  </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
   </Card>
 </Cards>

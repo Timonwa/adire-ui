@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CardGrid } from "@/ui/composites/card-grid";
 import {
   Card,
@@ -9,6 +9,8 @@ import {
   CardTitle,
 } from "@/ui/composites/card";
 import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { useListControls } from "@/ui/composites/list-controls";
 import { Skeleton } from "@/ui/base/skeleton";
 import { GAPS } from "@/lib/utils/scales";
 import { PAGINATION_VARIANTS } from "@/ui/composites/pagination";
@@ -97,6 +99,33 @@ const meta = {
     loadingCount: 6,
   },
   argTypes: {
+    locale: {
+      control: "text",
+      description: "The locale numbers are written in, such as de-DE",
+    },
+    list: {
+      control: false,
+      description:
+        "The list's state from useListControls, which adds the toolbar",
+    },
+    title: { control: "text", description: "A visible title in the toolbar" },
+    headingLevel: {
+      control: "select",
+      options: [2, 3, 4, 5, 6],
+      description: "The level of the toolbar's title",
+    },
+    toolbar: {
+      control: false,
+      description: "Replaces the toolbar, or false drops it",
+    },
+    chips: {
+      control: false,
+      description: "Replaces the filter chips, or false drops them",
+    },
+    loadMore: {
+      control: false,
+      description: "Content under the grid in place of the page bar",
+    },
     items: {
       control: "object",
       description: "The items to show",
@@ -409,6 +438,70 @@ export const ServerPagedWithoutATotal: Story = {
     await expect(
       canvas.getByText("3\u20134", { selector: COUNT_LINE }),
     ).toBeVisible();
+  },
+};
+
+/** With `list`, the grid takes DataTable's toolbar: a search box, applied-filter chips and a way back when nothing matches. */
+export const WithAList: Story = {
+  render: function Render(args) {
+    const list = useListControls({
+      search: { label: "Search palettes", mode: "submit" },
+      pageSize: 4,
+    });
+    const matched = PALETTES.filter((palette) =>
+      palette.name.toLowerCase().includes(list.params.search.toLowerCase()),
+    );
+    return (
+      <CardGrid
+        {...args}
+        list={list}
+        title="Palettes"
+        items={matched.slice(0, 4)}
+        totalCount={matched.length}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const search = canvas.getByRole("searchbox", { name: "Search palettes" });
+    await userEvent.type(search, "zzz{Enter}");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Clear search and filters" }),
+      ).toBeVisible(),
+    );
+    /* The toolbar stays, so the reader can change the search. */
+    await expect(search).toBeInTheDocument();
+  },
+};
+
+/** `loadMore` sits under an unpaged grid in place of the page bar, for a list grown in place. */
+export const LoadMore: Story = {
+  render: function Render(args) {
+    const [count, setCount] = useState(3);
+    return (
+      <CardGrid
+        {...args}
+        items={PALETTES.slice(0, count)}
+        paged={false}
+        loadMore={
+          count < PALETTES.length ? (
+            <Button variant="outline" onClick={() => setCount(count + 3)}>
+              Load more palettes
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvasElement.querySelector(COUNT_LINE)).toBeNull();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Load more palettes" }),
+    );
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(PALETTES.length);
   },
 };
 

@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Input } from "@/ui/base/input";
 import { Radio, RadioGroup } from "@/ui/base/radio";
-import { Fieldset } from "@/ui/composites/fieldset";
+import {
+  FIELDSET_LAYOUTS,
+  FIELDSET_VARIANTS,
+  Fieldset,
+} from "@/ui/composites/fieldset";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
@@ -37,9 +41,18 @@ const meta = {
     },
     layout: {
       control: "inline-radio",
-      options: ["stack", "row", "columns"],
+      options: [...FIELDSET_LAYOUTS],
       description:
         "How the controls are arranged: down, along a wrapping line, or in a grid",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELDSET_VARIANTS],
+      description: "No frame, or a border with the legend set into it",
+    },
+    hideLegend: {
+      control: "boolean",
+      description: "Hides the legend from view but keeps it for screen readers",
     },
     minColumnWidth: {
       control: "text",
@@ -68,6 +81,32 @@ type Story = StoryObj<typeof meta>;
  * one question.
  */
 export const Default: Story = {};
+
+/** A border around the group, with the legend set into its top edge. */
+export const Outline: Story = {
+  args: { variant: "outline" },
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole("group");
+    /* A frame in every pass but forced colors, where borders keep the system color. */
+    await expect(getComputedStyle(group).borderTopStyle).toBe("solid");
+  },
+};
+
+/** The legend hidden from view, for a group a heading nearby already names. */
+export const HiddenLegend: Story = {
+  args: { hideLegend: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Still the group's name, though it takes no room on screen. */
+    await expect(
+      canvas.getByRole("group", { name: /Delivery address/ }),
+    ).toBeInTheDocument();
+    const legend = canvasElement.querySelector("legend");
+    await expect(
+      legend?.getBoundingClientRect().height ?? 0,
+    ).toBeLessThanOrEqual(1);
+  },
+};
 
 /** Guidance for the whole group, above the controls. */
 export const WithDescription: Story = {
@@ -198,6 +237,17 @@ export const LegendNamesTheGroup: Story = {
     await expect(
       canvas.getByRole("group", { name: /Delivery address/ }),
     ).toBeVisible();
+  },
+};
+
+/** `error={true}` marks the group invalid with no empty message to point at. */
+export const ErrorWithoutAMessage: Story = {
+  args: { error: true },
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement).getByRole("group");
+    await expect(group).toHaveAttribute("aria-invalid", "true");
+    await expect(group).not.toHaveAttribute("aria-describedby");
+    await expect(within(canvasElement).queryByRole("alert")).toBeNull();
   },
 };
 

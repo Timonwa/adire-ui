@@ -32,7 +32,7 @@ Only the paging differs. Each Firebase component reports which way the reader as
 | Pagination shapes    | `worded`, `summary`, `numbers` and `edges`     | `worded`, `summary` and `edges`, with no page numbers                  |
 | Table and grid       | `totalCount`, `hasNextPage` and `onPageChange` | `hasPreviousPage`, `hasNextPage` and `onNavigate`                      |
 | Table and grid links | `pageHref(page)`                               | `pageHref(direction)`                                                  |
-| DataTable's `list`   | `useListControls` with page numbers            | `useListControls` with `paging: "cursor"`                              |
+| A `list`             | `useListControls` with page numbers            | `useListControls` with `paging: "cursor"`                              |
 
 In the `edges` shape, first and last sit outside previous and next. Pass `summary`, such as "Page 3", to show the reader where they are. DataTable and CardGrid still take `page` and `totalCount` when you know them, to label the range shown, such as "21–40 of 120".
 
@@ -119,9 +119,9 @@ export function ClothOrders({ page }: { page: OrdersPage }) {
 
 Your query reads `list.params`: the search, the filters, the sort, `limit`, and the `cursor` and `direction` to move by. `cursor` and `direction` are empty strings on the first page. To keep the list state in the URL, pass your own `{ params, actions }` as the second argument to `useListControls`.
 
-`useListControls` and the toolbar parts come from `@adire-ui/list-controls` and `@adire-ui/data-table-shared`, which Adire UI's own DataTable uses too. They have no Firebase version. Replace the toolbar, the chips or the footer by passing your own to `toolbar`, `chips` or `footer`, or drop one with `false`.
+`useListControls` and the toolbar parts come from `@adire-ui/list-controls` and `@adire-ui/data-table-shared`, which Adire UI's own DataTable uses too. They have no Firebase version. Replace the toolbar or the chips by passing your own to `toolbar` or `chips`, and DataTable's page bar through `pageBar`, or drop one with `false`. CardGrid takes a `list` the same way, with the same toolbar, chips and "nothing matches" state.
 
-Without `list`, page the table yourself: pass `hasPreviousPage`, `hasNextPage` and `onNavigate`. CardGrid has no `list`, so it pages this way. Pass none of these and either component pages the rows you give it in memory. Pass `pageHref` instead of `onNavigate` when the cursor lives in the URL, so each direction is a real link.
+Without `list`, page the table or grid yourself: pass `hasPreviousPage`, `hasNextPage` and `onNavigate`. Pass none of these and either component pages the rows you give it in memory. Pass `pageHref` instead of `onNavigate` when the cursor lives in the URL, so each direction is a real link.
 
 ## Keep the twins in step
 

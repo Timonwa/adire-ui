@@ -199,6 +199,13 @@ export interface PaginationBaseProps extends Omit<
   labels?: Partial<PaginationLabels>;
   /** Leaves out the summary, for a page that already shows where the reader is. */
   hideSummary?: boolean;
+  /**
+   * Adds first-page and last-page controls at the ends, in any shape.
+   * @default true for the `edges` shape, false otherwise
+   */
+  showEdges?: boolean;
+  /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
+  disabled?: boolean;
 }
 
 /**
@@ -251,7 +258,8 @@ export const DEFAULT_PAGINATION_LABELS: PaginationLabels = {
   nextText: "Next",
   first: "First page",
   last: "Last page",
-  page: (page) => `Go to page ${page}`,
+  page: (page, isCurrent) =>
+    isCurrent ? `Page ${page}` : `Go to page ${page}`,
   summary: (page, pageCount) => `Page ${page} of ${pageCount}`,
 };
 
@@ -271,6 +279,8 @@ export function Pagination({
   variant = "worded",
   labels: labelOverrides,
   hideSummary = false,
+  showEdges: showEdgesProp,
+  disabled = false,
   className,
   ...props
 }: PaginationProps) {
@@ -281,6 +291,9 @@ export function Pagination({
     onPageChange?: (page: number) => void;
   } & ComponentProps<"nav">;
 
+  /* No pages means nothing to move between, so "Page 1 of 0" never shows. */
+  if (!(pageCount >= 1)) return null;
+  const showEdges = showEdgesProp ?? variant === "edges";
   const sizes = SIZES[size];
   const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
   const items =
@@ -296,7 +309,8 @@ export function Pagination({
   ) => {
     /* An end is a dead end when it is the page already shown, not only when it is
 		   out of range: "first" from page one goes nowhere. */
-    const disabled = target < 1 || target > pageCount || target === clamped;
+    const isDeadEnd =
+      disabled || target < 1 || target > pageCount || target === clamped;
     const chevron = (
       <svg
         viewBox="0 0 24 24"
@@ -331,9 +345,9 @@ export function Pagination({
       word &&
         cn(
           "gap-1.5 border",
-          disabled ? "border-border" : "border-border-strong",
+          isDeadEnd ? "border-border" : "border-border-strong",
         ),
-      disabled ? ITEM_DISABLED : ITEM_IDLE,
+      isDeadEnd ? ITEM_DISABLED : ITEM_IDLE,
     );
 
     /* A dead end is not a link. In link mode the disabled edge becomes a span with
@@ -341,7 +355,7 @@ export function Pagination({
 		   focusable. The role also makes aria-label valid: a bare span may not carry it.
 		   A button stays focusable with aria-disabled and no handler, so Next pressed on
 		   the second-last page keeps focus as it turns dead (2.4.3). */
-    if (disabled) {
+    if (isDeadEnd) {
       return href ? (
         <span
           role="link"
@@ -413,7 +427,7 @@ export function Pagination({
           sizes.gap,
         )}
       >
-        {variant === "edges" && <li>{step(1, labels.first, CHEVRONS_LEFT)}</li>}
+        {showEdges && <li>{step(1, labels.first, CHEVRONS_LEFT)}</li>}
         <li>
           {step(
             clamped - 1,
@@ -471,12 +485,25 @@ export function Pagination({
               ITEM_BASE,
               sizes.item,
               RADIUS_CLASSES[radius],
-              isCurrent ? ITEM_CURRENT : ITEM_IDLE,
+              isCurrent ? ITEM_CURRENT : disabled ? ITEM_DISABLED : ITEM_IDLE,
             );
 
             return (
               <li key={item}>
-                {href ? (
+                {disabled ? (
+                  /* Turned off: marked unavailable and going nowhere, as a dead end is. */
+                  <span
+                    role={href ? "link" : "button"}
+                    aria-disabled="true"
+                    aria-label={labels.page(item, isCurrent)}
+                    /* One control: previous, next, first, last or a page. */
+                    data-slot="pagination-item"
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={classes}
+                  >
+                    {item}
+                  </span>
+                ) : href ? (
                   <Link
                     as={linkAs}
                     href={href(item)}
@@ -514,9 +541,7 @@ export function Pagination({
             variant === "worded" ? labels.nextText : undefined,
           )}
         </li>
-        {variant === "edges" && (
-          <li>{step(pageCount, labels.last, CHEVRONS_RIGHT)}</li>
-        )}
+        {showEdges && <li>{step(pageCount, labels.last, CHEVRONS_RIGHT)}</li>}
       </ul>
     </nav>
   );

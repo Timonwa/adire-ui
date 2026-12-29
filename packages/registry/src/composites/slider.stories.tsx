@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, within } from "storybook/test";
-import { Slider, type SliderProps } from "@/ui/composites/slider";
+import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  SLIDER_ORIENTATIONS,
+  Slider,
+  type SliderProps,
+} from "@/ui/composites/slider";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -14,12 +18,17 @@ const meta = {
     step: 1,
     defaultValue: 4,
     onValueChange: fn(),
+    onValueCommit: fn(),
     size: "md",
     tone: "primary",
     disabled: false,
     hideValue: false,
   },
   argTypes: {
+    locale: {
+      control: "text",
+      description: "The locale numbers are written in, such as de-DE",
+    },
     label: {
       control: "text",
       description: "Names the slider, shown above it and read as its name",
@@ -42,6 +51,27 @@ const meta = {
     onValueChange: {
       control: false,
       description: "Called with the new value as the thumb moves",
+    },
+    onValueCommit: {
+      control: false,
+      description: "Called with the value once the reader lets go",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...SLIDER_ORIENTATIONS],
+      description: "Which way the track runs",
+    },
+    origin: {
+      control: "number",
+      description: "The value the fill starts from",
+    },
+    marks: {
+      control: false,
+      description: "Labeled points along the track",
+    },
+    hideLabel: {
+      control: "boolean",
+      description: "Hides the label from view but keeps it as the name",
     },
     size: {
       control: "select",
@@ -164,6 +194,63 @@ export const WithSomethingBesideTheValue: Story = {
   },
 };
 
+/** Labeled points under the track, such as the number of dips. */
+export const WithMarks: Story = {
+  args: {
+    marks: [
+      { value: 0, label: "Pale" },
+      { value: 6, label: "Mid" },
+      { value: 12, label: "Deep" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Deep")).toBeVisible();
+    /* Shown, not read: the slider's value already says where it is. */
+    await expect(
+      canvasElement.querySelector('[data-slot="slider-marks"]'),
+    ).toHaveAttribute("aria-hidden", "true");
+  },
+};
+
+/** A track that runs up, filling from the bottom, such as a level. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    const box = slider.getBoundingClientRect();
+    await expect(box.height).toBeGreaterThan(box.width);
+    await expect(slider).toHaveAttribute("aria-orientation", "vertical");
+  },
+};
+
+/** The fill runs from `origin` toward the thumb, here from the middle of a track that goes below zero. */
+export const FillFromTheMiddle: Story = {
+  args: {
+    label: "Shade",
+    min: -6,
+    max: 6,
+    origin: 0,
+    defaultValue: -3,
+  },
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    /* Below the origin, the fill runs from the thumb up to the middle. */
+    await expect(slider.style.getPropertyValue("--fill-start")).toBe("25%");
+    await expect(slider.style.getPropertyValue("--fill")).toBe("50%");
+  },
+};
+
+/** The label hidden from view, still the slider's name. */
+export const HiddenLabel: Story = {
+  args: { hideLabel: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("slider", { name: "Dye depth" }),
+    ).toBeInTheDocument();
+  },
+};
+
 /** Disabled: dimmed, and neither the keys nor a press move it. */
 export const Disabled: Story = {
   args: { disabled: true },
@@ -258,6 +345,38 @@ export const HitAreaIsAtLeast24Pixels: Story = {
         slider,
       );
     }
+  },
+};
+
+/** `onValueCommit` fires when the reader lets go, not on every move, so the app can save once. */
+export const CommitsWhenLetGo: Story = {
+  play: async ({ args, canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    /* A simulated key doesn't move a native range, so the move is a change event. */
+    fireEvent.change(slider, { target: { value: "7" } });
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(7);
+    await expect(args.onValueCommit).not.toHaveBeenCalled();
+    fireEvent.keyUp(slider, { key: "ArrowRight" });
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith(7);
+    fireEvent.change(slider, { target: { value: "9" } });
+    fireEvent.pointerUp(slider);
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith(9);
+    await expect(args.onValueCommit).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** `locale` sets how the default formatter writes the value, here German, with a dot between thousands. */
+export const ValueFollowsTheLocale: Story = {
+  args: {
+    label: "Yards dyed",
+    min: 0,
+    max: 5000,
+    defaultValue: 1200,
+    locale: "de-DE",
+  },
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    await expect(slider).toHaveAttribute("aria-valuetext", "1.200");
   },
 };
 

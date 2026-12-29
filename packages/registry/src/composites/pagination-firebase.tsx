@@ -96,6 +96,13 @@ export interface PaginationBaseProps extends Omit<
    * @default DEFAULT_PAGINATION_LABELS
    */
   labels?: Partial<PaginationLabels>;
+  /**
+   * Adds first-page and last-page controls at the ends, in any shape.
+   * @default true for the `edges` shape, false otherwise
+   */
+  showEdges?: boolean;
+  /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
+  disabled?: boolean;
 }
 
 /** Pagination's words: each control's name. */
@@ -160,6 +167,8 @@ export function Pagination({
   label = "Pagination",
   variant = "worded",
   labels: labelOverrides,
+  showEdges: showEdgesProp,
+  disabled = false,
   className,
   ...props
 }: PaginationProps) {
@@ -171,14 +180,16 @@ export function Pagination({
   } & ComponentProps<"nav">;
 
   const sizes = SIZES[size];
+  const showEdges = showEdgesProp ?? variant === "edges";
 
   const step = (
     direction: CursorDirection,
     ariaLabel: string,
     icon: typeof CHEVRON_LEFT,
-    enabled: boolean,
+    isAvailable: boolean,
     word?: string,
   ) => {
+    const enabled = isAvailable && !disabled;
     const chevron = (
       <svg
         viewBox="0 0 24 24"
@@ -295,7 +306,7 @@ export function Pagination({
           sizes.gap,
         )}
       >
-        {variant === "edges" && (
+        {showEdges && (
           <li>{step("first", labels.first, CHEVRONS_LEFT, hasPreviousPage)}</li>
         )}
         <li>
@@ -330,7 +341,7 @@ export function Pagination({
             variant === "worded" ? labels.nextText : undefined,
           )}
         </li>
-        {variant === "edges" && (
+        {showEdges && (
           <li>{step("last", labels.last, CHEVRONS_RIGHT, hasNextPage)}</li>
         )}
       </ul>

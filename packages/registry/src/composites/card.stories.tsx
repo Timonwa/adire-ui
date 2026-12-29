@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  CARD_ORIENTATIONS,
+  CARD_VARIANTS,
   Card,
   type CardAxes,
   CardBody,
@@ -42,9 +44,15 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
+      options: [...CARD_VARIANTS],
       description:
-        "How the card is painted: `solid` fills it, `soft` tints it and `outline` draws its border",
+        "How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border, `raised` is an opaque raised surface and `ghost` has none",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...CARD_ORIENTATIONS],
+      description:
+        "Whether the card's parts stack or sit side by side, with a `CardImage` at the start",
     },
     tone: {
       control: "select",
@@ -253,8 +261,8 @@ export const Composed: Story = {
           <CardDescription>Lagos · Saturday, 10am</CardDescription>
         </CardHeader>
         <CardBody>
-          Learn resist-dyeing from scratch: folding, tying, and two indigo dips.
-          Materials included.
+          Learn to dye a cloth from start to finish: folding, tying and two
+          rounds of indigo. Materials included.
         </CardBody>
         <CardFooter divided>
           <Button size="sm">Reserve a place</Button>
@@ -333,6 +341,49 @@ export const ComposedSizes: Story = {
   ),
 };
 
+/** `raised` is an opaque surface with a border, for a theme whose card surface lets the page show through; `ghost` has no surface. */
+export const RaisedAndGhost: Story = {
+  render: (args) => (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        gridTemplateColumns: "1fr 1fr",
+      }}
+    >
+      <Card {...args} variant="raised">
+        raised
+      </Card>
+      <Card {...args} variant="ghost">
+        ghost
+      </Card>
+    </div>
+  ),
+};
+
+/** With `orientation="horizontal"`, the image sits at the start, reaching the card's edges, beside the rest. */
+export const Horizontal: Story = {
+  args: { children: undefined },
+  render: (args) => (
+    <div style={{ maxWidth: "32rem" }}>
+      <Card {...axes(args)} orientation="horizontal" as="article">
+        <CardImage>
+          <Image
+            src={PHOTO}
+            alt="Indigo cloth drying on a line"
+            aspect="square"
+            radius="none"
+          />
+        </CardImage>
+        <CardBody>
+          <CardTitle>Adire workshop</CardTitle>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
+        </CardBody>
+      </Card>
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -387,6 +438,60 @@ export const LiftHoldsThroughAViewTransition: Story = {
     await expect(delays()).toEqual(new Set(["1s"]));
     await transition.finished;
     await expect(delays()).toEqual(new Set(["0s"]));
+  },
+};
+
+/** A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through. */
+export const RaisedIsOpaque: Story = {
+  args: { variant: "raised", children: "Raised" },
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector('[data-slot="card"]')!;
+    const color = getComputedStyle(card).backgroundColor;
+    /* Forced colors paints its own background, so the check holds outside it. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(color).not.toMatch(/rgba\([^)]*,\s*0(\.\d+)?\)$/);
+    await expect(color).not.toBe("transparent");
+  },
+};
+
+/** In a horizontal card the image sits beside the body, from the card's top to its bottom edge. */
+export const HorizontalImageBesideTheBody: Story = {
+  args: { children: undefined },
+  render: (args) => (
+    <div style={{ maxWidth: "32rem" }}>
+      <Card {...axes(args)} orientation="horizontal">
+        <CardImage>
+          <Image src={PHOTO} alt="Indigo cloth" aspect="square" radius="none" />
+        </CardImage>
+        <CardBody>Adire workshop</CardBody>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cardElement = canvasElement.querySelector(
+      '[data-slot="card"]',
+    ) as HTMLElement;
+    /* The image bleeds to the padding edge, which sits inside the card's border. */
+    const border =
+      parseFloat(getComputedStyle(cardElement).borderTopWidth) || 0;
+    const outer = cardElement.getBoundingClientRect();
+    const card = {
+      top: outer.top + border,
+      bottom: outer.bottom - border,
+      left: outer.left + border,
+      right: outer.right - border,
+    };
+    const image = canvasElement
+      .querySelector('[data-slot="card-image"]')!
+      .getBoundingClientRect();
+    const body = canvasElement
+      .querySelector('[data-slot="card-body"]')!
+      .getBoundingClientRect();
+    await expect(Math.abs(image.top - card.top)).toBeLessThan(1);
+    await expect(Math.abs(image.bottom - card.bottom)).toBeLessThan(1);
+    await expect(body.top).toBeLessThan(image.bottom);
+    const start = document.documentElement.dir === "rtl" ? "right" : "left";
+    await expect(Math.abs(image[start] - card[start])).toBeLessThan(1);
   },
 };
 

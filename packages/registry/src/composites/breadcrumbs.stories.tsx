@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
-import { Breadcrumbs, type BreadcrumbEntry } from "@/ui/composites/breadcrumbs";
+import { expect, fn, userEvent, within } from "storybook/test";
+import {
+  BREADCRUMBS_OVERFLOWS,
+  Breadcrumbs,
+  type BreadcrumbEntry,
+} from "@/ui/composites/breadcrumbs";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const HomeIcon = () => (
@@ -20,17 +24,17 @@ const HomeIcon = () => (
 
 const ITEMS: BreadcrumbEntry[] = [
   { label: "Home", href: "/" },
-  { label: "Library", href: "/library" },
-  { label: "Typography" },
+  { label: "Patterns", href: "/patterns" },
+  { label: "Indigo wax" },
 ];
 
 const DEEP: BreadcrumbEntry[] = [
   { label: "Home", href: "/" },
-  { label: "Documentation", href: "/docs" },
-  { label: "Components", href: "/docs/composites" },
-  { label: "Navigation", href: "/docs/composites/navigation" },
-  { label: "Breadcrumbs", href: "/docs/composites/navigation/breadcrumbs" },
-  { label: "Accessibility" },
+  { label: "Markets", href: "/markets" },
+  { label: "Abeokuta", href: "/markets/abeokuta" },
+  { label: "Dyers", href: "/markets/abeokuta/dyers" },
+  { label: "Ada Lovelace", href: "/markets/abeokuta/dyers/ada-lovelace" },
+  { label: "Moon and stars" },
 ];
 
 const meta = {
@@ -73,7 +77,7 @@ const meta = {
     },
     overflow: {
       control: "inline-radio",
-      options: ["wrap", "scroll"],
+      options: [...BREADCRUMBS_OVERFLOWS],
       description:
         "What a trail too wide for its container does: wrap onto more lines, or scroll sideways",
     },
@@ -91,6 +95,11 @@ const meta = {
       control: "number",
       description:
         "How many entries a collapsed trail keeps after the … button",
+    },
+    onNavigate: {
+      control: false,
+      description:
+        "Called when a link is pressed, with its entry and the click; prevent the click to navigate in your own code",
     },
     expandLabel: {
       control: false,
@@ -142,7 +151,7 @@ export const Wrapping: Story = {
   ),
 };
 
-/** The alternative: one line that scrolls sideways. */
+/** The alternative: one line that scrolls sideways, opening at the current page, with its edges faded. */
 export const Scrolling: Story = {
   args: { items: DEEP, overflow: "scroll" },
   render: (args) => (
@@ -245,8 +254,8 @@ export const CurrentPageIsNotALink: Story = {
     const canvas = within(canvasElement);
     const links = canvas.getAllByRole("link");
     await expect(links).toHaveLength(2);
-    await expect(canvas.queryByRole("link", { name: "Typography" })).toBeNull();
-    await expect(canvas.getByText("Typography")).toHaveAttribute(
+    await expect(canvas.queryByRole("link", { name: "Indigo wax" })).toBeNull();
+    await expect(canvas.getByText("Indigo wax")).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -259,7 +268,7 @@ export const SeparatorsAreNotAnnounced: Story = {
     const canvas = within(canvasElement);
     const items = canvas.getAllByRole("listitem");
     await expect(items[1]).toHaveAccessibleName("");
-    await expect(items[1]).toHaveTextContent("Library");
+    await expect(items[1]).toHaveTextContent("Patterns");
   },
 };
 
@@ -290,9 +299,7 @@ export const ExpandingKeepsFocus: Story = {
       canvas.getByRole("button", { name: "Show 4 hidden levels" }),
     ).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(
-      canvas.getByRole("link", { name: "Documentation" }),
-    ).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Markets" })).toHaveFocus();
     await expect(document.activeElement).not.toBe(document.body);
   },
 };
@@ -381,6 +388,59 @@ export const LongTrailFitsANarrowScreen: Story = {
       }
     }
     await expect(stacked).toBeGreaterThan(0);
+  },
+};
+
+/** A scrolling trail opens scrolled to its end, so the current page shows without scrolling. */
+export const ScrollingShowsTheCurrentPage: Story = {
+  args: { items: DEEP, overflow: "scroll" },
+  render: (args) => (
+    <div style={{ maxWidth: "16rem" }}>
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector('[data-slot="breadcrumbs-list"]')!;
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    /* At the far end, in either direction. */
+    await expect(Math.abs(list.scrollLeft)).toBeGreaterThan(0);
+    const current = canvasElement
+      .querySelector('[aria-current="page"]')!
+      .getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    await expect(current.right).toBeLessThanOrEqual(box.right + 1);
+    await expect(current.left).toBeGreaterThanOrEqual(box.left - 1);
+  },
+};
+
+/** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
+export const NavigateInCode: Story = {
+  render: function Render(args) {
+    const onNavigate = fn();
+    return (
+      <>
+        <Breadcrumbs
+          {...args}
+          onNavigate={(entry, event) => {
+            event.preventDefault();
+            onNavigate(entry.label);
+            document.body.dataset.navigatedTo = String(entry.label);
+          }}
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const entry = args.items[1]!;
+    delete document.body.dataset.navigatedTo;
+    await userEvent.click(
+      canvas.getByRole("link", { name: String(entry.label) }),
+    );
+    await expect(document.body.dataset.navigatedTo).toBe(String(entry.label));
+    /* The page didn't follow the link. */
+    await expect(window.location.pathname).not.toBe(entry.href);
+    delete document.body.dataset.navigatedTo;
   },
 };
 

@@ -5,7 +5,7 @@ import type { ElementType, ReactNode } from "react";
 import { Select } from "@/ui/composites/select";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
-import { clampNumber, formatCount } from "@/lib/utils/number";
+import { clampNumber, DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
 import {
   DEFAULT_PAGINATION_LABELS,
   Pagination,
@@ -23,18 +23,26 @@ import {
 export interface PagingLabels extends PaginationLabels {
   /** The rows-per-page control's label. */
   pageSize: string;
-  /** The line saying which rows show, given the first and last row and the total, when you pass `page` and `totalCount`. */
+  /** The line saying which rows show, given the first and last row and the total, when you pass `page` and `totalCount`. Both rows are `0` on an empty page. */
   range: (from: number, to: number, total: number) => string;
 }
 
+/** The paging's English words with numbers written in `locale`, which `labels` replaces one by one. */
+export function getPagingLabels(locale: string = DEFAULT_LOCALE): PagingLabels {
+  return {
+    ...DEFAULT_PAGINATION_LABELS,
+    pageSize: "Rows per page",
+    /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
+    range: (from, to, total) =>
+      /* An empty page shows no span, never "11–10". */
+      to === 0
+        ? `0 of ${formatCount(total, locale)}`
+        : `${formatCount(from, locale)}–${formatCount(to, locale)} of ${formatCount(total, locale)}`,
+  };
+}
+
 /** The paging's English words, which `labels` replaces one by one. */
-export const DEFAULT_PAGING_LABELS: PagingLabels = {
-  ...DEFAULT_PAGINATION_LABELS,
-  pageSize: "Rows per page",
-  /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
-  range: (from, to, total) =>
-    `${formatCount(from)}–${formatCount(to)} of ${formatCount(total)}`,
-};
+export const DEFAULT_PAGING_LABELS: PagingLabels = getPagingLabels();
 
 /** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
@@ -96,6 +104,11 @@ export interface PagingProps {
   range?: ReactNode;
   /** Leaves out the range line. The range is still announced after each move. */
   hideRange?: boolean;
+  /**
+   * The locale the range line writes its numbers in, such as `"de-DE"` for "1.001–1.010".
+   * @default DEFAULT_LOCALE, fixed so your server and the reader's browser agree
+   */
+  locale?: string;
   /**
    * The paging's words, to replace any of the English defaults, such as for translation.
    * @default DEFAULT_PAGING_LABELS
@@ -190,7 +203,13 @@ export function usePaging<Item>(
     setMove(undefined);
     setAnnouncement(range ?? "");
   }
-  const remember = () => setMove({ first, pageSize });
+  /* A new request replaces any pending one and clears the last announcement, so a
+     move that never arrives can't be announced against later rows, and a repeated
+     range is still heard. */
+  const remember = () => {
+    setMove({ first, pageSize });
+    setAnnouncement("");
+  };
 
   if (controlled) {
     return {
@@ -245,9 +264,12 @@ function describeRows(
   total: number,
   formatRange: PagingLabels["range"],
 ): string {
-  const from = total > 0 ? (page - 1) * pageSize + 1 : 0;
-  const to = Math.min(page * pageSize, total);
-  return formatRange(from, to, total);
+  const first = (page - 1) * pageSize + 1;
+  const last = Math.min(page * pageSize, total);
+  /* A page past the end has no span, so both are 0 rather than "11–10". */
+  return first > last
+    ? formatRange(0, 0, total)
+    : formatRange(first, last, total);
 }
 
 /** PageBar's props: the paging props it reads, plus the hook's result and the landmark's name. */
@@ -329,9 +351,10 @@ export function PageBar<Item>({
           </span>
         )}
         {rangeText && (
-          <p {...slots?.count} className="tabular-nums">
+          /* A bdi, so a right-to-left page keeps "11–20 of 41" in its own order. */
+          <bdi {...slots?.count} className="block tabular-nums">
             {rangeText}
-          </p>
+          </bdi>
         )}
       </div>
 

@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Select, type SelectSize } from "@/ui/composites/select";
-import { Field } from "@/ui/composites/field";
+import { FIELD_ORIENTATIONS, Field } from "@/ui/composites/field";
 import { SIZES } from "@/lib/utils/scales";
 
 const ROWS = [
@@ -17,6 +17,7 @@ const ROWS = [
 function RowsSelect(props: {
   id?: string;
   size?: SelectSize;
+  disabled?: boolean;
   "aria-describedby"?: string;
 }) {
   const [value, setValue] = useState("25");
@@ -60,6 +61,19 @@ const meta = {
       control: "boolean",
       description:
         "Adds an asterisk to the label and sets `aria-required` on the control",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Turns the control off and dims the label",
+    },
+    optionalLabel: {
+      control: "text",
+      description: "A note beside the label of a field that isn't required",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...FIELD_ORIENTATIONS],
+      description: "Whether the label sits above the control or beside it",
     },
     size: {
       control: "select",
@@ -142,13 +156,60 @@ export const WithDescriptionAndError: Story = {
     await expect(
       canvas.getByText(/Applies to every list of palettes/),
     ).toBeVisible();
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Choose a page size.",
-    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByText("Choose a page size.")).toBeVisible();
     const described = canvas
       .getByRole("combobox")
       .getAttribute("aria-describedby");
     await expect(described?.split(" ")).toHaveLength(2);
+  },
+};
+
+/** Marks a field that isn't required, beside the label and outside its name. */
+export const Optional: Story = {
+  args: { optionalLabel: "Optional" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Optional")).toBeVisible();
+    /* Outside the label, so it never joins the control's name. */
+    await expect(
+      canvas.getByRole("combobox", { name: "Rows per page" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** The label beside the control, for a settings page laid out in two columns. */
+export const Horizontal: Story = {
+  args: {
+    orientation: "horizontal",
+    description: "Applies to every list of palettes.",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = canvas.getByText("Rows per page", { selector: "label" });
+    const control = canvas.getByRole("combobox");
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    const labelBox = label.getBoundingClientRect();
+    const controlBox = control.getBoundingClientRect();
+    /* Beside, not above: the control starts past the label's far edge. */
+    await expect(
+      isRightToLeft
+        ? controlBox.right <= labelBox.left
+        : controlBox.left >= labelBox.right,
+    ).toBe(true);
+  },
+};
+
+/** Turned off: the control is disabled and the label dims with it. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("combobox")).toBeDisabled();
+    await expect(
+      canvasElement.querySelector('[data-slot="field"]'),
+    ).toHaveAttribute("data-disabled");
   },
 };
 
@@ -268,6 +329,23 @@ export const ValidatedWithAPlainForm: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "Base palette" }),
     ).toHaveFocus();
+  },
+};
+
+/** `error={true}` marks the control invalid with no empty message to point at. */
+export const ErrorWithoutAMessage: Story = {
+  args: { error: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole("combobox");
+    await expect(control).toHaveAttribute("aria-invalid", "true");
+    await expect(control).not.toHaveAttribute("aria-describedby");
+    await expect(
+      canvasElement.querySelector('[data-slot="field-error"]'),
+    ).toBeNull();
+    await expect(
+      canvasElement.querySelector('[data-slot="field"]'),
+    ).toHaveAttribute("data-invalid");
   },
 };
 

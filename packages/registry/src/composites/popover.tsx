@@ -1,9 +1,10 @@
 "use client";
 
 import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
-import type { ReactNode } from "react";
-import { IconButton } from "@/ui/base/icon-button";
+import type { ComponentProps, ReactNode, RefObject } from "react";
+import { CloseButton } from "@/ui/base/close-button";
 import {
+  ANCHOR_ARROW_CLASSES,
   useAnchoredPanel,
   type AnchorAlign,
   type AnchorSide,
@@ -12,6 +13,8 @@ import {
 import { useDismiss } from "@/lib/utils/dismiss";
 import { useReturnFocus } from "@/lib/utils/focus";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useControllableState } from "@/lib/utils/state";
 import {
   composeEventHandlers,
   FOCUSABLE_SELECTOR,
@@ -52,17 +55,45 @@ const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
   "3xl": { panel: "w-128 p-7", close: "md" },
 };
 
-/** Popover's props. */
-export interface PopoverProps {
+/** Popover's props, plus the panel's `<div>` attributes. */
+export interface PopoverProps extends Omit<
+  ComponentProps<"div">,
+  "children" | "title" | "onToggle"
+> {
   /**
    * The control that opens it, such as a Button. Popover renders it as given and adds
    * `aria-expanded`, `aria-controls` and a click that toggles the panel; its own `onClick` still runs first.
    */
   trigger: ReactNode;
-  /** Whether the panel is open. Keep it in your state and update it from `onOpenChange`. */
-  open: boolean;
+  /** Whether the panel is open, for a panel you control. Pair it with `onOpenChange`. */
+  open?: boolean;
+  /** Whether the panel is open at first, when `open` isn't passed. */
+  defaultOpen?: boolean;
   /** Called with the new open state when the trigger is clicked, or with `false` on Escape, an outside press or the close button. */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
+  /** Opens the panel while the pointer rests on the trigger, too, such as for a profile card. A click still opens and closes it. */
+  openOnHover?: boolean;
+  /**
+   * With `openOnHover`, milliseconds of hover before it opens.
+   * @default 300
+   */
+  delay?: number;
+  /**
+   * With `openOnHover`, milliseconds it stays after the pointer leaves, long enough to move onto the panel.
+   * @default 150
+   */
+  closeDelay?: number;
+  /**
+   * The space between the trigger and the panel, in pixels.
+   * @default 6
+   */
+  offset?: number;
+  /** Makes the panel at least as wide as the trigger. */
+  matchAnchorWidth?: boolean;
+  /** Draws a small arrow on the panel's edge, pointing at the trigger. */
+  arrow?: boolean;
+  /** The element to focus when the panel opens, in place of its first control. */
+  initialFocus?: RefObject<HTMLElement | null>;
   /** The panel's accessible name, which a screen reader reads on entering it. With `showLabel`, it's also the visible heading. */
   label: string;
   /** Shows `label` as a heading at the top of the panel, with a close button beside it. */
@@ -96,8 +127,16 @@ export interface PopoverProps {
  */
 export function Popover({
   trigger,
-  open,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
+  openOnHover = false,
+  delay = 300,
+  closeDelay = 150,
+  offset = 6,
+  matchAnchorWidth = false,
+  arrow = false,
+  initialFocus,
   label,
   showLabel = false,
   side = "bottom",
@@ -107,19 +146,64 @@ export function Popover({
   closeLabel = "Close",
   className,
   children,
+  ref,
+  ...props
 }: PopoverProps) {
   const id = useId();
   const panelId = `${id}-panel`;
   const anchorRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(panelRef, ref);
   const contentRef = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sizes = SIZES[size];
+  const [open, setOpen] = useControllableState(openProp, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
 
-  useAnchoredPanel(anchorRef, panelRef, { open, side, align });
+  /* A trigger that isn't an element gets no click, so the panel could never open. */
+  const isTriggerElement = isValidElement(trigger);
+  useEffect(() => {
+    if (isTriggerElement) return;
+    if (typeof process === "undefined" || process.env.NODE_ENV === "production")
+      return;
+    console.warn(
+      "Popover: `trigger` must be an element, such as a Button, so it can open the panel.",
+    );
+  }, [isTriggerElement]);
+
+  const placement = useAnchoredPanel(anchorRef, panelRef, {
+    open,
+    side,
+    align,
+    gap: offset,
+    matchAnchorWidth,
+  });
   useDismiss([anchorRef, panelRef], {
     open,
-    onDismiss: () => onOpenChange(false),
+    onDismiss: () => setOpen(false),
   });
+  /* Any change of state, a click included, cancels a pending hover open or close. */
+  useEffect(() => () => clearTimeout(hoverTimer.current), [open]);
+  const hoverOpen = () => {
+    clearTimeout(hoverTimer.current);
+    if (!open) hoverTimer.current = setTimeout(() => setOpen(true), delay);
+  };
+  const hoverClose = () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setOpen(false), closeDelay);
+  };
+  const hoverHandlers = openOnHover
+    ? {
+        onPointerEnter: (event: { pointerType: string }) => {
+          if (event.pointerType !== "touch") hoverOpen();
+        },
+        onPointerLeave: (event: { pointerType: string }) => {
+          if (event.pointerType !== "touch") hoverClose();
+        },
+      }
+    : {};
   useReturnFocus(open, { containerRef: panelRef });
 
   /* Focus goes in, because the panel holds controls — unlike a select, where the
@@ -141,12 +225,15 @@ export function Popover({
           isFocusable(element) ||
           (element.hasAttribute("autofocus") && isShown(element)),
       );
-    const first = findFirst(contentRef.current) ?? findFirst(panel);
+    const first =
+      initialFocus?.current ??
+      findFirst(contentRef.current) ??
+      findFirst(panel);
     // preventScroll: the panel is positioned a tick later, and would pull the page to where it waits.
     (first ?? panel).focus({ preventScroll: true });
-  }, [open]);
+  }, [open, initialFocus]);
 
-  const close = () => onOpenChange(false);
+  const close = () => setOpen(false);
 
   return (
     <>
@@ -155,6 +242,7 @@ export function Popover({
         /* The wrapper around the trigger, which the panel is placed against. */
         data-slot="popover-trigger"
         className="inline-flex"
+        {...hoverHandlers}
       >
         {/* The popup state and the click go on the trigger itself: assistive tech reads
 				    the state from the button, and its own Enter and Space click it. No
@@ -164,14 +252,14 @@ export function Popover({
               "aria-expanded": open,
               "aria-controls": panelId,
               onClick: composeEventHandlers(trigger.props.onClick, () =>
-                onOpenChange(!open),
+                setOpen(!open),
               ),
             })
           : trigger}
       </span>
 
       <div
-        ref={panelRef}
+        ref={mergedRef}
         popover="manual"
         id={panelId}
         /* The panel, a named group in the top layer. */
@@ -181,6 +269,8 @@ export function Popover({
         role="group"
         aria-label={label}
         tabIndex={-1}
+        {...hoverHandlers}
+        {...props}
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. The cap keeps a wide step on a
@@ -207,30 +297,15 @@ export function Popover({
             >
               {label}
             </p>
-            <IconButton
+            <CloseButton
               /* The close button beside the heading, shown with `showLabel`. */
               data-slot="popover-close"
               label={closeLabel}
-              variant="ghost"
-              tone="neutral"
               size={sizes.close}
               onClick={close}
               /* `xs` falls under 24px below the Compact density (2.5.8). */
               className={TARGET_FLOOR}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-            </IconButton>
+            />
           </div>
         )}
         <div
@@ -240,6 +315,17 @@ export function Popover({
         >
           {children}
         </div>
+        {arrow && (
+          <span
+            aria-hidden="true"
+            /* The arrow pointing at the trigger, on the edge facing it. */
+            data-slot="popover-arrow"
+            className={cn(
+              "absolute size-2.5 rotate-45 border-border bg-surface-raised forced-colors:hidden",
+              ANCHOR_ARROW_CLASSES[placement.side],
+            )}
+          />
+        )}
       </div>
     </>
   );

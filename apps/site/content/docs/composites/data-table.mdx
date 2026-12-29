@@ -1,6 +1,6 @@
 ---
 title: "DataTable"
-description: "Shows rows of records in a real `<table>`, with paging built in, sorting and selection that report to your code, and an optional search and filter toolbar."
+description: "Shows rows of records in a real `<table>`, with paging built in, sorting and selection that report to your code, columns the reader can hide or resize, and an optional search and filter toolbar."
 ---
 
 ```tsx preview
@@ -59,7 +59,7 @@ const columns: DataColumn<Pattern>[] = [
 
 The caption is required, because it's the table's name for screen readers. It stays hidden unless you set `showCaption`, since most tables already sit under a visible heading. `rowHeader: true` makes a column's cells name their rows, so a screen reader can say which row a cell is in.
 
-DataTable shows 10 rows a page by default and adds the page controls under the table. `pageSize` sets another number, as [Change the rows per page](#change-the-rows-per-page) shows. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
+DataTable frames the table and fills its header row, shows 10 rows a page and adds the page controls inside the frame. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
 
 ## When to use it
 
@@ -68,6 +68,8 @@ Use DataTable for records the reader compares across the same columns, such as o
 - **[CardGrid](/docs/composites/card-grid)** shows the same kind of rows as cards, for records with an image or that read better as a block than as a line.
 - **[Pagination](/docs/composites/pagination)** gives the page controls alone, for a list you lay out yourself.
 - **[useListControls](/docs/utilities/use-list-controls)** gives the search, filter, sort and paging state alone, for a list you build without DataTable.
+
+DataTable is a plain table the reader moves through with <kbd>Tab</kbd>, which suits records the reader reads and acts on. It has no arrow-key cell navigation and no cell editing.
 
 ## Examples
 
@@ -110,14 +112,15 @@ export default function SortTheRows() {
 }
 ```
 
-When your server pages the rows, send the sort with the request instead, so the whole list is sorted and not only the page on screen.
+`sortDescFirst: true` on a column starts its sort descending, then ascending, such as for a date or a price, so "newest first" takes one click. When your server pages the rows, send the sort with the request instead, so the whole list is sorted and not only the page on screen.
 
-### Select rows
+### Select rows and act on them
 
-`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store. `rowLabel` is required with selection and names each row's checkbox:
+`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store, and `rowLabel` names each row's checkbox. `selectionActions` returns the actions for the selected rows, shown in a bar above them with the count while any row is selected:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { DataTable } from "@/ui/composites/data-table";
 import { columns, patterns } from "./patterns";
 
@@ -133,43 +136,55 @@ export default function SelectRows() {
       selectedIds={selected}
       onSelectionChange={setSelected}
       rowLabel={(pattern) => `Select ${pattern.name}`}
+      getSelectionDisabledReason={(pattern) =>
+        pattern.stock === 0 ? "Out of stock" : undefined
+      }
+      selectionActions={(ids) => (
+        <Button size="sm" variant="outline" onClick={() => setSelected([])}>
+          Mark {ids.length} as sold
+        </Button>
+      )}
     />
   );
 }
 ```
 
-### Stop some rows from being selected
+`getSelectionDisabledReason` returns why a row can't be selected, or `undefined` when it can. The row keeps its checkbox, disabled, with the reason in its name and in a [Tooltip](/docs/composites/tooltip), and the header checkbox skips it.
 
-`getSelectionDisabledReason` returns why a row can't be selected, or `undefined` when it can. The row keeps its checkbox, disabled, with the reason in its name and in a [Tooltip](/docs/composites/tooltip), and the header checkbox skips it:
+### Open a row or act on it
+
+`rowHref` returns the address each row opens. The cell in the `rowHeader` column holds a real link stretched across the row, so a click anywhere on the row follows it, and ⌘-click, middle-click and copying the link work as on any link. `onRowAction` does the same with a button, for a row that opens a drawer or runs code rather than going to a page:
 
 ```tsx preview
 import { useState } from "react";
 import { DataTable } from "@/ui/composites/data-table";
 import { columns, patterns } from "./patterns";
 
-export default function SomeRowsLocked() {
-  const [selected, setSelected] = useState<string[]>([]);
+export default function OpenARow() {
+  const [opened, setOpened] = useState("");
 
   return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={columns}
-      rows={patterns}
-      rowKey={(pattern) => pattern.id}
-      selectedIds={selected}
-      onSelectionChange={setSelected}
-      rowLabel={(pattern) => `Select ${pattern.name}`}
-      getSelectionDisabledReason={(pattern) =>
-        pattern.stock === 0 ? "Out of stock" : undefined
-      }
-    />
+    <div className="grid w-full gap-2">
+      <DataTable
+        caption="Patterns for sale"
+        columns={columns}
+        rows={patterns}
+        rowKey={(pattern) => pattern.id}
+        onRowAction={(pattern) => setOpened(pattern.name)}
+      />
+      <p className="text-sm">
+        {opened ? `Opened ${opened}.` : "No row opened."}
+      </p>
+    </div>
   );
 }
 ```
 
+Both need a `rowHeader` column, and DataTable warns in development when there's none. Only rows that open or act take a tint on hover.
+
 ### Add actions to each row
 
-`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `labels.rowActions` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
+`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `labels.rowActions` names. Controls there and the row checkboxes sit above a row link or action, so pressing one doesn't open the row. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -198,30 +213,38 @@ export default function RowActions() {
 }
 ```
 
-### Open a page from each row
+### Let the reader hide and resize columns
 
-`rowHref` returns the address each row opens. The cell in the `rowHeader` column holds a real link stretched across the row, so a click anywhere on the row follows it, and ⌘-click, middle-click and copying the link work as on any link. Controls in `rowActions` or a checkbox sit above it, so clicking one doesn't follow the link.
+`hideable: true` on a column lists it in a columns menu, where the reader shows or hides it; a `rowHeader` column always shows. `resizable: true` adds a handle to the header's edge that drags, or moves 16 pixels at a press of an arrow key, down to the column's `minWidth`:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
 import { columns, patterns } from "./patterns";
 
-export default function RowLinks() {
+const adjustableColumns = columns.map((column) =>
+  column.rowHeader
+    ? { ...column, resizable: true }
+    : { ...column, hideable: true, resizable: true },
+);
+
+export default function HideAndResize() {
   return (
     <DataTable
       caption="Patterns for sale"
-      columns={columns}
+      columns={adjustableColumns}
       rows={patterns}
       rowKey={(pattern) => pattern.id}
-      rowHref={(pattern) => `#${pattern.id}`}
+      defaultHiddenColumns={["market"]}
     />
   );
 }
 ```
 
+The menu sits in the toolbar with `list`, and in a row above the table without it. `hiddenColumns` with `onHiddenColumnsChange`, and `columnWidths` with `onColumnWidthsChange`, keep them in your state, such as to save the reader's layout. `DataTableColumnsMenu` renders the menu alone, for a toolbar of your own.
+
 ### Change the rows per page
 
-`pageSize` sets how many rows a page shows. `pageSizeOptions` adds a control under the table for the reader to choose, and a new choice goes back to page one.
+`defaultPageSize` sets how many rows a page shows. `pageSizeOptions` adds a control under the table for the reader to choose, and a new choice goes back to page one:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -241,9 +264,11 @@ export default function RowsPerPage() {
 }
 ```
 
+`pageSize` with `onPageSizeChange` keeps the size in your state.
+
 ### Page on your server
 
-When your server pages the list, pass `page` and only that page's rows, and DataTable stops slicing. `totalCount` gives the count for the page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead of `totalCount`, and the controls show only Previous and Next.
+When your server pages the list, pass `page` and only that page's rows, and DataTable stops slicing. `totalCount` gives the count for the page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead of `totalCount`, and the controls show only Previous and Next:
 
 ```tsx preview
 import { useState } from "react";
@@ -272,9 +297,11 @@ export default function ServerPaging() {
 }
 ```
 
+The new page's range is announced once its rows arrive, not when the reader asks.
+
 ### Show totals in a footer
 
-A column's `footer` returns its footer cell, given every row you passed. DataTable puts the footer cells in a `<tfoot>`, so a screen reader reads them as the table's footer and not as another record.
+A column's `footer` returns its footer cell, given every row you passed. DataTable puts the footer cells in a `<tfoot>`, so a screen reader reads them as the table's footer and not as another record:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -306,63 +333,41 @@ export default function Totals() {
 }
 ```
 
-### Set the density
+### Choose the look and density
 
-`size` sets the cell padding and text size together, from `xs` to `3xl`, and defaults to `md`. A smaller size fits more rows on screen.
-
-```tsx preview
-import { DataTable } from "@/ui/composites/data-table";
-import { columns, patterns } from "./patterns";
-
-const SIZES = ["xs", "md", "xl"] as const;
-
-export default function Density() {
-  return (
-    <div className="grid w-full gap-8">
-      {SIZES.map((size) => (
-        <DataTable
-          key={size}
-          caption={`Patterns at size ${size}`}
-          showCaption
-          size={size}
-          columns={columns}
-          rows={patterns.slice(0, 3)}
-          rowKey={(pattern) => pattern.id}
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-### Choose which rules show
-
-`borders` sets the lines the table draws: `none`, `rows` between rows (the default), or `all` around every cell. With `all`, the table's corners follow `radius`, worked out from your [style](/docs/theming/styles)'s `--radius`.
+`variant="plain"` drops the frame and the header fill, for a table inside a card that frames it already. `borders` sets the rules: `none`, `rows` between rows, the default, or `all` around every cell. `size` sets the cell padding and text together, from `xs` to `3xl`, and defaults to `md`:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
 import { columns, patterns } from "./patterns";
 
-const BORDERS = ["none", "rows", "all"] as const;
-
-export default function Borders() {
+export default function Looks() {
   return (
     <div className="grid w-full gap-8">
-      {BORDERS.map((borders) => (
-        <DataTable
-          key={borders}
-          caption={`Borders set to ${borders}`}
-          showCaption
-          borders={borders}
-          columns={columns}
-          rows={patterns.slice(0, 3)}
-          rowKey={(pattern) => pattern.id}
-        />
-      ))}
+      <DataTable
+        caption="Plain, small"
+        showCaption
+        variant="plain"
+        size="sm"
+        columns={columns}
+        rows={patterns.slice(0, 3)}
+        rowKey={(pattern) => pattern.id}
+      />
+      <DataTable
+        caption="Every rule, large"
+        showCaption
+        borders="all"
+        size="lg"
+        columns={columns}
+        rows={patterns.slice(0, 3)}
+        rowKey={(pattern) => pattern.id}
+      />
     </div>
   );
 }
 ```
+
+`radius` sets the frame's corners, worked out from your [style](/docs/theming/styles)'s `--radius`. `headerFilled` and `footerFilled` turn the fills on or off whatever the variant, and `striped` tints every other row.
 
 ### Keep the header in view
 
@@ -389,7 +394,7 @@ export default function StickyHeader() {
 
 ### Hold the column widths
 
-By default the browser sizes the columns to the page on screen, so they can shift as the reader pages. A `width` on any column switches the table to a fixed layout, so the columns hold still. `nowrap` keeps a column's values on one line, for dates, codes and amounts; text in every other column wraps.
+By default the browser sizes the columns to the page on screen, so they can shift as the reader pages. A `width` on any column switches the table to a fixed layout, so the columns hold still. `nowrap` keeps a column's values on one line, for dates, codes and amounts, and `align` lines a column up at its `start`, `center` or `end`:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -406,6 +411,7 @@ const fixedColumns = columns.map((column) => ({
   ...column,
   width: WIDTHS[column.id],
   nowrap: column.id === "price",
+  align: column.id === "market" ? ("center" as const) : column.align,
 }));
 
 export default function ColumnWidths() {
@@ -423,7 +429,7 @@ export default function ColumnWidths() {
 
 ### Show loading and busy states
 
-`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first fetch when there are no rows to show. `busy` is for a fetch that replaces rows already on screen, such as a new page or filter: the rows stay, dimmed and inert, so the table doesn't flicker, and `labels.busy` is announced.
+`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first fetch when there are no rows to show. `loading="skeleton"` draws placeholder rows in the table's own shape instead, so nothing moves when the rows arrive. `busy` is for a fetch that replaces rows already on screen, such as a new page or filter: the rows stay, dimmed and inert, and `labels.busy` is announced:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -437,7 +443,7 @@ export default function LoadingAndBusy() {
         columns={columns}
         rows={[]}
         rowKey={(pattern) => pattern.id}
-        loading
+        loading="skeleton"
         labels={{ loading: "Loading patterns" }}
       />
       <DataTable
@@ -453,22 +459,7 @@ export default function LoadingAndBusy() {
 }
 ```
 
-### Hold the table's shape while it loads
-
-`DataTableSkeleton` draws the table's shape in placeholder bars, with the same widths and density as the table, so nothing moves when the rows arrive. Use it as a `<Suspense>` fallback or for a first fetch, passing it the same `columns` and `size` as the table. It only needs `columns` to know how many there are; the `width` and `align` from the table's own columns are what make it line up exactly. It's hidden from screen readers, so mark the area as loading yourself, such as with `aria-busy`:
-
-```tsx preview
-import { DataTableSkeleton } from "@/ui/composites/data-table";
-import { columns } from "./patterns";
-
-export default function Skeleton() {
-  return (
-    <div aria-busy="true" className="w-full">
-      <DataTableSkeleton columns={columns} rows={4} />
-    </div>
-  );
-}
-```
+`spinner={false}` drops the spinner over busy rows, and `spinnerSize` sets its size. `DataTableSkeleton` draws the same placeholder on its own, such as for a `<Suspense>` fallback; give it the table's `columns` and `size`, and mark the area as loading yourself, since it's hidden from screen readers.
 
 ### Write your own empty state
 
@@ -498,7 +489,7 @@ export default function Empty() {
 
 `list` takes the state from [useListControls](/docs/utilities/use-list-controls) and draws a toolbar above the table: a title, a search box, and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing offers a way to clear it, and the result count is announced. DataTable's sort and paging run through the same state.
 
-The list still doesn't filter the rows itself. `list.params` holds the search, filters, sort and page for your fetch, and you pass the rows it returns with `totalCount`. Here `queryPatterns` stands in for that fetch. `titleAs` sets the title's heading level to fit your page.
+The list still doesn't filter the rows itself. `list.params` holds the search, filters, sort and page for your fetch, and you pass the rows it returns with `totalCount`. Here `queryPatterns` stands in for that fetch, and `headingLevel` sets the title's heading level:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -545,7 +536,7 @@ export default function SearchAndFilter() {
 
 ### Build your own toolbar
 
-`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. Each part reads the same `list`. `false` removes the toolbar, and `chips` and `pageBar` take a replacement or `false` the same way.
+`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, `DataTableSortMenu` and `DataTableColumnsMenu`. Each part reads the same `list`. `false` removes the toolbar, and `chips` and `pageBar` take a replacement or `false` the same way:
 
 ```tsx preview
 import {
@@ -601,7 +592,7 @@ export default function OwnToolbar() {
 
 ### Change the words
 
-`labels` replaces DataTable's words, such as for an app in another language. Each one you leave out keeps its English default. It holds the table's own words, such as `loading` and `selectAll`, the paging's, such as `pageSize` and the page controls' names, and the list's, such as `noMatchesTitle`. An entry that holds a number is a function, so your language's word order and plurals stay yours:
+`labels` replaces DataTable's words, such as for an app in another language. Each one you leave out keeps its English default. It holds the table's own words, such as `loading`, `selectAll` and `columns`, the paging's, such as `pageSize` and the page controls' names, and the list's, such as `noMatchesTitle`. An entry that holds a number is a function, so your language's word order and plurals stay yours:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -628,11 +619,13 @@ export default function Words() {
 }
 ```
 
-[Change default text](/docs/guides/default-text) covers translating every component in your app.
+The range line gets `0` for both rows on a page with none, so it never reads "11 to 10". `locale` writes the numbers in the range line, the selection count and the result count in another language, such as `"de-DE"` for "1–10 of 12.500", while the words stay yours to replace in `labels`. [Change default text](/docs/guides/default-text) covers translating every component in your app.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first column sits at the right, columns with `align: "end"` line up at the left, and the page controls move to the left end of the bar. This example uses Arabic headers and values ("Pattern", "Dyer" and "Price", with "Moon and stars", "Stitched waves" and "Folded squares", and the caption "Patterns for sale"), with `lang="ar"` so screen readers pronounce them in Arabic. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+In a right-to-left (RTL) layout, the first column sits at the right, columns with `align: "end"` line up at the left, resize handles sit at each header's left edge, and the page controls move to the left end of the bar. The range line keeps its numbers in order.
+
+This example's Arabic headers and values are "Pattern", "Dyer" and "Price", with "Moon and stars", "Stitched waves" and "Folded squares", and the caption "Patterns for sale", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { DataTable, type DataColumn } from "@/ui/composites/data-table";
@@ -708,37 +701,39 @@ export function English() {
 DataTable handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - It renders a real `<table>` with a `<caption>`, header cells scoped to their column, and row headers scoped to their row, so a screen reader can say which column and row a cell is in.
-- The table sits in a scrolling region named after the caption, which takes keyboard focus, so a keyboard user can scroll to columns that overflow.
+- The table sits in a region named after the caption. While its columns or rows overflow, the region takes keyboard focus, so a keyboard user can scroll them; while they don't, it adds no tab stop.
 - A sortable header is a button, and only the sorted column carries `aria-sort`.
-- The header checkbox shows a mixed state when some rows are selected, and a status message announces how many rows are selected.
+- The header checkbox shows a mixed state when some rows are selected, and a status message announces how many rows are selected. The selection bar's count is shown but not read again.
 - A row that can't be selected keeps a disabled checkbox with the reason in its name.
+- A row link or row action is a real link or button in the row header cell, named by it, and its focus ring outlines the whole row.
+- The columns menu is a menu of checkbox items, and each resize handle is a focusable separator named "Resize" with the column's header, with its width as its value.
 - The actions column has a hidden header, named with `labels.rowActions`.
-- A row link's focus ring outlines the whole row, and a row focused under a sticky header scrolls clear of it.
-- With `busy`, the rows can't be clicked or focused, and the new page's range is announced when it arrives.
+- With `busy`, the rows can't be clicked or focused, and the new page's range is announced when it arrives. A skeleton announces `labels.loading`.
 - With `list`, the number of results is announced after a search, filter or page change, without moving focus.
+- The range line is isolated, so a right-to-left page keeps its numbers in order.
 
 Your part:
 
 - Write a `caption` that says what the rows are, such as "Orders this week".
 - Set `rowHeader: true` on the column that names each row.
 - Write a `rowLabel` that names each row, such as "Select order 1042".
-- Name each control in `rowActions` after its row.
+- Name each control in `rowActions` and `selectionActions` after what it acts on.
 - Return formatted text from `cell`, such as a price with its currency, and don't show meaning by color alone.
 
 ### Keyboard
 
 These keys work on the table's parts:
 
-| Key              | What it does                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves through the scrolling region, then each sort button, checkbox, row link, row action and page control. |
-| <kbd>Enter</kbd> | Sorts by a focused header, follows a focused row link, or presses a focused page control.                   |
-| <kbd>Space</kbd> | Sorts by a focused header, or ticks a focused checkbox.                                                     |
-| Arrow keys       | Scroll the table when the scrolling region has focus.                                                       |
+| Key                               | What it does                                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                    | Moves through the scrolling region while it scrolls, then each sort button, resize handle, checkbox, row link, row action and page control. |
+| <kbd>Enter</kbd>                  | Sorts by a focused header, opens a focused row link or row action, or presses a focused page control.                                       |
+| <kbd>Space</kbd>                  | Sorts by a focused header, presses a row action, or ticks a focused checkbox.                                                               |
+| <kbd>Left</kbd>, <kbd>Right</kbd> | On a resize handle, narrow or widen the column. Elsewhere, scroll the table when the scrolling region has focus.                            |
 
 ## Styling
 
-`className` styles the box that holds the table and its paging bar, so a background or border there covers both. `tableClassName` styles the `<table>` alone. Both are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash:
+`className` styles the box that holds the table and its paging bar, in every state, so a background or border there covers both. `tableClassName` styles the `<table>` alone. Both are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash:
 
 ```tsx
 <DataTable
@@ -759,7 +754,7 @@ To change every table, target its parts in your `overrides.css`; [Slots](#slots)
 }
 ```
 
-DataTable is your own file in `ui/composites/data-table.tsx`, so you can also edit it directly. To change DataTable for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+DataTable is your own file in `ui/composites/data-table.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -775,21 +770,22 @@ DataTable is your own file in `ui/composites/data-table.tsx`, so you can also ed
 
 DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                         | Used for                                                                   |
-| ----------------------------- | -------------------------------------------------------------------------- |
-| `--border`, `--border-strong` | The rules between rows and cells, and the header and outer rules           |
-| `--bg`                        | The sticky header's background                                             |
-| `--bg-subtle`                 | The stripe on every other row, with `striped`                              |
-| `--bg-inset`                  | The header and column footer fills, with `headerFilled` and `footerFilled` |
-| `--neutral-soft`              | A row's hover                                                              |
-| `--accent-soft`               | A selected row                                                             |
-| `--text`, `--muted`           | Header and cell text, and the visible caption                              |
-| `--subtle`                    | The sort arrows                                                            |
-| `--nav-item-hover`            | A sort button's hover                                                      |
-| `--border-focus`              | The focus ring on the scrolling region, sort buttons and row links         |
-| `--radius`                    | The outer corners, at every `radius` step                                  |
-| `--type-root`, `--type-ratio` | The text size at each `size`                                               |
-| `--density`                   | The cell padding at each `size`                                            |
+| Token                         | Used for                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `--border`, `--border-strong` | The rules between rows and cells, the frame, and the resize handles           |
+| `--bg`                        | The sticky header's background                                                |
+| `--bg-subtle`                 | The stripe on every other row, with `striped`                                 |
+| `--bg-inset`                  | The header and column footer fills                                            |
+| `--neutral-soft`              | The hover on a row that opens or acts                                         |
+| `--accent-soft`               | A selected row, and the selection bar                                         |
+| `--accent`, `--accent-text`   | A resize handle on hover, and the selection bar's count                       |
+| `--text`, `--muted`           | Header and cell text, and the visible caption                                 |
+| `--subtle`                    | The sort arrows                                                               |
+| `--nav-item-hover`            | A sort button's hover                                                         |
+| `--border-focus`              | The focus ring on the scrolling region, sort buttons, resize handles and rows |
+| `--radius`                    | The outer corners, at every `radius` step                                     |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                                  |
+| `--density`                   | The cell padding at each `size`                                               |
 
 ### Types and exports
 
@@ -803,11 +799,5 @@ DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token
   </Card>
   <Card title="useListControls" href="/docs/utilities/use-list-controls">
     The search, filter, sort and paging state behind a list's toolbar.
-  </Card>
-  <Card title="Pagination" href="/docs/composites/pagination">
-    The page controls on their own, for a list you lay out yourself.
-  </Card>
-  <Card title="Show data in a table" href="/docs/guides/tables">
-    Choosing and connecting a table to your data.
   </Card>
 </Cards>

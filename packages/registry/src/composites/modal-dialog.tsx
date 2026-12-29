@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { MouseEvent, ReactNode, Ref, RefObject } from "react";
-import { IconButton } from "@/ui/base/icon-button";
+import { CloseButton } from "@/ui/base/close-button";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
@@ -24,7 +24,20 @@ export interface ModalDialogOptions {
   onClose: () => void;
   /** The element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** The element to focus when the dialog closes, in place of the one that had focus before it opened. */
+  finalFocus?: RefObject<HTMLElement | null>;
 }
+
+/** The values of a close reason: how the reader closed a panel. */
+export const PANEL_CLOSE_REASONS = [
+  "close-button",
+  "backdrop",
+  "escape",
+  "cancel",
+  "swipe",
+] as const;
+/** How the reader closed a panel: its close button, a backdrop click, Escape, an AlertDialog's cancel button, or a swipe on a bottom Drawer. */
+export type PanelCloseReason = (typeof PANEL_CLOSE_REASONS)[number];
 
 /**
  * Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes
@@ -36,7 +49,7 @@ export interface ModalDialogOptions {
  */
 export function useModalDialog(
   dialogRef: RefObject<HTMLDialogElement | null>,
-  { open, onClose, initialFocus }: ModalDialogOptions,
+  { open, onClose, initialFocus, finalFocus }: ModalDialogOptions,
 ) {
   const opener = useRef<HTMLElement | null>(null);
   const isOpenRequested = useRef(open);
@@ -70,11 +83,12 @@ export function useModalDialog(
       if (dialog.open) return;
       /* Only when the app still thinks it's open: a close the app asked for is not news. */
       if (isOpenRequested.current) onClose();
-      if (opener.current?.isConnected) opener.current.focus();
+      const target = finalFocus?.current ?? opener.current;
+      if (target?.isConnected) target.focus();
     };
     dialog.addEventListener("close", onNativeClose);
     return () => dialog.removeEventListener("close", onNativeClose);
-  }, [dialogRef, onClose]);
+  }, [dialogRef, onClose, finalFocus]);
 
   /* Hidden but still mounted (React's <Activity>, a cached route), the effects clean up
 	   while the <dialog> stays in the page, modal, leaving everything behind it inert. */
@@ -194,6 +208,10 @@ export interface PanelAxes {
    * @default true
    */
   closeOnBackdrop?: boolean;
+  /** The control to focus when the panel opens, in place of the panel's own first choice. */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /** The control to focus when the panel closes, in place of the one that opened it, such as when that one is gone. */
+  finalFocus?: RefObject<HTMLElement | null>;
   /** Classes for the `<dialog>` element, merged with the panel's own. */
   className?: string;
   /** A ref to the `<dialog>` element. */
@@ -203,7 +221,7 @@ export interface PanelAxes {
 /* Placing it from the panel meant reserving room across the whole panel, which pushed the
    body and the footer in from the edge as well. */
 /**
- * The panel's close button, an IconButton with an X icon. `ModalPanel` hands it to its
+ * The panel's close button, a CloseButton. `ModalPanel` hands it to its
  * children to place, since only the component built on it knows what the button sits beside.
  */
 export function PanelClose({
@@ -213,6 +231,7 @@ export function PanelClose({
   onClose,
   className,
   "data-slot": slot,
+  "data-initial-focus": initialFocusMark,
 }: {
   /** The button's accessible name. */
   label: string;
@@ -226,13 +245,14 @@ export function PanelClose({
   className?: string;
   /** The button's `data-slot`, named for the component built on the panel. */
   "data-slot": string;
+  /** Marks the button as where focus starts when the panel opens. */
+  "data-initial-focus"?: string;
 }) {
   return (
-    <IconButton
+    <CloseButton
       data-slot={slot}
+      data-initial-focus={initialFocusMark}
       label={label}
-      variant="ghost"
-      tone="neutral"
       size={size}
       /* aria-disabled, not disabled: a button disabled while focused drops focus to
          the page (2.4.3), so it stays focusable and swallows the press instead. */
@@ -242,20 +262,7 @@ export function PanelClose({
       }}
       /* The `xs` button falls under 24px below the Compact density (2.5.8). */
       className={cn(TARGET_FLOOR, className)}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </svg>
-    </IconButton>
+    />
   );
 }
 
@@ -263,16 +270,14 @@ export function PanelClose({
 export interface ModalPanelProps extends PanelAxes {
   /** Whether the panel is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` when the reader closes the panel: the close button, a backdrop click or Escape. */
-  onOpenChange: (open: boolean) => void;
+  /** Called with `false` and how the reader closed the panel: the close button, a backdrop click or Escape. */
+  onOpenChange: (open: boolean, reason?: PanelCloseReason) => void;
   /** The panel's accessible name, for a panel with no heading to name it. */
   label?: string;
   /** The id of a heading inside the panel that names it. Used instead of `label` when set. */
   labelledBy?: string;
   /** The id of the element that describes the panel, read after its name. */
   describedBy?: string;
-  /** A ref to the control that takes focus when the panel opens, in place of one marked `data-initial-focus`. */
-  initialFocus?: RefObject<HTMLElement | null>;
   /** Padding classes that replace the panel's own, for a component that pads its own regions. */
   padding?: string;
   /**
@@ -283,8 +288,8 @@ export interface ModalPanelProps extends PanelAxes {
   layout?: string;
   /** Attributes for the `<dialog>` element itself: its `data-slot`, named for the component built on the panel, and any other. */
   dialogProps: { "data-slot": string } & Record<string, string | undefined>;
-  /** The close button's `data-slot`, named for the component built on the panel. */
-  closeProps: { "data-slot": string };
+  /** The close button's `data-slot`, named for the component built on the panel, and whether focus starts on it. */
+  closeProps: { "data-slot": string; "data-initial-focus"?: string };
   /**
    * The panel's content, or a function given the close button to place, which is `null`
    * when the panel has none. The panel decides whether there's a button and its size.
@@ -304,6 +309,7 @@ export function ModalPanel({
   labelledBy,
   describedBy,
   initialFocus,
+  finalFocus,
   width = "lg",
   radius = "lg",
   size = "md",
@@ -326,8 +332,14 @@ export function ModalPanel({
   const sizes = PANEL_SIZE[size];
   const closable = dismissible && !hideClose;
 
-  const close = () => onOpenChange(false);
-  useModalDialog(dialogRef, { open, onClose: close, initialFocus });
+  const close = (reason: PanelCloseReason) => onOpenChange(false, reason);
+  /* The dialog closes itself only on Escape; every other way out is a handler below. */
+  useModalDialog(dialogRef, {
+    open,
+    onClose: () => close("escape"),
+    initialFocus,
+    finalFocus,
+  });
 
   return (
     <dialog
@@ -343,7 +355,9 @@ export function ModalPanel({
 			   on the dialog itself, where capture and bubble are the same moment. */
       onClickCapture={(event) => {
         if (dismissible && !busy && closeOnBackdrop) {
-          backdropClose(event, pressedOnBackdropRef.current, close);
+          backdropClose(event, pressedOnBackdropRef.current, () =>
+            close("backdrop"),
+          );
         }
       }}
       /* The platform fires cancel for Escape; preventing it is what holds a panel
@@ -387,7 +401,7 @@ export function ModalPanel({
                 label={closeLabel}
                 size={sizes.close}
                 disabled={busy}
-                onClose={close}
+                onClose={() => close("close-button")}
               />
             ) : null,
           )

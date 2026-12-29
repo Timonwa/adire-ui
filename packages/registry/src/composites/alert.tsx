@@ -15,11 +15,25 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 import { ButtonToneContext } from "@/ui/base/button";
-import { IconButton, type IconButtonSize } from "@/ui/base/icon-button";
+import { CloseButton } from "@/ui/base/close-button";
+import type { IconButtonSize } from "@/ui/base/icon-button";
 import { LiveText } from "@/ui/composites/live-shared";
 
-/** How the alert is painted: `solid` fills it with the tone, `soft` tints it and `outline` draws a border. */
-export type AlertVariant = "solid" | "soft" | "outline";
+/** The values of `variant`: how the alert is painted. */
+export const ALERT_VARIANTS = ["solid", "soft", "outline", "surface"] as const;
+/** How the alert is painted: `solid` fills it with the tone, `soft` tints it, `outline` draws a border and `surface` does both. */
+export type AlertVariant = (typeof ALERT_VARIANTS)[number];
+
+/* surface is the soft tint with a border in the tone. */
+const SURFACE_BORDERS: Record<AlertTone, string> = {
+  primary: "border border-accent",
+  secondary: "border border-secondary",
+  neutral: "border border-border-strong",
+  success: "border border-success",
+  warning: "border border-warning-border",
+  danger: "border border-danger",
+  info: "border border-info",
+};
 /** The color family, from `primary` to `info`. The four status tones also bring their own icon. */
 export type AlertTone = Tone;
 /** The size steps, from `xs` to `3xl`: padding, gaps, text and icon size together. */
@@ -138,12 +152,12 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   /**
    * How a screen reader announces the alert when it appears. Keep `off` for an alert on the
    * page at load, use `polite` for results and `assertive` only for errors that interrupt.
-   * @default "assertive" for a danger alert that scrolls into view, "off" otherwise
+   * @default "assertive" for a danger alert with `reveal`, "off" otherwise
    */
   live?: AlertLive;
   /**
-   * Scrolls the alert into view when it appears, so an error below the fold is seen.
-   * @default true for `tone="danger"`, false otherwise
+   * Scrolls the alert into view when it appears, such as an error from a form submitted
+   * below the fold. A danger alert that reveals itself also announces, unless `live` says otherwise.
    */
   reveal?: boolean;
   /**
@@ -197,8 +211,9 @@ export function Alert({
   ...props
 }: AlertProps) {
   /* Derived here, not as defaults: the React Compiler can't reorder defaults that read
-     other props. A danger alert scrolls into view and speaks up unless told otherwise. */
-  const reveal = revealProp ?? tone === "danger";
+     other props. No alert scrolls on its own: one already on the page at load, or on
+     every navigation back, would jump the page. A danger alert that reveals speaks up. */
+  const reveal = revealProp ?? false;
   const isUrgent = tone === "danger" && reveal;
   const live = liveProp ?? (isUrgent ? "assertive" : "off");
   const mergedRef = useMergedRefs(
@@ -245,7 +260,9 @@ export function Alert({
         sizes.box,
         sizes.gap,
         TEXT_CLASSES[size],
-        MESSAGE_TONE_CLASSES[variant][tone],
+        variant === "surface"
+          ? cn(MESSAGE_TONE_CLASSES.soft[tone], SURFACE_BORDERS[tone])
+          : MESSAGE_TONE_CLASSES[variant][tone],
         RADIUS_CLASSES[radius],
         /* forced-colors drops the background, so the tone would vanish; the
 				   border keeps the banner readable as a distinct block. */
@@ -305,31 +322,16 @@ export function Alert({
       {/* The button is taller than a line; it overflows this box into the padding, centered. */}
       {onOpenChange && (
         <span className="flex h-lh shrink-0 items-center">
-          <IconButton
+          <CloseButton
             label={closeLabel}
             onClick={() => onOpenChange(false)}
-            variant="ghost"
-            tone="neutral"
             size={sizes.dismiss}
             /* currentColor: a fixed tone disappears on a solid surface. */
             className={cn(
               "shrink-0 text-current hover:bg-current/10 focus-visible:outline-current",
               sizes.dismissIcon,
             )}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </IconButton>
+          />
         </span>
       )}
     </div>

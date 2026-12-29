@@ -55,7 +55,7 @@ export interface InputGroupBaseProps extends Omit<
 > {
   /** A hint under the frame. Screen readers read it with the input and with a select inside, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the input and a select inside, and the danger border on the frame. */
+  /** An error message under the hint. It sets `aria-invalid` on the input and a select inside, and the danger border on the frame. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the frame's height and the text size together, on the same steps as Input. */
   size?: InputGroupSize;
@@ -111,12 +111,14 @@ export function InputGroup({
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
-  const hasHelper = Boolean(error || description);
+  /* `error={true}` marks the input invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
+  const hasHelper = Boolean(errorText || description);
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
   );
   const addonClasses = cn(
     /* Stretched, so a Button or a select inside fills the frame's height. */
@@ -134,8 +136,10 @@ export function InputGroup({
         className={cn(
           "flex w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-field transition-colors",
           "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
-          error &&
-            "border-danger focus-within:border-danger focus-within:ring-danger-soft",
+          /* From the attribute, so a form library that sets only aria-invalid gets the look. */
+          "has-aria-invalid:border-danger has-aria-invalid:focus-within:border-danger has-aria-invalid:focus-within:ring-danger-soft",
+          /* On the frame, not the wrapper, so a group with no label dims too. */
+          disabled && "opacity-70",
         )}
       >
         {start && (
@@ -158,7 +162,8 @@ export function InputGroup({
           className={cn(
             FIELD_HEIGHT_CLASSES[size],
             BARE_CONTROL,
-            "min-w-0 flex-1",
+            /* The frame already dims when disabled; the forms layer's dim on the input would fade it twice. */
+            "min-w-0 flex-1 disabled:opacity-100",
             FIELD_TEXT_CLASSES[size],
             className,
           )}
@@ -180,7 +185,7 @@ export function InputGroup({
   if (!label && !hasHelper) return field;
 
   return (
-    <span className={cn("block", disabled && "opacity-70")}>
+    <span className="block">
       {label && (
         <label
           htmlFor={inputId}
@@ -188,6 +193,7 @@ export function InputGroup({
           data-slot="input-group-label"
           className={cn(
             "mb-1.5 block font-medium text-text",
+            disabled && "opacity-70",
             FIELD_LABEL_CLASSES[size],
           )}
         >
@@ -210,19 +216,18 @@ export function InputGroup({
           {description}
         </span>
       )}
-      {error && (
+      {errorText && (
         <span
           id={errorId}
           /* The error message under the hint. */
           data-slot="input-group-error"
-          /* An error that appears after submit must announce itself. */
-          role="alert"
+          /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
           className={cn(
             "mt-1.5 block text-danger-text",
             FIELD_HELPER_CLASSES[size],
           )}
         >
-          {error}
+          {errorText}
         </span>
       )}
     </span>
@@ -279,7 +284,8 @@ export function InputGroupSelect({
         /* The frame shows focus for the group, so the select also rings itself when the
            keyboard reaches it: otherwise only the caret's absence says focus moved. */
         FOCUS_RING_INSET,
-        "text-text focus-visible:outline-solid",
+        /* The frame already dims when disabled; a second dim would fade it twice. */
+        "text-text focus-visible:outline-solid disabled:opacity-100",
         ADDON_PADDING[group.size].select,
         className,
       )}

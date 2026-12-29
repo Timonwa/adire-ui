@@ -5,6 +5,7 @@ import { EmptyState } from "@/ui/composites/empty-state";
 import { Lightbox } from "@/ui/composites/lightbox";
 import {
   type Photo,
+  PHOTO_GRID_LAYOUTS,
   PHOTO_GRID_RADII,
   PhotoGrid,
 } from "@/ui/composites/photo-grid";
@@ -100,6 +101,15 @@ const meta = {
   },
   argTypes: {
     photos: { control: false, description: "The photos, in order" },
+    layout: {
+      control: "inline-radio",
+      options: [...PHOTO_GRID_LAYOUTS],
+      description: "Rows that fill the width, equal columns, or a masonry wall",
+    },
+    columns: {
+      control: "number",
+      description: "How many columns `columns` and `masonry` use",
+    },
     label: {
       control: "text",
       description: "The gallery region's accessible name",
@@ -240,6 +250,26 @@ export const Busy: Story = {
   },
 };
 
+/** `columns` lays the photos in columns of equal width, filled in order. */
+export const Columns: Story = {
+  args: { layout: "columns", columns: 3 },
+};
+
+/** `masonry` fills the shortest column first, for photos of very different heights. */
+export const Masonry: Story = {
+  args: { layout: "masonry", columns: 3 },
+};
+
+/** With no photos and no `empty`, the grid shows its own empty state in the same named region. */
+export const EmptyByDefault: Story = {
+  args: { photos: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Adire workshop" });
+    await expect(within(region).getByText("No photos yet")).toBeVisible();
+  },
+};
+
 /** Nothing to show: your own empty state stands in for the rows. */
 export const Empty: Story = {
   args: {
@@ -353,6 +383,11 @@ export const SelectableWithActions: Story = {
 /** The grid ships no viewer; this is what pairing it with Lightbox looks like. */
 export const PairedWithALightbox: Story = {
   args: { onPhotoClick: fn() },
+  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
+     test's time on the lazy import. */
+  beforeEach: async () => {
+    await import("@/ui/composites/lightbox-shared");
+  },
   render: function Render(args) {
     const [opened, setOpened] = useState<number>();
     return (
@@ -514,6 +549,33 @@ export const CaptionsShowWithoutAPointer: Story = {
     );
     if (!caption) throw new Error("No caption");
     await expect(getComputedStyle(caption).opacity).toBe("1");
+  },
+};
+
+/** While `loading`, the named region stays, says it's busy and announces the wait. */
+export const LoadingKeepsTheRegion: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Adire workshop" });
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Loading photos…",
+    );
+  },
+};
+
+/** `spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner. */
+export const BusyPropsReachTheLayer: Story = {
+  args: { busy: true, spinner: false },
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", {
+      name: "Adire workshop",
+    });
+    await expect(region).not.toHaveAttribute("spinner");
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner"]'),
+    ).toBeNull();
   },
 };
 

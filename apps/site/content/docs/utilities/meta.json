@@ -10,6 +10,7 @@
     "state",
     "get-initials-from-name",
     "get-page-items",
+    "get-button-classes",
     "use-list-controls",
     "use-paging",
     "use-anchored-panel",

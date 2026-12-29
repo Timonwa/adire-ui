@@ -298,7 +298,7 @@ import { getFilterValues } from "@/ui/composites/list-controls";
 const markets = getFilterValues(list.params.filters, "market");
 ```
 
-Use it where your API takes a list rather than one string, or where you filter rows in your own code.
+Use it where your API takes a list rather than one string, or where you filter rows in your own code. A value may hold a comma, such as "Ibadan, Oyo": the hook stores it as `%2C`, and `getFilterValues` gives it back whole.
 
 ### Show applied filters as chips
 
@@ -366,6 +366,8 @@ export function SortableHeader({
 
 Pass it the result's `sort`, which is `undefined` unless you pass `sortOptions`, as in `<SortableHeader sort={list.sort} columnId="price">Price</SortableHeader>`. On the `defaultSortBy` column, a click on descending returns to ascending, since that column's default and cleared states are the same sort.
 
+`sortDescFirst` lists the sort values whose first click sorts descending, then ascending, such as a date or a price, so "newest first" takes one click: `sortDescFirst: ["listed"]`.
+
 ### Hand the filters and sort to ListFilterMenu
 
 [ListFilterMenu](/docs/composites/list-filter-menu) draws every filter and the sort in one panel behind a button. The result's `filters` and `sort` fit its props as they are. Pass `isDirty` as `dirty` and `reset` as `onClear` for its clear button, and `isPending` as `busy`:
@@ -420,6 +422,8 @@ export function PatternPages({ total }: { total: number }) {
   );
 }
 ```
+
+When your API always returns its own page size, whatever size you ask for, pass it as `apiPageSize`. The page count and the range use it, and `pageSizeOptions` offers nothing, since a choice the API ignores would mislead the reader.
 
 When your API returns no count, pass `hasNextPage` instead of `totalCount`. `pagination.isTotalKnown` is then false and `range.totalCount` is `null`. `pageCount` is the current page, plus one while there's a next page. When a filter shrinks the list, `pagination.page` stays within the last page.
 

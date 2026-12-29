@@ -17,7 +17,7 @@ const meta = {
   title: "Composites/Overlay/Popover",
   component: Popover,
   args: {
-    label: "Filter palettes",
+    label: "Filter patterns",
     side: "bottom",
     align: "start",
     size: "md",
@@ -80,6 +80,43 @@ const meta = {
       options: [...POPOVER_RADII],
       description: "The panel's corners",
     },
+    defaultOpen: {
+      control: "boolean",
+      description:
+        "Whether the panel is open at first, when `open` isn't passed",
+    },
+    openOnHover: {
+      control: "boolean",
+      description:
+        "Opens the panel while the pointer rests on the trigger, too",
+    },
+    delay: {
+      control: "number",
+      description: "With `openOnHover`, milliseconds of hover before it opens",
+    },
+    closeDelay: {
+      control: "number",
+      description:
+        "With `openOnHover`, milliseconds it stays after the pointer leaves",
+    },
+    offset: {
+      control: "number",
+      description: "The space between the trigger and the panel, in pixels",
+    },
+    matchAnchorWidth: {
+      control: "boolean",
+      description: "Makes the panel at least as wide as the trigger",
+    },
+    arrow: {
+      control: "boolean",
+      description:
+        "Draws a small arrow on the panel's edge, pointing at the trigger",
+    },
+    initialFocus: {
+      control: false,
+      description:
+        "The element to focus when the panel opens, in place of its first control",
+    },
     closeLabel: {
       control: "text",
       description: "The close button's accessible name, shown with `showLabel`",
@@ -118,7 +155,7 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
     await waitFor(() =>
       expect(
-        canvas.getByRole("group", { name: "Filter palettes" }),
+        canvas.getByRole("group", { name: "Filter patterns" }),
       ).toBeVisible(),
     );
   },
@@ -134,7 +171,7 @@ export const WithoutVisibleLabel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
     /* Named for assistive tech even with nothing on screen saying so. */
     await waitFor(() => expect(panel).toBeVisible());
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
@@ -308,6 +345,60 @@ export const PageBehindStaysUsable: Story = {
   },
 };
 
+/** With no state of your own: `defaultOpen` opens it at first, and it keeps its own state after. */
+export const Uncontrolled: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      defaultOpen
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Ada Lovelace
+        </Button>
+      }
+    >
+      Dyes indigo cloth at the night market, stall 12.
+    </Popover>
+  ),
+};
+
+/** Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too. */
+export const OpenOnHover: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      openOnHover
+      arrow
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Ada Lovelace
+        </Button>
+      }
+    >
+      Dyes indigo cloth at the night market, stall 12.
+    </Popover>
+  ),
+};
+
+/** A panel at least as wide as its trigger, such as under a wide field. */
+export const MatchesTheTriggerWidth: Story = {
+  render: () => (
+    <Popover
+      label="Recent searches"
+      matchAnchorWidth
+      size="xs"
+      defaultOpen
+      trigger={
+        <Button variant="outline" tone="neutral" className="w-80">
+          Search patterns
+        </Button>
+      }
+    >
+      Indigo wax, kola nut.
+    </Popover>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -335,7 +426,7 @@ export const KeyboardEscapeCloses: Story = {
 		   closing — the wait is the point rather than a flake. */
     await waitFor(() =>
       expect(
-        canvas.queryByRole("group", { name: "Filter palettes" }),
+        canvas.queryByRole("group", { name: "Filter patterns" }),
       ).toBeNull(),
     );
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -368,7 +459,7 @@ export const TabbingOutCloses: Story = {
     next.focus();
     await waitFor(() =>
       expect(
-        canvas.queryByRole("group", { name: "Filter palettes" }),
+        canvas.queryByRole("group", { name: "Filter patterns" }),
       ).toBeNull(),
     );
     await expect(next).toHaveFocus();
@@ -400,12 +491,12 @@ export const EscapeClosesOneLayerAtATime: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
     await expect(
-      canvas.getByRole("group", { name: "Filter palettes" }),
+      canvas.getByRole("group", { name: "Filter patterns" }),
     ).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(
-        canvas.queryByRole("group", { name: "Filter palettes" }),
+        canvas.queryByRole("group", { name: "Filter patterns" }),
       ).toBeNull(),
     );
   },
@@ -421,7 +512,7 @@ export const ClickOutsideCloses: Story = {
 		   closing — the wait is the point rather than a flake. */
     await waitFor(() =>
       expect(
-        canvas.queryByRole("group", { name: "Filter palettes" }),
+        canvas.queryByRole("group", { name: "Filter patterns" }),
       ).toBeNull(),
     );
   },
@@ -437,7 +528,7 @@ export const TriggerAnnouncesState: Story = {
     await expect(trigger).not.toHaveAttribute("aria-haspopup");
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
     await expect(trigger).toHaveAttribute("aria-controls", panel.id);
   },
 };
@@ -505,7 +596,7 @@ export const FitsANarrowScreen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = canvas.getByRole("group", { name: "Filter palettes" });
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
     await waitFor(() => expect(panel).toBeVisible());
     const viewport = document.documentElement.clientWidth;
     await expect(getComputedStyle(panel).maxWidth).toBe(
@@ -514,6 +605,124 @@ export const FitsANarrowScreen: Story = {
     await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
       viewport - 16,
     );
+  },
+};
+
+/** Resting the pointer on the trigger opens the panel after the delay, and leaving closes it. */
+export const HoverOpensAndCloses: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      openOnHover
+      delay={50}
+      closeDelay={50}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Ada Lovelace
+        </Button>
+      }
+    >
+      Dyes indigo cloth.
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Ada Lovelace" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.hover(trigger);
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "true"),
+    );
+    await userEvent.unhover(trigger);
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "false"),
+    );
+  },
+};
+
+/** Without `openOnHover`, resting the pointer opens nothing. */
+export const HoverAloneOpensNothing: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Ada Lovelace
+        </Button>
+      }
+    >
+      Dyes indigo cloth.
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", {
+      name: "Ada Lovelace",
+    });
+    await userEvent.hover(trigger);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** With no state of your own, the trigger opens and closes the panel itself. */
+export const UncontrolledTogglesItself: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Ada Lovelace
+        </Button>
+      }
+    >
+      Dyes indigo cloth.
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Ada Lovelace" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** `initialFocus` decides where focus lands when the panel opens, in place of its first control. */
+export const InitialFocusWins: Story = {
+  render: function Render() {
+    const [target] = useState(() => ({ current: null as HTMLElement | null }));
+    return (
+      <Popover
+        label="Filter patterns"
+        initialFocus={target}
+        trigger={
+          <Button variant="outline" tone="neutral">
+            Filter
+          </Button>
+        }
+      >
+        <Input label="Author" size="sm" />
+        <Button
+          size="sm"
+          ref={(node) => {
+            target.current = node;
+          }}
+        >
+          Apply
+        </Button>
+      </Popover>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Apply" })).toHaveFocus(),
+    );
+    await expect(
+      canvas.getByRole("textbox", { name: "Author" }),
+    ).not.toHaveFocus();
   },
 };
 

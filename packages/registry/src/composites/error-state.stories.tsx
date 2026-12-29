@@ -40,6 +40,11 @@ const meta = {
       control: false,
       description: "Shows a retry button and runs when it's pressed",
     },
+    retrying: {
+      control: "boolean",
+      description:
+        "Shows the retry button's spinner and ignores presses while the retry runs",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -241,6 +246,19 @@ export const Radii: Story = {
   ),
 };
 
+/** While the retry runs, the retry button shows its spinner and stays focusable. */
+export const Retrying: Story = {
+  args: { onRetry: fn(), retrying: true },
+};
+
+/** Your own content under the words, such as a link to the help page, alongside the details. */
+export const WithOwnContent: Story = {
+  args: {
+    details: "Request id: 7f3c-indigo",
+    children: <a href="/help">Read the help page</a>,
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -375,6 +393,34 @@ export const DetailsScrollByKeyboard: Story = {
     await expect(box).toHaveFocus();
     await expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
     await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+  },
+};
+
+/** A retrying button ignores presses and says it's busy, and a ready one runs the retry. */
+export const RetryingIgnoresPresses: Story = {
+  args: { onRetry: fn(), retrying: true },
+  play: async ({ args, canvasElement }) => {
+    const retry = within(canvasElement).getByRole("button", {
+      name: /Try again/,
+    });
+    await expect(retry).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(retry);
+    await expect(args.onRetry).not.toHaveBeenCalled();
+  },
+};
+
+/** Content you pass as children renders, beside the details, rather than being replaced by them. */
+export const KeepsYourContent: Story = {
+  args: {
+    details: "Request id: 7f3c-indigo",
+    children: <a href="/help">Read the help page</a>,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Read the help page" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Error details")).toBeVisible();
   },
 };
 

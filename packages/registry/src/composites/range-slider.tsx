@@ -10,10 +10,13 @@ import { Input } from "@/ui/base/input";
 import { Fieldset, type FieldsetProps } from "@/ui/composites/fieldset";
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
+import { useControllableState } from "@/lib/utils/state";
 import {
   addDecimals,
   clampNumber,
+  DEFAULT_LOCALE,
   formatCount,
+  parseStringToNumber,
   roundNumberToNearest,
 } from "@/lib/utils/number";
 import {
@@ -57,13 +60,31 @@ const THUMB_TONES: Record<Tone, string> = {
 
 type Handle = "low" | "high";
 
-/** Returns `step` when given, or the default: about a hundred stops across the span, never below one. */
+/* The keys that move a thumb, so letting go of Tab or Shift commits nothing. */
+const MOVE_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+]);
+
+/**
+ * Returns `step` when given, or the default: about a hundred stops across the span, in
+ * whole numbers for a span of 1 or more, and in hundredths of a narrower one.
+ */
 export function resolveRangeStep(
   min: number,
   max: number,
   step?: number,
 ): number {
-  return step ?? Math.max(1, Math.round(Math.max(1, max - min) / 100));
+  if (step !== undefined) return step;
+  const span = max - min;
+  if (span <= 0) return 1;
+  return span < 1 ? span / 100 : Math.max(1, Math.round(span / 100));
 }
 
 /** Moves an amount to the nearest step counted from `min`, and keeps it between `min` and `max`. */
@@ -99,19 +120,16 @@ export function resolveRangeKeyDelta(
 /** The writing direction the element actually renders in — a dir on any ancestor counts. */
 
 /* A fixed locale, so server and browser render the same digits; pass formatValue for another. */
-const defaultFormatValue = (value: number) => formatCount(value);
 const defaultFormatFieldValue = (value: number) => String(value);
 
 /**
- * Reads a typed bound as a number, the default for `parseFieldValue`. It keeps digits, the
- * decimal point and a minus sign, and drops separators and units. Text that isn't a number
- * yet, such as an empty field or a lone minus, returns `null`, so the field can be emptied mid-edit.
+ * Reads a typed bound as a number, the default for `parseFieldValue`, through
+ * `parseStringToNumber`: units and spaces drop, a typographic minus reads, `1.234,5` and
+ * `1,234.5` both work, and `1e3` reads. Text that isn't a number yet returns `null`, so the
+ * field can be emptied mid-edit.
  */
 export function parseRangeFieldValue(text: string): number | null {
-  const cleaned = text.replace(/[^\d.-]/g, "");
-  if (cleaned === "" || cleaned === "-" || cleaned === ".") return null;
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : null;
+  return parseStringToNumber(text);
 }
 
 /** RangeSlider's words: the typed fields' labels and the thumbs' names. */
@@ -145,10 +163,22 @@ export interface RangeSliderProps extends Omit<
   min: number;
   /** The highest value, at the end of the track. */
   max: number;
-  /** The selected range as `[low, high]`. RangeSlider is always controlled, so keep it in state. */
-  value: RangeSliderValue;
+  /** The selected range as `[low, high]`, when you keep it in state. Pass it with `onValueChange`. */
+  value?: RangeSliderValue;
+  /**
+   * The starting range, when RangeSlider keeps the value itself.
+   * @default [min, max]
+   */
+  defaultValue?: RangeSliderValue;
   /** Called with the new `[low, high]` when a thumb moves or a bound is typed. */
-  onValueChange: (value: RangeSliderValue) => void;
+  onValueChange?: (value: RangeSliderValue) => void;
+  /** Called with `[low, high]` once the reader lets go of a thumb, releases a key or leaves a typed field, such as to run a search once. */
+  onValueCommit?: (value: RangeSliderValue) => void;
+  /**
+   * How many steps apart the thumbs must stay, so the range never closes up.
+   * @default 0
+   */
+  minStepsBetweenThumbs?: number;
   /**
    * How far one arrow key moves a thumb, and the steps values snap to.
    * @default About 1% of the span, never below 1
@@ -162,9 +192,14 @@ export interface RangeSliderProps extends Omit<
   disabled?: boolean;
   /**
    * Formats a value in the summary above the track and for a screen reader, such as `"₦5,000"`.
-   * Without it, the number is written in US English, such as "1,200".
+   * Without it, the number is written with grouped digits in `locale`, such as "1,200".
    */
   formatValue?: (value: number) => string;
+  /**
+   * The locale the default formatter writes numbers in, such as `"de-DE"` for "1.200".
+   * @default DEFAULT_LOCALE, fixed so your server and the reader's browser agree
+   */
+  locale?: string;
   /**
    * The text a typed field shows for a value, when it differs from the number itself, such as
    * an amount stored in kobo and typed in naira. Pair it with `parseFieldValue`.
@@ -196,13 +231,17 @@ export function RangeSlider({
   label,
   min,
   max,
-  value,
+  value: valueProp,
+  defaultValue,
   onValueChange,
+  onValueCommit,
+  minStepsBetweenThumbs = 0,
   step,
   size = "md",
   tone = "primary",
   disabled = false,
-  formatValue = defaultFormatValue,
+  formatValue: formatValueProp,
+  locale = DEFAULT_LOCALE,
   formatFieldValue = defaultFormatFieldValue,
   parseFieldValue = parseRangeFieldValue,
   hideFields = false,
@@ -213,21 +252,31 @@ export function RangeSlider({
   className,
   ...props
 }: RangeSliderProps) {
+  const formatValue =
+    formatValueProp ?? ((value: number) => formatCount(value, locale));
   const labels = { ...DEFAULT_RANGE_SLIDER_LABELS, ...labelOverrides };
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeHandle, setActiveHandle] = useState<Handle | null>(null);
 
+  const [value, setValue] = useControllableState<RangeSliderValue>(valueProp, {
+    defaultValue: defaultValue ?? [min, max],
+    onValueChange,
+  });
   const [low, high] = value;
-  const span = Math.max(1, max - min);
+  /* The real span: a track from 0 to 0.5 places its thumbs by halves, not by ones. */
+  const span = max - min;
   const resolvedStep = resolveRangeStep(min, max, step);
+  const gap = minStepsBetweenThumbs * resolvedStep;
 
-  const toPercent = (amount: number) => ((amount - min) / span) * 100;
+  const toPercent = (amount: number) =>
+    span > 0 ? ((amount - min) / span) * 100 : 0;
   const snap = (amount: number) =>
     snapRangeValue(amount, resolvedStep, min, max);
   const setLow = (amount: number) =>
-    onValueChange([Math.min(snap(amount), high), high]);
+    setValue([Math.min(snap(amount), high - gap), high]);
   const setHigh = (amount: number) =>
-    onValueChange([low, Math.max(snap(amount), low)]);
+    setValue([low, Math.max(snap(amount), low + gap)]);
+  const commit = () => onValueCommit?.(value);
 
   /* A pointer position as an amount, reading the track right-to-left in RTL. */
   const amountFromPointer = (clientX: number) => {
@@ -268,6 +317,7 @@ export function RangeSlider({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+    if (activeHandle !== null) commit();
     setActiveHandle(null);
   };
 
@@ -280,12 +330,12 @@ export function RangeSlider({
     const set = handle === "low" ? setLow : setHigh;
     if (event.key === "Home") {
       event.preventDefault();
-      set(handle === "low" ? min : low);
+      set(handle === "low" ? min : low + gap);
       return;
     }
     if (event.key === "End") {
       event.preventDefault();
-      set(handle === "low" ? high : max);
+      set(handle === "low" ? high - gap : max);
       return;
     }
     const delta = resolveRangeKeyDelta(
@@ -298,13 +348,33 @@ export function RangeSlider({
     set(current + delta);
   };
 
-  /* A press on the bare track jumps the nearer thumb there. */
+  /* A press on the bare track jumps the nearer thumb there, focuses it and keeps
+     dragging it, as a press on the thumb itself would. */
   const handleTrackPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled || (event.target as HTMLElement).closest("[data-handle]"))
+    const target = event.target;
+    if (
+      disabled ||
+      !(target instanceof Element) ||
+      target.closest("[data-handle]")
+    )
       return;
     const amount = amountFromPointer(event.clientX);
-    if (Math.abs(amount - low) <= Math.abs(amount - high)) setLow(amount);
+    const handle: Handle =
+      Math.abs(amount - low) <= Math.abs(amount - high) ? "low" : "high";
+    if (handle === "low") setLow(amount);
     else setHigh(amount);
+    const thumbElement = event.currentTarget.querySelector<HTMLElement>(
+      `[data-handle="${handle}"]`,
+    );
+    if (!thumbElement) return;
+    event.preventDefault();
+    thumbElement.focus();
+    try {
+      thumbElement.setPointerCapture(event.pointerId);
+    } catch {
+      /* A pointer the browser no longer tracks; the jump alone still lands. */
+    }
+    setActiveHandle(handle);
   };
 
   const thumb = (handle: Handle) => {
@@ -320,8 +390,8 @@ export function RangeSlider({
         }
         aria-orientation="horizontal"
         aria-valuenow={amount}
-        aria-valuemin={handle === "low" ? min : low}
-        aria-valuemax={handle === "low" ? high : max}
+        aria-valuemin={handle === "low" ? min : low + gap}
+        aria-valuemax={handle === "low" ? high - gap : max}
         aria-valuetext={formatValue(amount)}
         aria-disabled={disabled || undefined}
         data-handle={handle}
@@ -330,6 +400,9 @@ export function RangeSlider({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
+        onKeyUp={(event) => {
+          if (MOVE_KEYS.has(event.key)) commit();
+        }}
         /* The active thumb sits on top, so two handles at one value stay separable. */
         style={{
           insetInlineStart: `${toPercent(amount)}%`,
@@ -423,7 +496,7 @@ export function RangeSlider({
             label={labels.low}
             value={low}
             min={min}
-            max={high}
+            max={high - gap}
             size={size}
             disabled={disabled}
             formatFieldValue={formatFieldValue}
@@ -431,11 +504,12 @@ export function RangeSlider({
             start={fieldStart}
             end={fieldEnd}
             onCommit={setLow}
+            onLeave={commit}
           />
           <RangeSliderField
             label={labels.high}
             value={high}
-            min={low}
+            min={low + gap}
             max={max}
             size={size}
             disabled={disabled}
@@ -444,6 +518,7 @@ export function RangeSlider({
             start={fieldStart}
             end={fieldEnd}
             onCommit={setHigh}
+            onLeave={commit}
           />
         </div>
       )}
@@ -463,6 +538,7 @@ interface RangeSliderFieldProps {
   start?: ReactNode;
   end?: ReactNode;
   onCommit: (value: number) => void;
+  onLeave: () => void;
 }
 
 /**
@@ -482,6 +558,7 @@ function RangeSliderField({
   start,
   end,
   onCommit,
+  onLeave,
 }: RangeSliderFieldProps) {
   const external = formatFieldValue(value);
   const [draft, setDraft] = useState(external);
@@ -517,7 +594,10 @@ function RangeSliderField({
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => handleChange(event.target.value)}
       /* Blur snaps the text to the clamped value the thumb already shows. */
-      onBlur={() => setDraft(external)}
+      onBlur={() => {
+        setDraft(external);
+        onLeave();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();

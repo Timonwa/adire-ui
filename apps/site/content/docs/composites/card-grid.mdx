@@ -1,6 +1,6 @@
 ---
 title: "CardGrid"
-description: "Shows records as a grid of your own cards in a named list, with paging built in and loading, busy and empty states."
+description: "Shows records as a grid of your own cards in a named list, with paging or a load-more slot, an optional search and filter toolbar, and loading, busy and empty states."
 ---
 
 ```tsx preview
@@ -56,7 +56,7 @@ Pass CardGrid the `items` and a `label` that names the list. `itemKey` returns e
 
 The label is required, because it's the list's name for screen readers. CardGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. It decides nothing about the card itself: `renderItem` returns whatever your app draws, such as a [Card](/docs/composites/card).
 
-CardGrid shows 12 items a page by default and adds the page controls under the grid. `pageSize` sets another number, as [Change the items per page](#change-the-items-per-page) shows. It pages with the same props as [DataTable](/docs/composites/data-table), so a list pages the same way in both.
+CardGrid shows 12 items a page by default and adds the page controls under the grid. It pages with the same props as [DataTable](/docs/composites/data-table), so a list pages the same way in both.
 
 ## When to use it
 
@@ -65,13 +65,12 @@ Use CardGrid for records that read better as a block than as a line, such as pro
 - **[DataTable](/docs/composites/data-table)** shows the same kind of records as rows in a table, for comparing them across the same columns.
 - **[PhotoGrid](/docs/composites/photo-grid)** shows a grid of photos, which you can open in a [Lightbox](/docs/composites/lightbox).
 - **[Pagination](/docs/composites/pagination)** gives the page controls alone, for a list you lay out yourself.
-- **[useListControls](/docs/utilities/use-list-controls)** gives the search, filter, sort and paging state alone, for a list you build yourself.
 
 ## Examples
 
-### Set the column width
+### Set the column width and the gap
 
-`minItemWidth` sets the narrowest a card gets before the grid drops a column, as a CSS length. It defaults to `16rem`. A card is never wider than the grid, so a narrow screen shows one column.
+`minItemWidth` sets the narrowest a card gets before the grid drops a column, as a CSS length, and defaults to `16rem`. A card is never wider than the grid, so a narrow screen shows one column. `gap` sets the space between cards, from `none` to `3xl`, and defaults to `md`:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -86,7 +85,7 @@ function PatternCard({ pattern }: { pattern: Pattern }) {
   );
 }
 
-export default function ColumnWidth() {
+export default function WidthAndGap() {
   return (
     <CardGrid
       label="Patterns for sale"
@@ -94,52 +93,16 @@ export default function ColumnWidth() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="9rem"
+      gap="xl"
+      paged={false}
     />
-  );
-}
-```
-
-### Set the gap
-
-`gap` sets the space between cards, from `none` to `3xl`. It defaults to `md`. A wider gap fits fewer cards on a row.
-
-```tsx preview
-import { CardGrid, type CardGridGap } from "@/ui/composites/card-grid";
-import { patterns, type Pattern } from "./patterns";
-
-const GAPS: CardGridGap[] = ["none", "sm", "md", "xl"];
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function Gaps() {
-  return (
-    <div className="grid w-full gap-8">
-      {GAPS.map((gap) => (
-        <CardGrid
-          key={gap}
-          label={`Patterns with gap ${gap}`}
-          gap={gap}
-          items={patterns.slice(0, 3)}
-          itemKey={(pattern) => pattern.id}
-          renderItem={(pattern) => <PatternCard pattern={pattern} />}
-          minItemWidth="8rem"
-          paged={false}
-        />
-      ))}
-    </div>
   );
 }
 ```
 
 ### Change the items per page
 
-`pageSize` sets how many cards a page shows. `pageSizeOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `labels.pageSize`.
+`defaultPageSize` sets how many cards a page shows. `pageSizeOptions` adds a control under the grid for the reader to choose, labeled "Items per page", and a new choice goes back to page one. `paginationVariant` sets the shape of the page controls, as [Pagination](/docs/composites/pagination)'s `variant` takes it, and defaults to `summary`, two arrows beside the range line:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -164,47 +127,17 @@ export default function ItemsPerPage() {
       minItemWidth="10rem"
       defaultPageSize={4}
       pageSizeOptions={[4, 8, 12]}
-    />
-  );
-}
-```
-
-### Choose the page controls
-
-`paginationVariant` sets the shape of the page controls, as [Pagination](/docs/composites/pagination)'s `variant` takes it. It defaults to `summary`, two arrows beside the range line. `numbers` gives a control for each page, so any page is one click away:
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid";
-import { patterns, type Pattern } from "./patterns";
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function PageControls() {
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={patterns}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
-      defaultPageSize={3}
       paginationVariant="numbers"
     />
   );
 }
 ```
 
-`labels.range` returns the line that says which items show, in place of "1–3 of 12". It takes the first item, the last and the total, which is `undefined` when your server reports none. `hideRange` drops the line, and the range is still announced after each move. `labels` also names the page controls through `previous`, `next`, `first`, `last` and `page`, and [Change default text](/docs/guides/default-text) covers translating every word.
+`labels.range` writes the line that says which items show, in place of "1–4 of 12", given the first item, the last and the total. Both items are `0` on an empty page. `locale` writes the numbers in the range line and the result count in another language, such as `"de-DE"` for "1–4 of 12.500". `hideRange` drops the line, and the range is still announced after each move.
 
 ### Page on your server
 
-When your server pages the list, pass `page` and only that page's items, and CardGrid stops slicing. `totalCount` gives the count for the range line and page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch.
+When your server pages the list, pass `page` and only that page's items, and CardGrid stops slicing. `totalCount` gives the count for the range line and page numbers, and `onPageChange` reports the page the reader asked for, for you to fetch. When your API returns no count, pass `hasNextPage` instead, and the controls show only Previous and Next:
 
 ```tsx preview
 import { useState } from "react";
@@ -243,56 +176,15 @@ export default function ServerPaging() {
 }
 ```
 
-`pageHref` returns each page's address instead, so the page controls are links, for a list whose page lives in the URL.
-
-### Page without a total
-
-When your API returns no count, pass `hasNextPage` instead of `totalCount`. The range line drops the total it can't know, and the controls show only Previous and Next.
-
-```tsx preview
-import { useState } from "react";
-import { CardGrid } from "@/ui/composites/card-grid";
-import { patterns, type Pattern } from "./patterns";
-
-const PAGE_SIZE = 4;
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-      <p className="text-sm text-muted">{pattern.dyer}</p>
-    </article>
-  );
-}
-
-export default function NoTotal() {
-  const [page, setPage] = useState(1);
-  // Stands in for a request that returns one page and whether another follows.
-  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasNextPage = page * PAGE_SIZE < patterns.length;
-
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={items}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="10rem"
-      pageSize={PAGE_SIZE}
-      page={page}
-      hasNextPage={hasNextPage}
-      onPageChange={setPage}
-    />
-  );
-}
-```
+`pageHref` returns each page's address instead, so the page controls are links, for a list whose page lives in the address.
 
 ### Grow the list in place
 
-`paged={false}` shows every item you pass and drops the page controls. Use it for a list you grow yourself, such as with a "Load more" button or an infinite scroll:
+`paged={false}` shows every item you pass and drops the page controls. `loadMore` puts your own content under the grid in their place, such as a "Load more" button:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { CardGrid } from "@/ui/composites/card-grid";
 import { patterns, type Pattern } from "./patterns";
 
@@ -308,86 +200,91 @@ export default function LoadMore() {
   const [count, setCount] = useState(4);
 
   return (
-    <div className="grid w-full gap-4">
-      <CardGrid
-        label="Patterns for sale"
-        items={patterns.slice(0, count)}
-        itemKey={(pattern) => pattern.id}
-        renderItem={(pattern) => <PatternCard pattern={pattern} />}
-        minItemWidth="8rem"
-        paged={false}
-      />
-      {count < patterns.length && (
-        <button
-          type="button"
-          className="justify-self-center rounded-md border border-border px-4 py-2 text-sm"
-          onClick={() => setCount(count + 4)}
-        >
-          Load more patterns
-        </button>
-      )}
-    </div>
-  );
-}
-```
-
-### Show a loading state
-
-`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `labels.loading` sets the text, which is also announced.
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid";
-import type { Pattern } from "./patterns";
-
-export default function Loading() {
-  return (
-    <CardGrid<Pattern>
+    <CardGrid
       label="Patterns for sale"
-      items={[]}
+      items={patterns.slice(0, count)}
       itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => pattern.name}
-      loading
-      labels={{ loading: "Loading patterns…" }}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
+      minItemWidth="8rem"
+      paged={false}
+      loadMore={
+        count < patterns.length ? (
+          <Button
+            variant="outline"
+            tone="neutral"
+            onClick={() => setCount(count + 4)}
+          >
+            Load more patterns
+          </Button>
+        ) : undefined
+      }
     />
   );
 }
 ```
 
-### Hold the cards' shape while loading
+After loading more, move focus to the first new card, so a keyboard user carries on from where the list grew.
 
-`renderSkeleton` returns a placeholder shaped like your card, and CardGrid draws it `loadingCount` times while `loading`, 6 by default, in place of the loading state. The list carries `aria-busy` meanwhile. Hide the placeholder from screen readers with `aria-hidden`:
+### Add search, filters and sort
+
+`list` takes the state from [useListControls](/docs/utilities/use-list-controls) and draws the same toolbar as DataTable's above the grid: a title, a search box, and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing offers a way to clear it, the result count is announced, and the paging runs through the same state. `list.params` holds what your fetch needs, and `queryPatterns` stands in for it here:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
-import type { Pattern } from "./patterns";
+import { useListControls } from "@/ui/composites/list-controls";
+import { queryPatterns, type Pattern } from "./patterns";
 
-export default function SkeletonCards() {
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+function PatternCard({ pattern }: { pattern: Pattern }) {
   return (
-    <CardGrid<Pattern>
+    <article className="rounded-lg border border-border p-4">
+      <h3 className="font-semibold">{pattern.name}</h3>
+      <p className="text-sm text-muted">{pattern.market}</p>
+    </article>
+  );
+}
+
+export default function SearchAndFilter() {
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: [
+      { value: "name", label: "Name" },
+      { value: "price", label: "Price" },
+    ],
+    defaultSortBy: "name",
+    pageSize: 4,
+  });
+  const { rows, totalCount } = queryPatterns(list.params);
+
+  return (
+    <CardGrid
+      list={list}
+      title="Patterns"
+      headingLevel={4}
       label="Patterns for sale"
-      items={[]}
+      items={rows}
+      totalCount={totalCount}
       itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => pattern.name}
+      renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="10rem"
-      loading
-      loadingCount={3}
-      renderSkeleton={() => (
-        <div
-          aria-hidden
-          className="grid gap-2 rounded-lg border border-border p-4"
-        >
-          <div className="h-5 w-24 rounded bg-neutral-soft" />
-          <div className="h-4 w-32 rounded bg-neutral-soft" />
-        </div>
-      )}
     />
   );
 }
 ```
 
-### Show that new items are on the way
+`toolbar` and `chips` take a replacement, such as a `DataTableToolbar` holding the parts you want, or `false` to drop them, as on DataTable.
 
-`busy` is for a fetch that replaces cards already on screen, such as a new page: the cards stay, dimmed and inert, so the grid doesn't flicker and the reader can't press a card that's about to change. `labels.busy` is announced, and a spinner shows over the cards.
+### Show loading and busy states
+
+`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state) for the first fetch, and `labels.loading` sets its text. `renderSkeleton` returns a placeholder shaped like your card instead, drawn `loadingCount` times, 6 by default, while the list carries `aria-busy`. `busy` is for a fetch that replaces cards already on screen: the cards stay, dimmed and inert, and `labels.busy` is announced:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -401,22 +298,42 @@ function PatternCard({ pattern }: { pattern: Pattern }) {
   );
 }
 
-export default function Busy() {
+export default function LoadingAndBusy() {
   return (
-    <CardGrid
-      label="Patterns for sale"
-      items={patterns.slice(0, 4)}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
-      busy
-      labels={{ busy: "Updating patterns" }}
-    />
+    <div className="grid w-full gap-8">
+      <CardGrid<Pattern>
+        label="Patterns loading"
+        items={[]}
+        itemKey={(pattern) => pattern.id}
+        renderItem={(pattern) => <PatternCard pattern={pattern} />}
+        minItemWidth="10rem"
+        loading
+        loadingCount={3}
+        renderSkeleton={() => (
+          <div
+            aria-hidden
+            className="grid gap-2 rounded-lg border border-border p-4"
+          >
+            <div className="h-5 w-24 rounded bg-neutral-soft" />
+            <div className="h-4 w-32 rounded bg-neutral-soft" />
+          </div>
+        )}
+      />
+      <CardGrid
+        label="Patterns updating"
+        items={patterns.slice(0, 4)}
+        itemKey={(pattern) => pattern.id}
+        renderItem={(pattern) => <PatternCard pattern={pattern} />}
+        minItemWidth="8rem"
+        busy
+        labels={{ busy: "Updating patterns" }}
+      />
+    </div>
   );
 }
 ```
 
-`spinner={false}` drops the spinner, for a page where something else already shows the wait.
+`spinner={false}` drops the spinner over busy cards, for a page where something else already shows the wait, and `spinnerSize` sets its size.
 
 ### Write your own empty state
 
@@ -444,7 +361,9 @@ export default function Empty() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first card sits at the right, and the page controls move to the left end of the bar. This example uses Arabic pattern names and dyers ("Moon and stars", "Stitched waves" and "Folded squares"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the first card sits at the right, and the page controls move to the left end of the bar. The range line keeps its numbers in order.
+
+This example's Arabic pattern names and dyers are "Moon and stars", "Stitched waves" and "Folded squares", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -512,7 +431,8 @@ CardGrid handles these, on top of what [Accessibility](/docs/guides/accessibilit
 
 - It renders a `<ul role="list">` named by `label`, with each card in an `<li>`. A screen reader announces the list and how many items it holds, and can move between them. `role="list"` keeps the list's meaning in Safari, which drops it from an unstyled list.
 - The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages".
-- Moving to another page or page size announces which items show, such as "5–8 of 12", without moving focus.
+- Moving to another page or page size announces which items show, such as "5–8 of 12", once they arrive, without moving focus.
+- With `list`, the number of results is announced after a search, filter or page change, and a search that matches nothing offers a way to clear it.
 - `loading` shows a status message with `labels.loading`. With `renderSkeleton`, the list carries `aria-busy` instead.
 - With `busy`, the cards can't be clicked or focused, `labels.busy` is announced, and focus held inside the grid comes back when the wait ends.
 - The empty state is announced when it appears, and no empty list is left for a screen reader to find.
@@ -526,13 +446,13 @@ Your part:
 
 ### Keyboard
 
-CardGrid's own controls are the page controls. Your cards keep the keys of whatever they hold:
+CardGrid's own controls are the toolbar's and the page controls. Your cards keep the keys of whatever they hold:
 
-| Key              | What it does                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves through the controls in each card, then the items-per-page control and page controls. |
-| <kbd>Enter</kbd> | Presses a focused page control, or follows it when the controls are links.                  |
-| <kbd>Space</kbd> | Presses a focused page control, or opens the items-per-page control.                        |
+| Key              | What it does                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through the toolbar, the controls in each card, then the items-per-page control and page controls. |
+| <kbd>Enter</kbd> | Presses a focused page control, or follows it when the controls are links.                               |
+| <kbd>Space</kbd> | Presses a focused page control, or opens the items-per-page control.                                     |
 
 ## Styling
 
@@ -556,7 +476,7 @@ To change every grid, target its parts in your `overrides.css`; [Slots](#slots) 
 }
 ```
 
-CardGrid is your own file in `ui/composites/card-grid.tsx`, so you can also edit it directly. To change CardGrid for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+CardGrid is your own file in `ui/composites/card-grid.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -570,14 +490,14 @@ CardGrid is your own file in `ui/composites/card-grid.tsx`, so you can also edit
 
 ### Tokens
 
-CardGrid reads these tokens from your [theme](/docs/theming/themes). The cards are yours, and the loading, empty and page controls read their own components' tokens. The [Token reference](/docs/theming/tokens) lists every token.
+CardGrid reads these tokens from your [theme](/docs/theming/themes). The cards are yours, and the toolbar, loading, empty and page controls read their own components' tokens. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                         | Used for                                                  |
-| ----------------------------- | --------------------------------------------------------- |
-| `--border`                    | The rule above the page controls                          |
-| `--muted`                     | The range line and the items-per-page label               |
-| `--type-root`, `--type-ratio` | The text size of the page controls' bar                   |
-| `--density`                   | The space between cards at each `gap`, and around the bar |
+| Token                         | Used for                                    |
+| ----------------------------- | ------------------------------------------- |
+| `--border`                    | The rule above the page controls            |
+| `--muted`                     | The range line and the items-per-page label |
+| `--type-root`, `--type-ratio` | The text size of the page controls' bar     |
+| `--density`                   | The space between cards at each `gap`       |
 
 ### Types and exports
 
@@ -587,16 +507,7 @@ CardGrid reads these tokens from your [theme](/docs/theming/themes). The cards a
 
 <Cards>
   <Card title="DataTable" href="/docs/composites/data-table">
-    The same records as rows in a table, with the same paging.
-  </Card>
-  <Card title="Card" href="/docs/composites/card">
-    A box with a header, body and footer, for the cards `renderItem` returns.
-  </Card>
-  <Card title="Pagination" href="/docs/composites/pagination">
-    The page controls on their own, for a list you lay out yourself.
-  </Card>
-  <Card title="useListControls" href="/docs/utilities/use-list-controls">
-    The search, filter, sort and paging state behind a list.
+    The same records as rows in a table, with the same paging and toolbar.
   </Card>
   <Card title="usePaging" href="/docs/utilities/use-paging">
     The hook behind CardGrid's paging, for a paged list you lay out yourself.

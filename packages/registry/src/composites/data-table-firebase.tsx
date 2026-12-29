@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type {
   ComponentProps,
   ElementType,
@@ -8,9 +9,12 @@ import type {
   Ref,
 } from "react";
 import { cn } from "@/lib/utils/cn";
-import { formatCount } from "@/lib/utils/number";
+import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
+import { DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
+import { useControllableState } from "@/lib/utils/state";
 import {
   FOCUS_RING,
+  FOCUS_RING_INSET,
   RADIUS_CLASSES,
   type Radius,
   type Size,
@@ -30,6 +34,7 @@ import type {
 } from "@/ui/composites/pagination-firebase";
 import {
   DEFAULT_PAGING_LABELS,
+  getPagingLabels,
   PageBar,
   usePaging,
   type PagingLabels,
@@ -38,15 +43,20 @@ import {
 import {
   DataTableAnnouncer,
   DataTableChips,
+  DataTableFilterMenu,
   DataTableNoMatches,
+  DataTableSearch,
   DataTableToolbar,
   DEFAULT_LIST_LABELS,
+  getListLabels,
   type DataTableListLabels,
   type DataTableHeadingLevel,
 } from "@/ui/composites/data-table-shared";
 import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { Tooltip } from "@/ui/composites/tooltip";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
 
 /* The parts, so a page can build its own toolbar or lay them out elsewhere. */
 export {
@@ -77,7 +87,7 @@ const EMPTY_ICON = (
 );
 
 /** A value of `layout`: how the browser sizes the columns. */
-export type DataTableLayout = "auto" | "fixed";
+export type DataTableLayout = (typeof DATA_TABLE_LAYOUTS)[number];
 /** A value of `size`: the cell padding and text size, which set the table's density. */
 export type DataTableSize = Size;
 /* Every step but `full`: an infinite radius bends the header fill and every rule into
@@ -96,6 +106,31 @@ export type { SortDirection };
 /** The sorted column and its direction, as `sort` takes it and `onSortChange` reports it. */
 export type DataTableSort = Sort;
 
+/** The values `layout` takes. */
+export const DATA_TABLE_LAYOUTS = ["auto", "fixed"] as const;
+/** The values `variant` takes: rules alone, or a frame with a filled header. */
+export const DATA_TABLE_VARIANTS = ["plain", "outline"] as const;
+/** A value of `variant`: `outline` frames the table and fills its header; `plain` draws only its rules. */
+export type DataTableVariant = (typeof DATA_TABLE_VARIANTS)[number];
+/** The values a column's `align` takes. */
+export const DATA_COLUMN_ALIGNS = ["start", "center", "end"] as const;
+/** A value of a column's `align`. */
+export type DataColumnAlign = (typeof DATA_COLUMN_ALIGNS)[number];
+
+/* Numbers line up by their digits, so an end-aligned column also gets tabular figures. */
+const ALIGN_CLASSES: Record<DataColumnAlign, string> = {
+  start: "text-start",
+  center: "text-center",
+  end: "text-end tabular-nums",
+};
+
+/* Where a skeleton bar sits in its cell, matching the column's alignment. */
+const SKELETON_ALIGN: Record<DataColumnAlign, string> = {
+  start: "",
+  center: "mx-auto",
+  end: "ms-auto",
+};
+
 /** One column of a DataTable: its header, how to draw each cell, and its options. */
 export interface DataColumn<Row> {
   /** A stable id for the column. It's also the `columnId` that `onSortChange` reports. */
@@ -104,10 +139,12 @@ export interface DataColumn<Row> {
   header: ReactNode;
   /** Returns what the cell shows for a row, already formatted, such as a price with its currency. */
   cell: (row: Row) => ReactNode;
-  /** Aligns the column. Use `end` for numbers, so their digits line up. */
-  align?: "start" | "end";
+  /** Aligns the column. Use `end` for numbers, so their digits line up, and `center` for short marks such as a status dot. */
+  align?: DataColumnAlign;
   /** Makes the header a button that reports a sort through `onSortChange`. */
   sortable?: boolean;
+  /** Starts this column's sort descending, then ascending, such as for a date or a price, so "newest first" takes one click. */
+  sortDescFirst?: boolean;
   /**
    * The column's CSS width, such as `"12rem"` or `"20%"`. Any width switches the table
    * to a fixed layout, so the columns hold still from page to page instead of resizing
@@ -123,6 +160,15 @@ export interface DataColumn<Row> {
    * in every other column, so a sentence never pushes the table sideways.
    */
   nowrap?: boolean;
+  /** Lists the column in the columns menu, so the reader can hide it. A `rowHeader` column always shows. */
+  hideable?: boolean;
+  /** Adds a handle to the header's edge that drags, or moves with the arrow keys, to change the column's width. */
+  resizable?: boolean;
+  /**
+   * The narrowest a resizable column gets, in pixels.
+   * @default 64
+   */
+  minWidth?: number;
 }
 
 const SIZES: Record<DataTableSize, { cell: string }> = {
@@ -192,8 +238,37 @@ export interface DataTableBaseProps<Row>
    * then descending, then `undefined`, so the reader can get back to the original order.
    */
   onSortChange?: (sort: DataTableSort | undefined) => void;
-  /** Replaces the table with a loading state, for the first fetch when there are no rows to keep. */
-  loading?: boolean;
+  /**
+   * Replaces the table with a loading state, for the first fetch when there are no rows
+   * to keep. `"skeleton"` draws placeholder rows in the table's own shape in place of the spinner.
+   */
+  loading?: boolean | "skeleton";
+  /**
+   * The table's look: `outline` frames it, fills the header row and keeps the page bar
+   * inside the frame; `plain` draws only the rules between rows.
+   * @default "outline"
+   */
+  variant?: DataTableVariant;
+  /**
+   * Called with a row when the reader presses it, such as to open its details. The
+   * `rowHeader` cell becomes a button that covers the row, so it needs a `rowHeader` column.
+   */
+  onRowAction?: (row: Row) => void;
+  /** The ids of the hidden columns, to control which show. Pair it with `onHiddenColumnsChange`. */
+  hiddenColumns?: string[];
+  /** The ids of the columns hidden at first, when you don't pass `hiddenColumns`. */
+  defaultHiddenColumns?: string[];
+  /** Called with the new list of hidden column ids when the reader shows or hides one. */
+  onHiddenColumnsChange?: (ids: string[]) => void;
+  /** Each resizable column's width in pixels, by column id, to control them. Pair it with `onColumnWidthsChange`. */
+  columnWidths?: Record<string, number>;
+  /** Called with every resized column's width, by column id, as the reader resizes one. */
+  onColumnWidthsChange?: (widths: Record<string, number>) => void;
+  /**
+   * Returns the actions for the selected rows, shown in a bar above the rows with the
+   * count while any row is selected, such as "Archive" or "Export".
+   */
+  selectionActions?: (ids: string[]) => ReactNode;
   /**
    * Replaces the empty state shown when `rows` is empty.
    * @default An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`
@@ -317,6 +392,10 @@ export interface DataTableLabels extends DataTableListLabels, PagingLabels {
   selectionStatus: (count: number, total: number) => string;
   /** Names the pagination landmark, given the caption. */
   pages: (caption: string) => string;
+  /** The columns menu's button and name. */
+  columns: string;
+  /** Names a column's resize handle, given the column's header text. */
+  resizeColumn: (header: string) => string;
 }
 
 /** DataTable's English words, which `labels` replaces one by one. */
@@ -332,6 +411,8 @@ export const DEFAULT_DATA_TABLE_LABELS: DataTableLabels = {
   selectionStatus: (count, total) =>
     `${formatCount(count)} of ${formatCount(total)} selected`,
   pages: (caption) => `${caption} pages`,
+  columns: "Columns",
+  resizeColumn: (header) => `Resize ${header}`,
 };
 
 /** DataTable's props: the base props, the selection props and the `<table>` element's attributes. */
@@ -345,11 +426,19 @@ export type DataTableProps<Row> = DataTableBaseProps<Row> &
  * `onSelectionChange`, so a list paged on a server is sorted on the server.
  */
 export function DataTable<Row>({
-  columns,
+  columns: allColumns,
   rows,
   rowKey,
   caption,
   showCaption = false,
+  variant = "outline",
+  onRowAction,
+  hiddenColumns: hiddenColumnsProp,
+  defaultHiddenColumns = [],
+  onHiddenColumnsChange,
+  columnWidths: columnWidthsProp,
+  onColumnWidthsChange,
+  selectionActions,
   size = "md",
   striped = false,
   borders = "rows",
@@ -362,7 +451,7 @@ export function DataTable<Row>({
   stickyHeader = false,
   maxHeight,
   layout = "auto",
-  headerFilled = false,
+  headerFilled: headerFilledProp,
   footerFilled = false,
   pageSize: pageSizeProp,
   defaultPageSize = 10,
@@ -377,7 +466,11 @@ export function DataTable<Row>({
   pageHref,
   range,
   hideRange,
+  locale = DEFAULT_LOCALE,
   busy: busyProp = false,
+  spinner,
+  spinnerSize,
+  contentClassName,
   rowActions,
   rowHref,
   linkAs,
@@ -396,15 +489,103 @@ export function DataTable<Row>({
   tableClassName,
   ...props
 }: DataTableProps<Row>) {
-  const labels = { ...DEFAULT_DATA_TABLE_LABELS, ...labelOverrides };
+  /* The words that hold numbers are rebuilt in `locale`; any you pass still win. */
+  const labels = {
+    ...DEFAULT_DATA_TABLE_LABELS,
+    range: getPagingLabels(locale).range,
+    results: getListLabels(locale).results,
+    selectionStatus: (count: number, total: number) =>
+      `${formatCount(count, locale)} of ${formatCount(total, locale)} selected`,
+    ...labelOverrides,
+  };
   const sizes = SIZES[size];
+  const headerFilled = headerFilledProp ?? variant === "outline";
+  const [hiddenColumns, setHiddenColumns] = useControllableState(
+    hiddenColumnsProp,
+    {
+      defaultValue: defaultHiddenColumns,
+      onValueChange: onHiddenColumnsChange,
+    },
+  );
+  const [columnWidths, setColumnWidths] = useControllableState<
+    Record<string, number>
+  >(columnWidthsProp, {
+    defaultValue: {},
+    onValueChange: onColumnWidthsChange,
+  });
+  /* A resized column takes its width in pixels, which also switches the table to a fixed layout. */
+  const columns = allColumns
+    .filter((column) => column.rowHeader || !hiddenColumns.includes(column.id))
+    .map((column) => {
+      const resized = columnWidths[column.id];
+      return resized === undefined
+        ? column
+        : { ...column, width: `${resized}px` };
+    });
+  const hideableColumns = allColumns.filter(
+    (column) => column.hideable && !column.rowHeader,
+  );
+  const columnsMenu =
+    hideableColumns.length > 0 ? (
+      <DataTableColumnsMenu
+        columns={hideableColumns}
+        hiddenColumns={hiddenColumns}
+        onHiddenColumnsChange={setHiddenColumns}
+        label={labels.columns}
+      />
+    ) : null;
+  const resizeBy = (column: DataColumn<Row>, width: number) =>
+    setColumnWidths({
+      ...columnWidths,
+      [column.id]: Math.max(column.minWidth ?? 64, Math.round(width)),
+    });
+  const isPressable = rowHref !== undefined || onRowAction !== undefined;
+  const regionRef = useRef<HTMLDivElement>(null);
+  /* A tab stop only while the region scrolls: a box that doesn't scroll gains
+     nothing from focus but an extra stop (2.1.1, 2.4.3). */
+  const [isScrollable, setIsScrollable] = useState(false);
+  const hasTable = loading === false && rows.length > 0;
+  useEffect(() => {
+    const region = regionRef.current;
+    if (!hasTable || !region || typeof ResizeObserver === "undefined") return;
+    const measure = () =>
+      setIsScrollable(
+        region.scrollWidth > region.clientWidth ||
+          region.scrollHeight > region.clientHeight,
+      );
+    measure();
+    /* Measured on the next frame, so the observer never reports a loop it caused. */
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    observer.observe(region);
+    const table = region.querySelector("table");
+    if (table) observer.observe(table);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [hasTable]);
+  /* A row link or action renders in the rowHeader cell, so without one it would
+     silently render nothing to press. */
+  const hasRowHeader = columns.some((column) => column.rowHeader);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (isPressable && !hasRowHeader) {
+      console.warn(
+        "DataTable: rowHref and onRowAction need a column with rowHeader, which holds the row's link or button.",
+      );
+    }
+  }, [isPressable, hasRowHeader]);
   /* With a list, its state drives sort and paging; the props remain for a table used
 	   without one. */
   const controls = list?.withData({
     pageRowCount: rows.length,
     totalCount,
     hasNextPage: hasNextPageProp,
-    isLoading: loading,
+    isLoading: loading !== false,
   });
   const listSort = controls?.sort;
   const sort: DataTableSort | undefined = listSort ? listSort.value : sortProp;
@@ -503,7 +684,16 @@ export function DataTable<Row>({
             list={controls}
             title={title}
             headingLevel={headingLevel}
-          />
+          >
+            {/* The default parts, with the columns menu after them when a column can hide. */}
+            {columnsMenu ? (
+              <>
+                <DataTableSearch list={controls} />
+                <DataTableFilterMenu list={controls} />
+                {columnsMenu}
+              </>
+            ) : undefined}
+          </DataTableToolbar>
         ) : (
           toolbar || null
         )}
@@ -519,25 +709,61 @@ export function DataTable<Row>({
       body
     );
 
+  /* The same root in every state, so `className` and the slot hold while loading or empty. */
+  const stateRoot = (content: ReactNode) => (
+    <div
+      /* The box holding the table, or the loading or empty state in its place. */
+      data-slot="data-table"
+      className={cn("w-full", className)}
+    >
+      {content}
+    </div>
+  );
+
+  if (loading === "skeleton") {
+    return frame(
+      stateRoot(
+        <>
+          <DataTableSkeleton
+            columns={columns.map((column) => ({
+              header: column.header,
+              width: column.width,
+              align: column.align,
+            }))}
+            rows={Math.min(pageSize ?? defaultPageSize, 10)}
+            size={size}
+            rowActions={rowActions !== undefined}
+          />
+          {/* The skeleton is hidden from screen readers, so the wait is said here. */}
+          <p role="status" className="sr-only">
+            {labels.loading}
+          </p>
+        </>,
+      ),
+    );
+  }
+
   if (loading) {
     /* delay={0}: the caller already decided rows are on the way by setting
 		   `loading`, so the wait is theirs to debounce, not a second one hidden here. */
-    return frame(<LoadingState delay={0} label={labels.loading} />);
+    return frame(stateRoot(<LoadingState delay={0} label={labels.loading} />));
   }
 
   if (rows.length === 0) {
     return frame(
-      controls?.status === "no-matches" ? (
-        <DataTableNoMatches onClear={controls.clearFilters} labels={labels} />
-      ) : (
-        (empty ?? (
-          <EmptyState
-            icon={EMPTY_ICON}
-            title={labels.emptyTitle}
-            description={labels.emptyDescription}
-            live="polite"
-          />
-        ))
+      stateRoot(
+        controls?.status === "no-matches" ? (
+          <DataTableNoMatches onClear={controls.clearFilters} labels={labels} />
+        ) : (
+          (empty ?? (
+            <EmptyState
+              icon={EMPTY_ICON}
+              title={labels.emptyTitle}
+              description={labels.emptyDescription}
+              live="polite"
+            />
+          ))
+        ),
       ),
     );
   }
@@ -592,10 +818,22 @@ export function DataTable<Row>({
 
       busy={busy}
       busyLabel={labels.busy}
+      spinner={spinner}
+      spinnerSize={spinnerSize}
+      contentClassName={contentClassName}
       announcement={paging.announcement}
       /* A div fills a block already; w-full keeps the table full width inside a flex row too. */
       className="w-full max-w-full"
     >
+      {!controls && columnsMenu && (
+        <div
+          /* The row above the table holding the columns menu, without `list`. */
+          data-slot="data-table-columns-bar"
+          className="mb-2 flex justify-end"
+        >
+          {columnsMenu}
+        </div>
+      )}
       {/* The rounded edge lives here rather than on the table: collapsed borders
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}
@@ -607,28 +845,49 @@ export function DataTable<Row>({
              table, so it never stacks against anything else on the page. */
           "isolate overflow-clip",
           RADIUS_CLASSES[radius],
-          borders === "all" && "border border-border-strong",
+          (variant === "outline" || borders === "all") &&
+            "border border-border-strong",
           className,
         )}
       >
         <div
+          ref={regionRef}
           /* A scrollable region needs a name and a tab stop, or a keyboard user
 			   cannot reach the columns that overflow. */
           role="region"
           aria-label={caption}
-          tabIndex={0}
+          tabIndex={isScrollable ? 0 : undefined}
           style={maxHeight ? { maxHeight } : undefined}
           onFocus={keepFocusClearOfHeader}
           className={cn(
             "max-w-full overflow-x-auto",
             maxHeight && "overflow-y-auto",
-            FOCUS_RING,
+            /* Inset: the frame clips its corners, which would cut an outside ring off. */
+            FOCUS_RING_INSET,
           )}
         >
           {selectable && (
             <p role="status" className="sr-only">
               {labels.selectionStatus(selected.size, rows.length)}
             </p>
+          )}
+          {selectable && selectionActions && selected.size > 0 && (
+            <div
+              /* The bar above the rows with the count and `selectionActions`, while rows are selected. */
+              data-slot="data-table-selection-bar"
+              className={cn(
+                "sticky start-0 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-accent-soft",
+                sizes.cell,
+              )}
+            >
+              {/* Shown, not read: the status above already says it. */}
+              <p aria-hidden="true" className="font-medium text-accent-text">
+                {labels.selectionStatus(selected.size, rows.length)}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {selectionActions([...selected])}
+              </div>
+            </div>
           )}
 
           <table
@@ -669,8 +928,11 @@ export function DataTable<Row>({
             <caption
               /* The table's name, hidden unless `showCaption` is set. */
               data-slot="data-table-caption"
+              /* The cells' own padding, so a shown caption lines up with the first column. */
               className={cn(
-                showCaption ? "pb-2 text-start text-muted" : "sr-only",
+                showCaption
+                  ? cn("text-start text-muted", sizes.cell)
+                  : "sr-only",
               )}
             >
               {caption}
@@ -715,12 +977,17 @@ export function DataTable<Row>({
 									   where cleared and current are the same state, so clearing
 									   would leave the header stuck on one direction forever. */
                   const isFallbackColumn = fallbackSort?.columnId === column.id;
+                  const first: SortDirection = column.sortDescFirst
+                    ? "desc"
+                    : "asc";
+                  const second: SortDirection =
+                    first === "asc" ? "desc" : "asc";
                   const next: DataTableSort | undefined = !isSorted
-                    ? { columnId: column.id, direction: "asc" }
-                    : sort.direction === "asc"
-                      ? { columnId: column.id, direction: "desc" }
+                    ? { columnId: column.id, direction: first }
+                    : sort.direction === first
+                      ? { columnId: column.id, direction: second }
                       : isFallbackColumn
-                        ? { columnId: column.id, direction: "asc" }
+                        ? { columnId: column.id, direction: first }
                         : undefined;
 
                   return (
@@ -737,9 +1004,8 @@ export function DataTable<Row>({
                       className={cn(
                         "font-semibold whitespace-nowrap text-text",
                         sizes.cell,
-                        column.align === "end"
-                          ? "text-end tabular-nums"
-                          : "text-start",
+                        ALIGN_CLASSES[column.align ?? "start"],
+                        column.resizable && !stickyHeader && "relative",
                         stickyHeader && "sticky top-0 bg-bg",
                         headerFilled && "bg-bg-inset",
                       )}
@@ -784,6 +1050,16 @@ export function DataTable<Row>({
                       ) : (
                         column.header
                       )}
+                      {column.resizable && (
+                        <ColumnResizer
+                          label={labels.resizeColumn(
+                            getNodeText(column.header),
+                          )}
+                          width={columnWidths[column.id]}
+                          minWidth={column.minWidth ?? 64}
+                          onResize={(width) => resizeBy(column, width)}
+                        />
+                      )}
                     </th>
                   );
                 })}
@@ -819,14 +1095,16 @@ export function DataTable<Row>({
                     data-slot="data-table-row"
                     key={id}
                     className={cn(
-                      rowHref &&
-                        "relative has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-border-focus",
+                      isPressable &&
+                        "relative has-[[data-row-press]:focus-visible]:outline-2 has-[[data-row-press]:focus-visible]:-outline-offset-2 has-[[data-row-press]:focus-visible]:outline-border-focus",
                       borders !== "none" && "border-b border-border",
                       borders === "all" &&
                         "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                       /* Odd rows, counting from one. */
                       striped && index % 2 === 0 && "bg-bg-subtle",
-                      "transition-colors duration-fast hover:bg-neutral-soft",
+                      /* A tint on hover only where a press does something. */
+                      isPressable &&
+                        "transition-colors duration-fast hover:bg-neutral-soft",
                       /* Selection wins over the stripe, so the selected row still
 									   reads as selected on an even row. */
                       isSelected && "bg-accent-soft",
@@ -854,19 +1132,28 @@ export function DataTable<Row>({
                             "font-medium text-text",
                             sizes.cell,
                             column.nowrap ? "whitespace-nowrap" : undefined,
-                            column.align === "end"
-                              ? "text-end tabular-nums"
-                              : "text-start",
+                            ALIGN_CLASSES[column.align ?? "start"],
                           )}
                         >
                           {rowHref ? (
                             <Link
                               as={linkAs}
                               href={rowHref(row)}
+                              data-row-press=""
                               className="rounded-xs after:absolute after:inset-0 focus-visible:outline-none"
                             >
                               {column.cell(row)}
                             </Link>
+                          ) : onRowAction ? (
+                            /* A button that covers the row, as a row link does, so the whole row takes the press. */
+                            <button
+                              type="button"
+                              data-row-press=""
+                              onClick={() => onRowAction(row)}
+                              className="rounded-xs text-start font-[inherit] after:absolute after:inset-0 focus-visible:outline-none"
+                            >
+                              {column.cell(row)}
+                            </button>
                           ) : (
                             column.cell(row)
                           )}
@@ -878,9 +1165,7 @@ export function DataTable<Row>({
                           className={cn(
                             sizes.cell,
                             column.nowrap ? "whitespace-nowrap" : undefined,
-                            column.align === "end"
-                              ? "text-end tabular-nums"
-                              : "text-start",
+                            ALIGN_CLASSES[column.align ?? "start"],
                           )}
                         >
                           {column.cell(row)}
@@ -928,9 +1213,7 @@ export function DataTable<Row>({
                       className={cn(
                         "font-semibold whitespace-nowrap",
                         sizes.cell,
-                        column.align === "end"
-                          ? "text-end tabular-nums"
-                          : "text-start",
+                        ALIGN_CLASSES[column.align ?? "start"],
                       )}
                     >
                       {column.footer?.(rows)}
@@ -945,6 +1228,134 @@ export function DataTable<Row>({
         {pageBarProp === undefined ? pageBar : pageBarProp || null}
       </div>
     </BusyWrap>,
+  );
+}
+
+/** DataTableColumnsMenu's props. */
+export interface DataTableColumnsMenuProps {
+  /** The columns the reader can show or hide, each with its `id` and `header`. */
+  columns: { id: string; header: ReactNode }[];
+  /** The ids of the hidden columns. */
+  hiddenColumns: string[];
+  /** Called with the new list of hidden column ids. */
+  onHiddenColumnsChange: (ids: string[]) => void;
+  /**
+   * The menu button's text and the menu's name.
+   * @default "Columns"
+   */
+  label?: string;
+}
+
+/**
+ * A menu of checkbox items that shows or hides columns. DataTable draws it for columns
+ * marked `hideable`; render it yourself in a toolbar of your own.
+ */
+export function DataTableColumnsMenu({
+  columns,
+  hiddenColumns,
+  onHiddenColumnsChange,
+  label = "Columns",
+}: DataTableColumnsMenuProps) {
+  return (
+    <Menu
+      label={label}
+      trigger={
+        <Button variant="outline" tone="neutral" size="sm">
+          {label}
+        </Button>
+      }
+      items={columns.map((column) => ({
+        id: column.id,
+        label: column.header,
+        type: "checkbox" as const,
+        checked: !hiddenColumns.includes(column.id),
+        onSelect: () =>
+          onHiddenColumnsChange(
+            hiddenColumns.includes(column.id)
+              ? hiddenColumns.filter((id) => id !== column.id)
+              : [...hiddenColumns, column.id],
+          ),
+      }))}
+    />
+  );
+}
+
+/* How far an arrow key moves a column's edge, in pixels. */
+const RESIZE_STEP = 16;
+
+/**
+ * The handle on a header's edge: a focusable separator that drags or takes the arrow
+ * keys, so a keyboard user resizes as a pointer does. Its width is read from the header
+ * cell when it starts, since a column without a set width has none of its own.
+ */
+function ColumnResizer({
+  label,
+  width,
+  minWidth,
+  onResize,
+}: {
+  label: string;
+  width: number | undefined;
+  minWidth: number;
+  onResize: (width: number) => void;
+}) {
+  const drag = useRef<{ x: number; width: number } | null>(null);
+  const headerWidth = (element: HTMLElement) =>
+    width ?? element.parentElement?.getBoundingClientRect().width ?? minWidth;
+  /* Toward the end of the row widens the column: right, or left in right to left. */
+  const direction = (element: HTMLElement) => (isRightToLeft(element) ? -1 : 1);
+
+  return (
+    <span
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={width ?? minWidth}
+      aria-valuemin={minWidth}
+      aria-valuemax={4000}
+      aria-valuetext={width === undefined ? undefined : `${width}px`}
+      tabIndex={0}
+      /* The handle on the header's edge that resizes the column. */
+      data-slot="data-table-resizer"
+      onPointerDown={(event) => {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = {
+          x: event.clientX,
+          width: headerWidth(event.currentTarget),
+        };
+      }}
+      onPointerMove={(event) => {
+        if (!drag.current) return;
+        const moved =
+          (event.clientX - drag.current.x) * direction(event.currentTarget);
+        onResize(drag.current.width + moved);
+      }}
+      onPointerUp={() => {
+        drag.current = null;
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onKeyDown={(event) => {
+        const towardEnd =
+          direction(event.currentTarget) === 1 ? "ArrowRight" : "ArrowLeft";
+        const towardStart =
+          towardEnd === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+        if (event.key !== towardEnd && event.key !== towardStart) return;
+        event.preventDefault();
+        const current = headerWidth(event.currentTarget);
+        onResize(
+          current + (event.key === towardEnd ? RESIZE_STEP : -RESIZE_STEP),
+        );
+      }}
+      /* 24px wide, centered on the edge, so it meets the target size (2.5.8). */
+      className={cn(
+        "absolute inset-y-0 -end-3 z-20 flex w-6 cursor-col-resize touch-none justify-center",
+        "after:h-full after:w-px after:bg-border-strong hover:after:w-0.5 hover:after:bg-accent",
+        FOCUS_RING_INSET,
+      )}
+    />
   );
 }
 
@@ -992,7 +1403,7 @@ export interface DataTableSkeletonColumn {
   /** The column's CSS width, as in `DataColumn`. */
   width?: string;
   /** Aligns the column's bars, as in `DataColumn`. */
-  align?: "start" | "end";
+  align?: DataColumnAlign;
 }
 
 /** DataTableSkeleton's props. */
@@ -1065,7 +1476,10 @@ export function DataTableSkeleton({
                 <th key={index} scope="col" className={sizes.cell}>
                   <Skeleton
                     shape="text"
-                    className={cn("w-1/3", column.align === "end" && "ms-auto")}
+                    className={cn(
+                      "w-1/3",
+                      SKELETON_ALIGN[column.align ?? "start"],
+                    )}
                   />
                 </th>
               ))}
@@ -1088,7 +1502,7 @@ export function DataTableSkeleton({
                         SKELETON_CELL_WIDTHS[
                           (row + index) % SKELETON_CELL_WIDTHS.length
                         ],
-                        column.align === "end" && "ms-auto",
+                        SKELETON_ALIGN[column.align ?? "start"],
                       )}
                     />
                   </td>

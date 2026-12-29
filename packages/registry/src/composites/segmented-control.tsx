@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -13,6 +14,14 @@ export type SegmentedControlTone = Tone;
 export type SegmentedControlSize = Size;
 /** A value of `radius`: the corners of the track, from `none` to `full`. */
 export type SegmentedControlRadius = Radius;
+/** The values of `orientation`: the options in a row or a column. */
+export const SEGMENTED_CONTROL_ORIENTATIONS = [
+  "horizontal",
+  "vertical",
+] as const;
+/** A value of `orientation`: `horizontal` for a row, `vertical` for a column. */
+export type SegmentedControlOrientation =
+  (typeof SEGMENTED_CONTROL_ORIENTATIONS)[number];
 
 /* Local: peer-checked: variants again. The selected segment sits raised on the track,
    and the tone colors its text. */
@@ -122,10 +131,11 @@ export interface SegmentedControlProps extends Omit<
   /** The options, in order, each with a `value` and a `label`. */
   options: SegmentedControlOption[];
   /**
-   * The `name` of every radio inside. It groups them for the arrow keys, and a form
-   * submits the chosen value under it. Use a different `name` for each control on a page.
+   * The `name` of every radio inside, which a form submits the chosen value under. It
+   * groups them for the arrow keys.
+   * @default A name generated for this control
    */
-  name: string;
+  name?: string;
   /** The option chosen at first, when you don't keep the value yourself. It works with no JavaScript. */
   defaultValue?: string;
   /** The chosen option's value, when you keep it yourself. Pair it with `onValueChange`. */
@@ -142,6 +152,13 @@ export interface SegmentedControlProps extends Omit<
   fullWidth?: boolean;
   /** Disables every option, through the native `disabled` attribute on the `<fieldset>`. */
   disabled?: boolean;
+  /** Shows the choice but stops it changing. The chosen option stays focusable and a form still submits it. */
+  readOnly?: boolean;
+  /**
+   * Lays the options out in a row, or in a column.
+   * @default "horizontal"
+   */
+  orientation?: SegmentedControlOrientation;
 }
 
 /**
@@ -154,7 +171,7 @@ export function SegmentedControl({
   hideLabel = false,
   hideOptionLabels = false,
   options,
-  name,
+  name: nameProp,
   defaultValue,
   value,
   onValueChange,
@@ -163,9 +180,15 @@ export function SegmentedControl({
   radius = "md",
   fullWidth = false,
   disabled = false,
+  readOnly = false,
+  orientation = "horizontal",
   className,
   ...props
 }: SegmentedControlProps) {
+  /* useId is one of the hooks a server component may call, so this stays server-safe. */
+  const baseId = useId();
+  const name = nameProp ?? baseId;
+  const vertical = orientation === "vertical";
   const sizes = SIZES[size];
   const radii = TRACK_RADII[radius];
   const controlled = value !== undefined;
@@ -175,6 +198,8 @@ export function SegmentedControl({
       /* The `<fieldset>` around the whole control. */
       data-slot="segmented-control"
       disabled={disabled}
+      /* A fieldset can't be read-only, so a read-only one is a radiogroup, which can. */
+      {...(readOnly && { role: "radiogroup", "aria-readonly": true })}
       /* min-w-0 defeats the UA's fieldset { min-inline-size: min-content },
 			   which would otherwise stop the track ever overflowing. */
       className={cn(
@@ -201,18 +226,24 @@ export function SegmentedControl({
         data-slot="segmented-control-track"
         className={cn(
           "inline-flex gap-0.5 bg-neutral-soft",
+          vertical && "flex-col",
           /* Scrolls rather than wraps — a track split over two lines reads as a
 					   layout bug. */
           "max-w-full overflow-x-auto scrollbar-none",
-          fullWidth && "flex w-full",
+          fullWidth && cn("flex w-full", vertical && "flex-col"),
           radii.track,
           sizes.pad,
           disabled && "cursor-not-allowed opacity-70",
         )}
       >
-        {options.map((option) => {
-          const id = `${name}-${option.value}`;
+        {options.map((option, index) => {
+          /* From the index, not the value: a value with a space would make an invalid id. */
+          const id = `${baseId}-${index}`;
           const checked = controlled ? value === option.value : undefined;
+          const isChosen = (controlled ? value : defaultValue) === option.value;
+          /* Read-only with no handler, so it stays server-safe: only the chosen radio stays
+             enabled, focusable and submitted; the others can't be picked. */
+          const isLocked = readOnly && !isChosen;
           /* Without an icon, hiding the text would leave the segment blank. */
           const iconOnly = hideOptionLabels && Boolean(option.icon);
 
@@ -228,7 +259,7 @@ export function SegmentedControl({
 							   drawer to wherever that lands. */
               className={cn(
                 "relative inline-flex",
-                fullWidth ? "min-w-fit flex-1" : "shrink-0",
+                fullWidth && !vertical ? "min-w-fit flex-1" : "shrink-0",
               )}
             >
               <input
@@ -236,7 +267,7 @@ export function SegmentedControl({
                 id={id}
                 name={name}
                 value={option.value}
-                disabled={option.disabled}
+                disabled={option.disabled || isLocked}
                 className="peer sr-only"
                 {...(controlled
                   ? { checked, onChange: () => onValueChange?.(option.value) }
@@ -271,8 +302,13 @@ export function SegmentedControl({
                      behind the HighlightText words, and they vanish; the ring then needs
                      a system color of its own. */
                   "peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText] peer-checked:forced-colors:forced-color-adjust-none forced-colors:peer-focus-visible:outline-[CanvasText]",
-                  "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-                  !disabled && !option.disabled && "cursor-pointer",
+                  isLocked
+                    ? "cursor-default"
+                    : "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+                  !disabled &&
+                    !option.disabled &&
+                    !readOnly &&
+                    "cursor-pointer",
                   TONES[tone],
                   radii.segment,
                   sizes.segment,

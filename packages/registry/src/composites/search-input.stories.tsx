@@ -7,9 +7,9 @@ import {
 } from "@/ui/composites/search-input";
 import { SIZES } from "@/lib/utils/scales";
 
-/* The field is controlled, so every story holds the text and answers onClear. */
+/* Most stories hold the text, as an app filtering a list would; clearing reaches it through onChange. */
 function ControlledSearch(props: SearchInputProps & { initialValue?: string }) {
-  const { initialValue = "", onChange, onClear, ...rest } = props;
+  const { initialValue = "", onChange, ...rest } = props;
   const [value, setValue] = useState(initialValue);
   return (
     <div style={{ width: "20rem" }}>
@@ -20,14 +20,14 @@ function ControlledSearch(props: SearchInputProps & { initialValue?: string }) {
           setValue(event.target.value);
           onChange?.(event);
         }}
-        onClear={() => {
-          setValue("");
-          onClear?.();
-        }}
       />
     </div>
   );
 }
+
+/* How many times an `fn()` spy in args has been called so far. */
+const callCount = (spy: unknown) =>
+  (spy as { mock: { calls: unknown[] } }).mock.calls.length;
 
 const meta = {
   title: "Composites/Forms/SearchInput",
@@ -38,6 +38,7 @@ const meta = {
     size: "md",
     onChange: fn(),
     onClear: fn(),
+    onSubmit: fn(),
   },
   argTypes: {
     label: {
@@ -69,7 +70,11 @@ const meta = {
     onClear: {
       control: false,
       description:
-        "Called when the clear button is pressed; shows the button while the controlled `value` holds text",
+        "Called after the field is cleared, by the clear button or by Escape",
+    },
+    onSubmit: {
+      control: false,
+      description: "Called with the text when the reader presses Enter",
     },
     clearLabel: {
       control: "text",
@@ -150,7 +155,7 @@ export const WithDescription: Story = {
   },
 };
 
-/** The message is announced and the field is marked invalid. */
+/** The message reaches the field as its description, and the field is marked invalid. */
 export const WithError: Story = {
   args: { error: "Enter at least two characters." },
   render: (args) => <ControlledSearch {...args} initialValue="j" />,
@@ -160,9 +165,11 @@ export const WithError: Story = {
       "aria-invalid",
       "true",
     );
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Enter at least two characters.",
-    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(
+      canvas.getByText("Enter at least two characters."),
+    ).toBeVisible();
   },
 };
 
@@ -213,9 +220,9 @@ export const ErrorWithoutAVisibleLabel: Story = {
     await expect(
       canvas.getByRole("searchbox", { name: "Find" }),
     ).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Type at least two letters.",
-    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByText("Type at least two letters.")).toBeVisible();
   },
 };
 
@@ -298,6 +305,60 @@ export const FocusStaysWhenLoadingStarts: Story = {
     await expect(
       canvas.getByRole("button", { name: "Clear search" }),
     ).toHaveFocus();
+  },
+};
+
+/** Uncontrolled, the clear button still appears with text and empties the field. */
+export const ClearsWhenUncontrolled: Story = {
+  render: (args) => (
+    <div style={{ width: "20rem" }}>
+      <SearchInput {...args} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox", { name: "Search" });
+    await expect(
+      canvas.queryByRole("button", { name: "Clear search" }),
+    ).toBeNull();
+    await userEvent.type(field, "indigo");
+    const changesBefore = callCount(args.onChange);
+    await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
+    await expect(field).toHaveValue("");
+    await expect(field).toHaveFocus();
+    await expect(args.onClear).toHaveBeenCalledOnce();
+    /* onChange hears the empty value too, as if the reader had deleted the text. */
+    await expect(args.onChange).toHaveBeenCalledTimes(changesBefore + 1);
+    await expect(
+      canvas.queryByRole("button", { name: "Clear search" }),
+    ).toBeNull();
+  },
+};
+
+/** Escape empties a field with text; on an empty field it does nothing. */
+export const EscapeClears: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox", { name: "Search" });
+    await userEvent.click(field);
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onClear).not.toHaveBeenCalled();
+    await userEvent.type(field, "kola");
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveValue("");
+    await expect(args.onClear).toHaveBeenCalledOnce();
+  },
+};
+
+/** Enter hands the text to `onSubmit`, such as to run the search. */
+export const EnterSubmits: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox", { name: "Search" });
+    await userEvent.type(field, "raffia");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSubmit).toHaveBeenCalledWith("raffia");
   },
 };
 

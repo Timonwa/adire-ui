@@ -22,6 +22,32 @@ const meta = {
     ),
   },
   argTypes: {
+    arrow: {
+      control: "boolean",
+      description:
+        "Draws a small arrow on the tip's edge, pointing at the control",
+    },
+    offset: {
+      control: "number",
+      description: "The space between the control and the tip, in pixels",
+    },
+    closeDelay: {
+      control: "number",
+      description: "Milliseconds the tip stays after the pointer leaves",
+    },
+    disabled: { control: "boolean", description: "Stops the tip showing" },
+    open: {
+      control: false,
+      description: "Whether the tip shows, for a tip you control",
+    },
+    defaultOpen: {
+      control: "boolean",
+      description: "Whether the tip shows at first, when `open` isn't passed",
+    },
+    onOpenChange: {
+      control: false,
+      description: "Called with the new state when the tip opens or closes",
+    },
     content: {
       control: "text",
       description: "The tip's text: a short phrase, never links or buttons",
@@ -220,6 +246,16 @@ export const AsTheControlsName: Story = {
   },
 };
 
+/** An arrow on the tip's edge, pointing at the control. */
+export const WithArrow: Story = {
+  args: { arrow: true, defaultOpen: true },
+};
+
+/** Shown from the start, such as to point out a new control once. */
+export const OpenAtFirst: Story = {
+  args: { defaultOpen: true },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -366,6 +402,48 @@ export const KeepsItsEdgeInForcedColors: Story = {
     await expect(getComputedStyle(tip).borderTopWidth).toBe(
       isForced ? "1px" : "0px",
     );
+  },
+};
+
+/** A disabled tip never shows, even on focus; an enabled one does. */
+export const DisabledNeverShows: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Pending" }).focus();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+  },
+};
+
+/** A tap focuses the control but shows no tip, since touch has no hover to end it. */
+export const TouchShowsNoTip: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Pending" });
+    await userEvent.pointer({ keys: "[TouchA]", target: button });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+    /* The keyboard still gets it. */
+    button.blur();
+    await userEvent.tab();
+    await waitFor(async () =>
+      expect(await canvas.findByRole("tooltip")).toBeVisible(),
+    );
+  },
+};
+
+/** `onOpenChange` reports the tip opening on focus and closing on blur. */
+export const ReportsOpenAndClose: Story = {
+  args: { onOpenChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "Pending",
+    });
+    button.focus();
+    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(true));
+    button.blur();
+    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(false));
   },
 };
 

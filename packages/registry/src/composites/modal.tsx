@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { Key, ReactNode } from "react";
 import { BusyWrap } from "@/ui/composites/busy-shared";
 import { useFocusHeldWhileInert } from "@/lib/utils/focus";
@@ -10,6 +10,7 @@ import {
   PANEL_SIZE,
   PANEL_WIDTHS,
   type PanelAxes,
+  type PanelCloseReason,
   type PanelRadius,
   type PanelWidth,
 } from "@/ui/composites/modal-dialog";
@@ -28,13 +29,27 @@ export type ModalWidth = PanelWidth;
 export type ModalRadius = PanelRadius;
 /** A value of `size`: the padding and the close button's size, from `xs` to `3xl`. */
 export type ModalSize = Size;
+/** A value of `headingLevel`: the level of the title's heading. */
+export type ModalHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** How the reader closed the modal: `"close-button"`, `"backdrop"` or `"escape"`. */
+export type ModalCloseReason = PanelCloseReason;
 
 /** Modal's props apart from its name, plus the panel props it shares with AlertDialog and Drawer. */
 export interface ModalBaseProps extends PanelAxes {
   /** Whether the modal is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` when the reader closes the modal with the close button, a backdrop click or Escape. Pass your state's setter. */
-  onOpenChange: (open: boolean) => void;
+  /** Called with `false` and how the reader closed the modal: the close button, a backdrop click or Escape. Pass your state's setter. */
+  onOpenChange: (open: boolean, reason?: ModalCloseReason) => void;
+  /**
+   * The level of the title's heading, with `title`.
+   * @default 2
+   */
+  headingLevel?: ModalHeadingLevel;
+  /**
+   * Fills the whole window, with no corners or border, such as for a long form on a phone.
+   * @default false
+   */
+  fullScreen?: boolean;
   /** Set to `false` to drop the padding, for content that meets the panel's edges, such as a photo or a map. */
   padded?: boolean;
   /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
@@ -62,16 +77,28 @@ export interface ModalBaseProps extends PanelAxes {
 export type ModalProps = ModalBaseProps &
   (
     | {
-        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. Required unless you pass `labelledBy`. */
+        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. Required unless you pass `labelledBy` or `title`. */
         label: string;
         /** The id of a heading inside the modal that names it, used instead of `label` when set. */
         labelledBy?: string;
+        /** A title at the top, as a heading at `headingLevel`, which also names the modal. */
+        title?: ReactNode;
       }
     | {
         /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. */
         label?: string;
-        /** The id of a heading inside the modal that names it, so the name and the heading can't differ. Required unless you pass `label`. */
+        /** The id of a heading inside the modal that names it, so the name and the heading can't differ. Required unless you pass `label` or `title`. */
         labelledBy: string;
+        /** A title at the top, as a heading at `headingLevel`, which also names the modal. */
+        title?: ReactNode;
+      }
+    | {
+        /** The modal's accessible name, in place of the title's. */
+        label?: string;
+        /** The id of a heading inside the modal that names it. */
+        labelledBy?: string;
+        /** A title at the top, as a heading at `headingLevel`, which also names the modal. Required unless you pass `label` or `labelledBy`. */
+        title: ReactNode;
       }
   );
 
@@ -86,12 +113,43 @@ export type ModalProps = ModalBaseProps &
 export function Modal({
   padded = true,
   busyLabel = "Working…",
-  header,
+  header: headerProp,
   footer,
   bodyKey,
   children,
-  ...panel
+  title,
+  headingLevel = 2,
+  fullScreen = false,
+  ...rest
 }: ModalProps) {
+  const titleId = `${useId()}-title`;
+  const Heading = `h${headingLevel}` as const;
+  const hasTitle = title !== undefined && title !== null;
+  /* The title names the modal unless the app names it another way. */
+  const panel = {
+    ...rest,
+    labelledBy:
+      rest.labelledBy ?? (hasTitle && !rest.label ? titleId : undefined),
+    layout: fullScreen
+      ? "m-0 h-dvh max-h-none w-dvw max-w-none rounded-none border-0"
+      : undefined,
+  };
+  /* A title goes in the header row, beside the close button, before any header you pass. */
+  const header = hasTitle ? (
+    <>
+      <Heading
+        id={titleId}
+        /* The title, a heading at `headingLevel`. */
+        data-slot="modal-title"
+        className="font-semibold text-heading text-lg"
+      >
+        {title}
+      </Heading>
+      {headerProp}
+    </>
+  ) : (
+    headerProp
+  );
   const footerRef = useRef<HTMLDivElement>(null);
   const footerFocus = useFocusHeldWhileInert(footerRef, {
     inert: Boolean(panel.busy),

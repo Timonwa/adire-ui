@@ -28,24 +28,26 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
+/* A bottom stack shows the newest toast on top, and the DOM now follows the screen,
+   so the newest is read first. */
 it("reads the named stack and a status per toast, each with its words", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "region, Notifications",
     "status",
     "paragraph",
-    "Palette published",
+    "Stall almost full",
     "end of paragraph",
     "paragraph",
-    "Indigo Wax is live in the registry.",
+    "48 of 50 pattern slots used.",
     "end of paragraph",
     "button, Close",
     "end of status",
     "status",
     "paragraph",
-    "Registry almost full",
+    "Pattern published",
     "end of paragraph",
     "paragraph",
-    "48 of 50 palette slots used.",
+    "Indigo wax is live in your shop.",
     "end of paragraph",
     "button, Close",
     "end of status",

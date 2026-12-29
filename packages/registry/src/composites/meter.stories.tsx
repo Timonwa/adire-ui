@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { METER_TONES, Meter } from "@/ui/composites/meter";
-import { SIZES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 const gb = (amount: number) => `${amount} GB`;
 
@@ -17,6 +17,20 @@ const meta = {
     size: "md",
   },
   argTypes: {
+    sections: {
+      control: false,
+      description:
+        "The parts of the whole, each in its own tone, named with its amount in a legend under the bar",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "The corners of the bar",
+    },
+    locale: {
+      control: "text",
+      description: "The locale the default formatter writes numbers in",
+    },
     value: {
       control: "number",
       description: "How much is used, in the same unit as limit",
@@ -148,6 +162,34 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+};
+
+/** The parts of a storage quota, each in its own tone, named with its amount under the bar. */
+export const Sections: Story = {
+  args: {
+    sections: [
+      { label: "Photos", value: 4.1 },
+      { label: "Patterns", value: 2.3 },
+      { label: "Orders", value: 0.8 },
+    ],
+  },
+};
+
+/** Square corners on the bar. */
+export const SquareCorners: Story = {
+  args: { radius: "none" },
+};
+
+/** Numbers written in another locale by the default formatter, such as German's "1.234". */
+export const OtherLocale: Story = {
+  args: {
+    formatValue: undefined,
+    label: "API-Aufrufe",
+    value: 742000,
+    limit: 1000000,
+    locale: "de-DE",
+    amountLabel: (used: string, limit: string) => `${used} von ${limit}`,
+  },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -327,6 +369,53 @@ export const FillShowsInForcedColors: Story = {
     const highlight = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(fill.backgroundColor).toBe(highlight);
+  },
+};
+
+/** Sections add up to the amount used, and each is named with its amount in words, not by color alone. */
+export const SectionsSumAndAreNamed: Story = {
+  args: {
+    sections: [
+      { label: "Photos", value: 4 },
+      { label: "Patterns", value: 2 },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("meter")).toHaveAttribute(
+      "aria-valuenow",
+      "6",
+    );
+    const legend = canvasElement.querySelector('[data-slot="meter-legend"]')!;
+    await expect(
+      within(legend as HTMLElement).getByText("Photos"),
+    ).toBeVisible();
+    await expect(
+      within(legend as HTMLElement).getByText("Patterns"),
+    ).toBeVisible();
+    await expect(
+      canvasElement.querySelectorAll('[data-slot="meter-section"]'),
+    ).toHaveLength(2);
+    /* No single fill once there are sections. */
+    await expect(
+      canvasElement.querySelector('[data-slot="meter-fill"]'),
+    ).toBeNull();
+  },
+};
+
+/** The default formatter writes numbers in `locale`, unlike the fixed default. */
+export const LocaleReachesTheNumbers: Story = {
+  args: {
+    formatValue: undefined,
+    value: 1234,
+    limit: 5000,
+    locale: "de-DE",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("meter")).toHaveAttribute(
+      "aria-valuetext",
+      "1.234 of 5.000",
+    );
   },
 };
 

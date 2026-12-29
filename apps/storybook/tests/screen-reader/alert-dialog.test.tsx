@@ -36,15 +36,17 @@ it("reads the trigger while the dialog is shut", async () => {
 
 it("reads the dialog named by its question and described by its consequence", async () => {
   await expect(readStory(<RefReachesTheDialog />)).resolves.toEqual([
-    "dialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
+    "alertdialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
     "heading, Publish the “Indigo Wax” palette?, level 2",
     "button, Close",
     "paragraph",
     "Anyone installing from your registry gets it as the default theme.",
     "end of paragraph",
+    /* The empty status region that announces `busyLabel` in a dialog with no body. */
+    "status",
     "button, Cancel",
     "button, Publish palette",
-    "end of dialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
+    "end of alertdialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
   ]);
 });
 

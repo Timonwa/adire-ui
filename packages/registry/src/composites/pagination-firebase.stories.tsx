@@ -29,6 +29,15 @@ const meta = {
     onNavigate: fn(),
   },
   argTypes: {
+    showEdges: {
+      control: "boolean",
+      description:
+        "Adds first-page and last-page controls at the ends, in any shape",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Turns off every control, such as while the next page loads",
+    },
     hasPreviousPage: {
       control: "boolean",
       description:
@@ -263,6 +272,16 @@ export const EdgesShape: Story = {
   },
 };
 
+/** First and last controls in the worded shape. */
+export const WithEdges: Story = {
+  args: { showEdges: true },
+};
+
+/** Every control turned off, such as while the next page loads. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -328,6 +347,19 @@ export const StepsAreSpacedForPointers: Story = {
       );
       await expect(centers).toBeGreaterThanOrEqual(24);
     }
+  },
+};
+
+/** A turned-off control stays focusable, says it's unavailable and asks for no page. */
+export const DisabledGoesNowhere: Story = {
+  args: { disabled: true, hasNextPage: true, hasPreviousPage: true },
+  play: async ({ args, canvasElement }) => {
+    const next = within(canvasElement).getByRole("button", {
+      name: "Next page",
+    });
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(next);
+    await expect(args.onNavigate).not.toHaveBeenCalled();
   },
 };
 

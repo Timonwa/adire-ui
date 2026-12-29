@@ -1,10 +1,31 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import {
+  LABEL_SURFACE_TONE_CLASSES,
+  TONES,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** What marks each item: its number in a circle, or a small dot. An item's `icon` replaces either. */
 export const TIMELINE_MARKERS = ["number", "dot"] as const;
 /** A value of `marker`. */
 export type TimelineMarker = (typeof TIMELINE_MARKERS)[number];
+
+/** The values an item's `tone` takes: the shared tones. */
+export const TIMELINE_TONES = TONES;
+/** A value of an item's `tone`: the color of its marker. */
+export type TimelineTone = Tone;
+
+/* A dot's fill for each tone, written out so each one compiles. */
+const DOT_TONES: Record<TimelineTone, string> = {
+  primary: "in-data-[marker=dot]:bg-accent",
+  secondary: "in-data-[marker=dot]:bg-secondary",
+  neutral: "in-data-[marker=dot]:bg-neutral-tone",
+  success: "in-data-[marker=dot]:bg-success",
+  warning: "in-data-[marker=dot]:bg-warning-text",
+  danger: "in-data-[marker=dot]:bg-danger",
+  info: "in-data-[marker=dot]:bg-info",
+};
 
 /** Timeline's props, plus every `<ol>` attribute. */
 export interface TimelineProps extends ComponentProps<"ol"> {
@@ -41,11 +62,17 @@ export function Timeline({
 export interface TimelineItemProps extends ComponentProps<"li"> {
   /** An icon in the marker's circle for this item, in place of its number or dot, such as a tick. */
   icon?: ReactNode;
+  /**
+   * Colors the item's marker, such as `success` for a delivered order. A status tone
+   * needs words or an icon that say the same, since color alone says nothing to some readers.
+   */
+  tone?: TimelineTone;
 }
 
 /** One item of a `Timeline`: its marker, joined to the next by a rule, beside your content. */
 export function TimelineItem({
   icon,
+  tone,
   className,
   children,
   ...props
@@ -71,6 +98,8 @@ export function TimelineItem({
             ? "before:content-none"
             : /* The dot: small and filled, with no number. */
               "before:content-[counter(timeline-item)] in-data-[marker=dot]:start-2.5 in-data-[marker=dot]:top-1.5 in-data-[marker=dot]:size-3 in-data-[marker=dot]:bg-border-strong in-data-[marker=dot]:before:content-none forced-colors:in-data-[marker=dot]:bg-[CanvasText]",
+          tone && LABEL_SURFACE_TONE_CLASSES[tone],
+          tone && DOT_TONES[tone],
         )}
       >
         {icon}

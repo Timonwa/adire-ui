@@ -57,7 +57,8 @@ it("reads a dead end as disabled, not as missing", async () => {
 
 it("reads the current page number as the current page, and no other", async () => {
   const phrases = await readStory(<NumbersEveryPageFits />);
-  await expect(phrases).toContain("button, Go to page 2, current page");
+  /* Named "Page 2", where the reader is, not "Go to page 2". */
+  await expect(phrases).toContain("button, Page 2, current page");
   await expect(phrases).toContain("button, Go to page 3");
   await expect(
     phrases.filter(

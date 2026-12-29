@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ReactNode, Ref } from "react";
-import { IconButton } from "@/ui/base/icon-button";
+import { CloseButton } from "@/ui/base/close-button";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import type { Tone } from "@/lib/utils/scales";
@@ -57,6 +57,15 @@ export interface Toast {
    * @default Toaster's `duration`, or 0 when the toast has an `action`
    */
   duration?: number;
+  /** Called with `false` once the toast has closed, whether the reader closed it or its time ran out. */
+  onOpenChange?: (open: boolean) => void;
+}
+
+/* What the store keeps: a toast plus its revision, bumped on each push or update so the
+   timer restarts, and whether it's on its way out, so it can play its exit first. */
+interface QueuedToast extends Toast {
+  revision?: number;
+  isDismissing?: boolean;
 }
 
 /** What `toast()` takes: a `Toast` whose `id` is optional, since one is made when you leave it out. */
@@ -122,7 +131,9 @@ const POSITIONS: Record<ToastPosition, string> = {
    of its own) can drive it the way every other block in this library is driven.
    ─────────────────────────────────────────────────────────────────────────── */
 
-let queue: Toast[] = [];
+let queue: QueuedToast[] = [];
+/* How many Toasters are mounted: with none, nothing would play an exit, so a dismiss removes at once. */
+let mountedToasters = 0;
 const listeners = new Set<() => void>();
 let counter = 0;
 
@@ -140,15 +151,82 @@ const snapshot = () => queue;
 function push(input: ToastInput) {
   counter += 1;
   const id = input.id ?? `toast-${counter}`;
-  /* Same id replaces rather than stacks, so a repeated save says one thing. */
-  queue = [...queue.filter((item) => item.id !== id), { ...input, id }];
+  /* Same id replaces rather than stacks, so a repeated save says one thing, and the new
+     revision restarts its time. */
+  queue = [
+    ...queue.filter((item) => item.id !== id),
+    { ...input, id, revision: counter },
+  ];
   emit();
   return id;
 }
 
-function dismiss(id?: string) {
-  queue = id ? queue.filter((item) => item.id !== id) : [];
+/** Changes a toast in place, keeping its spot in the stack, and restarts its time. */
+function update(id: string, changes: Partial<Omit<ToastInput, "id">>) {
+  counter += 1;
+  /* A toast already leaving stays gone: a promise that settles after a dismiss mustn't bring it back. */
+  queue = queue.map((item) =>
+    item.id === id && !item.isDismissing
+      ? { ...item, ...changes, revision: counter }
+      : item,
+  );
   emit();
+}
+
+/* Marks toasts to leave, so each plays its exit; the Toaster removes them once it ends. */
+function dismiss(id?: string) {
+  if (mountedToasters === 0) {
+    queue = id ? queue.filter((item) => item.id !== id) : [];
+    emit();
+    return;
+  }
+  queue = queue.map((item) =>
+    !id || item.id === id ? { ...item, isDismissing: true } : item,
+  );
+  emit();
+}
+
+function remove(id: string) {
+  queue = queue.filter((item) => item.id !== id);
+  emit();
+}
+
+/** What `toast.promise` shows at each stage: a toast, or a function of the result that returns one. */
+export interface ToastPromiseStages<Result> {
+  /** The toast shown while the promise runs, which stays until it settles. Give it an `id` so running the same task again replaces it rather than stacking. */
+  loading: Omit<ToastInput, "duration">;
+  /** The toast it changes to when the promise resolves, or a function of the result that returns it. */
+  success:
+    Omit<ToastInput, "id"> | ((result: Result) => Omit<ToastInput, "id">);
+  /** The toast it changes to when the promise rejects, or a function of the error that returns it. */
+  error: Omit<ToastInput, "id"> | ((error: unknown) => Omit<ToastInput, "id">);
+}
+
+/** Shows a toast while a promise runs and changes it to success or error when it settles. Returns the promise. */
+function promise<Result>(
+  task: Promise<Result>,
+  stages: ToastPromiseStages<Result>,
+): Promise<Result> {
+  const id = push({ tone: "neutral", ...stages.loading, duration: 0 });
+  task.then(
+    (result) =>
+      update(id, {
+        tone: "success",
+        duration: undefined,
+        ...(typeof stages.success === "function"
+          ? stages.success(result)
+          : stages.success),
+      }),
+    (error: unknown) =>
+      update(id, {
+        tone: "danger",
+        duration: undefined,
+        ...(typeof stages.error === "function"
+          ? stages.error(error)
+          : stages.error),
+      }),
+  );
+  return task;
 }
 
 const withTone = (tone: ToastTone) => (input: Omit<ToastInput, "tone">) =>
@@ -156,13 +234,17 @@ const withTone = (tone: ToastTone) => (input: Omit<ToastInput, "tone">) =>
 
 /**
  * Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`,
- * `toast.warning`, `toast.danger` and `toast.info` set the tone, and `toast.dismiss(id)` closes one, or every one with no id.
+ * `toast.warning`, `toast.danger` and `toast.info` set the tone; `toast.update(id, changes)`
+ * changes one in place; `toast.promise(task, stages)` follows a promise; and
+ * `toast.dismiss(id)` closes one, or every one with no id.
  */
 export const toast = Object.assign(push, {
   success: withTone("success"),
   warning: withTone("warning"),
   danger: withTone("danger"),
   info: withTone("info"),
+  update,
+  promise,
   dismiss,
 });
 
@@ -191,6 +273,12 @@ export interface ToasterProps {
   onDismiss?: (id: string) => void;
   /** The accessible name of each toast's close button. */
   closeLabel?: string;
+  /**
+   * The key that moves focus into the stack, so a keyboard user can reach a toast's
+   * action or close it. `false` turns it off.
+   * @default "F6"
+   */
+  hotkey?: string | false;
   /** Classes for the region holding the stack, merged after Toaster's own. */
   className?: string;
   /** Lands on the region holding the stack. */
@@ -221,15 +309,20 @@ export function Toaster({
   toasts: controlled,
   onDismiss,
   closeLabel = "Close",
+  hotkey = "F6",
   className,
   ref,
 }: ToasterProps) {
   const fromStore = useSyncExternalStore(subscribe, snapshot, snapshot);
-  const items = controlled ?? fromStore;
-  const shown = items.slice(-max);
+  const items: readonly QueuedToast[] = controlled ?? fromStore;
+  const isBottom = position.startsWith("bottom");
+  /* Newest last in the queue; at the bottom the newest sits on top. The DOM follows what's
+     on screen, so the Tab order runs the way the eye does. */
+  const shown = isBottom ? items.slice(-max).reverse() : items.slice(-max);
 
   const [paused, setPaused] = useState(false);
-  const close = (id: string) => (onDismiss ? onDismiss(id) : dismiss(id));
+  /* Called once a toast's exit has played: the store's copy goes, or your state's. */
+  const close = (id: string) => (onDismiss ? onDismiss(id) : remove(id));
 
   /* Where focus was before it entered the stack, to go back to once the stack empties. */
   const focusBefore = useRef<HTMLElement | null>(null);
@@ -274,6 +367,37 @@ export function Toaster({
     );
   }, [shownIds]);
 
+  useEffect(() => {
+    mountedToasters += 1;
+    return () => {
+      mountedToasters -= 1;
+      /* With the last Toaster gone, nothing will play the exits still waiting. */
+      if (mountedToasters === 0 && queue.some((item) => item.isDismissing)) {
+        queue = queue.filter((item) => !item.isDismissing);
+        emit();
+      }
+    };
+  }, []);
+
+  /* The hotkey reaches the stack from anywhere on the page, as F6 moves between regions. */
+  const hasToasts = shown.length > 0;
+  useEffect(() => {
+    if (!hotkey || !hasToasts) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== hotkey || event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+      const target = regionRef.current?.querySelector<HTMLElement>(
+        "button, a[href], input, [tabindex]:not([tabindex='-1'])",
+      );
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [hotkey, hasToasts]);
+
   if (shown.length === 0) {
     /* Each toast announces itself, so an empty stack needs no region: it stays an
        unnamed box for the caller's ref, not an empty landmark in the reader's list. */
@@ -307,7 +431,7 @@ export function Toaster({
       className={cn(
         /* The popover UA sheet centers, frames and clips; every one is undone here. */
         "pointer-events-none fixed inset-auto z-(--z-toast) m-0 flex max-h-screen w-full max-w-sm flex-col gap-2 overflow-visible border-0 bg-transparent p-4 text-inherit",
-        position.startsWith("bottom") ? "flex-col-reverse" : "flex-col",
+        "flex-col",
         POSITIONS[position],
         className,
       )}
@@ -335,7 +459,7 @@ function ToastItem({
   onDismiss,
   onLeaveWithFocus,
 }: {
-  toast: Toast;
+  toast: QueuedToast;
   duration: number;
   paused: boolean;
   closeLabel: string;
@@ -353,15 +477,33 @@ function ToastItem({
 	   layer, which holds a closed dialog on screen while it transitions; a toast is an
 	   ordinary element, so unmounting it on the frame is what made it blink out. */
   const [leaving, setLeaving] = useState(false);
+  /* A new revision (the same id pushed again, or updated) starts over: back on screen,
+     with its full time. Reset during render, as React allows for derived state. */
+  const [seenRevision, setSeenRevision] = useState(item.revision);
+  if (seenRevision !== item.revision) {
+    setSeenRevision(item.revision);
+    setLeaving(false);
+  }
+  /* toast.dismiss marks the toast; it leaves through its exit like the close button. */
+  if (item.isDismissing && !leaving) setLeaving(true);
   /* The exit reports once, whether the animation or the fallback ends it; the latest
      onDismiss is read from a ref so the fallback timer starts once per exit. */
   const reported = useRef(false);
-  const onDismissRef = useRef(onDismiss);
+  const report = (toastId: string) => {
+    item.onOpenChange?.(false);
+    onDismiss(toastId);
+  };
+  const onDismissRef = useRef(report);
   const onLeaveWithFocusRef = useRef(onLeaveWithFocus);
   useEffect(() => {
-    onDismissRef.current = onDismiss;
+    onDismissRef.current = report;
     onLeaveWithFocusRef.current = onLeaveWithFocus;
   });
+  /* A new revision gets its full time again, and may report its exit again. */
+  useEffect(() => {
+    left.current = life;
+    reported.current = false;
+  }, [item.revision, life]);
   const id = item.id;
 
   /* A layout cleanup runs before the toast leaves the page, while focus is still in it. */
@@ -394,7 +536,7 @@ function ToastItem({
       clearTimeout(timer);
       left.current -= performance.now() - since.current;
     };
-  }, [life, paused, leaving]);
+  }, [life, paused, leaving, item.revision]);
 
   const isTitleOnly = !item.description && !item.action;
   return (
@@ -416,7 +558,13 @@ function ToastItem({
             .some((animation) => animation.playState === "running");
         if (isStillRunning || reported.current) return;
         reported.current = true;
-        onDismiss(id);
+        report(id);
+      }}
+      /* Escape closes the toast that holds focus, through its exit. */
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        setLeaving(true);
       }}
       className={cn(
         "pointer-events-auto flex w-full gap-3 rounded-lg border bg-surface-raised p-3 shadow-3",
@@ -481,28 +629,14 @@ function ToastItem({
         )}
       </div>
 
-      <IconButton
+      <CloseButton
         label={closeLabel}
-        variant="ghost"
-        tone="neutral"
         size="xs"
-        onClick={() => onDismiss(item.id)}
+        /* Plays the exit, then reports the close, as the timer does. */
+        onClick={() => setLeaving(true)}
         data-toast-close=""
         className="shrink-0"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-      </IconButton>
+      />
     </div>
   );
 }

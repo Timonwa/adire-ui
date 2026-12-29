@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 /** One photo in the viewer. A `PhotoGrid` `Photo` fits this shape too. */
 export interface LightboxPhoto {
@@ -15,6 +15,11 @@ export interface LightboxPhoto {
   height?: number;
   /** Text shown under the picture. A caption on any photo turns captions on for the set. */
   caption?: ReactNode;
+  /**
+   * The address the download button saves, such as the full-size original.
+   * @default src
+   */
+  downloadSrc?: string;
 }
 
 /**
@@ -102,6 +107,21 @@ export interface LightboxLabels {
    * @default "Hide captions"
    */
   hideCaptions?: string;
+  /**
+   * The name of the button that fills the screen with the viewer.
+   * @default "Enter full screen"
+   */
+  enterFullscreen?: string;
+  /**
+   * The name of the button that leaves full screen.
+   * @default "Exit full screen"
+   */
+  exitFullscreen?: string;
+  /**
+   * The download button's name.
+   * @default "Download"
+   */
+  download?: string;
 }
 
 /** Lightbox's props. */
@@ -135,10 +155,24 @@ export interface LightboxProps {
    */
   counter?: boolean;
   /**
+   * Shows a button that fills the whole screen with the viewer, where the browser allows it.
+   * @default false
+   */
+  fullscreen?: boolean;
+  /**
+   * Shows a button that saves the photo on screen, from its `downloadSrc` or `src`.
+   * @default false
+   */
+  download?: boolean;
+  /**
    * The viewer's words, to replace any of its English defaults.
    * @default English labels
    */
   labels?: LightboxLabels;
+  /** Classes for the viewer's root element, which covers the screen while it's open. */
+  className?: string;
+  /** Reaches the viewer's root element while it's open, and `null` once it closes. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 const LightboxViewer = lazy(() =>

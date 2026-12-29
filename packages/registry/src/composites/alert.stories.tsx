@@ -1,15 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
-import { Alert } from "@/ui/composites/alert";
+import { ALERT_VARIANTS, Alert } from "@/ui/composites/alert";
 import { Button } from "@/ui/base/button";
-import {
-  LIVE_LEVELS,
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { LIVE_LEVELS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Composites/Feedback/Alert",
@@ -34,7 +28,7 @@ const meta = {
     },
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
+      options: [...ALERT_VARIANTS],
       description:
         "How strongly the alert is painted: a fill, a tint or a border",
     },
@@ -189,7 +183,7 @@ export const WithoutIcon: Story = {
 export const VariantsAndTones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
+      {ALERT_VARIANTS.map((variant) => (
         <div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
           {TONES.map((tone) => (
             <Alert {...args} key={tone} variant={variant} tone={tone}>
@@ -288,11 +282,25 @@ const stubScrollIntoView = () => {
   return () => scroll.mockRestore();
 };
 
-/** A danger alert scrolls itself into view when it appears, so an error below the fold is seen. */
-export const DangerScrollsIntoView: Story = {
-  args: { tone: "danger", children: "The palette could not be saved." },
+/**
+ * A danger alert stays where it is unless it has `reveal`, so an error already on the page
+ * at load, or on a navigation back, never jumps the page. With `reveal`, it scrolls itself
+ * into view.
+ */
+export const DangerScrollsOnlyWithReveal: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      <Alert {...args} tone="danger">
+        The palette could not be saved.
+      </Alert>
+      <Alert {...args} tone="danger" reveal>
+        The order could not be placed.
+      </Alert>
+    </div>
+  ),
   beforeEach: stubScrollIntoView,
   play: async () => {
+    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
     await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
       block: "nearest",
       behavior: "instant",
@@ -344,23 +352,39 @@ export const ButtonsOwnToneWins: Story = {
   },
 };
 
-/** A danger alert with no `live` set interrupts, as an error should. */
-export const DangerAnnouncesAssertively: Story = {
-  args: { tone: "danger", children: "The palette could not be saved." },
+/**
+ * A danger alert with `reveal` and no `live` set interrupts, as an error after a submit
+ * should; without `reveal` it stays quiet, like any alert already on the page.
+ */
+export const RevealedDangerAnnouncesAssertively: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      <Alert {...args} tone="danger">
+        The palette could not be saved.
+      </Alert>
+      <Alert {...args} tone="danger" reveal>
+        The order could not be placed.
+      </Alert>
+    </div>
+  ),
   beforeEach: stubScrollIntoView,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "The palette could not be saved.",
-    );
+    const alerts = await canvas.findAllByRole("alert");
+    await expect(alerts).toHaveLength(1);
+    await expect(alerts[0]).toHaveTextContent("The order could not be placed.");
   },
 };
 
 const alertRef = createRef<HTMLDivElement>();
 
-/** A ref reaches the alert, and a danger alert still scrolls itself into view. */
+/** A ref reaches the alert, and a revealed alert still scrolls itself into view. */
 export const RefReachesTheAlert: Story = {
-  args: { tone: "danger", children: "The palette could not be saved." },
+  args: {
+    tone: "danger",
+    reveal: true,
+    children: "The palette could not be saved.",
+  },
   render: (args) => <Alert {...args} ref={alertRef} />,
   beforeEach: stubScrollIntoView,
   play: async ({ canvasElement }) => {

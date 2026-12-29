@@ -39,7 +39,7 @@ it("reads the open panel as a named group, its heading and close button first", 
       <Popover
         open
         onOpenChange={() => {}}
-        label="Filter palettes"
+        label="Filter patterns"
         showLabel
         trigger={<button type="button">Filter</button>}
       >
@@ -48,14 +48,14 @@ it("reads the open panel as a named group, its heading and close button first", 
     ),
   ).resolves.toEqual([
     "button, Filter, 1 control, expanded",
-    "group, Filter palettes",
+    "group, Filter patterns",
     "paragraph",
-    "Filter palettes",
+    "Filter patterns",
     "end of paragraph",
     "button, Close",
     "paragraph",
     "Only palettes by this author.",
     "end of paragraph",
-    "end of group, Filter palettes",
+    "end of group, Filter patterns",
   ]);
 });

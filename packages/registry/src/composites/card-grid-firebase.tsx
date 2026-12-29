@@ -2,12 +2,26 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { DEFAULT_LOCALE } from "@/lib/utils/number";
 import { GAP_CLASSES, type Gap } from "@/lib/utils/scales";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
 import {
+  DataTableAnnouncer,
+  DataTableChips,
+  DataTableNoMatches,
+  DataTableToolbar,
+  DEFAULT_LIST_LABELS,
+  getListLabels,
+  type DataTableHeadingLevel,
+  type DataTableListLabels,
+} from "@/ui/composites/data-table-shared";
+import type { UseListControlsResult } from "@/ui/composites/list-controls";
+import type { CursorDirection } from "@/ui/composites/pagination-firebase";
+import {
   DEFAULT_PAGING_LABELS,
+  getPagingLabels,
   PageBar,
   usePaging,
   type PagingLabels,
@@ -34,6 +48,8 @@ const EMPTY_ICON = (
 
 /** A value of `gap`: the space between items. */
 export type CardGridGap = Gap;
+/** A value of `headingLevel`: the level of the toolbar's title, with `list`. */
+export type CardGridHeadingLevel = DataTableHeadingLevel;
 
 /**
  * CardGrid's props: its own, the paging and busy props DataTable also takes, and the outer
@@ -85,10 +101,29 @@ export interface CardGridProps<Row>
    * @default DEFAULT_CARD_GRID_LABELS
    */
   labels?: Partial<CardGridLabels>;
+  /**
+   * The list's state from `useListControls` with cursor paging. Draws the toolbar with its search,
+   * filters and sort, the applied-filter chips and a "Nothing matches" state, and drives
+   * the paging, as DataTable's `list` does.
+   */
+  list?: UseListControlsResult<string, "cursor">;
+  /** A visible title at the start of the toolbar, with `list`. */
+  title?: string;
+  /**
+   * The level of the toolbar's title heading, with `list` and `title`.
+   * @default 2
+   */
+  headingLevel?: CardGridHeadingLevel;
+  /** Replaces the toolbar, such as with a `DataTableToolbar` holding the parts you want; false drops it. With `list`. */
+  toolbar?: ReactNode | false;
+  /** Replaces the row of applied-filter chips; false drops it. With `list`. */
+  chips?: ReactNode | false;
+  /** Content under the grid in place of the paging bar, such as a "Load more" button for a list you grow in place. Set `paged={false}` with it. */
+  loadMore?: ReactNode;
 }
 
-/** CardGrid's words: the paging's, and the grid's own. */
-export interface CardGridLabels extends PagingLabels {
+/** CardGrid's words: the paging's, the list's and the grid's own. */
+export interface CardGridLabels extends PagingLabels, DataTableListLabels {
   /** The text the default loading state shows and announces. */
   loading: string;
   /** The empty state's title. Pass `empty` to replace the panel. */
@@ -104,6 +139,7 @@ export interface CardGridLabels extends PagingLabels {
 /** CardGrid's English words, which `labels` replaces one by one. */
 export const DEFAULT_CARD_GRID_LABELS: CardGridLabels = {
   ...DEFAULT_PAGING_LABELS,
+  ...DEFAULT_LIST_LABELS,
   pageSize: "Items per page",
   loading: "Loading items…",
   emptyTitle: "No items to show",
@@ -129,13 +165,13 @@ export function CardGrid<Row>({
   renderSkeleton,
   empty,
   paged = true,
-  pageSize,
+  pageSize: pageSizeProp,
   defaultPageSize = 12,
-  pageSizeOptions,
-  hasPreviousPage,
-  hasNextPage,
-  onNavigate,
-  onPageSizeChange,
+  pageSizeOptions: pageSizeOptionsProp,
+  hasPreviousPage: hasPreviousPageProp,
+  hasNextPage: hasNextPageProp,
+  onNavigate: onNavigateProp,
+  onPageSizeChange: onPageSizeChangeProp,
   page,
   totalCount,
   paginationVariant,
@@ -143,12 +179,57 @@ export function CardGrid<Row>({
   linkAs,
   range,
   hideRange,
+  locale = DEFAULT_LOCALE,
   labels: labelOverrides,
-  busy = false,
+  busy: busyProp = false,
+  list,
+  title,
+  headingLevel,
+  toolbar,
+  chips,
+  loadMore,
+  spinner,
+  spinnerSize,
+  contentClassName,
   className,
   ...props
 }: CardGridProps<Row>) {
-  const labels = { ...DEFAULT_CARD_GRID_LABELS, ...labelOverrides };
+  /* The words that hold numbers are rebuilt in `locale`; any you pass still win. */
+  const labels = {
+    ...DEFAULT_CARD_GRID_LABELS,
+    range: getPagingLabels(locale).range,
+    results: getListLabels(locale).results,
+    ...labelOverrides,
+  };
+  /* With a list, its state drives the paging; the props remain for a grid used without one. */
+  const controls = list?.withData({
+    pageRowCount: items.length,
+    totalCount,
+    hasNextPage: hasNextPageProp,
+    isLoading: loading,
+  });
+  const listPaging = controls?.pagination;
+  const hasPreviousPage = listPaging
+    ? listPaging.hasPreviousPage
+    : hasPreviousPageProp;
+  const hasNextPage = listPaging ? listPaging.hasNextPage : hasNextPageProp;
+  const onNavigate = listPaging
+    ? (direction: CursorDirection) => {
+        if (direction === "first") listPaging.goToFirst();
+        else if (direction === "previous") listPaging.goToPrevious();
+        else if (direction === "next") listPaging.goToNext();
+        else listPaging.goToLast();
+      }
+    : onNavigateProp;
+  const pageSize = listPaging ? listPaging.pageSize : pageSizeProp;
+  const onPageSizeChange = listPaging
+    ? listPaging.onPageSizeChange
+    : onPageSizeChangeProp;
+  const pageSizeOptions =
+    listPaging && listPaging.pageSizeOptions.length > 0
+      ? [...listPaging.pageSizeOptions]
+      : pageSizeOptionsProp;
+  const busy = busyProp || (controls?.isPending ?? false);
   const paging = usePaging(items, {
     hasPreviousPage,
     hasNextPage,
@@ -168,23 +249,57 @@ export function CardGrid<Row>({
     gridTemplateColumns: `repeat(auto-fill, minmax(min(${minItemWidth}, 100%), 1fr))`,
   };
 
+  /* With a list, loading and empty swap only the grid: the toolbar and chips stay, so a
+     search box never vanishes mid-typing. */
+  const frame = (body: ReactNode) =>
+    controls ? (
+      <div
+        /* The box holding the toolbar, chips and grid, with `list`. */
+        data-slot="card-grid-container"
+        className="flex w-full flex-col gap-3"
+      >
+        {toolbar === undefined ? (
+          <DataTableToolbar
+            list={controls}
+            title={title}
+            headingLevel={headingLevel}
+          />
+        ) : (
+          toolbar || null
+        )}
+        {chips === undefined ? (
+          <DataTableChips list={controls} labels={labels} />
+        ) : (
+          chips || null
+        )}
+        <DataTableAnnouncer list={controls} labels={labels} />
+        {body}
+      </div>
+    ) : (
+      body
+    );
+
   if (!loading && items.length === 0) {
-    return (
+    return frame(
       <div
         /* The grid's box, holding the empty state when there are no items. */
         data-slot="card-grid"
         className={cn("w-full", className)}
         {...props}
       >
-        {empty ?? (
-          <EmptyState
-            icon={EMPTY_ICON}
-            title={labels.emptyTitle}
-            description={labels.emptyDescription}
-            live="polite"
-          />
+        {controls?.status === "no-matches" ? (
+          <DataTableNoMatches onClear={controls.clearFilters} labels={labels} />
+        ) : (
+          (empty ?? (
+            <EmptyState
+              icon={EMPTY_ICON}
+              title={labels.emptyTitle}
+              description={labels.emptyDescription}
+              live="polite"
+            />
+          ))
         )}
-      </div>
+      </div>,
     );
   }
 
@@ -192,7 +307,7 @@ export function CardGrid<Row>({
 	   shape of an item is not known here. Pass renderSkeleton for placeholders that
 	   match your card. */
   if (loading && !renderSkeleton) {
-    return (
+    return frame(
       <div
         /* The grid's box, holding the loading state while `loading`. */
         data-slot="card-grid"
@@ -202,16 +317,19 @@ export function CardGrid<Row>({
         {/* delay={0}: the caller already decided items are on the way by setting
 					`loading`, so the wait is theirs to debounce. */}
         <LoadingState delay={0} label={labels.loading} />
-      </div>
+      </div>,
     );
   }
 
-  return (
+  return frame(
     <BusyWrap
       /* The grid's box, holding the list and the paging bar. */
       data-slot="card-grid"
       busy={busy}
       busyLabel={labels.busy}
+      spinner={spinner}
+      spinnerSize={spinnerSize}
+      contentClassName={contentClassName}
       announcement={paged ? paging.announcement : undefined}
       className={cn("w-full", className)}
       {...props}
@@ -252,6 +370,15 @@ export function CardGrid<Row>({
             ))}
       </ul>
 
+      {loadMore !== undefined && (
+        <div
+          /* The box under the grid holding `loadMore`. */
+          data-slot="card-grid-load-more"
+          className="mt-4 flex justify-center"
+        >
+          {loadMore}
+        </div>
+      )}
       {paged && (
         <PageBar
           slots={{
@@ -276,12 +403,10 @@ export function CardGrid<Row>({
           paginationVariant={paginationVariant}
           pageHref={pageHref}
           linkAs={linkAs}
-          className={cn(
-            "mt-4 border-t border-border pt-3 text-sm",
-            GAP_CLASSES[gap],
-          )}
+          /* The bar keeps its own gaps; the grid's would compete with them. */
+          className="mt-4 border-t border-border pt-3 text-sm"
         />
       )}
-    </BusyWrap>
+    </BusyWrap>,
   );
 }

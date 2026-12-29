@@ -29,12 +29,11 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
+/* The message is a <div> (so it can hold block content), so no paragraph is read around it. */
 it("reads the bar as a named complementary region", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "complementary, Announcement",
-    "paragraph",
     "Workshops are now running in Abuja, every other Saturday.",
-    "end of paragraph",
     "end of complementary, Announcement",
   ]);
 });
@@ -42,9 +41,7 @@ it("reads the bar as a named complementary region", async () => {
 it("reads the close button after the words, inside the region", async () => {
   await expect(readStory(<Dismissible />)).resolves.toEqual([
     "complementary, Announcement",
-    "paragraph",
     "Workshops are now running in Abuja, every other Saturday.",
-    "end of paragraph",
     "button, Close announcement",
     "end of complementary, Announcement",
   ]);
@@ -58,10 +55,8 @@ it("reads the action link after the words", async () => {
 
 it("reads a linking bar as one link named by its words, with no control inside", async () => {
   await expect(readStory(<ClickableBar />)).resolves.toEqual([
-    "link, Adire UI 1.0 is out — read the notes",
-    "paragraph",
-    "Adire UI 1.0 is out — read the notes",
-    "end of paragraph",
-    "end of link, Adire UI 1.0 is out — read the notes",
+    "link, Adire UI 1.0 is out: read the notes",
+    "Adire UI 1.0 is out: read the notes",
+    "end of link, Adire UI 1.0 is out: read the notes",
   ]);
 });

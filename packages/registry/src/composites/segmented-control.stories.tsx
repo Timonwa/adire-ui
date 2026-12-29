@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
+  SEGMENTED_CONTROL_ORIENTATIONS,
   SegmentedControl,
   type SegmentedControlOption,
 } from "@/ui/composites/segmented-control";
@@ -83,7 +84,17 @@ const meta = {
     name: {
       control: "text",
       description:
-        "The `name` of every radio inside, and the key a form submits the value under",
+        "The `name` of every radio inside, and the key a form submits the value under; generated when you leave it out",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...SEGMENTED_CONTROL_ORIENTATIONS],
+      description: "Lays the options out in a row, or in a column",
+    },
+    readOnly: {
+      control: "boolean",
+      description:
+        "Shows the choice but stops it changing; the chosen option stays focusable and submits",
     },
     defaultValue: {
       control: "text",
@@ -338,6 +349,16 @@ export const Radii: Story = {
       ))}
     </div>
   ),
+};
+
+/** The options in a column, such as in a narrow sidebar. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
+};
+
+/** The choice shown but locked, such as on a page the reader can't edit. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────

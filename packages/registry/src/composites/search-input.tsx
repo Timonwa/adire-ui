@@ -1,7 +1,12 @@
 "use client";
 
-import { useRef } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import { useRef, useState } from "react";
+import type {
+  ChangeEvent,
+  ComponentProps,
+  KeyboardEvent,
+  ReactNode,
+} from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Spinner } from "@/ui/base/spinner";
 import { Field } from "@/ui/composites/field";
@@ -17,7 +22,6 @@ import {
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type SearchInputSize = Size;
 
-/* The clear button sits one step under the field, so it fits inside it. */
 /* Lucide `search` and `x`. */
 const SEARCH_ICON = (
   <svg
@@ -51,11 +55,11 @@ const CLEAR_ICON = (
 /** The props SearchInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
 export interface SearchInputBaseProps extends Omit<
   ComponentProps<"input">,
-  "type" | "size" | "aria-label"
+  "type" | "size" | "aria-label" | "onSubmit"
 > {
   /** A hint under the field, such as what can be searched. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the clear button's size with them. */
   size?: SearchInputSize;
@@ -66,10 +70,12 @@ export interface SearchInputBaseProps extends Omit<
    */
   loading?: boolean;
   /**
-   * Called when the clear button is pressed. Passing it shows the button while a
-   * controlled `value` holds text; set `value` to an empty string in it.
+   * Called after the field is cleared, by the clear button or by Escape. The field
+   * empties itself either way, and `onChange` hears the empty value.
    */
   onClear?: () => void;
+  /** Called with the text when the reader presses Enter, such as to run the search. */
+  onSubmit?: (value: string) => void;
   /**
    * The clear button's accessible name.
    * @default "Clear search"
@@ -109,17 +115,38 @@ function SearchControl({
   size = "md",
   loading = false,
   onClear,
+  onSubmit,
   clearLabel = "Clear search",
   value,
+  defaultValue,
+  onChange,
+  onKeyDown,
   disabled,
+  readOnly,
   className,
   ref,
   ...props
 }: SearchControlProps) {
-  const hasValue = value !== undefined && String(value).length > 0;
-  const showClear = Boolean(onClear) && hasValue;
+  /* Tracks the text only to show the clear button when `value` isn't controlled. */
+  const [ownText, setOwnText] = useState(String(defaultValue ?? ""));
+  const text = value !== undefined ? String(value) : ownText;
+  const showClear = text.length > 0 && !disabled && !readOnly;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
+
+  /* Empties the input the way typing would: React's setter is bypassed and an input
+     event fired, so a controlled parent's onChange gets the empty value too. */
+  const clear = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set;
+    setValue?.call(input, "");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    onClear?.();
+  };
 
   return (
     <span className="relative block">
@@ -137,7 +164,24 @@ function SearchControl({
         data-slot="search-input"
         type="search"
         value={value}
+        defaultValue={defaultValue}
         disabled={disabled}
+        readOnly={readOnly}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          setOwnText(event.target.value);
+          onChange?.(event);
+        }}
+        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented) return;
+          if (event.key === "Enter") onSubmit?.(event.currentTarget.value);
+          /* Clears before anything else hears Escape, such as a dialog the field sits in. */
+          if (event.key === "Escape" && showClear) {
+            event.preventDefault();
+            event.stopPropagation();
+            clear();
+          }
+        }}
         aria-busy={loading || undefined}
         className={cn(
           "w-full ps-9",
@@ -165,7 +209,7 @@ function SearchControl({
           loading={loading}
           disabled={disabled}
           onClick={() => {
-            onClear?.();
+            clear();
             /* The button goes once the text does, so focus would fall to the page. */
             inputRef.current?.focus();
           }}
@@ -180,8 +224,8 @@ function SearchControl({
 
 /**
  * A native `type="search"` input with a magnifier at its start, a clear button once it
- * holds text, and a spinner while results load. The clear button needs a controlled
- * `value` and `onClear`.
+ * holds text, and a spinner while results load. The clear button and Escape empty it,
+ * controlled or not.
  */
 export function SearchInput({
   label,

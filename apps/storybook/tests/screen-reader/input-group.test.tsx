@@ -43,9 +43,8 @@ it("reads the error with both controls and marks both invalid", async () => {
     "combobox, Currency, Enter a price above zero., has popup listbox, not expanded, 1 control, invalid",
     "NGN",
     "end of combobox, Currency, Enter a price above zero., has popup listbox, not expanded, 1 control, invalid",
-    "alert",
+    /* Read as plain text after the controls, never as a live alert (#142). */
     "Enter a price above zero.",
-    "end of alert",
   ]);
 });
 

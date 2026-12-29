@@ -1,6 +1,6 @@
 ---
 title: "Select"
-description: "A form field that picks one value from a list drawn in your theme, with a label, hint and error, and a value that submits with any form."
+description: "A form field that picks one value from a list drawn in your theme, with a label, hint and error, a clear button if you want one, and a value that submits with any form."
 ---
 
 ```tsx preview
@@ -34,7 +34,7 @@ Import Select, and the `SelectOption` type for your options, from your `ui` fold
 import { Select, type SelectOption } from "@/ui/composites/select";
 ```
 
-Describe each option with a `value` and a `label`. Then pass Select the options, a `label` that names the field and a `defaultValue` to start on, and read each choice from `onValueChange`:
+Describe each option with a `value` and a `label`. Pass Select the options, a `label` that names the field and a `defaultValue` to start on, and read each choice from `onValueChange`:
 
 ```tsx
 const dyes: SelectOption[] = [
@@ -50,13 +50,15 @@ const dyes: SelectOption[] = [
 />;
 ```
 
-The field is a `<button>` with the `combobox` role, and the list opens under it. Select fills the width of its container, so set the width on a wrapper. To keep the value in your own state instead, pass `value` with `onValueChange`. Give it a `name` and the chosen value submits with the form.
+The field is a `<button>` with the `combobox` role, and the list opens under it in the browser's top layer. Select fills the width of its container, so set the width on a wrapper. To keep the value in your own state, pass `value` with `onValueChange`. Give it a `name` and the chosen value submits with the form.
 
 ## When to use it
 
 Use Select to pick one value from a list in a form, such as a dye or a market. Its list looks the same on every platform. These do nearby jobs:
 
 - **[NativeSelect](/docs/base/native-select)** uses the browser's own list, which on a phone is the platform's picker.
+- **[Combobox](/docs/composites/combobox)** lets the reader type to narrow a long list, choose several, or add a value of their own.
+- **[Listbox](/docs/composites/listbox)** shows the list in place, open on the page, for one value or several.
 - **[Radio](/docs/base/radio)** shows every option at once, for a few options the reader should compare before choosing.
 - **[SegmentedControl](/docs/composites/segmented-control)** picks one of a few short options shown side by side as one control.
 - **[InputGroup](/docs/composites/input-group)** puts a Select in one frame with an input, such as an amount and its currency.
@@ -64,31 +66,9 @@ Use Select to pick one value from a list in a form, such as a dye or a market. I
 
 ## Examples
 
-### Show a placeholder
-
-With no `defaultValue` or `value`, the field shows `placeholder` in a muted color until the reader chooses. It defaults to "Select…".
-
-```tsx preview
-import { Select } from "@/ui/composites/select";
-
-const DYES = [
-  { value: "indigo", label: "Indigo" },
-  { value: "camwood", label: "Camwood" },
-  { value: "kola", label: "Kola nut" },
-];
-
-export default function Placeholder() {
-  return (
-    <div className="w-full max-w-xs">
-      <Select label="Dye" placeholder="Choose a dye…" options={DYES} />
-    </div>
-  );
-}
-```
-
 ### Control the value yourself
 
-`value` makes the field show your state, and `onValueChange` reports each choice for you to store. Pass both together:
+`value` makes the field show your state, and `onValueChange` reports each choice for you to store. With no match for `value`, the field shows `placeholder`, "Select…" by default, in a muted color:
 
 ```tsx preview
 import { useState } from "react";
@@ -101,47 +81,54 @@ const DYES = [
 ];
 
 export default function Controlled() {
-  const [dye, setDye] = useState("camwood");
+  const [dye, setDye] = useState("");
 
   return (
     <div className="grid w-full max-w-xs gap-3">
-      <Select label="Dye" options={DYES} value={dye} onValueChange={setDye} />
-      <p>The batch goes into {dye}.</p>
+      <Select
+        label="Dye"
+        placeholder="Choose a dye…"
+        options={DYES}
+        value={dye}
+        onValueChange={setDye}
+      />
+      <p>{dye ? `The batch goes into ${dye}.` : "No dye chosen yet."}</p>
     </div>
   );
 }
 ```
 
-### Add a hint
+### Let the reader clear it
 
-`description` shows a hint under the field. Screen readers read it with the field, after its name.
+`clearable` shows a button beside the chevron while something is chosen, for an optional field such as a filter. Pressing it calls `onValueChange` with `""` and puts focus back on the field. `clearLabel` sets its accessible name, "Clear selection" by default:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
 
-const DYES = [
-  { value: "indigo", label: "Indigo" },
-  { value: "camwood", label: "Camwood" },
-  { value: "kola", label: "Kola nut" },
+const MARKETS = [
+  { value: "oje", label: "Oje" },
+  { value: "itoku", label: "Itoku" },
+  { value: "bodija", label: "Bodija" },
 ];
 
-export default function Hint() {
+export default function Clearable() {
   return (
     <div className="w-full max-w-xs">
       <Select
-        label="Dye"
-        description="The dye the cloth goes into first."
-        options={DYES}
-        defaultValue="indigo"
+        label="Market"
+        placeholder="Any market"
+        options={MARKETS}
+        defaultValue="itoku"
+        clearable
       />
     </div>
   );
 }
 ```
 
-### Show an error
+### Add a hint and an error
 
-`error` shows a message under the hint and marks the field invalid, with a danger border. Write it as what to do next:
+`description` shows a hint under the field. `error` shows a message under the hint and marks the field invalid, with a danger border. Both reach the field through `aria-describedby`:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -152,11 +139,12 @@ const DYES = [
   { value: "kola", label: "Kola nut" },
 ];
 
-export default function ErrorMessage() {
+export default function HintAndError() {
   return (
     <div className="w-full max-w-xs">
       <Select
         label="Dye"
+        description="The dye the cloth goes into first."
         placeholder="Choose a dye…"
         error="Choose the dye before you start the batch."
         options={DYES}
@@ -166,9 +154,11 @@ export default function ErrorMessage() {
 }
 ```
 
+`error={true}` marks the field invalid with no message of its own.
+
 ### Submit it with a form
 
-`name` submits the chosen value with the form, through a hidden native `<select>`. `required` stops the form submitting while nothing is chosen: Select shows the browser's message as the field's error and moves focus to the field. A form reset puts the field back to its `defaultValue`, and calls `onValueChange` with it when the value changes.
+`name` submits the chosen value with the form, through a hidden native `<select>`. `required` stops the form submitting while nothing is chosen: Select shows the browser's message as the field's error and moves focus to the field. A form reset puts the field back to its `defaultValue`, or to nothing, and reports the change through `onValueChange`:
 
 ```tsx preview
 import { useState } from "react";
@@ -210,7 +200,7 @@ export default function SubmitAForm() {
 
 ### Group the options
 
-An entry with a `label` and its own `options` lists those options under a heading, as `<optgroup>` does in a native select. Screen readers read the heading as the group's name.
+An entry with a `label` and its own `options` lists those options under a heading, as `<optgroup>` does in a native select, with a rule between groups. Screen readers read the heading as the group's name:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -243,7 +233,7 @@ export default function Groups() {
 
 ### Add icons and descriptions to options
 
-`icon` places an icon before an option's label, and `description` adds a second line under it, saying what choosing it means. Both show only in the open list. Select doesn't size the icon, so give it `size-[1em]` to follow the text, and `aria-hidden`. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+`icon` places an icon before an option's label, and `description` adds a second line under it, saying what choosing it means. Both show only in the open list. Select doesn't size the icon, so give it `size-[1em]` to follow the text, and `aria-hidden`. This example uses `lucide-react`, and any icon that renders an `svg` works the same way:
 
 ```tsx preview
 import { Droplet, Leaf, TreeDeciduous } from "lucide-react";
@@ -281,9 +271,11 @@ export default function IconsAndDescriptions() {
 }
 ```
 
+When a `label` holds more than text, give the option a `textValue`, the plain text that typing a letter matches and the hidden native option shows.
+
 ### Stop an option being chosen
 
-`disabled` on an option keeps it in the list, dimmed, but stops it being chosen. The arrow keys step over it.
+`disabled` on an option keeps it in the list, dimmed, but stops it being chosen. The keys step over it:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -303,9 +295,36 @@ export default function DisabledOption() {
 }
 ```
 
+### Show a value that can't change
+
+`readOnly` shows the choice but won't open the list or change it. The field stays focusable, so the value can still be read, unlike `disabled`, which takes it out of the Tab order and the form's values:
+
+```tsx preview
+import { Select } from "@/ui/composites/select";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+];
+
+export default function ReadOnly() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <Select label="Dye" options={DYES} defaultValue="indigo" readOnly />
+      <Select
+        label="Second dye"
+        options={DYES}
+        defaultValue="camwood"
+        disabled
+      />
+    </div>
+  );
+}
+```
+
 ### Show that the options are loading
 
-`loading` replaces the chevron with a spinner while the options arrive. The field stays focusable and readable, but doesn't open until you set `loading` back to `false`.
+`loading` replaces the chevron with a spinner while the options arrive. The field stays focusable and readable, but doesn't open until you set `loading` back to `false`:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -324,9 +343,44 @@ export default function Loading() {
 }
 ```
 
+### Control whether the list is open
+
+`open` with `onOpenChange` controls whether the list shows, such as to open it from another button. `defaultOpen` starts it open without controlling it:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Select } from "@/ui/composites/select";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+  { value: "kola", label: "Kola nut" },
+];
+
+export default function OpenState() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <Select
+        label="Dye"
+        options={DYES}
+        defaultValue="indigo"
+        open={open}
+        onOpenChange={setOpen}
+      />
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Show the dyes
+      </Button>
+    </div>
+  );
+}
+```
+
 ### Name a field without a visible label
 
-`aria-label` names the field for screen readers when the text around it already says what it is, such as a select in a toolbar. The type requires either `label` or `aria-label`, so a field always has a name.
+`aria-label` names the field for screen readers when the text around it already says what it is, such as a select in a toolbar. The type requires either `label` or `aria-label`, so a field always has a name:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -350,40 +404,9 @@ export default function AriaLabel() {
 }
 ```
 
-### Set the size
+### Set the size and the list's height
 
-`size` sets the field's height, padding and text size together, from `xs` to `3xl`. It defaults to `md`. The steps match [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select), so fields in one row line up.
-
-```tsx preview
-import { Select } from "@/ui/composites/select";
-
-const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
-
-const DYES = [
-  { value: "indigo", label: "Indigo" },
-  { value: "camwood", label: "Camwood" },
-];
-
-export default function Sizes() {
-  return (
-    <div className="grid w-full max-w-xs gap-4">
-      {SIZES.map((size) => (
-        <Select
-          key={size}
-          size={size}
-          label={`Dye at ${size}`}
-          options={DYES}
-          defaultValue="indigo"
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-### Cap the list's height
-
-`maxHeight` sets the tallest the open list gets, as a CSS length. It defaults to `16rem`. A longer list scrolls inside it, and the arrow keys keep the active option in view. The list is never taller than the space left on screen either way.
+`size` sets the field's height, padding and text size together, from `xs` to `3xl`, and defaults to `md`. The steps match [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select), so fields in one row line up. `maxHeight` sets the tallest the open list gets, as a CSS length, and defaults to `16rem`; a longer list scrolls inside it:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -403,11 +426,13 @@ const MARKETS = [
   "Oyo",
 ].map((market) => ({ value: market, label: market }));
 
-export default function MaxHeight() {
+export default function SizeAndHeight() {
   return (
-    <div className="w-full max-w-xs">
+    <div className="grid w-full max-w-xs gap-4">
+      <Select size="sm" label="Small" options={MARKETS} defaultValue="Ede" />
       <Select
-        label="Market"
+        size="lg"
+        label="Large, with a short list"
         options={MARKETS}
         defaultValue="Abeokuta"
         maxHeight="10rem"
@@ -417,9 +442,13 @@ export default function MaxHeight() {
 }
 ```
 
+The list is never taller than the space left on screen.
+
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the label and the chosen value start at the right. The chevron moves to the left end of the field. The list lines up with the field's right edge. The check on the chosen option moves to the left. This example uses Arabic text (the label "Dye" and the options "Indigo", "Camwood", "Kola nut" and "Turmeric"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+In a right-to-left (RTL) layout, the label and the chosen value start at the right, and the chevron moves to the field's left end. The list lines up with the field's right edge, and the check on the chosen option moves to the left.
+
+This example's Arabic text is the label "Dye" and the options "Indigo", "Camwood", "Kola nut" and "Turmeric", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Select } from "@/ui/composites/select";
@@ -462,15 +491,13 @@ Select handles these, on top of what [Accessibility](/docs/guides/accessibility)
 - It follows the WAI-ARIA select-only combobox pattern. The field is a `combobox` with `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`, and the list is a `listbox` of `option`s.
 - Focus stays on the field while the list is open. `aria-activedescendant` points at the active option, so a screen reader reads each option as the reader moves.
 - The type requires a `label` or an `aria-label`, so a field can't render without a name. Clicking the label focuses the field.
-- The hint and the error reach the field through `aria-describedby`, so the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the field, and the error renders with `role="alert"`.
-- `required` sets `aria-required`. The asterisk after the label is hidden from screen readers.
-- `loading` keeps the field focusable and sets `aria-busy` and `aria-disabled`, so a screen reader announces it as busy.
+- The hint and the error reach the field through `aria-describedby`, so the name stays the label. The error is described, not announced as it appears, so it isn't read twice.
+- `required` sets `aria-required`, `readOnly` sets `aria-readonly`, and `loading` sets `aria-busy` and `aria-disabled` while the field stays focusable.
 - The chosen option is marked with `aria-selected` and a check, not by color alone. The active option has a ring in your theme's focus color as well as a fill.
-- A disabled option sets `aria-disabled`, and the keyboard steps over it.
-- Tab closes the list and moves on, so it never stays open behind the reader.
+- A disabled option sets `aria-disabled`, and the keys step over it.
+- Tab chooses the active option and moves on, so the list never stays open behind the reader.
+- The clear button is a separate native button with its own name, beside the field rather than inside it.
 - Each option is at least 24 pixels tall at every `size` and density.
-- The list sits in the browser's top layer, so a scrolling container can't cut it off.
 
 Your part:
 
@@ -483,20 +510,22 @@ Your part:
 
 These keys work on the field, and focus stays on it throughout:
 
-| Key                                | What it does                                                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves focus to the field. A `disabled` field is skipped, and a `loading` one isn't. In the open list, closes it and moves on. |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Open the list on the chosen option. In the open list, choose the active option and close the list.                            |
-| Arrow keys                         | Open the list on the chosen option. In the open list, Down and Up move to the next or previous option, stopping at the ends.  |
-| <kbd>Home</kbd>, <kbd>End</kbd>    | Open the list on, or move to, the first or the last option.                                                                   |
-| Letter keys                        | Move to the first option whose label starts with the letters typed, opening the list if it's closed.                          |
-| <kbd>Escape</kbd>                  | Closes the list without changing the choice.                                                                                  |
+| Key                                      | What it does                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| <kbd>Tab</kbd>                           | Moves focus to the field. In the open list, chooses the active option, closes the list and moves on.   |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>       | Open the list on the chosen option. In the open list, choose the active option and close the list.     |
+| Arrow keys                               | Open the list on the chosen option. In the open list, Down and Up move to the next or previous option. |
+| <kbd>Alt</kbd> + <kbd>Up</kbd>           | In the open list, chooses the active option and closes the list.                                       |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | In the open list, move ten options up or down, stopping at the ends.                                   |
+| <kbd>Home</kbd>, <kbd>End</kbd>          | Open the list on, or move to, the first or the last option.                                            |
+| Letter keys                              | Move to the first option whose text starts with the letters typed, opening the list if it's closed.    |
+| <kbd>Escape</kbd>                        | Closes the list without changing the choice.                                                           |
 
-The keys skip disabled options. While `loading`, the field doesn't open.
+The keys skip disabled options. While `loading` or `readOnly`, the field doesn't open.
 
 ## Styling
 
-`className` adds your classes to the field after Select's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `rounded-full` replaces the field's corners from your theme:
+`className` adds your classes to the field, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `rounded-full` replaces the field's corners from your theme:
 
 ```tsx
 <Select className="rounded-full" label="Dye" options={dyes} />
@@ -510,7 +539,7 @@ To change every select, target its parts in your `overrides.css`; [Slots](#slots
 }
 ```
 
-Select is your own file in `ui/composites/select.tsx`, so you can also edit it directly. To change Select for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Select is your own file in `ui/composites/select.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -541,7 +570,7 @@ Select reads these tokens from your [theme](/docs/theming/themes). The [Token re
 | `--text`                             | The label and the chosen value                                                                   |
 | `--muted`                            | The placeholder, the hint, option descriptions and group headings                                |
 | `--subtle`                           | The chevron, the spinner while `loading` and disabled options                                    |
-| `--surface-raised`, `--border`       | The list's fill and border                                                                       |
+| `--surface-raised`, `--border`       | The list's fill and border, and the rule between groups                                          |
 | `--elevation-3`                      | The shadow under the list                                                                        |
 | `--neutral-soft`                     | The active option's fill                                                                         |
 | `--accent-text`                      | The chosen option's label and check                                                              |
@@ -559,12 +588,6 @@ Select reads these tokens from your [theme](/docs/theming/themes). The [Token re
 <Cards>
   <Card title="NativeSelect" href="/docs/base/native-select">
     The browser's own select, with the same label, hint and error.
-  </Card>
-  <Card title="InputGroup" href="/docs/composites/input-group">
-    An input and its parts in one frame, such as an amount and its currency.
-  </Card>
-  <Card title="Menu" href="/docs/composites/menu">
-    A list of actions behind a button, rather than a value.
   </Card>
   <Card title="Build forms" href="/docs/guides/forms">
     Fields, labels, errors and a submit button together in one form.

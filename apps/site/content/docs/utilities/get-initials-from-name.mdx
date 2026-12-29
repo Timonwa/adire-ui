@@ -13,24 +13,24 @@ npx adire-ui add avatar
 
 ## Usage
 
-Import the helpers from the `base` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the helpers from Avatar's file, in the `base` folder of your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
 import { getAvatarToneFromName, getInitialsFromName } from "@/ui/base/avatar";
 ```
 
-Pass a name to each:
+Pass each a name:
 
 ```tsx
 getInitialsFromName("Ada Lovelace"); // "AL"
 getAvatarToneFromName("Ada Lovelace"); // "primary"
 ```
 
-Both are plain functions with no state. `avatar.tsx` starts with `"use client"`, so in an app with React Server Components, call them from a client component.
+Both are plain functions that keep no state. `avatar.tsx` starts with `"use client"`, so in an app with React Server Components, call them from a client component.
 
 ## When to use it
 
-Use these helpers to show a person's initials or color outside Avatar. A list row, a chart legend or a component of your own can then match the avatar. For the avatar itself, use one of these:
+Use these helpers to show a person's initials or color outside Avatar, so a list row, a chart legend or a component of your own matches their avatar. For the avatar itself, use one of these:
 
 - **[Avatar](/docs/base/avatar)** calls both helpers on its `name` prop, so pass the name and leave the initials and the color to it.
 - **[AvatarGroup](/docs/composites/avatar-group)** shows a row of avatars, each with its own initials and color.
@@ -51,7 +51,7 @@ It trims the name and splits it on any run of spaces or tabs, so `"  Ada   Lovel
 
 ### Handle names in any script
 
-Each initial is the first letter or digit of its word, so punctuation before a word is skipped. An accented letter or a letter outside the Latin alphabet stays whole:
+Each initial is the first letter or digit of its word, so punctuation before a word is skipped. An accented letter, or a letter outside the Latin alphabet, stays whole:
 
 ```tsx
 getInitialsFromName("(Ada) Lovelace"); // "AL"
@@ -64,7 +64,7 @@ An initial keeps only the first letter of its capital, so `"ßeta"` gives `"S"`,
 
 ### Uppercase with a language's rules
 
-Pass `locale` to apply a language's casing rules. In Turkish, a dotted `"i"` uppercases to `"İ"` and a dotless `"ı"` to `"I"`:
+`locale` applies a language's casing rules. In Turkish, a dotted `"i"` uppercases to `"İ"`, and a dotless `"ı"` to `"I"`:
 
 ```tsx
 getInitialsFromName("ışıl ince", { locale: "tr" }); // "Iİ"
@@ -83,7 +83,7 @@ const initials = getInitialsFromName(member.name);
 return <span>{initials || "?"}</span>;
 ```
 
-### Match a person's color elsewhere
+### Match a person's color
 
 `getAvatarToneFromName` returns the tone Avatar picks when `tone` is `auto`, its default. The same name always returns the same tone, so you don't need to store it:
 
@@ -93,21 +93,34 @@ getAvatarToneFromName("Grace Hopper"); // "success"
 getAvatarToneFromName("Katherine Johnson"); // "secondary"
 ```
 
-It reads the name exactly as given, with no trimming or case folding, so `"ada lovelace"` returns `"secondary"`. Pass the same string you pass to Avatar's `name`.
+It reads the name exactly as given, with no trimming or change of case, so `"ada lovelace"` returns `"secondary"`. Pass the same string you pass to Avatar's `name`.
+
+### Pick from fewer tones
+
+`tones` lists the tones to pick from, as Avatar's `allowedTones` does. Pass the same list to both, so the helper returns the color the avatar shows:
+
+```tsx
+const BRAND = ["primary", "secondary"] as const;
+
+getAvatarToneFromName("Ada Lovelace", { tones: BRAND }); // "primary"
+getAvatarToneFromName("Grace Hopper", { tones: BRAND }); // "secondary"
+```
+
+An empty list returns `neutral`. When you pass the helper to `map`, wrap it in a function, such as `names.map((name) => getAvatarToneFromName(name))`. Passed on its own, `map` would hand it each item's index as the options.
 
 ### Paint your own element in the person's color
 
-The tone is one of the `AvatarTone` words other than `auto`. Map each to classes, as Avatar does with the soft tone roles, to give your own element the same color as the person's avatar:
+The tone is an `AvatarPickedTone`, one of the `AvatarTone` words other than `auto`. Map each to classes, as Avatar does with the soft tone roles, to give your own element the person's color:
 
 ```tsx title="dyer-tag.tsx"
 import {
   getAvatarToneFromName,
   getInitialsFromName,
-  type AvatarTone,
+  type AvatarPickedTone,
 } from "@/ui/base/avatar";
 import { cn } from "@/lib/utils/cn";
 
-const TONE_CLASSES: Record<Exclude<AvatarTone, "auto">, string> = {
+const TONE_CLASSES: Record<AvatarPickedTone, string> = {
   primary: "bg-accent-soft text-accent-text",
   secondary: "bg-secondary-soft text-secondary-text",
   neutral: "bg-neutral-soft text-text",
@@ -131,15 +144,15 @@ export function DyerTag({ name }: { name: string }) {
 }
 ```
 
-The tone here is decoration, so a status tone such as `danger` says nothing about the person. Show any status in words.
+The color here is decoration, so a status tone such as `danger` says nothing about the person. Show any status in words, or limit the colors with `tones`.
 
 ## API reference
 
-Both helpers and the types they use, with their definitions and doc comments, read from `base/avatar.tsx`:
+The helpers and the types they use, with their definitions and doc comments, read from `base/avatar.tsx`:
 
 <ExportReference
   file="base/avatar.tsx"
-  names="getInitialsFromName, GetInitialsFromNameOptions, getAvatarToneFromName, AvatarTone"
+  names="getInitialsFromName, GetInitialsFromNameOptions, getAvatarToneFromName, AvatarToneOptions, AvatarTone, AvatarPickedTone, AVATAR_TONES"
 />
 
 ## Related

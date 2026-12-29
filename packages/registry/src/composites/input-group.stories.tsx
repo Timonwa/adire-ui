@@ -273,6 +273,45 @@ export const SubmitsBothWithAForm: Story = {
   },
 };
 
+/** A disabled group with no label still dims its frame, so the whole field reads as off. */
+export const DisabledWithoutALabelDims: Story = {
+  args: { label: undefined, "aria-label": "Price", disabled: true },
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="input-group-frame"]',
+    );
+    await expect(frame).not.toBeNull();
+    await expect(
+      Number(getComputedStyle(frame as HTMLElement).opacity),
+    ).toBeLessThan(1);
+  },
+};
+
+/** The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it. */
+export const InvalidFromTheAttribute: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <InputGroup {...args} label="Valid price" />
+      <InputGroup {...args} label="Invalid price" aria-invalid />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frames = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="input-group-frame"]',
+    );
+    const [valid, invalid] = [...frames].map(
+      (frame) => getComputedStyle(frame).borderTopColor,
+    );
+    /* Forced colors paints every border the same system color, by design. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(invalid).not.toBe(valid);
+    }
+    await expect(
+      canvasElement.querySelector('[data-slot="input-group-error"]'),
+    ).toBeNull();
+  },
+};
+
 /** In right to left, the start addon sits at the right and the end addon at the left. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },

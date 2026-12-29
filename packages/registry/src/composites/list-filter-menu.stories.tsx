@@ -57,8 +57,25 @@ const meta = {
     dirty: false,
     busy: false,
     onClear: fn(),
+    onOpenChange: fn(),
   },
   argTypes: {
+    open: {
+      control: false,
+      description: "Whether the panel is open, to control it",
+    },
+    defaultOpen: {
+      control: "boolean",
+      description: "Whether the panel starts open",
+    },
+    onOpenChange: {
+      control: false,
+      description: "Called when the panel opens or closes",
+    },
+    className: {
+      control: "text",
+      description: "Classes for the panel",
+    },
     filters: {
       control: false,
       description: "The filters the panel shows, in order",
@@ -168,6 +185,34 @@ function MultiChoiceMenu({
 /** A filter can take several values at once: none checked means all of them. */
 export const WithAMultiChoiceFilter: Story = {
   render: (args) => <MultiChoiceMenu {...args} />,
+};
+
+/** An option's `count` shows beside its label, and is part of its name. */
+export const WithCounts: Story = {
+  args: {
+    filters: [
+      {
+        key: "dye",
+        label: "Dye",
+        multiple: true,
+        options: [
+          { value: "indigo", label: "Indigo", count: 24 },
+          { value: "kola", label: "Kola", count: 9 },
+          { value: "camwood", label: "Camwood", count: 0 },
+        ],
+        values: [],
+        onValueChange: fn(),
+      },
+    ],
+    defaultOpen: true,
+  },
+  play: async () => {
+    await expect(
+      await within(document.body).findByRole("checkbox", {
+        name: "Indigo (24)",
+      }),
+    ).toBeInTheDocument();
+  },
 };
 
 /** A list with one fixed order passes no sort: the panel holds only its filters. */
@@ -431,6 +476,44 @@ export const TextTriggerSaysWhatItHolds: Story = {
       name: "Status, filters applied",
     });
     await expect(trigger).toHaveTextContent("Status");
+  },
+};
+
+/** The panel's open state can be controlled, and every open and close is reported. */
+export const OpenCanBeControlled: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "flex", gap: "0.5rem" }}>
+        <ListFilterMenu
+          {...args}
+          open={open}
+          onOpenChange={(next) => {
+            args.onOpenChange?.(next);
+            setOpen(next);
+          }}
+        />
+        <button type="button" onClick={() => setOpen(true)}>
+          Show the filters
+        </button>
+      </div>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByRole("group", { name: "Filter and sort" }),
+    ).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show the filters" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filter and sort" }),
+      ).toBeVisible(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
 };
 

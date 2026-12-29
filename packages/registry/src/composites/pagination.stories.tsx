@@ -33,7 +33,19 @@ const meta = {
       control: "number",
       description: "The page the reader is on, counting from one",
     },
-    pageCount: { control: "number", description: "How many pages there are" },
+    pageCount: {
+      control: "number",
+      description: "How many pages there are; below 1, nothing renders",
+    },
+    showEdges: {
+      control: "boolean",
+      description:
+        "Adds first-page and last-page controls at the ends, in any shape",
+    },
+    disabled: {
+      control: "boolean",
+      description: "Turns off every control, such as while the next page loads",
+    },
     siblingCount: {
       control: "number",
       description:
@@ -325,6 +337,16 @@ export const EdgesAtTheStart: Story = {
   },
 };
 
+/** First and last controls with the numbers, for a long list read from either end. */
+export const NumbersWithEdges: Story = {
+  args: { variant: "numbers", showEdges: true },
+};
+
+/** Every control turned off, such as while the next page loads. */
+export const Disabled: Story = {
+  args: { variant: "numbers", disabled: true },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -395,7 +417,8 @@ export const CurrentPageStandsApart: Story = {
   args: { variant: "numbers", page: 3, pageCount: 5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const current = canvas.getByRole("button", { name: "Go to page 3" });
+    /* Named as where the reader is, not as a place to go. */
+    const current = canvas.getByRole("button", { name: "Page 3" });
     const other = canvas.getByRole("button", { name: "Go to page 2" });
     await expect(current).toHaveAttribute("aria-current", "page");
     await expect(other).not.toHaveAttribute("aria-current");
@@ -437,6 +460,28 @@ export const PagesAreSpacedForPointers: Story = {
       );
       await expect(centers).toBeGreaterThanOrEqual(24);
     }
+  },
+};
+
+/** With no pages, nothing renders, rather than "Page 1 of 0". */
+export const NoPagesRendersNothing: Story = {
+  args: { pageCount: 0, page: 1 },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("navigation")).toBeNull();
+    await expect(canvasElement.textContent).not.toContain("of 0");
+  },
+};
+
+/** A turned-off control stays focusable, says it's unavailable and reports no page. */
+export const DisabledGoesNowhere: Story = {
+  args: { variant: "numbers", page: 3, pageCount: 5, disabled: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("button", { name: "Next page" });
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(next);
+    await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
+    await expect(args.onPageChange).not.toHaveBeenCalled();
   },
 };
 

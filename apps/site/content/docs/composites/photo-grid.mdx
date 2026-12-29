@@ -1,6 +1,6 @@
 ---
 title: "PhotoGrid"
-description: "Shows photos in rows that fill the width, each at its own proportions so none is cropped, with captions, your own controls and loading states."
+description: "Shows photos in rows that fill the width, in equal columns or as a masonry wall, each at its own proportions so none is cropped, with captions, your own controls and loading, busy and empty states."
 ---
 
 ```tsx preview
@@ -49,7 +49,7 @@ const photos = [
 <PhotoGrid photos={photos} label="Cloth at the dye works" />;
 ```
 
-PhotoGrid works out each row's height from the photos' proportions, so every row fills the width and no photo is cropped. It measures its parent's width to do that, so give the parent a width of its own. Inside a parent sized by its content, such as an `inline-block`, it renders nothing. The rows come from `react-photo-album`, which the install adds to your app.
+PhotoGrid renders a `<section>` named by `label`. By default it works out each row's height from the photos' proportions, so every row fills the width and no photo is cropped. It measures its parent's width to do that, so give the parent a width of its own; inside a parent sized by its content, such as an `inline-block`, it renders nothing. The layouts come from `react-photo-album`, which the install adds to your app.
 
 ## When to use it
 
@@ -93,81 +93,47 @@ export default function OpenAPhoto() {
 }
 ```
 
-### Set the row height
+### Choose the layout
 
-`rowHeight` sets the height in pixels each row aims for. It defaults to `200`. Each row's real height differs a little, so the row fills the width exactly. Taller rows fit fewer photos in each:
+`layout` sets how the photos are laid out. `rows`, the default, fills each row at about `rowHeight` pixels. `columns` lays them in columns of equal width, filled in order, and `masonry` fills the shortest column first, for photos of very different heights. `columns` sets how many columns those two use, 2, 3 or 4 by the grid's width unless you set it:
 
 ```tsx preview
 import { PhotoGrid } from "@/ui/composites/photo-grid";
 import { dyePhotos } from "./dye-photos";
 
-const ROW_HEIGHTS = [100, 160, 240];
-
-export default function RowHeights() {
+export default function Layouts() {
   return (
     <div className="grid w-full gap-8">
-      {ROW_HEIGHTS.map((rowHeight) => (
-        <PhotoGrid
-          key={rowHeight}
-          photos={dyePhotos}
-          label={`Rows ${rowHeight} pixels high`}
-          rowHeight={rowHeight}
-        />
-      ))}
+      <PhotoGrid photos={dyePhotos} label="Cloth in rows" rowHeight={120} />
+      <PhotoGrid
+        photos={dyePhotos}
+        label="Cloth as a masonry wall"
+        layout="masonry"
+        columns={3}
+      />
     </div>
   );
 }
 ```
 
-### Set the gap
+### Set the gap and corners
 
-`gap` sets the space between photos, from `none` to `3xl`. It defaults to `sm`.
-
-```tsx preview
-import { PhotoGrid, type PhotoGridGap } from "@/ui/composites/photo-grid";
-import { dyePhotos } from "./dye-photos";
-
-const GAPS: PhotoGridGap[] = ["none", "sm", "lg", "2xl"];
-
-export default function Gaps() {
-  return (
-    <div className="grid w-full gap-8">
-      {GAPS.map((gap) => (
-        <PhotoGrid
-          key={gap}
-          photos={dyePhotos}
-          label={`Photos with gap ${gap}`}
-          rowHeight={100}
-          gap={gap}
-        />
-      ))}
-    </div>
-  );
-}
-```
-
-### Round the corners
-
-`radius` sets each photo's corners, from `none` to `2xl`. It defaults to `md`. Every step is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+`gap` sets the space between photos, from `none` to `3xl`, and defaults to `sm`. `radius` sets each photo's corners, from `none` to `2xl`, and defaults to `md`; every step is worked out from the `--radius` your [style](/docs/theming/styles) sets:
 
 ```tsx preview
-import { PhotoGrid, type PhotoGridRadius } from "@/ui/composites/photo-grid";
+import { PhotoGrid } from "@/ui/composites/photo-grid";
 import { dyePhotos } from "./dye-photos";
 
-const RADII: PhotoGridRadius[] = ["none", "md", "2xl"];
-
-export default function Radii() {
+export default function GapAndCorners() {
   return (
-    <div className="grid w-full gap-8">
-      {RADII.map((radius) => (
-        <PhotoGrid
-          key={radius}
-          photos={dyePhotos}
-          label={`Photos with radius ${radius}`}
-          rowHeight={100}
-          radius={radius}
-        />
-      ))}
+    <div className="w-full">
+      <PhotoGrid
+        photos={dyePhotos}
+        label="Cloth at the dye works"
+        rowHeight={120}
+        gap="lg"
+        radius="2xl"
+      />
     </div>
   );
 }
@@ -175,7 +141,7 @@ export default function Radii() {
 
 ### Add captions
 
-A photo's `caption` shows over the bottom of the photo, on a dark backing. On a photo that opens, it shows on hover or keyboard focus, and a touch screen shows it all the time. On a photo that doesn't open, it always shows, since nothing there takes focus.
+A photo's `caption` shows over the bottom of the photo, on a dark backing. On a photo that opens, it shows on hover or keyboard focus, and a touch screen shows it all the time. On a photo that doesn't open, it always shows, since nothing there takes focus:
 
 ```tsx preview
 import { PhotoGrid } from "@/ui/composites/photo-grid";
@@ -238,119 +204,49 @@ export default function Overlay() {
 }
 ```
 
-### Lock a photo
+A photo's `disabled` dims it and stops it opening. `renderOverlay` still shows on it, so use it to say why, such as "Still drying", with `overlayVisible` to keep the reason in view.
 
-A photo's `disabled` dims it and stops it opening. `renderOverlay` still shows on it, so use it to say why, and `overlayVisible` to keep the reason in view:
+### Show loading, busy and empty states
 
-```tsx preview
-import { PhotoGrid } from "@/ui/composites/photo-grid";
-import { dyePhotos } from "./dye-photos";
-
-const photos = dyePhotos.map((photo, index) =>
-  index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,
-);
-
-export default function LockedPhoto() {
-  return (
-    <div className="w-full">
-      <PhotoGrid
-        photos={photos}
-        label="Cloth at the dye works"
-        onPhotoClick={() => {}}
-        renderOverlay={(photo) =>
-          photo.disabled ? (
-            <span className="absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-xs text-on-media">
-              Still drying
-            </span>
-          ) : null
-        }
-      />
-    </div>
-  );
-}
-```
-
-### Show a skeleton while photos load
-
-`loading` replaces the photos with placeholder blocks in the same kind of rows, at the same `rowHeight`, `gap` and `radius`, for a first load. Screen readers skip the placeholders, so say that the photos are loading elsewhere on the page.
-
-```tsx preview
-import { PhotoGrid } from "@/ui/composites/photo-grid";
-
-export default function Loading() {
-  return (
-    <div className="w-full">
-      <PhotoGrid photos={[]} label="Cloth at the dye works" loading />
-    </div>
-  );
-}
-```
-
-### Keep the photos while new ones load
-
-`busy` keeps the photos on screen while the next set loads, such as after a filter. They're dimmed and blocked, with a [Spinner](/docs/base/spinner) over them. Screen readers hear `busyLabel`, "Updating…" by default. Use it instead of `loading` once the grid has photos, so the rows don't jump:
+`loading` replaces the photos with placeholder blocks in the same kind of rows, at the same `rowHeight`, `gap` and `radius`, for a first load, and screen readers hear `labels.loading`. `busy` keeps the photos on screen while the next set loads, such as after a filter: they're dimmed and blocked, with a [Spinner](/docs/base/spinner) over them, and screen readers hear `busyLabel`. With no photos, PhotoGrid shows an empty state, which `empty` replaces:
 
 ```tsx preview
 import { PhotoGrid } from "@/ui/composites/photo-grid";
 import { dyePhotos } from "./dye-photos";
 
-export default function Busy() {
+export default function States() {
   return (
-    <div className="w-full">
+    <div className="grid w-full gap-8">
+      <PhotoGrid photos={[]} label="Cloth loading" loading rowHeight={80} />
       <PhotoGrid
         photos={dyePhotos}
-        label="Cloth at the dye works"
+        label="Cloth updating"
+        rowHeight={80}
         busy
         busyLabel="Loading the market's photos…"
       />
-    </div>
-  );
-}
-```
-
-### Show what to do when there are no photos
-
-`empty` shows in place of the grid when `photos` is empty, inside the same named region. Pass a message, or an [EmptyState](/docs/composites/empty-state):
-
-```tsx preview
-import { PhotoGrid } from "@/ui/composites/photo-grid";
-
-export default function Empty() {
-  return (
-    <div className="w-full">
       <PhotoGrid
         photos={[]}
-        label="Cloth at the dye works"
-        empty={
-          <p className="text-muted">
-            No photos yet. Add the first cloth from the dye works.
-          </p>
-        }
+        label="Cloth from the new stall"
+        labels={{
+          emptyTitle: "No cloth yet",
+          emptyDescription: "Photos show here once the dyers add some.",
+        }}
       />
     </div>
   );
 }
 ```
 
-### Use the skeleton on its own
+Each state keeps the same named `<section>`, with your `className` and attributes. Use `busy` rather than `loading` once the grid has photos, so the rows don't jump. `spinner={false}` drops the spinner, and `spinnerSize` sets its size.
 
-`PhotoGridSkeleton` is the skeleton `loading` shows, for a page that renders it before PhotoGrid mounts, such as in a loading boundary. Give it the same `rowHeight`, `gap` and `radius` as the grid it stands in for:
-
-```tsx preview
-import { PhotoGridSkeleton } from "@/ui/composites/photo-grid";
-
-export default function Skeleton() {
-  return (
-    <div className="w-full">
-      <PhotoGridSkeleton rowHeight={120} gap="md" />
-    </div>
-  );
-}
-```
+`PhotoGridSkeleton` is the same placeholder on its own, for a page that renders it before PhotoGrid mounts, such as in a loading boundary. Give it the grid's `rowHeight`, `gap` and `radius`, and announce the wait yourself, since it's hidden from screen readers.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first photo sits at the right end of the first row, and the rows fill from right to left. Overlay controls placed with `start` and `end` classes mirror too. This example's label reads "Cloth at the dye works" in Arabic, and each caption "Cloth from the dye works" with a number. `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the first photo sits at the right end of the first row, and the rows fill from right to left. Overlay controls placed with `start` and `end` classes mirror too.
+
+This example's label reads "Cloth at the dye works" in Arabic, and each caption "Cloth from the dye works" with a number, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { PhotoGrid } from "@/ui/composites/photo-grid";
@@ -387,13 +283,13 @@ export function English() {
 
 PhotoGrid handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a `<section>` named by `label`, so screen readers list the gallery among the page's regions.
+- It renders a `<section>` named by `label` in every state, so screen readers list the gallery among the page's regions.
 - Each photo is a `<figure>` with its `alt` text, and its `caption` in a `<figcaption>`, read after the photo.
 - With `onPhotoClick`, each photo is a native `<button>` holding the image, so the `alt` text names the button and is read once. A photo with empty `alt` text is named by its place instead, such as "Open photo 2 of 6".
 - The focus ring sits inside each photo's edge, where the rounded corners can't cut it off.
 - Captions and overlays that wait for hover also show on keyboard focus, and a touch screen shows them all the time.
 - Overlay controls sit beside the photo's button, not inside it, so <kbd>Tab</kbd> reaches each one.
-- With `busy`, the photos are inert and `busyLabel` is announced through a polite live region. The `loading` skeleton is hidden from screen readers.
+- While `loading`, the region sets `aria-busy` and a status message says `labels.loading`; the skeleton itself is hidden. With `busy`, the photos are inert and `busyLabel` is announced through a polite live region. The empty state is announced when it appears.
 
 Your part:
 
@@ -401,8 +297,7 @@ Your part:
 - Write a `label` that says what the photos are.
 - Give each overlay control a name and a target of at least 24 by 24 pixels. The photo under it is a target too.
 - Say why a `disabled` photo is locked, in words in `renderOverlay`, not only by the dimming.
-- Announce a first load on the page, since the skeleton says nothing.
-- Pass `labels.openPhoto` in your app's language.
+- Translate `labels` with the rest of your interface.
 
 ### Keyboard
 
@@ -415,7 +310,7 @@ These keys work when the photos open with `onPhotoClick`. Without it, the photos
 
 ## Styling
 
-`className` adds your classes to the `<section>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+`className` adds your classes to the `<section>`, in every state, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
 
 ```tsx
 <PhotoGrid
@@ -433,7 +328,7 @@ To change every grid, target its parts in your `overrides.css`; [Slots](#slots) 
 }
 ```
 
-PhotoGrid is your own file in `ui/composites/photo-grid.tsx`, so you can also edit it directly. To change PhotoGrid for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+PhotoGrid is your own file in `ui/composites/photo-grid.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -471,11 +366,5 @@ PhotoGrid reads these tokens from your [theme](/docs/theming/themes). The `loadi
   </Card>
   <Card title="Image" href="/docs/base/image">
     One photo in the page, with its alt text required.
-  </Card>
-  <Card title="EmptyState" href="/docs/composites/empty-state">
-    A message and an action for a grid with no photos.
-  </Card>
-  <Card title="Skeleton" href="/docs/base/skeleton">
-    The placeholder blocks PhotoGrid shows while photos load.
   </Card>
 </Cards>

@@ -4,9 +4,10 @@ import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
 import { keepFocusNearby } from "@/lib/utils/focus";
 import { useMergedRefs } from "@/lib/utils/refs";
+import { useControllableState } from "@/lib/utils/state";
 import { TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/composites/card";
-import { IconButton } from "@/ui/base/icon-button";
+import { CloseButton } from "@/ui/base/close-button";
 
 const SIZES: Record<
   NonNullable<CardAxes["size"]>,
@@ -23,19 +24,24 @@ const SIZES: Record<
 
 /** The props every Banner takes, whether it links or not: Card's `variant`, `tone`, `size`, `radius` and `elevation`, plus its own. */
 export interface BannerOwnProps extends CardAxes {
-  /** Whether the bar renders at all. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
+  /** Whether the bar renders at all, for a bar you control. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
   open?: boolean;
+  /**
+   * Whether the bar renders at first, when `open` isn't passed. The bar then hides itself when closed.
+   * @default true
+   */
+  defaultOpen?: boolean;
+  /**
+   * Shows a close button. Without a link, it's shown whenever you pass `onOpenChange`.
+   * @default true when `onOpenChange` is passed
+   */
+  dismissible?: boolean;
   /** The close button's accessible name. */
   closeLabel?: string;
   /** The accessible name of the `aside`. A bar with `href` is named by its text instead. */
   label?: string;
   /** An icon before the message, hidden from screen readers. */
   icon?: ReactNode;
-  /**
-   * The address of a photo behind the bar. It adds a dark scrim and light text, so the
-   * text stays readable over any image.
-   */
-  backgroundImage?: string;
   /** The message. */
   children?: ReactNode;
 }
@@ -60,8 +66,8 @@ export type BannerProps = BannerOwnProps &
         /** One link or button after the message. */
         action?: ReactNode;
         /**
-         * Shows a close button, and is called with `false` when it's pressed. Hiding the bar
-         * and remembering the choice are your code's job; focus then moves to the next control after it.
+         * Called with `false` when the close button is pressed, and shows the button. A bar you
+         * control hides when you pass `open={false}`; remembering the choice is your code's job.
          */
         onOpenChange?: (open: boolean) => void;
       }
@@ -80,11 +86,12 @@ export type BannerProps = BannerOwnProps &
  * or a holiday closing. It renders a named `aside` holding a message and one action, or one link.
  */
 export function Banner({
-  open = true,
+  open: openProp,
+  defaultOpen = true,
+  dismissible: dismissibleProp,
   closeLabel = "Close announcement",
   label = "Announcement",
   icon,
-  backgroundImage,
   variant = "soft",
   tone = "primary",
   size = "md",
@@ -102,17 +109,18 @@ export function Banner({
   } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
   /* Called before the early return: a hook can't follow one. */
   const asideRef = useMergedRefs(keepFocusNearby, ref);
+  const [open, setOpen] = useControllableState(openProp, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
   if (!open) return null;
 
   const sizes = SIZES[size];
+  const dismissible = dismissibleProp ?? Boolean(onOpenChange);
   /* Never inside the linking bar, where it would be a control in a link (4.1.2). */
-  const showClose = Boolean(onOpenChange) && href === undefined;
+  const showClose = dismissible && href === undefined;
 
-  const shell = cn(
-    TEXT_DENSE_CLASSES[size],
-    backgroundImage && "relative bg-cover bg-center text-on-media",
-    className,
-  );
+  const shell = cn(TEXT_DENSE_CLASSES[size], className);
 
   const content = (
     /* Links take the bar's own text color, so they meet its contrast too. */
@@ -127,13 +135,14 @@ export function Banner({
           {icon}
         </span>
       )}
-      <p
+      {/* A <div>, so the message can hold block content such as a list. */}
+      <div
         /* The message, from `children`. */
         data-slot="banner-content"
         className="min-w-0 text-center"
       >
         {children}
-      </p>
+      </div>
       {action && (
         <span
           /* The box around the link or button from `action`. */
@@ -144,59 +153,19 @@ export function Banner({
         </span>
       )}
       {showClose && (
-        <IconButton
+        <CloseButton
           label={closeLabel}
-          onClick={() => onOpenChange?.(false)}
-          variant="ghost"
-          tone="neutral"
+          onClick={() => setOpen(false)}
           size={sizes.dismiss}
           /* ms-auto pushes it to the reading end without pulling the message
 					   off center. */
           className="ms-auto shrink-0 text-current hover:bg-current/10 focus-visible:outline-current"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </IconButton>
+        />
       )}
     </div>
   );
 
-  const body = backgroundImage ? (
-    <>
-      {/* The scrim sits between photo and text, and is decoration. */}
-      <span
-        /* The dark layer between the photo from `backgroundImage` and the text. */
-        data-slot="banner-backdrop"
-        aria-hidden="true"
-        className="absolute inset-0 bg-media-scrim"
-        style={{ zIndex: 0 }}
-      />
-      <div className="relative">{content}</div>
-    </>
-  ) : (
-    content
-  );
-
   const axes = { variant, tone, size, radius, elevation };
-  const style = backgroundImage
-    ? {
-        ...regionProps.style,
-        /* Quoted: an unquoted url() breaks on parentheses and spaces, which
-				   any real image URL may contain. */
-        backgroundImage: `url("${backgroundImage}")`,
-      }
-    : regionProps.style;
-
   /* A linking bar is an anchor, so the whole strip is one tab stop; otherwise it
 	   is an aside and only the action inside is focusable. The link is named by its
 	   visible text, not `label`, so speech input can say what it shows. */
@@ -212,9 +181,8 @@ export function Banner({
         {...regionProps}
         /* Sound: React only ever writes this anchor into the ref. */
         ref={ref as Ref<HTMLAnchorElement>}
-        style={style}
       >
-        {body}
+        {content}
       </Card>
     );
   }
@@ -229,9 +197,8 @@ export function Banner({
       className={shell}
       {...regionProps}
       ref={asideRef}
-      style={style}
     >
-      {body}
+      {content}
     </Card>
   );
 }

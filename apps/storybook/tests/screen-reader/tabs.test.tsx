@@ -34,7 +34,7 @@ it("reads a named tablist, each tab's state and place, then the panel named by i
     "tab, Settings, not selected, 1 control, position 3, set size 3",
     "end of tablist, Palette sections, orientated horizontally",
     "tabpanel, Overview",
-    "Swatches, installs and contrast at a glance.",
+    "The stall's patterns and prices at a glance.",
     "end of tabpanel, Overview",
   ]);
 });

@@ -1,36 +1,33 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, type queries, userEvent, within } from "storybook/test";
+import { expect, fn, type queries, userEvent, within } from "storybook/test";
+import { useState } from "react";
 import {
+  ACCORDION_VARIANTS,
   Accordion,
   AccordionItem,
   type AccordionEntry,
   type AccordionProps,
 } from "@/ui/composites/accordion";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: AccordionEntry[] = [
   {
-    id: "install",
-    title: "How does installing work?",
+    id: "dyeing",
+    title: "How is the cloth dyed?",
     content:
-      "The CLI copies each component into your own source tree. Nothing is added to your dependencies, so there is no package to keep in step.",
+      "Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.",
   },
   {
-    id: "editing",
-    title: "Can I edit the files?",
+    id: "order",
+    title: "Can I order my own pattern?",
     content:
-      "They are yours from the moment they land. Rename props, delete variants, change the markup — nothing upstream will overwrite them.",
+      "Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.",
   },
   {
-    id: "themes",
-    title: "How do I change the look?",
+    id: "washing",
+    title: "How do I wash it?",
     content:
-      "One theme file owns the palette, roundness, density, type and depth. Edit its seeds and every component follows.",
+      "Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.",
   },
 ];
 
@@ -53,9 +50,14 @@ const meta = {
     },
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
+      options: [...ACCORDION_VARIANTS],
       description:
-        "How each panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border",
+        "How each panel is painted: `solid` fills it, `soft` tints it, `outline` draws its border and `surface` does both",
+    },
+    chevron: {
+      control: false,
+      description:
+        "The icon at the end of every title, in place of the chevron",
     },
     tone: {
       control: "select",
@@ -126,11 +128,11 @@ const panelOf = (canvas: Canvas, title: string) =>
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const panel = panelOf(canvas, "Can I edit the files?");
+    const panel = panelOf(canvas, "Can I order my own pattern?");
     await expect(panel).not.toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
     await expect(panel).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
     await expect(panel).not.toHaveAttribute("open");
   },
 };
@@ -143,7 +145,7 @@ export const HeadingSemantics: Story = {
     await expect(
       canvas.getByRole("heading", {
         level: 4,
-        name: "How do I change the look?",
+        name: "How do I wash it?",
       }),
     ).toBeVisible();
   },
@@ -154,11 +156,11 @@ export const Exclusive: Story = {
   args: { exclusive: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const first = panelOf(canvas, "How does installing work?");
-    const second = panelOf(canvas, "Can I edit the files?");
-    await userEvent.click(summaryOf(canvas, "How does installing work?"));
+    const first = panelOf(canvas, "How is the cloth dyed?");
+    const second = panelOf(canvas, "Can I order my own pattern?");
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
     await expect(first).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I edit the files?"));
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
     await expect(second).toHaveAttribute("open");
     await expect(first).not.toHaveAttribute("open");
   },
@@ -175,7 +177,7 @@ export const DefaultOpen: Story = {
 export const VariantsAndTones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
+      {ACCORDION_VARIANTS.map((variant) => (
         <div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
           {TONES.map((tone) => (
             <AccordionItem
@@ -249,6 +251,52 @@ export const ManualComposition: Story = {
   ),
 };
 
+/** A disabled panel stays in place, dimmed, and can't be opened. */
+export const DisabledPanel: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
+  },
+};
+
+/** Your own icon in place of the chevron; it still turns over while the panel is open. */
+export const CustomChevron: Story = {
+  args: {
+    chevron: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    ),
+  },
+};
+
+/** A panel whose open state lives in your component, reported through `onOpenChange`. */
+export const Controlled: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <button type="button" onClick={() => setOpen(!open)}>
+          {open ? "Hide the washing notes" : "Show the washing notes"}
+        </button>
+        <AccordionItem
+          {...axes(args)}
+          title="How do I wash it?"
+          open={open}
+          onOpenChange={setOpen}
+        >
+          Wash it by hand in cold water.
+        </AccordionItem>
+      </div>
+    );
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -266,7 +314,7 @@ export const ManualComposition: Story = {
 export const KeyboardFocus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const summary = summaryOf(canvas, "How does installing work?");
+    const summary = summaryOf(canvas, "How is the cloth dyed?");
     summary.focus();
     await expect(summary).toHaveFocus();
     await expect(summary).not.toHaveAttribute("tabindex");
@@ -293,11 +341,77 @@ export const ExclusiveAccordionsStayApart: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(summaryOf(canvas, "Which dye do you use?"));
-    await userEvent.click(summaryOf(canvas, "How does installing work?"));
-    await expect(panelOf(canvas, "How does installing work?")).toHaveAttribute(
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
+    await expect(panelOf(canvas, "How is the cloth dyed?")).toHaveAttribute(
       "open",
     );
     await expect(panelOf(canvas, "Which dye do you use?")).toHaveAttribute(
+      "open",
+    );
+  },
+};
+
+/** `onOpenChange` reports each open and close, and `open` from outside opens the panel. */
+export const OpenStateIsReported: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    const onOpenChange = fn();
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open from outside
+        </button>
+        <output data-testid="state">{open ? "open" : "closed"}</output>
+        <AccordionItem
+          {...axes(args)}
+          title="How do I wash it?"
+          open={open}
+          onOpenChange={(next) => {
+            onOpenChange(next);
+            setOpen(next);
+          }}
+        >
+          Wash it by hand in cold water.
+        </AccordionItem>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const panel = panelOf(canvas, "How do I wash it?");
+    const state = canvas.getByTestId("state");
+    await expect(panel).not.toHaveAttribute("open");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open from outside" }),
+    );
+    await expect(panel).toHaveAttribute("open");
+    /* Closing by the summary reports the new state back. */
+    await userEvent.click(summaryOf(canvas, "How do I wash it?"));
+    await expect(state).toHaveTextContent("closed");
+    await expect(panel).not.toHaveAttribute("open");
+  },
+};
+
+/** A disabled panel ignores a press and leaves the Tab order; its neighbors still open. */
+export const DisabledPanelStaysShut: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const disabled = summaryOf(canvas, "Can I order my own pattern?");
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    /* Tab skips it, from the first panel straight to the third. */
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(summaryOf(canvas, "How do I wash it?")).toHaveFocus();
+    /* A press, even one a screen reader sends, leaves it shut. */
+    await userEvent.click(disabled, { pointerEventsCheck: 0 });
+    await expect(
+      panelOf(canvas, "Can I order my own pattern?"),
+    ).not.toHaveAttribute("open");
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
+    await expect(panelOf(canvas, "How is the cloth dyed?")).toHaveAttribute(
       "open",
     );
   },
@@ -309,9 +423,9 @@ export const RightToLeft: Story = {
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
-    const summary = summaryOf(canvas, "How does installing work?");
+    const summary = summaryOf(canvas, "How is the cloth dyed?");
     const title = canvas
-      .getByRole("heading", { name: "How does installing work?" })
+      .getByRole("heading", { name: "How is the cloth dyed?" })
       .getBoundingClientRect();
     const chevron = summary
       .querySelector('[data-slot="accordion-icon"]')!

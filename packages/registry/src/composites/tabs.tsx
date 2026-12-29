@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
@@ -13,14 +13,18 @@ import {
   type TabsAxes,
 } from "@/ui/composites/tabs-shared";
 
+export { TABS_ORIENTATIONS, TABS_VARIANTS } from "@/ui/composites/tabs-shared";
 export type {
   TabsOrientation,
   TabsSize,
   TabsTone,
+  TabsVariant,
 } from "@/ui/composites/tabs-shared";
 
+/** The values of `activation`: when the arrow keys select a tab. */
+export const TABS_ACTIVATIONS = ["automatic", "manual"] as const;
 /** A value of `activation`: `automatic` selects a tab as the arrow keys reach it, `manual` waits for Enter or Space. */
-export type TabsActivation = "automatic" | "manual";
+export type TabsActivation = (typeof TABS_ACTIVATIONS)[number];
 
 /** One tab and its panel, as an entry in `items`. */
 export interface TabsItem {
@@ -60,6 +64,8 @@ export interface TabsProps
   listClassName?: string;
   /** Controls at the end of the tab row, outside the tab list, such as a button. Horizontal tabs only; vertical tabs leave them out. */
   actions?: ReactNode;
+  /** Renders a panel's content only once its tab is first selected, for panels slow to render. After that, it stays, so what the reader typed survives a switch. */
+  lazy?: boolean;
 }
 
 /**
@@ -78,9 +84,11 @@ export function Tabs({
   orientation = "horizontal",
   activation = "automatic",
   fullWidth = false,
+  variant = "line",
   className,
   listClassName,
   actions,
+  lazy = false,
   ...props
 }: TabsProps) {
   const baseId = useId();
@@ -93,7 +101,19 @@ export function Tabs({
     },
   });
   const vertical = orientation === "vertical";
-  const axes = { tone, size, orientation, fullWidth };
+  const axes = { tone, size, orientation, fullWidth, variant };
+  /* The roving stop falls back to the first enabled tab when the value matches none,
+     so the list can always be reached with Tab. */
+  const tabStop =
+    items.find((item) => item.value === selected && !item.disabled)?.value ??
+    firstEnabled;
+  /* Panels seen so far, for `lazy`: updated during render, as React allows for derived state. */
+  const [visited, setVisited] = useState<string[]>(
+    selected === undefined ? [] : [selected],
+  );
+  if (lazy && selected !== undefined && !visited.includes(selected)) {
+    setVisited([...visited, selected]);
+  }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
@@ -147,7 +167,7 @@ export function Tabs({
         hasActions ? "-mb-px" : listClassName,
       )}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const isSelected = item.value === selected;
         return (
           <button
@@ -156,12 +176,13 @@ export function Tabs({
             role="tab"
             /* One tab, the button that selects its panel. */
             data-slot="tabs-trigger"
-            id={`${baseId}-tab-${item.value}`}
+            /* From the index, not the value: a value with a space would make an invalid id. */
+            id={`${baseId}-tab-${index}`}
             data-value={item.value}
             aria-selected={isSelected}
-            aria-controls={`${baseId}-panel-${item.value}`}
+            aria-controls={`${baseId}-panel-${index}`}
             /* Roving tabindex: one stop for the whole list, then arrows. */
-            tabIndex={isSelected ? 0 : -1}
+            tabIndex={item.value === tabStop ? 0 : -1}
             disabled={item.disabled}
             onClick={() => select(item.value)}
             onKeyDown={onKeyDown}
@@ -216,14 +237,14 @@ export function Tabs({
         tabList
       )}
 
-      {items.map((item) => (
+      {items.map((item, index) => (
         <div
           key={item.value}
           role="tabpanel"
           /* One tab's panel. Only the selected tab's panel shows. */
           data-slot="tabs-panel"
-          id={`${baseId}-panel-${item.value}`}
-          aria-labelledby={`${baseId}-tab-${item.value}`}
+          id={`${baseId}-panel-${index}`}
+          aria-labelledby={`${baseId}-tab-${index}`}
           /* Kept in the DOM: aria-controls must resolve, and anything typed
 					   into a panel survives a switch away and back. */
           hidden={item.value !== selected}
@@ -233,7 +254,7 @@ export function Tabs({
             vertical ? undefined : TAB_SIZE_CLASSES[size].panel,
           )}
         >
-          {item.content}
+          {!lazy || visited.includes(item.value) ? item.content : null}
         </div>
       ))}
     </div>

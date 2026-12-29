@@ -3,24 +3,30 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { Tabs, type TabsItem } from "@/ui/composites/tabs";
+import {
+  TABS_ACTIVATIONS,
+  TABS_ORIENTATIONS,
+  TABS_VARIANTS,
+  Tabs,
+  type TabsItem,
+} from "@/ui/composites/tabs";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const ITEMS: TabsItem[] = [
   {
     value: "overview",
     label: "Overview",
-    content: "Swatches, installs and contrast at a glance.",
+    content: "The stall's patterns and prices at a glance.",
   },
   {
     value: "activity",
     label: "Activity",
-    content: "Who changed which swatch, and when.",
+    content: "Who ordered which cloth, and when.",
   },
   {
     value: "settings",
     label: "Settings",
-    content: "Rename the palette, manage reviewers, or archive it.",
+    content: "Rename the stall, manage the dyers or close it.",
   },
 ];
 
@@ -39,7 +45,7 @@ const BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>
 
 const ACTIONS = (
   <Button size="sm" variant="outline">
-    New swatch
+    New pattern
   </Button>
 );
 
@@ -88,13 +94,24 @@ const meta = {
     },
     orientation: {
       control: "inline-radio",
-      options: ["horizontal", "vertical"],
+      options: [...TABS_ORIENTATIONS],
       description:
         "Lays the tabs out in a row, or in a column, which also sets the arrow keys that move between them",
     },
+    variant: {
+      control: "inline-radio",
+      options: [...TABS_VARIANTS],
+      description:
+        "How the tabs are drawn: `line` underlines the selected one, `pills` raises it in a tinted tray",
+    },
+    lazy: {
+      control: "boolean",
+      description:
+        "Renders a panel's content only once its tab is first selected, then keeps it",
+    },
     activation: {
       control: "inline-radio",
-      options: ["automatic", "manual"],
+      options: [...TABS_ACTIVATIONS],
       description:
         "Whether the arrow keys select the tab they reach, or only move focus",
     },
@@ -140,12 +157,12 @@ export const Default: Story = {
       "true",
     );
     await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-      "installs and contrast at a glance",
+      "patterns and prices at a glance",
     );
 
     await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
     await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-      "Rename the palette",
+      "Rename the stall",
     );
   },
 };
@@ -241,15 +258,15 @@ export const FullWidth: Story = {
 /** A long list scrolls rather than wrapping, so the row stays one line. */
 export const ManyTabs: Story = {
   args: {
-    label: "Palette report",
+    label: "Stall report",
     items: [
-      "Swatches",
-      "Contrast",
-      "Dark mode",
-      "Installs",
-      "Versions",
+      "Patterns",
+      "Cloths",
+      "Dyers",
+      "Orders",
+      "Prices",
       "Reviews",
-      "Exports",
+      "Deliveries",
     ].map((name) => ({
       value: name.toLowerCase(),
       label: name,
@@ -329,9 +346,19 @@ export const WithActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("button", { name: "New swatch" }),
+      canvas.getByRole("button", { name: "New pattern" }),
     ).toBeVisible();
   },
+};
+
+/** The `pills` look: the selected tab raised in a tinted tray. */
+export const Pills: Story = {
+  args: { variant: "pills" },
+};
+
+/** Panels render their content only once their tab is first selected, for panels slow to build. */
+export const Lazy: Story = {
+  args: { lazy: true },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -382,7 +409,7 @@ export const ActionsSitOutsideTheTablist: Story = {
   args: { actions: ACTIONS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const action = canvas.getByRole("button", { name: "New swatch" });
+    const action = canvas.getByRole("button", { name: "New pattern" });
     const list = canvas.getByRole("tablist");
     await expect(list).not.toContainElement(action);
     await expect(within(list).queryAllByRole("button")).toHaveLength(0);
@@ -395,7 +422,7 @@ export const ArrowsSkipTheActions: Story = {
   args: { actions: ACTIONS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const action = canvas.getByRole("button", { name: "New swatch" });
+    const action = canvas.getByRole("button", { name: "New pattern" });
     const [first, , third] = canvas.getAllByRole("tab");
 
     /* Arrows move from the selected tab, so start at the first and jump to the end. */
@@ -426,6 +453,65 @@ export const BadgeIsReadWithTheName: Story = {
     await expect(canvas.getByRole("tabpanel")).toHaveAccessibleName(
       "Activity 3",
     );
+  },
+};
+
+/** A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached. */
+export const TabStopFallsBackToTheFirst: Story = {
+  args: { value: "missing", onValueChange: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveFocus();
+    const stops = canvas
+      .getAllByRole("tab")
+      .filter((tab) => tab.getAttribute("tabindex") === "0");
+    await expect(stops).toHaveLength(1);
+  },
+};
+
+/** A value with a space still makes valid ids, so each tab and its panel stay linked. */
+export const IdsSurviveSpaces: Story = {
+  args: {
+    items: [
+      {
+        value: "night market",
+        label: "Night market",
+        content: "Open until ten.",
+      },
+      { value: "day market", label: "Day market", content: "Open from six." },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tab = canvas.getByRole("tab", { name: "Night market" });
+    await expect(tab.id).not.toMatch(/\s/);
+    await expect(
+      canvas.getByRole("tabpanel", { name: "Night market" }),
+    ).toBeVisible();
+  },
+};
+
+/** A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered. */
+export const LazyPanelsRenderOnFirstVisit: Story = {
+  args: { lazy: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByText("Who ordered which cloth, and when."),
+    ).toBeNull();
+    await userEvent.click(canvas.getByRole("tab", { name: "Activity" }));
+    await expect(
+      canvas.getByText("Who ordered which cloth, and when."),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Overview" }));
+    /* Kept, hidden, once seen. */
+    await expect(
+      canvas.getByText("Who ordered which cloth, and when."),
+    ).not.toBeVisible();
+    await expect(
+      canvas.queryByText("Rename the stall, manage the dyers or close it."),
+    ).toBeNull();
   },
 };
 

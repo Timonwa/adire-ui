@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 import type {
   AriaAttributes,
   MouseEvent,
@@ -16,6 +9,7 @@ import type {
   ReactNode,
 } from "react";
 import {
+  ANCHOR_ARROW_CLASSES,
   useAnchoredPanel,
   type AnchorAlign,
   type AnchorSide,
@@ -23,14 +17,17 @@ import {
 } from "@/lib/utils/anchor";
 import { useEscapeKey } from "@/lib/utils/dismiss";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the tip's padding and text size together, from `xs` to `3xl`. */
 export type TooltipSize = Size;
 
-/* Long enough to move the pointer from the trigger onto the tip without it closing. */
-const HIDE_GRACE_MS = 150;
+/* Once one tip has shown, the next opens at once for this long after it closes, so a
+   reader moving along a toolbar doesn't wait out the delay at every button. */
+const WARM_UP_MS = 300;
+let lastClosedAt = Number.NEGATIVE_INFINITY;
 
 const SIZES: Record<TooltipSize, string> = {
   xs: "px-1.5 py-0.5 text-2xs",
@@ -64,6 +61,26 @@ export interface TooltipProps extends AriaAttributes {
    */
   delay?: number;
   /**
+   * Milliseconds the tip stays after the pointer leaves, long enough to move onto the tip.
+   * @default 150
+   */
+  closeDelay?: number;
+  /** Whether the tip shows, for a tip you control. Pair it with `onOpenChange`. */
+  open?: boolean;
+  /** Whether the tip shows at first, when `open` isn't passed. */
+  defaultOpen?: boolean;
+  /** Called with the new state when the tip opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  /** Stops the tip showing, such as while the control's own words say enough. */
+  disabled?: boolean;
+  /** Draws a small arrow on the tip's edge, pointing at the control. */
+  arrow?: boolean;
+  /**
+   * The space between the control and the tip, in pixels.
+   * @default 6
+   */
+  offset?: number;
+  /**
    * Makes the tip the child's accessible name, through `aria-labelledby`, instead of its
    * description. Use it for a control with no text of its own, where the tip is its only name.
    */
@@ -93,6 +110,13 @@ export function Tooltip({
   align = "center",
   size = "md",
   delay = 400,
+  closeDelay = 150,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  disabled = false,
+  arrow = false,
+  offset = 6,
   asLabel = false,
   className,
   onClick,
@@ -103,16 +127,29 @@ export function Tooltip({
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useControllableState(openProp, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
+  const open = isOpen && !disabled;
+  /* A tap focuses the control too; touch gets no tip, since there's no hover to end it. */
+  const lastPointer = useRef<string>("mouse");
 
-  useAnchoredPanel(anchorRef, tipRef, { open, side, align, gap: 6 });
+  const placement = useAnchoredPanel(anchorRef, tipRef, {
+    open,
+    side,
+    align,
+    gap: offset,
+  });
 
   /* A pending show or hide must not fire after the tooltip unmounts. */
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const show = (immediate: boolean) => {
+    if (disabled) return;
     clearTimeout(timer.current);
-    if (immediate) {
+    const isWarm = performance.now() - lastClosedAt < WARM_UP_MS;
+    if (immediate || isWarm) {
       setOpen(true);
       return;
     }
@@ -120,13 +157,14 @@ export function Tooltip({
   };
   const hide = () => {
     clearTimeout(timer.current);
+    if (open) lastClosedAt = performance.now();
     setOpen(false);
     const tip = tipRef.current;
     if (tip && "hidePopover" in tip) tip.hidePopover();
   };
   const hideSoon = () => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(hide, HIDE_GRACE_MS);
+    timer.current = setTimeout(hide, closeDelay);
   };
   const keepOpen = () => clearTimeout(timer.current);
 
@@ -163,12 +201,27 @@ export function Tooltip({
         /* The wrapper around the child, which takes `className` and the tip is placed against. */
         data-slot="tooltip"
         className={cn("inline-flex", className)}
-        onPointerEnter={() => (open ? keepOpen() : show(false))}
+        onPointerEnter={(event) => {
+          lastPointer.current = event.pointerType;
+          if (event.pointerType === "touch") return;
+          if (open) keepOpen();
+          else show(false);
+        }}
+        onPointerDownCapture={(event) => {
+          lastPointer.current = event.pointerType;
+        }}
         onPointerLeave={hideSoon}
         /* Capture, so these fire for whatever the child renders. Focus shows the
-				   tip at once. */
-        onFocusCapture={() => show(true)}
-        onBlurCapture={hide}
+				   tip at once, except the focus a tap gives. */
+        onFocusCapture={() => {
+          if (lastPointer.current === "touch") return;
+          show(true);
+        }}
+        onBlurCapture={() => {
+          /* The next focus may come from the keyboard, which a tap mustn't silence. */
+          lastPointer.current = "mouse";
+          hide();
+        }}
       >
         {described}
       </span>
@@ -194,6 +247,17 @@ export function Tooltip({
         )}
       >
         {content}
+        {arrow && (
+          <span
+            aria-hidden="true"
+            /* The arrow pointing at the control, on the edge facing it. */
+            data-slot="tooltip-arrow"
+            className={cn(
+              "absolute size-2 rotate-45 bg-neutral-strong forced-colors:hidden",
+              ANCHOR_ARROW_CLASSES[placement.side],
+            )}
+          />
+        )}
       </div>
     </>
   );

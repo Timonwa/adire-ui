@@ -6,6 +6,7 @@ import { Input } from "@/ui/base/input";
 import { Tabs } from "@/ui/composites/tabs";
 import {
   DRAWER_DEPTHS,
+  DRAWER_RADII,
   Drawer,
   type DrawerEdge,
   type DrawerDepth,
@@ -232,6 +233,30 @@ const meta = {
       control: "text",
       description: "The close button's accessible name",
     },
+    radius: {
+      control: "select",
+      options: [...DRAWER_RADII],
+      description: "The corners that face the page",
+    },
+    headingLevel: {
+      control: "select",
+      options: [1, 2, 3, 4, 5, 6],
+      description:
+        "The level of the title's heading. Match it to your page outline",
+    },
+    initialFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel opens",
+    },
+    finalFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel closes",
+    },
+    className: {
+      control: "text",
+      description: "Classes for the `<dialog>` element",
+    },
+    ref: { control: false, description: "A ref to the `<dialog>` element" },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -666,6 +691,79 @@ export const FocusStaysWhenWorkStarts: Story = {
       canvasElement.querySelector('[data-slot="drawer-busy"]'),
     ).toHaveFocus();
     await waitFor(() => expect(apply).toHaveFocus());
+  },
+};
+
+/** Focus starts on the close button itself, not a box around it. */
+export const FocusStartsOnTheCloseButton: Story = {
+  render: () => (
+    <Drawer open title="Filters" onOpenChange={() => {}}>
+      Filter the patterns.
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", { name: "Filters" });
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Close" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+/** A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back. */
+export const SwipeDownCloses: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    const [reason, setReason] = useState("");
+    return (
+      <>
+        <output data-testid="reason">{reason}</output>
+        <Drawer
+          open={open}
+          edge="bottom"
+          title="Filters"
+          onOpenChange={(next, why) => {
+            setOpen(next);
+            setReason(why ?? "");
+          }}
+        >
+          Filter the patterns.
+        </Drawer>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", { name: "Filters" });
+    const header = dialog.querySelector('[data-slot="drawer-header"]')!;
+    const drag = (to: number) => {
+      fireEvent.pointerDown(header, {
+        pointerType: "touch",
+        pointerId: 1,
+        clientY: 100,
+      });
+      fireEvent.pointerMove(header, {
+        pointerType: "touch",
+        pointerId: 1,
+        clientY: to,
+      });
+      fireEvent.pointerUp(header, {
+        pointerType: "touch",
+        pointerId: 1,
+        clientY: to,
+      });
+    };
+    /* A short drag isn't enough. */
+    drag(130);
+    await expect(dialog).toHaveAttribute("open");
+    drag(260);
+    await waitFor(() =>
+      expect(within(canvasElement).getByTestId("reason")).toHaveTextContent(
+        "swipe",
+      ),
+    );
   },
 };
 

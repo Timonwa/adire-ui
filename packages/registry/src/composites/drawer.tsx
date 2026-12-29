@@ -1,20 +1,37 @@
 "use client";
 
-import { useId } from "react";
-import type { ReactNode } from "react";
+import { useId, useRef } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { BusyWrap } from "@/ui/composites/busy-shared";
 import {
   ModalPanel,
+  PANEL_RADII,
   PANEL_WIDTHS,
   type PanelAxes,
+  type PanelCloseReason,
+  type PanelRadius,
 } from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { FOCUS_RING_INSET, SCRIM, type Size } from "@/lib/utils/scales";
 
+/** The values of `edge`: the side the drawer comes in from. */
+export const DRAWER_EDGES = ["start", "end", "top", "bottom"] as const;
 /** A value of `edge`: the side the drawer comes in from. `start` and `end` follow the reading direction. */
-export type DrawerEdge = "start" | "end" | "top" | "bottom";
+export type DrawerEdge = (typeof DRAWER_EDGES)[number];
+/** The values of `radius`: the corners away from the screen's edge. */
+export const DRAWER_RADII = PANEL_RADII;
+/** A value of `radius`: the drawer's inner corners, from `none` to `2xl`. */
+export type DrawerRadius = PanelRadius;
+
+/* How far a swipe down on a bottom drawer must travel to close it, in pixels. */
+const SWIPE_CLOSE_PX = 80;
 /** A value of `size`: the padding, title, description and close button together, from `xs` to `3xl`. */
 export type DrawerSize = Size;
+/** A value of `headingLevel`: the level of the title's heading. */
+export type DrawerHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** How the reader closed the drawer: `"close-button"`, `"backdrop"`, `"escape"` or `"swipe"`. */
+export type DrawerCloseReason = PanelCloseReason;
 
 /* Everything inside that has a size: the padding of each region, the heading and the
    description, and the close button. */
@@ -61,20 +78,66 @@ const DEPTHS: Record<DrawerDepth, { side: string; block: string }> = {
 /* Logical properties, so start and end follow the writing direction rather than
    meaning left and right. */
 const EDGES: Record<DrawerEdge, string> = {
-  start: "inset-y-0 start-0 h-full w-full rounded-e-lg",
-  end: "inset-y-0 end-0 ms-auto h-full w-full rounded-s-lg",
-  top: "inset-x-0 top-0 w-full rounded-b-lg",
-  bottom: "inset-x-0 bottom-0 mt-auto w-full rounded-t-lg",
+  start: "inset-y-0 start-0 h-full w-full",
+  end: "inset-y-0 end-0 ms-auto h-full w-full",
+  top: "inset-x-0 top-0 w-full",
+  bottom: "inset-x-0 bottom-0 mt-auto w-full",
+};
+
+/* Only the corners away from the screen's edge round; written out, so each compiles. */
+const INNER_CORNERS: Record<DrawerEdge, Record<DrawerRadius, string>> = {
+  start: {
+    none: "rounded-none",
+    sm: "rounded-e-sm",
+    md: "rounded-e-md",
+    lg: "rounded-e-lg",
+    xl: "rounded-e-xl",
+    "2xl": "rounded-e-2xl",
+  },
+  end: {
+    none: "rounded-none",
+    sm: "rounded-s-sm",
+    md: "rounded-s-md",
+    lg: "rounded-s-lg",
+    xl: "rounded-s-xl",
+    "2xl": "rounded-s-2xl",
+  },
+  top: {
+    none: "rounded-none",
+    sm: "rounded-b-sm",
+    md: "rounded-b-md",
+    lg: "rounded-b-lg",
+    xl: "rounded-b-xl",
+    "2xl": "rounded-b-2xl",
+  },
+  bottom: {
+    none: "rounded-none",
+    sm: "rounded-t-sm",
+    md: "rounded-t-md",
+    lg: "rounded-t-lg",
+    xl: "rounded-t-xl",
+    "2xl": "rounded-t-2xl",
+  },
 };
 
 /** Drawer's props, plus the panel props it shares with AlertDialog and Modal. */
-export interface DrawerProps extends PanelAxes {
+export interface DrawerProps extends Omit<PanelAxes, "width" | "radius"> {
   /** Whether the drawer is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` when the reader closes the drawer with the close button, a backdrop click or Escape. Pass your state's setter. */
-  onOpenChange: (open: boolean) => void;
-  /** The heading, as an `<h2>`. It's also the drawer's accessible name. */
+  /** Called with `false` and how the reader closed the drawer: the close button, a backdrop click, Escape or a swipe. Pass your state's setter. */
+  onOpenChange: (open: boolean, reason?: DrawerCloseReason) => void;
+  /** The heading, at `headingLevel`. It's also the drawer's accessible name. */
   title: ReactNode;
+  /**
+   * The level of the title's heading.
+   * @default 2
+   */
+  headingLevel?: DrawerHeadingLevel;
+  /**
+   * The corners away from the screen's edge. The corners against it stay square.
+   * @default "lg"
+   */
+  radius?: DrawerRadius;
   /** A line under the title. Screen readers read it after the title when the drawer opens. */
   description?: ReactNode;
   /** The side the drawer comes in from. `end` is the right in a left-to-right page and the left in a right-to-left one. */
@@ -114,10 +177,54 @@ export function Drawer({
   padded = true,
   busy = false,
   busyLabel = "Working…",
+  headingLevel = 2,
+  radius = "lg",
   className,
   children,
+  ref,
   ...panel
 }: DrawerProps) {
+  const Heading = `h${headingLevel}` as const;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const mergedRef = useMergedRefs(dialogRef, ref);
+  const swipeFrom = useRef<number | null>(null);
+  const isBottom = edge === "bottom" && depth !== "full";
+  /* A swipe down on a bottom drawer's header follows the finger, then closes it past
+     the threshold or springs back. The transform is set on the element, not in state,
+     so the drag doesn't re-render the drawer on every move. */
+  const swipe = isBottom
+    ? {
+        onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+          if (event.pointerType === "mouse" || busy) return;
+          swipeFrom.current = event.clientY;
+          /* Keeps the moves coming when the finger leaves the header; a pointer the
+             browser no longer tracks can't be captured, and the drag still works. */
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            /* Not capturable: moves still arrive while over the header. */
+          }
+        },
+        onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+          if (swipeFrom.current === null || !dialogRef.current) return;
+          const distance = Math.max(0, event.clientY - swipeFrom.current);
+          dialogRef.current.style.translate = `0 ${distance}px`;
+        },
+        onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
+          if (swipeFrom.current === null) return;
+          const distance = event.clientY - swipeFrom.current;
+          swipeFrom.current = null;
+          if (dialogRef.current) dialogRef.current.style.translate = "";
+          if (distance > SWIPE_CLOSE_PX && panel.dismissible !== false) {
+            onOpenChange(false, "swipe");
+          }
+        },
+        onPointerCancel: () => {
+          swipeFrom.current = null;
+          if (dialogRef.current) dialogRef.current.style.translate = "";
+        },
+      }
+    : {};
   /* Per instance, not a fixed string: two drawers mounted at once would otherwise share
 	   one DOM id, and aria-labelledby would resolve to whichever rendered first. */
   const headingId = useId();
@@ -129,6 +236,7 @@ export function Drawer({
   return (
     <ModalPanel
       {...panel}
+      ref={mergedRef}
       open={open}
       onOpenChange={onOpenChange}
       size={size}
@@ -138,8 +246,9 @@ export function Drawer({
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
       closeProps={{
-        /* The close button. */
+        /* The close button, where focus starts: the way out is what a reader wants first. */
         "data-slot": "drawer-close",
+        "data-initial-focus": "",
       }}
       dialogProps={{
         /* The `<dialog>` element, which takes `className` and `ref`. */
@@ -164,7 +273,9 @@ export function Drawer({
         alongInline ? depths.side : depths.block,
         /* A takeover meets every edge of the screen, so it keeps no border, no rounded
 				   corner and no scrim — nothing is left behind it to frame or to dim. */
-        depth === "full" ? "rounded-none" : cn("border border-border", SCRIM),
+        depth === "full"
+          ? "rounded-none"
+          : cn("border border-border", SCRIM, INNER_CORNERS[edge][radius]),
       )}
       /* Each region carries its own padding, so the panel adds none. */
       padding="p-0"
@@ -175,20 +286,22 @@ export function Drawer({
           <div
             /* The row with the title, the description and the close button. */
             data-slot="drawer-header"
+            {...swipe}
             className={cn(
               "flex items-start justify-between gap-4 border-b border-border",
+              isBottom && "touch-none",
               sizes.pad,
             )}
           >
             <div className="flex min-w-0 flex-col gap-1">
-              <h2
+              <Heading
                 /* The title. */
                 data-slot="drawer-title"
                 id={headingId}
                 className={cn("font-semibold text-heading", sizes.title)}
               >
                 {title}
-              </h2>
+              </Heading>
               {description && (
                 <p
                   /* The description under the title. */
@@ -200,18 +313,7 @@ export function Drawer({
                 </p>
               )}
             </div>
-            {/* Focus starts on the way out, which is what a reader wants first in a
-						    panel they did not ask a question of. */}
-            {close && (
-              <span
-                /* The box holding the close button. */
-                data-slot="drawer-close"
-                className="shrink-0"
-                data-initial-focus=""
-              >
-                {close}
-              </span>
-            )}
+            {close && <span className="shrink-0">{close}</span>}
           </div>
 
           <BusyWrap

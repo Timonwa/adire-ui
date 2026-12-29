@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Field } from "@/ui/composites/field";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import {
   FIELD_BUTTON_SIZE_FOR,
   FIELD_HEIGHT_CLASSES,
@@ -56,7 +56,7 @@ export interface PasswordInputBaseProps extends Omit<
 > {
   /** A hint under the field, such as the password rules. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the toggle's size with them. */
   size?: PasswordInputSize;
@@ -72,6 +72,15 @@ export interface PasswordInputBaseProps extends Omit<
    * @default "Show password"
    */
   toggleLabel?: string;
+  /** Whether the password shows as text. Set it with `onVisibleChange` to control it, such as to hide it again after a sign-in fails. */
+  visible?: boolean;
+  /**
+   * Whether the password starts out shown, when you don't control `visible`.
+   * @default false
+   */
+  defaultVisible?: boolean;
+  /** Called with whether the password shows after the toggle is pressed. */
+  onVisibleChange?: (visible: boolean) => void;
 }
 
 /**
@@ -106,11 +115,17 @@ function PasswordControl({
   size = "md",
   loading = false,
   toggleLabel = "Show password",
+  visible,
+  defaultVisible = false,
+  onVisibleChange,
   disabled,
   className,
   ...props
 }: PasswordControlProps) {
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [isRevealed, setIsRevealed] = useControllableState(visible, {
+    defaultValue: defaultVisible,
+    onValueChange: onVisibleChange,
+  });
 
   return (
     <span className="relative block">
@@ -139,7 +154,7 @@ function PasswordControl({
         tone="neutral"
         loading={loading}
         disabled={disabled}
-        onClick={() => setIsRevealed((revealed) => !revealed)}
+        onClick={() => setIsRevealed(!isRevealed)}
         className={END_SLOT}
       >
         {isRevealed ? EYE_OFF_ICON : EYE_ICON}

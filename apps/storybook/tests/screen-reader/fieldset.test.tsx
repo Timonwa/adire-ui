@@ -46,12 +46,13 @@ it("reads the description with the group's name", async () => {
   );
 });
 
-it("reads the error with the group's name, and as an alert", async () => {
+it("reads the error with the group's name, never as an alert", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[0]).toBe(
     "group, Delivery address, Enter a street and a city.",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads the radios inside as one set", async () => {

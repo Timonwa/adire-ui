@@ -1,131 +1,44 @@
 "use client";
 
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import {
-  Fragment,
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
-import type { ReactNode } from "react";
-import { Link } from "@/ui/base/link";
-import {
-  useAnchoredPanel,
   type AnchorAlign,
   type AnchorSide,
   type OverlayTriggerProps,
 } from "@/lib/utils/anchor";
 import { useDismiss } from "@/lib/utils/dismiss";
 import { useReturnFocus } from "@/lib/utils/focus";
-import { cn } from "@/lib/utils/cn";
-import { composeEventHandlers, getNodeText } from "@/lib/utils/dom";
+import { useControllableState } from "@/lib/utils/state";
+import { composeEventHandlers } from "@/lib/utils/dom";
 import {
-  FOCUS_RING_INSET,
-  PANEL,
-  RADIUS_CLASSES,
-  TEXT_CLASSES,
-  type Radius,
-  type Size,
-} from "@/lib/utils/scales";
+  MENU_ITEM_TONES,
+  MENU_ITEM_TYPES,
+  MENU_RADII,
+  MenuList,
+  type MenuItem,
+  type MenuItemTone,
+  type MenuItemType,
+  type MenuRadius,
+  type MenuSize,
+} from "@/ui/composites/menu-shared";
 
-/** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
-export type MenuSize = Size;
-
-/** The corner steps a menu accepts: `none`, then `sm` to `xl`. A menu is a small surface, so it stops short of round. */
-export const MENU_RADII = [
-  "none",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
-/** A value of `radius`: the panel's corners, `none` or `sm` to `xl`. */
-export type MenuRadius = (typeof MENU_RADII)[number];
-
-const SIZES: Record<
-  MenuSize,
-  { item: string; groupLabel: string; panel: string }
-> = {
-  xs: {
-    item: "px-2 py-1 gap-1.5",
-    groupLabel: "px-2 py-1",
-    panel: "min-w-40 p-1",
-  },
-  sm: {
-    item: "px-2.5 py-1.5 gap-2",
-    groupLabel: "px-2.5 py-1",
-    panel: "min-w-44 p-1",
-  },
-  md: {
-    item: "px-3 py-2 gap-2",
-    groupLabel: "px-3 py-1",
-    panel: "min-w-48 p-1.5",
-  },
-  lg: {
-    item: "px-3.5 py-2.5 gap-2.5",
-    groupLabel: "px-3.5 py-1.5",
-    panel: "min-w-52 p-1.5",
-  },
-  xl: {
-    item: "px-4 py-3 gap-3",
-    groupLabel: "px-4 py-1.5",
-    panel: "min-w-56 p-2",
-  },
-  "2xl": {
-    item: "px-5 py-3.5 gap-3",
-    groupLabel: "px-5 py-2",
-    panel: "min-w-64 p-2",
-  },
-  "3xl": {
-    item: "px-6 py-4 gap-4",
-    groupLabel: "px-6 py-2",
-    panel: "min-w-72 p-2.5",
-  },
+export {
+  MENU_ITEM_TONES,
+  MENU_ITEM_TYPES,
+  MENU_RADII,
+  type MenuItem,
+  type MenuItemTone,
+  type MenuItemType,
+  type MenuRadius,
+  type MenuSize,
 };
 
-/* Three by default. To add one, name it here and give it a class below. */
-/** A value of an item's `tone`: the color of its text, for what the item does. */
-export type MenuItemTone = "neutral" | "danger" | "success";
-
-const ITEM_TONE_CLASSES: Record<MenuItemTone, string> = {
-  neutral: "text-text",
-  danger: "text-danger-text",
-  success: "text-success-text",
-};
-
-/** One item in a menu: an action it runs, or a page it opens with `href`. */
-export interface MenuItem {
-  /** A unique id for the item, used as its React key. */
-  id: string;
-  /** The item's text, which is also its accessible name and what typing a letter matches. */
-  label: ReactNode;
-  /** An icon before the label. Size it in `em` so it follows the text, and give it `aria-hidden`. */
-  icon?: ReactNode;
-  /** A keyboard shortcut shown at the end of the item, hidden from screen readers. Menu only shows it: bind the keys yourself. */
-  shortcut?: string;
-  /** Keeps the item in the menu and in arrow-key order, but stops it running, so a reader still learns it exists. */
-  disabled?: boolean;
-  /**
-   * Colors the item for what it does: `danger` for a destructive action, `success` for a confirming one,
-   * and any tone the app has added to `MenuItemTone`. The tone reinforces the label, never replaces it,
-   * so the label must say what the action does.
-   * @default "neutral"
-   */
-  tone?: MenuItemTone;
-  /** Draws a rule above this item, to set it apart from the items before it without a heading. */
-  separatorBefore?: boolean;
-  /** A visible heading for a group: adjacent items with the same `groupLabel` form one named group under it. */
-  groupLabel?: string;
-  /** Runs when the reader chooses the item, then the menu closes. An item with `href` follows its link instead. */
-  onSelect?: () => void;
-  /** Renders the item as a link to this address, for an action that opens a page. */
-  href?: string;
-}
-
-/** Menu's props. */
-export interface MenuProps {
+/** Menu's props, plus the menu panel's `<div>` attributes. */
+export interface MenuProps extends Omit<
+  ComponentProps<"div">,
+  "children" | "title" | "onSelect" | "onToggle"
+> {
   /**
    * The control that opens it, such as a Button. Menu renders it as given and adds
    * `aria-haspopup`, `aria-expanded`, `aria-controls` and a click that toggles the menu; its own `onClick` still runs first.
@@ -133,10 +46,19 @@ export interface MenuProps {
   trigger: ReactNode;
   /** The items, in order. Each is an action to run or a page to open. */
   items: MenuItem[];
-  /** Whether the menu is open. Keep it in your state and update it from `onOpenChange`. */
-  open: boolean;
+  /** Whether the menu is open, for a menu you control. Pair it with `onOpenChange`. */
+  open?: boolean;
+  /** Whether the menu is open at first, when `open` isn't passed. */
+  defaultOpen?: boolean;
   /** Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed. */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
+  /** Called with the item the reader chose, after the item's own `onSelect`, for one handler for the whole menu. */
+  onSelect?: (item: MenuItem) => void;
+  /**
+   * Whether choosing an action closes the menu. An item's own `closeOnSelect` wins.
+   * @default true
+   */
+  closeOnSelect?: boolean;
   /** The menu's accessible name: what this set of actions is for, such as "Pattern actions". */
   label: string;
   /** The edge of the trigger the menu opens from. It flips to the opposite edge when there's no room. */
@@ -151,29 +73,6 @@ export interface MenuProps {
   className?: string;
 }
 
-/* Adjacent items with the same groupLabel run together, so each heading names one group. */
-function getItemRuns(items: MenuItem[]) {
-  const runs: { groupLabel?: string; start: number; items: MenuItem[] }[] = [];
-  items.forEach((item, index) => {
-    const last = runs.at(-1);
-    if (
-      last &&
-      item.groupLabel !== undefined &&
-      last.groupLabel === item.groupLabel &&
-      !item.separatorBefore
-    ) {
-      last.items.push(item);
-    } else {
-      runs.push({
-        groupLabel: item.groupLabel,
-        start: index,
-        items: [item],
-      });
-    }
-  });
-  return runs;
-}
-
 /**
  * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
  * focus moves onto each item as you arrow through it.
@@ -186,196 +85,62 @@ function getItemRuns(items: MenuItem[]) {
  * into the page behind an open menu. Disabled items take focus but don't run, so a
  * reader moving through the menu learns the action exists.
  * A `groupLabel` heads its items as a named group; arrows and typing pass over it.
+ * An item with `items` opens a submenu beside it.
  */
 export function Menu({
   trigger,
   items,
-  open,
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
+  onSelect,
+  closeOnSelect = true,
   label,
   side = "bottom",
   align = "start",
   size = "md",
   radius = "md",
   className,
+  ref,
+  ...props
 }: MenuProps) {
   const id = useId();
   const menuId = `${id}-menu`;
   const anchorRef = useRef<HTMLSpanElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const itemsRef = useRef<(HTMLElement | null)[]>([]);
-  const typed = useRef({ query: "", at: 0 });
-  const [activeIndex, setActiveIndex] = useState(0);
-  const sizes = SIZES[size];
+  /* Holds the menu and every submenu, so a press in any of them counts as inside. */
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useControllableState(openProp, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
+  /* A trigger that isn't an element gets no click, so the menu could never open. */
+  const isTriggerElement = isValidElement(trigger);
+  useEffect(() => {
+    if (isTriggerElement) return;
+    if (typeof process === "undefined" || process.env.NODE_ENV === "production")
+      return;
+    console.warn(
+      "Menu: `trigger` must be an element, such as a Button, so it can open the menu.",
+    );
+  }, [isTriggerElement]);
 
-  useAnchoredPanel(anchorRef, panelRef, { open, side, align });
   /* Declared before its first use: the React Compiler doesn't follow function hoisting.
      useAnchoredPanel takes the panel out of the top layer once it closes. */
-  const close = () => onOpenChange(false);
+  const close = () => setOpen(false);
 
-  useDismiss([anchorRef, panelRef], { open, onDismiss: close });
-  useReturnFocus(open, { containerRef: panelRef });
+  useDismiss([anchorRef, layerRef], { open, onDismiss: close });
+  useReturnFocus(open, { containerRef: layerRef });
 
-  const lastIndex = items.length - 1;
-  const firstEnabled = Math.max(
-    0,
-    items.findIndex((item) => !item.disabled),
-  );
-
-  // The roving index resets each time the menu opens — state adjusted on the
-  // prop change during render (React's documented pattern), not in an effect.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) setActiveIndex(firstEnabled);
-  }
-
-  /* Focus moves onto the item itself, unlike a select: a menu item is a control,
-	   and the pattern expects focus to be where the action is. preventScroll, because
-	   the panel is positioned a tick later and would pull the page to where it waits. */
-  useEffect(() => {
-    if (open) itemsRef.current[firstEnabled]?.focus({ preventScroll: true });
-  }, [open, firstEnabled]);
-
-  const move = (to: number) => {
-    setActiveIndex(to);
-    itemsRef.current[to]?.focus();
-  };
-
-  /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
-  const step = (direction: 1 | -1) =>
-    move((activeIndex + direction + items.length) % items.length);
-
-  const run = (item: MenuItem) => {
-    if (item.disabled) return;
-    item.onSelect?.();
-    close();
-  };
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        step(1);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        step(-1);
-        break;
-      case "Home":
-        event.preventDefault();
-        move(0);
-        break;
-      case "End":
-        event.preventDefault();
-        move(lastIndex);
-        break;
-      case "Escape":
-        event.preventDefault();
-        close();
-        break;
-      case "Tab":
-        /* The trigger is the stop before the menu, so Shift+Tab lands on it. Left to the
-           browser, focus returns to the trigger as the menu closes, then moves past it. */
-        if (event.shiftKey) {
-          event.preventDefault();
-          anchorRef.current
-            ?.querySelector<HTMLElement>("button, a[href], [tabindex]")
-            ?.focus();
-        }
-        close();
-        break;
-      case " ":
-        /* A link has no Space activation of its own, and the pattern runs an item on Space. */
-        if (event.currentTarget instanceof HTMLAnchorElement) {
-          event.preventDefault();
-          event.currentTarget.click();
-        }
-        break;
-      default: {
-        if (event.key.length !== 1 || event.metaKey || event.ctrlKey) return;
-        /* The event's own time, so render-time purity rules never see a clock read. */
-        const now = event.timeStamp;
-        typed.current.query =
-          now - typed.current.at > 700
-            ? event.key.toLowerCase()
-            : typed.current.query + event.key.toLowerCase();
-        typed.current.at = now;
-        const match = items.findIndex((item) =>
-          getNodeText(item.label).toLowerCase().startsWith(typed.current.query),
-        );
-        if (match !== -1) move(match);
-      }
+  const onTab = (event: KeyboardEvent<HTMLElement>) => {
+    /* The trigger is the stop before the menu, so Shift+Tab lands on it. Left to the
+       browser, focus returns to the trigger as the menu closes, then moves past it. */
+    if (event.shiftKey) {
+      event.preventDefault();
+      anchorRef.current
+        ?.querySelector<HTMLElement>("button, a[href], [tabindex]")
+        ?.focus();
     }
-  };
-
-  const renderItem = (item: MenuItem, index: number) => {
-    const shared = {
-      /* One item, a button or a link. */
-      "data-slot": "menu-item",
-      role: "menuitem",
-      /* Roving tabindex: one stop for the menu, arrows for the rest. */
-      tabIndex: index === activeIndex ? 0 : -1,
-      "aria-disabled": item.disabled || undefined,
-      /* On each item, not the menu: focus only ever sits on an item. */
-      onKeyDown,
-      onMouseEnter: () => move(index),
-      ref: (node: HTMLElement | null) => {
-        itemsRef.current[index] = node;
-      },
-      className: cn(
-        "flex w-full cursor-pointer items-center text-start no-underline",
-        sizes.item,
-        RADIUS_CLASSES[radius === "none" ? "none" : "sm"],
-        FOCUS_RING_INSET,
-        ITEM_TONE_CLASSES[item.tone ?? "neutral"],
-        !item.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
-        item.disabled && "cursor-not-allowed text-subtle",
-      ),
-    };
-
-    const body = (
-      <>
-        {item.icon}
-        <span
-          /* The item's label. */
-          data-slot="menu-item-label"
-          className="flex-1 truncate"
-        >
-          {item.label}
-        </span>
-        {item.shortcut && (
-          <span
-            aria-hidden="true"
-            /* The shortcut at the item's end. */
-            data-slot="menu-item-shortcut"
-            className="ps-3 text-subtle text-xs"
-          >
-            {item.shortcut}
-          </span>
-        )}
-      </>
-    );
-
-    return item.href ? (
-      <Link
-        {...shared}
-        href={item.href}
-        onClick={(event) => {
-          if (item.disabled) {
-            event.preventDefault();
-            return;
-          }
-          close();
-        }}
-      >
-        {body}
-      </Link>
-    ) : (
-      <button {...shared} type="button" onClick={() => run(item)}>
-        {body}
-      </button>
-    );
+    close();
   };
 
   return (
@@ -394,82 +159,33 @@ export function Menu({
               "aria-expanded": open,
               "aria-controls": menuId,
               onClick: composeEventHandlers(trigger.props.onClick, () =>
-                onOpenChange(!open),
+                setOpen(!open),
               ),
             })
           : trigger}
       </span>
-
-      <div
-        ref={panelRef}
-        popover="manual"
-        id={menuId}
-        /* The menu panel, in the top layer. */
-        data-slot="menu"
-        role="menu"
-        aria-label={label}
-        className={cn(
-          /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
-             beats the placed `left` in right-to-left. */
-          cn("absolute inset-auto m-0", PANEL),
-          sizes.panel,
-          TEXT_CLASSES[size],
-          RADIUS_CLASSES[radius],
-          !open && "hidden",
-          className,
-        )}
-      >
-        {getItemRuns(items).map((group) => {
-          const first = group.items[0];
-          const separator = first?.separatorBefore && (
-            <div
-              role="separator"
-              /* The rule above an item with `separatorBefore`. */
-              data-slot="menu-separator"
-              className="my-1 h-px bg-border"
-            />
-          );
-          /* Fragments, not wrappers: items have to be the menu's or the group's own
-             children, or each is counted as a set of one ("1 of 1"). */
-          if (group.groupLabel === undefined || !first) {
-            return (
-              <Fragment key={first?.id}>
-                {separator}
-                {first && renderItem(first, group.start)}
-              </Fragment>
-            );
-          }
-          const headingId = `${id}-group-${first.id}`;
-          return (
-            <Fragment key={`group-${first.id}`}>
-              {separator}
-              {/* The heading is plain text, never an item: it takes no focus and no typeahead. */}
-              <div
-                role="group"
-                aria-labelledby={headingId}
-                /* A group of items that share a `groupLabel`. */
-                data-slot="menu-group"
-              >
-                <div
-                  id={headingId}
-                  /* The group's heading, which names it. */
-                  data-slot="menu-group-label"
-                  className={cn(
-                    "font-semibold text-[0.8em] text-subtle uppercase tracking-[0.08em]",
-                    sizes.groupLabel,
-                  )}
-                >
-                  {group.groupLabel}
-                </div>
-                {group.items.map((item, offset) => (
-                  <Fragment key={item.id}>
-                    {renderItem(item, group.start + offset)}
-                  </Fragment>
-                ))}
-              </div>
-            </Fragment>
-          );
-        })}
+      <div ref={layerRef} className="contents">
+        <MenuList
+          id={menuId}
+          open={open}
+          getAnchor={() => anchorRef.current}
+          items={items}
+          label={label}
+          side={side}
+          align={align}
+          size={size}
+          radius={radius}
+          focusOnOpen
+          closeOnSelect={closeOnSelect}
+          onSelect={onSelect}
+          onClose={close}
+          onCloseAll={close}
+          onTab={onTab}
+          isSubmenu={false}
+          panelRef={ref}
+          panelProps={props}
+          className={className}
+        />
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spinner, type SpinnerSize } from "@/ui/base/spinner";
 import {
   StatePanel,
@@ -22,10 +22,10 @@ const SPINNER_SIZES: Record<StateSize, SpinnerSize> = {
   "3xl": "3xl",
 };
 
-/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `hideLabel` and `delay`. */
+/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `hideLabel`, the timing and the content it stands in for. */
 export interface LoadingStateProps extends Omit<
   StatePanelProps,
-  "media" | "live" | "title" | "description" | "headingLevel"
+  "media" | "live" | "title" | "description" | "headingLevel" | "children"
 > {
   /** The text shown under the spinner and announced. Say what's loading, such as "Loading orders…". */
   label?: string;
@@ -36,6 +36,20 @@ export interface LoadingStateProps extends Omit<
    * flashes a spinner. `0` shows the panel at once, for a wait known to be long.
    */
   delay?: number;
+  /**
+   * Whether the content is still loading. With `children`, the panel stands in for them while
+   * it's `true`, and they show once it's `false`.
+   * @default true
+   */
+  loading?: boolean;
+  /**
+   * Once shown, the least time in milliseconds the panel stays before `children` replace
+   * it, so a wait that ends just after the panel appears doesn't flash it. `0` replaces it at once.
+   * @default 0
+   */
+  minDuration?: number;
+  /** The content the panel stands in for, shown once `loading` is `false`. */
+  children?: ReactNode;
 }
 
 // Browsers fire any setTimeout above this (about 24.8 days) immediately, so
@@ -69,19 +83,33 @@ function useTimeout(callback: () => void, delayMs: number | null) {
 
 /**
  * Stands in for content still loading, with a spinner and a label it announces politely.
- * For placeholders shaped like the content that's coming, use Skeleton instead.
+ * It waits `delay` before showing, and with `children` and `loading`, it swaps to the content
+ * when it arrives, after at least `minDuration` on screen. For placeholders shaped like the
+ * content that's coming, use Skeleton instead.
  */
 export function LoadingState({
   label = "Loading…",
   hideLabel = false,
   delay = 250,
+  loading = true,
+  minDuration = 0,
   size = "md",
+  children,
   ...props
 }: LoadingStateProps) {
-  const [waited, setWaited] = useState(false);
-  useTimeout(() => setWaited(true), delay === 0 ? null : delay);
+  /* With no delay the panel shows on the first render, so it has shown from the start. */
+  const [waited, setWaited] = useState(delay === 0);
+  const [isMinOver, setIsMinOver] = useState(minDuration === 0);
+  useTimeout(() => setWaited(true), loading && delay !== 0 ? delay : null);
   /* Derived, so a delay that drops to 0 mid-wait shows the panel at once. */
-  if (!waited && delay !== 0) return null;
+  const hasShown = waited || (loading && delay === 0);
+  /* The hold starts when the panel first shows, so it measures time on screen. */
+  useTimeout(
+    () => setIsMinOver(true),
+    hasShown && !isMinOver ? minDuration : null,
+  );
+  const isPanelShown = loading ? hasShown : hasShown && !isMinOver;
+  if (!isPanelShown) return loading ? null : <>{children}</>;
 
   return (
     <StatePanel

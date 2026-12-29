@@ -57,7 +57,11 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...THEME_MODE_TOGGLE_VARIANTS],
-      description: "All three as radios, or one button that cycles",
+      description: "All three as radios, one button that cycles, or a menu",
+    },
+    hideOptionLabels: {
+      control: "boolean",
+      description: "Shows only the icons in the segmented variant",
     },
     showModeLabel: {
       control: "boolean",
@@ -191,6 +195,33 @@ export const KeptByTheApp: Story = {
     await expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked();
     /* The app's state, not the provider's storage. */
     await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
+  },
+};
+
+/** Icons alone in the segmented shape, for a tight toolbar; each radio still has its name. */
+export const IconsOnly: Story = {
+  args: { hideOptionLabels: true, mode: "light", onModeChange: fn() },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Dark" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** One button that opens a menu of the modes, showing the current one as its icon. */
+export const MenuShape: Story = {
+  args: { variant: "menu", mode: "light", onModeChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Theme: Light" }));
+    const dark = await within(document.body).findByRole("menuitemradio", {
+      name: "Dark",
+    });
+    await expect(
+      within(document.body).getByRole("menuitemradio", { name: "Light" }),
+    ).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(dark);
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
   },
 };
 
@@ -389,6 +420,35 @@ export const ButtonAnnouncesTheNewMode: Story = {
     await userEvent.click(toggle);
     await expect(status).toHaveTextContent(`Theme: ${next}`);
     await expect(toggle).toHaveFocus();
+  },
+};
+
+/** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */
+export const AttributesReachTheControl: Story = {
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <ThemeModeToggle
+        {...args}
+        id="site-theme"
+        mode="light"
+        onModeChange={() => {}}
+      />
+      <ThemeModeToggle
+        {...args}
+        id="site-theme-button"
+        variant="button"
+        mode="light"
+        onModeChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("fieldset#site-theme"),
+    ).not.toBeNull();
+    await expect(
+      canvasElement.querySelector("button#site-theme-button"),
+    ).not.toBeNull();
   },
 };
 

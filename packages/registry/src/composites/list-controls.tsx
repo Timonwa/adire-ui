@@ -38,7 +38,7 @@ export type PagedListParams<TFilterKey extends string = string> = {
   sortOrder: SortDirection;
   /** The search text, or `""` for no search. */
   search: string;
-  /** The filters set, by key. A multi-choice filter's values are joined with `,`; read them with `getFilterValues`. */
+  /** The filters set, by key. A multi-choice filter's values are joined with `,`, with a comma inside a value escaped as `%2C`; read them with `getFilterValues`. */
   filters: ListFilterValues<TFilterKey>;
 };
 
@@ -60,7 +60,7 @@ export type CursorListParams<TFilterKey extends string = string> = {
   page: number;
   /** The total a previous page reported, carried so the API needn't count again. */
   total?: number;
-  /** The filters set, by key. A multi-choice filter's values are joined with `,`; read them with `getFilterValues`. */
+  /** The filters set, by key. A multi-choice filter's values are joined with `,`, with a comma inside a value escaped as `%2C`; read them with `getFilterValues`. */
   filters: ListFilterValues<TFilterKey>;
 };
 
@@ -256,6 +256,13 @@ export type UseListControlsConfig<TFilterKey extends string = string> =
     pageSize?: number;
     /** The page sizes the reader can choose from; empty offers no choice. */
     pageSizeOptions?: readonly number[];
+    /**
+     * The page size your API always returns, for one that ignores the size asked for.
+     * The page count and the range use it, and no page size choice is offered.
+     */
+    apiPageSize?: number;
+    /** The sort values whose first click sorts descending, such as a date or a price, so "newest first" takes one click. */
+    sortDescFirst?: readonly string[];
     /** Cursor lists: the API's next and previous cursors, from its latest response. */
     cursors?: ListControlsCursors;
   };
@@ -482,7 +489,14 @@ const ARIA_SORT: Record<SortDirection, ListAriaSort> = {
   desc: "descending",
 };
 
-/** Reads a multi-choice filter's values from `params.filters`, split on `,`; empty when it isn't set. */
+/* A value's own `%` and `,` are escaped when joined, so a value holding a comma, such as
+   "Ibadan, Oyo", comes back whole rather than as two values. */
+const encodeFilterValue = (value: string) =>
+  value.replace(/%/g, "%25").replace(/,/g, "%2C");
+const decodeFilterValue = (value: string) =>
+  value.replace(/%2C/gi, ",").replace(/%25/g, "%");
+
+/** Reads a multi-choice filter's values from `params.filters`, split on `,` with any comma inside a value kept; empty when it isn't set. */
 export function getFilterValues<TFilterKey extends string>(
   filters: ListFilterValues<TFilterKey>,
   key: TFilterKey,
@@ -491,7 +505,7 @@ export function getFilterValues<TFilterKey extends string>(
   if (!raw) return [];
   return raw
     .split(FILTER_VALUE_SEPARATOR)
-    .map((value) => value.trim())
+    .map((value) => decodeFilterValue(value.trim()))
     .filter(Boolean);
 }
 
@@ -603,7 +617,9 @@ function useLocalListSource<TFilterKey extends string>(
     setFilterValues: (key, values) =>
       setFilterValue(
         key,
-        [...new Set(values.filter(Boolean))].join(FILTER_VALUE_SEPARATOR),
+        [...new Set(values.filter(Boolean))]
+          .map(encodeFilterValue)
+          .join(FILTER_VALUE_SEPARATOR),
       ),
     clearFilters: () =>
       updateList({ search: "", filters: initialState.filters }),
@@ -954,18 +970,24 @@ export function useListControls<TFilterKey extends string = string>(
           getColumnSort: (columnId) => {
             const direction =
               params.sortBy === columnId ? params.sortOrder : null;
+            /* A column listed in `sortDescFirst` starts descending, then ascending. */
+            const first: SortDirection = config.sortDescFirst?.includes(
+              columnId,
+            )
+              ? "desc"
+              : "asc";
+            const second: SortDirection = first === "asc" ? "desc" : "asc";
             return {
               direction,
               ariaSort: direction ? ARIA_SORT[direction] : undefined,
               toggle: () => {
-                if (direction !== "desc") {
-                  actions.setSort(
-                    columnId,
-                    direction === "asc" ? "desc" : "asc",
-                  );
+                if (direction === null) {
+                  actions.setSort(columnId, first);
+                } else if (direction === first) {
+                  actions.setSort(columnId, second);
                 } else if (columnId === defaultSortBy) {
                   // On the fallback column, cleared and current are one state, so cycle instead.
-                  actions.setSort(columnId, "asc");
+                  actions.setSort(columnId, first);
                 } else {
                   actions.setSort(defaultSortBy, defaultSortOrder);
                 }
@@ -983,12 +1005,13 @@ export function useListControls<TFilterKey extends string = string>(
       params.search !== "" ||
       !areFiltersEqual(params.filters, filterDefaults));
 
+  /* An API that fixes its own page size decides the pages, and the reader gets no choice. */
   const pageSizeControls: ListControlsPageSize = {
-    pageSize: params.pageSize,
-    pageSizeOptions,
+    pageSize: config.apiPageSize ?? params.pageSize,
+    pageSizeOptions: config.apiPageSize === undefined ? pageSizeOptions : [],
     onPageSizeChange: (pageSize) => actions.setPageSize(pageSize),
   };
-  const pageSize = Math.max(1, params.pageSize);
+  const pageSize = Math.max(1, config.apiPageSize ?? params.pageSize);
 
   const clearDraft = () => {
     setDraft("");

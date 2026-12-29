@@ -8,35 +8,51 @@ import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 import { SearchInput } from "@/ui/composites/search-input";
 import { cn } from "@/lib/utils/cn";
-import { formatCount } from "@/lib/utils/number";
+import { DEFAULT_LOCALE, formatCountWithNoun } from "@/lib/utils/number";
 
 /** A value of `headingLevel`: the level of the toolbar's title, to fit your page's outline. */
 export type DataTableHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
+/** The list parts' words: the chips' clear button, the "Nothing matches" state and the result count. */
 export interface DataTableListLabels {
+  /** The button after the chips that removes every applied filter. */
   clearAll: string;
+  /** The title of the state shown when a search or filter matches nothing. */
   noMatchesTitle: string;
+  /** The line under that title. */
   noMatchesDescription: string;
+  /** The button in that state that clears the search and every filter. */
   clearSearchAndFilters: string;
   /** Announced after the list changes. Given the number, so a replacement can pluralize. */
   results: (count: number) => string;
 }
 
-export const DEFAULT_LIST_LABELS: DataTableListLabels = {
-  clearAll: "Clear all",
-  noMatchesTitle: "Nothing matches",
-  noMatchesDescription: "Try another search or filter, or clear them.",
-  clearSearchAndFilters: "Clear search and filters",
-  /* English's plural rule, as @timonwa/app-utilities' formatCountWithNoun falls back to. */
-  results: (count) =>
-    `${formatCount(count)} ${count === 1 ? "result" : "results"}`,
-};
+/** The list parts' English words with the result count written in `locale`, which `labels` replaces one by one. */
+export function getListLabels(
+  locale: string = DEFAULT_LOCALE,
+): DataTableListLabels {
+  return {
+    clearAll: "Clear all",
+    noMatchesTitle: "Nothing matches",
+    noMatchesDescription: "Try another search or filter, or clear them.",
+    clearSearchAndFilters: "Clear search and filters",
+    /* The plural rule comes from Intl, so a replacement in another language keeps the same call. */
+    results: (count) =>
+      formatCountWithNoun(count, { one: "result", other: "results" }, locale),
+  };
+}
+
+/** The list parts' English words, which `labels` replaces one by one. */
+export const DEFAULT_LIST_LABELS: DataTableListLabels = getListLabels();
 
 /** The list result the parts read, with the page's data already handed over. */
 export type DataTableListControls = UseListControlsResult<string>;
 
+/** DataTableToolbar's props. */
 export interface DataTableToolbarProps {
+  /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
+  /** A visible title at the toolbar's start, as a heading at `headingLevel`. */
   title?: string;
   /**
    * The heading level of `title`, to fit your page's outline.
@@ -45,6 +61,7 @@ export interface DataTableToolbarProps {
   headingLevel?: DataTableHeadingLevel;
   /** The controls, in order. Leave it out for search and the filter menu. */
   children?: ReactNode;
+  /** Classes for the toolbar's row, merged with its own. */
   className?: string;
 }
 
@@ -90,8 +107,11 @@ export function DataTableToolbar({
   );
 }
 
+/** The props the toolbar's parts share. */
 export interface DataTablePartProps {
+  /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
+  /** Classes for the part's root, merged with its own. */
   className?: string;
 }
 
@@ -138,6 +158,7 @@ export function DataTableFilterMenu({ list }: DataTablePartProps) {
   );
 }
 
+/** DataTableFilter's props: the shared part props and the filter to show. */
 export interface DataTableFilterProps extends DataTablePartProps {
   /** The key of the filter to show, as configured in `useListControls`. */
   filter: string;
@@ -180,9 +201,13 @@ export function DataTableSortMenu({
   );
 }
 
+/** DataTableChips's props. */
 export interface DataTableChipsProps {
+  /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
+  /** The chips' words, to replace any of the English defaults. */
   labels?: Partial<DataTableListLabels>;
+  /** Classes for the row of chips, merged with its own. */
   className?: string;
 }
 
@@ -226,8 +251,11 @@ export function DataTableChips({
   );
 }
 
+/** DataTableNoMatches's props. */
 export interface DataTableNoMatchesProps {
+  /** Called when the reader presses the button that clears the search and filters. */
   onClear: () => void;
+  /** The state's words, to replace any of the English defaults. */
   labels?: Partial<DataTableListLabels>;
 }
 
@@ -252,8 +280,11 @@ export function DataTableNoMatches({
   );
 }
 
+/** DataTableAnnouncer's props. */
 export interface DataTableAnnouncerProps {
+  /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
+  /** The announcement's words, such as `results`, to replace the English default. */
   labels?: Partial<DataTableListLabels>;
 }
 

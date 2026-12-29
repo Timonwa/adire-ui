@@ -46,7 +46,7 @@ Import Drawer from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Drawer } from "@/ui/composites/drawer";
 ```
 
-Keep whether it's open in your own state. Pass that state as `open`, an `onOpenChange` that sets it back to `false`, a `title` and your content as `children`:
+Keep whether it's open in your own state, and pass it as `open` with your setter as `onOpenChange`. Pass a `title` and your content as `children`:
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -56,13 +56,13 @@ const [open, setOpen] = useState(false);
 </Drawer>;
 ```
 
-Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen: the right in a left-to-right page. The close button, a click on the backdrop and <kbd>Escape</kbd> all call `onOpenChange`. The body scrolls on its own, under the title.
+Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen, the right in a left-to-right page. The title sits in a header row beside the close button, and the body scrolls on its own under it. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`.
 
 ## When to use it
 
 Use Drawer for work beside the page the reader came from, such as filters for a list or a record's details. These do nearby jobs:
 
-- **[Modal](/docs/composites/modal)** opens your content in a centered panel instead.
+- **[Modal](/docs/composites/modal)** opens your content in a panel in the middle of the screen.
 - **[AlertDialog](/docs/composites/alert-dialog)** asks one question, with a cancel and a confirm button.
 - **[Popover](/docs/composites/popover)** opens a panel beside its trigger without blocking the page.
 
@@ -70,14 +70,12 @@ Use Drawer for work beside the page the reader came from, such as filters for a 
 
 ### Choose the edge
 
-`edge` sets the side the drawer comes in from: `start`, `end` (the default), `top` or `bottom`. `start` and `end` follow the reading direction, so `end` is the right in a left-to-right page and the left in a right-to-left one.
+`edge` sets the side the drawer comes in from: `start`, `end`, the default, `top` or `bottom`. `start` and `end` follow the reading direction, so `end` is the right in a left-to-right page and the left in a right-to-left one:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Drawer, type DrawerEdge } from "@/ui/composites/drawer";
-
-const EDGES: DrawerEdge[] = ["start", "end", "top", "bottom"];
+import { DRAWER_EDGES, Drawer, type DrawerEdge } from "@/ui/composites/drawer";
 
 export default function Edges() {
   const [open, setOpen] = useState(false);
@@ -85,7 +83,7 @@ export default function Edges() {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {EDGES.map((each) => (
+      {DRAWER_EDGES.map((each) => (
         <Button
           key={each}
           variant="outline"
@@ -111,9 +109,11 @@ export default function Edges() {
 }
 ```
 
+A drawer at `bottom` closes with a swipe down on its header, on a touch screen or with a pen. A short swipe springs back.
+
 ### Set how far it comes in
 
-`depth` sets how far the drawer comes in, from `xs` to `3xl`, and defaults to `md`. It's the width of a drawer at `start` or `end`, and the height of one at `top` or `bottom`.
+`depth` sets how far the drawer comes in, from `xs` to `3xl`, and defaults to `md`. It's the width of a drawer at `start` or `end`, and the height of one at `top` or `bottom`:
 
 ```tsx preview
 import { useState } from "react";
@@ -184,49 +184,56 @@ export default function FullScreen() {
 }
 ```
 
-### Set the size
+### Set the size and corners
 
-`size` sets the padding, the title and description text and the close button together, from `xs` to `3xl`. It defaults to `md` and doesn't change how far the drawer comes in, which `depth` sets.
+`size` sets the padding, the title and description text and the close button together, from `xs` to `3xl`, and defaults to `md`. It doesn't change how far the drawer comes in. `radius` rounds the corners that face the page, from `none` to `2xl`, and defaults to `lg`; the corners against the screen's edge stay square:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Drawer, type DrawerSize } from "@/ui/composites/drawer";
+import { Drawer, type DrawerProps } from "@/ui/composites/drawer";
 
-const SIZES: DrawerSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+type Look = Pick<DrawerProps, "size" | "radius">;
 
-export default function Sizes() {
+const LOOKS: Record<string, Look> = {
+  "Small and square": { size: "sm", radius: "none" },
+  "Large and round": { size: "lg", radius: "2xl" },
+};
+
+export default function Looks() {
   const [open, setOpen] = useState(false);
-  const [size, setSize] = useState<DrawerSize>("md");
+  const [look, setLook] = useState<Look>({});
 
   return (
     <div className="flex flex-wrap gap-2">
-      {SIZES.map((each) => (
+      {Object.entries(LOOKS).map(([name, each]) => (
         <Button
-          key={each}
+          key={name}
           variant="outline"
           tone="neutral"
           onClick={() => {
-            setSize(each);
+            setLook(each);
             setOpen(true);
           }}
         >
-          {each}
+          {name}
         </Button>
       ))}
       <Drawer
+        {...look}
         open={open}
         onOpenChange={setOpen}
-        size={size}
-        title={`Size ${size}`}
+        title="Olokun"
         description="Drawn in cassava paste, dipped four times."
       >
-        <p>Olokun, from Ada's dye works.</p>
+        <p>From Ada's dye works.</p>
       </Drawer>
     </div>
   );
 }
 ```
+
+Drawer has no `width`, since `depth` sets its size.
 
 ### Pin actions in a footer
 
@@ -279,7 +286,7 @@ export default function Footer() {
 
 ### Show that work is running
 
-`busy` dims and blocks the body and the footer, and shows a [Spinner](/docs/base/spinner) over them, while screen readers hear `busyLabel`, "Working…" by default. The close button, a backdrop click and <kbd>Escape</kbd> no longer close the drawer while the work runs:
+`busy` dims and blocks the body and the footer, and shows a [Spinner](/docs/base/spinner) over them, and screen readers hear `busyLabel`, "Working…" by default. Nothing closes the drawer while it's busy, a swipe included:
 
 ```tsx preview
 import { useState } from "react";
@@ -318,7 +325,7 @@ export default function Busy() {
 
 ### Make the reader finish
 
-`dismissible={false}` removes the close button, and neither a click on the backdrop nor <kbd>Escape</kbd> closes the drawer. Focus starts on the close button, so without it, mark the control to start on with `data-initial-focus`. Put the ways out in `footer`:
+`dismissible={false}` removes the close button, and neither a backdrop click, <kbd>Escape</kbd> nor a swipe closes the drawer. Focus starts on the close button, so without it, mark the control to start on with `data-initial-focus` and put the ways out in `footer`:
 
 ```tsx preview
 import { useState } from "react";
@@ -358,9 +365,47 @@ export default function MustFinish() {
 }
 ```
 
+`closeOnBackdrop={false}` turns off only the backdrop click, and `hideClose` removes only the close button.
+
+### Choose where focus starts and ends
+
+`initialFocus` takes a ref to the control to focus when the drawer opens, in place of the close button, such as a search field in a filter drawer. `finalFocus` takes a ref to the control to focus when it closes, for when the one that opened it is gone:
+
+```tsx
+const searchField = useRef<HTMLInputElement>(null);
+
+<Drawer
+  open={open}
+  onOpenChange={setOpen}
+  initialFocus={searchField}
+  title="Filter the patterns"
+>
+  <input ref={searchField} type="search" aria-label="Search patterns" />
+</Drawer>;
+```
+
+### Find out how it closed
+
+`onOpenChange` gets a second argument, the reason it closed: `"close-button"`, `"backdrop"`, `"escape"` or `"swipe"`. Use it to apply filters when the reader steps away, and drop them when they close on purpose:
+
+```tsx
+<Drawer
+  open={open}
+  onOpenChange={(next, reason) => {
+    setOpen(next);
+    if (reason === "backdrop" || reason === "swipe") applyFilters();
+  }}
+  title="Filter the patterns"
+>
+  <PatternFilters />
+</Drawer>
+```
+
+`DrawerCloseReason` is the reason's type.
+
 ### Let content meet the header
 
-`padded={false}` drops the body's padding, for content pinned to the top of the body. An example is a tab strip or a sticky heading that has to meet the header. That content sets its own spacing:
+`padded={false}` drops the body's padding, for content pinned to the top of the body, such as a tab strip or a sticky heading that has to meet the header. That content sets its own spacing:
 
 ```tsx preview
 import { useState } from "react";
@@ -408,7 +453,9 @@ export default function UnpaddedBody() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, a drawer at `end` comes in from the left edge, and one at `start` from the right. The close button sits at the header's left. The drawer renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside. This example uses Arabic text ("Pattern details", "Dyer" and "Close"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, a drawer at `end` comes in from the left edge and one at `start` from the right, and the close button sits at the header's left. The drawer renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside.
+
+This example's Arabic text says "Pattern details", "Dyer: Ada Lovelace" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { useState } from "react";
@@ -439,12 +486,7 @@ export function English() {
   return (
     <div>
       <Button onClick={() => setOpen(true)}>Pattern details</Button>
-      <Drawer
-        open={open}
-        onOpenChange={setOpen}
-        title="Pattern details"
-        closeLabel="Close"
-      >
+      <Drawer open={open} onOpenChange={setOpen} title="Pattern details">
         <p>Dyer: Ada Lovelace</p>
       </Drawer>
     </div>
@@ -456,36 +498,37 @@ export function English() {
 
 Drawer handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind also stops scrolling while it's open.
-- The `title` is an `<h2>` that names the drawer through `aria-labelledby`, and the `description` describes it through `aria-describedby`.
-- Focus starts on the close button, the way out. When the drawer closes, focus goes back to whatever had it before, such as the button that opened it.
+- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind stops scrolling while it's open.
+- The `title` is a heading, an `<h2>` unless `headingLevel` says otherwise, that names the drawer through `aria-labelledby`. The `description` describes it through `aria-describedby`.
+- Focus starts on the close button, the way out, or on `initialFocus`. When the drawer closes, focus goes to `finalFocus`, or back to the control that opened it.
 - The body is a region named by the title. It takes focus, so a keyboard user can scroll a body with no controls in it.
-- With `busy`, the close button sets `aria-disabled` and stays focusable, and the drawer sets `closedby="none"`, so <kbd>Escape</kbd> can't close it. The body and footer are inert, and `busyLabel` is announced through a polite live region. A focused footer button that the wait blocks gets focus back when the wait ends.
-- `dismissible={false}` also sets `closedby="none"`, since some browsers close a dialog on a second <kbd>Escape</kbd> otherwise.
-- The slide in and out follows your reader's reduced motion setting, which shortens it to almost nothing.
-- The close button's target is at least 24 by 24 pixels at every density.
+- While `busy`, the close button sets `aria-disabled` and stays focusable, and the body and footer are inert. `busyLabel` is announced through a polite live region, and a footer button that had focus gets it back when the wait ends.
+- While `busy` or with `dismissible={false}`, the drawer sets `closedby="none"`, so <kbd>Escape</kbd> can't close it in any browser.
+- The swipe to close a bottom drawer has the close button and <kbd>Escape</kbd> beside it, so no reader needs the gesture.
+- The slide in and out follows the reader's reduced motion setting, which shortens it to almost nothing.
+- The close button takes a press anywhere in a 24 by 24 pixel square, at every size and density.
 
 Your part:
 
 - Write a `title` that says what the drawer holds, such as "Filter the patterns".
 - With `dismissible={false}`, put the ways out in `footer`, and mark the control to start on with `data-initial-focus`.
-- Translate `closeLabel` and `busyLabel` along with your other text.
+- Translate `closeLabel` and `busyLabel` with the rest of your interface.
 
 ### Keyboard
 
 These keys work while the drawer is open:
 
-| Key                                | What it does                                                                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves to the next control in the drawer, then the body. The page behind is skipped.                     |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the drawer.                                                            |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                                   |
-| <kbd>Escape</kbd>                  | Closes the drawer and calls `onOpenChange`. It does nothing with `dismissible={false}` or while `busy`. |
-| Arrow keys                         | Scroll the body when it has focus.                                                                      |
+| Key                                | What it does                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the next control in the drawer, then the body. The page behind is skipped.                        |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the drawer.                                                               |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                                      |
+| <kbd>Escape</kbd>                  | Closes the drawer, with the reason `"escape"`. It does nothing while `busy` or with `dismissible={false}`. |
+| Arrow keys                         | Scroll the body when it has focus.                                                                         |
 
 ## Styling
 
-`className` adds your classes to the `<dialog>` element, after Drawer's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-none` removes the panel's shadow:
+`className` adds your classes to the `<dialog>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `shadow-none` removes the panel's shadow:
 
 ```tsx
 <Drawer
@@ -506,13 +549,11 @@ To change every drawer, target its parts in your `overrides.css`; [Slots](#slots
 }
 ```
 
-Drawer is your own file in `ui/composites/drawer.tsx`, so you can also edit it directly. To change Drawer for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Drawer is your own file in `ui/composites/drawer.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
-
-`width` and `radius` come from the panel props Drawer shares with AlertDialog and Modal, and have no effect on Drawer: `depth` sets its size.
 
 <PropsTable item="drawer" />
 
@@ -522,7 +563,7 @@ Drawer is your own file in `ui/composites/drawer.tsx`, so you can also edit it d
 
 ### Tokens
 
-Drawer reads these tokens from your [theme](/docs/theming/themes). Its close button reads [IconButton's tokens](/docs/base/icon-button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
+Drawer reads these tokens from your [theme](/docs/theming/themes). Its close button reads [CloseButton's tokens](/docs/base/close-button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
 
 | Token                         | Used for                                                               |
 | ----------------------------- | ---------------------------------------------------------------------- |
@@ -533,7 +574,7 @@ Drawer reads these tokens from your [theme](/docs/theming/themes). Its close but
 | `--heading`                   | The title                                                              |
 | `--text`, `--muted`           | The panel's text, and the description                                  |
 | `--border-focus`              | The focus ring on the scrolling body                                   |
-| `--radius`                    | The corners on the side that faces the page                            |
+| `--radius`                    | The corners that face the page, at every `radius` step                 |
 | `--type-root`, `--type-ratio` | The title and description sizes at each `size`                         |
 | `--density`                   | The padding at each `size`                                             |
 | `--duration-slow`             | How long the drawer takes to slide in and out                          |
@@ -546,15 +587,9 @@ Drawer reads these tokens from your [theme](/docs/theming/themes). Its close but
 
 <Cards>
   <Card title="Modal" href="/docs/composites/modal">
-    A centered modal panel with your own content in it.
-  </Card>
-  <Card title="AlertDialog" href="/docs/composites/alert-dialog">
-    A modal question with a cancel and a confirm button.
+    A modal panel in the middle of the screen, with your own content in it.
   </Card>
   <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
     Setting the direction, so `start` and `end` follow it.
-  </Card>
-  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
-    The hook that opens and closes a native dialog from React state.
   </Card>
 </Cards>

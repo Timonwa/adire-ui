@@ -8,14 +8,14 @@ const SAMPLE: Toast[] = [
   {
     id: "1",
     tone: "success",
-    title: "Palette published",
-    description: "Indigo Wax is live in the registry.",
+    title: "Pattern published",
+    description: "Indigo wax is live in your shop.",
   },
   {
     id: "2",
     tone: "warning",
-    title: "Registry almost full",
-    description: "48 of 50 palette slots used.",
+    title: "Stall almost full",
+    description: "48 of 50 pattern slots used.",
   },
 ];
 
@@ -30,6 +30,11 @@ const meta = {
     onDismiss: fn(),
   },
   argTypes: {
+    hotkey: {
+      control: "text",
+      description:
+        "The key that moves focus into the stack; `false` turns it off",
+    },
     toasts: {
       control: false,
       description:
@@ -91,9 +96,9 @@ export const Tones: Story = {
     duration: 0,
     toasts: [
       { id: "n", title: "Draft saved" },
-      { id: "s", tone: "success", title: "Palette published" },
+      { id: "s", tone: "success", title: "Pattern published" },
       { id: "i", tone: "info", title: "New version available" },
-      { id: "w", tone: "warning", title: "Registry almost full" },
+      { id: "w", tone: "warning", title: "Stall almost full" },
       { id: "d", tone: "danger", title: "Publish failed" },
     ],
   },
@@ -130,7 +135,8 @@ export const Dismissing: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await expect(args.onDismiss).toHaveBeenCalledWith("1");
+    /* Reported once the exit has played, not on the click. */
+    await waitFor(() => expect(args.onDismiss).toHaveBeenCalledWith("1"));
   },
 };
 
@@ -182,7 +188,7 @@ export const StacksOverTime: Story = {
   render: function Render(args) {
     useEffect(() => {
       const arrivals: [string, string, Toast["tone"]][] = [
-        ["Palette published", "Indigo Wax is live in the registry.", "success"],
+        ["Pattern published", "Indigo wax is live in your shop.", "success"],
         ["Swatches saved", "Twelve colors, ready to publish.", "neutral"],
         ["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
         ["Publish failed", "The registry rejected the manifest.", "danger"],
@@ -211,7 +217,7 @@ export const CalledFromAnywhere: Story = {
   args: { toasts: undefined, onDismiss: undefined },
   render: (args) => (
     <div style={{ padding: "1rem", display: "flex", gap: "0.5rem" }}>
-      <Button onClick={() => toast.success({ title: "Palette published" })}>
+      <Button onClick={() => toast.success({ title: "Pattern published" })}>
         Publish palette
       </Button>
       <Button
@@ -230,11 +236,11 @@ export const CalledFromAnywhere: Story = {
       canvas.getByRole("button", { name: "Publish palette" }),
     );
     await waitFor(() =>
-      expect(canvas.getByText("Palette published")).toBeVisible(),
+      expect(canvas.getByText("Pattern published")).toBeVisible(),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() =>
-      expect(canvas.queryByText("Palette published")).toBeNull(),
+      expect(canvas.queryByText("Pattern published")).toBeNull(),
     );
   },
 };
@@ -267,7 +273,7 @@ export const OthersLeaveAfterOneIsClosed: Story = {
   render: function Render(args) {
     useEffect(() => {
       toast({ id: "first", title: "Draft saved" });
-      toast({ id: "second", title: "Swatch updated" });
+      toast({ id: "second", title: "Pattern updated" });
       return () => toast.dismiss();
     }, []);
     return <Toaster {...args} />;
@@ -275,8 +281,9 @@ export const OthersLeaveAfterOneIsClosed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>
-      expect(canvas.getByText("Swatch updated")).toBeVisible(),
+      expect(canvas.getByText("Pattern updated")).toBeVisible(),
     );
+    /* The newest sits on top of a bottom stack, so its close button comes first. */
     const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
     if (!firstClose) throw new Error("No close button rendered");
     firstClose.focus();
@@ -286,7 +293,7 @@ export const OthersLeaveAfterOneIsClosed: Story = {
     await expect(otherClose).toHaveFocus();
     /* Well past the duration: focus on it holds its timer. */
     await new Promise((resolve) => setTimeout(resolve, 900));
-    await expect(canvas.getByText("Swatch updated")).toBeVisible();
+    await expect(canvas.getByText("Draft saved")).toBeVisible();
     /* Once focus leaves the stack, nothing holds the timer. */
     otherClose.blur();
     await waitFor(() => expect(canvas.queryByRole("status")).toBeNull(), {
@@ -371,7 +378,8 @@ export const KeyboardDismisses: Story = {
     dismiss.focus();
     await expect(dismiss).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(args.onDismiss).toHaveBeenCalledWith("1");
+    /* Reported once the exit has played, not on the key press. */
+    await waitFor(() => expect(args.onDismiss).toHaveBeenCalledWith("1"));
   },
 };
 
@@ -383,7 +391,7 @@ export const LeavesWithoutAnAnimation: Story = {
   args: { toasts: undefined, onDismiss: undefined },
   render: function Render(args) {
     useEffect(() => {
-      toast({ id: "still", title: "Swatch saved" });
+      toast({ id: "still", title: "Pattern saved" });
       return () => toast.dismiss();
     }, []);
     return (
@@ -395,11 +403,16 @@ export const LeavesWithoutAnAnimation: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await waitFor(() => expect(canvas.getByText("Swatch saved")).toBeVisible());
+    await waitFor(() =>
+      expect(canvas.getByText("Pattern saved")).toBeVisible(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(canvas.queryByText("Swatch saved")).toBeNull(), {
-      timeout: 3000,
-    });
+    await waitFor(
+      () => expect(canvas.queryByText("Pattern saved")).toBeNull(),
+      {
+        timeout: 3000,
+      },
+    );
   },
 };
 
@@ -433,7 +446,7 @@ export const WordsArriveAfterTheToast: Story = {
     useEffect(() => () => toast.dismiss(), []);
     return (
       <div style={{ padding: "1rem" }}>
-        <Button onClick={() => toast({ title: "Palette published" })}>
+        <Button onClick={() => toast({ title: "Pattern published" })}>
           Publish palette
         </Button>
         <Toaster {...args} />
@@ -447,7 +460,7 @@ export const WordsArriveAfterTheToast: Story = {
       canvas.getByRole("button", { name: "Publish palette" }),
     );
     const status = await canvas.findByRole("status");
-    await waitFor(() => expect(status).toHaveTextContent("Palette published"));
+    await waitFor(() => expect(status).toHaveTextContent("Pattern published"));
     const words = status.querySelector(
       '[data-slot="toast-title"]',
     )!.parentElement!;
@@ -468,10 +481,10 @@ export const ClosingKeepsFocus: Story = {
         <Button
           onClick={() => {
             toast({ id: "first", title: "Draft saved" });
-            toast({ id: "second", title: "Swatch updated" });
+            toast({ id: "second", title: "Pattern updated" });
           }}
         >
-          Save swatches
+          Save patterns
         </Button>
         <Toaster {...args} />
       </div>
@@ -479,7 +492,7 @@ export const ClosingKeepsFocus: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const opener = canvas.getByRole("button", { name: "Save swatches" });
+    const opener = canvas.getByRole("button", { name: "Save patterns" });
     await userEvent.click(opener);
     await waitFor(() =>
       expect(canvas.getAllByRole("button", { name: "Close" })).toHaveLength(2),
@@ -488,11 +501,162 @@ export const ClosingKeepsFocus: Story = {
     const [firstClose] = canvas.getAllByRole("button", { name: "Close" });
     await expect(firstClose).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull());
+    /* The newest sits on top of a bottom stack, so the first close button is its. */
+    await waitFor(() =>
+      expect(canvas.queryByText("Pattern updated")).toBeNull(),
+    );
     await expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
     await expect(opener).toHaveFocus();
+  },
+};
+
+/** `toast.dismiss` plays the exit before the toast goes, as the close button does. */
+export const DismissPlaysTheExit: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "leaving", title: "Pattern saved" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("Pattern saved")).toBeVisible(),
+    );
+    toast.dismiss("leaving");
+    /* Still on screen, playing its exit, rather than gone on the same frame. */
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="toast"]')).toHaveClass(
+        "animate-scale-out",
+      ),
+    );
+    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
+  },
+};
+
+/** Escape closes the toast that holds focus. */
+export const EscapeClosesTheFocusedToast: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "esc", title: "Pattern saved" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const close = await canvas.findByRole("button", { name: "Close" });
+    close.focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
+  },
+};
+
+/** F6 moves focus into the stack from anywhere on the page; with `hotkey={false}` it doesn't. */
+export const HotkeyReachesTheStack: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "hotkey", title: "Pattern saved" });
+      return () => toast.dismiss();
+    }, []);
+    return (
+      <>
+        <Button>Somewhere on the page</Button>
+        <Toaster {...args} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const close = await canvas.findByRole("button", { name: "Close" });
+    canvas.getByRole("button", { name: "Somewhere on the page" }).focus();
+    await userEvent.keyboard("{F6}");
+    await expect(close).toHaveFocus();
+  },
+};
+
+/** With `hotkey={false}`, F6 leaves focus where it was. */
+export const HotkeyCanBeTurnedOff: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0, hotkey: false },
+  render: HotkeyReachesTheStack.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("button", { name: "Close" });
+    const button = canvas.getByRole("button", {
+      name: "Somewhere on the page",
+    });
+    button.focus();
+    await userEvent.keyboard("{F6}");
+    await expect(button).toHaveFocus();
+  },
+};
+
+/** `toast.promise` shows the loading words while the task runs, then the success words in the same toast. */
+export const PromiseFollowsTheTask: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      void toast.promise(new Promise((resolve) => setTimeout(resolve, 300)), {
+        /* An id, so a second run of the effect replaces the toast rather than stacking. */
+        loading: { id: "upload", title: "Uploading the photo…" },
+        success: { title: "Photo uploaded" },
+        error: { title: "The photo didn't upload" },
+      });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("Uploading the photo…")).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(canvas.getByText("Photo uploaded")).toBeVisible(),
+    );
+    await expect(canvas.queryByText("Uploading the photo…")).toBeNull();
+    /* One toast changed in place, not a second one added. */
+    await expect(canvas.getAllByText("Photo uploaded")).toHaveLength(1);
+  },
+};
+
+/** Showing a toast again with the same id restarts its time, so a repeated "Saved" doesn't vanish at once. */
+export const ReplacingRestartsTheTime: Story = {
+  args: { toasts: undefined, onDismiss: undefined, duration: 600 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "saved", title: "Pattern saved" });
+      const again = setTimeout(
+        () => toast({ id: "saved", title: "Pattern saved" }),
+        400,
+      );
+      return () => {
+        clearTimeout(again);
+        toast.dismiss();
+      };
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("Pattern saved")).toBeVisible(),
+    );
+    /* Past the first toast's time, but inside the second's. */
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    await expect(canvas.getByText("Pattern saved")).toBeVisible();
+    await waitFor(
+      () => expect(canvas.queryByText("Pattern saved")).toBeNull(),
+      {
+        timeout: 3000,
+      },
+    );
   },
 };
 
@@ -507,7 +671,7 @@ export const RightToLeft: Story = {
     const box = region.getBoundingClientRect();
     const viewport = canvasElement.ownerDocument.documentElement.clientWidth;
     await expect(box.left).toBeLessThan(viewport - box.right);
-    const title = canvas.getByText("Palette published").getBoundingClientRect();
+    const title = canvas.getByText("Pattern published").getBoundingClientRect();
     const close = canvas
       .getByRole("button", { name: "Close" })
       .getBoundingClientRect();

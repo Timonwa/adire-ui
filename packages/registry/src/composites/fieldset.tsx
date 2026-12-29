@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
@@ -8,8 +6,14 @@ import type { Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
 export type FieldsetSize = Size;
+/** The values `layout` takes: how the controls inside the group are arranged. */
+export const FIELDSET_LAYOUTS = ["stack", "row", "columns"] as const;
 /** A value of `layout`: how the controls inside the group are arranged. */
-export type FieldsetLayout = "stack" | "row" | "columns";
+export type FieldsetLayout = (typeof FIELDSET_LAYOUTS)[number];
+/** The values `variant` takes: no frame, or a border around the group with the legend set into it. */
+export const FIELDSET_VARIANTS = ["plain", "outline"] as const;
+/** A value of `variant`: whether the group has a frame. */
+export type FieldsetVariant = (typeof FIELDSET_VARIANTS)[number];
 
 const SIZES: Record<
   FieldsetSize,
@@ -33,7 +37,7 @@ export interface FieldsetProps extends Omit<
   legend: ReactNode;
   /** A hint under the legend for the whole group. Screen readers read it with the group's name, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message for the whole group, under the hint. It sets `aria-invalid` on the `<fieldset>`. */
+  /** An error message for the whole group, under the hint. It sets `aria-invalid` on the `<fieldset>`. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the text size of the legend and the lines under it, and the gap between controls. Each control keeps its own `size`. */
   size?: FieldsetSize;
@@ -45,6 +49,14 @@ export interface FieldsetProps extends Omit<
   layout?: FieldsetLayout;
   /** The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length. */
   minColumnWidth?: string;
+  /**
+   * `outline` draws a border around the group, with the legend set into its top edge,
+   * to set one group apart from the fields around it.
+   * @default "plain"
+   */
+  variant?: FieldsetVariant;
+  /** Hides the legend from view but keeps it for screen readers, for a group a heading nearby already names. */
+  hideLegend?: boolean;
   /** The controls that answer the group's question, each with its own label. */
   children: ReactNode;
 }
@@ -60,6 +72,8 @@ export function Fieldset({
   error,
   size = "md",
   layout = "stack",
+  variant = "plain",
+  hideLegend = false,
   minColumnWidth = "12rem",
   className,
   children,
@@ -69,6 +83,8 @@ export function Fieldset({
   const id = useId();
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
+  /* `error={true}` marks the group invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const sizes = SIZES[size];
 
   /* The caller's ids first, then both lines, never one instead of the other: the
@@ -77,7 +93,7 @@ export function Fieldset({
   const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
   );
 
   return (
@@ -88,13 +104,24 @@ export function Fieldset({
       aria-invalid={error ? true : undefined}
       /* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
 			   fieldset, which otherwise stops its contents ever scrolling or shrinking. */
-      className={cn("min-w-0 border-0 p-0", className)}
+      className={cn(
+        "min-w-0",
+        variant === "outline"
+          ? "rounded-lg border border-border px-4 pt-2 pb-4"
+          : "border-0 p-0",
+        className,
+      )}
       {...props}
     >
       <legend
         /* The `<legend>` that names the group. */
         data-slot="fieldset-legend"
-        className={cn("mb-1.5 p-0 font-semibold text-text", sizes.legend)}
+        className={cn(
+          "font-semibold text-text",
+          variant === "outline" ? "-ms-1 px-1" : "p-0",
+          hideLegend ? "sr-only" : "mb-1.5",
+          sizes.legend,
+        )}
       >
         {legend}
       </legend>
@@ -110,17 +137,16 @@ export function Fieldset({
         </p>
       )}
 
-      {error && (
+      {errorText && (
         <p
           id={errorId}
           /* The error message under the hint. */
           data-slot="fieldset-error"
-          /* An error arriving after submit announces itself; the description above
-					   stays where it is. */
-          role="alert"
+          /* Described, not live: a live error can be read twice, so the app moves
+             focus on submit. */
           className={cn("mb-2 text-danger-text", sizes.helper)}
         >
-          {error}
+          {errorText}
         </p>
       )}
 

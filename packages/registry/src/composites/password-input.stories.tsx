@@ -13,6 +13,7 @@ const meta = {
     autoComplete: "current-password",
     size: "md",
     onChange: fn(),
+    onVisibleChange: fn(),
   },
   argTypes: {
     label: {
@@ -49,6 +50,18 @@ const meta = {
     disabled: {
       control: "boolean",
       description: "Disables the field and the toggle together",
+    },
+    visible: {
+      control: false,
+      description: "Whether the password shows as text, to control it",
+    },
+    defaultVisible: {
+      control: "boolean",
+      description: "Whether the password starts out shown",
+    },
+    onVisibleChange: {
+      control: false,
+      description: "Called with whether the password shows after a press",
     },
     required: {
       control: "boolean",
@@ -94,7 +107,7 @@ export const WithDescription: Story = {
   },
 };
 
-/** The message is announced and the field is marked invalid. */
+/** The message reaches the field as its description, and the field is marked invalid. */
 export const WithError: Story = {
   args: { error: "That password is too short.", defaultValue: "abc" },
   play: async ({ canvasElement }) => {
@@ -103,9 +116,9 @@ export const WithError: Story = {
       "aria-invalid",
       "true",
     );
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "That password is too short.",
-    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByText("That password is too short.")).toBeVisible();
   },
 };
 
@@ -125,6 +138,21 @@ export const Loading: Story = {
     await userEvent.click(toggle);
     await expect(field).toHaveAttribute("type", "password");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** Starts out shown, such as on a page where the reader sets a new password alone. */
+export const StartsVisible: Story = {
+  args: { defaultVisible: true, defaultValue: "indigo cloth" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText("Password")).toHaveAttribute(
+      "type",
+      "text",
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Show password" }),
+    ).toHaveAttribute("aria-pressed", "true");
   },
 };
 
@@ -206,9 +234,9 @@ export const ErrorWithoutAVisibleLabel: Story = {
       "aria-invalid",
       "true",
     );
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "That password is too short.",
-    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByText("That password is too short.")).toBeVisible();
   },
 };
 
@@ -269,6 +297,46 @@ export const FocusStaysWhenLoadingStarts: Story = {
     await expect(toggle).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard(" ");
     await expect(field).toHaveAttribute("type", "password");
+  },
+};
+
+/** A controlled toggle reports the press and waits for `visible`, so the app can hide the password again. */
+export const VisibilityCanBeControlled: Story = {
+  render: function Render(args) {
+    const [visible, setVisible] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.5rem", width: "20rem" }}>
+        <PasswordInput
+          {...args}
+          visible={visible}
+          onVisibleChange={(next) => {
+            args.onVisibleChange?.(next);
+            setVisible(next);
+          }}
+        />
+        <button type="button" onClick={() => setVisible(false)}>
+          Hide it again
+        </button>
+      </div>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByLabelText("Password");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show password" }),
+    );
+    await expect(args.onVisibleChange).toHaveBeenCalledWith(true);
+    await expect(field).toHaveAttribute("type", "text");
+    /* The app's own control hides it, and the toggle follows. */
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hide it again" }),
+    );
+    await expect(field).toHaveAttribute("type", "password");
+    await expect(
+      canvas.getByRole("button", { name: "Show password" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await expect(args.onVisibleChange).toHaveBeenCalledTimes(1);
   },
 };
 

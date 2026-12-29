@@ -1,6 +1,6 @@
 ---
 title: "Timeline"
-description: "Items in order, each with a number, a dot or an icon joined to the next by a rule, for the steps of a how-to or events by date."
+description: "Items in order, each with a number, a dot or an icon joined to the next by a rule and colored by a tone if you want, for the steps of a how-to or events by date."
 ---
 
 ```tsx preview
@@ -68,7 +68,7 @@ Use Timeline for items that come in order and hold content of your own: the step
 
 ### Mark events with dots
 
-`marker="dot"` shows a small dot in place of each number, for events by date, such as a dye works' year. Put each date in a `<time>` element, so a screen reader and a search engine read it as one:
+`marker="dot"` shows a small dot in place of each number, for events by date, such as a dye works' year. It defaults to `number`. Put each date in a `<time>` element, so a screen reader and a search engine read it as one:
 
 ```tsx preview
 import { Timeline, TimelineItem } from "@/ui/composites/timeline";
@@ -93,6 +93,34 @@ export default function DyeWorksYear() {
 }
 ```
 
+### Color an item by its status
+
+`tone` on a TimelineItem colors its marker, a number, a dot or an icon alike, from `primary` to `info`, such as `success` for a delivered order or `warning` for a delay. Say the same news in the item's words, since color alone says nothing to some readers:
+
+```tsx preview
+import { Timeline, TimelineItem } from "@/ui/composites/timeline";
+
+export default function OrderHistory() {
+  return (
+    <Timeline marker="dot" aria-label="Order 1042" className="w-full">
+      <TimelineItem>
+        <p className="font-semibold text-heading">Ordered, 2 March</p>
+      </TimelineItem>
+      <TimelineItem tone="warning">
+        <p className="font-semibold text-heading">
+          Delayed at the dye works, 4 March
+        </p>
+      </TimelineItem>
+      <TimelineItem tone="success">
+        <p className="font-semibold text-heading">Delivered, 9 March</p>
+      </TimelineItem>
+    </Timeline>
+  );
+}
+```
+
+`TIMELINE_TONES` lists every tone. An item without `tone` keeps the neutral marker.
+
 ### Put an icon in a marker
 
 `icon` on a TimelineItem shows that icon in the marker's circle, in place of its number or dot, such as a tick on a step already done:
@@ -104,8 +132,8 @@ import { Timeline, TimelineItem } from "@/ui/composites/timeline";
 export default function StepsWithIcons() {
   return (
     <Timeline aria-label="Dye a cloth" className="w-full">
-      <TimelineItem icon={<Check />}>
-        <p className="font-semibold text-heading">Draw the pattern</p>
+      <TimelineItem icon={<Check />} tone="success">
+        <p className="font-semibold text-heading">Draw the pattern, done</p>
       </TimelineItem>
       <TimelineItem>
         <p className="font-semibold text-heading">Dip in indigo</p>
@@ -115,11 +143,13 @@ export default function StepsWithIcons() {
 }
 ```
 
-The icon is hidden from screen readers like every marker. When it carries meaning, such as a finished step, say so in the item's text too.
+The icon is hidden from screen readers like every marker, so when it carries meaning, such as a finished step, say so in the item's text too.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, each marker sits to the right of its content, and the rule runs down from it on that side. This example uses Arabic text ("Draw the pattern" and "Dip in indigo"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, each marker sits to the right of its content, and the rule runs down from it on that side.
+
+This example's Arabic text says "Draw the pattern" and "Dip in indigo", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Timeline, TimelineItem } from "@/ui/composites/timeline";
@@ -162,19 +192,20 @@ Timeline handles these, on top of what [Accessibility](/docs/guides/accessibilit
 - It renders a real `<ol>` and `<li>`, so a screen reader announces a list and each item's position.
 - It sets `role="list"` on the `<ol>`, because Safari drops list semantics from a list with no list style.
 - The markers and rules are hidden from screen readers, since the list already gives each item's position.
+- A toned marker draws its tone as a border as well as a fill, and the markers are hidden from screen readers, so the item's own words carry its status.
 - In forced colors mode, the dots take the system text color, so they don't disappear.
 
 Your part:
 
 - Name the list with `aria-label` or `aria-labelledby` when nothing else names it, such as a heading right before it.
 - Use real headings inside items when each holds a step of a how-to, so a screen reader can jump between them.
-- Don't show meaning by an icon alone. Say in the item's text what the icon marks.
+- Don't show meaning by a `tone` or an icon alone. Say in the item's text what it marks.
 
 Timeline takes no keyboard input. A link or button inside an item works with the keyboard as it does anywhere else.
 
 ## Styling
 
-`className` on Timeline or TimelineItem adds your classes after its own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every timeline, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to fill every marker with your accent color:
+`className` on Timeline or TimelineItem adds your classes, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every timeline, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to fill every marker with your accent color:
 
 ```css
 [data-slot="timeline-marker"] {
@@ -191,7 +222,7 @@ Timeline is your own file in `ui/composites/timeline.tsx`, so you can also edit 
 
 <PropsTable item="timeline" />
 
-TimelineItem takes `icon`, plus an `<li>`'s attributes. [Types and exports](#types-and-exports) lists its props.
+TimelineItem takes `icon` and `tone`, plus an `<li>`'s attributes. [Types and exports](#types-and-exports) lists its props.
 
 ### Slots
 
@@ -199,7 +230,7 @@ TimelineItem takes `icon`, plus an `<li>`'s attributes. [Types and exports](#typ
 
 ### Tokens
 
-Timeline reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Timeline reads these tokens from your [theme](/docs/theming/themes). A toned marker reads its tone's roles, such as `--success`, `--success-soft` and `--success-text`. The [Token reference](/docs/theming/tokens) lists every token.
 
 | Token                                 | Used for                                          |
 | ------------------------------------- | ------------------------------------------------- |

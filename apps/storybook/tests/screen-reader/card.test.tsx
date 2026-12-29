@@ -52,7 +52,7 @@ it("reads a composed card's parts in order", async () => {
     "Lagos · Saturday, 10am",
     "end of paragraph",
     "New",
-    "Learn resist-dyeing from scratch: folding, tying, and two indigo dips. Materials included.",
+    "Learn to dye a cloth from start to finish: folding, tying and two rounds of indigo. Materials included.",
     "button, Reserve a place",
     "button, Details",
     "end of article",

@@ -31,6 +31,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads each photo that opens the viewer, by its description", async () => {
   const phrases = await readStory(<Default />);
   await expect(phrases.filter((phrase) => phrase.startsWith("button"))).toEqual(
-    ["button, Indigo vat", "button, Cloth drying", "button, Folded wrapper"],
+    ["button, Indigo cloth", "button, Cloth drying", "button, Folded wrapper"],
   );
 });

@@ -30,6 +30,18 @@ describe("parseRangeFieldValue", () => {
     expect(parseRangeFieldValue("abc")).toBeNull();
   });
 
+  it("reads a typographic minus, an exponent and either decimal mark (#174)", () => {
+    expect(parseRangeFieldValue("−5")).toBe(-5);
+    expect(parseRangeFieldValue("1e3")).toBe(1000);
+    expect(parseRangeFieldValue("2.5E-1")).toBe(0.25);
+    expect(parseRangeFieldValue("1.234,5")).toBe(1234.5);
+    expect(parseRangeFieldValue("1,234.5")).toBe(1234.5);
+    expect(parseRangeFieldValue("4,5")).toBe(4.5);
+    expect(parseRangeFieldValue("1.234.567")).toBe(1234567);
+    /* The "e" of a word isn't an exponent. */
+    expect(parseRangeFieldValue("Price 20")).toBe(20);
+  });
+
   it("is null for text that only looks numeric", () => {
     expect(parseRangeFieldValue("1.2.3")).toBeNull();
     expect(parseRangeFieldValue("1-2")).toBeNull();
@@ -47,9 +59,13 @@ describe("resolveRangeStep", () => {
     expect(resolveRangeStep(500, 1_500)).toBe(10);
   });
 
-  it("never drops below one, however narrow the span", () => {
+  it("stays whole for a span of one or more", () => {
     expect(resolveRangeStep(0, 10)).toBe(1);
     expect(resolveRangeStep(3, 3)).toBe(1);
+  });
+
+  it("steps in hundredths of a span narrower than one (#142)", () => {
+    expect(resolveRangeStep(0, 0.5)).toBe(0.005);
   });
 });
 

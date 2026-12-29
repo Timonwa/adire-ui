@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type {
   ComponentProps,
   ElementType,
@@ -7,12 +8,82 @@ import type {
 } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, type Size } from "@/lib/utils/scales";
+import { FOCUS_RING, TONES, type Size, type Tone } from "@/lib/utils/scales";
 
 /** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
+/** The values of `orientation`: whether the steps sit in a row or a column. */
+export const STEPPER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
-export type StepperOrientation = "horizontal" | "vertical";
+export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
+/** The values of `tone`: the color of finished steps, the current step and the rules between them. */
+export const STEPPER_TONES = TONES;
+/** A value of `tone`: the color of the progress through the steps. */
+export type StepperTone = Tone;
+/** The values of a step's `status`: what to say about a step beyond where it sits in the flow. */
+export const STEPPER_STEP_STATUSES = ["error", "optional"] as const;
+/** A value of a step's `status`: `error` for a step that needs fixing, `optional` for one the reader may skip. */
+export type StepperStepStatus = (typeof STEPPER_STEP_STATUSES)[number];
+
+/* Progress in the tone: a finished marker's fill, the current marker's ring and text, and the rules. */
+const TONE_CLASSES: Record<
+  StepperTone,
+  { done: string; current: string; rule: string }
+> = {
+  primary: {
+    done: "bg-accent text-on-accent",
+    current: "border-accent text-accent-text",
+    rule: "bg-accent",
+  },
+  secondary: {
+    done: "bg-secondary text-on-secondary",
+    current: "border-secondary text-secondary-text",
+    rule: "bg-secondary",
+  },
+  neutral: {
+    done: "bg-neutral-tone text-on-neutral",
+    current: "border-neutral-tone text-text",
+    rule: "bg-neutral-tone",
+  },
+  success: {
+    done: "bg-success text-on-success",
+    current: "border-success text-success-text",
+    rule: "bg-success",
+  },
+  /* The yellow can't reach 3:1 as a ring or rule, so warning draws with its text color. */
+  warning: {
+    done: "bg-warning text-on-warning",
+    current: "border-warning-text text-warning-text",
+    rule: "bg-warning-text",
+  },
+  danger: {
+    done: "bg-danger text-on-danger",
+    current: "border-danger text-danger-text",
+    rule: "bg-danger",
+  },
+  info: {
+    done: "bg-info text-on-info",
+    current: "border-info text-info-text",
+    rule: "bg-info",
+  },
+};
+
+/** Stepper's words: what screen readers hear for a finished or failed step, and the optional mark. */
+export interface StepperLabels {
+  /** Heard after a finished step's label, since its tick is hidden from screen readers. */
+  complete: string;
+  /** Heard after a step with `status: "error"`, since its mark is hidden from screen readers. */
+  error: string;
+  /** Shown under a step with `status: "optional"`, and read with it. */
+  optional: string;
+}
+
+/** Stepper's English words, which `labels` replaces one by one. */
+export const DEFAULT_STEPPER_LABELS: StepperLabels = {
+  complete: "completed",
+  error: "has an error",
+  optional: "Optional",
+};
 
 const SIZES: Record<
   StepperSize,
@@ -158,6 +229,10 @@ export interface StepperStep {
   label: ReactNode;
   /** A line under the label saying what the step asks for. */
   description?: ReactNode;
+  /** Marks the step `error`, such as when it has a field to fix, or `optional`. */
+  status?: StepperStepStatus;
+  /** Keeps a finished step from being picked again, such as a payment already taken. */
+  disabled?: boolean;
 }
 
 /** The props Stepper takes in every mode, plus every HTML attribute except `children` and `onChange`. */
@@ -180,8 +255,16 @@ export interface StepperBaseProps extends Omit<
   size?: StepperSize;
   /** The list's accessible name, or the navigation landmark's when the steps are links or buttons. */
   label?: string;
-  /** The word screen readers hear after a finished step's label, since the tick is hidden from them. */
-  completeLabel?: string;
+  /**
+   * The words for finished, failed and optional steps, to replace any of the English defaults.
+   * @default DEFAULT_STEPPER_LABELS
+   */
+  labels?: Partial<StepperLabels>;
+  /**
+   * The color of finished steps, the current step and the rules between them.
+   * @default "primary"
+   */
+  tone?: StepperTone;
   /**
    * Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`.
    * Off by default, since a flow usually checks each step before the next.
@@ -223,7 +306,8 @@ export function Stepper({
   orientation = "horizontal",
   size = "md",
   label = "Progress",
-  completeLabel = "completed",
+  labels: labelOverrides,
+  tone = "primary",
   allowAhead = false,
   className,
   ...props
@@ -234,6 +318,9 @@ export function Stepper({
     onStepChange?: (index: number) => void;
   } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
 
+  const labels = { ...DEFAULT_STEPPER_LABELS, ...labelOverrides };
+  const tones = TONE_CLASSES[tone];
+  const id = useId();
   const sizes = SIZES[size];
   const interactive = Boolean(href || onStepChange);
   const isVertical = orientation === "vertical";
@@ -253,9 +340,15 @@ export function Stepper({
       {steps.map((step, index) => {
         const complete = index < current;
         const isCurrent = index === current;
-        const reachable = interactive && (complete || allowAhead);
+        const isError = step.status === "error";
+        const reachable =
+          interactive && !step.disabled && (complete || allowAhead);
         const isLast = index === steps.length - 1;
-        const runRule = complete ? "bg-accent" : "bg-border";
+        const runRule = complete ? tones.rule : "bg-border";
+        const labelId = `${id}-${index}-label`;
+        const descriptionId = `${id}-${index}-description`;
+        const hasDescription =
+          Boolean(step.description) || step.status === "optional";
 
         const marker = (
           <span
@@ -266,14 +359,17 @@ export function Stepper({
               "flex shrink-0 items-center justify-center rounded-full font-semibold leading-none",
               sizes.marker,
               sizes.markerText,
-              complete && "bg-accent text-on-accent",
-              isCurrent && "border-2 border-accent bg-bg text-accent-text",
-              !complete &&
-                !isCurrent &&
-                "border border-border bg-bg-subtle text-muted",
+              isError
+                ? "border-2 border-danger bg-danger-soft text-danger-text"
+                : complete
+                  ? tones.done
+                  : isCurrent
+                    ? cn("border-2 bg-bg", tones.current)
+                    : "border border-border bg-bg-subtle text-muted",
+              step.disabled && "opacity-60",
             )}
           >
-            {complete ? CHECK : index + 1}
+            {isError ? "!" : complete ? CHECK : index + 1}
           </span>
         );
 
@@ -285,6 +381,7 @@ export function Stepper({
             )}
           >
             <span
+              id={labelId}
               /* A step's label. */
               data-slot="stepper-label"
               className={cn(
@@ -297,16 +394,28 @@ export function Stepper({
               {/* The tick is decoration, and no ARIA state means "done", so the
 							   word carries it. "Current" is left to aria-current, which a
 							   screen reader announces in its own language. */}
-              {complete && (
-                <span className="sr-only">{`, ${completeLabel}`}</span>
+              {complete && !isError && (
+                <span className="sr-only">{`, ${labels.complete}`}</span>
+              )}
+              {isError && (
+                <span className="sr-only">{`, ${labels.error}`}</span>
               )}
             </span>
-            {step.description && (
+            {hasDescription && (
               <span
-                /* The line under a step's label. */
+                id={descriptionId}
+                /* The line under a step's label, with the optional mark. */
                 data-slot="stepper-description"
-                className={cn("text-muted", sizes.description)}
+                className={cn(
+                  isError ? "text-danger-text" : "text-muted",
+                  sizes.description,
+                )}
               >
+                {step.status === "optional" && (
+                  <span data-slot="stepper-optional" className="block italic">
+                    {labels.optional}
+                  </span>
+                )}
                 {step.description}
               </span>
             )}
@@ -373,7 +482,7 @@ export function Stepper({
                     sizes.railTopWide,
                     sizes.railInsetStartWide,
                     index === 0 && "@md:invisible",
-                    index <= current ? "bg-accent" : "bg-border",
+                    index <= current ? tones.rule : "bg-border",
                   )}
                 />
                 <span
@@ -399,6 +508,9 @@ export function Stepper({
                   data-slot="stepper-trigger"
                   href={href(step, index)}
                   aria-current={isCurrent ? "step" : undefined}
+                  /* Named by the label alone, so the description doesn't run into it. */
+                  aria-labelledby={labelId}
+                  aria-describedby={hasDescription ? descriptionId : undefined}
                   /* flex, so the content sits at the top of a stretched control: a
 									   button centers its own content vertically, which drops the
 									   marker of any step whose words are shorter than its tallest
@@ -414,6 +526,9 @@ export function Stepper({
                   data-slot="stepper-trigger"
                   onClick={() => onStepChange?.(index)}
                   aria-current={isCurrent ? "step" : undefined}
+                  /* Named by the label alone, so the description doesn't run into it. */
+                  aria-labelledby={labelId}
+                  aria-describedby={hasDescription ? descriptionId : undefined}
                   className={cn("flex", FOCUS_RING)}
                 >
                   {body}

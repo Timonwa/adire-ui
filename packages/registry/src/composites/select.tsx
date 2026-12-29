@@ -1,27 +1,14 @@
 "use client";
 
-import {
-  autoUpdate,
-  computePosition,
-  flip,
-  offset,
-  shift,
-  /* Renamed: this component already has a `size` prop, and the collision is a
-	   silent one — the prop shadows the middleware and it stops being callable. */
-  size as fitInView,
-} from "@floating-ui/dom";
-import {
-  isValidElement,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { CloseButton } from "@/ui/base/close-button";
+import { Spinner } from "@/ui/base/spinner";
+import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { cn } from "@/lib/utils/cn";
+import { useDismiss } from "@/lib/utils/dismiss";
 import { useControllableState } from "@/lib/utils/state";
-import { getNodeText, joinIds } from "@/lib/utils/dom";
+import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   FIELD_HEIGHT_CLASSES,
@@ -33,41 +20,54 @@ import {
   type SelectOption,
   type SelectOptionGroup,
 } from "@/lib/utils/scales";
-import { Spinner } from "@/ui/base/spinner";
+import {
+  ListOption,
+  OPTION_PADDING,
+  findTypedOption,
+  firstEnabledOption,
+  flattenOptions,
+  getOptionText,
+  isOptionGroup,
+  isPrintableKey,
+  jumpOption,
+  lastEnabledOption,
+  scrollOptionIntoView,
+  stepOption,
+  type ListOptionSlots,
+} from "@/ui/composites/listbox-shared";
 
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
 
 /* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
    room for the chevron, which is positioned rather than laid out. */
-const SIZES: Record<SelectSize, { field: string; option: string }> = {
-  xs: {
-    field: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-    option: "px-2.5 py-1",
+const SIZES: Record<SelectSize, string> = {
+  xs: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
+  sm: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
+  md: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
+  lg: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
+  xl: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
+  "2xl": `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
+  "3xl": `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
+};
+
+/* The slots of each option's parts, which the shared list draws. */
+const OPTION_SLOTS: ListOptionSlots = {
+  option: {
+    /* One option in the list. */
+    "data-slot": "select-option",
   },
-  sm: {
-    field: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-    option: "px-3 py-1.5",
+  label: {
+    /* The option's label. */
+    "data-slot": "select-option-label",
   },
-  md: {
-    field: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-    option: "px-3.5 py-2",
+  description: {
+    /* The option's second line, from its `description`. */
+    "data-slot": "select-option-description",
   },
-  lg: {
-    field: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-    option: "px-4 py-2",
-  },
-  xl: {
-    field: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-    option: "px-4 py-2.5",
-  },
-  "2xl": {
-    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-    option: "px-5 py-3",
-  },
-  "3xl": {
-    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-    option: "px-6 py-3.5",
+  indicator: {
+    /* The box at the option's end that holds the check for the chosen option. */
+    "data-slot": "select-option-indicator",
   },
 };
 
@@ -84,13 +84,37 @@ export interface SelectBaseProps extends Omit<
   value?: string;
   /** The value chosen at first when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
-  /** Called with an option's `value` when the reader chooses a different one, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`. */
+  /** Called with an option's `value` when the reader chooses a different one, with `""` when the field is cleared, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
+  /** Whether the list is open, to control it. Pair it with `onOpenChange`. */
+  open?: boolean;
+  /**
+   * Whether the list starts open, when you don't pass `open`.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** Called with `true` when the list opens and `false` when it closes, whether or not you pass `open`. */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Shows a button that clears the choice while something is chosen, for an optional field such as a filter.
+   * @default false
+   */
+  clearable?: boolean;
+  /**
+   * The clear button's accessible name.
+   * @default "Clear selection"
+   */
+  clearLabel?: string;
+  /**
+   * Shows the choice but won't open or change, and stays focusable so the value can still be read.
+   * @default false
+   */
+  readOnly?: boolean;
   /** The text the field shows while nothing is chosen. */
   placeholder?: string;
   /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` and the danger border on the field. */
+  /** An error message under the hint. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error. */
   required?: boolean;
@@ -144,27 +168,6 @@ const CHEVRON = (
   </svg>
 );
 
-const CHECK = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    className="size-[1em] shrink-0"
-  >
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-
-function isGroup(
-  option: SelectOption | SelectOptionGroup,
-): option is SelectOptionGroup {
-  return "options" in option;
-}
-
 /**
  * Choose one value from a list drawn from the theme, as a form field: label,
  * description, error, `required` and the field height ladder, like NativeSelect,
@@ -173,8 +176,8 @@ function isGroup(
  * The ARIA select-only combobox pattern: the field keeps focus and points at the
  * active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End
  * open the list on the chosen option; typing opens it on the first match. Inside, the
- * arrows move, Home and End jump, Enter and Space choose, Escape closes and Tab closes
- * and moves on. A hidden native select carries `name`, `required`, autofill and form
+ * arrows move, Page Up and Page Down jump ten, Home and End jump to the ends, Enter,
+ * Space and Alt+Up choose, Escape closes, and Tab chooses and moves on. A hidden native select carries `name`, `required`, autofill and form
  * reset, so it works in any form.
  */
 export function Select({
@@ -182,6 +185,12 @@ export function Select({
   value,
   defaultValue,
   onValueChange,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  clearable = false,
+  clearLabel = "Clear selection",
+  readOnly = false,
   label,
   placeholder = "Select…",
   description,
@@ -221,24 +230,30 @@ export function Select({
 
   const [current, setValue] = useControllableState<string | undefined>(value, {
     defaultValue,
-    onValueChange: (next) => {
-      if (next !== undefined) onValueChange?.(next);
-    },
+    onValueChange: (next) => onValueChange?.(next ?? ""),
   });
   /* The browser's own message when `required` stops a submit, shown as the field's error. */
   const [invalidMessage, setInvalidMessage] = useState("");
 
-  const items = options.flatMap((option) =>
-    isGroup(option) ? option.options : [option],
-  );
+  const items = flattenOptions(options);
   const selectedIndex = items.findIndex((item) => item.value === current);
   const selected = items[selectedIndex];
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useControllableState(openProp, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
   const [activeIndex, setActiveIndex] = useState(Math.max(selectedIndex, 0));
   const active = items[activeIndex];
 
-  const shownError: ReactNode = error ?? invalidMessage;
+  /* `error={true}` marks the field invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
+  const shownError: ReactNode = errorText ?? (invalidMessage || undefined);
+  const isInvalid =
+    Boolean(error) ||
+    invalidMessage !== "" ||
+    consumerInvalid === true ||
+    consumerInvalid === "true";
   const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
@@ -246,76 +261,31 @@ export function Select({
   );
 
   /* Anchored in the top layer: the list is a popover, so it escapes any
-	   overflow-hidden ancestor, and Floating UI keeps it under the field while
-	   anything scrolls or resizes. */
-  useEffect(() => {
-    const trigger = triggerRef.current;
-    const panel = panelRef.current;
-    if (!open || !trigger || !panel) return;
-
-    /* Feature-checked: without the Popover API the list still shows, just not in the top layer. */
-    if ("showPopover" in panel) panel.showPopover();
-    const place = () => {
-      void computePosition(trigger, panel, {
-        placement: "bottom-start",
-        middleware: [
-          offset(4),
-          flip({ padding: 8 }),
-          shift({ padding: 8 }),
-          fitInView({
-            padding: 8,
-            apply: ({ availableHeight, rects, elements }) => {
-              elements.floating.style.maxHeight = `min(${maxHeight}, ${availableHeight}px)`;
-              elements.floating.style.minWidth = `${rects.reference.width}px`;
-            },
-          }),
-        ],
-      }).then(({ x, y }) => {
-        panel.style.left = `${x}px`;
-        panel.style.top = `${y}px`;
-      });
-    };
-
-    place();
-    return autoUpdate(trigger, panel, place);
-  }, [open, maxHeight]);
+	   overflow-hidden ancestor, and stays under the field while anything scrolls. */
+  useAnchoredPanel(triggerRef, panelRef, {
+    open,
+    gap: 4,
+    maxHeight,
+    matchAnchorWidth: true,
+  });
 
   /* The active option has to be in view for the keyboard to be any use. The list
 	   scrolls itself: scrollIntoView would scroll the page under it too. */
   useEffect(() => {
-    const panel = panelRef.current;
-    const option = panel?.querySelector<HTMLElement>(
-      `[data-index="${activeIndex}"]`,
-    );
-    if (!open || !panel || !option) return;
-    const optionBottom = option.offsetTop + option.offsetHeight;
-    if (option.offsetTop < panel.scrollTop) {
-      panel.scrollTop = option.offsetTop;
-    } else if (optionBottom > panel.scrollTop + panel.clientHeight) {
-      panel.scrollTop = optionBottom - panel.clientHeight;
-    }
+    if (open) scrollOptionIntoView(panelRef.current, activeIndex);
   }, [open, activeIndex]);
 
   /* Safari doesn't focus a button on click, so the field may never blur: a press
      anywhere outside the field and its list closes it too. */
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (triggerRef.current?.contains(target)) return;
-      if (panelRef.current?.contains(target)) return;
-      setOpen(false);
-      const panel = panelRef.current;
-      if (panel && "hidePopover" in panel) panel.hidePopover();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  useDismiss([triggerRef, panelRef], {
+    open,
+    onDismiss: () => setOpen(false),
+  });
 
   /* A form reset puts the field back to where it started, as a native select does. */
+  /* It reports the change too, so a controlled owner follows the reset. */
   const onFormReset = useEffectEvent(() => {
-    setValue(defaultValue);
+    setValue(defaultValue ?? "");
     setInvalidMessage("");
   });
   useEffect(() => {
@@ -349,35 +319,12 @@ export function Select({
     close();
   };
 
-  const step = (from: number, direction: 1 | -1) => {
-    for (let i = from + direction; i >= 0 && i < items.length; i += direction) {
-      if (!items[i]?.disabled) return i;
-    }
-    return from;
-  };
-
-  const firstEnabled = () => items.findIndex((item) => !item.disabled);
-  const lastEnabled = () => {
-    for (let i = items.length - 1; i >= 0; i--)
-      if (!items[i]?.disabled) return i;
-    return 0;
-  };
-
-  /* Typeahead: printable keys find the next label that starts with what has been typed. */
-  /* Timed by the key event's own timeStamp: Date.now() in a handler reads as impure to
-     React's purity lint, and the event already carries the time. */
-  const findTyped = (key: string, now: number) => {
-    typed.current.query =
-      now - typed.current.at > 700
-        ? key.toLowerCase()
-        : typed.current.query + key.toLowerCase();
-    typed.current.at = now;
-    return items.findIndex(
-      (item) =>
-        !item.disabled &&
-        getNodeText(item.label).toLowerCase().startsWith(typed.current.query),
-    );
-  };
+  const step = (from: number, direction: 1 | -1) =>
+    stepOption(items, from, direction);
+  const jump = (from: number, direction: 1 | -1) =>
+    jumpOption(items, from, direction);
+  const firstEnabled = () => firstEnabledOption(items);
+  const lastEnabled = () => Math.max(lastEnabledOption(items), 0);
 
   const openAt = (index: number) => {
     setActiveIndex(index);
@@ -385,10 +332,9 @@ export function Select({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const printable =
-      event.key.length === 1 && !event.metaKey && !event.ctrlKey;
+    const printable = isPrintableKey(event);
     if (!open) {
-      if (loading) return;
+      if (loading || readOnly) return;
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
         event.preventDefault();
         openAt(selectedIndex >= 0 ? selectedIndex : firstEnabled());
@@ -396,7 +342,7 @@ export function Select({
         event.preventDefault();
         openAt(event.key === "Home" ? firstEnabled() : lastEnabled());
       } else if (printable) {
-        const match = findTyped(event.key, event.timeStamp);
+        const match = findTypedOption(items, typed.current, event);
         if (match !== -1) openAt(match);
       }
       return;
@@ -409,7 +355,17 @@ export function Select({
         break;
       case "ArrowUp":
         event.preventDefault();
-        setActiveIndex(step(activeIndex, -1));
+        /* Alt+Up chooses and closes, as on a native select. */
+        if (event.altKey) choose(activeIndex);
+        else setActiveIndex(step(activeIndex, -1));
+        break;
+      case "PageDown":
+        event.preventDefault();
+        setActiveIndex(jump(activeIndex, 1));
+        break;
+      case "PageUp":
+        event.preventDefault();
+        setActiveIndex(jump(activeIndex, -1));
         break;
       case "Home":
         event.preventDefault();
@@ -428,13 +384,17 @@ export function Select({
         event.preventDefault();
         close();
         break;
-      case "Tab":
-        /* Tab closes and moves on, rather than trapping focus in a chooser. */
+      case "Tab": {
+        /* Tab chooses the active option and moves on, as the select-only combobox
+           pattern does, rather than trapping focus in a chooser. */
+        const item = items[activeIndex];
+        if (item && !item.disabled) commit(item.value);
         close(false);
         break;
+      }
       default: {
         if (!printable) return;
-        const match = findTyped(event.key, event.timeStamp);
+        const match = findTypedOption(items, typed.current, event);
         if (match !== -1) setActiveIndex(match);
       }
     }
@@ -442,70 +402,26 @@ export function Select({
 
   const renderOption = (item: SelectOption) => {
     const index = items.indexOf(item);
-    const isSelected = item.value === current;
     return (
-      <div
+      <ListOption
         key={item.value}
-        id={`${panelId}-${index}`}
-        data-index={index}
-        role="option"
-        /* One option in the list. */
-        data-slot="select-option"
-        aria-selected={isSelected}
-        aria-disabled={item.disabled || undefined}
-        /* Pointer only: focus never leaves the field, so the list needs no tab stops
-				   of its own. Focusable by script alone, and the field's keys still work if
-				   assistive tech moves focus here. */
-        tabIndex={-1}
-        onKeyDown={onKeyDown}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => choose(index)}
-        onMouseEnter={() => !item.disabled && setActiveIndex(index)}
-        className={cn(
-          /* In px, so the smallest step stays a 24px target at any density (2.5.8). */
-          "flex min-h-[24px] cursor-pointer items-center gap-2 rounded-sm",
-          sizes.option,
-          /* The tint alone is under 3:1 on the list, and this is the keyboard's only
-             focus indicator, so an inset ring in the focus color marks it too. */
-          index === activeIndex &&
-            !item.disabled &&
-            "bg-neutral-soft outline-2 -outline-offset-2 outline-border-focus forced-colors:outline-[Highlight]",
-          isSelected && "font-semibold text-accent-text",
-          item.disabled && "cursor-not-allowed text-subtle",
-        )}
-      >
-        {item.icon}
-        <span className="flex min-w-0 flex-col">
-          <span
-            /* The option's label. */
-            data-slot="select-option-label"
-            className="truncate"
-          >
-            {item.label}
-          </span>
-          {item.description && (
-            <span
-              /* The option's second line, from its `description`. */
-              data-slot="select-option-description"
-              className="truncate text-muted text-xs"
-            >
-              {item.description}
-            </span>
-          )}
-        </span>
-        <span
-          /* The box at the option's end that holds the check for the chosen option. */
-          data-slot="select-option-indicator"
-          className="ms-auto ps-2 text-accent-text"
-        >
-          {isSelected ? CHECK : null}
-        </span>
-      </div>
+        option={item}
+        index={index}
+        listId={panelId}
+        isActive={index === activeIndex}
+        isSelected={item.value === current}
+        size={size}
+        slots={OPTION_SLOTS}
+        onChoose={() => choose(index)}
+        onHover={() => setActiveIndex(index)}
+      />
     );
   };
 
+  const showClear = clearable && selected && !disabled && !readOnly;
+
   const field = (
-    <span className="relative block">
+    <div className="relative">
       {(name !== undefined || required) && (
         /* The form's own control: it submits the value, takes autofill, enforces
 				   `required` and resets with the form. Under the field, out of reach, so the
@@ -535,7 +451,7 @@ export function Select({
               value={item.value}
               disabled={item.disabled}
             >
-              {getNodeText(item.label)}
+              {getOptionText(item)}
             </option>
           ))}
         </select>
@@ -557,12 +473,9 @@ export function Select({
         aria-label={ariaLabel}
         aria-describedby={describedBy}
         /* A form library may mark the field invalid with the attribute alone. */
-        aria-invalid={
-          shownError || consumerInvalid === true || consumerInvalid === "true"
-            ? true
-            : undefined
-        }
+        aria-invalid={isInvalid || undefined}
         aria-required={required || undefined}
+        aria-readonly={readOnly || undefined}
         /* Stays focusable while loading: a disabled field vanishes from the tab
 				   order and aria-busy on it is never announced. */
         aria-disabled={loading || undefined}
@@ -572,7 +485,7 @@ export function Select({
 				   the other. */
         onClick={(event) => {
           onTriggerClick?.(event);
-          if (event.defaultPrevented || loading) return;
+          if (event.defaultPrevented || loading || readOnly) return;
           if (open) close(false);
           else openAt(selectedIndex >= 0 ? selectedIndex : firstEnabled());
         }}
@@ -589,8 +502,9 @@ export function Select({
           }
         }}
         className={cn(
-          "group relative flex w-full items-center pe-9 text-start text-text",
-          sizes.field,
+          "group relative flex w-full items-center text-start text-text",
+          showClear ? "pe-16" : "pe-9",
+          sizes,
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}
@@ -609,6 +523,18 @@ export function Select({
           CHEVRON
         )}
       </button>
+      {showClear && (
+        /* Beside the field, not inside it: a button can't hold another button. */
+        <CloseButton
+          label={clearLabel}
+          size="xs"
+          onClick={() => {
+            commit("");
+            triggerRef.current?.focus();
+          }}
+          className="absolute end-8 top-1/2 -translate-y-1/2"
+        />
+      )}
 
       {/* popover puts the list in the top layer, so no ancestor's overflow can clip
 			    it and no z-index has to be negotiated. */}
@@ -633,7 +559,7 @@ export function Select({
         )}
       >
         {options.map((option, groupIndex) => {
-          if (!isGroup(option)) return renderOption(option);
+          if (!isOptionGroup(option)) return renderOption(option);
           const groupId = `${panelId}-group-${groupIndex}`;
           return (
             <div
@@ -642,12 +568,19 @@ export function Select({
               aria-labelledby={groupId}
               /* A group of options under one heading. */
               data-slot="select-group"
+              /* A rule between groups, drawn rather than a separator element, which a listbox can't hold. */
+              className={
+                groupIndex > 0 ? "mt-1 border-t border-border pt-1" : undefined
+              }
             >
               <div
                 id={groupId}
                 /* The group's heading, which names it. */
                 data-slot="select-group-label"
-                className={cn("font-medium text-muted text-xs", sizes.option)}
+                className={cn(
+                  "font-medium text-muted text-xs",
+                  OPTION_PADDING[size],
+                )}
               >
                 {option.label}
               </div>
@@ -656,14 +589,13 @@ export function Select({
           );
         })}
       </div>
-    </span>
+    </div>
   );
 
   if (!label && !description && !shownError) return field;
 
   return (
-    /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
-    <span className={cn("block", disabled && "opacity-70")}>
+    <div>
       {label && (
         <span
           id={labelId}
@@ -674,6 +606,8 @@ export function Select({
           onClick={() => triggerRef.current?.focus()}
           className={cn(
             "mb-1.5 block font-medium text-text",
+            /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
+            disabled && "opacity-70",
             FIELD_LABEL_CLASSES[size],
           )}
         >
@@ -702,8 +636,7 @@ export function Select({
           /* The error message under the hint. */
           data-slot="select-error"
           id={errorId}
-          /* An error that appears after submit must announce itself. */
-          role="alert"
+          /* Described, not live: a live error can be read twice, so focus moves here on submit. */
           className={cn(
             "mt-1.5 block text-danger-text",
             FIELD_HELPER_CLASSES[size],
@@ -712,6 +645,6 @@ export function Select({
           {shownError}
         </span>
       )}
-    </span>
+    </div>
   );
 }

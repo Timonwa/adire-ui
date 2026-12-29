@@ -40,11 +40,16 @@ const meta = {
     step: 1,
     value: [20, 60],
     onValueChange: fn(),
+    onValueCommit: fn(),
     size: "md",
     tone: "primary",
     hideFields: false,
   },
   argTypes: {
+    locale: {
+      control: "text",
+      description: "The locale numbers are written in, such as de-DE",
+    },
     label: {
       control: "text",
       description: "The legend, and the start of each thumb's name",
@@ -59,6 +64,19 @@ const meta = {
       control: false,
       description:
         "Called with the new [low, high] when a thumb moves or a bound is typed",
+    },
+    defaultValue: {
+      control: false,
+      description:
+        "The starting range, when RangeSlider keeps the value itself",
+    },
+    onValueCommit: {
+      control: false,
+      description: "Called with [low, high] once the reader lets go",
+    },
+    minStepsBetweenThumbs: {
+      control: "number",
+      description: "How many steps apart the thumbs must stay",
     },
     step: {
       control: "number",
@@ -238,6 +256,56 @@ export const Sizes: Story = {
   ),
 };
 
+/** Uncontrolled: RangeSlider keeps the range itself, starting from `defaultValue`. */
+export const Uncontrolled: Story = {
+  render: (args) => (
+    <div style={{ width: "24rem", maxWidth: "100%" }}>
+      <RangeSlider
+        label={args.label}
+        min={0}
+        max={100}
+        defaultValue={[30, 70]}
+        onValueChange={args.onValueChange}
+      />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
+    minimum.focus();
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
+  },
+};
+
+/** The thumbs stay ten steps apart, so the range never closes up. */
+export const KeepsAGap: Story = {
+  args: { minStepsBetweenThumbs: 10 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    minimum.focus();
+    await userEvent.keyboard("{End}");
+    /* End stops ten steps short of the maximum thumb at 60. */
+    await expect(minimum).toHaveAttribute("aria-valuenow", "50");
+    await expect(minimum).toHaveAttribute("aria-valuemax", "50");
+  },
+};
+
+/** A span narrower than one still spreads its thumbs across the track. */
+export const NarrowSpan: Story = {
+  args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    await expect(minimum.style.insetInlineStart).toBe("20%");
+    await expect(maximum.style.insetInlineStart).toBe("80%");
+  },
+};
+
 /** Guidance and a group-level error, wired through the fieldset. */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -246,7 +314,9 @@ export const WithDescriptionAndError: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
+    /* Described, not live: Fieldset's errors dropped role="alert" (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByRole("group")).toHaveAccessibleDescription(
       /at least one palette/,
     );
   },
@@ -380,6 +450,63 @@ export const HitAreaIsAtLeast24Pixels: Story = {
         await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
       }
     }
+  },
+};
+
+/** Commits on letting go of a key that moved a thumb; Tab alone commits nothing. */
+export const CommitsWhenLetGo: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(args.onValueCommit).not.toHaveBeenCalled();
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith([30, 60]);
+  },
+};
+
+/** A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging. */
+export const TrackPressDrags: Story = {
+  args: { hideFields: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="range-slider-track"]',
+    );
+    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    await expect(track).not.toBeNull();
+    const box = (track as HTMLElement).getBoundingClientRect();
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    const at = (fraction: number) =>
+      isRightToLeft
+        ? box.right - box.width * fraction
+        : box.left + box.width * fraction;
+    const y = box.top + box.height / 2;
+    fireEvent.pointerDown(track as HTMLElement, {
+      clientX: at(0.8),
+      clientY: y,
+      pointerId: 1,
+    });
+    await expect(maximum).toHaveFocus();
+    await expect(Number(maximum.getAttribute("aria-valuenow"))).toBeGreaterThan(
+      70,
+    );
+    /* The drag continues on the thumb the press picked. */
+    fireEvent.pointerMove(maximum, {
+      clientX: at(0.95),
+      clientY: y,
+      pointerId: 1,
+    });
+    await expect(Number(maximum.getAttribute("aria-valuenow"))).toBeGreaterThan(
+      90,
+    );
+    fireEvent.pointerUp(maximum, {
+      clientX: at(0.95),
+      clientY: y,
+      pointerId: 1,
+    });
+    await expect(args.onValueCommit).toHaveBeenCalledOnce();
   },
 };
 

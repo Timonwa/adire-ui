@@ -2,6 +2,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  getFilterValues,
   useListControls,
   type CursorListSource,
   type UseListControlsConfig,
@@ -145,6 +146,18 @@ describe("useListControls — paging", () => {
 });
 
 describe("useListControls — filters and chips", () => {
+  it("keeps a comma inside a multi-choice value, so it comes back whole (#173)", () => {
+    const hook = renderHook(() => useListControls(CONFIG));
+    const color = hook.result.filters.find((item) => item.key === "color");
+    if (!color?.multiple) throw new Error("No multi-choice color filter");
+    act(() => color.onValueChange(["Indigo, deep", "Kola", "50% camwood"]));
+    expect(getFilterValues(hook.result.params.filters, "color")).toEqual([
+      "Indigo, deep",
+      "Kola",
+      "50% camwood",
+    ]);
+  });
+
   it("offers All first on a single-choice filter", () => {
     const hook = renderHook(() => useListControls(CONFIG));
     const status = getSingle(hook.result, "status");
@@ -206,6 +219,25 @@ describe("useListControls — filters and chips", () => {
   });
 });
 
+describe("useListControls — apiPageSize", () => {
+  it("pages by the API's own size and offers no size choice", () => {
+    const hook = renderHook(() =>
+      useListControls({
+        ...CONFIG,
+        pageSize: 10,
+        pageSizeOptions: [10, 20],
+        apiPageSize: 25,
+      }),
+    );
+    const { pagination } = hook.result;
+    if (pagination.kind !== "paged") throw new Error("paged");
+    expect(pagination.pageSize).toBe(25);
+    expect(pagination.pageSizeOptions).toEqual([]);
+    /* 95 rows at 25 a page is four pages, not ten. */
+    expect(pagination.pageCount).toBe(4);
+  });
+});
+
 describe("useListControls — sort", () => {
   it("cycles a column unsorted → ascending → descending → back to the default", () => {
     const hook = renderHook(() => useListControls(CONFIG));
@@ -237,6 +269,19 @@ describe("useListControls — sort", () => {
     });
     expect(hook.result.params.sortBy).toBe("installs");
     expect(hook.result.params.sortOrder).toBe("desc");
+  });
+
+  it("starts a column listed in sortDescFirst descending, so newest first takes one click", () => {
+    const hook = renderHook(() =>
+      useListControls({ ...CONFIG, sortDescFirst: ["installs"] }),
+    );
+    const column = () => hook.result.sort?.getColumnSort("installs");
+    act(() => column()?.toggle());
+    expect(column()?.direction).toBe("desc");
+    act(() => column()?.toggle());
+    expect(column()?.direction).toBe("asc");
+    act(() => column()?.toggle());
+    expect(column()?.direction).toBeNull();
   });
 
   it("has no sort for a list with no sort options", () => {

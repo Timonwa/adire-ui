@@ -5,6 +5,7 @@ import {
   type AvatarGroupPerson,
 } from "@/ui/composites/avatar-group";
 import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
+import { AVATAR_TONES } from "@/ui/base/avatar";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* Generated, so the story needs no network. */
@@ -63,17 +64,22 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [
-        "auto",
-        "primary",
-        "secondary",
-        "neutral",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: [...AVATAR_TONES],
       description: "The color behind initials. `auto` picks one from each name",
+    },
+    total: {
+      control: "number",
+      description:
+        "How many people there are in all, when `people` holds only some of them",
+    },
+    showRemainingNames: {
+      control: "boolean",
+      description:
+        "Adds the hidden people's names to the count, on hover and for screen readers",
+    },
+    allowedTones: {
+      control: false,
+      description: 'The tones `tone="auto"` picks from for each face',
     },
     remainingLabel: {
       control: false,
@@ -199,6 +205,16 @@ export const Tones: Story = {
   ),
 };
 
+/** `total` counts everyone, when `people` is only the first page from your server. */
+export const TotalFromTheServer: Story = {
+  args: { total: 48 },
+};
+
+/** The hidden names on the count, as a tooltip on hover and in the words screen readers hear. */
+export const RemainingNames: Story = {
+  args: { showRemainingNames: true },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -224,6 +240,45 @@ export const RemainingCountIsLabeled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("2 more")).toBeInTheDocument();
+  },
+};
+
+/** `total` counts everyone past the faces, not just the people passed in. */
+export const TotalSetsTheCount: Story = {
+  args: { total: 48 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("+44")).toBeInTheDocument();
+    await expect(canvas.getByText("44 more")).toBeInTheDocument();
+    await expect(canvas.queryByText("+2")).toBeNull();
+  },
+};
+
+/** With `showRemainingNames`, the count names the hidden people; without it, it doesn't. */
+export const CountNamesTheHidden: Story = {
+  args: { showRemainingNames: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("2 more: Mary Jackson, Dorothy Vaughan"),
+    ).toBeInTheDocument();
+    const count = canvasElement.querySelector(
+      '[data-slot="avatar-group-count"]',
+    );
+    await expect(count).toHaveAttribute(
+      "title",
+      "Mary Jackson, Dorothy Vaughan",
+    );
+  },
+};
+
+/** A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last. */
+export const NegativeMaxShowsNone: Story = {
+  args: { maxVisible: -1 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("6 more")).toBeInTheDocument();
+    await expect(canvas.queryByAltText("Ada Lovelace")).toBeNull();
   },
 };
 

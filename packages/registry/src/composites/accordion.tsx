@@ -1,6 +1,7 @@
 import { useId } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, ToggleEvent } from "react";
 import { cn } from "@/lib/utils/cn";
+import { AccordionTrigger } from "@/ui/composites/accordion-trigger";
 import {
   RADIUS_CLASSES,
   type Radius,
@@ -8,8 +9,15 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `variant`: how each panel is painted, as a fill, a tint or an outline. */
-export type AccordionVariant = "solid" | "soft" | "outline";
+/** The values of `variant`: how each panel is painted. */
+export const ACCORDION_VARIANTS = [
+  "solid",
+  "soft",
+  "outline",
+  "surface",
+] as const;
+/** A value of `variant`: a fill, a tint, an outline, or `surface`, a tint with a border in the tone. */
+export type AccordionVariant = (typeof ACCORDION_VARIANTS)[number];
 /** A value of `tone`: the color family, such as `primary` or `neutral`. */
 export type AccordionTone = Tone;
 /** A value of `size`: the padding and text size together, from `xs` to `3xl`. */
@@ -24,7 +32,7 @@ export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
    pressed, so it takes Button's hover for the same variant; an open one takes none, so
    the hover can't flicker off as the pointer moves from the header into the text. */
 const VARIANTS: Record<
-  AccordionVariant,
+  Exclude<AccordionVariant, "surface">,
   Record<AccordionTone, { panel: string; summary: string }>
 > = {
   solid: {
@@ -140,6 +148,26 @@ const VARIANTS: Record<
   },
 };
 
+/* surface is the soft tint with a border in the tone, as Badge and Tag draw it. */
+const SURFACE_BORDERS: Record<AccordionTone, string> = {
+  primary: "border border-accent",
+  secondary: "border border-secondary",
+  neutral: "border border-border-strong",
+  success: "border border-success",
+  warning: "border border-warning-border",
+  danger: "border border-danger",
+  info: "border border-info",
+};
+
+function getVariantStyles(variant: AccordionVariant, tone: AccordionTone) {
+  if (variant !== "surface") return VARIANTS[variant][tone];
+  const soft = VARIANTS.soft[tone];
+  return {
+    panel: cn(soft.panel, SURFACE_BORDERS[tone]),
+    summary: soft.summary,
+  };
+}
+
 /* Summary and content share the inline padding so the two edges line up; the
    content's block padding is top-0 to sit tight under the heading it belongs to. */
 const SIZES: Record<
@@ -183,7 +211,8 @@ const SIZES: Record<
   },
 };
 
-interface AccordionAxes {
+/** The look props an Accordion and each of its panels share. */
+export interface AccordionAxes {
   /** How the panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
   variant?: AccordionVariant;
   /** The color family of the panel and its title. */
@@ -201,8 +230,19 @@ export interface AccordionItemProps
   title: ReactNode;
   /** The level of the title's heading, which sits inside the `<summary>` so screen readers list it with the page's headings. Match it to your page outline. */
   headingLevel?: AccordionHeadingLevel;
-  /** Opens the panel on first render. After that the browser keeps the open state, as with the native `open` attribute. */
+  /** Opens the panel on first render, when `open` isn't passed. After that the browser keeps the open state. */
   defaultOpen?: boolean;
+  /** Whether the panel is open, for a panel you control. The panel follows it each time it changes; pass the new state back from `onOpenChange`. */
+  open?: boolean;
+  /** Called with the new state when the reader opens or closes the panel. Pass it from a client component. */
+  onOpenChange?: (open: boolean) => void;
+  /** Keeps the panel in place but stops the reader opening or closing it. */
+  disabled?: boolean;
+  /**
+   * The icon at the end of the title, in place of the chevron. It turns upside down while the panel is open.
+   * @default A chevron pointing down
+   */
+  chevron?: ReactNode;
   /**
    * Groups the panels that share it, so opening one closes the others, through the
    * `<details>` `name` attribute. A browser without support lets several stay open.
@@ -219,6 +259,11 @@ export function AccordionItem({
   title,
   headingLevel = 3,
   defaultOpen = false,
+  open,
+  onOpenChange,
+  disabled = false,
+  chevron,
+  onToggle,
   variant = "soft",
   tone = "primary",
   size = "md",
@@ -229,14 +274,67 @@ export function AccordionItem({
   ...props
 }: AccordionItemProps) {
   const Heading = `h${headingLevel}` as const;
-  const styles = VARIANTS[variant][tone];
+  const styles = getVariantStyles(variant, tone);
+  const summaryContent = (
+    <>
+      {/* Inherits both — an h3's scale and --color-heading fight the axes. */}
+      <Heading
+        /* The title, a heading at `headingLevel`. */
+        data-slot="accordion-title"
+        className="[font-size:inherit] font-medium text-inherit"
+      >
+        {title}
+      </Heading>
+      {/* A down chevron rotating to up is direction-neutral, so it needs no
+    				    RTL mirroring — unlike the sideways chevron accordions often use. */}
+      <span
+        /* The chevron, which points down while the panel is closed and up while it's open. */
+        data-slot="accordion-icon"
+        aria-hidden="true"
+        className="inline-flex size-[1.25em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180 [&>svg]:size-full"
+      >
+        {chevron ?? (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        )}
+      </span>
+    </>
+  );
+  const summaryClasses = cn(
+    "flex cursor-pointer list-none items-center justify-between",
+    disabled && "cursor-not-allowed opacity-60",
+    /* Suppressed only because the panel above draws the ring instead. */
+    "focus-visible:outline-none",
+    "[&::-webkit-details-marker]:hidden",
+    styles.summary,
+    SIZES[size].summary,
+    SIZES[size].gap,
+  );
+  /* Attached only when asked for, so a server component can still render the panel. */
+  const handleToggle =
+    onOpenChange || onToggle
+      ? (event: ToggleEvent<HTMLDetailsElement>) => {
+          onToggle?.(event);
+          onOpenChange?.(event.currentTarget.open);
+        }
+      : undefined;
 
   return (
     <details
       /* One panel: the `<details>` holding the trigger and the content. */
       data-slot="accordion-item"
       name={name}
-      open={defaultOpen}
+      open={open ?? defaultOpen}
+      onToggle={handleToggle}
+      data-disabled={disabled || undefined}
       className={cn(
         "group details-reveal overflow-hidden transition-colors duration-fast",
         /* Ring on the panel, not the summary: overflow-hidden would crop a
@@ -252,44 +350,19 @@ export function AccordionItem({
     >
       {/* summary must be the FIRST child or the browser invents its own
 			    "Details" toggle; the heading goes inside it, for the heading list. */}
-      <summary
-        /* The `<summary>` the reader presses to open and close the panel. */
-        data-slot="accordion-trigger"
-        className={cn(
-          "flex cursor-pointer list-none items-center justify-between",
-          /* Suppressed only because the panel above draws the ring instead. */
-          "focus-visible:outline-none",
-          "[&::-webkit-details-marker]:hidden",
-          styles.summary,
-          SIZES[size].summary,
-          SIZES[size].gap,
-        )}
-      >
-        {/* Inherits both — an h3's scale and --color-heading fight the axes. */}
-        <Heading
-          /* The title, a heading at `headingLevel`. */
-          data-slot="accordion-title"
-          className="[font-size:inherit] font-medium text-inherit"
+      {disabled ? (
+        <AccordionTrigger className={summaryClasses}>
+          {summaryContent}
+        </AccordionTrigger>
+      ) : (
+        <summary
+          /* The `<summary>` the reader presses to open and close the panel. */
+          data-slot="accordion-trigger"
+          className={summaryClasses}
         >
-          {title}
-        </Heading>
-        {/* A down chevron rotating to up is direction-neutral, so it needs no
-				    RTL mirroring — unlike the sideways chevron accordions often use. */}
-        <svg
-          /* The chevron, which points down while the panel is closed and up while it's open. */
-          data-slot="accordion-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="size-[1.25em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </summary>
+          {summaryContent}
+        </summary>
+      )}
       <div
         /* The panel's content, shown while it's open. */
         data-slot="accordion-content"
@@ -311,6 +384,8 @@ export interface AccordionEntry extends AccordionAxes {
   content: ReactNode;
   /** Opens this panel on first render. */
   defaultOpen?: boolean;
+  /** Keeps this panel in place but stops the reader opening or closing it. */
+  disabled?: boolean;
 }
 
 /** Accordion's props, plus a `<div>`'s attributes. */
@@ -325,6 +400,11 @@ export interface AccordionProps
    * accordion makes its own name, so two on a page never close each other's panels.
    */
   exclusive?: boolean;
+  /**
+   * The icon at the end of every title, in place of the chevron.
+   * @default A chevron pointing down
+   */
+  chevron?: ReactNode;
 }
 
 /**
@@ -335,6 +415,7 @@ export function Accordion({
   items,
   headingLevel = 3,
   exclusive = false,
+  chevron,
   variant = "soft",
   tone = "primary",
   size = "md",
@@ -350,21 +431,25 @@ export function Accordion({
       className={cn("flex flex-col gap-2", className)}
       {...props}
     >
-      {items.map(({ id, title, content, defaultOpen, ...itemAxes }) => (
-        <AccordionItem
-          key={id}
-          title={title}
-          headingLevel={headingLevel}
-          defaultOpen={defaultOpen}
-          name={exclusive ? groupName : undefined}
-          variant={itemAxes.variant ?? variant}
-          tone={itemAxes.tone ?? tone}
-          size={itemAxes.size ?? size}
-          radius={itemAxes.radius ?? radius}
-        >
-          {content}
-        </AccordionItem>
-      ))}
+      {items.map(
+        ({ id, title, content, defaultOpen, disabled, ...itemAxes }) => (
+          <AccordionItem
+            key={id}
+            title={title}
+            headingLevel={headingLevel}
+            defaultOpen={defaultOpen}
+            disabled={disabled}
+            chevron={chevron}
+            name={exclusive ? groupName : undefined}
+            variant={itemAxes.variant ?? variant}
+            tone={itemAxes.tone ?? tone}
+            size={itemAxes.size ?? size}
+            radius={itemAxes.radius ?? radius}
+          >
+            {content}
+          </AccordionItem>
+        ),
+      )}
     </div>
   );
 }

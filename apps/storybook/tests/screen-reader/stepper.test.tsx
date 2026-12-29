@@ -31,35 +31,37 @@ it("reads a named list, each step's place, the finished ones in words and the cu
   await expect(readStory(<Default />)).resolves.toEqual([
     "list, Progress",
     "listitem, level 1, position 1, set size 4",
-    "Swatches",
+    "Pattern",
     ", completed",
-    "Pick the colors",
+    "Pick the pattern",
     "end of listitem, level 1, position 1, set size 4",
     "listitem, level 1, current step, position 2, set size 4",
-    "Contrast",
-    "Check every pairing",
+    "Cloth",
+    "Choose the length",
     "end of listitem, level 1, current step, position 2, set size 4",
     "listitem, level 1, position 3, set size 4",
-    "Name",
-    "What it will install as",
+    "Delivery",
+    "Where it goes",
     "end of listitem, level 1, position 3, set size 4",
     "listitem, level 1, position 4, set size 4",
-    "Published",
+    "Placed",
     "end of listitem, level 1, position 4, set size 4",
     "end of list, Progress",
   ]);
 });
 
-/* The virtual reader joins the label and description with no space, since it reads no
-   CSS; a browser spaces the two blocks. */
+/* The control is named by its label and status, and the description comes after it as a
+   description, so the two never run together. */
 it("reads finished steps as buttons in a landmark once they navigate", async () => {
   const phrases = await readStory(<FinishedStepsAreNavigable />);
   await expect(phrases[0]).toBe("navigation, Progress");
-  await expect(phrases).toContain("button, Swatches, completedPick the colors");
+  await expect(phrases).toContain(
+    "button, Pattern, completed, Pick the pattern",
+  );
   await expect(phrases).toContain(
     "listitem, level 1, current step, position 3, set size 4",
   );
-  await expect(phrases).not.toContain("button, Name");
+  await expect(phrases).not.toContain("button, Delivery");
 });
 
 it("reads every step as completed when the flow is done, with none current", async () => {

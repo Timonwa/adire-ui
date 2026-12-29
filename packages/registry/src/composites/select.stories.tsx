@@ -47,6 +47,7 @@ const meta = {
     defaultValue: "indigo",
     size: "md",
     onValueChange: fn(),
+    onOpenChange: fn(),
   },
   argTypes: {
     options: {
@@ -113,6 +114,30 @@ const meta = {
       control: "boolean",
       description: "Takes the field out of the Tab order and the form's values",
     },
+    open: {
+      control: false,
+      description: "Whether the list is open, to control it",
+    },
+    defaultOpen: {
+      control: "boolean",
+      description: "Whether the list starts open",
+    },
+    onOpenChange: {
+      control: false,
+      description: "Called when the list opens or closes",
+    },
+    clearable: {
+      control: "boolean",
+      description: "Shows a button that clears the choice",
+    },
+    clearLabel: {
+      control: "text",
+      description: "The clear button's accessible name",
+    },
+    readOnly: {
+      control: "boolean",
+      description: "Shows the choice but won't open or change",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Select>;
@@ -127,6 +152,40 @@ export const Default: Story = {
     const field = canvas.getByRole("combobox", { name: "Dye" });
     await expect(field).toHaveTextContent("Indigo");
     await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** A button beside the chevron clears the choice, for an optional field such as a filter. */
+export const Clearable: Story = {
+  args: { clearable: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Clear selection" }),
+    );
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    await expect(field).toHaveFocus();
+    /* Nothing left to clear, so the button goes. */
+    await expect(
+      canvas.queryByRole("button", { name: "Clear selection" }),
+    ).toBeNull();
+  },
+};
+
+/** Read-only: the choice shows and can be read, but the list won't open. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveAttribute("aria-readonly", "true");
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
 };
 
@@ -717,7 +776,9 @@ export const RequiredStopsTheSubmit: Story = {
     await expect(onBatchSubmit).not.toHaveBeenCalled();
     await expect(field).toHaveFocus();
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByRole("alert")).not.toBeEmptyDOMElement();
+    /* Described, not live: focus lands on the field, which reads the message (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(field).toHaveAccessibleDescription(/.+/);
 
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Indigo" }));
@@ -839,6 +900,174 @@ export const OptionsAreAtLeast24Pixels: Story = {
         .map((option) => option.getBoundingClientRect().height);
       expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
     });
+  },
+};
+
+const MANY_PATTERNS: SelectOption[] = Array.from(
+  { length: 24 },
+  (_, index) => ({
+    value: `pattern-${index + 1}`,
+    label: `Pattern ${index + 1}`,
+  }),
+);
+
+/** Tab chooses the active option, then moves on, as the select-only combobox pattern does. */
+export const TabChoosesAndMovesOn: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.5rem" }}>
+      <Select {...args} />
+      <button type="button">Next field</button>
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("camwood");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(
+      canvas.getByRole("button", { name: "Next field" }),
+    ).toHaveFocus();
+  },
+};
+
+/** Alt+Down opens the list; Alt+Up chooses the active option and closes it. */
+export const AltArrowsOpenAndChoose: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    field.focus();
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("camwood");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Page Down and Page Up jump ten options at a time, stopping at the ends. */
+export const PageKeysJumpTen: Story = {
+  args: { options: MANY_PATTERNS, defaultValue: "pattern-1" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}{PageDown}{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("pattern-11");
+    await userEvent.keyboard("{ArrowDown}{PageDown}{PageDown}{Enter}");
+    /* Stops at the last option rather than running past it. */
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("pattern-24");
+    await userEvent.keyboard("{ArrowDown}{PageUp}{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("pattern-14");
+  },
+};
+
+/** The list's open state can be controlled, and every open and close is reported. */
+export const OpenCanBeControlled: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.5rem" }}>
+        <Select
+          {...args}
+          open={open}
+          onOpenChange={(next) => {
+            args.onOpenChange?.(next);
+            setOpen(next);
+          }}
+        />
+        <button type="button" onClick={() => setOpen(true)}>
+          Show the dyes
+        </button>
+      </div>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show the dyes" }),
+    );
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    field.focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** A reset back to nothing chosen reports `""`, so a controlled owner follows. */
+export const ResetToNothingReports: Story = {
+  args: { defaultValue: undefined, placeholder: "Choose a dye…" },
+  render: (args) => (
+    <form aria-label="Batch">
+      <Select {...args} name="dye" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Kola nut" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(field).toHaveTextContent("Choose a dye…"));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+  },
+};
+
+/** A disabled field with no label still dims, through the forms layer, so it reads as off. */
+export const DisabledWithoutALabelDims: Story = {
+  args: { label: undefined, "aria-label": "Dye", disabled: true },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
+    await expect(Number(getComputedStyle(field).opacity)).toBeLessThan(1);
+  },
+};
+
+/** `error={true}` marks the field invalid with no empty message to point at. */
+export const ErrorWithoutAMessage: Story = {
+  args: { error: true },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(
+      canvasElement.querySelector('[data-slot="select-error"]'),
+    ).toBeNull();
+  },
+};
+
+/** `textValue` is what typing matches when an option's label holds more than text. */
+export const TypingMatchesTextValue: Story = {
+  args: {
+    defaultValue: undefined,
+    options: [
+      {
+        value: "abeokuta",
+        textValue: "Abeokuta",
+        label: (
+          <>
+            <Icon>
+              <circle cx="12" cy="12" r="9" />
+            </Icon>{" "}
+            Abeokuta market
+          </>
+        ),
+      },
+      /* The label starts with other words, so only textValue can match "oj". */
+      { value: "oje", textValue: "Oje", label: "The market at Oje" },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
+    field.focus();
+    await userEvent.keyboard("oj");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("oje");
   },
 };
 

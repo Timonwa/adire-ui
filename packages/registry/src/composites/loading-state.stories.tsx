@@ -26,6 +26,16 @@ const meta = {
       control: "boolean",
       description: "Hides the label on screen and still announces it",
     },
+    loading: {
+      control: "boolean",
+      description:
+        "Whether the content is still loading; with children, the panel stands in for them while it's true",
+    },
+    minDuration: {
+      control: "number",
+      description:
+        "Once shown, the least time in milliseconds the panel stays before the children replace it",
+    },
     delay: {
       control: "number",
       description:
@@ -181,6 +191,23 @@ export const DelayDroppedToZeroShowsAtOnce: Story = {
   },
 };
 
+/** With `loading` and `children`, the panel stands in for the content and swaps to it when it arrives. */
+export const StandsInForContent: Story = {
+  render: function Render(args) {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <button type="button" onClick={() => setLoading(!loading)}>
+          {loading ? "Finish loading" : "Load again"}
+        </button>
+        <LoadingState {...args} delay={0} loading={loading} minDuration={400}>
+          <p>Twelve dyers have stalls open tonight.</p>
+        </LoadingState>
+      </div>
+    );
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -223,6 +250,46 @@ export const AnnouncedAfterTheDelay: Story = {
     await expect(
       status.querySelector('[data-slot="spinner"]'),
     ).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * A panel that just appeared stays for `minDuration` before the content replaces it, so a
+ * wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once.
+ */
+export const HoldsForTheMinimum: Story = {
+  render: function Render(args) {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <button type="button" onClick={() => setLoading(false)}>
+          Finish loading
+        </button>
+        <LoadingState {...args} delay={0} loading={loading} minDuration={500}>
+          <p>Held content</p>
+        </LoadingState>
+        <LoadingState
+          {...args}
+          label="Loading the other list"
+          delay={0}
+          loading={loading}
+        >
+          <p>Unheld content</p>
+        </LoadingState>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Finish loading" }),
+    );
+    /* Without a minimum, the content is there at once; with one, the panel holds. */
+    await expect(canvas.getByText("Unheld content")).toBeVisible();
+    await expect(canvas.queryByText("Held content")).toBeNull();
+    await expect(
+      await canvas.findByText("Held content", {}, { timeout: 2000 }),
+    ).toBeVisible();
   },
 };
 

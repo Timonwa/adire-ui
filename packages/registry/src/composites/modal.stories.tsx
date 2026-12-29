@@ -106,6 +106,33 @@ const meta = {
       control: "text",
       description: "The close button's accessible name",
     },
+    title: {
+      control: "text",
+      description: "A title at the top that also names the modal",
+    },
+    fullScreen: {
+      control: "boolean",
+      description: "Fills the whole window, with no corners or border",
+    },
+    headingLevel: {
+      control: "select",
+      options: [1, 2, 3, 4, 5, 6],
+      description:
+        "The level of the title's heading. Match it to your page outline",
+    },
+    initialFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel opens",
+    },
+    finalFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel closes",
+    },
+    className: {
+      control: "text",
+      description: "Classes for the `<dialog>` element",
+    },
+    ref: { control: false, description: "A ref to the `<dialog>` element" },
     header: {
       control: false,
       description: "A row pinned above a body that scrolls",
@@ -736,6 +763,75 @@ export const BodyKeyResetsTheBody: Story = {
     await waitFor(() =>
       expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
     );
+  },
+};
+
+/** `title` names the modal, so a screen reader announces it on opening. */
+export const TitleNamesTheModal: Story = {
+  render: () => (
+    <Modal open title="Edit the pattern" onOpenChange={() => {}}>
+      <Input label="Name" />
+    </Modal>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", {
+      name: "Edit the pattern",
+    });
+    /* waitFor: the panel fades in from opacity 0. */
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("heading", {
+          level: 2,
+          name: "Edit the pattern",
+        }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** `finalFocus` decides where focus goes when the modal closes, in place of the button that opened it. */
+export const FinalFocusWins: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [target] = useState(() => ({ current: null as HTMLElement | null }));
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Button
+          ref={(node) => {
+            target.current = node;
+          }}
+        >
+          Next pattern
+        </Button>
+        <Modal
+          open={open}
+          label="Pattern"
+          finalFocus={target}
+          onOpenChange={setOpen}
+        >
+          The pattern.
+        </Modal>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", { name: "Pattern" });
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Close" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Next pattern" }),
+      ).toHaveFocus(),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Open modal" }),
+    ).not.toHaveFocus();
   },
 };
 

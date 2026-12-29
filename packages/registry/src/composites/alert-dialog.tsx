@@ -9,6 +9,7 @@ import {
   PANEL_RADII,
   PANEL_WIDTHS,
   type PanelAxes,
+  type PanelCloseReason,
   type PanelRadius,
   type PanelWidth,
 } from "@/ui/composites/modal-dialog";
@@ -33,6 +34,10 @@ export type AlertDialogRadius = PanelRadius;
 export const ALERT_DIALOG_TONES = TONES;
 /** A value of `tone`: the color family of the main button, from `primary` to `info`. */
 export type AlertDialogTone = Tone;
+/** A value of `headingLevel`: the level of the title's heading. */
+export type AlertDialogHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** How the reader closed the dialog: `"cancel"`, `"close-button"`, `"backdrop"` or `"escape"`. */
+export type AlertDialogCloseReason = PanelCloseReason;
 
 /* Padding and type only. Width is its own prop, so a wide dialog can hold ordinary
    text — asking for room is not asking for bigger words. */
@@ -103,10 +108,15 @@ const ICONS: Record<AlertDialogTone, ReactNode> = {
 export interface AlertDialogProps extends PanelAxes {
   /** Whether the dialog is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape. Pass your state's setter. */
-  onOpenChange: (open: boolean) => void;
-  /** The question, as an `<h2>`. It's also the dialog's accessible name. */
+  /** Called with `false` and how the reader closed the dialog: Cancel, the close button, a backdrop click or Escape. Pass your state's setter. */
+  onOpenChange: (open: boolean, reason?: AlertDialogCloseReason) => void;
+  /** The question, as a heading at `headingLevel`. It's also the dialog's accessible name. */
   title: ReactNode;
+  /**
+   * The level of the title's heading.
+   * @default 2
+   */
+  headingLevel?: AlertDialogHeadingLevel;
   /** What confirming does, such as what's lost. Screen readers read it after the title. */
   description?: ReactNode;
   /**
@@ -126,8 +136,8 @@ export interface AlertDialogProps extends PanelAxes {
    */
   confirmDisabled?: boolean;
   /**
-   * Announced to screen readers while `busy`, when the dialog has `children`. The confirm
-   * button shows the spinner, so the content gets none of its own.
+   * Announced to screen readers while `busy`. The confirm button shows the spinner, so the
+   * content gets none of its own.
    */
   busyLabel?: string;
   /**
@@ -160,8 +170,10 @@ export function AlertDialog({
   busyLabel = "Working…",
   tone = "primary",
   size = "md",
+  headingLevel = 2,
   ...panel
 }: AlertDialogProps) {
+  const Heading = `h${headingLevel}` as const;
   const id = useId();
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
@@ -176,6 +188,8 @@ export function AlertDialog({
       dialogProps={{
         /* The `<dialog>` element, which takes `className` and `ref`. */
         "data-slot": "alert-dialog",
+        /* A question the reader must answer, which screen readers announce as urgent. */
+        role: "alertdialog",
       }}
       {...panel}
       open={open}
@@ -211,24 +225,16 @@ export function AlertDialog({
                   {ICONS[tone]}
                 </svg>
               )}
-              <h2
+              <Heading
                 /* The title. */
                 data-slot="alert-dialog-title"
                 id={titleId}
                 className={cn("font-semibold text-heading", sizes.title)}
               >
                 {title}
-              </h2>
+              </Heading>
             </div>
-            {close && (
-              <span
-                /* The box holding the close button. */
-                data-slot="alert-dialog-close"
-                className="-me-1 -mt-1 shrink-0"
-              >
-                {close}
-              </span>
-            )}
+            {close && <span className="-me-1 -mt-1 shrink-0">{close}</span>}
           </div>
 
           {description && (
@@ -257,6 +263,14 @@ export function AlertDialog({
             </BusyWrap>
           )}
 
+          {!children && (
+            /* With no body to announce it, the dialog says it's working here. Rendered
+               from the start, so the change is heard. */
+            <span role="status" className="sr-only">
+              {busy ? busyLabel : ""}
+            </span>
+          )}
+
           <div
             /* The row with the cancel and confirm buttons. */
             data-slot="alert-dialog-footer"
@@ -279,7 +293,7 @@ export function AlertDialog({
                 /* aria-disabled, so a focused Cancel keeps focus when the work starts (2.4.3). */
                 aria-disabled={busy || undefined}
                 onClick={() => {
-                  if (!busy) onOpenChange(false);
+                  if (!busy) onOpenChange(false, "cancel");
                 }}
               >
                 {cancelLabel}

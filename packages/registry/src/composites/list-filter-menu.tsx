@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
-import type { Ref } from "react";
+import { useId } from "react";
+import type { ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
 import { IconButton } from "@/ui/base/icon-button";
@@ -11,7 +11,9 @@ import { Fieldset } from "@/ui/composites/fieldset";
 import { Popover } from "@/ui/composites/popover";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
 import { Tooltip } from "@/ui/composites/tooltip";
+import { formatCount } from "@/lib/utils/number";
 import type { SelectOption, Sort } from "@/lib/utils/scales";
+import { useControllableState } from "@/lib/utils/state";
 
 export type { SelectOption, Sort };
 
@@ -113,6 +115,17 @@ export interface ListFilterMenuProps {
    * @default DEFAULT_LIST_FILTER_MENU_LABELS
    */
   labels?: Partial<ListFilterMenuLabels>;
+  /** Whether the panel is open, to control it. Pair it with `onOpenChange`. */
+  open?: boolean;
+  /**
+   * Whether the panel starts open, when you don't pass `open`.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** Called with `true` when the panel opens and `false` when it closes, whether or not you pass `open`. */
+  onOpenChange?: (open: boolean) => void;
+  /** Classes for the panel, merged with its own. */
+  className?: string;
   /** A ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -143,6 +156,23 @@ export const DEFAULT_LIST_FILTER_MENU_LABELS: ListFilterMenuLabels = {
   clear: "Clear filters",
 };
 
+/* An option's count beside its label, part of its name so a screen reader hears it too. */
+function withCount(option: SelectOption): ReactNode {
+  if (option.count === undefined) return option.label;
+  return (
+    <>
+      {option.label}{" "}
+      <span
+        /* An option's count, from its `count`. */
+        data-slot="list-filter-menu-count"
+        className="text-muted tabular-nums"
+      >
+        ({formatCount(option.count)})
+      </span>
+    </>
+  );
+}
+
 /**
  * A list's filters and sort in one panel behind a single button. It holds every
  * control at every width: a wide toolbar can repeat some for one-click reach, but a
@@ -157,11 +187,18 @@ export function ListFilterMenu({
   busy = false,
   label = sort ? "Filter and sort" : "Filter",
   labels: labelOverrides,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
   ref,
 }: ListFilterMenuProps) {
   const labels = { ...DEFAULT_LIST_FILTER_MENU_LABELS, ...labelOverrides };
   const controlName = useId();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useControllableState(open, {
+    defaultValue: defaultOpen,
+    onValueChange: onOpenChange,
+  });
   /* The applied filters are out of sight in the panel, so the name says so. */
   const triggerName = dirty ? `${label}, ${labels.applied}` : label;
 
@@ -170,6 +207,7 @@ export function ListFilterMenu({
       open={isOpen}
       onOpenChange={setIsOpen}
       label={label}
+      className={className}
       /* A text trigger already shows the name; an icon trigger's panel needs it written. */
       showLabel={triggerVariant === "icon"}
       align="end"
@@ -243,7 +281,7 @@ export function ListFilterMenu({
                   {filter.options.map((option) => (
                     <Checkbox
                       key={option.value}
-                      label={option.label}
+                      label={withCount(option)}
                       size="sm"
                       checked={filter.values.includes(option.value)}
                       onChange={(event) =>
@@ -263,7 +301,16 @@ export function ListFilterMenu({
                   key={filter.key}
                   label={filter.label}
                   size="sm"
-                  options={[...filter.options]}
+                  options={filter.options.map((option) => ({
+                    ...option,
+                    label: withCount(option),
+                    /* Typing still matches the label, not the count after it. */
+                    textValue:
+                      option.textValue ??
+                      (typeof option.label === "string"
+                        ? option.label
+                        : undefined),
+                  }))}
                   value={filter.value}
                   onValueChange={filter.onValueChange}
                 />

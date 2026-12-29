@@ -1,6 +1,6 @@
 ---
 title: "Lightbox"
-description: "Shows photos one at a time over the whole screen. The reader moves through the set with buttons, Arrow keys or swipes, and can zoom in."
+description: "Shows photos one at a time over the whole screen. The reader moves through the set with buttons, Arrow keys or swipes, zooms in, and can fill the screen or save a photo."
 ---
 
 ```tsx preview
@@ -39,7 +39,7 @@ Import Lightbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Lightbox } from "@/ui/composites/lightbox";
 ```
 
-Keep the index of the photo on screen in your own state, with `undefined` while the viewer is closed. Pass whether it's set as `open` and the index as `index`, with the photos as `photos`. Add `onIndexChange` to follow the reader as they move, and an `onClose` that sets the index back to `undefined`:
+Keep the index of the photo on screen in your own state, `undefined` while the viewer is closed. Pass whether it's set as `open`, the index as `index` and the photos as `photos`. `onIndexChange` follows the reader as they move, and `onOpenChange` clears the index when they close the viewer:
 
 ```tsx
 const [index, setIndex] = useState<number>();
@@ -53,7 +53,7 @@ const [index, setIndex] = useState<number>();
 />;
 ```
 
-Each photo needs `src` and `alt`, and takes `width`, `height` and `caption`. Setting `open` opens the viewer on the photo at `index`. The viewer's code loads the first time a photo opens, so a page with a Lightbox doesn't load it until then.
+Each photo needs `src` and `alt`, and takes `width`, `height`, `caption` and `downloadSrc`. The viewer opens on the photo at `index`, with Previous, Next, zoom and close buttons and the photo's place in the set, such as "2 of 6". Its code loads the first time it opens, so a page with a Lightbox doesn't load it before then.
 
 ## When to use it
 
@@ -100,7 +100,7 @@ export default function FromAGrid() {
 
 ### Show thumbnails
 
-`thumbnails` adds a strip of small photos along the bottom, for a set the reader browses rather than steps through.
+`thumbnails` adds a strip of small photos along the bottom, for a set the reader browses rather than steps through:
 
 ```tsx preview
 import { useState } from "react";
@@ -127,9 +127,73 @@ export default function Thumbnails() {
 }
 ```
 
+### Fill the screen and save a photo
+
+`fullscreen` adds a button that fills the whole screen with the viewer, where the browser allows it. `download` adds a button that saves the photo on screen. It saves the photo's `downloadSrc` when it has one, such as the full-size original, and its `src` otherwise:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/composites/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function FullScreenAndDownload() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>View the photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        open={index !== undefined}
+        index={index}
+        onIndexChange={setIndex}
+        onOpenChange={() => setIndex(undefined)}
+        fullscreen
+        download
+      />
+    </>
+  );
+}
+```
+
+The download button saves through a plain link with a `download` attribute, so Lightbox sends no request of its own. A photo on another site that doesn't allow saving opens in a new tab instead.
+
+### Turn off zoom or the counter
+
+Zoom and the counter are on by default. `zoom={false}` removes the zoom buttons and the pinch, scroll and double-click zoom, such as for photos too small to zoom into. `counter={false}` hides the photo's place in the set:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Lightbox } from "@/ui/composites/lightbox";
+import { dyePhotos } from "./dye-photos";
+
+export default function NoZoom() {
+  const [index, setIndex] = useState<number>();
+
+  return (
+    <>
+      <Button onClick={() => setIndex(0)}>View the photos</Button>
+      <Lightbox
+        photos={dyePhotos}
+        open={index !== undefined}
+        index={index}
+        onIndexChange={setIndex}
+        onOpenChange={() => setIndex(undefined)}
+        zoom={false}
+        counter={false}
+      />
+    </>
+  );
+}
+```
+
+Screen readers still hear each photo's place in the set without the counter.
+
 ### Add captions
 
-A photo's `caption` shows under it in the viewer. A caption on any photo turns captions on for the whole set. Keep the `alt` text too, since the caption doesn't replace it.
+A photo's `caption` shows under it in the viewer. A caption on any photo turns captions on for the whole set. Keep the `alt` text too, since the caption doesn't replace it:
 
 ```tsx preview
 import { useState } from "react";
@@ -162,7 +226,7 @@ export default function Captions() {
 
 ### Change the viewer's words
 
-`labels` replaces the viewer's words, for an app in another language. Each one you leave out keeps its English default. Here the buttons read "Previous", "Next" and "Close" in French, and `position` names each photo, with `{index}` and `{total}` replaced:
+`labels` replaces the viewer's words, for an app in another language. Each one you leave out keeps its English default. Here the buttons say "Previous", "Next" and "Close" in French, and `position` names each photo, with `{index}` and `{total}` filled in:
 
 ```tsx preview
 import { useState } from "react";
@@ -194,9 +258,13 @@ export default function Labels() {
 }
 ```
 
+`position` is a string with placeholders, not a function, because the viewer fills them in itself.
+
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the Next button sits on the left, and the Left arrow key moves to the next photo. The viewer renders outside your markup, at the end of the page. It takes its direction from the `dir` on your `<html>` element, not from a wrapper. In this example only the button follows the wrapper's `dir`. It uses Arabic text ("View the photos", "Previous", "Next" and "Close"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the Next button sits on the left, and the Left arrow key moves to the next photo. The viewer renders outside your markup, at the end of the page, so it takes its direction from the `dir` on your `<html>` element, not from a wrapper. In this example only the button follows the wrapper's `dir`.
+
+This example's Arabic text says "View the photos", "Previous", "Next" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { useState } from "react";
@@ -234,7 +302,6 @@ export function English() {
         index={index}
         onIndexChange={setIndex}
         onOpenChange={() => setIndex(undefined)}
-        labels={{ previous: "Previous", next: "Next", close: "Close" }}
       />
     </div>
   );
@@ -246,9 +313,10 @@ export function English() {
 Lightbox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - The viewer keeps focus inside it while it's open, and closes on <kbd>Escape</kbd>.
-- Each photo shows its `alt` text as its text alternative, and is named by its place in the set, such as "2 of 6".
+- Each photo uses its `alt` text as its text alternative, and is named by its place in the set, such as "2 of 6", with or without the counter.
 - Every button has a name, and `labels` replaces each one, along with the viewer's other words.
 - The Arrow keys follow the reading direction, so the Left arrow moves to the next photo in a right-to-left page.
+- Swiping, pinching and double-clicking each have a button or a key beside them, so no reader needs a gesture.
 - The viewer's background, buttons and counter take their colors from your theme. The counter sits on its own dark backing, so it stays readable over any photo.
 
 Your part:
@@ -270,15 +338,27 @@ These keys work while the viewer is open:
 
 ## Styling
 
-Lightbox takes no `className`. The viewer renders outside your markup, and its parts carry the class names `yet-another-react-lightbox` gives them, starting `yarl__`. To change every viewer, target those classes in your `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to blur the page behind the viewer:
+`className` adds your classes to the viewer's root element while it's open, and `ref` reaches that element. The viewer renders outside your markup, so classes on a wrapper don't reach it:
+
+```tsx
+<Lightbox
+  className="backdrop-blur-sm"
+  photos={photos}
+  open={index !== undefined}
+  index={index}
+  onOpenChange={() => setIndex(undefined)}
+/>
+```
+
+The viewer's parts carry the class names `yet-another-react-lightbox` gives them, starting `yarl__`. To change every viewer, target those classes in your `overrides.css`; [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to round the corners of the photo on screen:
 
 ```css
-.yarl__container {
-  backdrop-filter: blur(4px);
+.yarl__slide img {
+  border-radius: var(--radius-md);
 }
 ```
 
-Lightbox is your own file in `ui/composites/lightbox.tsx`, so you can also edit it directly; the viewer's colors are set in `ui/composites/lightbox-shared.tsx`, installed beside it. To change Lightbox for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Lightbox is your own file in `ui/composites/lightbox.tsx`, so you can also edit it directly. The viewer itself is set up in `ui/composites/lightbox-shared.tsx`, installed beside it. To change Lightbox for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -288,7 +368,7 @@ Lightbox is your own file in `ui/composites/lightbox.tsx`, so you can also edit 
 
 ### Slots
 
-Lightbox has no `data-slot` parts, since `yet-another-react-lightbox` renders the viewer. Style it through the `yarl__` class names, as [Styling](#styling) shows.
+Lightbox has no `data-slot` parts, since `yet-another-react-lightbox` renders the viewer. Style it through `className` and the `yarl__` class names, as [Styling](#styling) shows.
 
 <SlotsTable item="lightbox" />
 
@@ -312,9 +392,6 @@ Lightbox reads these tokens from your [theme](/docs/theming/themes). The [Token 
 <Cards>
   <Card title="PhotoGrid" href="/docs/composites/photo-grid">
     Photos in rows that fill the width, which open into a Lightbox.
-  </Card>
-  <Card title="Modal" href="/docs/composites/modal">
-    A modal panel for one photo with your own content.
   </Card>
   <Card title="Image" href="/docs/base/image">
     One photo in the page, with its alt text required.

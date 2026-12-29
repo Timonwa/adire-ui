@@ -128,6 +128,25 @@ const meta = {
       control: "text",
       description: "The close button's accessible name",
     },
+    headingLevel: {
+      control: "select",
+      options: [1, 2, 3, 4, 5, 6],
+      description:
+        "The level of the title's heading. Match it to your page outline",
+    },
+    initialFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel opens",
+    },
+    finalFocus: {
+      control: false,
+      description: "A ref to the control to focus when the panel closes",
+    },
+    className: {
+      control: "text",
+      description: "Classes for the `<dialog>` element",
+    },
+    ref: { control: false, description: "A ref to the `<dialog>` element" },
   },
   parameters: { layout: "centered" },
   render: function Render(args) {
@@ -173,7 +192,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog", {
+    const dialog = await canvas.findByRole("alertdialog", {
       name: "Publish the “Indigo Wax” palette?",
     });
     await waitFor(() => expect(dialog).toBeVisible());
@@ -406,7 +425,7 @@ export const Acknowledgement: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     /* One answer, and it is the acknowledgement. */
     await waitFor(() =>
       expect(
@@ -428,11 +447,11 @@ export const WithoutACloseButton: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
     /* Still leaveable: hideClose takes the button away, not the ways out. */
     await userEvent.click(dialog);
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(canvas.queryByRole("alertdialog")).toBeNull());
   },
 };
 
@@ -446,7 +465,7 @@ export const BackdropIgnoresStrayClicks: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     await userEvent.click(dialog);
     await waitFor(() => expect(dialog).toBeVisible());
     await waitFor(() =>
@@ -472,7 +491,7 @@ export const MustBeAnswered: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = canvas.getByRole("dialog");
+    const dialog = canvas.getByRole("alertdialog");
     /* No close button offered, and Escape leaves it standing. */
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
     await userEvent.keyboard("{Escape}");
@@ -489,7 +508,7 @@ export const Confirming: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
 
     /* Every way out is shut while the action runs: dismissing mid-flight would
 		   abandon work the caller has already started. aria-disabled, not disabled, so
@@ -523,7 +542,7 @@ export const ConfirmWaits: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    await canvas.findByRole("dialog");
+    await canvas.findByRole("alertdialog");
     await expect(
       canvas.getByRole("button", { name: "Publish palette" }),
     ).toBeDisabled();
@@ -546,12 +565,14 @@ export const FocusStartsOnTheSafeAnswer: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    await canvas.findByRole("dialog");
+    await canvas.findByRole("alertdialog");
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus(),
     );
     /* Dismissible, so Escape is the platform's as usual. */
-    await expect(canvas.getByRole("dialog")).not.toHaveAttribute("closedby");
+    await expect(canvas.getByRole("alertdialog")).not.toHaveAttribute(
+      "closedby",
+    );
   },
 };
 
@@ -563,7 +584,7 @@ export const NamedForAssistiveTech: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     const described = dialog.getAttribute("aria-describedby");
     await expect(
       document.getElementById(described as string),
@@ -583,12 +604,12 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open dialog" });
     await userEvent.click(trigger);
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
 
     (dialog as HTMLDialogElement).close();
     await fireEvent(dialog, new Event("close"));
 
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(canvas.queryByRole("alertdialog")).toBeNull());
     await expect(trigger).toHaveFocus();
   },
 };
@@ -599,10 +620,10 @@ export const PageBehindIsInert: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open dialog" });
     await userEvent.click(trigger);
-    await canvas.findByRole("dialog");
+    await canvas.findByRole("alertdialog");
     /* Clicking the trigger behind the backdrop does nothing at all. */
     await userEvent.click(trigger, { pointerEventsCheck: 0 });
-    await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
   },
 };
 
@@ -614,7 +635,7 @@ export const PanelPaddingKeepsItOpen: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     await waitFor(() => expect(dialog).toBeVisible());
     const box = dialog.getBoundingClientRect();
     await userEvent.pointer({
@@ -623,7 +644,7 @@ export const PanelPaddingKeepsItOpen: Story = {
       coords: { clientX: box.left + 4, clientY: box.top + 4 },
     });
     await expect(args.onOpenChange).not.toHaveBeenCalled();
-    await expect(canvas.getByRole("dialog")).toBeVisible();
+    await expect(canvas.getByRole("alertdialog")).toBeVisible();
   },
 };
 
@@ -638,6 +659,71 @@ export const RefReachesTheDialog: Story = {
   },
 };
 
+/** With no body, the busy label is still announced, from a status region rendered from the start. */
+export const BusyIsAnnouncedWithoutABody: Story = {
+  render: function Render() {
+    const [busy, setBusy] = useState(false);
+    return (
+      <AlertDialog
+        open
+        busy={busy}
+        busyLabel="Publishing the pattern"
+        title="Publish the pattern?"
+        onOpenChange={() => {}}
+        onConfirm={() => setBusy(true)}
+        confirmLabel="Publish"
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const dialog = await canvas.findByRole("alertdialog");
+    const status = within(dialog).getByRole("status");
+    await expect(status).toHaveTextContent(/^$/);
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Publish" }),
+    );
+    await waitFor(() =>
+      expect(status).toHaveTextContent("Publishing the pattern"),
+    );
+  },
+};
+
+/** Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button. */
+export const CancelReportsItsReason: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    const [reason, setReason] = useState("");
+    return (
+      <>
+        <output data-testid="reason">{reason}</output>
+        <AlertDialog
+          open={open}
+          title="Delete the pattern?"
+          onOpenChange={(next, why) => {
+            setOpen(next);
+            setReason(why ?? "");
+          }}
+          onConfirm={() => {}}
+          confirmLabel="Delete"
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("alertdialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    );
+    await waitFor(() =>
+      expect(within(canvasElement).getByTestId("reason")).toHaveTextContent(
+        "cancel",
+      ),
+    );
+  },
+};
+
 /** In right-to-left the close button sits at the panel's left, and the answers at its left end. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
@@ -645,7 +731,7 @@ export const RightToLeft: Story = {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("dialog");
+    const dialog = await canvas.findByRole("alertdialog");
     await waitFor(() => expect(dialog).toBeVisible());
     const middle = (element: Element) => {
       const box = element.getBoundingClientRect();

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
   DataTable,
   DataTableFilter,
@@ -16,6 +16,7 @@ import {
 } from "@/ui/composites/data-table-firebase";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
+import { DATA_TABLE_VARIANTS } from "@/ui/composites/data-table-firebase";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import {
   getFilterValues,
@@ -213,6 +214,10 @@ const meta = {
     stickyHeader: false,
   },
   argTypes: {
+    locale: {
+      control: "text",
+      description: "The locale numbers are written in, such as de-DE",
+    },
     columns: { control: false, description: "The columns, in order" },
     rows: { control: false, description: "The rows to show" },
     rowKey: {
@@ -274,9 +279,45 @@ const meta = {
         "Called with the next sort when a sortable header is clicked",
     },
     loading: {
-      control: "boolean",
+      control: "inline-radio",
+      options: [false, true, "skeleton"],
       description:
-        "Shows a loading state in place of the rows, for the first fetch",
+        "Shows a loading state in place of the rows, for the first fetch; `skeleton` draws placeholder rows",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...DATA_TABLE_VARIANTS],
+      description:
+        "Frames the table and fills its header, or draws only its rules",
+    },
+    onRowAction: {
+      control: false,
+      description: "Called with a row when the reader presses it",
+    },
+    hiddenColumns: {
+      control: false,
+      description: "The ids of the hidden columns, to control which show",
+    },
+    defaultHiddenColumns: {
+      control: false,
+      description: "The ids of the columns hidden at first",
+    },
+    onHiddenColumnsChange: {
+      control: false,
+      description:
+        "Called with the hidden column ids as the reader changes them",
+    },
+    columnWidths: {
+      control: false,
+      description: "Each resized column's width in pixels, to control them",
+    },
+    onColumnWidthsChange: {
+      control: false,
+      description: "Called with every resized column's width",
+    },
+    selectionActions: {
+      control: false,
+      description: "Returns the actions for the selected rows, shown in a bar",
     },
     empty: { control: false, description: "Replaces the empty state" },
     stickyHeader: {
@@ -593,6 +634,73 @@ export const Skeleton: Story = {
     /* Decoration throughout: the whole thing is hidden from assistive tech,
 		   which hears the region's aria-busy instead. */
     await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** `plain` draws only the rules between rows, for a table inside a card that already frames it. */
+export const Plain: Story = {
+  args: { variant: "plain" },
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="data-table"]',
+    );
+    await expect(frame).not.toBeNull();
+    await expect(getComputedStyle(frame as HTMLElement).borderTopWidth).toBe(
+      "0px",
+    );
+  },
+};
+
+/** Columns marked `hideable` show in a columns menu, where the reader shows or hides them. */
+export const HideableColumns: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.rowHeader ? column : { ...column, hideable: true },
+    ),
+    defaultHiddenColumns: ["author"],
+    onHiddenColumnsChange: fn(),
+  },
+};
+
+/** Columns marked `resizable` get a handle on their header's edge, which drags or takes the arrow keys. */
+export const ResizableColumns: Story = {
+  args: {
+    columns: COLUMNS.map((column) => ({ ...column, resizable: true })),
+    onColumnWidthsChange: fn(),
+  },
+};
+
+/** While rows are selected, a bar above them shows the count and the actions for them. */
+export const SelectionActions: Story = {
+  render: function Render(args) {
+    const [ids, setIds] = useState<string[]>(["1", "3"]);
+    return (
+      <PaletteTable
+        {...args}
+        selectedIds={ids}
+        onSelectionChange={setIds}
+        rowLabel={(palette) => `Select ${palette.name}`}
+        selectionActions={(selected) => (
+          <Button size="sm" variant="outline" onClick={() => setIds([])}>
+            Archive {selected.length}
+          </Button>
+        )}
+      />
+    );
+  },
+};
+
+/** `onRowAction` makes each row a button that covers the row, such as to open its details. */
+export const RowAction: Story = {
+  args: { onRowAction: fn() },
+};
+
+/** `center` for short marks, such as a status, beside `start` text and `end` numbers. */
+export const CenteredColumn: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, align: "center" } : column,
+    ),
   },
 };
 
@@ -1509,6 +1617,178 @@ export const RowLinkFocusShows: Story = {
     const ring = getComputedStyle(link.closest("tr")!);
     await expect(ring.outlineStyle).toBe("solid");
     await expect(ring.outlineWidth).toBe("2px");
+  },
+};
+
+/** A row action runs from a press or from Enter on its button, and only rows that respond get the hover tint. */
+export const RowActionRuns: Story = {
+  args: { onRowAction: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Resist" });
+    await userEvent.click(button);
+    await expect(args.onRowAction).toHaveBeenLastCalledWith(PALETTES[1]);
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onRowAction).toHaveBeenCalledTimes(2);
+    await expect(button.closest("tr")?.className).toContain(
+      "hover:bg-neutral-soft",
+    );
+  },
+};
+
+/** Rows that respond to nothing take no hover tint, so a tint never promises a press. */
+export const PlainRowsTakeNoHoverTint: Story = {
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getAllByRole("row")[1];
+    await expect(row?.className).not.toContain("hover:bg-neutral-soft");
+  },
+};
+
+/** A region that doesn't scroll takes no tab stop; one that does, does. */
+export const RegionTabStopOnlyWhenScrolling: Story = {
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", {
+      name: "Recent palettes",
+    });
+    await waitFor(() => expect(region).not.toHaveAttribute("tabindex"));
+  },
+};
+
+/** The columns menu hides a column, and the header leaves the table with it. */
+export const ColumnsMenuHidesAColumn: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.rowHeader ? column : { ...column, hideable: true },
+    ),
+    onHiddenColumnsChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("columnheader", { name: /Author/ }),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    await userEvent.click(
+      await within(document.body).findByRole("menuitemcheckbox", {
+        name: "Author",
+      }),
+    );
+    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith([
+      "author",
+    ]);
+    await waitFor(() =>
+      expect(canvas.queryByRole("columnheader", { name: /Author/ })).toBeNull(),
+    );
+    /* The row header column is never offered, so a row can't lose its name. */
+    await expect(
+      within(document.body).queryByRole("menuitemcheckbox", {
+        name: "Palette",
+      }),
+    ).toBeNull();
+  },
+};
+
+/** A resize handle widens its column from the keyboard, toward the end of the row. */
+export const ResizerTakesTheArrowKeys: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "author" ? { ...column, resizable: true } : column,
+    ),
+    onColumnWidthsChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("separator", { name: "Resize Author" });
+    const header = canvas.getByRole("columnheader", { name: /Author/ });
+    const before = header.getBoundingClientRect().width;
+    handle.focus();
+    const towardEnd =
+      document.documentElement.dir === "rtl" ? "{ArrowLeft}" : "{ArrowRight}";
+    await userEvent.keyboard(towardEnd);
+    await userEvent.keyboard(towardEnd);
+    await expect(args.onColumnWidthsChange).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(header.getBoundingClientRect().width).toBeGreaterThan(before),
+    );
+  },
+};
+
+/** The skeleton keeps the table's shape while the first rows load, and says so to screen readers. */
+export const SkeletonSaysItIsLoading: Story = {
+  args: { loading: "skeleton" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table-skeleton"]'),
+    ).not.toBeNull();
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** `className` reaches the same root while loading and empty as it does with rows. */
+export const OneRootInEveryState: Story = {
+  args: { rows: [], className: "palette-table" },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table"]'),
+    ).toHaveClass("palette-table");
+  },
+};
+
+/** `rowHref` with no `rowHeader` column has nowhere to put the link, so it warns in development. */
+export const RowLinkWithoutARowHeaderWarns: Story = {
+  args: {
+    columns: COLUMNS.map((column) => ({ ...column, rowHeader: false })),
+    rowHref: () => "#",
+  },
+  beforeEach: () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mockRestore();
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("rowHeader"),
+      ),
+    );
+  },
+};
+
+/** A column with `sortDescFirst` sorts descending on its first click, so "most installs first" takes one click. */
+export const DescendingFirst: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "installs" ? { ...column, sortDescFirst: true } : column,
+    ),
+    onSortChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      columnId: "installs",
+      direction: "desc",
+    });
+  },
+};
+
+/** `locale` writes the range line's numbers in the reader's language, here German. */
+export const RangeFollowsTheLocale: Story = {
+  args: {
+    rows: MANY_PALETTES.slice(0, 5),
+    hasPreviousPage: false,
+    hasNextPage: true,
+    totalCount: 12500,
+    page: 1,
+    pageSize: 5,
+    locale: "de-DE",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
+      "1–5 of 12.500",
+    );
   },
 };
 

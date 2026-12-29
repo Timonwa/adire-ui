@@ -5,7 +5,7 @@ import type { ElementType, ReactNode } from "react";
 import { Select } from "@/ui/composites/select";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
-import { clampNumber, formatCount } from "@/lib/utils/number";
+import { clampNumber, DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
 import {
   DEFAULT_PAGINATION_LABELS,
   Pagination,
@@ -18,26 +18,37 @@ import {
 export interface PagingLabels extends Omit<PaginationLabels, "summary"> {
   /** The rows-per-page control's label. */
   pageSize: string;
-  /** The line saying which rows show, given the first and last row and the total, which is `undefined` when your API reports none. */
+  /** The line saying which rows show, given the first and last row and the total, which is `undefined` when your API reports none. Both rows are `0` on an empty page. */
   range: (from: number, to: number, total: number | undefined) => string;
 }
 
+/** The paging's English words with numbers written in `locale`, which `labels` replaces one by one. */
+export function getPagingLabels(locale: string = DEFAULT_LOCALE): PagingLabels {
+  return {
+    previous: DEFAULT_PAGINATION_LABELS.previous,
+    next: DEFAULT_PAGINATION_LABELS.next,
+    previousText: DEFAULT_PAGINATION_LABELS.previousText,
+    nextText: DEFAULT_PAGINATION_LABELS.nextText,
+    first: DEFAULT_PAGINATION_LABELS.first,
+    last: DEFAULT_PAGINATION_LABELS.last,
+    page: DEFAULT_PAGINATION_LABELS.page,
+    pageSize: "Rows per page",
+    /* Grouped digits in `locale` ("1,001–1,010 of 12,500"), the same on server and browser. */
+    range: (from, to, total) => {
+      /* An empty page shows no span, never "11–10". */
+      if (to === 0)
+        return total === undefined
+          ? "No rows"
+          : `0 of ${formatCount(total, locale)}`;
+      return total === undefined
+        ? `${formatCount(from, locale)}\u2013${formatCount(to, locale)}`
+        : `${formatCount(from, locale)}\u2013${formatCount(to, locale)} of ${formatCount(total, locale)}`;
+    },
+  };
+}
+
 /** The paging's English words, which `labels` replaces one by one. */
-export const DEFAULT_PAGING_LABELS: PagingLabels = {
-  previous: DEFAULT_PAGINATION_LABELS.previous,
-  next: DEFAULT_PAGINATION_LABELS.next,
-  previousText: DEFAULT_PAGINATION_LABELS.previousText,
-  nextText: DEFAULT_PAGINATION_LABELS.nextText,
-  first: DEFAULT_PAGINATION_LABELS.first,
-  last: DEFAULT_PAGINATION_LABELS.last,
-  page: DEFAULT_PAGINATION_LABELS.page,
-  pageSize: "Rows per page",
-  /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
-  range: (from, to, total) =>
-    total === undefined
-      ? `${formatCount(from)}\u2013${formatCount(to)}`
-      : `${formatCount(from)}\u2013${formatCount(to)} of ${formatCount(total)}`,
-};
+export const DEFAULT_PAGING_LABELS: PagingLabels = getPagingLabels();
 
 /** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
@@ -94,6 +105,11 @@ export interface PagingProps {
   linkAs?: ElementType;
   /** Leaves out the line saying which rows show. The range is still announced after each move. */
   hideRange?: boolean;
+  /**
+   * The locale the range line writes its numbers in, such as `"de-DE"` for "1.001–1.010".
+   * @default DEFAULT_LOCALE, fixed so your server and the reader's browser agree
+   */
+  locale?: string;
   /**
    * The paging's words, to replace any of the English defaults, such as for translation.
    * @default DEFAULT_PAGING_LABELS
@@ -157,6 +173,8 @@ export function usePaging<Item>(
   const [move, setMove] = useState<{
     first: Item | undefined;
     pageSize: number;
+    from: number;
+    to: number;
   }>();
   const [announcement, setAnnouncement] = useState<ReactNode>("");
 
@@ -180,10 +198,9 @@ export function usePaging<Item>(
   const pageItems = controlled
     ? items
     : items.slice((current - 1) * pageSize, current * pageSize);
-  const from = !isTotalKnown || total > 0 ? (current - 1) * pageSize + 1 : 0;
-  const to = controlled
-    ? (current - 1) * pageSize + items.length
-    : Math.min(current * pageSize, total);
+  /* A page with no items has no span: a server page past the end would read "11–10". */
+  const from = pageItems.length > 0 ? (current - 1) * pageSize + 1 : 0;
+  const to = pageItems.length > 0 ? from + pageItems.length - 1 : 0;
   const range = (labels?.range ?? DEFAULT_PAGING_LABELS.range)(
     from,
     to,
@@ -193,9 +210,15 @@ export function usePaging<Item>(
   /* Announced when the items change, not when the page number does: a server host sets
      the page before its rows arrive, and the range should be said once they have (4.1.3). */
   const first = pageItems[0];
-  if (move && (move.first !== first || move.pageSize !== pageSize)) {
-    setMove(undefined);
-    setAnnouncement(range);
+  if (move) {
+    if (move.first !== first || move.pageSize !== pageSize) {
+      setMove(undefined);
+      setAnnouncement(range);
+    } else if (current !== move.from && current !== move.to) {
+      /* The page went somewhere the reader didn't ask for, such as a reset, so the
+         pending move is dropped rather than announced against the wrong rows later. */
+      setMove(undefined);
+    }
   }
 
   return {
@@ -210,12 +233,15 @@ export function usePaging<Item>(
     range,
     announcement,
     setPage: (next) => {
-      setMove({ first, pageSize });
+      setMove({ first, pageSize, from: current, to: next });
+      /* Cleared, so the same range said again after a move is still heard. */
+      setAnnouncement("");
       if (!controlled) setOwnPage(next);
       onPageChange?.(next);
     },
     setPageSize: (next) => {
-      setMove({ first, pageSize });
+      setMove({ first, pageSize, from: current, to: 1 });
+      setAnnouncement("");
       setPageSizeState(next);
       /* Page four of a ten-a-page list is off the end at fifty a page. */
       if (!controlled) setOwnPage(1);
@@ -304,9 +330,10 @@ export function PageBar<Item>({
           </span>
         )}
         {!hideRange && (
-          <p {...slots?.count} className="tabular-nums">
+          /* A bdi, so a right-to-left page keeps "11–20 of 41" in its own order. */
+          <bdi {...slots?.count} className="block tabular-nums">
             {paging.range}
-          </p>
+          </bdi>
         )}
       </div>
 

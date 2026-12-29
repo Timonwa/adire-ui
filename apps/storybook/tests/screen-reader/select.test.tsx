@@ -54,12 +54,13 @@ it("reads the description after the name", async () => {
   );
 });
 
-it("reads the error with the field, marks it invalid, and reads it as an alert", async () => {
+it("reads the error with the field and marks it invalid, never as an alert", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[1]).toBe(
     "combobox, Dye, Choose the dye before you start the batch., has popup listbox, not expanded, 1 control, invalid",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads required, busy and disabled from the field", async () => {

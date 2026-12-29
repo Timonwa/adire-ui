@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import { IconTile } from "@/ui/base/icon-tile";
-import { IconButton } from "@/ui/base/icon-button";
+import { CopyButton } from "@/ui/base/copy-button";
 import { StatePanel, type StatePanelProps } from "@/ui/composites/state-shared";
 
 /* Lucide `triangle-alert`. */
@@ -25,39 +25,6 @@ const DEFAULT_ICON = (
   </svg>
 );
 
-/* Lucide `copy`. */
-const COPY_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-  </svg>
-);
-
-/* Lucide `check`. */
-const COPIED_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-
-const COPIED_RESET_MS = 2000;
-
 /** ErrorState's props: the shared panel props, plus the icon, retry button and details. */
 export interface ErrorStateProps extends StatePanelProps {
   /**
@@ -68,6 +35,8 @@ export interface ErrorStateProps extends StatePanelProps {
   icon?: ReactNode | false;
   /** Shows a retry button before any other actions, and runs when it's pressed. */
   onRetry?: () => void;
+  /** Shows the retry button's spinner and ignores presses, while the retry runs. It stays focusable. */
+  retrying?: boolean;
   /** Technical detail, such as a stack trace or request id, in a closed disclosure under the description. Text gets a copy button. */
   details?: ReactNode;
   /**
@@ -97,18 +66,6 @@ export const DEFAULT_ERROR_STATE_LABELS: ErrorStateLabels = {
   copied: "Copied",
 };
 
-/* As @timonwa/app-utilities' copyTextToClipboard: false when unsupported, denied or not
-   in a browser. */
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (typeof navigator === "undefined" || !navigator.clipboard) return false;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /* Pressing Retry usually replaces this panel, and the focused button with it. Put focus
    on what renders next (its heading with `tabIndex={-1}`, or its first control), so a
    keyboard user isn't sent back to the top of the page. */
@@ -121,6 +78,7 @@ export function ErrorState({
   size = "md",
   media,
   onRetry,
+  retrying = false,
   details,
   labels: labelOverrides,
   title = "Something went wrong",
@@ -129,32 +87,10 @@ export function ErrorState({
 	   list that was simply never filled. */
   live = "polite",
   actions,
+  children,
   ...props
 }: ErrorStateProps) {
   const labels = { ...DEFAULT_ERROR_STATE_LABELS, ...labelOverrides };
-  const [isCopied, setIsCopied] = useState(false);
-  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const isMounted = useRef(false);
-
-  useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-      clearTimeout(resetTimer.current);
-    };
-  }, []);
-
-  /* As @timonwa/react-hooks' useCopyFeedback. A refused clipboard leaves the label
-     alone: the text is on screen and selectable, so nothing is lost. */
-  const copy = async (text: string) => {
-    const isSaved = await copyTextToClipboard(text);
-    // A copy that resolves after unmount has nothing left to flag.
-    if (!isSaved || !isMounted.current) return;
-    clearTimeout(resetTimer.current);
-    setIsCopied(true);
-    resetTimer.current = setTimeout(() => setIsCopied(false), COPIED_RESET_MS);
-  };
-
   return (
     <StatePanel
       /* The panel: its icon, words, details and actions in one centered stack. */
@@ -193,7 +129,13 @@ export function ErrorState({
         onRetry || actions ? (
           <>
             {onRetry && (
-              <Button variant="outline" tone="neutral" onClick={onRetry}>
+              <Button
+                variant="outline"
+                tone="neutral"
+                size={size}
+                loading={retrying}
+                onClick={onRetry}
+              >
                 {labels.retry}
               </Button>
             )}
@@ -203,6 +145,7 @@ export function ErrorState({
       }
       {...props}
     >
+      {children}
       {details && (
         <details
           /* The disclosure holding `details`, closed until the reader opens it. */
@@ -251,22 +194,12 @@ export function ErrorState({
             {/* Only text can be put on the clipboard; a `details` of nodes
 						    is left to be selected by hand. */}
             {typeof details === "string" && (
-              <>
-                <IconButton
-                  label={isCopied ? labels.copied : labels.copy}
-                  size="xs"
-                  variant="ghost"
-                  className="absolute end-1.5 top-1.5"
-                  onClick={() => void copy(details)}
-                >
-                  {isCopied ? COPIED_ICON : COPY_ICON}
-                </IconButton>
-                {/* Announced here, not by the button: a focused button's changed
-								    label is not reliably read out. */}
-                <span role="status" className="sr-only">
-                  {isCopied ? labels.copied : ""}
-                </span>
-              </>
+              <CopyButton
+                value={details}
+                labels={{ copy: labels.copy, copied: labels.copied }}
+                size="xs"
+                className="absolute end-1.5 top-1.5"
+              />
             )}
           </div>
         </details>

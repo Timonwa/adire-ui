@@ -1,6 +1,6 @@
 ---
 title: "Card"
-description: "Groups content about one subject on a surface, with parts for an image, a header, a body and a footer. With `href`, the whole card is one link."
+description: "A surface that groups content about one subject, built from a header, title, description, body, image and footer, that can be one link."
 ---
 
 ```tsx preview
@@ -12,16 +12,15 @@ import {
   CardTitle,
 } from "@/ui/composites/card";
 
-export default function WorkshopCard() {
+export default function Workshop() {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-80">
       <CardHeader>
         <CardTitle>Adire workshop</CardTitle>
-        <CardDescription>Abeokuta, Saturday at 10am</CardDescription>
+        <CardDescription>Lagos, Saturday at 10am</CardDescription>
       </CardHeader>
       <CardBody>
-        Fold, tie and dip your own cloth in indigo. Raffia and cloth are
-        provided.
+        Learn to dye a cloth from start to finish, with materials included.
       </CardBody>
     </Card>
   );
@@ -41,188 +40,122 @@ import {
   Card,
   CardBody,
   CardDescription,
-  CardFooter,
   CardHeader,
-  CardImage,
   CardTitle,
 } from "@/ui/composites/card";
 ```
 
-Put the parts inside Card in the order they show: CardImage at the top, then CardHeader holding CardTitle and CardDescription, then CardBody, then CardFooter. Use only the parts a card needs:
+Put the parts inside a Card in the order they show:
 
 ```tsx
 <Card>
-  <CardImage>
-    <img src="/cloth/indigo.jpg" alt="Indigo cloth on a line" />
-  </CardImage>
   <CardHeader>
     <CardTitle>Adire workshop</CardTitle>
-    <CardDescription>Abeokuta, Saturday at 10am</CardDescription>
+    <CardDescription>Lagos, Saturday at 10am</CardDescription>
   </CardHeader>
-  <CardBody>Fold, tie and dip your own cloth in indigo.</CardBody>
-  <CardFooter>Ada's dye works</CardFooter>
+  <CardBody>Learn to dye a cloth from start to finish.</CardBody>
 </Card>
 ```
 
-Card renders a `<div>` that stacks its parts with the same gap as its padding. CardImage reaches past the padding to the card's top and side edges. CardTitle renders an `<h3>`; set its `headingLevel` to fit your page's outline. Card uses no state, so a server component can render it.
+Card renders a `<div>` that stacks its parts with a gap between them. It defaults to the `soft` variant in the `neutral` tone, which is your theme's card surface. The parts are separate exports, so a server component can render every one of them.
 
 ## When to use it
 
-Use Card to group content about one subject, such as a product, a person or an event. Cards often sit in a grid of cards that look alike. These do nearby jobs:
+Use Card to group content about one subject, such as a product, a workshop or a dyer's profile, often in a grid of cards. These do nearby jobs:
 
-- **[CardGrid](/docs/composites/card-grid)** lays out a list of records as cards, with paging and empty and loading states.
-- **[Accordion](/docs/composites/accordion)** shows sections the reader opens one at a time.
-- **[Alert](/docs/composites/alert)** shows a message about something that happened, with a status tone and an icon.
+- **[CardGrid](/docs/composites/card-grid)** lays out a list of cards with paging and an empty state.
+- **[Alert](/docs/composites/alert)** carries a message with a status, rather than content.
+- **[Banner](/docs/composites/banner)** is built on Card, for news about the whole site.
 
 ## Examples
 
 ### Choose a variant
 
-`variant` sets how the card is painted: `solid` fills it, `soft`, the default, tints it, and `outline` draws its border on your theme's surface color.
+`variant` sets how the card is painted:
+
+- `soft`, the default, tints it. In the `neutral` tone, it's your theme's card surface.
+- `solid` fills it with the tone.
+- `outline` draws a border on your theme's surface.
+- `raised` is your theme's opaque raised surface with a border.
+- `ghost` has no surface, only the padding.
 
 ```tsx preview
 import { Card } from "@/ui/composites/card";
 
 export default function Variants() {
   return (
-    <div className="grid w-full gap-3 sm:grid-cols-3">
+    <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
+      <Card variant="soft">soft</Card>
       <Card variant="solid" tone="primary">
-        Solid
+        solid
       </Card>
-      <Card variant="soft" tone="primary">
-        Soft
-      </Card>
-      <Card variant="outline" tone="primary">
-        Outline
-      </Card>
+      <Card variant="outline">outline</Card>
+      <Card variant="raised">raised</Card>
+      <Card variant="ghost">ghost</Card>
     </div>
   );
 }
 ```
+
+Some themes draw the card surface translucent, so the page shows through a `soft` card. Use `raised` where a card must be opaque, such as over a photo.
 
 ### Choose a tone
 
-`tone` picks the color family, from `neutral`, the default, to `info`. A `soft` card in `neutral` is your theme's card surface, read from its card tokens. Every variant takes every tone.
+`tone` sets the color family, from `primary` to `info`. It defaults to `neutral`. `raised` and `ghost` take no tone:
 
 ```tsx preview
 import { Card } from "@/ui/composites/card";
-
-const TONES = [
-  "primary",
-  "secondary",
-  "neutral",
-  "success",
-  "warning",
-  "danger",
-  "info",
-] as const;
 
 export default function Tones() {
   return (
-    <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
-      {TONES.map((tone) => (
-        <Card key={tone} tone={tone}>
-          {tone}
-        </Card>
-      ))}
+    <div className="grid w-full grid-cols-3 gap-3">
+      <Card tone="primary">primary</Card>
+      <Card tone="secondary">secondary</Card>
+      <Card tone="neutral">neutral</Card>
     </div>
   );
 }
 ```
 
-### Set the padding
+Don't show meaning by tone alone; say it in the card's text too.
 
-`size` sets the card's padding, from `xs` to `3xl`. It defaults to `md`. The gap between the parts follows the padding, so a card's spacing stays even at every size.
+### Set the padding, corners and shadow
 
-```tsx preview
-import { Card } from "@/ui/composites/card";
-
-const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
-
-export default function Sizes() {
-  return (
-    <div className="grid w-full gap-3">
-      {SIZES.map((size) => (
-        <Card key={size} size={size}>
-          {size}
-        </Card>
-      ))}
-    </div>
-  );
-}
-```
-
-### Round the corners
-
-`radius` sets the corners, from `none` to `full`. It defaults to `lg`. Content that reaches the card's edge, such as a CardImage, is clipped to them. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+`size` sets the padding, from `xs` to `3xl`, and defaults to `md`. `radius` sets the corners, from `none` to `full`, and defaults to `lg`. `elevation` adds a shadow from your theme, from `1` to `4`:
 
 ```tsx preview
 import { Card } from "@/ui/composites/card";
 
-const RADII = [
-  "none",
-  "xs",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-  "2xl",
-  "3xl",
-  "full",
-] as const;
-
-export default function Radii() {
+export default function Looks() {
   return (
     <div className="grid w-full grid-cols-3 gap-3">
-      {RADII.map((radius) => (
-        <Card key={radius} radius={radius}>
-          {radius}
-        </Card>
-      ))}
+      <Card size="sm" radius="sm">
+        Compact
+      </Card>
+      <Card size="lg" radius="2xl">
+        Roomy
+      </Card>
+      <Card variant="raised" elevation="2">
+        Lifted
+      </Card>
     </div>
   );
 }
 ```
 
-### Add a shadow
-
-`elevation` adds a shadow from your theme's ramp, from `1` to `4`. It defaults to `none`. The default `soft` `neutral` card already has your theme's card shadow, so this example uses `outline` cards.
-
-```tsx preview
-import { Card } from "@/ui/composites/card";
-
-const ELEVATIONS = ["none", "1", "2", "3", "4"] as const;
-
-export default function Elevations() {
-  return (
-    <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-5">
-      {ELEVATIONS.map((elevation) => (
-        <Card key={elevation} variant="outline" elevation={elevation}>
-          {elevation}
-        </Card>
-      ))}
-    </div>
-  );
-}
-```
+The `soft` `neutral` card already has your theme's card shadow, so it needs no `elevation`.
 
 ### Add an image
 
-CardImage holds media at the top of the card. It reaches past the card's padding to the top and side edges. The card clips it to its corners, so the image needs no radius of its own.
+`CardImage` holds media at the top of the card, such as an image. It reaches past the card's padding to its top and side edges, and the card clips it to its corners:
 
 ```tsx preview
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardImage,
-  CardTitle,
-} from "@/ui/composites/card";
+import { Card, CardBody, CardImage, CardTitle } from "@/ui/composites/card";
 import { clothPhoto } from "./cloth-photo";
 
-export default function WithAnImage() {
+export default function WithImage() {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-72">
       <CardImage>
         <img
           src={clothPhoto}
@@ -230,42 +163,50 @@ export default function WithAnImage() {
           className="aspect-video w-full object-cover"
         />
       </CardImage>
-      <CardHeader>
-        <CardTitle>Moon and stars</CardTitle>
-        <CardDescription>Dyed by Grace Hopper</CardDescription>
-      </CardHeader>
+      <CardBody>
+        <CardTitle>Adire workshop</CardTitle>
+      </CardBody>
     </Card>
   );
 }
 ```
 
-### Add an action to the header
+### Lay the card out across
 
-`action` on CardHeader shows at the end of the header row, beside the title and description. Use it for a price, a Badge or a menu button.
+`orientation="horizontal"` puts the parts side by side. A `CardImage` then sits at the card's start, a third of its width, reaching its top, bottom and start edges:
 
 ```tsx preview
 import {
   Card,
+  CardBody,
   CardDescription,
-  CardHeader,
+  CardImage,
   CardTitle,
 } from "@/ui/composites/card";
+import { clothPhoto } from "./cloth-photo";
 
-export default function HeaderAction() {
+export default function Across() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader action={<span className="font-semibold">₦24,000</span>}>
-        <CardTitle>Folded squares</CardTitle>
-        <CardDescription>Two yards, deep indigo</CardDescription>
-      </CardHeader>
+    <Card orientation="horizontal" className="w-full max-w-md">
+      <CardImage>
+        <img
+          src={clothPhoto}
+          alt="Indigo cloth printed with white circles"
+          className="aspect-square h-full w-full object-cover"
+        />
+      </CardImage>
+      <CardBody>
+        <CardTitle>Adire workshop</CardTitle>
+        <CardDescription>Lagos, Saturday at 10am</CardDescription>
+      </CardBody>
     </Card>
   );
 }
 ```
 
-### Add a footer
+### Add an action and a footer
 
-CardFooter is a row at the bottom of the card for actions or details. It wraps onto more lines when it runs out of room. `divided` draws a rule above it across the card's full width. CardBody grows to fill the card, so in a row of cards stretched to one height, every footer sits at the bottom.
+`CardHeader`'s `action` shows at the end of the header row, beside the title, such as a price, a badge or a menu button. `CardFooter` is a row at the bottom for actions or details, which wraps when it runs out of room. `divided` draws a rule above it across the card's full width:
 
 ```tsx preview
 import {
@@ -276,26 +217,24 @@ import {
   CardTitle,
 } from "@/ui/composites/card";
 
-export default function WithAFooter() {
+export default function ActionAndFooter() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Stitched waves</CardTitle>
+    <Card className="w-80">
+      <CardHeader action={<span className="font-semibold">₦24,000</span>}>
+        <CardTitle>Folded squares</CardTitle>
       </CardHeader>
-      <CardBody>
-        Stitched by hand before dyeing, so the lines stay white.
-      </CardBody>
+      <CardBody>Two yards, deep indigo, folded and tied by hand.</CardBody>
       <CardFooter divided>Ada's dye works, Abeokuta</CardFooter>
     </Card>
   );
 }
 ```
 
+`CardBody` grows to fill the card, so footers line up at the bottom of cards stretched to one height in a grid.
+
 ### Make the whole card a link
 
-`href` makes the whole card one link, so its title, image and text are one Tab stop. A linked card lifts and takes a shadow on hover. A link can't hold another link or a button, so a card with its own controls leaves `href` off and links its title instead.
-
-`linkAs` replaces the link for one card: `linkAs="a"` lets the browser handle the address instead of your router.
+`href` turns the whole card into one link, through your router's link, so its title, image and text are one Tab stop. `linkAs` sets the link component for one card:
 
 ```tsx preview
 import {
@@ -307,62 +246,50 @@ import {
 
 export default function LinkedCard() {
   return (
-    <Card href="#" className="w-full max-w-sm">
+    <Card href="#" className="w-80">
       <CardHeader>
-        <CardTitle>Moon and stars</CardTitle>
-        <CardDescription>See the pattern and its dyer</CardDescription>
+        <CardTitle>Adire workshop</CardTitle>
+        <CardDescription>Lagos, Saturday at 10am</CardDescription>
       </CardHeader>
     </Card>
   );
 }
 ```
 
+A link can't hold another link or a button. When a card needs its own controls, leave `href` off and put a link on its title instead.
+
 ### Choose the element
 
-`as` sets the element a card renders when it has no `href`. Use `article` for content that stands alone, such as a post. Use `li` for cards inside a list, so a screen reader announces how many there are:
+`as` sets the element the card renders when it has no `href`, such as `article` for content that stands on its own, or `li` inside a list:
 
-```tsx preview
-import { Card, CardTitle } from "@/ui/composites/card";
-
-const PATTERNS = ["Moon and stars", "Stitched waves", "Folded squares"];
-
-export default function CardsInAList() {
-  return (
-    <ul role="list" className="grid w-full gap-3 sm:grid-cols-3">
-      {PATTERNS.map((pattern) => (
-        <Card key={pattern} as="li">
-          <CardTitle>{pattern}</CardTitle>
-        </Card>
-      ))}
-    </ul>
-  );
-}
+```tsx
+<ul role="list" className="grid gap-3">
+  {workshops.map((workshop) => (
+    <Card as="li" key={workshop.id}>
+      <CardTitle>{workshop.name}</CardTitle>
+    </Card>
+  ))}
+</ul>
 ```
 
-`role="list"` keeps the list's meaning in Safari, which drops it from a `<ul>` styled with `list-none`, as Tailwind CSS's base styles do.
+`CardTitle` is a heading at `headingLevel`, which defaults to `3`. Set it to fit your page outline, and use the same level for every card in a list.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the title and description start at the right, and a header's `action` sits at the left. This example uses Arabic text: "Folded squares", "Two yards, deep indigo" and "Stitched by hand before dyeing". `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
+In a right-to-left (RTL) layout, the title starts at the right and a header's `action`, here a price, sits at the left. In a horizontal card, the image sits at the right.
+
+This example's Arabic title says "Adire workshop", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/ui/composites/card";
+import { Card, CardHeader, CardTitle } from "@/ui/composites/card";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar" className="w-full max-w-sm">
-      <Card>
-        <CardHeader action={<span className="font-semibold">٢٤٬٠٠٠ ₦</span>}>
-          <CardTitle>مربعات مطوية</CardTitle>
-          <CardDescription>ياردتان، نيلي داكن</CardDescription>
+    <div dir="rtl" lang="ar">
+      <Card className="w-72">
+        <CardHeader action={<span className="font-semibold">₦24,000</span>}>
+          <CardTitle>ورشة أديري</CardTitle>
         </CardHeader>
-        <CardBody>مخيطة باليد قبل الصباغة.</CardBody>
       </Card>
     </div>
   );
@@ -370,15 +297,11 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <div className="w-full max-w-sm">
-      <Card>
-        <CardHeader action={<span className="font-semibold">₦24,000</span>}>
-          <CardTitle>Folded squares</CardTitle>
-          <CardDescription>Two yards, deep indigo</CardDescription>
-        </CardHeader>
-        <CardBody>Stitched by hand before dyeing.</CardBody>
-      </Card>
-    </div>
+    <Card className="w-72">
+      <CardHeader action={<span className="font-semibold">₦24,000</span>}>
+        <CardTitle>Adire workshop</CardTitle>
+      </CardHeader>
+    </Card>
   );
 }
 ```
@@ -388,23 +311,21 @@ export function English() {
 Card handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - Without `href`, Card renders a `<div>` with no role, or the element `as` names, such as `<article>` or `<li>`.
-- With `href`, the whole card is one link, so it's one Tab stop, and a screen reader reads its text as the link's name.
-- A linked card's focus ring is a 2px outline in your theme's `--border-focus`, drawn around the whole card on keyboard focus.
-- CardTitle renders a real heading at `headingLevel`, so the card appears in a screen reader's list of headings.
+- With `href`, the whole card is one link and one Tab stop, and a screen reader reads its text as the link's name.
+- A linked card's focus ring is a 2px outline in your theme's `--border-focus`, drawn around the whole card.
+- `CardTitle` is a real heading at `headingLevel`, so the card appears in a screen reader's list of headings.
 - In forced colors mode, the card keeps a border, since the mode removes its background.
 
 Your part:
 
-- Set `headingLevel` on CardTitle one below the heading the cards sit under, and use the same level for every card in a list.
+- Set `headingLevel` one below the heading the cards sit under, and use the same level for every card in a list.
 - Leave `href` off a card that holds a link or a button, and link its title instead.
 - Keep a linked card's text short, since all of it becomes the link's name.
-- Give an image in CardImage alt text that says what it shows. Use `alt=""` when the title already says it, such as on a linked card.
-- Render a list of cards with `as="li"` inside a `<ul>`.
-- Don't show meaning by `tone` alone; say it in the card's text too.
+- Give an image in `CardImage` alt text that says what it shows, or `alt=""` when the title already says it.
 
 ### Keyboard
 
-A card without `href` takes no keyboard input. With `href`, these keys come from the browser:
+A card without `href` takes no keys of its own. With `href`, these keys come from the browser:
 
 | Key              | What it does                    |
 | ---------------- | ------------------------------- |
@@ -413,15 +334,13 @@ A card without `href` takes no keyboard input. With `href`, these keys come from
 
 ## Styling
 
-`className` adds your classes after Card's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Each part takes `className` too:
+`className` adds your classes to the card, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and every part takes its own `className`. Here `h-full` stretches the card to its grid row:
 
 ```tsx
-<Card className="max-w-sm">
-  <CardTitle className="text-lg">Moon and stars</CardTitle>
-</Card>
+<Card className="h-full">{/* parts */}</Card>
 ```
 
-To change every card, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every card's title a step larger:
+To change every card, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every title larger:
 
 ```css
 [data-slot="card-title"] {
@@ -429,13 +348,13 @@ To change every card, target its parts in your `overrides.css`; [Slots](#slots) 
 }
 ```
 
-Card is your own file in `ui/composites/card.tsx`, so you can also edit it directly. To change Card for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Card is your own file in `ui/composites/card.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
 
-The table lists Card's props. The other parts' props are in `CardHeaderProps`, `CardTitleProps`, `CardFooterProps` and `CardSectionProps`, under [Types and exports](#types-and-exports).
+The table lists Card's props. Each part's props are under [Types and exports](#types-and-exports), such as `CardHeaderProps` and `CardTitleProps`.
 
 <PropsTable item="card" />
 
@@ -445,21 +364,22 @@ The table lists Card's props. The other parts' props are in `CardHeaderProps`, `
 
 ### Tokens
 
-Card reads these tokens from your [theme](/docs/theming/themes). The tone rows show the `primary` tone; the other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+Card reads these tokens from your [theme](/docs/theming/themes). The tone rows show the `primary` tone. The other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                              | Used for                                                                                                |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `--card-bg`, `--card-border`       | The `soft` `neutral` surface and its border, the `outline` `neutral` border and a divided footer's rule |
-| `--glass-shadow`                   | The `soft` `neutral` card's shadow                                                                      |
-| `--surface`                        | The `outline` fill                                                                                      |
-| `--accent`, `--on-accent`          | The `solid` fill and its text, the `outline` border and a linked card's border on hover                 |
-| `--accent-soft`                    | The `soft` fill                                                                                         |
-| `--text`, `--muted`                | The card's text, and CardDescription                                                                    |
-| `--elevation-1` to `--elevation-4` | The shadow at each `elevation` step                                                                     |
-| `--hover-shadow`                   | A linked card's shadow on hover                                                                         |
-| `--border-focus`                   | A linked card's focus ring                                                                              |
-| `--radius`                         | The corners at every `radius` step from `xs` to `3xl`                                                   |
-| `--density`                        | The padding at each `size`                                                                              |
+| Token                              | Used for                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--card-bg`, `--card-border`       | The `soft` `neutral` surface and its border, the `raised` and `outline` `neutral` borders and a divided footer's rule |
+| `--glass-shadow`                   | The `soft` `neutral` card's shadow                                                                                    |
+| `--surface`                        | The `outline` fill                                                                                                    |
+| `--surface-raised`                 | The `raised` fill                                                                                                     |
+| `--accent`, `--on-accent`          | The `solid` fill and its text, the `outline` border and a linked card's border on hover                               |
+| `--accent-soft`                    | The `soft` fill                                                                                                       |
+| `--text`, `--muted`                | The card's text, and CardDescription                                                                                  |
+| `--elevation-1` to `--elevation-4` | The shadow at each `elevation` step                                                                                   |
+| `--hover-shadow`                   | A linked card's shadow on hover                                                                                       |
+| `--border-focus`                   | A linked card's focus ring                                                                                            |
+| `--radius`                         | The corners at every `radius` step from `xs` to `3xl`                                                                 |
+| `--density`                        | The padding at each `size`, and how far an image or divided footer reaches                                            |
 
 ### Types and exports
 
@@ -469,12 +389,12 @@ Card reads these tokens from your [theme](/docs/theming/themes). The tone rows s
 
 <Cards>
   <Card title="CardGrid" href="/docs/composites/card-grid">
-    A list of records laid out as cards, with paging.
+    A grid of cards with paging and an empty state.
   </Card>
   <Card title="Image" href="/docs/base/image">
-    An image in a frame of a fixed shape, for a CardImage.
+    A picture with an aspect ratio and a fallback, to put in CardImage.
   </Card>
-  <Card title="Connect your router" href="/docs/guides/connect-your-router">
-    Set your router once, so every Card with `href` navigates through it.
+  <Card title="Banner" href="/docs/composites/banner">
+    News about the whole site, built on Card.
   </Card>
 </Cards>

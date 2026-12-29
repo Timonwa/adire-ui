@@ -1,10 +1,31 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatCount } from "@/lib/utils/number";
-import { FILL_TONE_CLASSES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  FILL_TONE_CLASSES,
+  RADIUS_CLASSES,
+  type Radius,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's thickness and the text around it. */
 export type MeterSize = Size;
+/** A value of `radius`: the corners of the bar, from `none` to `full`. */
+export type MeterRadius = Radius;
+
+/** One part of the whole, for `sections`, such as the photos in a storage quota. */
+export interface MeterSection {
+  /** The part's name, shown in the legend under the bar. */
+  label: ReactNode;
+  /** How much of the quota this part uses, in the same unit as `limit`. */
+  value: number;
+  /**
+   * The part's color in the bar and the legend.
+   * @default The meter tones in turn, from `primary`
+   */
+  tone?: MeterTone;
+}
 
 /* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
 const FORCED_FILL = "forced-colors:bg-[Highlight]";
@@ -56,6 +77,21 @@ export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
   thresholds?: { warning: number; danger: number } | false;
   /** The fill's color below the thresholds. */
   tone?: MeterTone;
+  /**
+   * Splits the bar into the parts of the whole, each in its own tone, with a legend under
+   * the bar that names each one and its amount. Their sum is the amount used, in place of `value`.
+   */
+  sections?: readonly MeterSection[];
+  /**
+   * The corners of the bar.
+   * @default "full"
+   */
+  radius?: MeterRadius;
+  /**
+   * The locale the default formatter writes numbers in, such as `"de-DE"` for "1.234".
+   * @default DEFAULT_LOCALE
+   */
+  locale?: string;
   /** The bar's thickness and the text around it, from `xs` to `3xl`. */
   size?: MeterSize;
   /** Replaces the line beside the label, such as "742K of 1M this month". Screen readers still read `amountLabel`. */
@@ -75,7 +111,6 @@ export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
 }
 
 /* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
-const formatAmount = (amount: number) => formatCount(amount);
 const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
   `${used} of ${limit}`;
 const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
@@ -90,10 +125,13 @@ export function Meter({
   value,
   limit,
   label,
-  formatValue = formatAmount,
+  formatValue: formatValueProp,
   thresholds = { warning: 0.8, danger: 0.95 },
   tone = "primary",
   size = "md",
+  sections,
+  radius = "full",
+  locale,
   summary,
   description,
   amountLabel = DEFAULT_AMOUNT_LABEL,
@@ -106,9 +144,17 @@ export function Meter({
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   const sizes = SIZES[size];
+  const formatValue =
+    formatValueProp ?? ((amount: number) => formatCount(amount, locale));
   const safeLimit = limit > 0 ? limit : 0;
   /* A missing or non-finite value reads as nothing used, as in @timonwa/app-utilities. */
-  const used = Number.isFinite(value) ? value : 0;
+  const finite = (amount: number) => (Number.isFinite(amount) ? amount : 0);
+  const used = sections
+    ? sections.reduce(
+        (total, section) => total + Math.max(0, finite(section.value)),
+        0,
+      )
+    : finite(value);
   const fraction =
     safeLimit === 0 ? 0 : clampNumber(used / safeLimit, { min: 0, max: 1 });
   const over = safeLimit > 0 && used > safeLimit;
@@ -179,23 +225,93 @@ export function Meter({
         aria-labelledby={labelId}
         aria-describedby={hasDescription ? descriptionId : undefined}
         className={cn(
-          "w-full overflow-hidden rounded-full bg-neutral-soft",
+          "flex w-full overflow-hidden bg-neutral-soft",
+          RADIUS_CLASSES[radius],
           /* forced-colors strips background colors; the border keeps the track. */
           "forced-colors:border forced-colors:border-[ButtonBorder]",
           sizes.track,
         )}
       >
-        <div
-          /* The filled part of the track. */
-          data-slot="meter-fill"
-          className={cn(
-            "h-full rounded-full transition-[width] duration-base",
-            bar,
-            FORCED_FILL,
-          )}
-          style={{ inlineSize: `${fraction * 100}%` }}
-        />
+        {sections ? (
+          sections.map((section, index) => (
+            <div
+              key={index}
+              /* One part of the whole, in its own tone. */
+              data-slot="meter-section"
+              className={cn(
+                "h-full transition-[width] duration-base",
+                FILL_TONE_CLASSES[
+                  section.tone ??
+                    METER_TONES[index % METER_TONES.length] ??
+                    tone
+                ],
+                FORCED_FILL,
+                /* Forced colors paints every part Highlight, so a line keeps them apart. */
+                "forced-colors:border-e-2 forced-colors:border-[Canvas]",
+              )}
+              style={{
+                inlineSize: `${
+                  safeLimit === 0
+                    ? 0
+                    : clampNumber(
+                        Math.max(0, finite(section.value)) / safeLimit,
+                        {
+                          min: 0,
+                          max: 1,
+                        },
+                      ) * 100
+                }%`,
+              }}
+            />
+          ))
+        ) : (
+          <div
+            /* The filled part of the track. */
+            data-slot="meter-fill"
+            className={cn(
+              "h-full transition-[width] duration-base",
+              RADIUS_CLASSES[radius],
+              bar,
+              FORCED_FILL,
+            )}
+            style={{ inlineSize: `${fraction * 100}%` }}
+          />
+        )}
       </div>
+
+      {sections && (
+        /* The legend, so no part is told apart by its color alone. */
+        <ul
+          role="list"
+          /* The list naming each part and its amount. */
+          data-slot="meter-legend"
+          className={cn(
+            "flex list-none flex-wrap gap-x-4 gap-y-1",
+            sizes.value,
+          )}
+        >
+          {sections.map((section, index) => (
+            <li key={index} className="flex items-center gap-1.5 text-muted">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-2.5 shrink-0 rounded-full",
+                  FILL_TONE_CLASSES[
+                    section.tone ??
+                      METER_TONES[index % METER_TONES.length] ??
+                      tone
+                  ],
+                  "forced-colors:bg-[CanvasText]",
+                )}
+              />
+              <span className="text-text">{section.label}</span>
+              <span className="tabular-nums">
+                {formatValue(finite(section.value))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {hasDescription && (
         <p
@@ -206,7 +322,7 @@ export function Meter({
         >
           {/* Over the limit is a fact worth saying in words: the bar can only be
 					    full, so it cannot show by how much. */}
-          {over ? overLabel(formatValue(value - safeLimit)) : description}
+          {over ? overLabel(formatValue(used - safeLimit)) : description}
         </p>
       )}
     </div>
