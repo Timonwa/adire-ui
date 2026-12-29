@@ -453,7 +453,7 @@ ErrorState takes no keys of its own beyond those of its native elements. These k
 <ErrorState className="min-h-80 justify-center" onRetry={loadOrders} />
 ```
 
-To change every error state, target its parts in your `overrides.css`; [Slots](#slots) lists the panel's own slots. Its title, description and actions come from `state-shared.tsx`, which ErrorState, [EmptyState](/docs/composites/empty-state) and [LoadingState](/docs/composites/loading-state) share, as `state-panel-title`, `state-panel-description`, `state-panel-text` and `state-panel-actions`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to let a long stack trace show more lines before it scrolls:
+To change every error state, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to let a long stack trace show more lines before it scrolls:
 
 ```css
 [data-slot="error-state-details-text"] {

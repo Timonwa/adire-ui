@@ -208,6 +208,8 @@ export function Popover({
               {label}
             </p>
             <IconButton
+              /* The close button beside the heading, shown with `showLabel`. */
+              data-slot="popover-close"
               label={closeLabel}
               variant="ghost"
               tone="neutral"

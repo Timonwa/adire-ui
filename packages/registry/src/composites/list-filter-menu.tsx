@@ -231,7 +231,13 @@ export function ListFilterMenu({
         /* Inert while busy rather than each control disabled: a control disabled under
            focus drops it to the page (2.4.3), and BusyWrap holds it instead. Silent and
            without a spinner, since the list being refetched says it's waiting. */
-        <BusyWrap busy={busy} busyLabel="" spinner={false}>
+        <BusyWrap
+          /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+          data-slot="list-filter-menu-busy"
+          busy={busy}
+          busyLabel=""
+          spinner={false}
+        >
           <div
             /* The panel's column of filters, sort controls and clear button. */
             data-slot="list-filter-menu-content"

@@ -8,7 +8,14 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": false
+          "required": false,
+          "description": "The badge, such as a count."
+        },
+        {
+          "name": "data-slot",
+          "type": "string",
+          "required": true,
+          "description": "The box's `data-slot`, named for the component the tab belongs to."
         }
       ],
       "passesThrough": []

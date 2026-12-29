@@ -254,6 +254,20 @@ export function CardGrid<Row>({
 
       {paged && (
         <PageBar
+          slots={{
+            bar: {
+              /* The bar under the grid, holding the count, the items-per-page control and the pages. */
+              "data-slot": "card-grid-page-bar",
+            },
+            rows: {
+              /* The items-per-page label and its Select, shown with `pageSizeOptions`. */
+              "data-slot": "card-grid-page-bar-rows",
+            },
+            count: {
+              /* The line saying which items show, such as "11–20 of 41". */
+              "data-slot": "card-grid-page-bar-count",
+            },
+          }}
           paging={paging}
           label={labels.pages(label)}
           pageSizeOptions={pageSizeOptions}

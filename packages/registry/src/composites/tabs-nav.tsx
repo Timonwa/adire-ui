@@ -106,11 +106,16 @@ export function TabsNav({
                   {item.icon}
                   <span
                     /* The link's label text. */
-                    data-slot="tab-label"
+                    data-slot="tabs-nav-item-label"
                   >
                     {item.label}
                   </span>
-                  <TabBadge>{item.badge}</TabBadge>
+                  <TabBadge
+                    /* The box holding a tab's badge, after its label. */
+                    data-slot="tabs-nav-item-badge"
+                  >
+                    {item.badge}
+                  </TabBadge>
                 </span>
               ) : (
                 <Link
@@ -124,11 +129,16 @@ export function TabsNav({
                   {item.icon}
                   <span
                     /* The link's label text. */
-                    data-slot="tab-label"
+                    data-slot="tabs-nav-item-label"
                   >
                     {item.label}
                   </span>
-                  <TabBadge>{item.badge}</TabBadge>
+                  <TabBadge
+                    /* The box holding a tab's badge, after its label. */
+                    data-slot="tabs-nav-item-badge"
+                  >
+                    {item.badge}
+                  </TabBadge>
                 </Link>
               )}
             </li>

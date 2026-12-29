@@ -14,7 +14,7 @@ import { GAPS } from "@/lib/utils/scales";
 import { PAGINATION_VARIANTS } from "@/ui/composites/pagination";
 
 /* The visible range line; the busy layer's live region says the same words after a move. */
-const COUNT_LINE = '[data-slot="page-bar-count"]';
+const COUNT_LINE = '[data-slot="card-grid-page-bar-count"]';
 
 interface Palette {
   id: string;

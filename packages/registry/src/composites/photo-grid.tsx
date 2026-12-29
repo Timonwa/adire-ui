@@ -183,7 +183,12 @@ export function PhotoGrid({
 	   bones: a refetch that swaps a measured grid for a skeleton and back is
 	   what makes an album jump on every filter. */
   return (
-    <BusyWrap busy={busy} busyLabel={busyLabel}>
+    <BusyWrap
+      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+      data-slot="photo-grid-busy"
+      busy={busy}
+      busyLabel={busyLabel}
+    >
       <section
         /* The gallery region, a `<section>` named by `label`. */
         data-slot="photo-grid"

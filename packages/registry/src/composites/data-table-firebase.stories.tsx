@@ -25,7 +25,7 @@ import {
 import { PAGINATION_VARIANTS } from "@/ui/composites/pagination-firebase";
 
 /* The visible range line; the busy layer's live region says the same words after a move. */
-const COUNT_LINE = '[data-slot="page-bar-count"]';
+const COUNT_LINE = '[data-slot="data-table-page-bar-count"]';
 
 /* The ladder minus the step the table refuses, derived rather than typed out. */
 const TABLE_RADII = RADIUS_STEPS.filter(
@@ -1103,7 +1103,7 @@ export const CustomClasses: Story = {
     await expect(table).toHaveClass("tabular-nums");
     await expect(table).not.toHaveClass("shadow-md");
     await expect(
-      canvasElement.querySelector('[data-slot="data-table-frame"]'),
+      canvasElement.querySelector('[data-slot="data-table"]'),
     ).toHaveClass("shadow-md");
   },
 };

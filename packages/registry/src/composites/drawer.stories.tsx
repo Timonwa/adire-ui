@@ -663,7 +663,7 @@ export const FocusStaysWhenWorkStarts: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(apply.closest("[inert]")).not.toBeNull());
     await expect(
-      canvasElement.querySelector('[data-slot="busy-wrap"]'),
+      canvasElement.querySelector('[data-slot="drawer-busy"]'),
     ).toHaveFocus();
     await waitFor(() => expect(apply).toHaveFocus());
   },

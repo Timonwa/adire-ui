@@ -376,7 +376,9 @@ export const FocusStaysWhileBusy: Story = {
     await waitFor(() => expect(indigo.closest("[inert]")).not.toBeNull());
     await expect(document.activeElement).not.toBe(document.body);
     await expect(
-      canvasElement.ownerDocument.querySelector('[data-slot="busy-wrap"]'),
+      canvasElement.ownerDocument.querySelector(
+        '[data-slot="list-filter-menu-busy"]',
+      ),
     ).toHaveFocus();
     await waitFor(() => expect(indigo).toHaveFocus());
     await expect(indigo).toBeChecked();

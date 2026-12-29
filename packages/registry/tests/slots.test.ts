@@ -27,6 +27,13 @@ const NO_SLOT: Record<string, string> = {
   DataTableAnnouncer: "a visually hidden live region",
   LiveText: "text inside its host's live region",
   InputGroupSelect: "renders Select, which keeps its own slot",
+  /* Shared parts carry the slots their host names them with, so each component owns its slots. */
+  StatePanel: "takes its host's slots through `slots`",
+  ModalPanel: "takes its host's slot through `dialogProps`",
+  PanelClose: "takes its host's slot through ModalPanel's `closeProps`",
+  BusyWrap: "takes its host's slot as `data-slot`",
+  PageBar: "takes its host's slots through `slots`",
+  TabBadge: "takes its host's slot as `data-slot`",
 };
 
 const toKebab = (name: string) =>

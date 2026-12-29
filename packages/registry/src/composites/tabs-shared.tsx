@@ -105,15 +105,19 @@ export function getTabClasses({
 }
 
 /** Wraps a tab's `badge` after its label. It renders nothing for an empty badge, so a `count > 0 && …` badge leaves no gap. */
-export function TabBadge({ children }: { children?: ReactNode }) {
+export function TabBadge({
+  children,
+  "data-slot": slot,
+}: {
+  /** The badge, such as a count. */
+  children?: ReactNode;
+  /** The box's `data-slot`, named for the component the tab belongs to. */
+  "data-slot": string;
+}) {
   if (children == null || children === false) return null;
   /* Not inline, so the accessible name gets a space: "Inbox 3", not "Inbox3". */
   return (
-    <span
-      /* The box holding a tab's badge, after its label. */
-      data-slot="tab-badge"
-      className="flex shrink-0"
-    >
+    <span data-slot={slot} className="flex shrink-0">
       {children}
     </span>
   );

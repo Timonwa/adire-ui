@@ -36,7 +36,7 @@ export interface BusyProps {
   spinnerSize?: Size;
 }
 
-/** BusyWrap's props: the busy props, plus every `<div>` attribute for its outer box. */
+/** BusyWrap's props: the busy props, plus every `<div>` attribute for its outer box, such as the `data-slot` its host names it with. */
 export interface BusyWrapProps extends BusyProps, ComponentProps<"div"> {
   /** The content that's dimmed and made inert while `busy`. */
   children: ReactNode;
@@ -67,13 +67,7 @@ export function BusyWrap({
   const focusTracking = useFocusHeldWhileInert(holderRef, { inert: busy });
 
   return (
-    <div
-      ref={mergedRef}
-      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
-      data-slot="busy-wrap"
-      className={cn("relative", className)}
-      {...props}
-    >
+    <div ref={mergedRef} className={cn("relative", className)} {...props}>
       <div
         {...focusTracking}
         /* React passes inert straight through; it is what aria-disabled cannot

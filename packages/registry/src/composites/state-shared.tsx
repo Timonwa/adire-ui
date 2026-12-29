@@ -130,6 +130,18 @@ export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
   live?: StateLive;
 }
 
+/** Each part's `data-slot`, written by the component built on the panel, so each component owns its slots. */
+export interface StatePanelSlots {
+  /** The title's slot, for a host that shows a title. */
+  title?: { "data-slot": string };
+  /** The description's slot. */
+  description: { "data-slot": string };
+  /** The slot of the box holding the title and description. */
+  text: { "data-slot": string };
+  /** The actions row's slot, for a host that shows actions. */
+  actions?: { "data-slot": string };
+}
+
 /**
  * The panel EmptyState, LoadingState and ErrorState are built on: media, title, description
  * and actions in one centered stack. Use one of those three; this keeps them alike.
@@ -146,8 +158,12 @@ export function StatePanel({
   live = "off",
   className,
   children,
+  slots,
   ...props
-}: StatePanelProps) {
+}: StatePanelProps & {
+  /** Each part's `data-slot`, named for the component built on the panel. */
+  slots: StatePanelSlots;
+}) {
   const sizes = STATE_SIZE_CLASSES[size];
   const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
 
@@ -156,8 +172,7 @@ export function StatePanel({
     <>
       {title && (
         <Title
-          /* The title, a paragraph or a heading at `headingLevel`. */
-          data-slot="state-panel-title"
+          {...slots.title}
           className={cn("font-semibold text-heading", sizes.title)}
         >
           {title}
@@ -167,8 +182,7 @@ export function StatePanel({
         /* Capped for readability: a centered line running the full width
            of a table or grid is hard to track back to. */
         <p
-          /* The description under the title. */
-          data-slot="state-panel-description"
+          {...slots.description}
           className={cn("max-w-[46ch] text-muted", sizes.body)}
         >
           {description}
@@ -179,8 +193,6 @@ export function StatePanel({
 
   return (
     <div
-      /* The panel: media, words and actions in one centered stack. */
-      data-slot="state-panel"
       className={cn(
         "flex flex-col",
         /* Always centered and full width: a panel standing in for content
@@ -200,8 +212,7 @@ export function StatePanel({
           them in after the region mounts, so screen readers hear them (4.1.3). */}
       {hasWords && (
         <div
-          /* The title and description, and the live region when `live` is set. */
-          data-slot="state-panel-text"
+          {...slots.text}
           role={LIVE_ROLES[live]}
           className={cn("flex flex-col items-center", sizes.textGap)}
         >
@@ -211,8 +222,7 @@ export function StatePanel({
       {children}
       {actions && (
         <div
-          /* The row of buttons or links from `actions`. */
-          data-slot="state-panel-actions"
+          {...slots.actions}
           className="flex flex-wrap items-center justify-center gap-2"
         >
           {actions}

@@ -169,6 +169,10 @@ export function AlertDialog({
 
   return (
     <ModalPanel
+      closeProps={{
+        /* The close button. */
+        "data-slot": "alert-dialog-close",
+      }}
       dialogProps={{
         /* The `<dialog>` element, which takes `className` and `ref`. */
         "data-slot": "alert-dialog",

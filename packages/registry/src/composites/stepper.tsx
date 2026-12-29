@@ -245,10 +245,10 @@ export function Stepper({
   const list = (
     <ol
       role="list"
-      /* The ordered list of steps. It takes `className`. */
+      /* The ordered list of steps. */
       data-slot="stepper-list"
       aria-label={interactive ? undefined : label}
-      className={cn("flex list-none flex-col", wide("@md:flex-row"), className)}
+      className={cn("flex list-none flex-col", wide("@md:flex-row"))}
     >
       {steps.map((step, index) => {
         const complete = index < current;
@@ -432,10 +432,10 @@ export function Stepper({
 	   container query it declares itself. */
   return interactive ? (
     <nav
-      /* The box around the list: a navigation landmark when steps are links or buttons. */
+      /* The box around the list, which takes `className`: a navigation landmark when steps are links or buttons. */
       data-slot="stepper"
       aria-label={label}
-      className="@container"
+      className={cn("@container", className)}
       ref={ref}
       {...rest}
     >
@@ -445,9 +445,9 @@ export function Stepper({
     <div
       /* Sound: React only ever writes this div into the ref. */
       ref={ref as Ref<HTMLDivElement>}
-      /* The box around the list: a navigation landmark when steps are links or buttons. */
+      /* The box around the list, which takes `className`: a navigation landmark when steps are links or buttons. */
       data-slot="stepper"
-      className="@container"
+      className={cn("@container", className)}
       {...rest}
     >
       {list}

@@ -173,11 +173,16 @@ export function Tabs({
             {item.icon}
             <span
               /* The tab's label text. */
-              data-slot="tab-label"
+              data-slot="tabs-trigger-label"
             >
               {item.label}
             </span>
-            <TabBadge>{item.badge}</TabBadge>
+            <TabBadge
+              /* The box holding a tab's badge, after its label. */
+              data-slot="tabs-trigger-badge"
+            >
+              {item.badge}
+            </TabBadge>
           </button>
         );
       })}

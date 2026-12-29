@@ -42,8 +42,26 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <StatePanel
-      /* The panel, built on StatePanel, with its parts as `state-panel-*` slots. */
+      /* The panel: its media, words and actions in one centered stack. */
       data-slot="empty-state"
+      slots={{
+        title: {
+          /* The title, a paragraph or a heading at `headingLevel`. */
+          "data-slot": "empty-state-title",
+        },
+        description: {
+          /* The description under the title. */
+          "data-slot": "empty-state-description",
+        },
+        text: {
+          /* The title and description, and the live region when `live` is set. */
+          "data-slot": "empty-state-text",
+        },
+        actions: {
+          /* The row of buttons or links from `actions`. */
+          "data-slot": "empty-state-actions",
+        },
+      }}
       size={size}
       title={title}
       description={description}

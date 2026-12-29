@@ -212,6 +212,7 @@ export function PanelClose({
   disabled,
   onClose,
   className,
+  "data-slot": slot,
 }: {
   /** The button's accessible name. */
   label: string;
@@ -223,11 +224,12 @@ export function PanelClose({
   onClose: () => void;
   /** Classes merged with the button's own. */
   className?: string;
+  /** The button's `data-slot`, named for the component built on the panel. */
+  "data-slot": string;
 }) {
   return (
     <IconButton
-      /* The close button. */
-      data-slot="panel-close"
+      data-slot={slot}
       label={label}
       variant="ghost"
       tone="neutral"
@@ -279,8 +281,10 @@ export interface ModalPanelProps extends PanelAxes {
    * `width` and `radius` included.
    */
   layout?: string;
-  /** Attributes for the `<dialog>` element itself, such as its `data-slot`. */
-  dialogProps?: Record<string, string | undefined>;
+  /** Attributes for the `<dialog>` element itself: its `data-slot`, named for the component built on the panel, and any other. */
+  dialogProps: { "data-slot": string } & Record<string, string | undefined>;
+  /** The close button's `data-slot`, named for the component built on the panel. */
+  closeProps: { "data-slot": string };
   /**
    * The panel's content, or a function given the close button to place, which is `null`
    * when the panel has none. The panel decides whether there's a button and its size.
@@ -311,6 +315,7 @@ export function ModalPanel({
   padding,
   layout,
   dialogProps,
+  closeProps,
   className,
   children,
   ref,
@@ -349,8 +354,6 @@ export function ModalPanel({
       /* Chrome ignores a prevented cancel on a second Escape with no click between, and
          closes anyway; `closedby="none"` stops the close request reaching it at all. */
       closedby={!dismissible || busy ? "none" : undefined}
-      /* The `<dialog>` element. A component built on the panel renames it through `dialogProps`. */
-      data-slot="modal-panel"
       {...dialogProps}
       className={cn(
         /* `hidden open:flex`, not plain `flex`: a display utility would override the
@@ -380,6 +383,7 @@ export function ModalPanel({
         ? children(
             closable ? (
               <PanelClose
+                {...closeProps}
                 label={closeLabel}
                 size={sizes.close}
                 disabled={busy}

@@ -43,6 +43,12 @@
           "type": "string",
           "required": false,
           "description": "Classes merged with the button's own."
+        },
+        {
+          "name": "data-slot",
+          "type": "string",
+          "required": true,
+          "description": "The button's `data-slot`, named for the component built on the panel."
         }
       ],
       "passesThrough": []
@@ -101,9 +107,15 @@
         },
         {
           "name": "dialogProps",
-          "type": "Record<string, string | undefined>",
-          "required": false,
-          "description": "Attributes for the `<dialog>` element itself, such as its `data-slot`."
+          "type": "{ \"data-slot\": string } & Record<string, string | undefined>",
+          "required": true,
+          "description": "Attributes for the `<dialog>` element itself: its `data-slot`, named for the component built on the panel, and any other."
+        },
+        {
+          "name": "closeProps",
+          "type": "{ \"data-slot\": string }",
+          "required": true,
+          "description": "The close button's `data-slot`, named for the component built on the panel."
         },
         {
           "name": "children",

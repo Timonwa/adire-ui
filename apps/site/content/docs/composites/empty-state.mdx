@@ -399,10 +399,10 @@ EmptyState takes no keyboard input of its own. The buttons and links you pass in
 <EmptyState className="min-h-80 justify-center" title="No patterns yet" />
 ```
 
-To change every empty state, target its parts in your `overrides.css`; [Slots](#slots) lists the panel's own slot. Its title, description and actions come from `state-shared.tsx`, which EmptyState, [LoadingState](/docs/composites/loading-state) and [ErrorState](/docs/composites/error-state) share, as `state-panel-title`, `state-panel-description`, `state-panel-text` and `state-panel-actions`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the title in small capitals in empty states only:
+To change every empty state, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the title in small capitals:
 
 ```css
-[data-slot="empty-state"] [data-slot="state-panel-title"] {
+[data-slot="empty-state-title"] {
   font-variant-caps: all-small-caps;
 }
 ```

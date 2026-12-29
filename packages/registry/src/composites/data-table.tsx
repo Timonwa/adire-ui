@@ -530,6 +530,20 @@ export function DataTable<Row>({
 
   const pageBar = (
     <PageBar
+      slots={{
+        bar: {
+          /* The bar under the table, holding the count, the rows-per-page control and the pages. */
+          "data-slot": "data-table-page-bar",
+        },
+        rows: {
+          /* The rows-per-page label and its Select, shown with `pageSizeOptions`. */
+          "data-slot": "data-table-page-bar-rows",
+        },
+        count: {
+          /* The line saying which rows show, such as "11–20 of 41". */
+          "data-slot": "data-table-page-bar-count",
+        },
+      }}
       paging={paging}
       label={labels.pages(caption)}
       size={PAGINATION_SIZES[size]}
@@ -554,6 +568,9 @@ export function DataTable<Row>({
 
   return frame(
     <BusyWrap
+      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+      data-slot="data-table-busy"
+
       busy={busy}
       busyLabel={labels.busy}
       announcement={paging.announcement}
@@ -564,8 +581,8 @@ export function DataTable<Row>({
 			    ignore border-radius, and the corners have to clip the header fill and the
 			    pagination bar as well as the rules. */}
       <div
-        /* The box holding the table and its paging bar. */
-        data-slot="data-table-frame"
+        /* The box holding the table and its paging bar, which takes `className`. */
+        data-slot="data-table"
         className={cn(
           /* isolate keeps the cells' z-10, which lifts controls above a row link, inside the
              table, so it never stacks against anything else on the page. */
@@ -596,8 +613,8 @@ export function DataTable<Row>({
           )}
 
           <table
-            /* The table itself. */
-            data-slot="data-table"
+            /* The `<table>` itself, which takes `tableClassName`. */
+            data-slot="data-table-table"
             style={{ minWidth }}
             className={cn(
               "w-full border-collapse",

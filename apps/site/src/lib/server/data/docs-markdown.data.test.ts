@@ -121,7 +121,7 @@ describe("a component page's copy", () => {
 
   it("holds the slots and exports tables", () => {
     expect(dataTable).toContain("| Slot | Element | What it is |");
-    expect(dataTable).toMatch(/^\| `data-table-frame` \| /m);
+    expect(dataTable).toMatch(/^\| `data-table-table` \| /m);
     expect(dataTable).toContain("| Export | Kind | What it's for |");
     expect(dataTable).toMatch(/^\| `DataTable` \| component \| /m);
     expect(dataTable).not.toMatch(/<(SlotsTable|TypesAndExports) /);

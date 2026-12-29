@@ -157,8 +157,26 @@ export function ErrorState({
 
   return (
     <StatePanel
-      /* The panel, built on StatePanel, with its parts as `state-panel-*` slots. */
+      /* The panel: its icon, words, details and actions in one centered stack. */
       data-slot="error-state"
+      slots={{
+        title: {
+          /* The title, a paragraph or a heading at `headingLevel`. */
+          "data-slot": "error-state-title",
+        },
+        description: {
+          /* The description under the title. */
+          "data-slot": "error-state-description",
+        },
+        text: {
+          /* The title and description, and the live region when `live` is set. */
+          "data-slot": "error-state-text",
+        },
+        actions: {
+          /* The row of buttons or links from `actions`. */
+          "data-slot": "error-state-actions",
+        },
+      }}
       size={size}
       title={title}
       description={description}

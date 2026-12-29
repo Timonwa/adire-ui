@@ -102,6 +102,10 @@ export function Modal({
     return (
       <ModalPanel
         {...panel}
+        closeProps={{
+          /* The close button. */
+          "data-slot": "modal-close",
+        }}
         dialogProps={{
           /* The `<dialog>` element, which takes `className` and `ref`. */
           "data-slot": "modal",
@@ -149,7 +153,12 @@ export function Modal({
                   </span>
                 </div>
               )}
-              <BusyWrap busy={panel.busy} busyLabel={busyLabel}>
+              <BusyWrap
+                /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+                data-slot="modal-busy"
+                busy={panel.busy}
+                busyLabel={busyLabel}
+              >
                 {children}
               </BusyWrap>
             </div>
@@ -182,6 +191,10 @@ export function Modal({
   return (
     <ModalPanel
       {...panel}
+      closeProps={{
+        /* The close button. */
+        "data-slot": "modal-close",
+      }}
       dialogProps={{
         /* The `<dialog>` element, which takes `className` and `ref`. */
         "data-slot": "modal",
@@ -201,7 +214,12 @@ export function Modal({
 					    outside it, disabled rather than removed from the tree — inert would
 					    take it out of the accessibility tree instead of marking it
 					    unavailable. */}
-          <BusyWrap busy={panel.busy} busyLabel={busyLabel}>
+          <BusyWrap
+            /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+            data-slot="modal-busy"
+            busy={panel.busy}
+            busyLabel={busyLabel}
+          >
             {children}
           </BusyWrap>
         </>

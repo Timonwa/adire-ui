@@ -104,8 +104,8 @@ describe("slots read from the markup", () => {
   const slots = new Map(getSlots(dataTable).map((slot) => [slot.slot, slot]));
 
   it("reads each slot with the comment above it", () => {
-    expect(slots.get("data-table-frame")?.description).toBe(
-      "The box holding the table and its paging bar.",
+    expect(slots.get("data-table")?.description).toBe(
+      "The box holding the table and its paging bar, which takes `className`.",
     );
     expect(slots.get("data-table-head")?.element).toBe("<th>");
   });
@@ -128,7 +128,7 @@ describe("slots read from the markup", () => {
   it("reads the files a component re-exports parts from", () => {
     expect(slots.has("data-table-toolbar")).toBe(true);
     /* A support file's parts render inside the component, so its slots count too. */
-    expect(slots.has("page-bar")).toBe(true);
+    expect(slots.has("data-table-page-bar")).toBe(true);
   });
 });
 

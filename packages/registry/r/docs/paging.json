@@ -40,6 +40,12 @@
           "description": "Density classes from the host, so the bar matches what it sits under."
         },
         {
+          "name": "slots",
+          "type": "PageBarSlots",
+          "required": false,
+          "description": "Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`."
+        },
+        {
           "name": "pageSize",
           "type": "number",
           "required": false,

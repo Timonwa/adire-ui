@@ -92,6 +92,12 @@
           "required": false,
           "default": "\"off\"",
           "description": "How a screen reader announces the title and description when the panel appears. Keep\n`off` for a panel on the page at load, use `polite` when it replaces content, and\n`assertive` only when it interrupts a task."
+        },
+        {
+          "name": "slots",
+          "type": "StatePanelSlots",
+          "required": true,
+          "description": "Each part's `data-slot`, named for the component built on the panel."
         }
       ],
       "passesThrough": [

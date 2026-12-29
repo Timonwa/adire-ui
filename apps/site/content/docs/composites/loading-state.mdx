@@ -265,10 +265,10 @@ LoadingState takes no keyboard input of its own. The buttons you pass in `action
 <LoadingState className="min-h-80 justify-center" label="Loading orders…" />
 ```
 
-To change every loading state, target its parts in your `overrides.css`; [Slots](#slots) lists the panel's own slot. Its label and actions come from `state-shared.tsx`, which LoadingState, [EmptyState](/docs/composites/empty-state) and [ErrorState](/docs/composites/error-state) share, as `state-panel-description`, `state-panel-text` and `state-panel-actions`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the label in italics:
+To change every loading state, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the label in italics:
 
 ```css
-[data-slot="loading-state"] [data-slot="state-panel-description"] {
+[data-slot="loading-state-description"] {
   font-style: italic;
 }
 ```

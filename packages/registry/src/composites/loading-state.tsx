@@ -85,8 +85,18 @@ export function LoadingState({
 
   return (
     <StatePanel
-      /* The panel, built on StatePanel, with its parts as `state-panel-*` slots. */
+      /* The panel: its spinner and label in one centered stack. */
       data-slot="loading-state"
+      slots={{
+        description: {
+          /* The label, visible or hidden. */
+          "data-slot": "loading-state-description",
+        },
+        text: {
+          /* The live region holding the label. */
+          "data-slot": "loading-state-text",
+        },
+      }}
       live="polite"
       size={size}
       media={<Spinner tone="primary" size={SPINNER_SIZES[size]} />}

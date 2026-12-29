@@ -239,6 +239,18 @@ export interface PageBarProps<Item> extends PagingProps {
   size?: PaginationSize;
   /** Density classes from the host, so the bar matches what it sits under. */
   className?: string;
+  /** Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`. */
+  slots?: PageBarSlots;
+}
+
+/** The `data-slot` of each part of the bar, written by the component it sits under, so each component owns its slots. */
+export interface PageBarSlots {
+  /** The bar's slot. */
+  bar: { "data-slot": string };
+  /** The slot of the rows-per-page label and its Select. */
+  rows: { "data-slot": string };
+  /** The range line's slot. */
+  count: { "data-slot": string };
 }
 
 /** The bar under a paged list: the count, the rows-per-page control, the pages. */
@@ -253,6 +265,7 @@ export function PageBar<Item>({
   pageHref,
   linkAs,
   className,
+  slots,
 }: PageBarProps<Item>) {
   const labels = { ...DEFAULT_PAGING_LABELS, ...labelOverrides };
   /* A pageSize the options do not list would leave the control showing a
@@ -266,8 +279,7 @@ export function PageBar<Item>({
 		   almost any width, and a bar that stacks the moment it is narrow wastes a row
 		   for nothing. Whatever wraps keeps its side: the pages stay at the end. */
     <div
-      /* The bar under the list, holding the count, the rows-per-page control and the pages. */
-      data-slot="page-bar"
+      {...slots?.bar}
       className={cn(
         "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
         className,
@@ -275,11 +287,7 @@ export function PageBar<Item>({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
         {pageSizeOptions.length > 0 && (
-          <span
-            /* The rows-per-page label and its Select, shown with `pageSizeOptions`. */
-            data-slot="page-bar-rows"
-            className="flex items-center gap-1.5"
-          >
+          <span {...slots?.rows} className="flex items-center gap-1.5">
             {labels.pageSize}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
 						    table's own scroll box can't clip it. */}
@@ -296,11 +304,7 @@ export function PageBar<Item>({
           </span>
         )}
         {!hideRange && (
-          <p
-            /* The line saying which rows show, such as "11–20 of 41". */
-            data-slot="page-bar-count"
-            className="tabular-nums"
-          >
+          <p {...slots?.count} className="tabular-nums">
             {paging.range}
           </p>
         )}

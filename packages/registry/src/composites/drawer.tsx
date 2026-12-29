@@ -128,7 +128,6 @@ export function Drawer({
 
   return (
     <ModalPanel
-      data-slot="drawer-content"
       {...panel}
       open={open}
       onOpenChange={onOpenChange}
@@ -138,6 +137,10 @@ export function Drawer({
       describedBy={description ? descriptionId : undefined}
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
+      closeProps={{
+        /* The close button. */
+        "data-slot": "drawer-close",
+      }}
       dialogProps={{
         /* The `<dialog>` element, which takes `className` and `ref`. */
         "data-slot": "drawer",
@@ -212,6 +215,9 @@ export function Drawer({
           </div>
 
           <BusyWrap
+            /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+            data-slot="drawer-busy"
+
             busy={busy}
             busyLabel={busyLabel}
             className="flex min-h-0 flex-1 flex-col"

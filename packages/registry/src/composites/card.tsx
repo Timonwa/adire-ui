@@ -207,7 +207,7 @@ export function CardHeader({
       {action && (
         <div
           /* The box at the end of the header holding `action`. */
-          data-slot="card-actions"
+          data-slot="card-header-action"
           className="shrink-0"
         >
           {action}
