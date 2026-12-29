@@ -80,7 +80,7 @@ export function SiteMenu() {
               setMode(next);
               setOpen(false);
             }}
-            showLabel
+            showModeLabel
             showNextMode
             labels={{ light: "Light mode", dark: "Dark mode" }}
             size="sm"

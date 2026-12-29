@@ -13,7 +13,7 @@ A component's own text comes in through three kinds of prop, and its props table
 - **A `labels` object**, such as ThemeModeToggle's or PhotoGrid's, holds a set of strings. You pass only the ones you change, and the rest keep their defaults.
 - **A function**, such as PhotoGrid's `labels.openPhoto` or Meter's `amountLabel`, builds text around a number, so your language's word order and plurals stay yours.
 
-Text you pass as content, such as a Button's `children` or a AlertDialog's `title`, has no default. It's already yours.
+Text you pass as content, such as a Button's `children` or an AlertDialog's `title`, has no default. It's already yours.
 
 ## Change one label
 
@@ -49,7 +49,7 @@ A label is also an accessible name. When a control shows only an icon, such as a
 
 ## Translate a component
 
-Pass every label in your app's language. This Pagination uses French names for its previous and next buttons, and French text between them through `summary`:
+Pass every label in your app's language. This Pagination passes French names for its previous and next buttons, and French text between them, through `labels`:
 
 ```tsx preview
 import { useState } from "react";
@@ -63,9 +63,11 @@ export default function PagesInFrench() {
       <Pagination
         variant="summary"
         label="Pages des motifs"
-        previousLabel="Page précédente"
-        nextLabel="Page suivante"
-        summary={(current, total) => `Page ${current} sur ${total}`}
+        labels={{
+          previous: "Page précédente",
+          next: "Page suivante",
+          summary: (current, total) => `Page ${current} sur ${total}`,
+        }}
         page={page}
         pageCount={12}
         onPageChange={setPage}
@@ -92,7 +94,7 @@ A label that holds a count is a function, so you decide the word order and the p
 />
 ```
 
-Meter works the same way with `amountLabel`, which gets the used and limit amounts already formatted, and `overLabel`, which gets the amount over the limit. DataTable's `labels.results` gets the number of results after a search or filter. Breadcrumbs takes `expandLabel` as a finished string, so you build it with the count of hidden levels yourself.
+Meter works the same way with `amountLabel`, which gets the used and limit amounts already formatted, and `overLabel`, which gets the amount over the limit. DataTable's `labels.results` gets the number of results after a search or filter. Breadcrumbs' `expandLabel` gets the number of hidden levels, and AvatarGroup's `remainingLabel` the number of faces not shown.
 
 ## Format numbers for your locale
 
@@ -123,7 +125,7 @@ import { formatNumberWithLocale } from "@/lib/utils/number";
 />;
 ```
 
-The range under [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid), such as "1–10 of 240", is replaced as a whole through `rangeLabel`. [Pagination](/docs/composites/pagination)'s text between its controls comes from `summary`, a function given the page and the page count.
+The range under [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid), such as "1–10 of 240", comes from `labels.range`, a function given the first row, the last and the total. [Pagination](/docs/composites/pagination)'s text between its controls comes from `labels.summary`, a function given the page and the page count.
 
 ## Change the text for your whole app
 

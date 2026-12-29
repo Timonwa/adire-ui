@@ -24,7 +24,7 @@
           "description": "All three as radios, or one button that cycles"
         },
         {
-          "name": "showLabel",
+          "name": "showModeLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
@@ -55,8 +55,8 @@
           "name": "labels",
           "type": "Partial<ThemeModeToggleLabels>",
           "required": false,
-          "default": "{ light: \"Light\", dark: \"Dark\", system: \"System\" }",
-          "description": "Wording of the three options"
+          "default": "DEFAULT_THEME_MODE_TOGGLE_LABELS",
+          "description": "The modes' names and the button shape's sentences, to replace the English defaults"
         },
         {
           "name": "name",
@@ -207,13 +207,13 @@
       "name": "ButtonShapeWithLabel",
       "kind": "example",
       "description": "The same button with the mode's name beside the icon, for a navbar with the room.",
-      "code": "{\n  args: {\n    variant: \"button\",\n    showLabel: true,\n    mode: \"dark\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Dark\")).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Theme: Dark. Switch to System\" }),\n    );\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"system\");\n  },\n}"
+      "code": "{\n  args: {\n    variant: \"button\",\n    showModeLabel: true,\n    mode: \"dark\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Dark\")).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Theme: Dark. Switch to System\" }),\n    );\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"system\");\n  },\n}"
     },
     {
       "name": "ButtonShowingTheNextMode",
       "kind": "example",
       "description": "The button drawn as its action: in light mode it shows a moon and \"Dark mode\", and its name says \"Switch to Dark mode\". For a menu, where a control reads as what it does.",
-      "code": "{\n  args: {\n    variant: \"button\",\n    showLabel: true,\n    showNextMode: true,\n    modes: [\"light\", \"dark\"],\n    labels: { light: \"Light mode\", dark: \"Dark mode\" },\n    mode: \"light\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Switch to Dark mode\" });\n    await expect(button).toHaveTextContent(\"Dark mode\");\n    /* The mode in force is neither shown nor named. */\n    await expect(button).not.toHaveTextContent(\"Light mode\");\n    await expect(button).not.toHaveAccessibleName(/Light/);\n    await userEvent.click(button);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
+      "code": "{\n  args: {\n    variant: \"button\",\n    showModeLabel: true,\n    showNextMode: true,\n    modes: [\"light\", \"dark\"],\n    labels: { light: \"Light mode\", dark: \"Dark mode\" },\n    mode: \"light\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Switch to Dark mode\" });\n    await expect(button).toHaveTextContent(\"Dark mode\");\n    /* The mode in force is neither shown nor named. */\n    await expect(button).not.toHaveTextContent(\"Light mode\");\n    await expect(button).not.toHaveAccessibleName(/Light/);\n    await userEvent.click(button);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
     },
     {
       "name": "TwoModes",

@@ -61,37 +61,14 @@ const meta = {
       description:
         "The shape the controls take: `worded`, `summary` or `edges`",
     },
-    previousWord: {
-      control: "text",
-      description:
-        "The visible word on the previous control, in the `worded` shape",
-    },
-    nextWord: {
-      control: "text",
-      description:
-        "The visible word on the next control, in the `worded` shape",
-    },
     label: {
       control: "text",
       description: "The navigation landmark's accessible name",
     },
-    previousLabel: {
-      control: "text",
-      description: "The previous control's accessible name",
-    },
-    nextLabel: {
-      control: "text",
-      description: "The next control's accessible name",
-    },
-    firstLabel: {
-      control: "text",
+    labels: {
+      control: "object",
       description:
-        "The first-page control's accessible name, in the `edges` shape",
-    },
-    lastLabel: {
-      control: "text",
-      description:
-        "The last-page control's accessible name, in the `edges` shape",
+        "The controls' words, to replace any of the English defaults, such as for translation",
     },
     onNavigate: {
       control: false,

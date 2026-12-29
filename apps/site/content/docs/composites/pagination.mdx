@@ -149,7 +149,7 @@ export default function NoSummary() {
 
 ### Change the words
 
-`summary` returns the text between the controls from the page and the page count, in place of "Page 4 of 20". `previousWord` and `nextWord` set the visible words in the `worded` shape. `previousLabel` and `nextLabel` set the controls' accessible names, which `firstLabel`, `lastLabel` and `pageLabel` do for the other controls. Change them together for an app in another language.
+`labels` replaces Pagination's words, for an app in another language. Each one you leave out keeps its English default. `previous`, `next`, `first` and `last` name the controls, and `previousText` and `nextText` are the visible words in the `worded` shape. `summary` returns the text between the controls from the page and the page count, and `page` returns a page control's name in the `numbers` shape:
 
 ```tsx preview
 import { useState } from "react";
@@ -164,11 +164,13 @@ export default function Words() {
       page={page}
       pageCount={9}
       onPageChange={setPage}
-      summary={(current, total) => `Bolt ${current} of ${total}`}
-      previousWord="Earlier"
-      nextWord="Later"
-      previousLabel="Earlier bolts"
-      nextLabel="Later bolts"
+      labels={{
+        previous: "Earlier bolts",
+        next: "Later bolts",
+        previousText: "Earlier",
+        nextText: "Later",
+        summary: (current, total) => `Bolt ${current} of ${total}`,
+      }}
     />
   );
 }
@@ -280,11 +282,13 @@ export default function RightToLeft() {
         pageCount={20}
         onPageChange={setPage}
         label="الصفحات"
-        summary={(current, total) => `الصفحة ${current} من ${total}`}
-        previousWord="السابق"
-        nextWord="التالي"
-        previousLabel="الصفحة السابقة"
-        nextLabel="الصفحة التالية"
+        labels={{
+          previous: "الصفحة السابقة",
+          next: "الصفحة التالية",
+          previousText: "السابق",
+          nextText: "التالي",
+          summary: (current, total) => `الصفحة ${current} من ${total}`,
+        }}
       />
     </div>
   );
@@ -300,11 +304,6 @@ export function English() {
         pageCount={20}
         onPageChange={setPage}
         label="Pages"
-        summary={(current, total) => `Page ${current} of ${total}`}
-        previousWord="Previous"
-        nextWord="Next"
-        previousLabel="Previous page"
-        nextLabel="Next page"
       />
     </div>
   );

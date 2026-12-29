@@ -22,7 +22,7 @@ const SPINNER_SIZES: Record<StateSize, SpinnerSize> = {
   "3xl": "3xl",
 };
 
-/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `labelHidden` and `delay`. */
+/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `hideLabel` and `delay`. */
 export interface LoadingStateProps extends Omit<
   StatePanelProps,
   "media" | "live" | "title" | "description" | "headingLevel"
@@ -30,7 +30,7 @@ export interface LoadingStateProps extends Omit<
   /** The text shown under the spinner and announced. Say what's loading, such as "Loading orders…". */
   label?: string;
   /** Hides the label on screen and still announces it, for a region where the spinner alone is clear. */
-  labelHidden?: boolean;
+  hideLabel?: boolean;
   /**
    * Milliseconds to wait before rendering anything, so a fetch that ends quickly never
    * flashes a spinner. `0` shows the panel at once, for a wait known to be long.
@@ -73,7 +73,7 @@ function useTimeout(callback: () => void, delayMs: number | null) {
  */
 export function LoadingState({
   label = "Loading…",
-  labelHidden = false,
+  hideLabel = false,
   delay = 250,
   size = "md",
   ...props
@@ -92,9 +92,7 @@ export function LoadingState({
       media={<Spinner tone="primary" size={SPINNER_SIZES[size]} />}
       /* Hidden or shown, the label is the panel's description, so it's announced the
          same way. */
-      description={
-        labelHidden ? <span className="sr-only">{label}</span> : label
-      }
+      description={hideLabel ? <span className="sr-only">{label}</span> : label}
       {...props}
     />
   );

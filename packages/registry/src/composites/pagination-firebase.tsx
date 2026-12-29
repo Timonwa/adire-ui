@@ -91,19 +91,38 @@ export interface PaginationBaseProps extends Omit<
   label?: string;
   /** The shape the controls take. `PAGINATION_VARIANTS` describes each. */
   variant?: PaginationVariant;
-  /** The previous control's accessible name, in every shape. */
-  previousLabel?: string;
-  /** The next control's accessible name, in every shape. */
-  nextLabel?: string;
-  /** The first-page control's accessible name, in the `edges` shape. */
-  firstLabel?: string;
-  /** The last-page control's accessible name, in the `edges` shape. */
-  lastLabel?: string;
-  /** The visible word on the previous control, in the `worded` shape. */
-  previousWord?: string;
-  /** The visible word on the next control, in the `worded` shape. */
-  nextWord?: string;
+  /**
+   * The controls' words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_PAGINATION_LABELS
+   */
+  labels?: Partial<PaginationLabels>;
 }
+
+/** Pagination's words: each control's name. */
+export interface PaginationLabels {
+  /** The previous control's name, in every shape. */
+  previous: string;
+  /** The next control's name, in every shape. */
+  next: string;
+  /** The previous control's visible text, in the `worded` shape. */
+  previousText: string;
+  /** The next control's visible text, in the `worded` shape. */
+  nextText: string;
+  /** The first-page control's name, in the `edges` shape. */
+  first: string;
+  /** The last-page control's name, in the `edges` shape. */
+  last: string;
+}
+
+/** Pagination's English words, which `labels` replaces one by one. */
+export const DEFAULT_PAGINATION_LABELS: PaginationLabels = {
+  previous: "Previous page",
+  next: "Next page",
+  previousText: "Previous",
+  nextText: "Next",
+  first: "First page",
+  last: "Last page",
+};
 
 /**
  * Pagination's props. Pass `onNavigate` for buttons or `href` for links, never both:
@@ -140,15 +159,11 @@ export function Pagination({
   radius = "md",
   label = "Pagination",
   variant = "worded",
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
-  firstLabel = "First page",
-  lastLabel = "Last page",
-  previousWord = "Previous",
-  nextWord = "Next",
+  labels: labelOverrides,
   className,
   ...props
 }: PaginationProps) {
+  const labels = { ...DEFAULT_PAGINATION_LABELS, ...labelOverrides };
   const { href, linkAs, onNavigate, ...rest } = props as {
     href?: (direction: CursorDirection) => string;
     linkAs?: ElementType;
@@ -281,15 +296,15 @@ export function Pagination({
         )}
       >
         {variant === "edges" && (
-          <li>{step("first", firstLabel, CHEVRONS_LEFT, hasPreviousPage)}</li>
+          <li>{step("first", labels.first, CHEVRONS_LEFT, hasPreviousPage)}</li>
         )}
         <li>
           {step(
             "previous",
-            previousLabel,
+            labels.previous,
             CHEVRON_LEFT,
             hasPreviousPage,
-            variant === "worded" ? previousWord : undefined,
+            variant === "worded" ? labels.previousText : undefined,
           )}
         </li>
         {summary && (
@@ -309,14 +324,14 @@ export function Pagination({
         <li>
           {step(
             "next",
-            nextLabel,
+            labels.next,
             CHEVRON_RIGHT,
             hasNextPage,
-            variant === "worded" ? nextWord : undefined,
+            variant === "worded" ? labels.nextText : undefined,
           )}
         </li>
         {variant === "edges" && (
-          <li>{step("last", lastLabel, CHEVRONS_RIGHT, hasNextPage)}</li>
+          <li>{step("last", labels.last, CHEVRONS_RIGHT, hasNextPage)}</li>
         )}
       </ul>
     </nav>

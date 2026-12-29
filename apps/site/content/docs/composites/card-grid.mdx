@@ -139,7 +139,7 @@ export default function Gaps() {
 
 ### Change the items per page
 
-`pageSize` sets how many cards a page shows. `pageSizeOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `pageSizeLabel`.
+`pageSize` sets how many cards a page shows. `pageSizeOptions` adds a control under the grid for the reader to choose, and a new choice goes back to page one. The control is labeled "Items per page" unless you set `labels.pageSize`.
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -200,7 +200,7 @@ export default function PageControls() {
 }
 ```
 
-`rangeLabel` replaces the line that says which items show, such as "1–3 of 12", and `false` drops it.
+`labels.range` returns the line that says which items show, in place of "1–3 of 12". It takes the first item, the last and the total, which is `undefined` when your server reports none. `hideRange` drops the line, and the range is still announced after each move. `labels` also names the page controls through `previous`, `next`, `first`, `last` and `page`, and [Change default text](/docs/guides/default-text) covers translating every word.
 
 ### Page on your server
 
@@ -333,7 +333,7 @@ export default function LoadMore() {
 
 ### Show a loading state
 
-`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `loadingLabel` sets the text, which is also announced.
+`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `labels.loading` sets the text, which is also announced.
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -347,7 +347,7 @@ export default function Loading() {
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => pattern.name}
       loading
-      loadingLabel="Loading patterns…"
+      labels={{ loading: "Loading patterns…" }}
     />
   );
 }
@@ -387,7 +387,7 @@ export default function SkeletonCards() {
 
 ### Show that new items are on the way
 
-`busy` is for a fetch that replaces cards already on screen, such as a new page: the cards stay, dimmed and inert, so the grid doesn't flicker and the reader can't press a card that's about to change. `busyLabel` is announced, and a spinner shows over the cards.
+`busy` is for a fetch that replaces cards already on screen, such as a new page: the cards stay, dimmed and inert, so the grid doesn't flicker and the reader can't press a card that's about to change. `labels.busy` is announced, and a spinner shows over the cards.
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -410,7 +410,7 @@ export default function Busy() {
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
       busy
-      busyLabel="Updating patterns"
+      labels={{ busy: "Updating patterns" }}
     />
   );
 }
@@ -420,7 +420,7 @@ export default function Busy() {
 
 ### Write your own empty state
 
-With no items, CardGrid shows an [EmptyState](/docs/composites/empty-state) in place of the grid, and no empty list is left behind. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
+With no items, CardGrid shows an [EmptyState](/docs/composites/empty-state) in place of the grid, and no empty list is left behind. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid";
@@ -433,8 +433,10 @@ export default function Empty() {
       items={[]}
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => pattern.name}
-      emptyLabel="No patterns yet"
-      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+      labels={{
+        emptyTitle: "No patterns yet",
+        emptyDescription: "Patterns show here once a dyer lists one.",
+      }}
     />
   );
 }
@@ -470,7 +472,7 @@ export default function RightToLeft() {
         )}
         minItemWidth="9rem"
         defaultPageSize={2}
-        rangeLabel={false}
+        hideRange
       />
     </div>
   );
@@ -497,7 +499,7 @@ export function English() {
         )}
         minItemWidth="9rem"
         defaultPageSize={2}
-        rangeLabel={false}
+        hideRange
       />
     </div>
   );
@@ -511,8 +513,8 @@ CardGrid handles these, on top of what [Accessibility](/docs/guides/accessibilit
 - It renders a `<ul role="list">` named by `label`, with each card in an `<li>`. A screen reader announces the list and how many items it holds, and can move between them. `role="list"` keeps the list's meaning in Safari, which drops it from an unstyled list.
 - The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages".
 - Moving to another page or page size announces which items show, such as "5–8 of 12", without moving focus.
-- `loading` shows a status message with `loadingLabel`. With `renderSkeleton`, the list carries `aria-busy` instead.
-- With `busy`, the cards can't be clicked or focused, `busyLabel` is announced, and focus held inside the grid comes back when the wait ends.
+- `loading` shows a status message with `labels.loading`. With `renderSkeleton`, the list carries `aria-busy` instead.
+- With `busy`, the cards can't be clicked or focused, `labels.busy` is announced, and focus held inside the grid comes back when the wait ends.
 - The empty state is announced when it appears, and no empty list is left for a screen reader to find.
 
 Your part:

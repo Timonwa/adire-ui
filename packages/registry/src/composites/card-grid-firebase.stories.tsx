@@ -136,16 +136,11 @@ const meta = {
       control: "number",
       description: "How many renderSkeleton placeholders to draw while loading",
     },
-    loadingLabel: {
-      control: "text",
-      description: "The text the default loading state shows and announces",
-    },
     renderSkeleton: {
       control: false,
       description:
         "Returns a placeholder shaped like your card, drawn while loading",
     },
-    emptyLabel: { control: "text", description: "The empty state's title" },
     empty: {
       control: false,
       description: "Replaces the empty state shown when there are no items",
@@ -154,10 +149,6 @@ const meta = {
     pageSizeOptions: {
       control: false,
       description: "Shows a control for the items per page, with these choices",
-    },
-    pageSizeLabel: {
-      control: "text",
-      description: "The label of the items-per-page control",
     },
     hasPreviousPage: {
       control: false,
@@ -201,19 +192,25 @@ const meta = {
       control: false,
       description: "The number of items in the whole list, for the range line",
     },
-    rangeLabel: {
-      control: false,
+    range: {
+      control: "text",
       description:
-        "Replaces the line saying which items show, or false to drop it",
+        'The line beside the page controls, such as "Page 3", formatted by your code',
+    },
+    hideRange: {
+      control: "boolean",
+      description:
+        "Leaves out the line saying which items show; the range is still announced after each move",
+    },
+    labels: {
+      control: "object",
+      description:
+        "The grid's words, to replace any of the English defaults, such as for translation",
     },
     busy: {
       control: "boolean",
       description:
         "Marks the cards as being replaced: they stay, dimmed and inert",
-    },
-    busyLabel: {
-      control: "text",
-      description: "Announced while busy",
     },
   },
   parameters: { layout: "padded" },
@@ -426,8 +423,10 @@ export const Busy: Story = {
 export const EmptyInYourOwnWords: Story = {
   args: {
     items: [],
-    emptyLabel: "No palettes yet",
-    emptyDescriptionLabel: "Palettes appear here once the first cloth is dyed.",
+    labels: {
+      emptyTitle: "No palettes yet",
+      emptyDescription: "Palettes appear here once the first cloth is dyed.",
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

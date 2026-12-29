@@ -12,7 +12,7 @@ const meta = {
   args: {
     /* The component's own default, spelled out so the control shows it. */
     label: "Loading…",
-    labelHidden: false,
+    hideLabel: false,
     delay: 250,
     size: "md",
     variant: "plain",
@@ -22,7 +22,7 @@ const meta = {
       control: "text",
       description: "The text shown under the spinner and announced",
     },
-    labelHidden: {
+    hideLabel: {
       control: "boolean",
       description: "Hides the label on screen and still announces it",
     },
@@ -78,7 +78,7 @@ export const CustomMessage: Story = {
 
 /** The label is still announced when it isn't shown. */
 export const LabelHidden: Story = {
-  args: { labelHidden: true },
+  args: { hideLabel: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>

@@ -1271,6 +1271,7 @@
         "@adire-ui/link",
         "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/number",
         "@adire-ui/pagination",
         "@adire-ui/paging",
         "@adire-ui/scales",

@@ -68,17 +68,34 @@ export interface ErrorStateProps extends StatePanelProps {
   icon?: ReactNode | false;
   /** Shows a retry button before any other actions, and runs when it's pressed. */
   onRetry?: () => void;
-  /** The retry button's text. */
-  retryLabel?: string;
   /** Technical detail, such as a stack trace or request id, in a closed disclosure under the description. Text gets a copy button. */
   details?: ReactNode;
-  /** The disclosure's summary text, and the accessible name of the box holding the details. */
-  detailsLabel?: string;
-  /** The copy button's accessible name. */
-  copyLabel?: string;
-  /** The copy button's accessible name after a copy, which is also announced. */
-  copiedLabel?: string;
+  /**
+   * The panel's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_ERROR_STATE_LABELS
+   */
+  labels?: Partial<ErrorStateLabels>;
 }
+
+/** ErrorState's words: the retry button's, the details disclosure's and the copy button's. */
+export interface ErrorStateLabels {
+  /** The retry button's text. */
+  retry: string;
+  /** The disclosure's summary text, and the accessible name of the box holding the details. */
+  details: string;
+  /** The copy button's accessible name. */
+  copy: string;
+  /** The copy button's accessible name after a copy, which is also announced. */
+  copied: string;
+}
+
+/** ErrorState's English words, which `labels` replaces one by one. */
+export const DEFAULT_ERROR_STATE_LABELS: ErrorStateLabels = {
+  retry: "Try again",
+  details: "Error details",
+  copy: "Copy",
+  copied: "Copied",
+};
 
 /* As @timonwa/app-utilities' copyTextToClipboard: false when unsupported, denied or not
    in a browser. */
@@ -104,11 +121,8 @@ export function ErrorState({
   size = "md",
   media,
   onRetry,
-  retryLabel = "Try again",
   details,
-  detailsLabel = "Error details",
-  copyLabel = "Copy",
-  copiedLabel = "Copied",
+  labels: labelOverrides,
   title = "Something went wrong",
   description = "We couldn't load this. Try again in a moment.",
   /* An error replacing content mid-task is worth announcing, unlike an empty
@@ -117,6 +131,7 @@ export function ErrorState({
   actions,
   ...props
 }: ErrorStateProps) {
+  const labels = { ...DEFAULT_ERROR_STATE_LABELS, ...labelOverrides };
   const [isCopied, setIsCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isMounted = useRef(false);
@@ -161,7 +176,7 @@ export function ErrorState({
           <>
             {onRetry && (
               <Button variant="outline" tone="neutral" onClick={onRetry}>
-                {retryLabel}
+                {labels.retry}
               </Button>
             )}
             {actions}
@@ -186,7 +201,7 @@ export function ErrorState({
               "mx-auto",
             )}
           >
-            {detailsLabel}
+            {labels.details}
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -206,7 +221,7 @@ export function ErrorState({
               /* The scrolling box with the details' text. */
               data-slot="error-state-details-text"
               role="region"
-              aria-label={detailsLabel}
+              aria-label={labels.details}
               tabIndex={0}
               className={cn(
                 "max-h-40 overflow-auto rounded-md bg-bg-inset p-3 pe-10 text-start font-mono text-muted text-xs whitespace-pre-wrap",
@@ -220,7 +235,7 @@ export function ErrorState({
             {typeof details === "string" && (
               <>
                 <IconButton
-                  label={isCopied ? copiedLabel : copyLabel}
+                  label={isCopied ? labels.copied : labels.copy}
                   size="xs"
                   variant="ghost"
                   className="absolute end-1.5 top-1.5"
@@ -231,7 +246,7 @@ export function ErrorState({
                 {/* Announced here, not by the button: a focused button's changed
 								    label is not reliably read out. */}
                 <span role="status" className="sr-only">
-                  {isCopied ? copiedLabel : ""}
+                  {isCopied ? labels.copied : ""}
                 </span>
               </>
             )}

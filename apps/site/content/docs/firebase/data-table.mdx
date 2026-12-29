@@ -22,7 +22,7 @@ export default function PatternTable() {
       rows={rows}
       rowKey={(pattern) => pattern.id}
       pageSize={PAGE_SIZE}
-      rangeLabel={`Page ${index + 1}`}
+      range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={(index + 1) * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
@@ -216,7 +216,7 @@ export default function OwnToolbar() {
 
 ### Show where the reader is
 
-A cursor query has no total, so DataTable writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and DataTable writes the range, such as "5–8 of 13":
+A cursor query has no total, so DataTable writes no range line on its own. `range` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and DataTable writes the range, such as "5–8 of 13":
 
 ```tsx preview
 import { useState } from "react";
@@ -278,7 +278,7 @@ export default function PageControls() {
       rowKey={(pattern) => pattern.id}
       pageSize={PAGE_SIZE}
       paginationVariant="edges"
-      rangeLabel={`Page ${index + 1}`}
+      range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}
       onNavigate={(direction) =>
@@ -369,7 +369,7 @@ export default function RowsPerPage() {
 }
 ```
 
-The control is labeled "Rows per page" unless you set `pageSizeLabel`.
+The control is labeled "Rows per page" unless you set `labels.pageSize`.
 
 ### Sort the rows
 
@@ -453,7 +453,7 @@ Selected ids stay in your state when the reader moves to another page, so a sele
 
 ### Add actions to each row
 
-`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `rowActionsLabel` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
+`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `labels.rowActions` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -512,7 +512,7 @@ export default function RowLinks() {
 
 ### Show loading and busy states
 
-`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first query when there are no rows to show. `busy` is for a query that replaces rows already on screen, such as the next page: the rows stay, dimmed and inert, so the table doesn't flicker, and `busyLabel` is announced. With `list`, the table also shows as busy while a change to the list is being applied, such as during a router transition.
+`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first query when there are no rows to show. `busy` is for a query that replaces rows already on screen, such as the next page: the rows stay, dimmed and inert, so the table doesn't flicker, and `labels.busy` is announced. With `list`, the table also shows as busy while a change to the list is being applied, such as during a router transition.
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table-firebase";
@@ -527,7 +527,7 @@ export default function LoadingAndBusy() {
         rows={[]}
         rowKey={(pattern) => pattern.id}
         loading
-        loadingLabel="Loading patterns"
+        labels={{ loading: "Loading patterns" }}
       />
       <DataTable
         caption="Patterns updating"
@@ -538,7 +538,7 @@ export default function LoadingAndBusy() {
         hasNextPage
         onNavigate={() => {}}
         busy
-        busyLabel="Loading the next patterns"
+        labels={{ busy: "Loading the next patterns" }}
       />
     </div>
   );
@@ -564,7 +564,7 @@ export default function Skeleton() {
 
 ### Write your own empty state
 
-With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content. With `list`, a search or filter that matches nothing shows a "nothing matches" state with a way to clear the filters instead.
+With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content. With `list`, a search or filter that matches nothing shows a "nothing matches" state with a way to clear the filters instead.
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table-firebase";
@@ -577,8 +577,10 @@ export default function Empty() {
       columns={columns}
       rows={[]}
       rowKey={(pattern) => pattern.id}
-      emptyLabel="No patterns listed"
-      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+      labels={{
+        emptyTitle: "No patterns listed",
+        emptyDescription: "Patterns show here once a dyer lists one.",
+      }}
     />
   );
 }
@@ -622,7 +624,7 @@ export default function RightToLeft() {
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}
-        rangeLabel="الصفحة 2"
+        range="الصفحة 2"
         hasPreviousPage
         hasNextPage
         onNavigate={() => {}}
@@ -656,7 +658,7 @@ export function English() {
         columns={englishColumns}
         rows={englishRows}
         rowKey={(row) => row.id}
-        rangeLabel="Page 2"
+        range="Page 2"
         hasPreviousPage
         hasNextPage
         onNavigate={() => {}}
@@ -683,7 +685,7 @@ Your part:
 
 - Write a `caption` that says what the rows are, such as "Cloth orders".
 - Set `rowHeader: true` on the column that names each row, and write a `rowLabel` that names each row, such as "Select order 1042".
-- Pass `rangeLabel`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
+- Pass `range`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
 - Name each control in `rowActions` after its row, and return formatted text from `cell`.
 
 ### Keyboard
@@ -763,7 +765,10 @@ DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token
 
 The paging props come from `paging-firebase.tsx`, which installs with DataTable:
 
-<ExportReference file="composites/paging-firebase.tsx" names="PagingProps" />
+<ExportReference
+  file="composites/paging-firebase.tsx"
+  names="PagingProps, PagingLabels"
+/>
 
 ## Related
 

@@ -193,27 +193,10 @@ export interface PaginationBaseProps extends Omit<
   /** The shape the controls take. `PAGINATION_VARIANTS` describes each. */
   variant?: PaginationVariant;
   /**
-   * Returns the text between the controls in every shape but `numbers`, given the page and the page count.
-   * @default (page, pageCount) => `Page ${page} of ${pageCount}`
+   * The controls' words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_PAGINATION_LABELS
    */
-  summary?: (page: number, pageCount: number) => string;
-  /** The previous control's accessible name, in every shape. */
-  previousLabel?: string;
-  /** The next control's accessible name, in every shape. */
-  nextLabel?: string;
-  /** The first-page control's accessible name, in the `edges` shape. */
-  firstLabel?: string;
-  /** The last-page control's accessible name, in the `edges` shape. */
-  lastLabel?: string;
-  /** The visible word on the previous control, in the `worded` shape. */
-  previousWord?: string;
-  /** The visible word on the next control, in the `worded` shape. */
-  nextWord?: string;
-  /**
-   * Returns a page control's accessible name in the `numbers` shape, given its page.
-   * @default (page) => `Go to page ${page}`
-   */
-  pageLabel?: (page: number) => string;
+  labels?: Partial<PaginationLabels>;
   /** Leaves out the summary, for a page that already shows where the reader is. */
   hideSummary?: boolean;
 }
@@ -240,10 +223,37 @@ export type PaginationProps =
       onPageChange?: undefined;
     });
 
-/* Module-level, not an inline default: the React Compiler can't reorder a function in a parameter list. */
-const defaultSummary = (current: number, total: number) =>
-  `Page ${current} of ${total}`;
-const defaultPageLabel = (target: number) => `Go to page ${target}`;
+/** Pagination's words: each control's name, and the text between the controls. */
+export interface PaginationLabels {
+  /** The previous control's name, in every shape. */
+  previous: string;
+  /** The next control's name, in every shape. */
+  next: string;
+  /** The previous control's visible text, in the `worded` shape. */
+  previousText: string;
+  /** The next control's visible text, in the `worded` shape. */
+  nextText: string;
+  /** The first-page control's name, in the `edges` shape. */
+  first: string;
+  /** The last-page control's name, in the `edges` shape. */
+  last: string;
+  /** A page control's name in the `numbers` shape, given its page and whether it's the current one. */
+  page: (page: number, isCurrent: boolean) => string;
+  /** The text between the controls in every shape but `numbers`, given the page and the page count. */
+  summary: (page: number, pageCount: number) => string;
+}
+
+/** Pagination's English words, which `labels` replaces one by one. */
+export const DEFAULT_PAGINATION_LABELS: PaginationLabels = {
+  previous: "Previous page",
+  next: "Next page",
+  previousText: "Previous",
+  nextText: "Next",
+  first: "First page",
+  last: "Last page",
+  page: (page) => `Go to page ${page}`,
+  summary: (page, pageCount) => `Page ${page} of ${pageCount}`,
+};
 
 /**
  * Controls for moving between the pages of a list: a `<nav>` landmark around previous and next,
@@ -259,18 +269,12 @@ export function Pagination({
   radius = "md",
   label = "Pagination",
   variant = "worded",
-  summary = defaultSummary,
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
-  firstLabel = "First page",
-  lastLabel = "Last page",
-  previousWord = "Previous",
-  nextWord = "Next",
-  pageLabel = defaultPageLabel,
+  labels: labelOverrides,
   hideSummary = false,
   className,
   ...props
 }: PaginationProps) {
+  const labels = { ...DEFAULT_PAGINATION_LABELS, ...labelOverrides };
   const { href, linkAs, onPageChange, ...rest } = props as {
     href?: (page: number) => string;
     linkAs?: ElementType;
@@ -409,13 +413,13 @@ export function Pagination({
           sizes.gap,
         )}
       >
-        {variant === "edges" && <li>{step(1, firstLabel, CHEVRONS_LEFT)}</li>}
+        {variant === "edges" && <li>{step(1, labels.first, CHEVRONS_LEFT)}</li>}
         <li>
           {step(
             clamped - 1,
-            previousLabel,
+            labels.previous,
             CHEVRON_LEFT,
-            variant === "worded" ? previousWord : undefined,
+            variant === "worded" ? labels.previousText : undefined,
           )}
         </li>
 
@@ -430,7 +434,7 @@ export function Pagination({
               sizes.item,
             )}
           >
-            {summary(clamped, pageCount)}
+            {labels.summary(clamped, pageCount)}
           </li>
         ) : (
           items.map((item) => {
@@ -476,7 +480,7 @@ export function Pagination({
                   <Link
                     as={linkAs}
                     href={href(item)}
-                    aria-label={pageLabel(item)}
+                    aria-label={labels.page(item, item === clamped)}
                     /* One control: previous, next, first, last or a page. */
                     data-slot="pagination-item"
                     aria-current={isCurrent ? "page" : undefined}
@@ -488,7 +492,7 @@ export function Pagination({
                   <button
                     type="button"
                     onClick={() => onPageChange?.(item)}
-                    aria-label={pageLabel(item)}
+                    aria-label={labels.page(item, item === clamped)}
                     /* One control: previous, next, first, last or a page. */
                     data-slot="pagination-item"
                     aria-current={isCurrent ? "page" : undefined}
@@ -505,13 +509,13 @@ export function Pagination({
         <li>
           {step(
             clamped + 1,
-            nextLabel,
+            labels.next,
             CHEVRON_RIGHT,
-            variant === "worded" ? nextWord : undefined,
+            variant === "worded" ? labels.nextText : undefined,
           )}
         </li>
         {variant === "edges" && (
-          <li>{step(pageCount, lastLabel, CHEVRONS_RIGHT)}</li>
+          <li>{step(pageCount, labels.last, CHEVRONS_RIGHT)}</li>
         )}
       </ul>
     </nav>

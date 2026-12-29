@@ -274,11 +274,6 @@ const meta = {
       description:
         "Shows a loading state in place of the rows, for the first fetch",
     },
-    loadingLabel: {
-      control: "text",
-      description: "The text the loading state shows",
-    },
-    emptyLabel: { control: "text", description: "The empty state's title" },
     empty: { control: false, description: "Replaces the empty state" },
     stickyHeader: {
       control: "boolean",
@@ -293,10 +288,6 @@ const meta = {
       description: "Called with the new list of selected ids",
     },
     rowLabel: { control: false, description: "Names one row's checkbox" },
-    selectAllLabel: {
-      control: "text",
-      description: "Names the header checkbox that selects every row",
-    },
     disableSelection: {
       control: false,
       description: "Why a row cannot be selected, or nothing when it can",
@@ -313,10 +304,6 @@ const meta = {
       control: false,
       description: "Replaces the router link for this table's links",
     },
-    rowActionsLabel: {
-      control: "text",
-      description: "Names the actions column for screen readers",
-    },
     layout: {
       control: "inline-radio",
       options: ["auto", "fixed"],
@@ -327,10 +314,6 @@ const meta = {
     pageSizeOptions: {
       control: false,
       description: "Shows a rows-per-page control with these choices",
-    },
-    pageSizeLabel: {
-      control: "text",
-      description: "The label of the rows-per-page control",
     },
     page: {
       control: false,
@@ -362,17 +345,19 @@ const meta = {
       control: false,
       description: "Returns each page's address, making the controls links",
     },
-    rangeLabel: {
-      control: false,
-      description: "Replaces the line saying which rows show, or false",
+    hideRange: {
+      control: "boolean",
+      description:
+        "Leaves out the line saying which rows show; the range is still announced after each move",
+    },
+    labels: {
+      control: "object",
+      description:
+        "The table's words, to replace any of the English defaults, such as for translation",
     },
     busy: {
       control: "boolean",
       description: "New data is on its way; the rows stay, dimmed and inert",
-    },
-    busyLabel: {
-      control: "text",
-      description: "Announced while the table is busy",
     },
   },
   parameters: { layout: "padded" },
@@ -1031,14 +1016,52 @@ export const WithoutTheToolbarOrFooter: Story = {
 export const EmptyInYourOwnWords: Story = {
   args: {
     rows: [],
-    emptyLabel: "No palettes yet",
-    emptyDescriptionLabel: "Palettes appear here once the first cloth is dyed.",
+    labels: {
+      emptyTitle: "No palettes yet",
+      emptyDescription: "Palettes appear here once the first cloth is dyed.",
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("No palettes yet")).toBeVisible();
     await expect(
       canvas.getByText("Palettes appear here once the first cloth is dyed."),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * The paging's words from `labels`: the page controls' names, the rows-per-page label,
+ * the range line and the landmark's name, such as for an app in French.
+ */
+export const PagingInYourOwnWords: Story = {
+  args: {
+    defaultPageSize: 2,
+    pageSizeOptions: [2, 4],
+    labels: {
+      previous: "Page précédente",
+      next: "Page suivante",
+      pageSize: "Lignes par page",
+      range: (from, to, total) => `${from}\u2013${to} sur ${total}`,
+      pages: (caption) => `Pages de ${caption}`,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", {
+      name: "Pages de Recent palettes",
+    });
+    await expect(
+      within(nav).queryByRole("button", { name: "Next page" }),
+    ).toBeNull();
+    await userEvent.click(
+      within(nav).getByRole("button", { name: "Page suivante" }),
+    );
+    await expect(
+      canvas.getByText("3\u20134 sur 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("combobox", { name: "Lignes par page" }),
     ).toBeVisible();
   },
 };

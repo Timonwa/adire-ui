@@ -78,6 +78,7 @@
         "@adire-ui/link",
         "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/number",
         "@adire-ui/scales",
         "@adire-ui/skeleton",
         "@adire-ui/tooltip"

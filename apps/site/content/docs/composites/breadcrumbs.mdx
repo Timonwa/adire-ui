@@ -166,7 +166,7 @@ export default function Sizes() {
 
 ### Collapse a long trail
 
-`maxItems` hides the middle entries behind a "…" button once the trail has more entries than that. The button's name says how many it hides, such as "Show 3 hidden levels", and `expandLabel` replaces it. Pressing it shows the whole trail and moves focus to the first entry it revealed.
+`maxItems` hides the middle entries behind a "…" button once the trail has more entries than that. The button's name says how many it hides, such as "Show 3 hidden levels". `expandLabel` replaces it with a function given the count, so a translation keeps its own plural. Pressing it shows the whole trail and moves focus to the first entry it revealed.
 
 ```tsx preview
 import { Breadcrumbs } from "@/ui/composites/breadcrumbs";

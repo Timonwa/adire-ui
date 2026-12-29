@@ -169,7 +169,7 @@ export default function SomeRowsLocked() {
 
 ### Add actions to each row
 
-`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `rowActionsLabel` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
+`rowActions` returns the controls for one row, and DataTable puts them in a column at the end with a hidden header that `labels.rowActions` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -423,7 +423,7 @@ export default function ColumnWidths() {
 
 ### Show loading and busy states
 
-`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first fetch when there are no rows to show. `busy` is for a fetch that replaces rows already on screen, such as a new page or filter: the rows stay, dimmed and inert, so the table doesn't flicker, and `busyLabel` is announced.
+`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first fetch when there are no rows to show. `busy` is for a fetch that replaces rows already on screen, such as a new page or filter: the rows stay, dimmed and inert, so the table doesn't flicker, and `labels.busy` is announced.
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -438,7 +438,7 @@ export default function LoadingAndBusy() {
         rows={[]}
         rowKey={(pattern) => pattern.id}
         loading
-        loadingLabel="Loading patterns"
+        labels={{ loading: "Loading patterns" }}
       />
       <DataTable
         caption="Patterns updating"
@@ -446,7 +446,7 @@ export default function LoadingAndBusy() {
         rows={patterns.slice(0, 4)}
         rowKey={(pattern) => pattern.id}
         busy
-        busyLabel="Updating patterns"
+        labels={{ busy: "Updating patterns" }}
       />
     </div>
   );
@@ -472,7 +472,7 @@ export default function Skeleton() {
 
 ### Write your own empty state
 
-With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
+With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -485,8 +485,10 @@ export default function Empty() {
       columns={columns}
       rows={[]}
       rowKey={(pattern) => pattern.id}
-      emptyLabel="No patterns yet"
-      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+      labels={{
+        emptyTitle: "No patterns yet",
+        emptyDescription: "Patterns show here once a dyer lists one.",
+      }}
     />
   );
 }
@@ -597,6 +599,37 @@ export default function OwnToolbar() {
 }
 ```
 
+### Change the words
+
+`labels` replaces DataTable's words, such as for an app in another language. Each one you leave out keeps its English default. It holds the table's own words, such as `loading` and `selectAll`, the paging's, such as `pageSize` and the page controls' names, and the list's, such as `noMatchesTitle`. An entry that holds a number is a function, so your language's word order and plurals stay yours:
+
+```tsx preview
+import { DataTable } from "@/ui/composites/data-table";
+import { columns, patterns } from "./patterns";
+
+export default function Words() {
+  return (
+    <DataTable
+      className="w-full"
+      caption="Patterns for sale"
+      columns={columns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      defaultPageSize={3}
+      labels={{
+        previous: "Earlier patterns",
+        next: "Later patterns",
+        range: (from, to, total) =>
+          `Patterns ${from} to ${to} of ${total ?? "many"}`,
+        pages: (caption) => `${caption}, by page`,
+      }}
+    />
+  );
+}
+```
+
+[Change default text](/docs/guides/default-text) covers translating every component in your app.
+
 ### Lay it out right to left
 
 In a right-to-left (RTL) layout, the first column sits at the right, columns with `align: "end"` line up at the left, and the page controls move to the left end of the bar. This example uses Arabic headers and values ("Pattern", "Dyer" and "Price", with "Moon and stars", "Stitched waves" and "Folded squares", and the caption "Patterns for sale"), with `lang="ar"` so screen readers pronounce them in Arabic. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
@@ -632,7 +665,7 @@ export default function RightToLeft() {
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}
-        rangeLabel={false}
+        hideRange
       />
     </div>
   );
@@ -663,7 +696,7 @@ export function English() {
         columns={englishColumns}
         rows={englishRows}
         rowKey={(row) => row.id}
-        rangeLabel={false}
+        hideRange
       />
     </div>
   );
@@ -679,7 +712,7 @@ DataTable handles these, on top of what [Accessibility](/docs/guides/accessibili
 - A sortable header is a button, and only the sorted column carries `aria-sort`.
 - The header checkbox shows a mixed state when some rows are selected, and a status message announces how many rows are selected.
 - A row that can't be selected keeps a disabled checkbox with the reason in its name.
-- The actions column has a hidden header, named with `rowActionsLabel`.
+- The actions column has a hidden header, named with `labels.rowActions`.
 - A row link's focus ring outlines the whole row, and a row focused under a sticky header scrolls clear of it.
 - With `busy`, the rows can't be clicked or focused, and the new page's range is announced when it arrives.
 - With `list`, the number of results is announced after a search, filter or page change, without moving focus.

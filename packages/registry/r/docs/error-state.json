@@ -19,38 +19,17 @@
           "description": "Shows a retry button and runs when it's pressed"
         },
         {
-          "name": "retryLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Try again\"",
-          "description": "The retry button's text"
-        },
-        {
           "name": "details",
           "type": "ReactNode",
           "required": false,
           "description": "A stack trace or request id, in a closed disclosure; text gets a copy button"
         },
         {
-          "name": "detailsLabel",
-          "type": "string",
+          "name": "labels",
+          "type": "Partial<ErrorStateLabels>",
           "required": false,
-          "default": "\"Error details\"",
-          "description": "The disclosure's summary text, and the name of the box holding the details"
-        },
-        {
-          "name": "copyLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Copy\"",
-          "description": "The copy button's accessible name"
-        },
-        {
-          "name": "copiedLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Copied\"",
-          "description": "The copy button's accessible name after a copy, also announced"
+          "default": "DEFAULT_ERROR_STATE_LABELS",
+          "description": "The panel's words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "media",

@@ -7,8 +7,10 @@ import { EmptyState } from "@/ui/composites/empty-state";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
 import {
+  DEFAULT_PAGING_LABELS,
   PageBar,
   usePaging,
+  type PagingLabels,
   type PagingProps,
 } from "@/ui/composites/paging-firebase";
 
@@ -38,7 +40,10 @@ export type CardGridGap = Gap;
  * `<div>`'s attributes. The paging props are shared, so a list pages the same way in both.
  */
 export interface CardGridProps<Row>
-  extends PagingProps, BusyProps, Omit<ComponentProps<"div">, "children"> {
+  extends
+    PagingProps,
+    Omit<BusyProps, "busyLabel">,
+    Omit<ComponentProps<"div">, "children"> {
   /**
    * Cards on one page at first, when you don't pass `pageSize`.
    * @default 12
@@ -65,23 +70,47 @@ export interface CardGridProps<Row>
   loadingCount?: number;
   /** Returns a placeholder shaped like your card, drawn `loadingCount` times while `loading`, in place of the default loading state. */
   renderSkeleton?: () => ReactNode;
-  /** The text the default loading state shows and announces. */
-  loadingLabel?: string;
   /**
    * Replaces the empty state shown when `items` is empty.
-   * @default An EmptyState with `emptyLabel` and `emptyDescriptionLabel`
+   * @default An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`
    */
   empty?: ReactNode;
-  /** The empty state's title. Pass `empty` to replace the panel. */
-  emptyLabel?: string;
-  /** The empty state's description. */
-  emptyDescriptionLabel?: string;
   /**
    * Pages the items and shows the paging bar. Turn it off for a list you grow in place,
    * such as with a "Load more" button: every item shows, with no paging bar.
    */
   paged?: boolean;
+  /**
+   * The grid's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_CARD_GRID_LABELS
+   */
+  labels?: Partial<CardGridLabels>;
 }
+
+/** CardGrid's words: the paging's, and the grid's own. */
+export interface CardGridLabels extends PagingLabels {
+  /** The text the default loading state shows and announces. */
+  loading: string;
+  /** The empty state's title. Pass `empty` to replace the panel. */
+  emptyTitle: string;
+  /** The empty state's description. */
+  emptyDescription: string;
+  /** Announced while `busy`, and the title on the layer that blocks the items. */
+  busy: string;
+  /** Names the pagination landmark, given the list's `label`. */
+  pages: (label: string) => string;
+}
+
+/** CardGrid's English words, which `labels` replaces one by one. */
+export const DEFAULT_CARD_GRID_LABELS: CardGridLabels = {
+  ...DEFAULT_PAGING_LABELS,
+  pageSize: "Items per page",
+  loading: "Loading items…",
+  emptyTitle: "No items to show",
+  emptyDescription: "Items appear here once there is data.",
+  busy: "Updating…",
+  pages: (label) => `${label} pages`,
+};
 
 /**
  * Shows records as a grid of your own cards in a named list, with paging built in. It
@@ -98,15 +127,11 @@ export function CardGrid<Row>({
   loading = false,
   loadingCount = 6,
   renderSkeleton,
-  loadingLabel = "Loading items…",
   empty,
-  emptyLabel = "No items to show",
-  emptyDescriptionLabel = "Items appear here once there is data.",
   paged = true,
   pageSize,
   defaultPageSize = 12,
   pageSizeOptions,
-  pageSizeLabel = "Items per page",
   hasPreviousPage,
   hasNextPage,
   onNavigate,
@@ -116,12 +141,14 @@ export function CardGrid<Row>({
   paginationVariant,
   pageHref,
   linkAs,
-  rangeLabel,
+  range,
+  hideRange,
+  labels: labelOverrides,
   busy = false,
-  busyLabel,
   className,
   ...props
 }: CardGridProps<Row>) {
+  const labels = { ...DEFAULT_CARD_GRID_LABELS, ...labelOverrides };
   const paging = usePaging(items, {
     hasPreviousPage,
     hasNextPage,
@@ -132,7 +159,8 @@ export function CardGrid<Row>({
     onPageSizeChange,
     page,
     totalCount,
-    rangeLabel,
+    range,
+    labels,
   });
   /* min() caps the track: without it a 16rem minimum overflows a 12rem
 	   container instead of collapsing to one column. */
@@ -151,8 +179,8 @@ export function CardGrid<Row>({
         {empty ?? (
           <EmptyState
             icon={EMPTY_ICON}
-            title={emptyLabel}
-            description={emptyDescriptionLabel}
+            title={labels.emptyTitle}
+            description={labels.emptyDescription}
             live="polite"
           />
         )}
@@ -173,7 +201,7 @@ export function CardGrid<Row>({
       >
         {/* delay={0}: the caller already decided items are on the way by setting
 					`loading`, so the wait is theirs to debounce. */}
-        <LoadingState delay={0} label={loadingLabel} />
+        <LoadingState delay={0} label={labels.loading} />
       </div>
     );
   }
@@ -183,7 +211,7 @@ export function CardGrid<Row>({
       /* The grid's box, holding the list and the paging bar. */
       data-slot="card-grid"
       busy={busy}
-      busyLabel={busyLabel}
+      busyLabel={labels.busy}
       announcement={paged ? paging.announcement : undefined}
       className={cn("w-full", className)}
       {...props}
@@ -227,10 +255,10 @@ export function CardGrid<Row>({
       {paged && (
         <PageBar
           paging={paging}
-          label={`${label} pages`}
+          label={labels.pages(label)}
           pageSizeOptions={pageSizeOptions}
-          pageSizeLabel={pageSizeLabel}
-          rangeLabel={rangeLabel}
+          hideRange={hideRange}
+          labels={labels}
           paginationVariant={paginationVariant}
           pageHref={pageHref}
           linkAs={linkAs}

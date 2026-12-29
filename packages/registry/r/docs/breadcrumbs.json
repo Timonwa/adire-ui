@@ -96,10 +96,10 @@
         },
         {
           "name": "expandLabel",
-          "type": "string",
+          "type": "(count: number) => string",
           "required": false,
-          "default": "\"Show <n> hidden levels\"",
-          "description": "The … button's accessible name, which by default counts the hidden entries"
+          "default": "(count) => `Show ${count} hidden levels`",
+          "description": "Returns the … button's accessible name, given how many entries it hides"
         }
       ],
       "passesThrough": [

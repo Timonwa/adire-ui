@@ -93,9 +93,9 @@ const meta = {
         "How many entries a collapsed trail keeps after the … button",
     },
     expandLabel: {
-      control: "text",
+      control: false,
       description:
-        "The … button's accessible name, which by default counts the hidden entries",
+        "Returns the … button's accessible name, given how many entries it hides",
     },
   },
   parameters: { layout: "padded" },

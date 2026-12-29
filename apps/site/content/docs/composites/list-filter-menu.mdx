@@ -297,7 +297,7 @@ export default function TextTriggers() {
 
 ### Show that filters are applied
 
-`isDirty` tells the menu that a filter or the sort is changed from its default. The trigger then shows a dot, its name gains `appliedLabel` ("Filter and sort, filters applied"), and the clear button turns on. While `isDirty` is false, the clear button stays in place, marked unavailable, and pressing it does nothing:
+`isDirty` tells the menu that a filter or the sort is changed from its default. The trigger then shows a dot, its name gains `labels.applied` ("Filter and sort, filters applied"), and the clear button turns on. While `isDirty` is false, the clear button stays in place, marked unavailable, and pressing it does nothing:
 
 ```tsx preview
 import { useState } from "react";
@@ -332,7 +332,7 @@ export default function FiltersApplied() {
 
 ### Translate the words
 
-`label`, `appliedLabel`, `sortByLabel`, `orderLabel`, `ascendingLabel`, `descendingLabel` and `resetLabel` replace every word the menu shows or announces. Here they're in French ("Filter and sort", "filters applied", "Sort by", "Order", "Ascending", "Descending" and "Clear filters"), with `lang="fr"` on the wrapper:
+`label` and the `labels` object replace every word the menu shows or announces. Each entry in `labels` you leave out keeps its English default. Here they're in French ("Filter and sort", "filters applied", "Sort by", "Order", "Ascending", "Descending" and "Clear filters"), with `lang="fr"` on the wrapper:
 
 ```tsx preview
 import { useState } from "react";
@@ -381,12 +381,14 @@ export default function Translated() {
         isDirty={market !== ""}
         onReset={() => setMarket("")}
         label="Filtrer et trier"
-        appliedLabel="filtres appliqués"
-        sortByLabel="Trier par"
-        orderLabel="Ordre"
-        ascendingLabel="Croissant"
-        descendingLabel="Décroissant"
-        resetLabel="Effacer les filtres"
+        labels={{
+          applied: "filtres appliqués",
+          sortBy: "Trier par",
+          order: "Ordre",
+          ascending: "Croissant",
+          descending: "Décroissant",
+          reset: "Effacer les filtres",
+        }}
       />
     </div>
   );
@@ -414,8 +416,10 @@ export default function RightToLeft() {
     <div dir="rtl" lang="ar">
       <ListFilterMenu
         label="تصفية"
-        appliedLabel="عوامل التصفية مطبقة"
-        resetLabel="مسح عوامل التصفية"
+        labels={{
+          applied: "عوامل التصفية مطبقة",
+          reset: "مسح عوامل التصفية",
+        }}
         filters={[
           {
             key: "market",
@@ -445,8 +449,6 @@ export function English() {
     <div>
       <ListFilterMenu
         label="Filter"
-        appliedLabel="Filters applied"
-        resetLabel="Clear filters"
         filters={[
           {
             key: "market",
@@ -470,7 +472,7 @@ ListFilterMenu handles these, on top of what [Accessibility](/docs/guides/access
 
 - The trigger is a native `<button>` with `aria-expanded`. The panel is a group named by `label`, so a screen reader says what it has opened.
 - The icon trigger is named by `label`, and its tooltip is that same name, so a screen reader reads it once. A text trigger's name starts with its visible text, so a voice control user can say what they see.
-- While `isDirty`, the trigger's name adds `appliedLabel`, so the applied filters aren't shown by the dot alone.
+- While `isDirty`, the trigger's name adds `labels.applied`, so the applied filters aren't shown by the dot alone.
 - Each filter's control is labeled with the filter's name. A multi-value filter is a `<fieldset>` with the name as its legend, so each checkbox is read with it.
 - Opening the panel moves focus to its first control. <kbd>Escape</kbd>, a click outside or moving focus out closes it.
 - The clear button uses `aria-disabled` rather than `disabled` while nothing is applied, so it keeps focus as it turns off.

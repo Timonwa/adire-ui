@@ -18,18 +18,6 @@
           "description": "Called when the reader closes the modal with the close button, a backdrop click or Escape"
         },
         {
-          "name": "label",
-          "type": "string",
-          "required": false,
-          "description": "The modal's accessible name, when no heading names it"
-        },
-        {
-          "name": "labelledBy",
-          "type": "string",
-          "required": false,
-          "description": "The id of a heading inside the modal that names it"
-        },
-        {
           "name": "padded",
           "type": "boolean",
           "required": false,
@@ -160,6 +148,18 @@
           "type": "Ref<HTMLDialogElement>",
           "required": false,
           "description": "A ref to the `<dialog>` element."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The modal's accessible name, when no heading names it"
+        },
+        {
+          "name": "labelledBy",
+          "type": "string",
+          "required": false,
+          "description": "The id of a heading inside the modal that names it"
         }
       ],
       "passesThrough": []

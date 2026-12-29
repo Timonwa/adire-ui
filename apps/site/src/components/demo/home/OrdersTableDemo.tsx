@@ -140,6 +140,7 @@ export function OrdersTableDemo() {
     noMatchesTitle: `No orders match ${quote(search)}`,
     noMatchesDescription: "Try another search, or clear the filters.",
     clearSearchAndFilters: "Clear filters",
+    loading: LOADING_LABEL,
   };
   /* What the table's own status line says; the inner quotes turn single inside the box's own. */
   const hears = loading
@@ -190,7 +191,6 @@ export function OrdersTableDemo() {
           totalCount={matched.length}
           rowKey={(order) => order.id}
           loading={loading}
-          loadingLabel={LOADING_LABEL}
           labels={labels}
           size="md"
           radius="none"

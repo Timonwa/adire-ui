@@ -30,7 +30,7 @@ const meta = {
   },
   args: {
     variant: "segmented",
-    showLabel: false,
+    showModeLabel: false,
     showNextMode: false,
     label: "Theme",
     showGroupLabel: false,
@@ -59,7 +59,7 @@ const meta = {
       options: [...THEME_MODE_TOGGLE_VARIANTS],
       description: "All three as radios, or one button that cycles",
     },
-    showLabel: {
+    showModeLabel: {
       control: "boolean",
       description: "Button shape: the mode's name beside the icon",
     },
@@ -72,7 +72,11 @@ const meta = {
       control: "boolean",
       description: "Shows the legend; assistive tech hears it either way",
     },
-    labels: { control: "object", description: "Wording of the three options" },
+    labels: {
+      control: "object",
+      description:
+        "The modes' names and the button shape's sentences, to replace the English defaults",
+    },
     name: { control: "text", description: "Radio group name" },
     size: {
       control: "select",
@@ -210,7 +214,7 @@ export const ButtonShape: Story = {
 export const ButtonShapeWithLabel: Story = {
   args: {
     variant: "button",
-    showLabel: true,
+    showModeLabel: true,
     mode: "dark",
     onModeChange: fn(),
   },
@@ -231,7 +235,7 @@ export const ButtonShapeWithLabel: Story = {
 export const ButtonShowingTheNextMode: Story = {
   args: {
     variant: "button",
-    showLabel: true,
+    showModeLabel: true,
     showNextMode: true,
     modes: ["light", "dark"],
     labels: { light: "Light mode", dark: "Dark mode" },

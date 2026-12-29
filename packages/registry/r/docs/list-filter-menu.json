@@ -56,46 +56,11 @@
           "description": "Names the trigger and the panel"
         },
         {
-          "name": "appliedLabel",
-          "type": "string",
+          "name": "labels",
+          "type": "Partial<ListFilterMenuLabels>",
           "required": false,
-          "default": "\"filters applied\"",
-          "description": "Added to the trigger's name while filters are applied"
-        },
-        {
-          "name": "sortByLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Sort by\"",
-          "description": "The label of the sort field's select"
-        },
-        {
-          "name": "orderLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Order\"",
-          "description": "The label of the sort order control"
-        },
-        {
-          "name": "ascendingLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Ascending\"",
-          "description": "The ascending option's text"
-        },
-        {
-          "name": "descendingLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Descending\"",
-          "description": "The descending option's text"
-        },
-        {
-          "name": "resetLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Clear filters\"",
-          "description": "The clear button's text"
+          "default": "DEFAULT_LIST_FILTER_MENU_LABELS",
+          "description": "The panel's words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "ref",
@@ -154,7 +119,7 @@
       "name": "CustomWording",
       "kind": "example",
       "description": "Every word it shows can be replaced, for a UI that isn't in English.",
-      "code": "{\n  args: {\n    isDirty: true,\n    label: \"Filtrer et trier\",\n    appliedLabel: \"filtres appliqués\",\n    sortByLabel: \"Trier par\",\n    orderLabel: \"Ordre\",\n    ascendingLabel: \"Croissant\",\n    descendingLabel: \"Décroissant\",\n    resetLabel: \"Effacer les filtres\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", {\n        name: \"Filtrer et trier, filtres appliqués\",\n      }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filtrer et trier\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Effacer les filtres\" }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Décroissant\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "{\n  args: {\n    isDirty: true,\n    label: \"Filtrer et trier\",\n    labels: {\n      applied: \"filtres appliqués\",\n      sortBy: \"Trier par\",\n      order: \"Ordre\",\n      ascending: \"Croissant\",\n      descending: \"Décroissant\",\n      reset: \"Effacer les filtres\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", {\n        name: \"Filtrer et trier, filtres appliqués\",\n      }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filtrer et trier\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Effacer les filtres\" }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Décroissant\" }),\n    ).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "WithATextTrigger",

@@ -114,6 +114,26 @@ export function parseRangeFieldValue(text: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/** RangeSlider's words: the typed fields' labels and the thumbs' names. */
+export interface RangeSliderLabels {
+  /** The low field's label. */
+  low: string;
+  /** The high field's label. */
+  high: string;
+  /** The low thumb's accessible name, given the slider's `label`. */
+  lowThumb: (label: string) => string;
+  /** The high thumb's accessible name, given the slider's `label`. */
+  highThumb: (label: string) => string;
+}
+
+/** RangeSlider's English words, which `labels` replaces one by one. */
+export const DEFAULT_RANGE_SLIDER_LABELS: RangeSliderLabels = {
+  low: "Minimum",
+  high: "Maximum",
+  lowThumb: (label) => `${label} minimum`,
+  highThumb: (label) => `${label} maximum`,
+};
+
 /** RangeSlider's props, with Fieldset's `description`, `error` and `<fieldset>` attributes. */
 export interface RangeSliderProps extends Omit<
   FieldsetProps,
@@ -154,8 +174,11 @@ export interface RangeSliderProps extends Omit<
   parseFieldValue?: (text: string) => number | null;
   /** Hides the typed fields under the track, for a compact filter row. */
   hideFields?: boolean;
-  /** The labels of the two typed fields, for translation. */
-  fieldLabels?: { low: ReactNode; high: ReactNode };
+  /**
+   * The slider's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_RANGE_SLIDER_LABELS
+   */
+  labels?: Partial<RangeSliderLabels>;
   /** Content at the start of each typed field, such as a currency sign. */
   fieldStart?: ReactNode;
   /** Content at the end of each typed field, such as a unit. */
@@ -183,13 +206,14 @@ export function RangeSlider({
   formatFieldValue = defaultFormatFieldValue,
   parseFieldValue = parseRangeFieldValue,
   hideFields = false,
-  fieldLabels = { low: "Minimum", high: "Maximum" },
+  labels: labelOverrides,
   fieldStart,
   fieldEnd,
   name,
   className,
   ...props
 }: RangeSliderProps) {
+  const labels = { ...DEFAULT_RANGE_SLIDER_LABELS, ...labelOverrides };
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeHandle, setActiveHandle] = useState<Handle | null>(null);
 
@@ -291,7 +315,9 @@ export function RangeSlider({
         /* One of the two thumbs, with the slider role. */
         data-slot="range-slider-thumb"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`${label} ${handle === "low" ? "minimum" : "maximum"}`}
+        aria-label={
+          handle === "low" ? labels.lowThumb(label) : labels.highThumb(label)
+        }
         aria-orientation="horizontal"
         aria-valuenow={amount}
         aria-valuemin={handle === "low" ? min : low}
@@ -394,7 +420,7 @@ export function RangeSlider({
       {!hideFields && (
         <div className="grid grid-cols-2 gap-3">
           <RangeSliderField
-            label={fieldLabels.low}
+            label={labels.low}
             value={low}
             min={min}
             max={high}
@@ -407,7 +433,7 @@ export function RangeSlider({
             onCommit={setLow}
           />
           <RangeSliderField
-            label={fieldLabels.high}
+            label={labels.high}
             value={high}
             min={low}
             max={max}

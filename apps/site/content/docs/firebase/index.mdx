@@ -57,7 +57,7 @@ Only the paging differs. Each Firebase component reports which way the reader as
 | Table and grid links  | `pageHref(page)`                           | `pageHref(direction)`                                                  |
 | DataTable's `list`    | `useListControls` with page numbers        | `useListControls` with `paging: "cursor"`                              |
 
-DataTable and CardGrid still take `page` and `totalCount` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `rangeLabel`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
+DataTable and CardGrid still take `page` and `totalCount` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `range`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
 
 ## The components
 

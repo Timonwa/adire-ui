@@ -114,32 +114,11 @@
           "description": "Shows a loading state in place of the rows, for the first fetch"
         },
         {
-          "name": "loadingLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Loading rows…\"",
-          "description": "The text the loading state shows"
-        },
-        {
           "name": "empty",
           "type": "ReactNode",
           "required": false,
-          "default": "An EmptyState with `emptyLabel` and `emptyDescriptionLabel`",
+          "default": "An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`",
           "description": "Replaces the empty state"
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"No rows to show\"",
-          "description": "The empty state's title"
-        },
-        {
-          "name": "emptyDescriptionLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Rows appear here once there is data.\"",
-          "description": "The empty state's description."
         },
         {
           "name": "stickyHeader",
@@ -186,13 +165,6 @@
           "description": "Returns the controls for one row, in a column at the end"
         },
         {
-          "name": "rowActionsLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Actions\"",
-          "description": "Names the actions column for screen readers"
-        },
-        {
           "name": "rowHref",
           "type": "(row: Row) => string",
           "required": false,
@@ -237,10 +209,10 @@
         },
         {
           "name": "labels",
-          "type": "Partial<DataTableListLabels>",
+          "type": "Partial<DataTableLabels>",
           "required": false,
-          "default": "English labels",
-          "description": "Replaces the words of the list's chips, its \"nothing matches\" state and its result announcement, for translation."
+          "default": "DEFAULT_DATA_TABLE_LABELS",
+          "description": "The table's words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "toolbar",
@@ -338,18 +310,16 @@
           "description": "The number of rows in the whole list"
         },
         {
-          "name": "rangeLabel",
-          "type": "ReactNode | false",
+          "name": "range",
+          "type": "ReactNode",
           "required": false,
-          "default": "\"<from>–<to> of <total>\"",
-          "description": "Replaces the line saying which rows show, or false"
+          "description": "The line beside the page controls, such as \"Page 3\", formatted by your code"
         },
         {
-          "name": "pageSizeLabel",
-          "type": "string",
+          "name": "hideRange",
+          "type": "boolean",
           "required": false,
-          "default": "\"Rows per page\"",
-          "description": "The label of the rows-per-page control"
+          "description": "Leaves out the line saying which rows show; the range is still announced after each move"
         },
         {
           "name": "busy",
@@ -357,13 +327,6 @@
           "required": false,
           "default": "false",
           "description": "New data is on its way; the rows stay, dimmed and inert"
-        },
-        {
-          "name": "busyLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Updating…\"",
-          "description": "Announced while the table is busy"
         },
         {
           "name": "spinner",
@@ -411,13 +374,6 @@
           "type": "never",
           "required": false,
           "description": "Names one row's checkbox"
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "never",
-          "required": false,
-          "default": "\"Select all rows\"",
-          "description": "Names the header checkbox that selects every row"
         },
         {
           "name": "disableSelection",
@@ -645,6 +601,12 @@
       "code": "{\n  decorators: [\n    (Story) => (\n      <div className=\"w-96\">\n        <Story />\n      </div>\n    ),\n  ],\n  args: {\n    defaultPageSize: 3,\n    borders: \"all\",\n    columns: COLUMNS.map((column) => ({ ...column, width: \"12rem\" })),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const name of [\"Palette\", \"Status\"]) {\n      await expect(\n        canvas.getByRole(\"columnheader\", { name }).getBoundingClientRect()\n          .width,\n      ).toBeCloseTo(192, 0);\n    }\n  },\n}"
     },
     {
+      "name": "PagingInYourOwnWords",
+      "kind": "example",
+      "description": "The paging's words from `labels`: the page controls' names, the rows-per-page label, the range line and the landmark's name, such as for an app in French.",
+      "code": "{\n  args: {\n    defaultPageSize: 2,\n    pageSizeOptions: [2, 4],\n    labels: {\n      previous: \"Page précédente\",\n      next: \"Page suivante\",\n      pageSize: \"Lignes par page\",\n      range: (from, to, total) => `${from}\\u2013${to} sur ${total}`,\n      pages: (caption) => `Pages de ${caption}`,\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\", {\n      name: \"Pages de Recent palettes\",\n    });\n    await expect(\n      within(nav).queryByRole(\"button\", { name: \"Next page\" }),\n    ).toBeNull();\n    await userEvent.click(\n      within(nav).getByRole(\"button\", { name: \"Page suivante\" }),\n    );\n    await expect(\n      canvas.getByText(\"3\\u20134 sur 4\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Lignes par page\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
       "name": "RowLinks",
       "kind": "example",
       "description": "Every row opens a page. The header cell's link stretches across its row and no further: a click anywhere on the row reaches it, a click beside the table does not, and the page never gains a sideways scroll from a misplaced overlay.",
@@ -672,7 +634,7 @@
       "name": "EmptyInYourOwnWords",
       "kind": "example",
       "description": "The empty state in your own words, for an app that translates its copy.",
-      "code": "{\n  args: {\n    rows: [],\n    emptyLabel: \"No palettes yet\",\n    emptyDescriptionLabel: \"Palettes appear here once the first cloth is dyed.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: {\n    rows: [],\n    labels: {\n      emptyTitle: \"No palettes yet\",\n      emptyDescription: \"Palettes appear here once the first cloth is dyed.\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "CustomClasses",

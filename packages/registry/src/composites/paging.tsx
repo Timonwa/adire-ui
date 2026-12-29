@@ -7,10 +7,37 @@ import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
+  DEFAULT_PAGINATION_LABELS,
   Pagination,
+  type PaginationLabels,
   type PaginationSize,
   type PaginationVariant,
 } from "@/ui/composites/pagination";
+
+/** The paging words: the rows-per-page control, the range line and the page controls' names. */
+export interface PagingLabels extends Omit<PaginationLabels, "summary"> {
+  /** The rows-per-page control's label. */
+  pageSize: string;
+  /** The line saying which rows show, given the first and last row and the total, which is `undefined` when your API reports none. */
+  range: (from: number, to: number, total: number | undefined) => string;
+}
+
+/** The paging's English words, which `labels` replaces one by one. */
+export const DEFAULT_PAGING_LABELS: PagingLabels = {
+  previous: DEFAULT_PAGINATION_LABELS.previous,
+  next: DEFAULT_PAGINATION_LABELS.next,
+  previousText: DEFAULT_PAGINATION_LABELS.previousText,
+  nextText: DEFAULT_PAGINATION_LABELS.nextText,
+  first: DEFAULT_PAGINATION_LABELS.first,
+  last: DEFAULT_PAGINATION_LABELS.last,
+  page: DEFAULT_PAGINATION_LABELS.page,
+  pageSize: "Rows per page",
+  /* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
+  range: (from, to, total) =>
+    total === undefined
+      ? `${formatCount(from)}\u2013${formatCount(to)}`
+      : `${formatCount(from)}\u2013${formatCount(to)} of ${formatCount(total)}`,
+};
 
 /** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
@@ -65,16 +92,13 @@ export interface PagingProps {
    * @default LinkProvider's link, or "a"
    */
   linkAs?: ElementType;
+  /** Leaves out the line saying which rows show. The range is still announced after each move. */
+  hideRange?: boolean;
   /**
-   * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
-   * @default "<from>–<to> of <total>"
+   * The paging's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_PAGING_LABELS
    */
-  rangeLabel?: ReactNode | false;
-  /**
-   * The label of the rows-per-page control, for translation.
-   * @default "Rows per page"
-   */
-  pageSizeLabel?: string;
+  labels?: Partial<PagingLabels>;
 }
 
 /** What `usePaging` returns: the page to show, its items and range, and the setters the page controls call. */
@@ -95,8 +119,8 @@ export interface Paging<Item> {
   from: number;
   /** The position of the page's last item across the whole list. */
   to: number;
-  /** The rows this page shows ("11–20 of 41"), as the bar's count line writes it. */
-  rangeLabel: string;
+  /** The rows this page shows ("11–20 of 41"), as `labels.range` writes it. */
+  range: string;
   /** The range, said once the reader has moved to another page or page size. */
   announcement: ReactNode;
   /** Moves to a page: calls `onPageChange`, and keeps the page itself unless you pass `page`. */
@@ -104,8 +128,6 @@ export interface Paging<Item> {
   /** Changes the rows per page: calls `onPageSizeChange` alone when you pass it, otherwise keeps the size, returns to page one and calls `onPageChange(1)`. */
   setPageSize: (pageSize: number) => void;
 }
-
-/* Grouped digits in a fixed locale ("1,001–1,010 of 12,500"), the same on server and browser. */
 
 /**
  * The paging DataTable and CardGrid both run on: they differ in how an item is drawn,
@@ -122,7 +144,7 @@ export function usePaging<Item>(
     defaultPageSize = 10,
     onPageChange,
     onPageSizeChange,
-    rangeLabel,
+    labels,
   }: PagingProps,
 ): Paging<Item> {
   const [ownPage, setOwnPage] = useState(1);
@@ -162,16 +184,18 @@ export function usePaging<Item>(
   const to = controlled
     ? (current - 1) * pageSize + items.length
     : Math.min(current * pageSize, total);
-  const range = isTotalKnown
-    ? `${formatCount(from)}\u2013${formatCount(to)} of ${formatCount(total)}`
-    : `${formatCount(from)}\u2013${formatCount(to)}`;
+  const range = (labels?.range ?? DEFAULT_PAGING_LABELS.range)(
+    from,
+    to,
+    isTotalKnown ? total : undefined,
+  );
 
   /* Announced when the items change, not when the page number does: a server host sets
      the page before its rows arrive, and the range should be said once they have (4.1.3). */
   const first = pageItems[0];
   if (move && (move.first !== first || move.pageSize !== pageSize)) {
     setMove(undefined);
-    setAnnouncement(rangeLabel === false ? range : (rangeLabel ?? range));
+    setAnnouncement(range);
   }
 
   return {
@@ -183,7 +207,7 @@ export function usePaging<Item>(
     total,
     from,
     to,
-    rangeLabel: range,
+    range,
     announcement,
     setPage: (next) => {
       setMove({ first, pageSize });
@@ -224,12 +248,13 @@ export function PageBar<Item>({
   size = "sm",
   paginationVariant = "summary",
   pageSizeOptions = [],
-  rangeLabel,
-  pageSizeLabel = "Rows per page",
+  hideRange = false,
+  labels: labelOverrides,
   pageHref,
   linkAs,
   className,
 }: PageBarProps<Item>) {
+  const labels = { ...DEFAULT_PAGING_LABELS, ...labelOverrides };
   /* A pageSize the options do not list would leave the control showing a
 	   number the list is not using, so the current value always earns a slot. */
   const options = pageSizeOptions.includes(paging.pageSize)
@@ -255,11 +280,11 @@ export function PageBar<Item>({
             data-slot="page-bar-rows"
             className="flex items-center gap-1.5"
           >
-            {pageSizeLabel}
+            {labels.pageSize}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
 						    table's own scroll box can't clip it. */}
             <Select
-              aria-label={pageSizeLabel}
+              aria-label={labels.pageSize}
               size="xs"
               value={String(paging.pageSize)}
               onValueChange={(next) => paging.setPageSize(Number(next))}
@@ -270,13 +295,13 @@ export function PageBar<Item>({
             />
           </span>
         )}
-        {rangeLabel === false ? null : (
+        {!hideRange && (
           <p
             /* The line saying which rows show, such as "11–20 of 41". */
             data-slot="page-bar-count"
             className="tabular-nums"
           >
-            {rangeLabel ?? paging.rangeLabel}
+            {paging.range}
           </p>
         )}
       </div>
@@ -288,6 +313,7 @@ export function PageBar<Item>({
         variant={paging.isTotalKnown ? paginationVariant : "summary"}
         size={size}
         label={label}
+        labels={labels}
         /* The bar already carries the count, so the control keeps to the pages. */
         hideSummary
         className="ms-auto"

@@ -77,46 +77,11 @@
           "description": "The shape the controls take: `worded`, `summary` or `edges`"
         },
         {
-          "name": "previousLabel",
-          "type": "string",
+          "name": "labels",
+          "type": "Partial<PaginationLabels>",
           "required": false,
-          "default": "\"Previous page\"",
-          "description": "The previous control's accessible name"
-        },
-        {
-          "name": "nextLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Next page\"",
-          "description": "The next control's accessible name"
-        },
-        {
-          "name": "firstLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"First page\"",
-          "description": "The first-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "lastLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Last page\"",
-          "description": "The last-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "previousWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Previous\"",
-          "description": "The visible word on the previous control, in the `worded` shape"
-        },
-        {
-          "name": "nextWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Next\"",
-          "description": "The visible word on the next control, in the `worded` shape"
+          "default": "DEFAULT_PAGINATION_LABELS",
+          "description": "The controls' words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "onNavigate",

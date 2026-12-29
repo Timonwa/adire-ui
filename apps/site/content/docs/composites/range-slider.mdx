@@ -404,7 +404,7 @@ export default function SnapYourOwnValue() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the track runs from the right: the low thumb sits at the right and the high thumb at the left. The Left arrow key raises a value. `fieldLabels` names the two typed fields, here in Arabic. This example uses Arabic text ("Swatches", with "Minimum" and "Maximum" for the fields), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the track runs from the right: the low thumb sits at the right and the high thumb at the left. The Left arrow key raises a value. `labels` names the two typed fields and the two thumbs, here in Arabic. This example uses Arabic text ("Swatches", with "Minimum" and "Maximum" for the fields and the thumbs), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { useState } from "react";
@@ -424,7 +424,12 @@ export default function RightToLeft() {
         max={100}
         value={swatches}
         onValueChange={setSwatches}
-        fieldLabels={{ low: "الحد الأدنى", high: "الحد الأقصى" }}
+        labels={{
+          low: "الحد الأدنى",
+          high: "الحد الأقصى",
+          lowThumb: (label) => `${label} الحد الأدنى`,
+          highThumb: (label) => `${label} الحد الأقصى`,
+        }}
       />
     </div>
   );
@@ -441,14 +446,13 @@ export function English() {
         max={100}
         value={swatches}
         onValueChange={setSwatches}
-        fieldLabels={{ low: "Minimum", high: "Maximum" }}
       />
     </div>
   );
 }
 ```
 
-Each thumb's accessible name ends with the English word "minimum" or "maximum", which RangeSlider adds after `label`. To change those words, edit them in your copy of the file.
+Each thumb's accessible name comes from `labels.lowThumb` and `labels.highThumb`, given `label`, so a translated name keeps your language's word order. By default it's `label` followed by "minimum" or "maximum".
 
 ## Accessibility
 
@@ -468,7 +472,7 @@ Your part:
 
 - Write a `label` that names what the range filters, such as "Price", since it starts each thumb's name.
 - Pass `formatValue` when the number alone doesn't say what it means, such as a currency or a unit.
-- Translate `fieldLabels` with the rest of your page.
+- Translate `labels` with the rest of your page.
 
 ### Keyboard
 

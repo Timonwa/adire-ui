@@ -189,7 +189,7 @@ Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for 
 
 ### Change the words
 
-`previousWord` and `nextWord` set the visible words in the `worded` shape. `previousLabel` and `nextLabel` set the controls' accessible names, and `firstLabel` and `lastLabel` do the same in the `edges` shape. `label` names the `<nav>` landmark. Change them together for an app in another language.
+`labels` replaces Pagination's words, for an app in another language. Each one you leave out keeps its English default. `previous`, `next`, `first` and `last` name the controls, and `previousText` and `nextText` are the visible words in the `worded` shape. `label` names the `<nav>` landmark:
 
 ```tsx preview
 import { Pagination } from "@/ui/composites/pagination-firebase";
@@ -202,10 +202,12 @@ export default function Words() {
       hasNextPage
       summary="Bolt 2"
       label="Bolts"
-      previousWord="Earlier"
-      nextWord="Later"
-      previousLabel="Earlier bolts"
-      nextLabel="Later bolts"
+      labels={{
+        previous: "Earlier bolts",
+        next: "Later bolts",
+        previousText: "Earlier",
+        nextText: "Later",
+      }}
       onNavigate={() => {}}
     />
   );
@@ -297,10 +299,12 @@ export default function RightToLeft() {
         hasNextPage
         summary="الصفحة 3"
         label="الصفحات"
-        previousWord="السابق"
-        nextWord="التالي"
-        previousLabel="الصفحة السابقة"
-        nextLabel="الصفحة التالية"
+        labels={{
+          previous: "الصفحة السابقة",
+          next: "الصفحة التالية",
+          previousText: "السابق",
+          nextText: "التالي",
+        }}
         onNavigate={() => {}}
       />
     </div>
@@ -315,10 +319,6 @@ export function English() {
         hasNextPage
         summary="Page 3"
         label="Pages"
-        previousWord="Previous"
-        nextWord="Next"
-        previousLabel="Previous page"
-        nextLabel="Next page"
         onNavigate={() => {}}
       />
     </div>

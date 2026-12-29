@@ -102,7 +102,7 @@ export interface ListFilterMenuProps {
   filters: readonly ListFilterGroup[];
   /** The sort controls. Leave it out for a list with one fixed order. */
   sort?: ListFilterSort;
-  /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `appliedLabel` to its name and turns on the clear button. */
+  /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `labels.applied` to its name and turns on the clear button. */
   isDirty?: boolean;
   /** Called when the reader presses the clear button. Leave it out for a panel with nothing to clear, such as the sort alone. */
   onReset?: () => void;
@@ -115,21 +115,40 @@ export interface ListFilterMenuProps {
    * @default "Filter and sort" with `sort`, or "Filter"
    */
   label?: string;
-  /** Added to the trigger's name while `isDirty`, such as "Filter, filters applied". */
-  appliedLabel?: string;
-  /** The label of the sort field's Select. */
-  sortByLabel?: string;
-  /** The label of the sort order control. */
-  orderLabel?: string;
-  /** The ascending option's text. */
-  ascendingLabel?: string;
-  /** The descending option's text. */
-  descendingLabel?: string;
-  /** The clear button's text. */
-  resetLabel?: string;
+  /**
+   * The panel's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_LIST_FILTER_MENU_LABELS
+   */
+  labels?: Partial<ListFilterMenuLabels>;
   /** A ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;
 }
+
+/** ListFilterMenu's words: the trigger's applied note, the sort controls and the clear button. */
+export interface ListFilterMenuLabels {
+  /** Added to the trigger's name while `isDirty`, such as "Filter, filters applied". */
+  applied: string;
+  /** The label of the sort field's Select. */
+  sortBy: string;
+  /** The label of the sort order control. */
+  order: string;
+  /** The ascending option's text. */
+  ascending: string;
+  /** The descending option's text. */
+  descending: string;
+  /** The clear button's text. */
+  reset: string;
+}
+
+/** ListFilterMenu's English words, which `labels` replaces one by one. */
+export const DEFAULT_LIST_FILTER_MENU_LABELS: ListFilterMenuLabels = {
+  applied: "filters applied",
+  sortBy: "Sort by",
+  order: "Order",
+  ascending: "Ascending",
+  descending: "Descending",
+  reset: "Clear filters",
+};
 
 /**
  * A list's filters and sort in one panel behind a single button. It holds every
@@ -144,18 +163,14 @@ export function ListFilterMenu({
   trigger = "icon",
   busy = false,
   label = sort ? "Filter and sort" : "Filter",
-  appliedLabel = "filters applied",
-  sortByLabel = "Sort by",
-  orderLabel = "Order",
-  ascendingLabel = "Ascending",
-  descendingLabel = "Descending",
-  resetLabel = "Clear filters",
+  labels: labelOverrides,
   ref,
 }: ListFilterMenuProps) {
+  const labels = { ...DEFAULT_LIST_FILTER_MENU_LABELS, ...labelOverrides };
   const controlName = useId();
   const [isOpen, setIsOpen] = useState(false);
   /* The applied filters are out of sight in the panel, so the name says so. */
-  const triggerName = isDirty ? `${label}, ${appliedLabel}` : label;
+  const triggerName = isDirty ? `${label}, ${labels.applied}` : label;
 
   return (
     <Popover
@@ -260,7 +275,7 @@ export function ListFilterMenu({
                 {/* A choice of one is no choice: only the order control remains. */}
                 {sort.options.length > 1 && (
                   <Select
-                    label={sortByLabel}
+                    label={labels.sortBy}
                     size="sm"
                     options={[...sort.options]}
                     value={sort.sortBy}
@@ -270,13 +285,13 @@ export function ListFilterMenu({
                   />
                 )}
                 <SegmentedControl
-                  label={orderLabel}
+                  label={labels.order}
                   name={`${controlName}-order`}
                   size="sm"
                   fullWidth
                   options={[
-                    { value: "asc", label: ascendingLabel },
-                    { value: "desc", label: descendingLabel },
+                    { value: "asc", label: labels.ascending },
+                    { value: "desc", label: labels.descending },
                   ]}
                   value={sort.sortOrder}
                   onValueChange={(value) =>
@@ -301,7 +316,7 @@ export function ListFilterMenu({
                 }}
                 className="self-start"
               >
-                {resetLabel}
+                {labels.reset}
               </Button>
             )}
           </div>

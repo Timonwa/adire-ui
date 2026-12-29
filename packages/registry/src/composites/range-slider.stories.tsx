@@ -96,9 +96,10 @@ const meta = {
       control: "boolean",
       description: "Hides the typed fields under the track",
     },
-    fieldLabels: {
+    labels: {
       control: "object",
-      description: "The labels of the two typed fields",
+      description:
+        "The slider's words, to replace any of the English defaults, such as for translation",
     },
     fieldStart: {
       control: false,

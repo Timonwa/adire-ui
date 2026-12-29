@@ -160,11 +160,11 @@ describe("export definitions read from the source", () => {
     expect(fields).toContain("pageBar");
     expect(fields).not.toContain("onClick");
     const base = shapes.get("DataTableBaseProps");
-    const busyLabel =
+    const spinner =
       base?.kind === "members"
-        ? base.members.find((m) => m.name === "busyLabel")
+        ? base.members.find((m) => m.name === "spinner")
         : undefined;
-    expect(busyLabel?.defaultValue).toBe('"Updating…"');
+    expect(spinner?.defaultValue).toBe("true");
   });
 
   it("shows a function's signature and keeps comments out of code", () => {

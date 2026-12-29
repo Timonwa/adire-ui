@@ -117,18 +117,18 @@
           "description": "Replaces the router link for the page links, such as `\"a\"`."
         },
         {
-          "name": "rangeLabel",
-          "type": "ReactNode | false",
+          "name": "hideRange",
+          "type": "boolean",
           "required": false,
-          "default": "\"<from>–<to> of <total>\"",
-          "description": "Replaces the line saying which rows show (\"11–20 of 41\"), or false to drop it."
+          "default": "false",
+          "description": "Leaves out the line saying which rows show. The range is still announced after each move."
         },
         {
-          "name": "pageSizeLabel",
-          "type": "string",
+          "name": "labels",
+          "type": "Partial<PagingLabels>",
           "required": false,
-          "default": "\"Rows per page\"",
-          "description": "The label of the rows-per-page control, for translation."
+          "default": "DEFAULT_PAGING_LABELS",
+          "description": "The paging's words, to replace any of the English defaults, such as for translation."
         }
       ],
       "passesThrough": []

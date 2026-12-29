@@ -7,8 +7,10 @@ import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
+  DEFAULT_PAGINATION_LABELS,
   Pagination,
   type CursorDirection,
+  type PaginationLabels,
   type PaginationSize,
   type PaginationVariant,
 } from "@/ui/composites/pagination-firebase";
@@ -16,6 +18,23 @@ import {
 /* The paging seam for cursor-paged lists: a host that pages passes this page's items
    and two flags, and is told which way was asked for. Local mode slices a list in
    memory and drives the same flags from its own page index. */
+
+/** The paging words: the rows-per-page control, the range line and the page controls' names. */
+export interface PagingLabels extends PaginationLabels {
+  /** The rows-per-page control's label. */
+  pageSize: string;
+  /** The line saying which rows show, given the first and last row and the total, when you pass `page` and `totalCount`. */
+  range: (from: number, to: number, total: number) => string;
+}
+
+/** The paging's English words, which `labels` replaces one by one. */
+export const DEFAULT_PAGING_LABELS: PagingLabels = {
+  ...DEFAULT_PAGINATION_LABELS,
+  pageSize: "Rows per page",
+  /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
+  range: (from, to, total) =>
+    `${formatCount(from)}–${formatCount(to)} of ${formatCount(total)}`,
+};
 
 /** The paging props DataTable and CardGrid take, which `usePaging` and `PageBar` read. */
 export interface PagingProps {
@@ -71,15 +90,17 @@ export interface PagingProps {
   /** The number of rows in the whole list, with `page`, for the range line's total. */
   totalCount?: number;
   /**
-   * Replaces the line saying which rows show ("11–20 of 41"), or false to drop it.
-   * @default "<from>–<to> of <total>"
+   * The line beside the page controls, such as "Page 3", formatted by your code. It replaces
+   * the line `labels.range` writes from `page` and `totalCount`, and is announced after each move.
    */
-  rangeLabel?: ReactNode | false;
+  range?: ReactNode;
+  /** Leaves out the range line. The range is still announced after each move. */
+  hideRange?: boolean;
   /**
-   * The label of the rows-per-page control, for translation.
-   * @default "Rows per page"
+   * The paging's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_PAGING_LABELS
    */
-  pageSizeLabel?: string;
+  labels?: Partial<PagingLabels>;
 }
 
 /** What `usePaging` returns: the items to show, the range, and the handlers the page controls call. */
@@ -92,8 +113,8 @@ export interface Paging<Item> {
   pageSize: number;
   /** The items for the current page: sliced from the list, or handed over untouched when you page. */
   items: Item[];
-  /** Local paging only; a cursor-paged host writes its own range line. */
-  rangeLabel?: string;
+  /** The range line: `range` when you pass it, otherwise written by `labels.range` when the hook pages or you pass `page` and `totalCount`. */
+  range?: ReactNode;
   /** The range, said once the reader has moved to another page or page size. */
   announcement: ReactNode;
   /** Moves one way: calls `onNavigate` when you page, otherwise moves the hook's own page. */
@@ -120,7 +141,8 @@ export function usePaging<Item>(
     onPageSizeChange,
     page,
     totalCount,
-    rangeLabel,
+    range: rangeProp,
+    labels,
   }: PagingProps,
 ): Paging<Item> {
   const [ownPage, setOwnPage] = useState(1);
@@ -151,11 +173,14 @@ export function usePaging<Item>(
   const pageItems = controlled
     ? items
     : items.slice((current - 1) * pageSize, current * pageSize);
-  const range = !controlled
-    ? describeRows(current, pageSize, total)
-    : page !== undefined && totalCount !== undefined
-      ? describeRows(page, pageSize, totalCount)
-      : undefined;
+  const formatRange = labels?.range ?? DEFAULT_PAGING_LABELS.range;
+  const range =
+    rangeProp ??
+    (!controlled
+      ? describeRows(current, pageSize, total, formatRange)
+      : page !== undefined && totalCount !== undefined
+        ? describeRows(page, pageSize, totalCount, formatRange)
+        : undefined);
 
   /* Announced when the items change, not when the request is made: a cursor host
      fetches before its rows arrive, and the range should be said once they have (4.1.3).
@@ -163,9 +188,7 @@ export function usePaging<Item>(
   const first = pageItems[0];
   if (move && (move.first !== first || move.pageSize !== pageSize)) {
     setMove(undefined);
-    setAnnouncement(
-      rangeLabel === false ? (range ?? "") : (rangeLabel ?? range ?? ""),
-    );
+    setAnnouncement(range ?? "");
   }
   const remember = () => setMove({ first, pageSize });
 
@@ -175,7 +198,7 @@ export function usePaging<Item>(
       hasNextPage: hasNextPage ?? false,
       pageSize,
       items: pageItems,
-      rangeLabel: range,
+      range,
       announcement,
       navigate: (direction) => {
         remember();
@@ -200,7 +223,7 @@ export function usePaging<Item>(
     hasNextPage: current < pageCount,
     pageSize,
     items: pageItems,
-    rangeLabel: range,
+    range,
     announcement,
     navigate: (direction) => {
       remember();
@@ -216,11 +239,15 @@ export function usePaging<Item>(
 }
 
 /** "21–40 of 120": the rows this page shows, out of the whole list. */
-function describeRows(page: number, pageSize: number, total: number): string {
+function describeRows(
+  page: number,
+  pageSize: number,
+  total: number,
+  formatRange: PagingLabels["range"],
+): string {
   const from = total > 0 ? (page - 1) * pageSize + 1 : 0;
   const to = Math.min(page * pageSize, total);
-  /* Grouped like the paged twin's range, so 1,200 reads the same in both. */
-  return `${formatCount(from)}–${formatCount(to)} of ${formatCount(total)}`;
+  return formatRange(from, to, total);
 }
 
 /** PageBar's props: the paging props it reads, plus the hook's result and the landmark's name. */
@@ -245,19 +272,19 @@ export function PageBar<Item>({
   size = "sm",
   paginationVariant = "summary",
   pageSizeOptions = [],
-  rangeLabel,
-  pageSizeLabel = "Rows per page",
+  hideRange = false,
+  labels: labelOverrides,
   pageHref,
   linkAs,
   className,
 }: PageBarProps<Item>) {
+  const labels = { ...DEFAULT_PAGING_LABELS, ...labelOverrides };
   /* A pageSize the options do not list would leave the control showing a
      number the list is not using, so the current value always earns a slot. */
   const options = pageSizeOptions.includes(paging.pageSize)
     ? pageSizeOptions
     : [...pageSizeOptions, paging.pageSize].sort((a, b) => a - b);
-  const rangeText =
-    rangeLabel === false ? null : (rangeLabel ?? paging.rangeLabel);
+  const rangeText = hideRange ? null : paging.range;
 
   return (
     /* Wrap rather than stack: the count and a pair of chevrons fit on one line at
@@ -278,11 +305,11 @@ export function PageBar<Item>({
             data-slot="page-bar-rows"
             className="flex items-center gap-1.5"
           >
-            {pageSizeLabel}
+            {labels.pageSize}
             {/* Select, not NativeSelect: its list sits in the top layer, so the
                 table's own scroll box can't clip it. */}
             <Select
-              aria-label={pageSizeLabel}
+              aria-label={labels.pageSize}
               size="xs"
               value={String(paging.pageSize)}
               onValueChange={(next) => paging.setPageSize(Number(next))}
@@ -310,6 +337,7 @@ export function PageBar<Item>({
         variant={paginationVariant}
         size={size}
         label={label}
+        labels={labels}
         className="ms-auto"
         {...(pageHref
           ? { href: pageHref, linkAs }

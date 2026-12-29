@@ -87,27 +87,11 @@ const meta = {
         "A filter icon with a tooltip, or a button showing the label",
     },
     label: { control: "text", description: "Names the trigger and the panel" },
-    appliedLabel: {
-      control: "text",
-      description: "Added to the trigger's name while filters are applied",
+    labels: {
+      control: "object",
+      description:
+        "The panel's words, to replace any of the English defaults, such as for translation",
     },
-    sortByLabel: {
-      control: "text",
-      description: "The label of the sort field's select",
-    },
-    orderLabel: {
-      control: "text",
-      description: "The label of the sort order control",
-    },
-    ascendingLabel: {
-      control: "text",
-      description: "The ascending option's text",
-    },
-    descendingLabel: {
-      control: "text",
-      description: "The descending option's text",
-    },
-    resetLabel: { control: "text", description: "The clear button's text" },
   },
   parameters: { layout: "centered" },
 } satisfies Meta<typeof ListFilterMenu>;
@@ -243,12 +227,14 @@ export const CustomWording: Story = {
   args: {
     isDirty: true,
     label: "Filtrer et trier",
-    appliedLabel: "filtres appliqués",
-    sortByLabel: "Trier par",
-    orderLabel: "Ordre",
-    ascendingLabel: "Croissant",
-    descendingLabel: "Décroissant",
-    resetLabel: "Effacer les filtres",
+    labels: {
+      applied: "filtres appliqués",
+      sortBy: "Trier par",
+      order: "Ordre",
+      ascending: "Croissant",
+      descending: "Décroissant",
+      reset: "Effacer les filtres",
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

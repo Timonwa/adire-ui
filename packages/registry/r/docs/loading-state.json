@@ -13,7 +13,7 @@
           "description": "The text shown under the spinner and announced"
         },
         {
-          "name": "labelHidden",
+          "name": "hideLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
@@ -101,7 +101,7 @@
       "name": "LabelHidden",
       "kind": "example",
       "description": "The label is still announced when it isn't shown.",
-      "code": "{\n  args: { labelHidden: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(canvas.getByRole(\"status\")).toHaveTextContent(\"Loading…\"),\n    );\n    /* sr-only, so it reaches a screen reader without taking space on screen. */\n    await expect(canvas.getByText(\"Loading…\")).toHaveClass(\"sr-only\");\n  },\n}"
+      "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(canvas.getByRole(\"status\")).toHaveTextContent(\"Loading…\"),\n    );\n    /* sr-only, so it reaches a screen reader without taking space on screen. */\n    await expect(canvas.getByText(\"Loading…\")).toHaveClass(\"sr-only\");\n  },\n}"
     },
     {
       "name": "AppearsOnlyAfterTheDelay",

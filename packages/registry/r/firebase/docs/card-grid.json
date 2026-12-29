@@ -81,32 +81,11 @@
           "description": "Returns a placeholder shaped like your card, drawn while loading"
         },
         {
-          "name": "loadingLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Loading items…\"",
-          "description": "The text the default loading state shows and announces"
-        },
-        {
           "name": "empty",
           "type": "ReactNode",
           "required": false,
-          "default": "An EmptyState with `emptyLabel` and `emptyDescriptionLabel`",
+          "default": "An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`",
           "description": "Replaces the empty state shown when there are no items"
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"No items to show\"",
-          "description": "The empty state's title"
-        },
-        {
-          "name": "emptyDescriptionLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Items appear here once there is data.\"",
-          "description": "The empty state's description."
         },
         {
           "name": "paged",
@@ -114,6 +93,13 @@
           "required": false,
           "default": "true",
           "description": "Pages the items and shows the paging bar; off for a list you grow in place"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<CardGridLabels>",
+          "required": false,
+          "default": "DEFAULT_CARD_GRID_LABELS",
+          "description": "The grid's words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "pageSize",
@@ -190,18 +176,16 @@
           "description": "The number of items in the whole list, for the range line"
         },
         {
-          "name": "rangeLabel",
-          "type": "ReactNode | false",
+          "name": "range",
+          "type": "ReactNode",
           "required": false,
-          "default": "\"<from>–<to> of <total>\"",
-          "description": "Replaces the line saying which items show, or false to drop it"
+          "description": "The line beside the page controls, such as \"Page 3\", formatted by your code"
         },
         {
-          "name": "pageSizeLabel",
-          "type": "string",
+          "name": "hideRange",
+          "type": "boolean",
           "required": false,
-          "default": "\"Rows per page\"",
-          "description": "The label of the items-per-page control"
+          "description": "Leaves out the line saying which items show; the range is still announced after each move"
         },
         {
           "name": "busy",
@@ -209,13 +193,6 @@
           "required": false,
           "default": "false",
           "description": "Marks the cards as being replaced: they stay, dimmed and inert"
-        },
-        {
-          "name": "busyLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Updating…\"",
-          "description": "Announced while busy"
         },
         {
           "name": "spinner",
@@ -317,7 +294,7 @@
       "name": "EmptyInYourOwnWords",
       "kind": "example",
       "description": "The empty state in your own words, for an app that translates its copy.",
-      "code": "{\n  args: {\n    items: [],\n    emptyLabel: \"No palettes yet\",\n    emptyDescriptionLabel: \"Palettes appear here once the first cloth is dyed.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: {\n    items: [],\n    labels: {\n      emptyTitle: \"No palettes yet\",\n      emptyDescription: \"Palettes appear here once the first cloth is dyed.\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"No palettes yet\")).toBeVisible();\n    await expect(\n      canvas.getByText(\"Palettes appear here once the first cloth is dyed.\"),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "NamedListOfItems",

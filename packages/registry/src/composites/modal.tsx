@@ -29,22 +29,12 @@ export type ModalRadius = PanelRadius;
 /** A value of `size`: the padding and the close button's size, from `xs` to `3xl`. */
 export type ModalSize = Size;
 
-/** Modal's props, plus the panel props it shares with AlertDialog and Drawer. */
-export interface ModalProps extends PanelAxes {
+/** Modal's props apart from its name, plus the panel props it shares with AlertDialog and Drawer. */
+export interface ModalBaseProps extends PanelAxes {
   /** Whether the modal is open. Set it from your own state. */
   open: boolean;
   /** Called with `false` when the reader closes the modal with the close button, a backdrop click or Escape. Pass your state's setter. */
   onOpenChange: (open: boolean) => void;
-  /**
-   * The modal's accessible name. Without it or `labelledBy`, screen readers announce only
-   * "dialog". With `header` or `footer`, it also names the scrolling body.
-   */
-  label?: string;
-  /**
-   * The id of a heading inside the modal that names it. Use it instead of `label` when the
-   * content shows a heading, so the name and the heading can't differ.
-   */
-  labelledBy?: string;
   /** Set to `false` to drop the padding, for content that meets the panel's edges, such as a photo or a map. */
   padded?: boolean;
   /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
@@ -64,6 +54,26 @@ export interface ModalProps extends PanelAxes {
   /** The modal's content. */
   children: ReactNode;
 }
+
+/**
+ * Modal's props: the base props, and `label` or `labelledBy`. The type refuses a Modal with
+ * neither, so screen readers never announce a bare "dialog".
+ */
+export type ModalProps = ModalBaseProps &
+  (
+    | {
+        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. Required unless you pass `labelledBy`. */
+        label: string;
+        /** The id of a heading inside the modal that names it, used instead of `label` when set. */
+        labelledBy?: string;
+      }
+    | {
+        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. */
+        label?: string;
+        /** The id of a heading inside the modal that names it, so the name and the heading can't differ. Required unless you pass `label`. */
+        labelledBy: string;
+      }
+  );
 
 /**
  * A modal panel that holds your own content, such as a form, an editor or a photo. It's
@@ -124,9 +134,7 @@ export function Modal({
               data-slot="modal-body"
               role="region"
               aria-labelledby={panel.labelledBy}
-              aria-label={
-                panel.labelledBy ? undefined : (panel.label ?? "Content")
-              }
+              aria-label={panel.labelledBy ? undefined : panel.label}
               tabIndex={0}
               className={cn(
                 "min-h-0 flex-1 overflow-y-auto",

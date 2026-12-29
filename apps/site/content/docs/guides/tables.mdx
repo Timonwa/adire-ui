@@ -144,9 +144,9 @@ Pass the API's rows and total to DataTable, and `loading` while the first page i
 
 DataTable has a state for each moment of a fetch:
 
-- **The first fetch:** `loading` replaces the table with a spinner and `loadingLabel`. With `list`, the toolbar and chips stay in place.
-- **A later fetch,** such as a new page or filter: `busy` keeps the rows on screen, dimmed and inert, and announces `busyLabel`, so the table doesn't flicker.
-- **No rows at all:** DataTable shows `emptyLabel` and `emptyDescriptionLabel`. With `list`, a search or filter that matches nothing shows a way to clear them instead.
+- **The first fetch:** `loading` replaces the table with a spinner and `labels.loading`. With `list`, the toolbar and chips stay in place.
+- **A later fetch,** such as a new page or filter: `busy` keeps the rows on screen, dimmed and inert, and announces `labels.busy`, so the table doesn't flicker.
+- **No rows at all:** DataTable shows `labels.emptyTitle` and `labels.emptyDescription`. With `list`, a search or filter that matches nothing shows a way to clear them instead.
 
 [Show loading and busy states](/docs/composites/data-table#show-loading-and-busy-states) and [Write your own empty state](/docs/composites/data-table#write-your-own-empty-state) show each one.
 

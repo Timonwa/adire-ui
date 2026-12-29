@@ -131,12 +131,13 @@ export interface BreadcrumbsProps extends Omit<
   /** How many entries a collapsed trail keeps after the "…" button, the current page included. */
   keepEnd?: number;
   /**
-   * The "…" button's accessible name. The default counts the hidden entries.
-   * @default "Show <n> hidden levels"
+   * Returns the "…" button's accessible name, given how many entries it hides.
+   * @default (count) => `Show ${count} hidden levels`
    */
-  expandLabel?: string;
+  expandLabel?: (count: number) => string;
 }
 
+const defaultExpandLabel = (count: number) => `Show ${count} hidden levels`;
 /**
  * The trail of pages from the top of your app down to the current one: a `<nav>` landmark
  * around an ordered list, with the current page as text marked `aria-current="page"`. A long
@@ -153,7 +154,7 @@ export function Breadcrumbs({
   maxItems,
   keepStart = 1,
   keepEnd = 1,
-  expandLabel,
+  expandLabel = defaultExpandLabel,
   className,
   ...props
 }: BreadcrumbsProps) {
@@ -256,9 +257,7 @@ export function Breadcrumbs({
                   type="button"
                   onClick={expand}
                   aria-expanded={false}
-                  aria-label={
-                    expandLabel ?? `Show ${hiddenCount} hidden levels`
-                  }
+                  aria-label={expandLabel(hiddenCount)}
                   className={cn(
                     "flex shrink-0 items-center justify-center rounded-xs leading-none text-nav-item",
                     "hover:bg-neutral-soft hover:text-nav-item-hover",

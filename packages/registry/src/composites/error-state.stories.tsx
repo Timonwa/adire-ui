@@ -26,25 +26,15 @@ const meta = {
       control: "text",
       description: "The sentence under the title: what to do next",
     },
-    retryLabel: { control: "text", description: "The retry button's text" },
-    detailsLabel: {
-      control: "text",
-      description:
-        "The disclosure's summary text, and the name of the box holding the details",
-    },
     details: {
       control: "text",
       description:
         "A stack trace or request id, in a closed disclosure; text gets a copy button",
     },
-    copyLabel: {
-      control: "text",
-      description: "The copy button's accessible name",
-    },
-    copiedLabel: {
-      control: "text",
+    labels: {
+      control: "object",
       description:
-        "The copy button's accessible name after a copy, also announced",
+        "The panel's words, to replace any of the English defaults, such as for translation",
     },
     onRetry: {
       control: false,

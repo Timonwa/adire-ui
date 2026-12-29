@@ -86,60 +86,11 @@
           "description": "The shape the controls take: `worded`, `summary`, `numbers` or `edges`"
         },
         {
-          "name": "summary",
-          "type": "(page: number, pageCount: number) => string",
+          "name": "labels",
+          "type": "Partial<PaginationLabels>",
           "required": false,
-          "default": "(page, pageCount) => `Page ${page} of ${pageCount}`",
-          "description": "Returns the text between the controls, given the page and the page count"
-        },
-        {
-          "name": "previousLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Previous page\"",
-          "description": "The previous control's accessible name"
-        },
-        {
-          "name": "nextLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Next page\"",
-          "description": "The next control's accessible name"
-        },
-        {
-          "name": "firstLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"First page\"",
-          "description": "The first-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "lastLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Last page\"",
-          "description": "The last-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "previousWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Previous\"",
-          "description": "The visible word on the previous control, in the `worded` shape"
-        },
-        {
-          "name": "nextWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Next\"",
-          "description": "The visible word on the next control, in the `worded` shape"
-        },
-        {
-          "name": "pageLabel",
-          "type": "(page: number) => string",
-          "required": false,
-          "default": "(page) => `Go to page ${page}`",
-          "description": "Returns a page control's accessible name in the `numbers` shape, given its page"
+          "default": "DEFAULT_PAGINATION_LABELS",
+          "description": "The controls' words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "hideSummary",

@@ -8,6 +8,7 @@ import type {
   Ref,
 } from "react";
 import { cn } from "@/lib/utils/cn";
+import { formatCount } from "@/lib/utils/number";
 import {
   FOCUS_RING,
   RADIUS_CLASSES,
@@ -22,12 +23,19 @@ import { Tooltip } from "@/ui/composites/tooltip";
 import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
 import { EmptyState } from "@/ui/composites/empty-state";
 import type { PaginationSize } from "@/ui/composites/pagination";
-import { PageBar, usePaging, type PagingProps } from "@/ui/composites/paging";
+import {
+  DEFAULT_PAGING_LABELS,
+  PageBar,
+  usePaging,
+  type PagingLabels,
+  type PagingProps,
+} from "@/ui/composites/paging";
 import {
   DataTableAnnouncer,
   DataTableChips,
   DataTableNoMatches,
   DataTableToolbar,
+  DEFAULT_LIST_LABELS,
   type DataTableListLabels,
   type DataTableTitleLevel,
 } from "@/ui/composites/data-table-shared";
@@ -151,7 +159,8 @@ const ARIA_SORT: Record<SortDirection, "ascending" | "descending"> = {
  * DataTable's props apart from selection and the `<table>` attributes. The paging props
  * are the ones CardGrid takes too, so a list pages the same way in both.
  */
-export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
+export interface DataTableBaseProps<Row>
+  extends PagingProps, Omit<BusyProps, "busyLabel"> {
   /** The columns, in order. */
   columns: DataColumn<Row>[];
   /** The rows to show. DataTable pages them itself unless you pass `page`. */
@@ -184,17 +193,11 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
   onSortChange?: (sort: DataTableSort | undefined) => void;
   /** Replaces the table with a loading state, for the first fetch when there are no rows to keep. */
   loading?: boolean;
-  /** The text the loading state shows and announces. */
-  loadingLabel?: string;
   /**
    * Replaces the empty state shown when `rows` is empty.
-   * @default An EmptyState with `emptyLabel` and `emptyDescriptionLabel`
+   * @default An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`
    */
   empty?: ReactNode;
-  /** The empty state's title. Pass `empty` to replace the panel. */
-  emptyLabel?: string;
-  /** The empty state's description. */
-  emptyDescriptionLabel?: string;
   /**
    * Keeps the header row in view while the rows scroll. It needs `maxHeight`, because the
    * header sticks to the table's own scroll box, not the page's.
@@ -219,8 +222,6 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
    * 1042", so a screen reader doesn't hear the same name on every row.
    */
   rowActions?: (row: Row) => ReactNode;
-  /** Names the actions column for screen readers, since it has no visible header. */
-  rowActionsLabel?: string;
   /**
    * Returns the address each row opens. The row header cell holds a real link stretched
    * across the row, so the whole row is clickable and middle-click, ⌘-click and copying
@@ -250,10 +251,10 @@ export interface DataTableBaseProps<Row> extends PagingProps, BusyProps {
    */
   titleAs?: DataTableTitleLevel;
   /**
-   * Replaces the words of the list's chips, its "nothing matches" state and its result announcement, for translation.
-   * @default English labels
+   * The table's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_DATA_TABLE_LABELS
    */
-  labels?: Partial<DataTableListLabels>;
+  labels?: Partial<DataTableLabels>;
   /**
    * Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`.
    * @default The title, search and filter menu
@@ -277,7 +278,6 @@ export type DataTableSelection<Row> =
       selectedIds?: undefined;
       onSelectionChange?: never;
       rowLabel?: never;
-      selectAllLabel?: never;
       disableSelection?: never;
     }
   | {
@@ -290,14 +290,47 @@ export type DataTableSelection<Row> =
        * selection, because a column of checkboxes that are all named "checkbox" is unusable.
        */
       rowLabel: (row: Row) => string;
-      /** Names the header checkbox that selects every row on the page. */
-      selectAllLabel?: string;
       /**
        * Returns why a row can't be selected, or `undefined` when it can. The row keeps a
        * disabled checkbox named with the reason, and select-all skips it.
        */
       disableSelection?: (row: Row) => string | undefined;
     };
+
+/** DataTable's words: the list's and the paging's, and the table's own. */
+export interface DataTableLabels extends DataTableListLabels, PagingLabels {
+  /** The text the loading state shows and announces. */
+  loading: string;
+  /** The empty state's title. Pass `empty` to replace the panel. */
+  emptyTitle: string;
+  /** The empty state's description. */
+  emptyDescription: string;
+  /** Names the actions column for screen readers, since it has no visible header. */
+  rowActions: string;
+  /** The select-all checkbox's name. */
+  selectAll: string;
+  /** Announced while `busy`, and the title on the layer that blocks the rows. */
+  busy: string;
+  /** Announced as the selection changes, given how many rows are selected and how many there are. */
+  selectionStatus: (count: number, total: number) => string;
+  /** Names the pagination landmark, given the caption. */
+  pages: (caption: string) => string;
+}
+
+/** DataTable's English words, which `labels` replaces one by one. */
+export const DEFAULT_DATA_TABLE_LABELS: DataTableLabels = {
+  ...DEFAULT_LIST_LABELS,
+  ...DEFAULT_PAGING_LABELS,
+  loading: "Loading rows…",
+  emptyTitle: "No rows to show",
+  emptyDescription: "Rows appear here once there is data.",
+  rowActions: "Actions",
+  selectAll: "Select all rows",
+  busy: "Updating…",
+  selectionStatus: (count, total) =>
+    `${formatCount(count)} of ${formatCount(total)} selected`,
+  pages: (caption) => `${caption} pages`,
+};
 
 /** DataTable's props: the base props, the selection props and the `<table>` element's attributes. */
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
@@ -323,10 +356,7 @@ export function DataTable<Row>({
   defaultSort,
   onSortChange: onSortChangeProp,
   loading = false,
-  loadingLabel = "Loading rows…",
   empty,
-  emptyLabel = "No rows to show",
-  emptyDescriptionLabel = "Rows appear here once there is data.",
   stickyHeader = false,
   maxHeight,
   layout = "auto",
@@ -335,7 +365,6 @@ export function DataTable<Row>({
   pageSize: pageSizeProp,
   defaultPageSize = 10,
   pageSizeOptions: pageSizeOptionsProp,
-  pageSizeLabel,
   page: pageProp,
   totalCount,
   hasNextPage,
@@ -343,22 +372,19 @@ export function DataTable<Row>({
   onPageSizeChange: onPageSizeChangeProp,
   paginationVariant,
   pageHref,
-  rangeLabel,
+  hideRange,
   busy: busyProp = false,
-  busyLabel,
   rowActions,
-  rowActionsLabel = "Actions",
   rowHref,
   linkAs,
   selectedIds,
   onSelectionChange,
   rowLabel,
-  selectAllLabel = "Select all rows",
   disableSelection,
   list,
   title,
   titleAs,
-  labels,
+  labels: labelOverrides,
   toolbar,
   chips,
   footer,
@@ -366,6 +392,7 @@ export function DataTable<Row>({
   tableClassName,
   ...props
 }: DataTableProps<Row>) {
+  const labels = { ...DEFAULT_DATA_TABLE_LABELS, ...labelOverrides };
   const sizes = SIZES[size];
   /* With a list, its state drives sort and paging; the props remain for a table used
 	   without one. */
@@ -419,7 +446,7 @@ export function DataTable<Row>({
     defaultPageSize,
     onPageChange,
     onPageSizeChange,
-    rangeLabel,
+    labels,
   });
   const pageRows = paging.items;
   const selectable = selectedIds !== undefined;
@@ -474,7 +501,7 @@ export function DataTable<Row>({
   if (loading) {
     /* delay={0}: the caller already decided rows are on the way by setting
 		   `loading`, so the wait is theirs to debounce, not a second one hidden here. */
-    return frame(<LoadingState delay={0} label={loadingLabel} />);
+    return frame(<LoadingState delay={0} label={labels.loading} />);
   }
 
   if (rows.length === 0) {
@@ -485,8 +512,8 @@ export function DataTable<Row>({
         (empty ?? (
           <EmptyState
             icon={EMPTY_ICON}
-            title={emptyLabel}
-            description={emptyDescriptionLabel}
+            title={labels.emptyTitle}
+            description={labels.emptyDescription}
             live="polite"
           />
         ))
@@ -504,11 +531,11 @@ export function DataTable<Row>({
   const pageBar = (
     <PageBar
       paging={paging}
-      label={`${caption} pages`}
+      label={labels.pages(caption)}
       size={PAGINATION_SIZES[size]}
       pageSizeOptions={pageSizeOptions}
-      pageSizeLabel={pageSizeLabel}
-      rangeLabel={rangeLabel}
+      hideRange={hideRange}
+      labels={labels}
       paginationVariant={paginationVariant}
       pageHref={pageHref}
       linkAs={linkAs}
@@ -528,7 +555,7 @@ export function DataTable<Row>({
   return frame(
     <BusyWrap
       busy={busy}
-      busyLabel={busyLabel}
+      busyLabel={labels.busy}
       announcement={paging.announcement}
       /* A div fills a block already; w-full keeps the table full width inside a flex row too. */
       className="w-full max-w-full"
@@ -564,7 +591,7 @@ export function DataTable<Row>({
         >
           {selectable && (
             <p role="status" className="sr-only">
-              {`${selected.size} of ${rows.length} selected`}
+              {labels.selectionStatus(selected.size, rows.length)}
             </p>
           )}
 
@@ -635,7 +662,7 @@ export function DataTable<Row>({
                     )}
                   >
                     <Checkbox
-                      aria-label={selectAllLabel}
+                      aria-label={labels.selectAll}
                       checked={allSelected}
                       indeterminate={!allSelected && someSelected}
                       onChange={() =>
@@ -736,7 +763,7 @@ export function DataTable<Row>({
                     )}
                   >
                     {/* The column has no visible header, but it still needs a name. */}
-                    <span className="sr-only">{rowActionsLabel}</span>
+                    <span className="sr-only">{labels.rowActions}</span>
                   </th>
                 )}
               </tr>

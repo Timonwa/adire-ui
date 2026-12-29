@@ -66,7 +66,7 @@ export default function PagedPatterns() {
 }
 ```
 
-The range line groups digits in a fixed locale, `en-US`, so the server and the reader's browser write the same text, such as `"1,001–1,010 of 12,500"`. `rangeLabel` on `PageBar` replaces the line, and `false` drops it.
+The range line groups digits in a fixed locale, `en-US`, so the server and the reader's browser write the same text, such as `"1,001–1,010 of 12,500"`. `labels.range` writes the line in your own words, given the first item, the last and the total, and `hideRange` on `PageBar` drops it.
 
 ### Let your server page the list
 
@@ -134,15 +134,15 @@ const paging = usePaging(rows, {
 </p>
 ```
 
-A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` keeps the default range. DataTable and CardGrid pass `announcement` to the live region their busy state renders.
+The announcement is the range line's text, so pass the same `labels` to `usePaging` as to `PageBar`. DataTable and CardGrid pass `announcement` to the live region their busy state renders.
 
 ## API reference
 
-`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalCount`, `hasNextPage`, `pageSize`, `onPageChange`, `onPageSizeChange` and `rangeLabel`; `PageBar` reads the rest:
+`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalCount`, `hasNextPage`, `pageSize`, `onPageChange`, `onPageSizeChange` and `labels`; `PageBar` reads the rest:
 
 <ExportReference
   file="composites/paging.tsx"
-  names="usePaging, PagingProps, Paging, PageBar, PageBarProps"
+  names="usePaging, PagingProps, Paging, PagingLabels, DEFAULT_PAGING_LABELS, PageBar, PageBarProps"
 />
 
 ## Related

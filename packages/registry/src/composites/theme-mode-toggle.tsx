@@ -33,11 +33,18 @@ export type ThemeModeToggleVariant =
 
 export { THEME_MODES };
 
-/** The visible words for each mode, which also name each option for screen readers. */
+/** ThemeModeToggle's words: each mode's name, and the sentences the `button` shape is named with. */
 export interface ThemeModeToggleLabels {
+  /** The light mode's visible name, which also names its option for screen readers. */
   light: ReactNode;
+  /** The dark mode's visible name, which also names its option for screen readers. */
   dark: ReactNode;
+  /** The system mode's visible name, which also names its option for screen readers. */
   system: ReactNode;
+  /** `button` only: the mode in force, given the group's `label` and the mode's name, such as "Theme: Dark". Also announced after a press. */
+  current: (label: string, mode: string) => string;
+  /** `button` only: the action a press takes, given the next mode's name, such as "Switch to Light". */
+  switchTo: (mode: string) => string;
 }
 
 /* Lucide `sun`, `moon` and `monitor`. */
@@ -105,16 +112,16 @@ export interface ThemeModeToggleBaseProps {
   /** The shape: `segmented` shows every mode as a radio, `button` is one button that cycles through them. */
   variant?: ThemeModeToggleVariant;
   /** `button` only: the mode's name beside the icon. Off, the button is the icon alone. */
-  showLabel?: boolean;
-  /** `button` only: shows the mode a press switches to, not the one in force, and names the button for that action ("Switch to Dark"). */
+  showModeLabel?: boolean;
+  /** `button` only: shows the mode a press switches to, not the one in force, and names the button for that action ("Switch to Dark"), through `labels.switchTo`. */
   showNextMode?: boolean;
   /** Group name for assistive tech ("Theme"). */
   label?: string;
   /** Shows the group's name ("Theme") as a visible legend; assistive tech hears it either way. */
   showGroupLabel?: boolean;
   /**
-   * The words for each mode, merged over the English defaults.
-   * @default { light: "Light", dark: "Dark", system: "System" }
+   * The toggle's words, to replace any of the English defaults, such as for translation.
+   * @default DEFAULT_THEME_MODE_TOGGLE_LABELS
    */
   labels?: Partial<ThemeModeToggleLabels>;
   /** Radio group name, for a form that submits the choice. */
@@ -158,10 +165,13 @@ function getNextMode(mode: ThemeMode, modes: readonly ThemeMode[]): ThemeMode {
   return modes[(modes.indexOf(mode) + 1) % modes.length] ?? modes[0] ?? mode;
 }
 
-const DEFAULT_LABELS: ThemeModeToggleLabels = {
+/** ThemeModeToggle's English words, which `labels` replaces one by one. */
+export const DEFAULT_THEME_MODE_TOGGLE_LABELS: ThemeModeToggleLabels = {
   light: "Light",
   dark: "Dark",
   system: "System",
+  current: (label, mode) => `${label}: ${mode}`,
+  switchTo: (mode) => `Switch to ${mode}`,
 };
 
 /**
@@ -176,7 +186,7 @@ export function ThemeModeToggle({
   onModeChange: onOwnModeChange,
   modes = DEFAULT_MODES,
   variant = "segmented",
-  showLabel = false,
+  showModeLabel = false,
   showNextMode = false,
   label = "Theme",
   showGroupLabel = false,
@@ -190,7 +200,7 @@ export function ThemeModeToggle({
   className,
   ref,
 }: ThemeModeToggleProps) {
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const text = { ...DEFAULT_THEME_MODE_TOGGLE_LABELS, ...labels };
   /* Unique per toggle: a copy hidden for another breakpoint must not join this radio group. */
   const autoName = useId();
   /* What the button's live region says; empty until a press, so nothing reads on load. */
@@ -213,13 +223,14 @@ export function ThemeModeToggle({
     /* The name says where it is and where a press goes, so a screen reader is not
 		   left to infer the cycle from an icon. Showing the next mode, the button reads as
 		   the action, so its name is that action and still holds the visible text. */
+    const nextName = getNodeText(text[next]);
     const name = showNextMode
-      ? `Switch to ${getNodeText(text[next])}`
-      : `${label}: ${getNodeText(text[mode])}. Switch to ${getNodeText(text[next])}`;
+      ? text.switchTo(nextName)
+      : `${text.current(label, getNodeText(text[mode]))}. ${text.switchTo(nextName)}`;
     const shown = showNextMode ? next : mode;
     const press = () => {
       onModeChange(next);
-      setAnnouncement(`${label}: ${getNodeText(text[next])}`);
+      setAnnouncement(text.current(label, nextName));
     };
     /* A changed aria-label isn't spoken on press, so a polite region already on the
        page says the new mode (4.1.3). */
@@ -233,7 +244,7 @@ export function ThemeModeToggle({
         {announcement}
       </span>
     );
-    const button = showLabel ? (
+    const button = showModeLabel ? (
       <Button
         /* Sound: React only ever writes this button into the ref. */
         ref={ref as Ref<HTMLButtonElement>}

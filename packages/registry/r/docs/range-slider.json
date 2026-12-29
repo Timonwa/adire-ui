@@ -110,11 +110,11 @@
           "description": "Hides the typed fields under the track"
         },
         {
-          "name": "fieldLabels",
-          "type": "{ low: ReactNode; high: ReactNode }",
+          "name": "labels",
+          "type": "Partial<RangeSliderLabels>",
           "required": false,
-          "default": "{ low: \"Minimum\", high: \"Maximum\" }",
-          "description": "The labels of the two typed fields"
+          "default": "DEFAULT_RANGE_SLIDER_LABELS",
+          "description": "The slider's words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "fieldStart",

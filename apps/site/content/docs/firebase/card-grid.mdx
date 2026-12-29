@@ -101,7 +101,7 @@ Use this CardGrid for records read from Firestore by cursor that read better as 
 
 ### Show where the reader is
 
-A cursor query has no total, so CardGrid writes no range line on its own. `rangeLabel` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and CardGrid writes the range, such as "5–8 of 12".
+A cursor query has no total, so CardGrid writes no range line on its own. `range` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and CardGrid writes the range, such as "5–8 of 12".
 
 ```tsx preview
 import { useState } from "react";
@@ -139,7 +139,7 @@ export default function WhereTheReaderIs() {
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
       pageSize={PAGE_SIZE}
-      rangeLabel={`Page ${index + 1}`}
+      range={`Page ${index + 1}`}
       hasPreviousPage={page.hasPreviousPage}
       hasNextPage={page.hasNextPage}
       onNavigate={(direction) =>
@@ -188,7 +188,7 @@ export default function PageControls() {
       minItemWidth="8rem"
       pageSize={PAGE_SIZE}
       paginationVariant="edges"
-      rangeLabel={`Page ${index + 1}`}
+      range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}
       onNavigate={(direction) =>
@@ -297,7 +297,7 @@ export default function ItemsPerPage() {
 }
 ```
 
-The control is labeled "Items per page" unless you set `pageSizeLabel`. It's off unless you pass `pageSizeOptions`.
+The control is labeled "Items per page" unless you set `labels.pageSize`. It's off unless you pass `pageSizeOptions`.
 
 ### Page the items in memory
 
@@ -409,7 +409,7 @@ export default function LoadMore() {
 
 ### Show a loading state
 
-`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `loadingLabel` sets the text, which is also announced. `renderSkeleton` returns a placeholder shaped like your card instead, drawn `loadingCount` times, 6 by default:
+`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), a spinner and a line of text, for the first fetch when there are no items to show. `labels.loading` sets the text, which is also announced. `renderSkeleton` returns a placeholder shaped like your card instead, drawn `loadingCount` times, 6 by default:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
@@ -443,7 +443,7 @@ With `renderSkeleton`, the list carries `aria-busy` while it loads. Hide the pla
 
 ### Show that the next page is on the way
 
-`busy` is for a fetch that replaces cards already on screen, such as the query for the next page: the cards stay, dimmed and inert, so the grid doesn't flicker. `busyLabel` is announced, and a spinner shows over the cards. `spinner={false}` drops the spinner.
+`busy` is for a fetch that replaces cards already on screen, such as the query for the next page: the cards stay, dimmed and inert, so the grid doesn't flicker. `labels.busy` is announced, and a spinner shows over the cards. `spinner={false}` drops the spinner.
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
@@ -469,7 +469,7 @@ export default function Busy() {
       hasNextPage
       onNavigate={() => {}}
       busy
-      busyLabel="Loading the next patterns"
+      labels={{ busy: "Loading the next patterns" }}
     />
   );
 }
@@ -477,7 +477,7 @@ export default function Busy() {
 
 ### Write your own empty state
 
-With no items, CardGrid shows an [EmptyState](/docs/composites/empty-state) in place of the grid. `emptyLabel` and `emptyDescriptionLabel` change its words, and `empty` replaces it with your own content:
+With no items, CardGrid shows an [EmptyState](/docs/composites/empty-state) in place of the grid. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
@@ -490,8 +490,10 @@ export default function Empty() {
       items={[]}
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => pattern.name}
-      emptyLabel="No patterns listed"
-      emptyDescriptionLabel="Patterns show here once a dyer lists one."
+      labels={{
+        emptyTitle: "No patterns listed",
+        emptyDescription: "Patterns show here once a dyer lists one.",
+      }}
     />
   );
 }
@@ -526,7 +528,7 @@ export default function RightToLeft() {
           </article>
         )}
         minItemWidth="9rem"
-        rangeLabel="الصفحة 2"
+        range="الصفحة 2"
         hasPreviousPage
         hasNextPage
         onNavigate={() => {}}
@@ -555,7 +557,7 @@ export function English() {
           </article>
         )}
         minItemWidth="9rem"
-        rangeLabel="Page 2"
+        range="Page 2"
         hasPreviousPage
         hasNextPage
         onNavigate={() => {}}
@@ -573,14 +575,14 @@ CardGrid handles these, on top of what [Accessibility](/docs/guides/accessibilit
 - The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages".
 - After the reader moves to another page or page size, the range line is announced once the new items arrive, without moving focus. With no range line, nothing is announced.
 - A page control with no page that way stays in the row, disabled, so focus stays on Next when the last page arrives.
-- `loading` shows a status message with `loadingLabel`. With `renderSkeleton`, the list carries `aria-busy` instead.
-- With `busy`, the cards can't be clicked or focused, `busyLabel` is announced, and focus held inside the grid comes back when the wait ends.
+- `loading` shows a status message with `labels.loading`. With `renderSkeleton`, the list carries `aria-busy` instead.
+- With `busy`, the cards can't be clicked or focused, `labels.busy` is announced, and focus held inside the grid comes back when the wait ends.
 - The empty state is announced when it appears, and no empty list is left for a screen reader to find.
 
 Your part:
 
 - Write a `label` that says what the items are, such as "Patterns for sale".
-- Pass `rangeLabel`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
+- Pass `range`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
 - Give each card a heading at the level that fits your page.
 - Name each control inside a card after its item, such as "Buy Moon and stars".
 - Hide `renderSkeleton` placeholders from screen readers with `aria-hidden`.
@@ -651,7 +653,10 @@ CardGrid reads these tokens from your [theme](/docs/theming/themes). The cards a
 
 The paging props come from `paging-firebase.tsx`, which installs with CardGrid:
 
-<ExportReference file="composites/paging-firebase.tsx" names="PagingProps" />
+<ExportReference
+  file="composites/paging-firebase.tsx"
+  names="PagingProps, PagingLabels"
+/>
 
 ## Related
 

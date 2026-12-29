@@ -74,7 +74,7 @@ export default function Offline() {
 
 ### Let the reader try again
 
-`onRetry` adds a retry button and runs when it's pressed. `retryLabel` sets its text and defaults to "Try again". When the retry replaces the panel, the focused button goes with it. Move focus to what renders next, such as its heading with `tabIndex={-1}` or its first control. Otherwise a keyboard user starts again from the top of the page.
+`onRetry` adds a retry button and runs when it's pressed. `labels.retry` sets its text and defaults to "Try again". When the retry replaces the panel, the focused button goes with it. Move focus to what renders next, such as its heading with `tabIndex={-1}` or its first control. Otherwise a keyboard user starts again from the top of the page.
 
 ```tsx preview
 import { useState } from "react";
@@ -92,7 +92,7 @@ export default function Retry() {
           : `Still failing after ${attempts} tries. Try again later.`
       }
       onRetry={() => setAttempts((count) => count + 1)}
-      retryLabel="Load the price list"
+      labels={{ retry: "Load the price list" }}
     />
   );
 }
@@ -124,7 +124,7 @@ export default function MoreActions() {
 
 ### Show technical details
 
-`details` puts a stack trace, request id or other detail in a disclosure under the description, closed until the reader opens it. When `details` is a string, a copy button copies it, so the reader can paste it into a bug report. `detailsLabel` names the disclosure and the box inside it, and `copyLabel` and `copiedLabel` name the copy button before and after a copy.
+`details` puts a stack trace, request id or other detail in a disclosure under the description, closed until the reader opens it. When `details` is a string, a copy button copies it, so the reader can paste it into a bug report. `labels.details` names the disclosure and the box inside it, and `labels.copy` and `labels.copied` name the copy button before and after a copy.
 
 ```tsx preview
 import { ErrorState } from "@/ui/composites/error-state";
@@ -387,11 +387,13 @@ export default function RightToLeft() {
         title="لم يتم تحميل سجل الصباغة"
         description="حاول مرة أخرى بعد قليل."
         onRetry={() => {}}
-        retryLabel="حاول مرة أخرى"
         details="TypeError: Cannot read properties of undefined (reading 'batch')"
-        detailsLabel="تفاصيل الخطأ"
-        copyLabel="نسخ"
-        copiedLabel="تم النسخ"
+        labels={{
+          retry: "حاول مرة أخرى",
+          details: "تفاصيل الخطأ",
+          copy: "نسخ",
+          copied: "تم النسخ",
+        }}
       />
     </div>
   );
@@ -405,11 +407,7 @@ export function English() {
         title="The dye log didn't load"
         description="Try again in a moment."
         onRetry={() => {}}
-        retryLabel="Try again"
         details="TypeError: Cannot read properties of undefined (reading 'batch')"
-        detailsLabel="Error details"
-        copyLabel="Copy"
-        copiedLabel="Copied"
       />
     </div>
   );
