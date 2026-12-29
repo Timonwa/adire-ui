@@ -327,7 +327,8 @@ export const RightToLeft: Story = {
     const input = within(canvasElement)
       .getByRole("textbox", { name: "Shop address" })
       .getBoundingClientRect();
-    await expect(start.left).toBeGreaterThanOrEqual(input.right);
-    await expect(end.right).toBeLessThanOrEqual(input.left);
+    /* Half a pixel of give: Firefox rounds two edges that meet a hair apart. */
+    await expect(start.left).toBeGreaterThan(input.right - 0.5);
+    await expect(end.right).toBeLessThan(input.left + 0.5);
   },
 };

@@ -513,10 +513,7 @@ export const OpenCanBeControlled: Story = {
       ).toBeVisible(),
     );
     await userEvent.keyboard("{Escape}");
-    /* Waits for the close to be reported, which a slow runner can take a moment over. */
-    await waitFor(() =>
-      expect(args.onOpenChange).toHaveBeenLastCalledWith(false),
-    );
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
 };
 

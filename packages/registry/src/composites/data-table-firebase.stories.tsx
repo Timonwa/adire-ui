@@ -1266,13 +1266,15 @@ export const SelectionCountIsAnnounced: Story = {
 /** Wide tables scroll, and the region is focusable so a keyboard can reach them. */
 export const ScrollableRegionIsReachable: Story = {
   render: (args) => (
-    <div style={{ maxWidth: "20rem" }}>
+    <div style={{ maxWidth: "14rem" }}>
       <PaletteTable {...args} rows={PALETTES} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "Recent palettes" });
+    /* First that the table does overflow here, or there would be nothing to reach. */
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
     await expect(region).toHaveAttribute("tabindex", "0");
   },
 };

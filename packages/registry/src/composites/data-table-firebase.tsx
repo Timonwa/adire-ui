@@ -712,7 +712,7 @@ export function DataTable<Row>({
   /* The same root in every state, so `className` and the slot hold while loading or empty. */
   const stateRoot = (content: ReactNode) => (
     <div
-      /* The box holding the table, or the loading or empty state in its place. */
+      /* The box holding the table and its paging bar, or the loading or empty state in their place. It takes `className`. */
       data-slot="data-table"
       className={cn("w-full", className)}
     >
