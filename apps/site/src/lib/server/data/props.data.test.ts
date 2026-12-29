@@ -45,14 +45,16 @@ describe("props read from the types", () => {
     expect(byName.get("start")?.defaultValue).toBeNull();
   });
 
-  it("shows a default's fallback, not the expression around it", () => {
-    expect(byName.get("tone")?.defaultValue).toBe('"primary"');
-    expect(byName.get("tone")?.defaultValue).not.toContain("??");
+  it("shows a computed default in words from its @default tag, not the expression", () => {
+    expect(byName.get("tone")?.defaultValue).toBe(
+      'The tone of a container that sets `ButtonToneContext`, such as Alert, or "primary"',
+    );
+    expect(byName.get("tone")?.defaultValue).not.toContain("containerTone");
   });
 
   it("spells out a short set of words and keeps a long one's name", () => {
     expect(byName.get("variant")?.type).toBe(
-      '"solid" | "soft" | "outline" | "ghost" | "link"',
+      '"solid" | "surface" | "soft" | "outline" | "ghost" | "link"',
     );
     expect(byName.get("radius")?.type).not.toContain("|");
   });
@@ -105,7 +107,7 @@ describe("slots read from the markup", () => {
 
   it("reads each slot with the comment above it", () => {
     expect(slots.get("data-table")?.description).toBe(
-      "The box holding the table and its paging bar, which takes `className`.",
+      "The box holding the table and its paging bar, or the loading or empty state in their place. It takes `className`.",
     );
     expect(slots.get("data-table-head")?.element).toBe("<th>");
   });
@@ -121,7 +123,7 @@ describe("slots read from the markup", () => {
     if (!link) throw new Error("registry.json has no link item.");
     const linkSlot = getSlots(link).find((slot) => slot.slot === "link");
     expect(linkSlot?.description).not.toBe("");
-    /* The element is chosen at runtime, so none is guessed. */
+    /* The element is chosen at runtime, so none is guessed, not even the <span> of a disabled link. */
     expect(linkSlot?.element).toBe("");
   });
 

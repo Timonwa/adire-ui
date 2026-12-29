@@ -455,7 +455,7 @@ function shapeOf(
     /* As written when the source spells it out, so the order matches the code. */
     const written = ts.isUnionTypeNode(declaration.type)
       ? null
-      : expandLiterals(declaration.type, checker);
+      : (writtenWords(declaration.type, checker)?.join(" | ") ?? null);
     const value =
       written ??
       (ts.isUnionTypeNode(declaration.type)
@@ -608,6 +608,9 @@ export function getSlots(entry: ComponentEntry): SlotDoc[] {
   const componentFile = getSourceFile(entry);
   if (!componentFile) return [];
   const slots = new Map<string, SlotDoc>();
+  /* Slots set where the element is chosen at runtime, such as Link's router link. Naming
+     only the elements the source does spell out would pass one off as the whole answer. */
+  const runtimeSlots = new Set<string>();
   for (const sourceFile of [componentFile, ...reExportedFiles(componentFile)]) {
     const record = (slot: string, name: string, node: ts.Node) => {
       const found = slots.get(slot);
@@ -660,11 +663,14 @@ export function getSlots(entry: ComponentEntry): SlotDoc[] {
         node.name.text === "data-slot" &&
         ts.isStringLiteral(node.initializer)
       ) {
+        if (!objectTag) runtimeSlots.add(node.initializer.text);
         record(node.initializer.text, objectTag ? `<${objectTag}>` : "", node);
       }
       ts.forEachChild(node, (child) => walk(child, element, innerObjectTag));
     };
     walk(sourceFile, "", "");
   }
-  return [...slots.values()];
+  return [...slots.values()].map((slot) =>
+    runtimeSlots.has(slot.slot) ? { ...slot, element: "" } : slot,
+  );
 }

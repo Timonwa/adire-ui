@@ -92,7 +92,7 @@ describe("a component page's copy", () => {
   const dataTable = pageMarkdown("composites/data-table");
 
   it("keeps the code samples whole", () => {
-    expect(button).toContain('<Button variant="solid">Solid</Button>');
+    expect(button).toContain('<Button tone="primary">Primary</Button>');
     expect(button).toMatch(/^\s*<\/Button>$/m);
   });
 
