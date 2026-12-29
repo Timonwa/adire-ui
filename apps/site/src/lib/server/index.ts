@@ -7,6 +7,12 @@ export {
   isCatalogComponent,
 } from "./data/component-pages.data";
 export { getBuilderSources } from "./data/builder.data";
+export {
+  getPost,
+  getPostContent,
+  listCategories,
+  listPosts,
+} from "./data/blog.data";
 export { getReleasesMarkdown, getReleases } from "./data/changelog.data";
 export {
   getDocsPageContent,
@@ -24,6 +30,7 @@ export {
   getPageComponent,
 } from "./data/docs-markdown.data";
 export { fetchStarCount } from "./data/github.data";
+export { listShowcaseProjects } from "./data/showcase.data";
 export { getLastUpdated } from "./data/last-updated.data";
 export {
   getExports,
