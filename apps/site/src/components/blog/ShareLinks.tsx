@@ -5,7 +5,6 @@ import { IconButton } from "@/ui/base/icon-button";
 import { XMark } from "@/ui/assets/XMark";
 import {
   BlueskyMark,
-  HackerNewsMark,
   LinkedInMark,
   WhatsAppMark,
 } from "@/ui/assets/share-marks";
@@ -44,11 +43,6 @@ export function ShareLinks({
       label: "Bluesky",
       href: `https://bsky.app/intent/compose?text=${text}%20${link}`,
       icon: <BlueskyMark />,
-    },
-    {
-      label: "Hacker News",
-      href: `https://news.ycombinator.com/submitlink?u=${link}&t=${text}`,
-      icon: <HackerNewsMark />,
     },
   ];
   return (
