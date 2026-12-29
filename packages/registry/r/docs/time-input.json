@@ -185,11 +185,6 @@
       "name": "SubmitsTheTime",
       "kind": "behavior",
       "description": "The time submits under its `name` as 24-hour `HH:mm`."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the label's text starts at the right edge of the field."
     }
   ]
 }

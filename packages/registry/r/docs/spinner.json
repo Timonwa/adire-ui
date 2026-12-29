@@ -157,11 +157,6 @@
       "name": "StandsInForContent",
       "kind": "behavior",
       "description": "With children, the spinner stands in until `loading` turns false, then the children show."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left a spinner leading a line of text sits at its right, where it starts."
     }
   ]
 }

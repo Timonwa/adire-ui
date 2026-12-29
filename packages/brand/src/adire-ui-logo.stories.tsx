@@ -85,19 +85,12 @@ export const BesideItsName: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Outlined type is invisible to assistive technology, so the logo is an image named
  * "Adire UI" rather than a picture nobody hears.
  */
 export const NamedAsAnImage: Story = {
-  tags: ["!dev", "!autodocs"],
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: "Adire UI" })).toBeVisible();
   },

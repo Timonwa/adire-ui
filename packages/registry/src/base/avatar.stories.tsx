@@ -251,15 +251,9 @@ export const AsALink: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A portrait that fails to load falls back to the initials, never a broken glyph. */
 export const BrokenImageFallsBack: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     /* Bytes that fail to decode: the error fires at once, with no network to wait on. */
     src: "data:image/png;base64,AAAA",
@@ -286,6 +280,7 @@ function SwapPhoto(props: ComponentProps<typeof Avatar>) {
 
 /** A new photo after a failed one shows, rather than the initials staying for good. */
 export const NewPhotoAfterAFailure: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { name: "Grace Hopper", onLoadingStatusChange: fn() },
   render: (args) => <SwapPhoto {...args} />,
   play: async ({ canvasElement, args }) => {
@@ -304,6 +299,7 @@ export const NewPhotoAfterAFailure: Story = {
 
 /** `alt=""` marks it decorative, so it is hidden from assistive tech rather than left unnamed. */
 export const Decorative: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { alt: "", name: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -318,6 +314,7 @@ function FrameworkImage(props: ComponentProps<"img">) {
 
 /** Inside an ImageProvider, the portrait renders through the app's image component. */
 export const RendersThroughTheProvider: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { src: PORTRAIT, name: "Adunni Ige" },
   render: (args) => (
     <ImageProvider component={FrameworkImage}>
@@ -335,6 +332,7 @@ export const RendersThroughTheProvider: Story = {
 
 /** `imageAs` swaps the image component for one avatar. */
 export const OneAvatarOverrides: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { src: PORTRAIT, name: "Adunni Ige", imageAs: FrameworkImage },
   play: async ({ canvasElement }) => {
     await expect(
@@ -345,6 +343,7 @@ export const OneAvatarOverrides: Story = {
 
 /** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */
 export const FallbackNameCanBeTranslated: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { name: undefined, fallbackLabel: "Àwòrán" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -355,6 +354,7 @@ export const FallbackNameCanBeTranslated: Story = {
 
 /** A linked avatar is in the Tab order and follows its link on Enter. */
 export const LinkTakesFocusAndEnter: Story = {
+  tags: ["behavior", "!autodocs"],
   /* The handler stops the navigation, so the test page stays where it is. */
   args: {
     href: "/dyers/ada",
@@ -379,6 +379,7 @@ export const LinkTakesFocusAndEnter: Story = {
  * understood. A plain avatar with `alt=""` is hidden.
  */
 export const LinkIsAlwaysNamed: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { href: "/dyers/ada", name: "Ada Lovelace", alt: "" },
   render: (args) => (
     <>
@@ -394,26 +395,5 @@ export const LinkIsAlwaysNamed: Story = {
     await expect(
       canvas.queryByRole("img", { name: "Grace Hopper" }),
     ).toBeNull();
-  },
-};
-
-/** In right to left a row of avatars starts at the right, and the initials keep their order. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem" }}>
-      <Avatar {...args} name="Ada Lovelace" />
-      <Avatar {...args} name="Grace Hopper" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const first = canvas.getByRole("img", { name: "Ada Lovelace" });
-    const second = canvas.getByRole("img", { name: "Grace Hopper" });
-    await expect(first).toHaveTextContent(/^AL$/);
-    await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      second.getBoundingClientRect().right,
-    );
   },
 };

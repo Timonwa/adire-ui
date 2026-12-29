@@ -193,15 +193,9 @@ export const Vertical: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Values clamp, so the fill never overflows the track or reports more than `max`. */
 export const Clamped: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: 250, showValue: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -245,6 +239,7 @@ function contrast(one: Element, two: Element) {
  * every tone (1.4.11); warning fills with its text color, since its yellow can't.
  */
 export const FillStandsOutFromTheTrack: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
       {TONES.map((tone) => (
@@ -277,6 +272,7 @@ export const FillStandsOutFromTheTrack: Story = {
  * track keeps its border; outside it, the fill still differs from the track.
  */
 export const FillShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: 40 },
   play: async ({ canvasElement }) => {
     const track = within(canvasElement).getByRole("progressbar");
@@ -304,6 +300,7 @@ export const FillShowsInForcedColors: Story = {
  * position is measured only where it is on.
  */
 export const StillBarSitsInTheMiddle: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: undefined },
   play: async ({ canvasElement }) => {
     const track = within(canvasElement).getByRole("progressbar");
@@ -323,6 +320,7 @@ export const StillBarSitsInTheMiddle: Story = {
  * `showLabel` the bar is named by the visible label.
  */
 export const ValueTextAndMinimum: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     value: 15,
     min: 10,
@@ -343,6 +341,7 @@ export const ValueTextAndMinimum: Story = {
 
 /** `locale` puts the percent sign where the language puts it, here Turkish, which writes "%62". */
 export const PercentFollowsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { locale: "tr-TR", showValue: true },
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("progressbar");
@@ -352,6 +351,7 @@ export const PercentFollowsTheLocale: Story = {
 
 /** In right-to-left the fill grows from the right: a 40% fill meets the track's right edge. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { value: 40, showValue: true },
   play: async ({ canvasElement }) => {

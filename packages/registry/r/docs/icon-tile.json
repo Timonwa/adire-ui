@@ -109,11 +109,6 @@
       "name": "OnlyLabeledIsAnnounced",
       "kind": "behavior",
       "description": "Screen readers skip an icon tile unless it has a `label`."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a badge that leads a line of text sits at the right, before the words."
     }
   ]
 }

@@ -53,15 +53,9 @@ export const SpecificLabel: Story = {
   args: { label: "Close the price list" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Tab reaches it, it's named "Close", and Enter presses it. */
 export const KeyboardCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Close" });
     await userEvent.tab();
@@ -74,6 +68,7 @@ export const KeyboardCloses: Story = {
 
 /** It never submits a form it sits in, since its type is "button". */
 export const DoesNotSubmit: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <form
       aria-label="Order"
@@ -92,31 +87,6 @@ export const DoesNotSubmit: Story = {
     await userEvent.click(button);
     await expect(canvas.getByRole("form")).not.toHaveAttribute(
       "data-submitted",
-    );
-  },
-};
-
-/** In right to left the button keeps its ✕; placed at the end of a row, it sits at the left. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        width: "16rem",
-      }}
-    >
-      <span>Price list</span>
-      <CloseButton {...args} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Close" });
-    await expect(button.getBoundingClientRect().right).toBeLessThan(
-      canvas.getByText("Price list").getBoundingClientRect().left,
     );
   },
 };

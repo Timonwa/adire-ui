@@ -421,19 +421,13 @@ export const PairedWithALightbox: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A named region rather than a list: the rows are a layout, not an ordered set, and
  * each photo carries its own alt text. The name is what a screen reader offers when
  * skipping between regions of the page.
  */
 export const NamedGalleryRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const gallery = canvas.getByRole("region", { name: "Adire workshop" });
@@ -446,6 +440,7 @@ export const NamedGalleryRegion: Story = {
 
 /** An overlay control is the tile button's sibling, so both are reachable by Tab. */
 export const OverlayControlsAreReachable: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     onPhotoClick: fn(),
     photos: PHOTOS.slice(0, 1),
@@ -474,6 +469,7 @@ export const OverlayControlsAreReachable: Story = {
 
 /** Clickable tiles are real buttons: walkable by Tab, fired by Enter. */
 export const KeyboardActivatesATile: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onPhotoClick: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -490,6 +486,7 @@ export const KeyboardActivatesATile: Story = {
  * names it, so a screen reader never meets a button called nothing.
  */
 export const UntitledPhotosStillHaveNames: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     onPhotoClick: fn(),
     photos: PHOTOS.slice(0, 3).map((photo) => ({ ...photo, alt: "" })),
@@ -507,6 +504,7 @@ export const UntitledPhotosStillHaveNames: Story = {
  * once, not as an image and then again as the button.
  */
 export const TileIsNamedOnce: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onPhotoClick: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -521,6 +519,7 @@ export const TileIsNamedOnce: Story = {
 
 /** The focus ring sits inside the tile's edge, where the tile's clipping can't cut it off. */
 export const FocusShowsInsideTheTile: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onPhotoClick: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -540,6 +539,7 @@ export const FocusShowsInsideTheTile: Story = {
  * hover, so a caption that waits for hover would never be seen without a mouse.
  */
 export const CaptionsShowWithoutAPointer: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),
   },
@@ -554,6 +554,7 @@ export const CaptionsShowWithoutAPointer: Story = {
 
 /** While `loading`, the named region stays, says it's busy and announces the wait. */
 export const LoadingKeepsTheRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { loading: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -567,6 +568,7 @@ export const LoadingKeepsTheRegion: Story = {
 
 /** `spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner. */
 export const BusyPropsReachTheLayer: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { busy: true, spinner: false },
   play: async ({ canvasElement }) => {
     const region = within(canvasElement).getByRole("region", {
@@ -581,6 +583,7 @@ export const BusyPropsReachTheLayer: Story = {
 
 /** In right-to-left the first photo sits at the right end of the first row. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

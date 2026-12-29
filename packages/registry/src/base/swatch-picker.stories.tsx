@@ -247,15 +247,9 @@ export const DisabledSwatch: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The group is named; every swatch has a hue name. */
 export const EverySwatchIsNamed: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <PickerDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -282,6 +276,7 @@ export const EverySwatchIsNamed: Story = {
 
 /** Tab reaches the first swatch, and Enter picks it. */
 export const KeyboardPicks: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onValueChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -295,6 +290,7 @@ export const KeyboardPicks: Story = {
 
 /** Given a `name`, the selected key is submitted with the form. */
 export const SubmitsWithAForm: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: "brown" },
   render: (args) => (
     <form aria-label="Label">
@@ -314,6 +310,7 @@ export const SubmitsWithAForm: Story = {
  * target doesn't. A press just past the drawn edge still picks it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { size: "xs", onValueChange: fn() },
   /* Padded, so every point around a swatch is on screen for elementFromPoint. */
   render: (args) => (
@@ -344,6 +341,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  * a ring the others don't have.
  */
 export const ColorsAndChoiceSurviveForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: "teal" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -365,6 +363,7 @@ export const ColorsAndChoiceSurviveForcedColors: Story = {
  * jump to the ends, and a disabled swatch is stepped over.
  */
 export const ArrowKeysMoveBetweenSwatches: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     swatches: SWATCHES.map((swatch) =>
       swatch.key === "gray" ? { ...swatch, disabled: true } : swatch,
@@ -407,6 +406,7 @@ export const ArrowKeysMoveBetweenSwatches: Story = {
 
 /** With `columns`, the up and down arrows move by a row and stop at the first and last rows. */
 export const ArrowsMoveByRowInAGrid: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { columns: 4 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -426,6 +426,7 @@ export const ArrowsMoveByRowInAGrid: Story = {
 
 /** A disabled picker leaves its value out of the form, as a disabled native control does. */
 export const DisabledLeavesTheForm: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: "brown", disabled: true },
   render: (args) => (
     <form aria-label="Label">
@@ -443,6 +444,7 @@ export const DisabledLeavesTheForm: Story = {
  * the left arrow moves on to the next swatch.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

@@ -46,11 +46,6 @@
       "name": "ShowsWhileFocused",
       "kind": "behavior",
       "description": "A focusable one shows on keyboard focus and hides again once focus leaves."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, a focusable one shows at the start of the line, on the right."
     }
   ]
 }

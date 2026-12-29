@@ -191,15 +191,9 @@ export const Pills: Story = {
   args: { variant: "pills" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Only the open route is marked; every other tab is an ordinary link. */
 export const CurrentIsMarkedOnce: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { current: "settings" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -217,6 +211,7 @@ export const CurrentIsMarkedOnce: Story = {
  * this for navigation between routes.
  */
 export const KeyboardWalksTheLinks: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const links = canvas.getAllByRole("link");
@@ -229,6 +224,7 @@ export const KeyboardWalksTheLinks: Story = {
 
 /** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
 export const BadgeIsReadWithTheName: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: BADGED_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -240,6 +236,7 @@ export const BadgeIsReadWithTheName: Story = {
 
 /** In right-to-left the first link sits at the right, and the row runs leftward. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

@@ -227,17 +227,10 @@ export const Downloads: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Each download names its file, so a list of links read out of context still says which is which. */
 export const DownloadsNameTheirFiles: Story = {
   ...Downloads,
-  tags: ["!dev", "!autodocs"],
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Download logo-light.png" });
     await expect(link).toHaveAttribute("download", "logo-light.png");

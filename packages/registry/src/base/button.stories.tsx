@@ -611,18 +611,12 @@ export const Pressed: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Operable from the keyboard alone, by the platform's own rules: a button takes
  * focus in document order and fires on both Enter and Space.
  */
 export const KeyboardActivates: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -639,6 +633,7 @@ const buttonRef = createRef<HTMLButtonElement>();
 
 /** A ref reaches the button element. */
 export const RefReachesTheButton: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <Button ref={buttonRef}>{args.children}</Button>,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -648,6 +643,7 @@ export const RefReachesTheButton: Story = {
 
 /** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
 export const PressedShowsItsState: Story = {
+  tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -662,6 +658,7 @@ export const PressedShowsItsState: Story = {
 
 /** In right to left the start icon sits right of the label and the end icon left of it. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <Button {...args} start={<PlusIcon />} end={<ChevronIcon />}>

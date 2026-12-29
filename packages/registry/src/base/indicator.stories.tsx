@@ -122,15 +122,9 @@ export const Tones: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The badge is hidden from screen readers, and `label` is read in its place. */
 export const LabelIsRead: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const badge = canvasElement.querySelector('[data-slot="indicator-badge"]')!;
     await expect(badge).toHaveAttribute("aria-hidden", "true");
@@ -143,6 +137,7 @@ export const LabelIsRead: Story = {
 
 /** A count of 0 hides the badge and its label, unless `showZero` is set. */
 export const ZeroHidesTheBadge: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
       <Indicator count={0} label="No unread messages" data-testid="hidden">
@@ -170,6 +165,7 @@ export const ZeroHidesTheBadge: Story = {
 
 /** Above `max`, the badge reads "99+", not the full count. */
 export const CapsAtMax: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { count: 140 },
   play: async ({ canvasElement }) => {
     const badge = canvasElement.querySelector('[data-slot="indicator-badge"]');
@@ -179,6 +175,7 @@ export const CapsAtMax: Story = {
 
 /** In right to left, `top-end` puts the badge on the top left corner. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

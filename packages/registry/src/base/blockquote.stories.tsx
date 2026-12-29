@@ -50,15 +50,9 @@ export const Tones: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote. */
 export const AttributionCaptionsTheQuote: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { attribution: "Ada Lovelace" },
   play: async ({ canvasElement }) => {
     const figure = within(canvasElement).getByRole("figure");
@@ -70,6 +64,7 @@ export const AttributionCaptionsTheQuote: Story = {
 
 /** Without an attribution there's no figure, only the quote. */
 export const NoFigureWithoutAttribution: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole("figure")).toBeNull();
     await expect(canvasElement.querySelector("blockquote")).not.toBeNull();
@@ -78,6 +73,7 @@ export const NoFigureWithoutAttribution: Story = {
 
 /** In right to left the line moves to the quote's right edge, where the text starts. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

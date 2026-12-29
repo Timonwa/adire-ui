@@ -172,15 +172,9 @@ export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "list" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** It is a choice, not a switch: a named radiogroup with two radios. */
 export const AnnouncedAsARadioGroup: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -198,6 +192,7 @@ export const AnnouncedAsARadioGroup: Story = {
 
 /** Arrow keys move between options, like any radio group. */
 export const KeyboardMovesSelection: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -224,6 +219,7 @@ function thumbSide(group: HTMLElement) {
  * both fills, so there the thumb takes a system color and the track an outline.
  */
 export const ChoiceReadsWithoutColor: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
       <ChoiceSwitch
@@ -287,6 +283,7 @@ function contrast(one: string, two: string) {
  * the neutral track and on every tone's fill, in each mode the pass renders.
  */
 export const ThumbStandsOutFromTheTrack: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
       <ChoiceSwitch
@@ -331,6 +328,7 @@ export const ThumbStandsOutFromTheTrack: Story = {
  * held by the app.
  */
 export const UncontrolledChooses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText("List"));
@@ -341,6 +339,7 @@ export const UncontrolledChooses: Story = {
 
 /** A read-only switch keeps its choice when the other label or the track is clicked. */
 export const ReadOnlyKeepsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { readOnly: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -356,6 +355,7 @@ export const ReadOnlyKeepsTheChoice: Story = {
 
 /** Option values with spaces still tie each label to its radio, since ids come from `useId`. */
 export const ValuesWithSpaces: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     options: [
       { value: "retail price", label: "Retail" },
@@ -373,6 +373,7 @@ export const ValuesWithSpaces: Story = {
 
 /** In right to left the first option sits at the right, and the thumb moves left for the second. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {

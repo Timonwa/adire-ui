@@ -83,15 +83,9 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows. */
 export const KeysResize: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const handle = canvas.getByRole("separator", {
@@ -130,6 +124,7 @@ export const KeysResize: Story = {
 
 /** Dragging the separator resizes the first panel to where the pointer is. */
 export const DragResizes: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const handle = within(canvasElement).getByRole("separator");
     const root = canvasElement.querySelector(
@@ -156,6 +151,7 @@ export const DragResizes: Story = {
 
 /** In a column, Down grows the first panel and the separator runs across. */
 export const VerticalUsesUpAndDown: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { orientation: "vertical" },
   play: async ({ args, canvasElement }) => {
     const handle = within(canvasElement).getByRole("separator");
@@ -170,6 +166,7 @@ export const VerticalUsesUpAndDown: Story = {
 
 /** In right to left the first panel sits at the right, and the left arrow grows it. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ args, canvasElement }) => {
     const first = canvasElement.querySelector(

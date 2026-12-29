@@ -123,15 +123,9 @@ export const CountedValue: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** It's a progressbar with its value, range and value text, and the value is clamped. */
 export const ReadsAsProgress: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { value: 140 },
   play: async ({ canvasElement }) => {
     const circle = within(canvasElement).getByRole("progressbar", {
@@ -145,6 +139,7 @@ export const ReadsAsProgress: Story = {
 
 /** The ring's drawn length follows the value: 25 draws less than 75. */
 export const RingFollowsTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1rem" }}>
       <ProgressCircle value={25} label="Quarter" />
@@ -162,6 +157,7 @@ export const RingFollowsTheValue: Story = {
 
 /** `locale` puts the percent sign where the language puts it, here Turkish, which writes "%62". */
 export const PercentFollowsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { locale: "tr-TR" },
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("progressbar");
@@ -171,6 +167,7 @@ export const PercentFollowsTheLocale: Story = {
 
 /** In right to left the ring is mirrored, so it fills counterclockwise, in the reading direction. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

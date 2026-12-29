@@ -82,15 +82,9 @@ type Story = StoryObj<typeof meta>;
 /** A bar of menus, as at the top of a pattern editor, with one turned off. */
 export const Default: Story = {};
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap. */
 export const ArrowsMoveAlongTheBar: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -114,6 +108,7 @@ export const ArrowsMoveAlongTheBar: Story = {
 
 /** Down opens a menu onto its first item; with one open, the arrow moves to the next menu, open. */
 export const OpenMenusMoveWithTheArrows: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const next =
@@ -146,6 +141,7 @@ export const OpenMenusMoveWithTheArrows: Story = {
 
 /** Choosing an item runs it, closes the menu and returns focus to the bar. */
 export const ChoosingReturnsToTheBar: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const edit = canvas.getByRole("menuitem", { name: "Edit" });
@@ -162,6 +158,7 @@ export const ChoosingReturnsToTheBar: Story = {
 
 /** With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens. */
 export const HoverMovesTheOpenMenu: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("menuitem", { name: "File" }));
@@ -183,6 +180,7 @@ export const HoverMovesTheOpenMenu: Story = {
 
 /** In right to left the first menu sits rightmost, and the left arrow moves to the next. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

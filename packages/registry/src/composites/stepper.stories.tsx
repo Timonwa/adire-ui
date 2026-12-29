@@ -277,19 +277,13 @@ export const Tones: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * No state rides on color alone: a finished step says "completed" in words, since
  * no ARIA state means done, and the current step carries `aria-current="step"`,
  * which a screen reader announces in its own language.
  */
 export const StatesAreAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
@@ -303,6 +297,7 @@ export const StatesAreAnnounced: Story = {
  * the middle of its marker, at the right beside the words.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <div style={{ display: "grid", gap: "2rem" }}>

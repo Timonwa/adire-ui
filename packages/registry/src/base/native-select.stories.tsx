@@ -235,15 +235,9 @@ export const WithStartIcon: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A native select, so Tab reaches it and the platform's own list keys apply. */
 export const KeyboardReaches: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -253,6 +247,7 @@ export const KeyboardReaches: Story = {
 
 /** Options from data render as real options and groups, and a disabled option can't be chosen. */
 export const OptionsRenderNatively: Story = {
+  tags: ["behavior", "!autodocs"],
   args: OptionsAsData.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -271,6 +266,7 @@ export const OptionsRenderNatively: Story = {
  * sits at the left end without flipping.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

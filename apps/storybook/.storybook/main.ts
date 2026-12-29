@@ -24,6 +24,9 @@ const config: StorybookConfig = {
     // The canary fails on purpose; only scripts/test-passes.mjs loads it.
     ...(process.env.ADIRE_UI_CANARY ? ["../canary/*.stories.tsx"] : []),
   ],
+  // Stories that only test behavior still run, but stay out of the sidebar until
+  // the reader picks their tag in its filter.
+  tags: { behavior: { defaultFilterSelection: "exclude" } },
   addons: [
     "@storybook/addon-a11y",
     "@storybook/addon-vitest",

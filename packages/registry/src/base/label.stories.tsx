@@ -104,19 +104,13 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The asterisk is a visual marker only: the field's name stays the label's words and
  * never gains a stray "*". What makes a field required for assistive tech is
  * `required` on the control itself, which is why the marker alone is not enough.
  */
 export const RequiredMarkerIsNotAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { required: true },
   render: (args) => (
     <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
@@ -134,6 +128,7 @@ export const RequiredMarkerIsNotAnnounced: Story = {
 
 /** `className` lands on the `<label>`, the element that carries the `label` slot and `htmlFor`. */
 export const ClassNameOnTheLabel: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { className: "uppercase" },
   play: async ({ canvasElement }) => {
     const label = canvasElement.querySelector('[data-slot="label"]');
@@ -147,6 +142,7 @@ export const ClassNameOnTheLabel: Story = {
 
 /** In right to left the caption starts at the right and the hint sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { hint: "Optional", hintId: "demo-hint" },
   render: (args) => (

@@ -78,15 +78,9 @@ export const AutoPlay: Story = {
   args: { autoPlayInterval: 4000, loop: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus. */
 export const ButtonsMoveAndStopAtTheEnds: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -117,6 +111,7 @@ export const ButtonsMoveAndStopAtTheEnds: Story = {
 
 /** A slide's button shows it, and the slides read aloud as they change. */
 export const PickerShowsASlide: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const track = canvasElement.querySelector('[data-slot="carousel-track"]');
@@ -131,6 +126,7 @@ export const PickerShowsASlide: Story = {
 
 /** Auto-play waits for Play, turns while playing, and stops with Pause. */
 export const PlayIsTheReadersChoice: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -160,6 +156,7 @@ export const PlayIsTheReadersChoice: Story = {
 
 /** In right to left the Previous arrow points right, and Next moves the slides the other way. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

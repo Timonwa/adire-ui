@@ -167,7 +167,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the label and the description start at the field's right edge."
+      "description": "In right to left a horizontal field puts its label at the right and the control at the left."
     }
   ]
 }

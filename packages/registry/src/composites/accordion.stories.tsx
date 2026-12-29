@@ -297,13 +297,6 @@ export const Controlled: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Reachable by keyboard with no tabindex of our own: `<summary>` is already in
  * the tab order, and Enter/Space activation is the element's native behavior.
@@ -312,6 +305,7 @@ export const Controlled: Story = {
  * equivalent toggle via click.
  */
 export const KeyboardFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const summary = summaryOf(canvas, "How is the cloth dyed?");
@@ -326,6 +320,7 @@ export const KeyboardFocus: Story = {
  * panel in one leaves the other's open panel alone.
  */
 export const ExclusiveAccordionsStayApart: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { exclusive: true },
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -353,6 +348,7 @@ export const ExclusiveAccordionsStayApart: Story = {
 
 /** `onOpenChange` reports each open and close, and `open` from outside opens the panel. */
 export const OpenStateIsReported: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     const onOpenChange = fn();
@@ -394,6 +390,7 @@ export const OpenStateIsReported: Story = {
 
 /** A disabled panel ignores a press and leaves the Tab order; its neighbors still open. */
 export const DisabledPanelStaysShut: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
   },
@@ -419,6 +416,7 @@ export const DisabledPanelStaysShut: Story = {
 
 /** In right-to-left the title starts at the right and the chevron sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

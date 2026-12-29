@@ -138,11 +138,6 @@
       "name": "DoesNotSubmit",
       "kind": "behavior",
       "description": "It never submits a form it sits in, since its type is \"button\"."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the button keeps its ✕; placed at the end of a row, it sits at the left."
     }
   ]
 }

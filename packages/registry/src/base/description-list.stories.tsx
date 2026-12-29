@@ -63,15 +63,9 @@ export const FromParts: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** It's a native `<dl>`, so screen readers read each term with its description. */
 export const TermsAndDescriptionsPair: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const terms = canvas.getAllByRole("term");
@@ -85,6 +79,7 @@ export const TermsAndDescriptionsPair: Story = {
 
 /** Horizontal lines every description up in one column, whatever each term's length. */
 export const DescriptionsLineUp: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {
     const details = within(canvasElement).getAllByRole("definition");
@@ -100,6 +95,7 @@ export const DescriptionsLineUp: Story = {
 
 /** In right to left, a horizontal list puts each term at the right and its description to its left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {

@@ -585,15 +585,9 @@ export const Busy: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Focus starts on the close button, which is the way out of a panel. */
 export const FocusStartsOnTheWayOut: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
@@ -606,6 +600,7 @@ export const FocusStartsOnTheWayOut: Story = {
 
 /** Named by its own heading, so the name and the visible title cannot drift apart. */
 export const NamedForAssistiveTech: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
@@ -620,6 +615,7 @@ export const NamedForAssistiveTech: Story = {
  * answers real key input only, so the test fires the `close` event it would fire.
  */
 export const ClosingSyncsStateAndReturnsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Details" });
@@ -634,6 +630,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 
 /** The page behind is inert while it is open: the platform's doing, not ours. */
 export const PageBehindIsInert: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Details" });
@@ -649,6 +646,7 @@ export const PageBehindIsInert: Story = {
  * with nothing focusable in it (2.1.1).
  */
 export const BodyIsANamedScrollableRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
@@ -664,6 +662,7 @@ export const BodyIsANamedScrollableRegion: Story = {
 
 /** The description is read with the heading when the drawer opens. */
 export const DescribedByItsDescription: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
@@ -679,6 +678,7 @@ export const DescribedByItsDescription: Story = {
  * waits on the blocked area instead and goes back to Apply when the work ends (2.4.3).
  */
 export const FocusStaysWhenWorkStarts: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <WithFooter args={args} applyingMs={600} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -696,6 +696,7 @@ export const FocusStaysWhenWorkStarts: Story = {
 
 /** Focus starts on the close button itself, not a box around it. */
 export const FocusStartsOnTheCloseButton: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <Drawer open title="Filters" onOpenChange={() => {}}>
       Filter the patterns.
@@ -714,6 +715,7 @@ export const FocusStartsOnTheCloseButton: Story = {
 
 /** A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back. */
 export const SwipeDownCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [open, setOpen] = useState(true);
     const [reason, setReason] = useState("");
@@ -769,6 +771,7 @@ export const SwipeDownCloses: Story = {
 
 /** In right-to-left an `end` drawer opens at the left edge of the screen, fully on it. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

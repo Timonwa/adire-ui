@@ -229,18 +229,12 @@ export const Sizes: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * The label points at the control's real id, so clicking the words focuses the
  * control. A wrapper around the control can't do that.
  */
 export const LabelIsTiedToTheControl: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const control = canvas.getByRole("combobox");
@@ -313,6 +307,7 @@ function ValidatedForm() {
  * change callback, ref and error.
  */
 export const ValidatedWithAPlainForm: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ValidatedForm />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -334,6 +329,7 @@ export const ValidatedWithAPlainForm: Story = {
 
 /** `error={true}` marks the control invalid with no empty message to point at. */
 export const ErrorWithoutAMessage: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { error: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -349,18 +345,18 @@ export const ErrorWithoutAMessage: Story = {
   },
 };
 
-/** In right to left the label and the description start at the field's right edge. */
+/** In right to left a horizontal field puts its label at the right and the control at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
-  args: { description: "Applies to every list of palettes." },
+  args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const field = canvasElement.querySelector('[data-slot="field"]')!;
-    const right = field.getBoundingClientRect().right;
-    for (const slot of ["field-label", "field-description"]) {
-      const text = document.createRange();
-      text.selectNodeContents(field.querySelector(`[data-slot="${slot}"]`)!);
-      await expect(text.getBoundingClientRect().right).toBeCloseTo(right, 0);
-    }
+    const label = canvasElement.querySelector('[data-slot="field-label"]')!;
+    const control = canvasElement.querySelector(
+      `[id="${label.getAttribute("for")}"]`,
+    )!;
+    await expect(label.getBoundingClientRect().left).toBeGreaterThan(
+      control.getBoundingClientRect().right,
+    );
   },
 };

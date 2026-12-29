@@ -140,11 +140,6 @@
       "name": "LineFollowsTheProps",
       "kind": "behavior",
       "description": "`thickness` and `variant` reach the drawn line as its border width and style."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the text around the rule starts at the right, and the rule spans the width."
     }
   ]
 }

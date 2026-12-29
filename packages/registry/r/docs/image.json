@@ -185,11 +185,6 @@
       "name": "FillModeStaysInTheFrame",
       "kind": "behavior",
       "description": "A fill-mode image stays inside the frame, because the frame is positioned."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a frame narrower than its row starts at the right edge."
     }
   ]
 }

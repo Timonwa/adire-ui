@@ -107,15 +107,9 @@ type Story = StoryObj<typeof meta>;
 /** An area that opens a menu of actions where the reader right-clicks or long-presses. */
 export const Default: Story = {};
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own. */
 export const RightClickOpensAtThePointer: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const area = canvasElement.querySelector(
@@ -147,6 +141,7 @@ export const RightClickOpensAtThePointer: Story = {
 
 /** Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back. */
 export const ShiftF10OpensFromTheKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: "Eleko pattern" });
@@ -166,6 +161,7 @@ export const ShiftF10OpensFromTheKeyboard: Story = {
 
 /** Choosing an item runs it and closes the menu. */
 export const ChoosingRunsAndCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const area = canvasElement.querySelector(
@@ -185,6 +181,7 @@ export const ChoosingRunsAndCloses: Story = {
 
 /** `disabled` leaves the browser's own context menu, and opens nothing. */
 export const DisabledLeavesTheBrowsersMenu: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true },
   play: async ({ args, canvasElement }) => {
     const area = canvasElement.querySelector(
@@ -202,6 +199,7 @@ export const DisabledLeavesTheBrowsersMenu: Story = {
 
 /** In right to left the menu still opens at the pointer, and a submenu opens to the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

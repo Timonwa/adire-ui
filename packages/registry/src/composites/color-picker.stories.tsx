@@ -64,15 +64,9 @@ export const WithAnError: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows. */
 export const TypingAHexCommits: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -90,6 +84,7 @@ export const TypingAHexCommits: Story = {
 
 /** Text that isn't a color is marked invalid, and leaving puts the color back. */
 export const InvalidTextGoesBack: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const hex = canvas.getByRole("textbox", { name: "Hex code" });
@@ -105,6 +100,7 @@ export const InvalidTextGoesBack: Story = {
 
 /** A swatch sets the color, and the picker's own change moves the swatch off. */
 export const SwatchesAndPickerAgree: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /Camwood/ }));
@@ -127,6 +123,7 @@ export const SwatchesAndPickerAgree: Story = {
 
 /** The color submits under `name` as #rrggbb. */
 export const SubmitsTheColor: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (
@@ -154,6 +151,7 @@ export const SubmitsTheColor: Story = {
 
 /** In right to left the picker sits at the right of the hex field. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

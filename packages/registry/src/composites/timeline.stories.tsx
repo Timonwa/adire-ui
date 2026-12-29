@@ -144,18 +144,12 @@ export const Tones: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * A plain list of three with real headings inside. The markers are hidden, since the
  * list gives the count, a number marker counts its item, and the rule stops at the last.
  */
 export const APlainList: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const list = canvas.getByRole("list", { name: "Dye a cloth" });
@@ -180,6 +174,7 @@ export const APlainList: Story = {
 
 /** With dots, the marker shows no number and shrinks to a dot. */
 export const DotsHaveNoNumber: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   play: async ({ canvasElement }) => {
     const [item] = within(canvasElement).getAllByRole("listitem");
@@ -193,6 +188,7 @@ export const DotsHaveNoNumber: Story = {
 
 /** In right to left each marker sits at the right of its content. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

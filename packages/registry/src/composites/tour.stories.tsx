@@ -102,15 +102,9 @@ export const Open: Story = {
   args: { open: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Each step is a dialog named by its title, with focus on it; Next and Back move, Done finishes. */
 export const StepsThroughAndFinishes: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -149,6 +143,7 @@ export const StepsThroughAndFinishes: Story = {
 
 /** Each panel sits beside its own element. */
 export const PointsAtEachTarget: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -182,6 +177,7 @@ export const PointsAtEachTarget: Story = {
 
 /** Escape and the close button end the tour without finishing it. */
 export const EscapeCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -194,6 +190,7 @@ export const EscapeCloses: Story = {
 
 /** In right to left the panel's text starts at the right and Next sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { open: true, defaultStep: 1 },
   play: async ({ canvasElement }) => {

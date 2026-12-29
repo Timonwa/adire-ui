@@ -229,15 +229,9 @@ export const ThumbIcon: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Space toggles: the switch is a checkbox underneath, so the platform handles it. */
 export const KeyboardToggles: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const control = canvas.getByRole("switch");
@@ -253,6 +247,7 @@ export const KeyboardToggles: Story = {
  * the state reads at a glance in any theme, not only by comparing hues.
  */
 export const OnAndOffReadApart: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1rem" }}>
       <Switch aria-label="Off" />
@@ -325,6 +320,7 @@ function contrast(one: string, two: string) {
  * renders. Off is the thumb on the field, which `adire-ui check contrast` measures.
  */
 export const ThumbStandsOutFromEveryTone: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {TONES.map((tone) => (
@@ -357,6 +353,7 @@ export const ThumbStandsOutFromEveryTone: Story = {
  * around the track grows the hit area: a press just above or below it still flips it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   /* Padded, so every point around the track is on screen for elementFromPoint. */
   render: (args) => (
     <div style={{ padding: "1.5rem" }}>
@@ -385,6 +382,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  * Space pressed, reports no change, and screen readers hear it's read-only.
  */
 export const ReadOnlyKeepsItsState: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { readOnly: true, defaultChecked: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -402,6 +400,7 @@ export const ReadOnlyKeepsItsState: Story = {
 
 /** The error reaches the switch as its description and marks it invalid, without a live alert. */
 export const ErrorIsDescribed: Story = {
+  tags: ["behavior", "!autodocs"],
   args: WithError.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -416,6 +415,7 @@ export const ErrorIsDescribed: Story = {
 
 /** In right to left the thumb starts at the right edge and travels left when on. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: () => (
     <div style={{ display: "flex", gap: "1rem" }}>

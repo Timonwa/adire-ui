@@ -76,15 +76,9 @@ export const Horizontal: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** It's a named region in the Tab order, and its content scrolls inside it. */
 export const RegionIsReachable: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const region = within(canvasElement).getByRole("region", {
       name: "Order history",
@@ -97,6 +91,7 @@ export const RegionIsReachable: Story = {
 
 /** Vertical scrolling hides sideways overflow; horizontal hides the other way. */
 export const OrientationSetsTheAxis: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <>
       <ScrollArea label="Down" className="h-10">
@@ -122,6 +117,7 @@ export const OrientationSetsTheAxis: Story = {
 
 /** In right to left a sideways scroll starts at the right edge. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { orientation: "horizontal", className: "w-72" },
   render: (args) => (

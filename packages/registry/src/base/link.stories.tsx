@@ -233,19 +233,13 @@ export const CurrentPage: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Tab reaches it and it announces as a link, because it is one: an anchor with an
  * href, never a div with a click handler. That is also what gives it Enter, the
  * context menu, and open-in-new-tab for free.
  */
 export const KeyboardReaches: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -255,6 +249,7 @@ export const KeyboardReaches: Story = {
 
 /** Set once in the app's layout, and every Link inside renders through your router. */
 export const WithLinkProvider: Story = {
+  tags: ["behavior", "!autodocs"],
   decorators: [
     (Story) => (
       <LinkProvider component={FakeRouterLink}>
@@ -275,6 +270,7 @@ export const WithLinkProvider: Story = {
  * click, so it neither navigates nor runs a handler.
  */
 export const DisabledGoesNowhere: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { disabled: true, children: "Night market", onClick: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -292,6 +288,7 @@ export const DisabledGoesNowhere: Story = {
  * color alone, while its neighbor keeps the link look.
  */
 export const CurrentPageStandsApart: Story = {
+  tags: ["behavior", "!autodocs"],
   render: CurrentPage.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -314,6 +311,7 @@ export const CurrentPageStandsApart: Story = {
  * arrow trails at the left of its text, flipped to point outward.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <>

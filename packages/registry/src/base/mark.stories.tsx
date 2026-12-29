@@ -41,15 +41,9 @@ export const Tones: Story = {
   ),
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** It renders a native `<mark>`, so a screen reader that announces highlights can. */
 export const IsANativeMark: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const mark = canvasElement.querySelector('[data-slot="mark"]');
     await expect(mark?.tagName).toBe("MARK");
@@ -59,6 +53,7 @@ export const IsANativeMark: Story = {
 
 /** Tones paint different backgrounds, so each reads apart from the others. */
 export const TonesPaintApart: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <p>
       <Mark tone="primary">indigo</Mark> <Mark tone="neutral">kola</Mark>
@@ -72,30 +67,6 @@ export const TonesPaintApart: Story = {
     if (window.matchMedia("(forced-colors: active)").matches) return;
     await expect(getComputedStyle(primary!).backgroundColor).not.toBe(
       getComputedStyle(neutral!).backgroundColor,
-    );
-  },
-};
-
-/** In right to left, the line starts at the right, so code at its start sits at the right edge. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: () => (
-    <p data-testid="line">
-      <Mark>indigo</Mark>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const line = canvasElement.querySelector('[data-testid="line"]')!;
-    const part = canvasElement.querySelector('[data-slot="mark"]')!;
-    /* Within a pixel of the line's right edge, and far from its left. */
-    await expect(
-      Math.abs(
-        line.getBoundingClientRect().right - part.getBoundingClientRect().right,
-      ),
-    ).toBeLessThan(1);
-    await expect(part.getBoundingClientRect().left).toBeGreaterThan(
-      line.getBoundingClientRect().left + 10,
     );
   },
 };

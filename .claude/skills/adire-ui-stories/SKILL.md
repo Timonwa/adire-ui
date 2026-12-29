@@ -34,7 +34,7 @@ Write the stories in this order:
 
 1. **`Default`:** the component as most screens use it. `stories.test.ts` fails when the first story isn't `Default`.
 2. **Variations:** one story for each prop value or state that looks or behaves differently. A ladder of sizes, tones, radii or widths is one story that renders every step (`Sizes`, `Tones`). Then states (`Disabled`, `Confirming`), optional parts (`WithBody`) and real configurations with real-length text.
-3. **Behavior stories:** each has a `play` function and sets no props, only `fn()` spies or the data the behavior needs, and carries the `behavior` tag, which hides it from the sidebar and the docs page by default while the tests still run it. Name each for the one behavior it proves, such as `FocusStartsOnTheSafeAnswer` or `ClosingSyncsStateAndReturnsFocus`.
+3. **Behavior stories:** each has a `play` function and sets no props, only `fn()` spies or the data the behavior needs, and carries `tags: ["behavior", "!autodocs"]`, which hides it from the sidebar and the docs page while the tests still run it. Name each for the one behavior it proves, such as `FocusStartsOnTheSafeAnswer` or `ClosingSyncsStateAndReturnsFocus`.
 4. **`RightToLeft`:** the last story, only for a component where something mirrors. See Check what mirrors.
 
 A story that sets a prop to show that prop is a variation, not a behavior story, even when it also has a `play` function, so it doesn't carry the tag.
@@ -91,7 +91,8 @@ A component where something mirrors, such as start and end parts, arrow keys, a 
 
 - Compare positions with `getBoundingClientRect()`. In `switch.stories.tsx`, the thumb sits right of the track's middle when off; in `alert-dialog.stories.tsx`, the close button sits at the panel's left.
 - Press the horizontal arrow keys where the pattern reverses them.
-  A component with nothing that mirrors needs no `RightToLeft` story; the `rtl` pass still runs its stories.
+
+A component with nothing that mirrors goes on the `NOTHING_MIRRORS` list in `packages/registry/tests/stories.test.ts` and has no `RightToLeft` story; the `rtl` pass still runs its stories.
 
 ## Write the screen-reader test
 

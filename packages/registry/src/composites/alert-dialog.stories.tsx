@@ -550,18 +550,12 @@ export const ConfirmWaits: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /**
  * Focus starts on cancel, so pressing Enter on open dismisses rather than confirms.
  * Mark another control `data-initial-focus` to start somewhere else.
  */
 export const FocusStartsOnTheSafeAnswer: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -581,6 +575,7 @@ export const FocusStartsOnTheSafeAnswer: Story = {
  * reads the question and what confirming does, without hunting for either.
  */
 export const NamedForAssistiveTech: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -600,6 +595,7 @@ export const NamedForAssistiveTech: Story = {
  * input. (Verified with real key input separately: Escape closes and focus returns.)
  */
 export const ClosingSyncsStateAndReturnsFocus: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open dialog" });
@@ -616,6 +612,7 @@ export const ClosingSyncsStateAndReturnsFocus: Story = {
 
 /** The page behind is inert while it is open: that is what modal means. */
 export const PageBehindIsInert: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Open dialog" });
@@ -632,6 +629,7 @@ export const PageBehindIsInert: Story = {
  * backdrop, so the dialog stays open.
  */
 export const PanelPaddingKeepsItOpen: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -652,6 +650,7 @@ const dialogRef = createRef<HTMLDialogElement>();
 
 /** A ref reaches the `<dialog>` element, and the panel's own ref still opens it. */
 export const RefReachesTheDialog: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <AlertDialog {...args} open ref={dialogRef} />,
   play: async () => {
     await waitFor(() => expect(dialogRef.current?.open).toBe(true));
@@ -661,6 +660,7 @@ export const RefReachesTheDialog: Story = {
 
 /** With no body, the busy label is still announced, from a status region rendered from the start. */
 export const BusyIsAnnouncedWithoutABody: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [busy, setBusy] = useState(false);
     return (
@@ -691,6 +691,7 @@ export const BusyIsAnnouncedWithoutABody: Story = {
 
 /** Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button. */
 export const CancelReportsItsReason: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [open, setOpen] = useState(true);
     const [reason, setReason] = useState("");
@@ -726,6 +727,7 @@ export const CancelReportsItsReason: Story = {
 
 /** In right-to-left the close button sits at the panel's left, and the answers at its left end. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

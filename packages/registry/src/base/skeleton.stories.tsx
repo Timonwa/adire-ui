@@ -104,15 +104,9 @@ export const Still: Story = {
   args: { animated: false, className: "h-16 w-40" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Every bone is hidden from assistive technology, so a screen reader reads nothing. */
 export const NothingIsRead: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div data-testid="bones" style={{ width: "10rem" }}>
       <Skeleton {...args} shape="text" lines={3} />
@@ -134,6 +128,7 @@ export const NothingIsRead: Story = {
  * readers; once loading ends, the content shows and the placeholder is gone.
  */
 export const LoadingSwapsToContent: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [loading, setLoading] = useState(true);
     return (
@@ -165,6 +160,7 @@ export const LoadingSwapsToContent: Story = {
 
 /** `animated={false}` stops the shimmer. */
 export const StillHasNoAnimation: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { animated: false, className: "h-16 w-40" },
   play: async ({ canvasElement }) => {
     const placeholder = canvasElement.querySelector('[data-slot="skeleton"]');
@@ -176,6 +172,7 @@ export const StillHasNoAnimation: Story = {
 
 /** In right-to-left the shorter last line of text sits at the right, where lines start. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <div style={{ width: "10rem" }}>

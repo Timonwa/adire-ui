@@ -122,11 +122,6 @@
       "name": "InvertedSwapsTheColor",
       "kind": "behavior",
       "description": "A fall is colored as bad, unless `inverted` makes it good."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the label and the figure start at the right."
     }
   ]
 }

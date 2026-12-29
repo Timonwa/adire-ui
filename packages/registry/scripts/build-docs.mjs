@@ -222,15 +222,28 @@ function storyMeta(file) {
   return { component, descriptions };
 }
 
-/* Stories above the Accessibility divider show a variation; those below test a behavior. */
+/* A story tagged "behavior" only tests something, so it's a guarantee rather than an example. */
+function hasBehaviorTag(story) {
+  if (!story || !ts.isObjectLiteralExpression(story)) return false;
+  const tags = story.properties.find(
+    (property) =>
+      ts.isPropertyAssignment(property) && property.name.getText() === "tags",
+  )?.initializer;
+  return (
+    tags !== undefined &&
+    ts.isArrayLiteralExpression(tags) &&
+    tags.elements.some(
+      (tag) => ts.isStringLiteral(tag) && tag.text === "behavior",
+    )
+  );
+}
+
 function storiesIn(file) {
-  const text = file.getFullText();
-  const divider = text.search(/\/\*\s*─+\s*Accessibility/);
   return file.statements
     .filter((node) => ts.isVariableStatement(node) && isExported(node))
     .map((node) => {
-      const behavior = divider !== -1 && node.getStart() > divider;
       const declaration = node.declarationList.declarations[0];
+      const behavior = hasBehaviorTag(declaration.initializer);
       return {
         name: declaration.name.getText(),
         kind: behavior ? "behavior" : "example",

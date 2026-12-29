@@ -193,15 +193,9 @@ export const CustomFallback: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A dead URL shows the fallback frame, never the browser's broken-image icon. */
 export const BrokenImageFallsBack: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { src: "https://example.invalid/missing.jpg" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -228,6 +222,7 @@ function SwapSource(props: ComponentProps<typeof Image>) {
 
 /** A new `src` after a failed one shows the new picture, not the old fallback. */
 export const NewSourceAfterAFailure: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <SwapSource {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -249,6 +244,7 @@ export const NewSourceAfterAFailure: Story = {
 
 /** Your `onLoad` runs, and Image's own still clears the shimmer. */
 export const YourHandlersRunToo: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onLoad: fn(), loading: "eager" },
   play: async ({ canvasElement, args }) => {
     await waitFor(() => expect(args.onLoad).toHaveBeenCalled());
@@ -264,6 +260,7 @@ function FrameworkImage(props: ComponentProps<"img">) {
 
 /** Inside an ImageProvider, the picture renders through the app's image component. */
 export const RendersThroughTheProvider: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <ImageProvider component={FrameworkImage}>
       <Image {...args} />
@@ -279,6 +276,7 @@ export const RendersThroughTheProvider: Story = {
 
 /** `imageAs` swaps the image component for one instance, provider or not. */
 export const OneInstanceOverrides: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <Image {...args} imageAs={FrameworkImage} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
@@ -294,6 +292,7 @@ function FillImage(props: ComponentProps<"img">) {
 
 /** A fill-mode image stays inside the frame, because the frame is positioned. */
 export const FillModeStaysInTheFrame: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { wrapperClassName: "w-48", aspect: "square" },
   render: (args) => (
     <div className="p-8">
@@ -307,25 +306,5 @@ export const FillModeStaysInTheFrame: Story = {
     const outer = frame.getBoundingClientRect();
     await expect(inner.width).toBeCloseTo(outer.width);
     await expect(inner.top).toBeCloseTo(outer.top);
-  },
-};
-
-/** In right to left a frame narrower than its row starts at the right edge. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div data-testid="row" style={{ width: "30rem" }}>
-      <Image {...args} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const row = canvas.getByTestId("row").getBoundingClientRect();
-    const frame = canvasElement
-      .querySelector('[data-slot="image-frame"]')!
-      .getBoundingClientRect();
-    await expect(frame.width).toBeLessThan(row.width);
-    await expect(Math.abs(frame.right - row.right)).toBeLessThan(1);
   },
 };

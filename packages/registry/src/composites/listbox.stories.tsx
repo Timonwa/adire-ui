@@ -118,15 +118,9 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "oje" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses. */
 export const KeysMoveAndChoose: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { defaultValue: "itoku" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -155,6 +149,7 @@ export const KeysMoveAndChoose: Story = {
 
 /** With `multiple`, each option toggles, and the list is reported in the options' order. */
 export const MultipleTogglesInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -177,6 +172,7 @@ export const MultipleTogglesInOrder: Story = {
 
 /** Typing a letter moves to the first option that starts with it. */
 export const TypingFindsAnOption: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const list = canvas.getByRole("listbox");
@@ -191,6 +187,7 @@ export const TypingFindsAnOption: Story = {
 
 /** Each chosen value submits under `name`. */
 export const SubmitsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
     const [sent, setSent] = useState("");
@@ -229,6 +226,7 @@ export const SubmitsTheChoice: Story = {
 
 /** In right to left the labels start at the right and the check sits at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { defaultValue: "oje" },
   play: async ({ canvasElement }) => {

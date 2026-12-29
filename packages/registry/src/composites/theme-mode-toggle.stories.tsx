@@ -290,15 +290,9 @@ export const TwoModes: Story = {
   args: { variant: "button", modes: ["light", "dark"] },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Tab lands on the checked option; the arrow keys move the choice without leaving the group. */
 export const ArrowKeysMoveTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { mode: "system", onModeChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -311,6 +305,7 @@ export const ArrowKeysMoveTheChoice: Story = {
 
 /** A product with no "follow the OS": only two modes on offer, and the button never lands on system. */
 export const LightAndDarkOnly: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     variant: "button",
     mode: "dark",
@@ -332,6 +327,7 @@ export const LightAndDarkOnly: Story = {
  * radio groups, so choosing in one leaves the other alone.
  */
 export const TwoOnOnePage: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render({
     mode: _mode,
     onModeChange: _onModeChange,
@@ -368,6 +364,7 @@ export const TwoOnOnePage: Story = {
 
 /** Choosing a mode through the provider writes it to the page, so every toggle agrees. */
 export const ChoosingAMode: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("radio", { name: /dark/i }));
@@ -378,6 +375,7 @@ export const ChoosingAMode: Story = {
 
 /** The button shape cycles by keyboard through the provider. */
 export const CyclingByKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -395,6 +393,7 @@ export const CyclingByKeyboard: Story = {
  * so the control matches the screen rather than naming a choice it doesn't offer.
  */
 export const SystemNotOnOffer: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -409,6 +408,7 @@ export const SystemNotOnOffer: Story = {
  * the page from the start, since a changed name isn't read on its own (4.1.3).
  */
 export const ButtonAnnouncesTheNewMode: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -425,6 +425,7 @@ export const ButtonAnnouncesTheNewMode: Story = {
 
 /** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */
 export const AttributesReachTheControl: Story = {
+  tags: ["behavior", "!autodocs"],
   render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
     <div style={{ display: "flex", gap: "1rem" }}>
       <ThemeModeToggle
@@ -457,6 +458,7 @@ export const AttributesReachTheControl: Story = {
  * arrow keys are the native radios' own, which the browser reverses.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { mode: "light", onModeChange: fn() },
   play: async ({ canvasElement }) => {

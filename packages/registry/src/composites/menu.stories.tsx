@@ -490,15 +490,9 @@ export const WithASubmenu: Story = {
   args: { items: SHARE_ITEMS },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** A click runs the item's action and closes the menu. */
 export const RunningAnAction: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
@@ -521,6 +515,7 @@ export const RunningAnAction: Story = {
  * select: a menu item is a control, so focus belongs where the action is.
  */
 export const KeyboardMovesFocusOntoItems: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -538,6 +533,7 @@ export const KeyboardMovesFocusOntoItems: Story = {
 
 /** Arrows wrap around the ends, because a list of actions is a loop. */
 export const KeyboardWrapsAround: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -551,6 +547,7 @@ export const KeyboardWrapsAround: Story = {
 
 /** Home and End jump to the ends. */
 export const KeyboardJumpsToEnds: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -568,6 +565,7 @@ export const KeyboardJumpsToEnds: Story = {
 
 /** Arrows and typing pass over a group's heading: it is text, never an item to land on. */
 export const KeyboardSkipsTheGroupLabel: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
@@ -612,6 +610,7 @@ export const KeyboardSkipsTheGroupLabel: Story = {
 
 /** Typing jumps to a label. */
 export const KeyboardTypeaheadJumps: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -625,6 +624,7 @@ export const KeyboardTypeaheadJumps: Story = {
 
 /** Escape closes and hands focus back to the trigger. */
 export const KeyboardEscapeCloses: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Actions" });
@@ -638,6 +638,7 @@ export const KeyboardEscapeCloses: Story = {
 
 /** Enter runs the focused item. */
 export const KeyboardRunsAnAction: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
   },
@@ -655,6 +656,7 @@ const onTriggerClick = fn();
 
 /** The trigger keeps its own click handler: opening the menu runs beside it. */
 export const TriggerKeepsItsOwnClick: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     trigger: (
       <Button variant="outline" tone="neutral" onClick={onTriggerClick}>
@@ -679,6 +681,7 @@ const onUnpublish = fn();
  * reader user hears it is there; Enter and a click leave it unrun and the menu open.
  */
 export const DisabledActionsTakeFocusButDoNotRun: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
@@ -719,6 +722,7 @@ export const DisabledActionsTakeFocusButDoNotRun: Story = {
 
 /** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
 export const SpaceFollowsALink: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [
       { id: "edit", label: "Edit palette", onSelect: fn() },
@@ -754,6 +758,7 @@ export const SpaceFollowsALink: Story = {
 
 /** A checkbox item toggles, stays open and reads as checked; an action closes the menu. */
 export const CheckboxItemStaysOpen: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [on, setOn] = useState(false);
     return (
@@ -802,6 +807,7 @@ export const CheckboxItemStaysOpen: Story = {
 
 /** Typing the same letter again moves on to the next match, past a disabled one. */
 export const TypeaheadCyclesMatches: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     open: undefined,
     items: [
@@ -827,6 +833,7 @@ export const TypeaheadCyclesMatches: Story = {
 
 /** A disabled link has no address, so neither a click nor a middle-click opens it. */
 export const DisabledLinkHasNoAddress: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     open: undefined,
     items: [
@@ -850,6 +857,7 @@ export const DisabledLinkHasNoAddress: Story = {
 
 /** The menu's `onSelect` hears every item chosen, with the item. */
 export const MenuOnSelectHearsEveryItem: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: undefined, onSelect: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -865,6 +873,7 @@ export const MenuOnSelectHearsEveryItem: Story = {
 
 /** The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item. */
 export const SubmenuOpensAndClosesWithArrows: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: SHARE_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -901,6 +910,7 @@ export const SubmenuOpensAndClosesWithArrows: Story = {
 
 /** Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu. */
 export const ChoosingInASubmenuClosesAll: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: SHARE_ITEMS, onSelect: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -931,6 +941,7 @@ export const ChoosingInASubmenuClosesAll: Story = {
 
 /** The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it. */
 export const HoverOpensASubmenu: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { items: SHARE_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -955,6 +966,7 @@ export const HoverOpensASubmenu: Story = {
  * `side="start"` opens to the trigger's right. Up and Down don't change.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: function Render(args) {
     const [openSide, setOpenSide] = useState<AnchorSide | null>(null);

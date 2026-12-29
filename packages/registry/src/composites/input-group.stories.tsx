@@ -217,15 +217,9 @@ export const NamedByAriaLabel: Story = {
   args: { label: undefined, "aria-label": "Price" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Tab reaches the input, then each part inside the frame, in reading order. */
 export const KeyboardReachesEachPart: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     end: (
       <Button variant="ghost" tone="neutral">
@@ -256,6 +250,7 @@ export const KeyboardReachesEachPart: Story = {
 
 /** A form submits the input's value and the select's, each under its own name. */
 export const SubmitsBothWithAForm: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Pricing" onSubmit={(event) => event.preventDefault()}>
       <InputGroup {...args} />
@@ -275,6 +270,7 @@ export const SubmitsBothWithAForm: Story = {
 
 /** A disabled group with no label still dims its frame, so the whole field reads as off. */
 export const DisabledWithoutALabelDims: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: undefined, "aria-label": "Price", disabled: true },
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector<HTMLElement>(
@@ -289,6 +285,7 @@ export const DisabledWithoutALabelDims: Story = {
 
 /** The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it. */
 export const InvalidFromTheAttribute: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <InputGroup {...args} label="Valid price" />
@@ -314,6 +311,7 @@ export const InvalidFromTheAttribute: Story = {
 
 /** In right to left, the start addon sits at the right and the end addon at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { ...TextAddons.args },
   play: async ({ canvasElement }) => {

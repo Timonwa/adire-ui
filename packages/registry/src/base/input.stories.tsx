@@ -254,15 +254,9 @@ export const LoadingAtStart: Story = {
   args: { loading: true, loadingPlacement: "start", start: <MailIcon /> },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Reachable by Tab, and typing lands in it. */
 export const KeyboardReaches: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -275,6 +269,7 @@ export const KeyboardReaches: Story = {
 
 /** The limit is stated before it is reached, not only once it is broken. */
 export const WithCount: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: "Palette name", showCount: true, maxLength: 20 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -287,6 +282,7 @@ export const WithCount: Story = {
 
 /** A controlled value is counted as given, so a reset from outside moves the count too. */
 export const CountFollowsAControlledValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { label: "Palette name", showCount: true, maxLength: 20 },
   render: function Render(args) {
     const [name, setName] = useState("Indigo Wax");
@@ -315,6 +311,7 @@ const inputRef = createRef<HTMLInputElement>();
 
 /** A ref reaches the input itself, so an app can focus the field after a failed submit. */
 export const RefReachesTheInput: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => <Input {...args} ref={inputRef} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -324,6 +321,7 @@ export const RefReachesTheInput: Story = {
 
 /** A loading field stays usable: the reader can keep typing, and `aria-busy` says it's busy. */
 export const LoadingStaysUsable: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { loading: true },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("textbox", { name: "Email" });
@@ -336,6 +334,7 @@ export const LoadingStaysUsable: Story = {
 
 /** In right to left the start adornment sits at the right edge and the end one at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   render: (args) => (
     <div style={{ maxWidth: "20rem" }}>

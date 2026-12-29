@@ -337,15 +337,9 @@ export const ClosesItself: Story = {
   args: { open: undefined, dismissible: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
 export const KeyboardDismisses: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -361,6 +355,7 @@ export const KeyboardDismisses: Story = {
  * control after the bar rather than falling to the top of the page.
  */
 export const ClosingKeepsFocusNearby: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(true);
     return (
@@ -392,6 +387,7 @@ export const ClosingKeepsFocusNearby: Story = {
 
 /** An uncontrolled bar hides itself when closed, and reports the close if asked. */
 export const UncontrolledBarHidesItself: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { open: undefined, dismissible: true, onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -406,6 +402,7 @@ export const UncontrolledBarHidesItself: Story = {
 
 /** The message is a `<div>`, so it can hold a list or other block content without breaking the HTML. */
 export const MessageHoldsBlockContent: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     children: (
       <ul role="list">
@@ -422,6 +419,7 @@ export const MessageHoldsBlockContent: Story = {
 
 /** In right to left the close button sits at the bar's left edge, after the words. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { onOpenChange: fn() },
   play: async ({ canvasElement }) => {

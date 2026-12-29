@@ -97,15 +97,9 @@ export const Scrolls: Story = {
   args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** The caption names the table, and header cells name their columns. */
 export const CaptionNamesTheTable: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -120,6 +114,7 @@ export const CaptionNamesTheTable: Story = {
 
 /** Size changes the cells' padding: `sm` is tighter than `lg`. */
 export const SizeSetsThePadding: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => (
     <>
       <Table size="sm">
@@ -152,6 +147,7 @@ export const SizeSetsThePadding: Story = {
 
 /** With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't. */
 export const ScrollingBoxIsReachable: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -164,6 +160,7 @@ export const ScrollingBoxIsReachable: Story = {
 
 /** In right to left the first column sits at the right, and text starts at each cell's right. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

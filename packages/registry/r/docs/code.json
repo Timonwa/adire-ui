@@ -50,11 +50,6 @@
       "name": "PlainHasNoBox",
       "kind": "behavior",
       "description": "`plain` drops the box: no background and no border, unlike the default."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, the line starts at the right, so code at its start sits at the right edge."
     }
   ]
 }

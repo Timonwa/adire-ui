@@ -336,15 +336,9 @@ export const Disabled: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other. */
 export const OperatesByKeyboard: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -367,6 +361,7 @@ export const OperatesByKeyboard: Story = {
 
 /** Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected. */
 export const TypedBoundMovesThumb: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const maximum = canvas.getByRole("textbox", { name: "Maximum" });
@@ -388,6 +383,7 @@ export const TypedBoundMovesThumb: Story = {
 
 /** Given a `name`, both bounds are submitted with the form, low then high. */
 export const SubmitsWithAForm: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Filter">
       <RangeSlider {...args} name="swatches" />
@@ -406,6 +402,7 @@ export const SubmitsWithAForm: Story = {
  * chosen span is painted in the system highlight; outside it the fill is the tone.
  */
 export const SpanShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { hideFields: true },
   play: async ({ canvasElement }) => {
     const track = getComputedStyle(
@@ -433,6 +430,7 @@ export const SpanShowsInForcedColors: Story = {
  * center still lands on it.
  */
 export const HitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { hideFields: true, size: "xs", value: [10, 90] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -455,6 +453,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
 
 /** Commits on letting go of a key that moved a thumb; Tab alone commits nothing. */
 export const CommitsWhenLetGo: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -468,6 +467,7 @@ export const CommitsWhenLetGo: Story = {
 
 /** A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging. */
 export const TrackPressDrags: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { hideFields: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -515,6 +515,7 @@ export const TrackPressDrags: Story = {
  * value, and a press near the left end of the track moves the high thumb.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { hideFields: true },
   play: async ({ canvasElement }) => {

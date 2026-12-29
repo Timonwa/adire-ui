@@ -156,52 +156,121 @@ describe("stories read the vocabularies", () => {
   });
 });
 
-describe("the accessibility section", () => {
-  /** A story that proves behavior with a play function while setting no prop. */
-  function behaviorStories(src: string) {
-    const divider = src.search(/\/\*\s*─{2,}/);
-    const found: { name: string; below: boolean }[] = [];
-    for (const match of src.matchAll(
-      /export const (\w+): Story = \{([\s\S]*?)\n\};/g,
-    )) {
-      const [, name = "", body = ""] = match;
-      if (name === "Default") continue;
-      if (!/\n  play:/.test(body) || /\n  render:/.test(body)) continue;
-      /* Args that are only spies do not make it a variation. */
-      const args = body.match(/\n  args:\s*\{([\s\S]*?)\n?  \}/)?.[1] ?? "";
-      const settings = [
-        ...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
-      ].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
-      if (settings.length) continue;
-      found.push({ name, below: divider >= 0 && match.index > divider });
-    }
-    return found;
-  }
+/* Components with nothing of their own that mirrors: only the text around them changes
+   sides, which the rtl pass already renders. Any other component needs a RightToLeft story. */
+const NOTHING_MIRRORS = new Set([
+  "avatar",
+  "close-button",
+  "code",
+  "copy-button",
+  "date-input",
+  "fieldset",
+  "icon-tile",
+  "image",
+  "mark",
+  "overlay",
+  "separator",
+  "spinner",
+  "stat",
+  "time-input",
+  "visually-hidden",
+]);
 
-  it("keeps behavior stories below the divider", () => {
-    const above: string[] = [];
-    for (const path of files) {
-      for (const story of behaviorStories(read(path))) {
-        if (!story.below) above.push(`${path}: ${story.name}`);
-      }
-    }
-    expect(above).toEqual([]);
+interface StoryCheck {
+  name: string;
+  isTagged: boolean;
+  hasPlay: boolean;
+  /* A play function and no props of its own, so there's nothing in it to look at. */
+  isBehavior: boolean;
+}
+
+function readStories(src: string): StoryCheck[] {
+  return [
+    ...src.matchAll(/export const (\w+): Story = \{([\s\S]*?)\n\};/g),
+  ].map(([, name = "", body = ""]) => {
+    const hasPlay = /\n  play:/.test(body);
+    /* Args that are only spies do not make it a variation. */
+    const args = body.match(/\n  args:\s*\{([\s\S]*?)\n?  \}/)?.[1] ?? "";
+    const settings = [
+      ...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
+    ].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
+    return {
+      name,
+      isTagged: /\n  tags: \["behavior", "!autodocs"\]/.test(body),
+      hasPlay,
+      isBehavior:
+        name !== "Default" &&
+        hasPlay &&
+        !/\n  render:/.test(body) &&
+        settings.length === 0,
+    };
+  });
+}
+
+function findTagMistakes(src: string): string[] {
+  return readStories(src).flatMap((story) => {
+    if (story.isBehavior && !story.isTagged)
+      return [`${story.name}: tests behavior but has no behavior tag`];
+    if (story.isTagged && !story.hasPlay)
+      return [`${story.name}: tagged behavior but has no play function`];
+    return [];
+  });
+}
+
+describe("behavior stories", () => {
+  /* The tag keeps them out of the sidebar and the docs page; they still run as tests. */
+  it("carry the behavior tag, and nothing else does", () => {
+    const wrong = files.flatMap((path) =>
+      findTagMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
+    );
+    expect(wrong).toEqual([]);
   });
 
-  /* Every story already runs in the rtl pass; this story is where a component proves
-     what mirrors, from element positions and keys, rather than only that it renders. */
-  it("has a RightToLeft story below the divider", () => {
+  it("are caught without the tag, as a story to look at is with it", () => {
+    const story = (body: string) =>
+      `export const Sample: Story = {\n${body}\n};\n`;
+    const tag = '  tags: ["behavior", "!autodocs"],\n';
+    const play = "  play: async () => {},";
+    expect(findTagMistakes(story(play))).toHaveLength(1);
+    expect(findTagMistakes(story(tag + play))).toEqual([]);
+    expect(
+      findTagMistakes(story(`${tag}  args: { size: "lg" },`)),
+    ).toHaveLength(1);
+    expect(findTagMistakes(story('  args: { size: "lg" },'))).toEqual([]);
+  });
+
+  it("include RightToLeft, last, for every component where something mirrors", () => {
     const wrong: string[] = [];
     for (const path of files) {
       const src = read(path);
-      const story = src.search(/export const RightToLeft: Story = \{/);
-      const divider = src.search(/\/\*\s*─{2,}/);
-      if (story === -1) wrong.push(`${path}: no RightToLeft story`);
-      else if (divider === -1 || story < divider)
-        wrong.push(`${path}: RightToLeft is above the divider`);
-      else if (!/globals:\s*\{[^}]*dir:\s*"rtl"/.test(src.slice(story)))
+      const stories = readStories(src);
+      const story = stories.find(({ name }) => name === "RightToLeft");
+      const component = path.replace(/^.*\/|\.stories\.tsx$/g, "");
+      if (NOTHING_MIRRORS.has(component)) {
+        if (story) wrong.push(`${path}: listed as having nothing that mirrors`);
+        continue;
+      }
+      if (!story) wrong.push(`${path}: no RightToLeft story`);
+      else if (stories.at(-1) !== story)
+        wrong.push(`${path}: RightToLeft isn't last`);
+      else if (!story.isTagged)
+        wrong.push(`${path}: RightToLeft has no behavior tag`);
+      else if (
+        !/globals:\s*\{[^}]*dir:\s*"rtl"/.test(
+          src.slice(src.indexOf("export const RightToLeft")),
+        )
+      )
         wrong.push(`${path}: RightToLeft doesn't set globals: { dir: "rtl" }`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it("lists only components that still exist", () => {
+    const names = files.map((path) =>
+      path.replace(/^.*\/|\.stories\.tsx$/g, ""),
+    );
+    expect(
+      [...NOTHING_MIRRORS].filter((name) => !names.includes(name)),
+    ).toEqual([]);
   });
 });

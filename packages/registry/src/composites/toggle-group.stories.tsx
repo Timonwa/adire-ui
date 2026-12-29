@@ -196,15 +196,9 @@ export const WithADisabledButton: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it. */
 export const PressingOneLiftsTheOther: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -225,6 +219,7 @@ export const PressingOneLiftsTheOther: Story = {
 
 /** With `multiple`, every pressed button stays pressed, reported in the options' order. */
 export const MultipleReportsInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true, defaultValue: [] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -241,6 +236,7 @@ export const MultipleReportsInOrder: Story = {
 
 /** The group is one Tab stop on the pressed button; the arrows move, wrap and skip a disabled button. */
 export const ArrowsMoveWithinOneTabStop: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     defaultValue: ["italic"],
     options: [
@@ -287,6 +283,7 @@ export const ArrowsMoveWithinOneTabStop: Story = {
 
 /** Each pressed button submits its value under the group's `name`, and a lifted one doesn't. */
 export const SubmitsEveryPressedValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
     const [sent, setSent] = useState<string[]>([]);
@@ -322,6 +319,7 @@ export const SubmitsEveryPressedValue: Story = {
 
 /** In right to left the first button sits rightmost, and the left arrow moves to the next one. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

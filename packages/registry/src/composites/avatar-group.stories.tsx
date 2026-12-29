@@ -215,15 +215,9 @@ export const RemainingNames: Story = {
   args: { showRemainingNames: true },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** Every visible name is announced: the overlap is decoration, not a cost. */
 export const NamesAreAnnounced: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByAltText("Ada Lovelace")).toBeVisible();
@@ -237,6 +231,7 @@ export const NamesAreAnnounced: Story = {
  * punctuation, and the number of people left out is information.
  */
 export const RemainingCountIsLabeled: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("2 more")).toBeInTheDocument();
@@ -245,6 +240,7 @@ export const RemainingCountIsLabeled: Story = {
 
 /** `total` counts everyone past the faces, not just the people passed in. */
 export const TotalSetsTheCount: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { total: 48 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -256,6 +252,7 @@ export const TotalSetsTheCount: Story = {
 
 /** With `showRemainingNames`, the count names the hidden people; without it, it doesn't. */
 export const CountNamesTheHidden: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { showRemainingNames: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -274,6 +271,7 @@ export const CountNamesTheHidden: Story = {
 
 /** A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last. */
 export const NegativeMaxShowsNone: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { maxVisible: -1 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -287,6 +285,7 @@ export const NegativeMaxShowsNone: Story = {
  * left, since the overlap is a logical margin.
  */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

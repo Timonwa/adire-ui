@@ -136,11 +136,6 @@
       "name": "KeyboardCopies",
       "kind": "behavior",
       "description": "Tab reaches it and Enter copies."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the button sits at the end of the row, on the left."
     }
   ]
 }

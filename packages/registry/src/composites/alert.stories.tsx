@@ -243,15 +243,9 @@ export const ActionsTakeTheTone: Story = {
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
 /** "off" renders no live region, which is right for an alert already on the page. */
 export const NotAnnouncedByDefault: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("status")).toBeNull();
@@ -261,6 +255,7 @@ export const NotAnnouncedByDefault: Story = {
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */
 export const KeyboardDismisses: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -288,6 +283,7 @@ const stubScrollIntoView = () => {
  * into view.
  */
 export const DangerScrollsOnlyWithReveal: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="danger">
@@ -310,6 +306,7 @@ export const DangerScrollsOnlyWithReveal: Story = {
 
 /** Other tones stay where they are unless they ask to be revealed. */
 export const OnlyRevealedAlertsScroll: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="info">
@@ -328,6 +325,7 @@ export const OnlyRevealedAlertsScroll: Story = {
 
 /** A button that sets its own tone keeps it; one that doesn't takes the alert's. */
 export const ButtonsOwnToneWins: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     tone: "danger",
     reveal: false,
@@ -357,6 +355,7 @@ export const ButtonsOwnToneWins: Story = {
  * should; without `reveal` it stays quiet, like any alert already on the page.
  */
 export const RevealedDangerAnnouncesAssertively: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="danger">
@@ -380,6 +379,7 @@ const alertRef = createRef<HTMLDivElement>();
 
 /** A ref reaches the alert, and a revealed alert still scrolls itself into view. */
 export const RefReachesTheAlert: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     tone: "danger",
     reveal: true,
@@ -408,6 +408,7 @@ const centerOf = (element: Element) => {
  * stay on it when the message wraps or a title leads.
  */
 export const IconCentersOnTheFirstLine: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div className="flex flex-col gap-3">
       {SIZES.map((size) => (
@@ -485,6 +486,7 @@ function SavesOnPress() {
  * a region that arrives already full is often read by no screen reader.
  */
 export const WordsArriveAfterTheRegion: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <SavesOnPress />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -522,6 +524,7 @@ function ClosesItself() {
  * control after it rather than falling to the page.
  */
 export const ClosingKeepsFocusNearby: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <ClosesItself />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -538,6 +541,7 @@ export const ClosingKeepsFocusNearby: Story = {
 
 /** In right-to-left the icon sits at the right of the words and the close button at the left. */
 export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   args: { onOpenChange: fn(), tone: "info" },
   play: async ({ canvasElement }) => {
