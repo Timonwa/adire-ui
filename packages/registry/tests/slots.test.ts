@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /* Every exported component names its root with data-slot="<kebab-case name>", the hook
    apps style parts by and the scope `--density` is applied in. */
 
-const DIRS = ["src/base", "src/components"];
+const DIRS = ["src/base", "src/composites"];
 const files = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter((file) => file.endsWith(".tsx") && !file.includes(".stories."))
@@ -17,15 +17,27 @@ const NO_SLOT: Record<string, string> = {
   LinkProvider: "a context provider",
   ImageProvider: "a context provider",
   ThemeModeProvider: "a context provider",
-  ThemeScript: "an inline <script>",
+  ThemeModeScript: "an inline <script>",
   Lightbox: "renders LightboxViewer inside Suspense",
   LightboxViewer: "renders the third-party lightbox",
   ListFilterMenu: "its root is Popover, which carries popover",
   DataTableFilterMenu: "renders ListFilterMenu",
   DataTableFilter: "renders ListFilterMenu",
   DataTableSortMenu: "renders ListFilterMenu",
+  DataTableColumnsMenu: "renders Menu, which keeps its own slot",
   DataTableAnnouncer: "a visually hidden live region",
   LiveText: "text inside its host's live region",
+  InputGroupSelect: "renders Select, which keeps its own slot",
+  /* Shared parts carry the slots their host names them with, so each component owns its slots. */
+  StatePanel: "takes its host's slots through `slots`",
+  ModalPanel: "takes its host's slot through `dialogProps`",
+  PanelClose: "takes its host's slot through ModalPanel's `closeProps`",
+  BusyWrap: "takes its host's slot as `data-slot`",
+  PageBar: "takes its host's slots through `slots`",
+  TabBadge: "takes its host's slot as `data-slot`",
+  ListOption: "takes its host's slots through `slots`",
+  MenuList: "renders the `menu` panel its host places",
+  Menu: "renders MenuList, whose panel carries the `menu` slot",
 };
 
 const toKebab = (name: string) =>

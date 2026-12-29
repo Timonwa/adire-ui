@@ -8,7 +8,7 @@ import {
 } from "react";
 import { cn, highlightCode } from "@/lib/utils";
 import type { CodeLang, HighlightedLine } from "@/lib/types";
-import { CopyButton } from "@/ui/components/docs";
+import { CopyButton } from "@/ui/composites/docs";
 
 export type CodeTone = "light" | "dark";
 

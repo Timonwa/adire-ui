@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Input } from "@/ui/base/input";
-import { Select, type SelectOption } from "@/ui/components/select";
+import { Select, type SelectOption } from "@/ui/composites/select";
 import {
   cn,
   COLORS,
@@ -18,7 +18,7 @@ import {
   type SliderName,
 } from "@/lib/utils";
 import type { LockName } from "@/lib/types";
-import { Slider } from "@/ui/components/slider";
+import { Slider } from "@/ui/composites/slider";
 import { LockButton } from "./LockButton";
 import { Label } from "@/ui/base/label";
 

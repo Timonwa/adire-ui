@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/badge.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDot, Count } = composeStories(stories);
+const { Default, WithDot, Count, AsLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -43,4 +43,9 @@ it("reads dotted badges as their words alone, in order", async () => {
 
 it("reads a count as its number", async () => {
   await expect(readStory(<Count />)).resolves.toEqual(["3"]);
+});
+
+it("reads a badge with href as a link named by its text", async () => {
+  await virtual.start({ container: await render(<AsLink />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Indigo");
 });

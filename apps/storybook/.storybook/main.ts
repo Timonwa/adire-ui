@@ -58,6 +58,33 @@ const config: StorybookConfig = {
             import.meta.url,
           ),
         ),
+        "@/lib/utils/dom": fileURLToPath(
+          new URL("../../../packages/registry/src/lib/dom.ts", import.meta.url),
+        ),
+        "@/lib/utils/state": fileURLToPath(
+          new URL(
+            "../../../packages/registry/src/lib/state.ts",
+            import.meta.url,
+          ),
+        ),
+        "@/lib/utils/focus": fileURLToPath(
+          new URL(
+            "../../../packages/registry/src/lib/focus.ts",
+            import.meta.url,
+          ),
+        ),
+        "@/lib/utils/dismiss": fileURLToPath(
+          new URL(
+            "../../../packages/registry/src/lib/dismiss.ts",
+            import.meta.url,
+          ),
+        ),
+        "@/lib/utils/anchor": fileURLToPath(
+          new URL(
+            "../../../packages/registry/src/lib/anchor.ts",
+            import.meta.url,
+          ),
+        ),
         "@/ui": fileURLToPath(
           new URL("../../../packages/registry/src", import.meta.url),
         ),

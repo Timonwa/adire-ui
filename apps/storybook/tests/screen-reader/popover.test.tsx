@@ -2,8 +2,8 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { Popover } from "@/ui/components/popover";
-import * as stories from "@/ui/components/popover.stories";
+import { Popover } from "@/ui/composites/popover";
+import * as stories from "@/ui/composites/popover.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);
@@ -39,7 +39,7 @@ it("reads the open panel as a named group, its heading and close button first", 
       <Popover
         open
         onOpenChange={() => {}}
-        label="Filter palettes"
+        label="Filter patterns"
         showLabel
         trigger={<button type="button">Filter</button>}
       >
@@ -48,14 +48,14 @@ it("reads the open panel as a named group, its heading and close button first", 
     ),
   ).resolves.toEqual([
     "button, Filter, 1 control, expanded",
-    "group, Filter palettes",
+    "group, Filter patterns",
     "paragraph",
-    "Filter palettes",
+    "Filter patterns",
     "end of paragraph",
     "button, Close",
     "paragraph",
     "Only palettes by this author.",
     "end of paragraph",
-    "end of group, Filter palettes",
+    "end of group, Filter patterns",
   ]);
 });

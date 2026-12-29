@@ -4,13 +4,12 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
-import { Drawer } from "@/ui/components/drawer";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { Drawer } from "@/ui/composites/drawer";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import {
   DISCUSSIONS_URL,
   GITHUB_URL,
@@ -41,7 +40,7 @@ export function SiteMenu() {
       </IconButton>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Menu"
         edge="top"
         size="md"
@@ -73,7 +72,7 @@ export function SiteMenu() {
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
           {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
-          <ThemeToggle
+          <ThemeModeToggle
             variant="button"
             modes={["light", "dark"]}
             mode={resolvedMode}
@@ -81,7 +80,7 @@ export function SiteMenu() {
               setMode(next);
               setOpen(false);
             }}
-            showLabel
+            showModeLabel
             showNextMode
             labels={{ light: "Light mode", dark: "Dark mode" }}
             size="sm"
@@ -92,22 +91,24 @@ export function SiteMenu() {
         </div>
         <div className="mt-4 border-t border-border pt-4">
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <ExternalLink
+            <Link
+              external
               variant="none"
               href={GITHUB_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               GitHub
-            </ExternalLink>
-            <ExternalLink
+            </Link>
+            <Link
+              external
               variant="none"
               href={DISCUSSIONS_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               Discussions
-            </ExternalLink>
+            </Link>
             <Link
               href={ROUTES.site.changelog}
               onClick={() => setOpen(false)}
@@ -115,14 +116,15 @@ export function SiteMenu() {
             >
               Changelog
             </Link>
-            <ExternalLink
+            <Link
+              external
               variant="none"
               href={X_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               X
-            </ExternalLink>
+            </Link>
           </div>
           <p className="mt-3 text-xs text-subtle">
             © 2026 {SITE_NAME}. Released under the MIT license.

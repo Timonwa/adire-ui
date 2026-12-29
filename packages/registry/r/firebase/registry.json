@@ -15,45 +15,53 @@
       ],
       "files": [
         {
-          "path": "src/components/pagination-firebase.tsx",
+          "path": "src/composites/pagination-firebase.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "paged-shared",
+      "name": "paging",
       "type": "registry:ui",
       "title": "Paging, Firebase (shared)",
-      "description": "The paging the cursor-paged DataTable and DataGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
+      "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui/cn",
         "@adire-ui/number",
-        "@adire-ui/select"
+        "@adire-ui/select",
+        "@adire-ui/state"
       ],
       "files": [
         {
-          "path": "src/components/paged-firebase-shared.tsx",
+          "path": "src/composites/paging-firebase.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
-      "name": "data-grid",
+      "name": "card-grid",
       "type": "registry:ui",
-      "title": "Data grid (Firebase)",
-      "description": "The data-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
+      "title": "Card grid (Firebase)",
+      "description": "The card-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
       "registryDependencies": [
-        "@adire-ui-firebase/paged-shared",
+        "@adire-ui-firebase/pagination",
+        "@adire-ui-firebase/paging",
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
+        "@adire-ui/data-table-shared",
         "@adire-ui/empty-state",
+        "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/number",
         "@adire-ui/scales"
       ],
       "files": [
         {
-          "path": "src/components/data-grid-firebase.tsx",
+          "path": "src/composites/card-grid-firebase.tsx",
           "type": "registry:ui"
         }
       ]
@@ -64,23 +72,28 @@
       "title": "Data table (Firebase)",
       "description": "DataTable for a list paged by Firestore cursor, with Previous and Next in place of page numbers. It's the same table in every other way, and its paging reports the direction the reader asked for, since a cursor query has no total.",
       "registryDependencies": [
-        "@adire-ui-firebase/paged-shared",
         "@adire-ui-firebase/pagination",
+        "@adire-ui-firebase/paging",
         "@adire-ui/busy-shared",
+        "@adire-ui/button",
         "@adire-ui/checkbox",
         "@adire-ui/cn",
         "@adire-ui/data-table-shared",
+        "@adire-ui/dom",
         "@adire-ui/empty-state",
         "@adire-ui/link",
-        "@adire-ui/list-controls-shared",
+        "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/menu",
+        "@adire-ui/number",
         "@adire-ui/scales",
         "@adire-ui/skeleton",
+        "@adire-ui/state",
         "@adire-ui/tooltip"
       ],
       "files": [
         {
-          "path": "src/components/data-table-firebase.tsx",
+          "path": "src/composites/data-table-firebase.tsx",
           "type": "registry:ui"
         }
       ]
@@ -95,32 +108,34 @@
         "@adire-ui-firebase/pagination",
         "@adire-ui/badge",
         "@adire-ui/button",
-        "@adire-ui/list-controls-shared",
+        "@adire-ui/list-controls",
         "@adire-ui/scales"
       ],
       "files": [
         {
-          "path": "src/components/data-table-firebase.stories.tsx",
+          "path": "src/composites/data-table-firebase.stories.tsx",
           "type": "registry:file"
         }
       ]
     },
     {
-      "name": "data-grid-story",
+      "name": "card-grid-story",
       "type": "registry:item",
-      "title": "Data grid (Firebase) — Storybook story",
-      "description": "Optional: the DataGrid story with interaction tests, for projects that run Storybook.",
+      "title": "Card grid (Firebase) — Storybook story",
+      "description": "Optional: the CardGrid story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
-        "@adire-ui-firebase/data-grid",
+        "@adire-ui-firebase/card-grid",
         "@adire-ui-firebase/pagination",
         "@adire-ui/badge",
+        "@adire-ui/button",
         "@adire-ui/card",
+        "@adire-ui/list-controls",
         "@adire-ui/scales",
         "@adire-ui/skeleton"
       ],
       "files": [
         {
-          "path": "src/components/data-grid-firebase.stories.tsx",
+          "path": "src/composites/card-grid-firebase.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -136,7 +151,7 @@
       ],
       "files": [
         {
-          "path": "src/components/pagination-firebase.stories.tsx",
+          "path": "src/composites/pagination-firebase.stories.tsx",
           "type": "registry:file"
         }
       ]

@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/password-input.stories";
+import * as stories from "@/ui/composites/password-input.stories";
 import { cleanup, render } from "./render";
 
 const { Default, WithDescription, WithError, Loading, Disabled } =
@@ -47,10 +47,11 @@ it("reads the description with the field", async () => {
   );
 });
 
-it("reads the error with the field, and as an alert", async () => {
+it("reads the error with the field, never as an alert", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases).toContain("Password, abc, That password is too short.");
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads the field and the toggle as busy while loading, the toggle still there", async () => {

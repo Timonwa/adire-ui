@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
-import { reflectMode } from "@/ui/base/theme-script";
+import { setModeAttribute } from "@/ui/base/theme-mode-script";
 
 type Mode = "light" | "dark";
 
@@ -33,13 +33,13 @@ export function FullPreviewModeSwitch() {
 
   const next: Mode = mode === "dark" ? "light" : "dark";
   return (
-    /* Starts from the reader's saved mode (ThemeScript) and doesn't save its own: it's a preview. */
+    /* Starts from the reader's saved mode (ThemeModeScript) and doesn't save its own: it's a preview. */
     <IconButton
       label={`Preview: ${mode}. Switch to ${next}`}
       variant="outline"
       tone="neutral"
       size="md"
-      onClick={() => reflectMode(next)}
+      onClick={() => setModeAttribute(next)}
       className="fixed end-4 bottom-4 z-50 bg-surface-raised text-text shadow-md"
     >
       {mode === "dark" ? <Moon /> : <Sun />}

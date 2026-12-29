@@ -1,0 +1,57 @@
+{
+  "name": "skip-link",
+  "components": [
+    {
+      "name": "SkipLink",
+      "description": "A link to the page's main content, hidden until it has keyboard focus, so a keyboard user can skip past the header and navigation. Render it first in `<body>`.",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": "\"#main\"",
+          "description": "The `id` of the element to skip to, with its `#`, usually your `<main>`"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "default": "\"Skip to main content\"",
+          "description": "The link's text, such as a translation of `Skip to main content`"
+        }
+      ],
+      "passesThrough": [
+        "a"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Hidden until it has keyboard focus. Press Tab to see it.",
+      "code": "{}"
+    },
+    {
+      "name": "OwnText",
+      "kind": "example",
+      "description": "Your own words for the link, such as a translation.",
+      "code": "{\n  args: { children: \"Skip to the price list\" },\n}"
+    },
+    {
+      "name": "ShowsOnFocus",
+      "kind": "behavior",
+      "description": "Hidden at first, it's the first Tab stop and shows while it has focus."
+    },
+    {
+      "name": "PointsAtTheMainContent",
+      "kind": "behavior",
+      "description": "It points at the main content and comes before the navigation in the Tab order. Following it navigates the page, which would end the test run, so Enter moving focus to `<main>` is checked by hand in a browser."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the focused link shows at the top right, where the page starts."
+    }
+  ]
+}

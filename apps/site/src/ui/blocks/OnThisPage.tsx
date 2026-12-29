@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useActiveHeading } from "@/lib/hooks";
 import type { Heading } from "@/lib/types";
-import { TocList } from "@/ui/components/docs";
+import { TocList } from "@/ui/composites/docs";
 
 /** The desktop rail beside a docs page. */
 export function OnThisPage({ headings }: { headings: Heading[] }) {

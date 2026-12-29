@@ -1,0 +1,215 @@
+{
+  "name": "toggle-group",
+  "components": [
+    {
+      "name": "ToggleGroup",
+      "description": "A row of toggle buttons that stay pressed, such as text styles or an alignment in an editor's toolbar, with one value or several on. The group is one Tab stop, the arrow keys move between its buttons, and each button reports its state with `aria-pressed`.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's name"
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the label above the buttons"
+        },
+        {
+          "name": "options",
+          "type": "readonly ToggleGroupOption[]",
+          "required": true,
+          "description": "The buttons, in order"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets the reader press several buttons at once"
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false,
+          "description": "The pressed values, to control the group"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "The values pressed at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false,
+          "description": "Called with the new list of pressed values"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name each pressed value submits under"
+        },
+        {
+          "name": "hideOptionLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows each button as its icon alone"
+        },
+        {
+          "name": "tone",
+          "type": "ToggleGroupTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color of a pressed button"
+        },
+        {
+          "name": "size",
+          "type": "ToggleGroupSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each button's height, padding, text and icon size"
+        },
+        {
+          "name": "radius",
+          "type": "ToggleGroupRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each button's corners"
+        },
+        {
+          "name": "orientation",
+          "type": "ToggleGroupOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "A row or a column, and which arrow keys move focus"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every button"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A row of toggle buttons where pressing one lifts the one before, with one pressed at first.",
+      "code": "{}"
+    },
+    {
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several buttons pressed at once, such as bold and italic together.",
+      "code": "{\n  args: { multiple: true, defaultValue: [\"bold\", \"italic\"] },\n}"
+    },
+    {
+      "name": "IconsOnly",
+      "kind": "example",
+      "description": "Buttons shown as their icons alone, each named by its label and titled with it.",
+      "code": "{\n  args: {\n    label: \"Alignment\",\n    options: ALIGNMENTS,\n    defaultValue: [\"start\"],\n    hideOptionLabels: true,\n  },\n}"
+    },
+    {
+      "name": "WithLabel",
+      "kind": "example",
+      "description": "The label shown above the buttons.",
+      "code": "{\n  args: { showLabel: true },\n}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "A column, where the up and down arrows move focus.",
+      "code": "{\n  args: {\n    label: \"Alignment\",\n    options: ALIGNMENTS,\n    defaultValue: [\"center\"],\n    orientation: \"vertical\",\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {SIZES.map((size) => (\n        <ToggleGroup\n          key={size}\n          {...args}\n          label={`Text style, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone on the pressed button.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {TONES.map((tone) => (\n        <ToggleGroup\n          key={tone}\n          {...args}\n          label={`Text style, ${tone}`}\n          tone={tone}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithADisabledButton",
+      "kind": "example",
+      "description": "One button the reader can't press.",
+      "code": "{\n  args: {\n    options: [\n      ...STYLES,\n      { value: \"strike\", label: \"Strikethrough\", disabled: true },\n    ],\n  },\n}"
+    },
+    {
+      "name": "PressingOneLiftsTheOther",
+      "kind": "behavior",
+      "description": "Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it."
+    },
+    {
+      "name": "MultipleReportsInOrder",
+      "kind": "behavior",
+      "description": "With `multiple`, every pressed button stays pressed, reported in the options' order."
+    },
+    {
+      "name": "ArrowsMoveWithinOneTabStop",
+      "kind": "behavior",
+      "description": "The group is one Tab stop on the pressed button; the arrows move, wrap and skip a disabled button."
+    },
+    {
+      "name": "SubmitsEveryPressedValue",
+      "kind": "behavior",
+      "description": "Each pressed button submits its value under the group's `name`, and a lifted one doesn't."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first button sits rightmost, and the left arrow moves to the next one."
+    }
+  ]
+}

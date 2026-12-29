@@ -236,7 +236,7 @@ describe("runUpdate", () => {
 
 describe("dropped and moved items", () => {
   const moved = release("0.3.0", [
-    button(BUTTON_1, "src/components/button.tsx"),
+    button(BUTTON_1, "src/composites/button.tsx"),
   ]);
 
   it("removes an item the registry no longer has, from the files it recorded", async () => {
@@ -291,7 +291,7 @@ describe("dropped and moved items", () => {
       out.io,
     ).then(() => out.logs.join("\n"));
   };
-  const NEW = "src/ui/components/button.tsx";
+  const NEW = "src/ui/composites/button.tsx";
 
   it("never changes or deletes a file you already have on add", async () => {
     const root = await app();

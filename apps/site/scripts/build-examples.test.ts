@@ -72,7 +72,7 @@ describe("checkImports", () => {
     const code = [
       'import { Button } from "@/ui/base/button";',
       "import { cn } from '@/lib/utils/cn';",
-      'const Table = lazy(() => import("@/ui/components/data-table"));',
+      'const Table = lazy(() => import("@/ui/composites/data-table"));',
       "export { Card } from '@/ui/base/card';",
       'import "@/ui/base/badge";',
     ].join("\n");
@@ -100,7 +100,7 @@ describe("checkImports", () => {
   it("fails on the site's own files under Adire UI's aliases", () => {
     for (const specifier of [
       "@/ui/base/docs",
-      "@/ui/components/docs/CopyButton",
+      "@/ui/composites/docs/CopyButton",
       "@/ui/blocks/CodePanel",
       "@/lib/utils",
       "@/lib/utils/zip.utils",

@@ -1,0 +1,198 @@
+---
+title: "CodeInput"
+description: "A row of boxes for a one-time code, one character each, that moves between boxes as the reader types, spreads a pasted or autofilled code across them and submits the whole code."
+---
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function Verify() {
+  return <CodeInput label="Verification code" />;
+}
+```
+
+## Install
+
+<Install item="code-input" />
+
+## Usage
+
+Import CodeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { CodeInput } from "@/ui/composites/code-input";
+```
+
+Pass a `label`, and check the code in `onComplete`, which runs once when the last box fills:
+
+```tsx
+<CodeInput label="Verification code" onComplete={(code) => verify(code)} />
+```
+
+CodeInput renders `length` boxes, six unless you set it. Typing a character moves to the next box, and <kbd>Backspace</kbd> in an empty box clears the one before. A code the reader pastes, or one the browser fills from a text message, spreads across every box. `onValueChange` reports the code so far after each change. To keep it in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use CodeInput for a short code the reader copies from somewhere else, such as a sign-in code sent by text message or a PIN. These do nearby jobs:
+
+- **[Input](/docs/base/input)** takes a longer code or one with a set format, such as a voucher, in one field.
+- **[PasswordInput](/docs/composites/password-input)** takes a password the reader chooses.
+
+## Examples
+
+### Add a hint and an error
+
+`description` adds a hint under the boxes, such as where the code went, and `error` a message under it, which marks every box invalid. Both reach the group through `aria-describedby`:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function HintAndError() {
+  return (
+    <CodeInput
+      label="Verification code"
+      defaultValue="482193"
+      description="We sent a code to the number ending in 4821."
+      error="That code has expired. Ask for a new one."
+    />
+  );
+}
+```
+
+### Take a PIN or letters
+
+`length` sets how many boxes, and `mask` shows each character as a dot. `type="alphanumeric"` takes letters as well as digits; the default `numeric` takes digits alone and opens the number pad on phones. Characters the type doesn't take are dropped as the reader types or pastes:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function PinAndLetters() {
+  return (
+    <div className="grid gap-6">
+      <CodeInput label="Stall PIN" length={4} mask />
+      <CodeInput label="Pickup reference" length={5} type="alphanumeric" />
+    </div>
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the whole code through a hidden input, so a form reads it as one value:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get("code")));
+      }}
+    >
+      <CodeInput label="Verification code" name="code" />
+      <Button type="submit">Verify</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+The hidden input isn't checked by the browser, so check the code's length in your submit handler.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label and the hints start at the right. The boxes still run left to right, because codes are read that way in every language, and a code pasted from a message lands in the same order.
+
+This example's Arabic text says "Verification code", with `lang="ar"` so screen readers pronounce it in Arabic. `labels` names each box in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <CodeInput
+        label="رمز التحقق"
+        labels={{
+          character: (position, length) => `الخانة ${position} من ${length}`,
+        }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return <CodeInput label="Verification code" />;
+}
+```
+
+## Accessibility
+
+CodeInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The boxes sit in a `role="group"` named by `label`, with the hint and the error as its description, so a screen reader reads them on entering the group.
+- Each box is a native text input named by its place, such as "Character 2 of 6", from `labels`.
+- The first box sets `autocomplete="one-time-code"`, so phones offer the code from a text message, and the whole code fills in at once.
+- Focus never lands past the first empty box, so the code has no gaps and the reader never loses their place.
+- `error` sets `aria-invalid` on every box.
+
+Your part:
+
+- Say in `description` where the code went and how long it lasts.
+- Don't clear the boxes or move on by a timer. If the code expires, say so in `error` and offer a way to send a new one.
+- Pass `labels` in your app's language.
+
+### Keyboard
+
+| Key                                           | What it does                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| Any character                                 | Fills the focused box and moves to the next.                              |
+| <kbd>Backspace</kbd>                          | Clears the focused box, or the one before if it's empty, and moves there. |
+| <kbd>Delete</kbd>                             | Clears the focused box.                                                   |
+| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Moves to the box before or after.                                         |
+| <kbd>Home</kbd> or <kbd>End</kbd>             | Moves to the first box, or the first empty one.                           |
+| <kbd>Tab</kbd>                                | Moves through the boxes, then out of the group.                           |
+
+## Styling
+
+`className` adds your classes to the group, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every code field, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the characters in your theme's monospace font:
+
+```css
+[data-slot="code-input-box"] {
+  font-family: var(--font-mono);
+}
+```
+
+CodeInput is your own file in `ui/composites/code-input.tsx`, so you can also edit it directly. Each box is a plain `<input>`, so it takes the same field look as [Input](/docs/base/input#tokens), from the same tokens.
+
+## API reference
+
+### Props
+
+<PropsTable item="code-input" />
+
+### Slots
+
+<SlotsTable item="code-input" />
+
+### Types and exports
+
+<TypesAndExports item="code-input" />
+
+## Related
+
+<Cards>
+  <Card title="Input" href="/docs/base/input">
+    One field for a longer code.
+  </Card>
+  <Card title="PasswordInput" href="/docs/composites/password-input">
+    A password the reader chooses.
+  </Card>
+</Cards>

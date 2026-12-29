@@ -104,6 +104,6 @@ A new style touches more than the theme files. Add it to every place that lists 
 1. `packages/registry/styles/<name>.css`, with seeds no other style has (`themes.test.ts` checks it).
 2. `STYLES` in `packages/cli/src/preset.ts`, at the end.
 3. A `style-<name>` item in `packages/registry/registry.json`.
-4. `STYLE_NOTES` in `apps/site/src/lib/constants/theme.constant.ts`, `ORDER` in `apps/site/src/lib/server/data/styles.data.ts` and the style options in `apps/site/src/components/builder/BuilderControls.tsx`.
+4. `STYLE_NOTES` in `apps/site/src/lib/constants/theme.constant.ts`, `ORDER` in `apps/site/src/lib/server/data/styles.data.ts` and the style options in `apps/site/src/composites/builder/BuilderControls.tsx`.
 5. `STYLES` in `apps/storybook/.storybook/styles.stories.tsx`.
 6. The list of styles in AGENTS.md, Naming, and in `FEATURES.md`.

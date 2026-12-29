@@ -1,0 +1,132 @@
+{
+  "name": "stat",
+  "components": [
+    {
+      "name": "Stat",
+      "description": "One figure on a dashboard, such as sales this month, with its label and how much it moved. The direction is written as a word as well as an arrow and a color, so it never rests on color alone. It renders on the server.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the figure counts"
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The figure, formatted"
+        },
+        {
+          "name": "change",
+          "type": "ReactNode",
+          "required": false,
+          "description": "How much the figure moved"
+        },
+        {
+          "name": "trend",
+          "type": "StatTrend",
+          "values": [
+            "up",
+            "down",
+            "flat"
+          ],
+          "required": false,
+          "default": "\"flat\" when `change` is set",
+          "description": "Which way the figure moved"
+        },
+        {
+          "name": "inverted",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Colors a fall as good, for a figure that should go down"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line after the change"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon beside the label"
+        },
+        {
+          "name": "size",
+          "type": "StatSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The value's size, with the rest scaled to it"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<StatLabels>",
+          "required": false,
+          "description": "The words read before the change"
+        }
+      ],
+      "passesThrough": [
+        "dl"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A figure that rose since last month.",
+      "code": "{}"
+    },
+    {
+      "name": "Trends",
+      "kind": "example",
+      "description": "A rise, a fall and no change side by side.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n      <Stat\n        {...args}\n        label=\"Cloths sold\"\n        value=\"1,284\"\n        change=\"12%\"\n        trend=\"up\"\n      />\n      <Stat {...args} label=\"Orders\" value=\"312\" change=\"4%\" trend=\"down\" />\n      <Stat {...args} label=\"Dyers\" value=\"18\" change=\"0\" trend=\"flat\" />\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Inverted",
+      "kind": "example",
+      "description": "Returns, where a fall is good, so it shows in the success color.",
+      "code": "{\n  args: {\n    label: \"Returns\",\n    value: \"9\",\n    change: \"3\",\n    trend: \"down\",\n    inverted: true,\n  },\n}"
+    },
+    {
+      "name": "ValueOnly",
+      "kind": "example",
+      "description": "A figure on its own, with no change.",
+      "code": "{\n  args: {\n    label: \"Patterns in stock\",\n    value: \"46\",\n    change: undefined,\n    description: undefined,\n  },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Stat key={size} {...args} label={`Cloths sold, ${size}`} size={size} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "DirectionIsWritten",
+      "kind": "behavior",
+      "description": "The change reads with its direction in words, and the label is the term for the value."
+    },
+    {
+      "name": "InvertedSwapsTheColor",
+      "kind": "behavior",
+      "description": "A fall is colored as bad, unless `inverted` makes it good."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label and the figure start at the right."
+    }
+  ]
+}

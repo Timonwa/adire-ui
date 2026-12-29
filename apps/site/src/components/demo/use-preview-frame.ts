@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { reflectMode } from "@/ui/base/theme-script";
+import { setModeAttribute } from "@/ui/base/theme-mode-script";
 import {
   PREVIEW_HEIGHT,
   PREVIEW_READY,
@@ -50,13 +50,13 @@ export function usePreviewFrame(
         return;
       const message = event.data;
       if (message.type === "adire-ui:ping") sayReady();
-      else if (message.type === "adire-ui:mode") reflectMode(message.mode);
+      else if (message.type === "adire-ui:mode") setModeAttribute(message.mode);
       else if (message.type === "adire-ui:args") {
         setState((current) => ({ ...current, args: message.args }));
         onArgsMessage(message.args);
       } else setState((current) => ({ ...current, themeCss: message.css }));
     }
-    /* The first paint already has the saved mode (ThemeScript) and the stage (CSS); this asks the
+    /* The first paint already has the saved mode (ThemeModeScript) and the stage (CSS); this asks the
        page for anything it changed since, such as a preview's own mode or args. */
     const sayReady = () =>
       window.parent.postMessage(

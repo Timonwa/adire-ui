@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import {
   SegmentedControl,
   type SegmentedControlOption,
-} from "@/ui/components/segmented-control";
+} from "@/ui/composites/segmented-control";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 
 export interface ComponentDemoPanelProps {

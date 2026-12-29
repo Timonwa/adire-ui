@@ -33,7 +33,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={158} y={58} w={20} className="fill-warning" />
     </>
   ),
-  "bullet-list": (
+  list: (
     <>
       {[40, 58, 76].map((y, index) => (
         <g key={y}>
@@ -91,7 +91,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={156} y={58} w={16} />
     </>
   ),
-  "dual-toggle": (
+  "choice-switch": (
     <>
       <Bar x={64} y={58} w={22} className="fill-muted" />
       <Bar x={96} y={48} w={48} h={24} className="fill-accent" />
@@ -99,15 +99,8 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
       <Bar x={154} y={58} w={22} />
     </>
   ),
-  "external-link": (
-    <>
-      <Bar x={82} y={56} w={60} className="fill-link" />
-      <Bar x={82} y={64} w={60} h={1.5} className="fill-link" />
-      <Glyph d="M150 66 L160 56 M153 56 H160 V63" className="stroke-link" />
-    </>
-  ),
   gradient: <GradientDrawing />,
-  "icon-badge": (
+  "icon-tile": (
     <>
       <Box x={100} y={40} w={40} h={40} r={10} className="fill-accent-soft" />
       <path

@@ -21,12 +21,12 @@ Replace `<items...>` with one or more installed item names, such as `badge`. [`l
 
 `remove` plans these changes:
 
-- **Files:** it deletes the files `adire-ui.json` records for each item you name. The items a component was built from, such as Button for Dialog, are installed as items of their own, so they stay.
+- **Files:** it deletes the files `adire-ui.json` records for each item you name. The items a component was built from, such as Button for AlertDialog, are installed as items of their own, so they stay.
 - **adire-ui.json:** it removes each item from `installed`.
 
 `remove` leaves these alone:
 
-- **The items it depends on.** Removing Dialog keeps the shared files only Dialog used, and they stay listed in `adire-ui.json`. Remove them by name when you no longer need them.
+- **The items it depends on.** Removing AlertDialog keeps the shared files only AlertDialog used, and they stay listed in `adire-ui.json`. Remove them by name when you no longer need them.
 - **npm packages.** Uninstall them with your package manager when nothing else in your app imports them.
 - **Imports in your own code.** Remove the imports of the item from your files, or your app stops building.
 
@@ -60,7 +60,7 @@ npx adire-ui remove badge
 
 ### Remove a component and the items that use it
 
-When other installed items use the one you name, `remove` stops with `<name> is still used by <items>.` and deletes nothing. Name them all in one command to remove them together. For example, when Dialog is the only installed item that uses Button:
+When other installed items use the one you name, `remove` stops with `<name> is still used by <items>.` and deletes nothing. Name them all in one command to remove them together. For example, when AlertDialog is the only installed item that uses Button:
 
 ```bash
 npx adire-ui remove button dialog
@@ -86,7 +86,7 @@ These are the messages `remove` stops with, and what to do about each:
 | `<name> is part of Adire UI's setup, not a component; switch themes with npx adire-ui theme instead.` | Adire UI's stylesheets, themes and mode script stay installed. Switch themes with [`theme`](/docs/cli/theme). |
 | `Run it again with --yes to apply these changes without a prompt.`                                    | Run `remove` in a terminal to answer the question, or pass `--yes`.                                           |
 
-`remove` refuses every item whose name starts with `theme-`, including `theme-script`, the dark mode script, with the same message about themes.
+`remove` refuses every item whose name starts with `theme-`, including `theme-mode-script`, the dark mode script, with the same message about themes.
 
 ## Related
 

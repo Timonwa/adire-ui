@@ -1,0 +1,66 @@
+{
+  "name": "kbd",
+  "components": [
+    {
+      "name": "Kbd",
+      "description": "A key on the keyboard, such as Enter or ⌘, drawn as a keycap. For a shortcut, wrap several in an outer `<kbd>`, as HTML does for a key combination.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The words a screen reader says in place of the key's symbol, such as `Command` for ⌘"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The key's name or symbol, such as `Enter` or `⌘`"
+        }
+      ],
+      "passesThrough": [
+        "kbd"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "One key, drawn as a keycap.",
+      "code": "{}"
+    },
+    {
+      "name": "Shortcut",
+      "kind": "example",
+      "description": "A shortcut: keycaps inside an outer `<kbd>`, which is how HTML marks a key combination.",
+      "code": "{\n  render: () => (\n    <p>\n      Press{\" \"}\n      <kbd>\n        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>\n      </kbd>{\" \"}\n      to search the patterns.\n    </p>\n  ),\n}"
+    },
+    {
+      "name": "KeySymbol",
+      "kind": "example",
+      "description": "A symbol with `label`, so a screen reader says \"Command\" in place of the symbol.",
+      "code": "{\n  args: { children: \"⌘\", label: \"Command\" },\n}"
+    },
+    {
+      "name": "LabelReplacesTheSymbol",
+      "kind": "behavior",
+      "description": "With `label`, the symbol is hidden from screen readers and the label is read in its place."
+    },
+    {
+      "name": "TextIsReadAsIs",
+      "kind": "behavior",
+      "description": "Without `label`, the key's text is read as it is, with nothing hidden."
+    },
+    {
+      "name": "ShortcutDrawsOnlyTheKeys",
+      "kind": "behavior",
+      "description": "In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the keys of a shortcut keep their order and read from the right."
+    }
+  ]
+}

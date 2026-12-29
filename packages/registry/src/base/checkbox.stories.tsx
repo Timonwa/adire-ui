@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Checkbox } from "@/ui/base/checkbox";
+import { CHECKBOX_LABEL_PLACEMENTS, Checkbox } from "@/ui/base/checkbox";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -44,6 +44,26 @@ const meta = {
       control: "boolean",
       description: "Dims the checkbox and takes it out of the Tab order",
     },
+    error: {
+      control: "text",
+      description:
+        "An error message under the description; marks the checkbox invalid",
+    },
+    labelPlacement: {
+      control: "inline-radio",
+      options: [...CHECKBOX_LABEL_PLACEMENTS],
+      description: "The side of the box the label sits on",
+    },
+    readOnly: {
+      control: "boolean",
+      description:
+        "Keeps the checkbox focusable and readable but stops the reader changing it",
+    },
+    uncheckedValue: {
+      control: "text",
+      description:
+        "The value a form submits under `name` while the box is clear",
+    },
   },
 } satisfies Meta<typeof Checkbox>;
 
@@ -54,7 +74,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Clicking the LABEL toggles the box — proves the pairing is real. */
+    /* Clicking the LABEL toggles the box, which proves the pairing is real. */
     const box = canvas.getByRole("checkbox", {
       name: "Email me when a palette is published",
     });
@@ -73,7 +93,7 @@ export const Default: Story = {
 export const WithDescription: Story = {
   args: {
     label: "Notify me about new workshops",
-    description: "We only send one digest per week — no marketing.",
+    description: "We only send one digest per week, and no marketing.",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -82,7 +102,7 @@ export const WithDescription: Story = {
     });
     /* The helper line is announced with the control, not just visually near it. */
     await expect(box).toHaveAccessibleDescription(
-      "We only send one digest per week — no marketing.",
+      "We only send one digest per week, and no marketing.",
     );
   },
 };
@@ -186,6 +206,25 @@ export const DescriptionWithAriaLabel: Story = {
   },
 };
 
+/** An error under the label, for a box the reader has to tick before going on. */
+export const WithError: Story = {
+  args: {
+    label: "I accept the terms",
+    required: true,
+    error: "Tick the box to accept the terms.",
+  },
+};
+
+/** The label before the box, as in a settings row. */
+export const LabelAtStart: Story = {
+  args: { labelPlacement: "start" },
+};
+
+/** A setting the reader can see but not change, such as one their plan doesn't allow. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultChecked: true },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -247,6 +286,60 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     await userEvent.click(document.elementFromPoint(centerX + 11.5, centerY)!);
     await expect(box).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+};
+
+/**
+ * A read-only checkbox stays focusable and keeps its state when clicked or pressed with
+ * Space, and screen readers hear it's read-only.
+ */
+export const ReadOnlyKeepsItsState: Story = {
+  args: { readOnly: true, defaultChecked: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByRole("checkbox");
+    await expect(box).toHaveAttribute("aria-readonly", "true");
+    await userEvent.click(box);
+    await expect(box).toBeChecked();
+    await userEvent.click(canvas.getByText(String(args.label)));
+    await expect(box).toBeChecked();
+    await expect(box).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(box).toBeChecked();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** The error reaches the checkbox as its description and marks it invalid, without a live alert. */
+export const ErrorIsDescribed: Story = {
+  args: WithError.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByRole("checkbox");
+    await expect(box).toHaveAttribute("aria-invalid", "true");
+    await expect(box).toHaveAccessibleDescription(
+      "Tick the box to accept the terms.",
+    );
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+};
+
+/**
+ * With `uncheckedValue`, a form submits that value while the box is clear and the box's own
+ * value once it's ticked, never both.
+ */
+export const UncheckedValueSubmits: Story = {
+  render: (args) => (
+    <form aria-label="Newsletter">
+      <Checkbox {...args} name="digest" value="weekly" uncheckedValue="never" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = canvasElement.querySelector("form");
+    if (!form) throw new Error("No form rendered.");
+    await expect(new FormData(form).getAll("digest")).toEqual(["never"]);
+    await userEvent.click(within(canvasElement).getByRole("checkbox"));
+    await expect(new FormData(form).getAll("digest")).toEqual(["weekly"]);
   },
 };
 

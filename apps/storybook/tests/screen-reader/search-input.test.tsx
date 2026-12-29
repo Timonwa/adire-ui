@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/search-input.stories";
+import * as stories from "@/ui/composites/search-input.stories";
 import { cleanup, render } from "./render";
 
 const { Default, WithValue, Loading, WithError } = composeStories(stories);
@@ -49,10 +49,11 @@ it("reads the field and the clear button as busy while results load", async () =
   ]);
 });
 
-it("reads the error with the field, and as an alert", async () => {
+it("reads the error with the field, never as an alert", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[1]).toBe(
     "searchbox, Search, j, Enter at least two characters., invalid",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });

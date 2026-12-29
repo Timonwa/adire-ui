@@ -1,0 +1,213 @@
+---
+title: "LoadingState"
+description: "Stands in for content still loading, with a spinner and a label it announces politely, waiting before it shows so a quick fetch never flashes it."
+---
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+export default function LoadingOrders() {
+  return <LoadingState label="Loading orders…" delay={0} />;
+}
+```
+
+## Install
+
+<Install item="loading-state" />
+
+## Usage
+
+Import LoadingState from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { LoadingState } from "@/ui/composites/loading-state";
+```
+
+Wrap the content it stands in for, and pass whether it's still loading:
+
+```tsx
+<LoadingState loading={isLoading} label="Loading orders…">
+  <OrderList orders={orders} />
+</LoadingState>
+```
+
+LoadingState renders a centered panel with a spinner and its label, "Loading…" by default, which it announces politely. It waits 250 milliseconds before showing, so a fetch that ends quickly never flashes a spinner. Once `loading` is `false`, the children show in its place.
+
+## When to use it
+
+Use LoadingState in place of a region that's loading, such as a list or a report, when you don't know its shape. These do nearby jobs:
+
+- **[Skeleton](/docs/base/skeleton)** shows placeholders in the shape of the content that's coming, so nothing moves when it arrives.
+- **[Spinner](/docs/base/spinner)** shows a wait in a small space, such as beside a line of text.
+- **[ErrorState](/docs/composites/error-state)** stands in for content that failed to load.
+
+## Examples
+
+### Say what's loading
+
+`label` is the text under the spinner, which is also announced. Say what's loading, such as "Loading orders…". `hideLabel` hides it on screen and still announces it, for a region where the spinner alone is clear:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+export default function Labels() {
+  return (
+    <div className="grid gap-6">
+      <LoadingState label="Loading the price list…" delay={0} />
+      <LoadingState label="Loading the price list…" hideLabel delay={0} />
+    </div>
+  );
+}
+```
+
+### Change the wait before it shows
+
+`delay` sets how many milliseconds to wait before rendering anything. It defaults to `250`. Use `0` for a wait known to be long, such as a report, so the panel shows at once:
+
+```tsx
+<LoadingState delay={0} label="Building the yearly report…" />
+```
+
+### Keep it on screen long enough to read
+
+`minDuration` sets the least time the panel stays once it has shown, before the children replace it. A fetch that ends just after the panel appears then doesn't flash it on and off. It defaults to `0`:
+
+```tsx preview
+import { useState } from "react";
+import { LoadingState } from "@/ui/composites/loading-state";
+
+export default function Held() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="grid w-full gap-3">
+      <button
+        type="button"
+        onClick={() => setLoading(!loading)}
+        className="justify-self-start rounded-md border border-border px-3 py-1.5"
+      >
+        {loading ? "Finish loading" : "Load again"}
+      </button>
+      <LoadingState
+        loading={loading}
+        delay={0}
+        minDuration={600}
+        label="Loading stalls…"
+      >
+        <p>Twelve dyers have stalls open tonight.</p>
+      </LoadingState>
+    </div>
+  );
+}
+```
+
+`delay` and `minDuration` work together: nothing shows for a quick fetch, and a panel that does show stays long enough to read.
+
+### Add a cancel button
+
+`actions` adds buttons under the label, such as a way to stop a long wait:
+
+```tsx
+<LoadingState
+  delay={0}
+  label="Importing 3,000 orders…"
+  actions={
+    <button type="button" onClick={cancelImport}>
+      Cancel
+    </button>
+  }
+/>
+```
+
+### Draw a box, set the size and corners
+
+`variant` sets whether the panel draws a box: `plain`, the default, `outline` or `dashed`. `size` sets the padding, gaps, text and spinner together, from `xs` to `3xl`, and defaults to `md`. `radius` sets the box's corners:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+export default function Boxed() {
+  return <LoadingState variant="dashed" size="sm" radius="lg" delay={0} />;
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the panel stays centered; nothing in it mirrors.
+
+This example's Arabic label says "Loading orders…", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <LoadingState label="جارٍ تحميل الطلبات…" delay={0} />
+    </div>
+  );
+}
+
+export function English() {
+  return <LoadingState label="Loading orders…" delay={0} />;
+}
+```
+
+## Accessibility
+
+LoadingState handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Its label is announced politely from a status region, without moving focus.
+- The region appears empty and gets its label one render later, so screen readers hear it.
+- The spinner is hidden from screen readers, so only the label is read.
+- With reduced motion turned on, the spinner stops spinning.
+
+Your part:
+
+- Write a `label` that says what's loading.
+- When the content arrives, announce anything that needs it, such as a count of results.
+
+LoadingState takes no keyboard input; buttons in `actions` keep their own.
+
+## Styling
+
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every loading panel, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+LoadingState is your own file in `ui/composites/loading-state.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="loading-state" />
+
+### Slots
+
+<SlotsTable item="loading-state" />
+
+### Tokens
+
+LoadingState reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                      |
+| ----------------------------- | --------------------------------------------- |
+| `--accent`                    | The spinner                                   |
+| `--muted`                     | The label                                     |
+| `--border`                    | The `outline` and `dashed` borders            |
+| `--radius`                    | The corners of the box at every `radius` step |
+| `--type-root`, `--type-ratio` | The text size at each `size`                  |
+| `--density`                   | The padding and gaps at each `size`           |
+
+### Types and exports
+
+<TypesAndExports item="loading-state" />
+
+## Related
+
+<Cards>
+  <Card title="Skeleton" href="/docs/base/skeleton">
+    Placeholders in the shape of the content that's coming.
+  </Card>
+  <Card title="ErrorState" href="/docs/composites/error-state">
+    Stands in for content that failed to load.
+  </Card>
+</Cards>

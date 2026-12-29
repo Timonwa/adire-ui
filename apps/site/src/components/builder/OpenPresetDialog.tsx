@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { Input } from "@/ui/base/input";
-import { Dialog } from "@/ui/components/dialog";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
 import { decodePreset, type Preset } from "@/lib/utils";
 
 /** Loads a preset code into every input. */
 export function OpenPresetDialog({
   open,
-  onClose,
+  onOpenChange,
   onOpen,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   onOpen: (preset: Preset, code: string) => void;
 }) {
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ export function OpenPresetDialog({
       onOpen(decodePreset(trimmed), trimmed);
       setCode("");
       setError(null);
-      onClose();
+      onOpenChange(false);
     } catch {
       /* Why it failed is no use to the reader: a wrong code is wrong, whatever was changed. */
       setError("That preset code isn't correct.");
@@ -32,9 +32,9 @@ export function OpenPresetDialog({
   }
 
   return (
-    <Dialog
+    <AlertDialog
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       title="Open a preset"
       description="Paste a preset code from the theme builder or a shared link."
       confirmLabel="Open"
@@ -54,6 +54,6 @@ export function OpenPresetDialog({
         }}
         className="font-mono"
       />
-    </Dialog>
+    </AlertDialog>
   );
 }

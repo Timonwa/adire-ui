@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { Monitor, Smartphone, Tablet } from "lucide-react";
-import { SegmentedControl } from "@/ui/components/segmented-control";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
 import { isPreviewWidth, type PreviewWidth } from "@/lib/constants";
 
 /** Desktop, tablet and phone widths, as icons with names for screen readers. */

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "SwatchPicker",
-      "description": "A row of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_TOKENS[key]`. Pressing the chosen swatch again clears it.",
+      "description": "A set of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_COLORS[key]`. Pressing the chosen swatch again clears it. The swatches are one Tab stop, and the arrow keys move between them.",
       "props": [
         {
           "name": "label",
@@ -12,31 +12,30 @@
           "description": "Names the group for screen readers, such as \"Pattern color\". It isn't shown."
         },
         {
+          "name": "swatches",
+          "type": "readonly Swatch<Key>[]",
+          "required": false,
+          "default": "SWATCHES",
+          "description": "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label` and an optional `disabled`. Defaults to `SWATCHES`."
+        },
+        {
           "name": "value",
-          "type": "SwatchKey | \"\"",
-          "values": [
-            "",
-            "light-gray",
-            "gray",
-            "brown",
-            "orange",
-            "amber",
-            "green",
-            "teal",
-            "blue",
-            "purple",
-            "pink",
-            "red"
-          ],
+          "type": "Key | \"\"",
+          "required": false,
+          "description": "The chosen swatch's key, such as `teal`, or an empty string for none. Pass it with `onValueChange` to control the picker."
+        },
+        {
+          "name": "defaultValue",
+          "type": "Key | \"\"",
           "required": false,
           "default": "\"\"",
-          "description": "The chosen swatch's key, such as `teal`, or an empty string for none."
+          "description": "The swatch chosen at first when `value` isn't passed, so the picker keeps its own state."
         },
         {
           "name": "onValueChange",
-          "type": "(value: SwatchKey | \"\") => void",
-          "required": true,
-          "description": "Called with the key of the swatch the reader picks, or `\"\"` when they press the chosen swatch again to clear it."
+          "type": "(value: Key | \"\") => void",
+          "required": false,
+          "description": "Called with the key of the swatch the reader picks, or an empty string when they press the chosen swatch again to clear it."
         },
         {
           "name": "size",
@@ -55,10 +54,23 @@
           "description": "Sets each swatch's diameter. The hit area stays at least 24px at every size."
         },
         {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stops every swatch being picked, and leaves the value out of a form."
+        },
+        {
           "name": "getSwatchLabel",
           "type": "(label: string) => string",
           "required": false,
-          "description": "Returns a swatch's accessible name from its English hue name, to translate the names or say what each color means."
+          "description": "Returns a swatch's accessible name from its `label`, to translate the names or say what each color means."
         },
         {
           "name": "name",
@@ -92,6 +104,36 @@
       "code": "{\n  args: { getSwatchLabel: (label: string) => `${label} label` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal label\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
+      "name": "OwnColors",
+      "kind": "example",
+      "description": "`swatches` takes any colors, each with its own key, color and name.",
+      "code": "{\n  args: {\n    value: undefined,\n    swatches: [\n      { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n      { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n      { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n      { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n    ],\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"button\")).toHaveLength(4);\n    /* The default palette is gone, not added to. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Teal\" })).toBeNull();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Kola nut\" }));\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"kola\");\n  },\n}"
+    },
+    {
+      "name": "Grid",
+      "kind": "example",
+      "description": "`columns` lays the swatches out in a grid of that many columns.",
+      "code": "{\n  args: { columns: 4 },\n  play: async ({ canvasElement }) => {\n    const [first, , , , fifth] = within(canvasElement).getAllByRole(\"button\");\n    /* The fifth swatch starts the second row, under the first. */\n    await expect(fifth!.getBoundingClientRect().top).toBeGreaterThan(\n      first!.getBoundingClientRect().bottom,\n    );\n    await expect(\n      Math.abs(\n        fifth!.getBoundingClientRect().left -\n          first!.getBoundingClientRect().left,\n      ),\n    ).toBeLessThan(1);\n  },\n}"
+    },
+    {
+      "name": "Uncontrolled",
+      "kind": "example",
+      "description": "Without `value`, the picker keeps its own state, starting at `defaultValue`.",
+      "code": "{\n  args: { value: undefined, defaultValue: \"green\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Green\", pressed: true }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Blue\" }));\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Blue\", pressed: true }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Green\", pressed: false }),\n    ).toBeVisible();\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"blue\");\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "`disabled` stops every swatch being picked.",
+      "code": "{\n  args: { disabled: true, value: \"teal\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const button of canvas.getAllByRole(\"button\")) {\n      await expect(button).toBeDisabled();\n    }\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Blue\" }), {\n      pointerEventsCheck: 0,\n    });\n    await expect(args.onValueChange).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "DisabledSwatch",
+      "kind": "example",
+      "description": "A swatch with `disabled` stays in the set but can't be picked.",
+      "code": "{\n  args: {\n    swatches: SWATCHES.map((swatch) =>\n      swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\", { name: \"Amber\" })).toBeDisabled();\n    await expect(canvas.getByRole(\"button\", { name: \"Green\" })).toBeEnabled();\n  },\n}"
+    },
+    {
       "name": "EverySwatchIsNamed",
       "kind": "behavior",
       "description": "The group is named; every swatch has a hue name."
@@ -99,7 +141,7 @@
     {
       "name": "KeyboardPicks",
       "kind": "behavior",
-      "description": "Every swatch is a button, so the palette is walkable by Tab and pressed by Enter."
+      "description": "Tab reaches the first swatch, and Enter picks it."
     },
     {
       "name": "SubmitsWithAForm",
@@ -117,9 +159,24 @@
       "description": "The colors are the content, so forced colors keeps them, and the chosen swatch keeps a ring the others don't have."
     },
     {
+      "name": "ArrowKeysMoveBetweenSwatches",
+      "kind": "behavior",
+      "description": "The swatches are one Tab stop: the arrow keys move between them and wrap, Home and End jump to the ends, and a disabled swatch is stepped over."
+    },
+    {
+      "name": "ArrowsMoveByRowInAGrid",
+      "kind": "behavior",
+      "description": "With `columns`, the up and down arrows move by a row and stop at the first and last rows."
+    },
+    {
+      "name": "DisabledLeavesTheForm",
+      "kind": "behavior",
+      "description": "A disabled picker leaves its value out of the form, as a disabled native control does."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the palette starts at the right: the first swatch is rightmost."
+      "description": "In right to left the palette starts at the right: the first swatch is rightmost, and the left arrow moves on to the next swatch."
     }
   ]
 }

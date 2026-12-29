@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Modal",
-      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel Dialog is built on, without Dialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
+      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel AlertDialog is built on, without AlertDialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
       "props": [
         {
           "name": "open",
@@ -12,22 +12,24 @@
           "description": "Whether the modal is open, set from your own state"
         },
         {
-          "name": "onClose",
-          "type": "() => void",
+          "name": "onOpenChange",
+          "type": "(open: boolean, reason?: ModalCloseReason) => void",
           "required": true,
           "description": "Called when the reader closes the modal with the close button, a backdrop click or Escape"
         },
         {
-          "name": "label",
-          "type": "string",
+          "name": "headingLevel",
+          "type": "ModalHeadingLevel",
           "required": false,
-          "description": "The modal's accessible name, when no heading names it"
+          "default": "2",
+          "description": "The level of the title's heading. Match it to your page outline"
         },
         {
-          "name": "labelledBy",
-          "type": "string",
+          "name": "fullScreen",
+          "type": "boolean",
           "required": false,
-          "description": "The id of a heading inside the modal that names it"
+          "default": "false",
+          "description": "Fills the whole window, with no corners or border"
         },
         {
           "name": "padded",
@@ -150,16 +152,46 @@
           "description": "False stops a click on the backdrop closing the modal"
         },
         {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel opens"
+        },
+        {
+          "name": "finalFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel closes"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the `<dialog>` element, merged with the panel's own."
+          "description": "Classes for the `<dialog>` element"
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "description": "A ref to the `<dialog>` element."
+          "description": "A ref to the `<dialog>` element"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The modal's accessible name, when no heading names it"
+        },
+        {
+          "name": "labelledBy",
+          "type": "string",
+          "required": false,
+          "description": "The id of a heading inside the modal that names it"
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A title at the top that also names the modal"
         }
       ],
       "passesThrough": []
@@ -176,25 +208,25 @@
       "name": "Widths",
       "kind": "example",
       "description": "Every width the panel takes, from a one-field task to the widest step. One at a time: a modal owns the top layer, so they cannot be lined up side by side the way a button ladder can. A panel that takes the whole screen is a Drawer at `depth=\"full\"`, not this.",
-      "code": "{\n  render: function Render(args) {\n    const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_WIDTHS.map((width) => (\n          <Button\n            key={width}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenWidth(width)}\n          >\n            {width}\n          </Button>\n        ))}\n        {openWidth && (\n          <Modal\n            {...args}\n            open\n            width={openWidth}\n            label={`Modal at ${openWidth}`}\n            onClose={() => setOpenWidth(null)}\n          >\n            <div className=\"flex flex-col gap-3\">\n              <h2 className=\"font-semibold text-heading text-lg\">\n                width={openWidth}\n              </h2>\n              <Input label=\"Author\" defaultValue=\"Ada Lovelace\" />\n              <div className=\"flex justify-end\">\n                <Button onClick={() => setOpenWidth(null)}>Done</Button>\n              </div>\n            </div>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
+      "code": "{\n  render: function Render(args) {\n    const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_WIDTHS.map((width) => (\n          <Button\n            key={width}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenWidth(width)}\n          >\n            {width}\n          </Button>\n        ))}\n        {openWidth && (\n          <Modal\n            {...args}\n            open\n            width={openWidth}\n            label={`Modal at ${openWidth}`}\n            onOpenChange={() => setOpenWidth(null)}\n          >\n            <div className=\"flex flex-col gap-3\">\n              <h2 className=\"font-semibold text-heading text-lg\">\n                width={openWidth}\n              </h2>\n              <Input label=\"Author\" defaultValue=\"Ada Lovelace\" />\n              <div className=\"flex justify-end\">\n                <Button onClick={() => setOpenWidth(null)}>Done</Button>\n              </div>\n            </div>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Padding, and the close button sized to match it, at every step.",
-      "code": "{\n  render: function Render(args) {\n    const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(\n      null,\n    );\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {SIZES.map((size) => (\n          <Button\n            key={size}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenSize(size)}\n          >\n            {size}\n          </Button>\n        ))}\n        {openSize && (\n          <Modal\n            {...args}\n            open\n            size={openSize}\n            label={`Modal at ${openSize}`}\n            onClose={() => setOpenSize(null)}\n          >\n            <p className=\"text-muted\">Padding, and the close button with it.</p>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
+      "code": "{\n  render: function Render(args) {\n    const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(\n      null,\n    );\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {SIZES.map((size) => (\n          <Button\n            key={size}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenSize(size)}\n          >\n            {size}\n          </Button>\n        ))}\n        {openSize && (\n          <Modal\n            {...args}\n            open\n            size={openSize}\n            label={`Modal at ${openSize}`}\n            onOpenChange={() => setOpenSize(null)}\n          >\n            <p className=\"text-muted\">Padding, and the close button with it.</p>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The rounding the panel accepts. A modal never goes fully round.",
-      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MODAL_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_RADII.map((radius) => (\n          <Button\n            key={radius}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenRadius(radius)}\n          >\n            {radius}\n          </Button>\n        ))}\n        {openRadius && (\n          <Modal\n            {...args}\n            open\n            radius={openRadius}\n            label={`Modal at ${openRadius}`}\n            onClose={() => setOpenRadius(null)}\n          >\n            <p className=\"text-muted\">{`radius=${openRadius}`}</p>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
+      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MODAL_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n        {MODAL_RADII.map((radius) => (\n          <Button\n            key={radius}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => setOpenRadius(radius)}\n          >\n            {radius}\n          </Button>\n        ))}\n        {openRadius && (\n          <Modal\n            {...args}\n            open\n            radius={openRadius}\n            label={`Modal at ${openRadius}`}\n            onOpenChange={() => setOpenRadius(null)}\n          >\n            <p className=\"text-muted\">{`radius=${openRadius}`}</p>\n          </Modal>\n        )}\n      </div>\n    );\n  },\n}"
     },
     {
       "name": "Unpadded",
       "kind": "example",
       "description": "Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's own padding would draw a frame around it, and the close button hangs over the content rather than beside it, which is why it is placed by the composition and not the panel.",
-      "code": "{\n  args: { padded: false, radius: \"xl\", width: \"xl\" },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button onClick={() => setOpen(true)}>Open modal</Button>\n        <Modal {...args} open={open} onClose={() => setOpen(false)}>\n          <img\n            src={swatch(1200, 800)}\n            alt=\"Indigo cloth drying on a line\"\n            className=\"block h-auto w-full\"\n          />\n          <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n            Indigo Wax — twelve swatches, dipped four times.\n          </p>\n        </Modal>\n      </>\n    );\n  },\n}"
+      "code": "{\n  args: { padded: false, radius: \"xl\", width: \"xl\" },\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <>\n        <Button onClick={() => setOpen(true)}>Open modal</Button>\n        <Modal {...args} open={open} onOpenChange={setOpen}>\n          <img\n            src={swatch(1200, 800)}\n            alt=\"Indigo cloth drying on a line\"\n            className=\"block h-auto w-full\"\n          />\n          <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n            Indigo Wax — twelve swatches, dipped four times.\n          </p>\n        </Modal>\n      </>\n    );\n  },\n}"
     },
     {
       "name": "WithoutACloseButton",
@@ -264,7 +296,7 @@
     {
       "name": "ClosingFromTheAppIsNotReportedBack",
       "kind": "behavior",
-      "description": "Closing it from the app, through `open`, is not reported back through `onClose`: the app already knows, and a second close would run its close logic twice."
+      "description": "Closing it from the app, through `open`, is not reported back through `onOpenChange`: the app already knows, and a second close would run its close logic twice."
     },
     {
       "name": "SelectingTextKeepsItOpen",
@@ -290,6 +322,16 @@
       "name": "BodyKeyResetsTheBody",
       "kind": "behavior",
       "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
+    },
+    {
+      "name": "TitleNamesTheModal",
+      "kind": "behavior",
+      "description": "`title` names the modal, so a screen reader announces it on opening."
+    },
+    {
+      "name": "FinalFocusWins",
+      "kind": "behavior",
+      "description": "`finalFocus` decides where focus goes when the modal closes, in place of the button that opened it."
     },
     {
       "name": "RightToLeft",

@@ -142,8 +142,8 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       ? null
       : project.dir;
   const modeItem = usesModeScriptFile(project.framework)
-    ? "theme-mode-script"
-    : "theme-script";
+    ? "adire-ui-mode"
+    : "theme-mode-script";
   const items = await resolveItems(registry, [
     "css",
     ...(preset ? [] : [`theme-${theme}`]),
@@ -168,8 +168,8 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     ? planDarkMode(
         appDir,
         project.framework,
-        `${config.ui.import}/base/theme-script`,
-        items.find((item) => item.name === "theme-mode-script")?.files[0]
+        `${config.ui.import}/base/theme-mode-script`,
+        items.find((item) => item.name === "adire-ui-mode")?.files[0]
           ?.content ?? null,
         (path) => pending.read(path),
       )
@@ -501,7 +501,7 @@ function planProjectEdits(
     ) as Record<string, unknown>;
     const wanted: Record<string, string> = {
       "./base/*": `./${toPosix(join(config.ui.dir, "base"))}/*.tsx`,
-      "./components/*": `./${toPosix(join(config.ui.dir, "components"))}/*.tsx`,
+      "./composites/*": `./${toPosix(join(config.ui.dir, "composites"))}/*.tsx`,
       "./lib/*": `./${config.lib.dir}/*.ts`,
     };
     const missing = Object.entries(wanted).filter(([key]) => !(key in exports));

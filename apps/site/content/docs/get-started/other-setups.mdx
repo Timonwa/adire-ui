@@ -96,7 +96,7 @@ If your app already has a mode system that sets a class or attribute on `<html>`
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire-ui add button theme-toggle
+npx adire-ui add button theme-mode-toggle
 ```
 
 </Step>
@@ -133,12 +133,12 @@ Render the components in any component of your app:
 
 ```tsx title="src/App.tsx"
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function App() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
   );

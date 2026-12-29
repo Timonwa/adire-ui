@@ -1,5 +1,5 @@
 import { DocsDescription, DocsTitle } from "@/ui/base/docs";
-import { EmptyState } from "@/ui/components/empty-state";
+import { EmptyState } from "@/ui/composites/empty-state";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { listCategories, listPosts } from "@/lib/server";
 import { formatDay } from "@/lib/utils";

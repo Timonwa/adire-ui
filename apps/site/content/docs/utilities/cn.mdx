@@ -89,8 +89,20 @@ With this file, `<PriceTag className="px-4">` renders with `px-4` in place of `p
 cn takes any string, so a class from [scales](/docs/utilities/scales) merges the same way as one you write. Here a `radius` prop picks the corners, and the caller's `className` can still replace them:
 
 ```tsx
-<div className={cn("border border-border p-4", RADII[radius], className)} />
+<div
+  className={cn("border border-border p-4", RADIUS_CLASSES[radius], className)}
+/>
 ```
+
+### Add your theme's own keys
+
+cn knows Adire UI's theme keys: the `text-control` field size, the `shadow-1` to `shadow-4` depths and the named shadows, the easings, the animations and the `duration-fast`, `duration-base` and `duration-slow` speeds. So `cn("text-control", "text-danger-text")` keeps both classes, one a size and one a color. When your theme adds a key of its own, such as a `--shadow-lift` shadow, add it to the list in your `lib/utils/cn.ts`, or cn reads `shadow-lift` as a shadow color:
+
+```ts title="lib/utils/cn.ts"
+shadow: ["1", "2", "3", "4", "glass", "hover", "cta", "cta-hover", "focus-danger", "lift"],
+```
+
+cn also keeps an earlier `leading-*` class after a font size, as Tailwind CSS v4 does, so `cn("leading-tight", "text-lg")` keeps both. Classes made with `@utility`, such as `skeleton` and `card-surface`, pass through untouched: cn never drops them, and they never replace another class.
 
 ## API reference
 

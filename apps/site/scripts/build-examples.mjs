@@ -45,7 +45,7 @@ const SPECIFIER =
 /* What `npx adire-ui add` installs in an app: a component file, or one of Adire UI's helpers. The site's
    own files share these aliases (`@/ui/base/docs`, `@/lib/utils/index`), so they're named exactly. */
 const ADIRE_UI_IMPORT =
-  /^@\/(?:ui\/(?:base|components)\/(?!docs$)[\w-]+|lib\/utils\/(?:cn|scales|number|refs))$/;
+  /^@\/(?:ui\/(?:base|composites)\/(?!docs$)[\w-]+|lib\/utils\/(?:cn|scales|number|refs|dom|state|focus|dismiss|anchor))$/;
 
 /**
  * Returns an example's code as written, after checking each `@/` import is one of Adire UI's. Any other

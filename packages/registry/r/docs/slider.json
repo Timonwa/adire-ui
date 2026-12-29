@@ -52,6 +52,36 @@
           "description": "Called with the new value as the thumb moves"
         },
         {
+          "name": "onValueCommit",
+          "type": "(value: number) => void",
+          "required": false,
+          "description": "Called with the value once the reader lets go"
+        },
+        {
+          "name": "orientation",
+          "type": "SliderOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Which way the track runs"
+        },
+        {
+          "name": "origin",
+          "type": "number",
+          "required": false,
+          "default": "min",
+          "description": "The value the fill starts from"
+        },
+        {
+          "name": "marks",
+          "type": "SliderMark[]",
+          "required": false,
+          "description": "Labeled points along the track"
+        },
+        {
           "name": "size",
           "type": "SliderSize",
           "values": [
@@ -100,8 +130,14 @@
           "name": "formatValue",
           "type": "(value: number) => string",
           "required": false,
-          "default": "defaultFormatValue",
           "description": "Formats the value shown beside the label and read aloud"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale numbers are written in, such as de-DE"
         },
         {
           "name": "hideValue",
@@ -109,6 +145,13 @@
           "required": false,
           "default": "false",
           "description": "Hides the value beside the label; a screen reader still hears it"
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the label from view but keeps it as the name"
         },
         {
           "name": "end",
@@ -166,6 +209,30 @@
       "code": "{\n  args: {\n    end: (\n      <button type=\"button\" aria-pressed=\"false\">\n        Lock\n      </button>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const lock = canvas.getByRole(\"button\", { name: \"Lock\" });\n    const value = canvasElement\n      .querySelector('[data-slot=\"slider-value\"]')!\n      .getBoundingClientRect();\n    /* After the value in reading order, on the same line above the track. */\n    const box = lock.getBoundingClientRect();\n    if (lock.matches(\":dir(rtl)\")) {\n      await expect(box.right).toBeLessThanOrEqual(value.left);\n    } else {\n      await expect(box.left).toBeGreaterThanOrEqual(value.right);\n    }\n    await expect(box.bottom).toBeLessThanOrEqual(\n      canvas.getByRole(\"slider\").getBoundingClientRect().top + 1,\n    );\n  },\n}"
     },
     {
+      "name": "WithMarks",
+      "kind": "example",
+      "description": "Labeled points under the track, such as the number of dips.",
+      "code": "{\n  args: {\n    marks: [\n      { value: 0, label: \"Pale\" },\n      { value: 6, label: \"Mid\" },\n      { value: 12, label: \"Deep\" },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Deep\")).toBeVisible();\n    /* Shown, not read: the slider's value already says where it is. */\n    await expect(\n      canvasElement.querySelector('[data-slot=\"slider-marks\"]'),\n    ).toHaveAttribute(\"aria-hidden\", \"true\");\n  },\n}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "A track that runs up, filling from the bottom, such as a level.",
+      "code": "{\n  args: { orientation: \"vertical\" },\n  play: async ({ canvasElement }) => {\n    const slider = within(canvasElement).getByRole(\"slider\");\n    const box = slider.getBoundingClientRect();\n    await expect(box.height).toBeGreaterThan(box.width);\n    await expect(slider).toHaveAttribute(\"aria-orientation\", \"vertical\");\n  },\n}"
+    },
+    {
+      "name": "FillFromTheMiddle",
+      "kind": "example",
+      "description": "The fill runs from `origin` toward the thumb, here from the middle of a track that goes below zero.",
+      "code": "{\n  args: {\n    label: \"Shade\",\n    min: -6,\n    max: 6,\n    origin: 0,\n    defaultValue: -3,\n  },\n  play: async ({ canvasElement }) => {\n    const slider = within(canvasElement).getByRole(\"slider\");\n    /* Below the origin, the fill runs from the thumb up to the middle. */\n    await expect(slider.style.getPropertyValue(\"--fill-start\")).toBe(\"25%\");\n    await expect(slider.style.getPropertyValue(\"--fill\")).toBe(\"50%\");\n  },\n}"
+    },
+    {
+      "name": "HiddenLabel",
+      "kind": "example",
+      "description": "The label hidden from view, still the slider's name.",
+      "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    await expect(\n      within(canvasElement).getByRole(\"slider\", { name: \"Dye depth\" }),\n    ).toBeInTheDocument();\n  },\n}"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "Disabled: dimmed, and neither the keys nor a press move it.",
@@ -195,6 +262,16 @@
       "name": "HitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "Even at the smallest size the input is 24px tall, so a press just off the track still moves it."
+    },
+    {
+      "name": "CommitsWhenLetGo",
+      "kind": "behavior",
+      "description": "`onValueCommit` fires when the reader lets go, not on every move, so the app can save once."
+    },
+    {
+      "name": "ValueFollowsTheLocale",
+      "kind": "behavior",
+      "description": "`locale` sets how the default formatter writes the value, here German, with a dot between thousands."
     },
     {
       "name": "RightToLeft",

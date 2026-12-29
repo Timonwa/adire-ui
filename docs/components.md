@@ -219,11 +219,11 @@ The table never searches, filters, sorts or pages by itself. `list.params` holds
 ```tsx
 "use client";
 
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
 import {
   getFilterValues,
   useListControls,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls-shared";
 
 interface Cloth {
   id: string;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Chip } from "@/ui/base/chip";
+import { CHIP_VARIANTS, Chip } from "@/ui/base/chip";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -15,6 +15,23 @@ const meta = {
     onClick: fn(),
   },
   argTypes: {
+    defaultSelected: {
+      control: "boolean",
+      description: "Whether the chip starts pressed, when you don't control it",
+    },
+    onSelectedChange: {
+      control: false,
+      description: "Called with the new state when the chip is pressed",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...CHIP_VARIANTS],
+      description: "How an unselected chip is painted: a border or a gray tint",
+    },
+    start: {
+      control: false,
+      description: "An icon before the text, sized to match `size`",
+    },
     selected: {
       control: "boolean",
       description:
@@ -153,6 +170,44 @@ export const Disabled: Story = {
   },
 };
 
+/** Both variants side by side, each unselected and selected. */
+export const Variants: Story = {
+  args: { selected: undefined },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      {CHIP_VARIANTS.map((variant) => (
+        <Chip {...args} key={variant} variant={variant}>
+          {variant}
+        </Chip>
+      ))}
+      {CHIP_VARIANTS.map((variant) => (
+        <Chip {...args} key={`${variant}-on`} variant={variant} defaultSelected>
+          {`${variant}, pressed`}
+        </Chip>
+      ))}
+    </div>
+  ),
+};
+
+/** An icon before the text, such as a dye color. */
+export const WithStartIcon: Story = {
+  args: {
+    selected: undefined,
+    children: "Indigo",
+    start: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="6" />
+      </svg>
+    ),
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -242,6 +297,34 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+};
+
+/**
+ * With no `selected`, a chip keeps its own state: a press toggles it and reports the new
+ * state through `onSelectedChange`.
+ */
+export const KeepsItsOwnState: Story = {
+  args: { selected: undefined, onSelectedChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** With `selected` passed, a press reports the change but the chip waits for the app to update it. */
+export const ControlledWaitsForTheApp: Story = {
+  args: { selected: false, onSelectedChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
+    await userEvent.click(chip);
+    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
   },
 };
 

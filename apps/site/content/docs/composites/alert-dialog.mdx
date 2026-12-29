@@ -1,0 +1,576 @@
+---
+title: "AlertDialog"
+description: "Asks the reader one question in a modal panel, with what the answer does and a cancel and a confirm button. Focus starts on cancel, and it reports how it was closed."
+---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function PublishThePattern() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Publish the Olokun pattern?"
+        description="Every dyer in the market can see it and order cloth in it."
+        confirmLabel="Publish pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="alert-dialog" />
+
+## Usage
+
+Import AlertDialog from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+```
+
+Keep whether it's open in your own state, and pass it as `open` with your setter as `onOpenChange`. Pass the question as `title` and your action as `onConfirm`, and close the dialog when the action is done:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<AlertDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="Delete the Olokun pattern?"
+  description="Dyers can't order cloth in it any more."
+  confirmLabel="Delete pattern"
+  tone="danger"
+  onConfirm={() => {
+    deletePattern();
+    setOpen(false);
+  }}
+/>;
+```
+
+AlertDialog renders a native `<dialog>` with `role="alertdialog"` and opens it with `showModal()`. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`. The confirm button calls only `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
+
+## When to use it
+
+Use AlertDialog for a question the reader answers before going on, such as confirming a delete or leaving with unsaved work. These do nearby jobs:
+
+- **[Modal](/docs/composites/modal)** is the same panel with your own content in it, such as a form.
+- **[Drawer](/docs/composites/drawer)** slides in from an edge of the screen, for work such as filters.
+- **[Popover](/docs/composites/popover)** opens a panel beside its trigger without blocking the page.
+- **[Alert](/docs/composites/alert)** shows a message in the page that needs no answer.
+
+## Examples
+
+### Choose a tone
+
+`tone` sets the confirm button's color, from `primary`, the default, to `info`. `success`, `warning`, `danger` and `info` also show an icon beside the title. Use `danger` for an action that can't be undone, and say so in the words too, so the color isn't the only sign:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  ALERT_DIALOG_TONES,
+  AlertDialog,
+  type AlertDialogTone,
+} from "@/ui/composites/alert-dialog";
+
+export default function Tones() {
+  const [open, setOpen] = useState(false);
+  const [tone, setTone] = useState<AlertDialogTone>("primary");
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {ALERT_DIALOG_TONES.map((each) => (
+        <Button
+          key={each}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setTone(each);
+            setOpen(true);
+          }}
+        >
+          {each}
+        </Button>
+      ))}
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        tone={tone}
+        title="Send the cloth to the market?"
+        description="The stall keeper gets the order today."
+        confirmLabel="Send the cloth"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+### Set the width, size and corners
+
+`width` sets the panel's maximum width, from `xs` to `3xl`, and defaults to `lg`. `size` sets the padding, the text, the buttons and the icon together, from `xs` to `3xl`, and defaults to `md`; it doesn't change the width. `radius` sets the corners, from `none` to `2xl`, and defaults to `lg`. A dialog has no `full` step:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  AlertDialog,
+  type AlertDialogProps,
+} from "@/ui/composites/alert-dialog";
+
+type Look = Pick<AlertDialogProps, "width" | "size" | "radius">;
+
+const LOOKS: Record<string, Look> = {
+  "Narrow and small": { width: "sm", size: "sm", radius: "sm" },
+  "Wide and large": { width: "2xl", size: "lg", radius: "2xl" },
+};
+
+export default function Looks() {
+  const [open, setOpen] = useState(false);
+  const [look, setLook] = useState<Look>({});
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {Object.entries(LOOKS).map(([name, each]) => (
+        <Button
+          key={name}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setLook(each);
+            setOpen(true);
+          }}
+        >
+          {name}
+        </Button>
+      ))}
+      <AlertDialog
+        {...look}
+        open={open}
+        onOpenChange={setOpen}
+        title="Save the pattern?"
+        description="It goes into your pattern book."
+        confirmLabel="Save pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+Every `radius` step is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+
+### Add more under the description
+
+`children` renders under the description and above the buttons, for anything longer than a sentence, such as a list of what the answer covers:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function MoreContent() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Send the order</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Send the order to Ada's dye works?"
+        description="Ada starts dyeing as soon as the order arrives."
+        confirmLabel="Send order"
+        onConfirm={() => setOpen(false)}
+      >
+        <ul className="list-disc space-y-1 ps-5">
+          <li>12 yards of Olokun</li>
+          <li>6 yards of Ibadandun</li>
+          <li>Delivery to the Oje market stall</li>
+        </ul>
+      </AlertDialog>
+    </>
+  );
+}
+```
+
+### Tell without asking
+
+Leave out `onConfirm`, and the dialog shows only the button that closes it. That button takes the `tone`, so write an acknowledgment in `cancelLabel`, such as "Got it":
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function Acknowledge() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        tone="success"
+        title="Pattern published"
+        description="Dyers in the market can order cloth in Olokun now."
+        cancelLabel="Got it"
+      />
+    </>
+  );
+}
+```
+
+### Hold the confirm button
+
+`confirmDisabled` holds the confirm button until something inside the dialog is done, such as a box ticked. The cancel button stays active. This example puts a [Checkbox](/docs/base/checkbox) in `children`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function ConfirmWaits() {
+  const [open, setOpen] = useState(false);
+  const [isChecked, setIsChecked] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setIsChecked(false);
+  };
+
+  return (
+    <>
+      <Button tone="danger" onClick={() => setOpen(true)}>
+        Close the stall
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={close}
+        tone="danger"
+        title="Close the market stall?"
+        description="Orders for cloth from this stall stop today."
+        confirmLabel="Close the stall"
+        confirmDisabled={!isChecked}
+        onConfirm={close}
+      >
+        <Checkbox
+          label="I've told the dyers who supply this stall"
+          checked={isChecked}
+          onChange={(event) => setIsChecked(event.target.checked)}
+        />
+      </AlertDialog>
+    </>
+  );
+}
+```
+
+### Show that the action is running
+
+`busy` shows a [Spinner](/docs/base/spinner) on the confirm button while your action runs, so it can't be pressed twice. Nothing closes the dialog until you set `busy` back to `false`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function Busy() {
+  const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function savePattern() {
+    setIsSaving(true);
+    // Stands in for your own action, such as a request to your server.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsSaving(false);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Save the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Save the Olokun pattern?"
+        description="It replaces the copy in your pattern book."
+        confirmLabel="Save pattern"
+        busy={isSaving}
+        onConfirm={savePattern}
+      />
+    </>
+  );
+}
+```
+
+Screen readers hear `busyLabel`, "Working…" by default, when the work starts. `children`, when there are any, are dimmed and blocked until it ends.
+
+### Make the reader answer
+
+`dismissible={false}` removes the close button, and neither a backdrop click nor <kbd>Escape</kbd> closes the dialog. The two buttons are the only way out, so use it where your app can't go on without an answer:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function MustAnswer() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Import the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        dismissible={false}
+        title="Two patterns are named Olokun"
+        description="Replace the one in your pattern book, or keep both."
+        confirmLabel="Replace it"
+        cancelLabel="Keep both"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+`closeOnBackdrop={false}` keeps the close button and <kbd>Escape</kbd> and turns off only the backdrop click. `hideClose` removes only the close button.
+
+### Find out how it closed
+
+`onOpenChange` gets a second argument, the reason it closed: `"cancel"`, `"close-button"`, `"backdrop"` or `"escape"`. Use it to tell a deliberate "no" from the reader stepping away, such as to count declines:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  AlertDialog,
+  type AlertDialogCloseReason,
+} from "@/ui/composites/alert-dialog";
+
+export default function CloseReason() {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<AlertDialogCloseReason>();
+
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Button onClick={() => setOpen(true)}>Share the pattern</Button>
+      <p className="text-sm text-muted">
+        Last closed by: {reason ?? "nothing yet"}
+      </p>
+      <AlertDialog
+        open={open}
+        onOpenChange={(next, why) => {
+          setOpen(next);
+          setReason(why);
+        }}
+        title="Share Olokun with the dye works?"
+        description="Every dyer at Ada's dye works can order cloth in it."
+        confirmLabel="Share pattern"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+Type the reason you keep with `AlertDialogCloseReason`.
+
+### Choose where focus starts and ends
+
+Focus starts on the cancel button, the safe answer, and goes back to the control that opened the dialog when it closes. `initialFocus` takes a ref to another control to start on. `finalFocus` takes a ref to the control to return to, for when the opener is gone, such as a row the dialog deleted:
+
+```tsx
+const listHeading = useRef<HTMLHeadingElement>(null);
+
+<h2 ref={listHeading} tabIndex={-1}>
+  Your patterns
+</h2>;
+
+<AlertDialog
+  open={open}
+  onOpenChange={setOpen}
+  finalFocus={listHeading}
+  title="Delete the Olokun pattern?"
+  confirmLabel="Delete pattern"
+  tone="danger"
+  onConfirm={() => {
+    deletePattern();
+    setOpen(false);
+  }}
+/>;
+```
+
+Mark a control inside `children` with `data-initial-focus` to start there without a ref.
+
+### Set the heading level
+
+The `title` is an `<h2>` by default. `headingLevel` sets another level, from `1` to `6`, to fit your page's outline:
+
+```tsx
+<AlertDialog
+  open={open}
+  onOpenChange={setOpen}
+  headingLevel={3}
+  title="Leave without saving?"
+/>
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the close button sits at the panel's left, and the buttons gather at its left end with cancel on the right. The dialog renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside.
+
+This example's Arabic text says "Publish the pattern?", "Every dyer in the market can see it.", "Publish" and "Cancel", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setOpen(true)}>نشر النقش</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="نشر النقش؟"
+        description="يستطيع كل صبّاغ في السوق أن يراه."
+        confirmLabel="نشر"
+        cancelLabel="إلغاء"
+        closeLabel="إغلاق"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Publish the pattern?"
+        description="Every dyer in the market can see it."
+        confirmLabel="Publish"
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+AlertDialog handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind stops scrolling while it's open.
+- It has `role="alertdialog"`, so screen readers treat the question as urgent. The `title` names it through `aria-labelledby`, and the `description` describes it through `aria-describedby`, so both are read when it opens.
+- Focus starts on the cancel button, so pressing <kbd>Enter</kbd> straight away closes the dialog rather than confirming. When it closes, focus goes back to the control that opened it, or to `finalFocus`.
+- While `busy`, cancel and the close button set `aria-disabled` and stay focusable, so a focused button keeps focus. The confirm button sets `aria-busy`, and screen readers hear `busyLabel`.
+- While `busy` or with `dismissible={false}`, the dialog sets `closedby="none"`, so <kbd>Escape</kbd> can't close it in any browser.
+- The tone's icon is hidden from screen readers. The close button takes a press anywhere in a 24 by 24 pixel square, at every size and density.
+
+Your part:
+
+- Write `title` as the question and `confirmLabel` as the action, such as "Delete pattern", not "OK". A reader who tabs to the button hears only its name.
+- Say what confirming does in `description`, so the color of `tone` isn't the only sign of a risky action.
+- Set `busy` while `onConfirm`'s work runs, so the dialog can't close halfway through.
+- Translate `confirmLabel`, `cancelLabel`, `closeLabel` and `busyLabel` with the rest of your interface.
+
+### Keyboard
+
+These keys work while the dialog is open:
+
+| Key                               | What it does                                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                    | Moves to the next control in the dialog. The page behind is skipped.                                       |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves to the previous control in the dialog.                                                               |
+| <kbd>Enter</kbd>                  | Presses the focused button. On open, that's cancel, which closes the dialog.                               |
+| <kbd>Space</kbd>                  | Presses the focused button.                                                                                |
+| <kbd>Escape</kbd>                 | Closes the dialog, with the reason `"escape"`. It does nothing while `busy` or with `dismissible={false}`. |
+
+## Styling
+
+`className` adds your classes to the `<dialog>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `border-accent` replaces the panel's border color:
+
+```tsx
+<AlertDialog
+  className="border-accent"
+  open={open}
+  onOpenChange={setOpen}
+  title="Save the pattern?"
+/>
+```
+
+To change every alert dialog, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to tighten the title's letter spacing:
+
+```css
+[data-slot="alert-dialog-title"] {
+  letter-spacing: -0.01em;
+}
+```
+
+AlertDialog is your own file in `ui/composites/alert-dialog.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="alert-dialog" />
+
+### Slots
+
+<SlotsTable item="alert-dialog" />
+
+### Tokens
+
+AlertDialog reads these tokens from your [theme](/docs/theming/themes). Its buttons read [Button's tokens](/docs/base/button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                          | Used for                                                |
+| ---------------------------------------------- | ------------------------------------------------------- |
+| `--surface-raised`                             | The panel's background                                  |
+| `--overlay`                                    | The backdrop that dims the page                         |
+| `--border`                                     | The panel's border                                      |
+| `--elevation-4`                                | The panel's shadow                                      |
+| `--heading`                                    | The title                                               |
+| `--text`, `--muted`                            | The panel's text, and the description                   |
+| `--success`, `--warning`, `--danger`, `--info` | The icon beside the title, in those tones               |
+| `--radius`                                     | The corners at every `radius` step                      |
+| `--type-root`, `--type-ratio`                  | The title and description sizes at each `size`          |
+| `--density`                                    | The padding and the gaps between the parts              |
+| `--duration-base`                              | How long the panel and backdrop take to fade in and out |
+
+### Types and exports
+
+<TypesAndExports item="alert-dialog" />
+
+## Related
+
+<Cards>
+  <Card title="Modal" href="/docs/composites/modal">
+    The same modal panel, with your own content in it.
+  </Card>
+  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
+    The hook that opens and closes a native dialog from React state.
+  </Card>
+</Cards>

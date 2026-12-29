@@ -159,7 +159,7 @@ In a single app, it fills in what a fresh starter lacks:
 - React's integration in an Astro project.
 - An `@/*` alias in `tsconfig.json` when there is none, and the setting that makes Vite read it.
 
-The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
+The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeModeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
 
 `init` stops when it can't find or add React, Tailwind CSS v4 or an import alias, and says which is missing.
 
@@ -169,7 +169,7 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 
 - **`adire-ui.json`** at the project's root.
 - **`src/adire-ui/`**, the folder beside your stylesheet: Adire UI's stylesheets and your themes.
-- **`src/ui/base/`** and **`src/ui/components/`**: the components, imported as `@/ui/base/...` and `@/ui/components/...`.
+- **`src/ui/base/`** and **`src/ui/composites/`**: the components, imported as `@/ui/base/...` and `@/ui/composites/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
 - **One line in your stylesheet**, after Tailwind CSS's import: `@import "./adire-ui/index.css";`.
 - **Adire UI's MCP server** in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, for each of Claude Code, Cursor and VS Code the project already uses. A file with comments is left for you to edit, and `init` says what to add.

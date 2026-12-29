@@ -1,0 +1,354 @@
+---
+title: "List"
+description: "A bulleted, numbered or plain list, with markers, dots or icons in a tone's color, that screen readers still read as a list."
+---
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function PatternPoints() {
+  return (
+    <List>
+      <ListItem>Dyed by hand in natural indigo</ListItem>
+      <ListItem>Cut to any length at the market</ListItem>
+      <ListItem>Washes cold without fading</ListItem>
+    </List>
+  );
+}
+```
+
+## Install
+
+<Install item="list" />
+
+## Usage
+
+Import List and ListItem from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { List, ListItem } from "@/ui/base/list";
+```
+
+Put each point in a ListItem inside the List:
+
+```tsx
+<List>
+  <ListItem>Dyed by hand in natural indigo</ListItem>
+  <ListItem>Cut to any length at the market</ListItem>
+</List>
+```
+
+List renders a `<ul>`, or an `<ol>` for a numbered or lettered `marker`, and each ListItem an `<li>`. The list sets the marker, tone and size for every item in it.
+
+## When to use it
+
+Use List for any list of points: a plan's features, a pattern's details, the steps in a recipe or sub-points under a heading. These do nearby jobs:
+
+- **[Badge](/docs/base/badge)** for short labels side by side, such as categories.
+- **[Stepper](/docs/composites/stepper)** for the steps of a task the reader works through, with the current one marked.
+
+## Examples
+
+### Choose a marker
+
+`marker` sets what marks each item. `disc`, the default, `circle` and `square` are the browser's bullets; `dot` draws a dot in the list's tone; `none` leaves items unmarked:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Markers() {
+  return (
+    <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-3">
+      <List marker="disc">
+        <ListItem>Disc</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="circle">
+        <ListItem>Circle</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="square">
+        <ListItem>Square</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="dot" tone="primary">
+        <ListItem>Dot</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="none">
+        <ListItem>None</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+### Number the items
+
+A numbered or lettered `marker` renders an `<ol>`: `decimal`, `lower-alpha`, `upper-alpha`, `lower-roman` or `upper-roman`. `start` sets the first number, and `reversed` counts down:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Numbered() {
+  return (
+    <div className="flex gap-10">
+      <List marker="decimal">
+        <ListItem>Soak the cloth</ListItem>
+        <ListItem>Tie the pattern</ListItem>
+        <ListItem>Dip it in the dye</ListItem>
+      </List>
+      <List marker="upper-roman" start={3} reversed>
+        <ListItem>Third dip</ListItem>
+        <ListItem>Second dip</ListItem>
+        <ListItem>First dip</ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+### Lead each item with an icon
+
+`icon` puts the same icon before every item, in place of `marker`. A ListItem's own `icon` and `tone` replace the list's for that item:
+
+```tsx preview
+import { Check, X } from "lucide-react";
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Icons() {
+  return (
+    <List icon={<Check />} tone="success">
+      <ListItem>Dyed by hand in natural indigo</ListItem>
+      <ListItem>Cut to any length at the market</ListItem>
+      <ListItem icon={<X />} tone="danger">
+        Not for hot washes
+      </ListItem>
+    </List>
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color of every marker in the list, from `primary` to `info`. The default, `neutral`, uses your theme's muted text color. The item text keeps the color around it:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Tones() {
+  return (
+    <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-4">
+      <List marker="dot" tone="primary">
+        <ListItem>Primary</ListItem>
+      </List>
+      <List marker="dot" tone="secondary">
+        <ListItem>Secondary</ListItem>
+      </List>
+      <List marker="dot" tone="neutral">
+        <ListItem>Neutral</ListItem>
+      </List>
+      <List marker="dot" tone="success">
+        <ListItem>Success</ListItem>
+      </List>
+      <List marker="dot" tone="warning">
+        <ListItem>Warning</ListItem>
+      </List>
+      <List marker="dot" tone="danger">
+        <ListItem>Danger</ListItem>
+      </List>
+      <List marker="dot" tone="info">
+        <ListItem>Info</ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the text size, the marker size and the space between items together, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-col gap-6">
+      <List marker="dot" tone="primary" size="sm">
+        <ListItem>Small</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="dot" tone="primary" size="md">
+        <ListItem>Medium</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+      <List marker="dot" tone="primary" size="xl">
+        <ListItem>Extra large</ListItem>
+        <ListItem>Indigo</ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+### Align markers on long items
+
+When an item wraps, its dot or icon sits beside the first line, and the lines after it line up with the text above them. `markerAlign="center"` sets it beside the middle of the item instead:
+
+```tsx preview
+import { Check } from "lucide-react";
+import { List, ListItem } from "@/ui/base/list";
+
+export default function LongItems() {
+  return (
+    <div className="grid max-w-md gap-6 sm:grid-cols-2">
+      <List icon={<Check />} tone="primary">
+        <ListItem>
+          Each cloth is folded, tied and dipped several times, so no two match.
+        </ListItem>
+      </List>
+      <List icon={<Check />} tone="primary" markerAlign="center">
+        <ListItem>
+          Each cloth is folded, tied and dipped several times, so no two match.
+        </ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+### Nest a list
+
+Put a List inside a ListItem for sub-points. Each list sets its own marker:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function Nested() {
+  return (
+    <List marker="decimal">
+      <ListItem>
+        Prepare the cloth
+        <List marker="lower-alpha">
+          <ListItem>Wash it</ListItem>
+          <ListItem>Dry it flat</ListItem>
+        </List>
+      </ListItem>
+      <ListItem>Dye the cloth</ListItem>
+    </List>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, each marker sits to the right of its item's text. This example uses Arabic text ("Dyed by hand in natural indigo" and "Cut to any length at the market"). `lang="ar"` makes screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { List, ListItem } from "@/ui/base/list";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <List marker="dot" tone="primary">
+        <ListItem>مصبوغ يدويًا بالنيلة الطبيعية</ListItem>
+        <ListItem>يُقصّ بأي طول في السوق</ListItem>
+      </List>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <List marker="dot" tone="primary">
+        <ListItem>Dyed by hand in natural indigo</ListItem>
+        <ListItem>Cut to any length at the market</ListItem>
+      </List>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+List handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a real `<ul>` or `<ol>` with `<li>` items, so a screen reader announces a list and how many items it has.
+- It sets `role="list"` on a list with dots, icons or no marker, because Safari drops list semantics from a list with no list style.
+- Dots and icons are hidden from screen readers, so each item reads as its text alone.
+- In forced colors mode, the dots take the system text color, so they don't disappear.
+
+Your part:
+
+- Don't show meaning by a marker's color or icon alone. When item tones or icons mark a difference, such as included and not included, say it in the text.
+- Use a numbered marker when the order matters, so a screen reader announces each item's position.
+- Give the list a name with `aria-label` or `aria-labelledby` when several lists sit together and the reader needs to tell them apart.
+
+List takes no keyboard input. A link or button inside an item works with the keyboard as it does anywhere else.
+
+## Styling
+
+`className` on List or ListItem adds your classes after its own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-muted` sets the list's text in your theme's muted color:
+
+```tsx
+<List className="text-muted">
+  <ListItem>Dyed by hand in natural indigo</ListItem>
+</List>
+```
+
+To change every list, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw every dot as a ring:
+
+```css
+[data-slot="list-item-marker"] > span {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+```
+
+List is your own file in `ui/base/list.tsx`, so you can also edit it directly. To change List for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="list" />
+
+ListItem takes `icon` and `tone`, plus an `<li>`'s attributes. [Types and exports](#types-and-exports) lists its props.
+
+### Slots
+
+<SlotsTable item="list" />
+
+### Tokens
+
+List reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                                              | Used for                                                                         |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `--accent`, `--secondary`, `--neutral`                             | The dots of the `primary`, `secondary` and `neutral` tones                       |
+| `--success`, `--warning-text`, `--danger`, `--info`                | The dots of the `success`, `warning`, `danger` and `info` tones                  |
+| `--accent-text`, `--secondary-text`, `--muted`                     | The bullets, numbers and icons of the `primary`, `secondary` and `neutral` tones |
+| `--success-text`, `--warning-text`, `--danger-text`, `--info-text` | The bullets, numbers and icons of the status tones                               |
+| `--type-root`, `--type-ratio`                                      | The text size at each `size`                                                     |
+| `--density`                                                        | The dot size and the space between items and beside each marker                  |
+
+### Types and exports
+
+<TypesAndExports item="list" />
+
+## Related
+
+<Cards>
+  <Card title="Badge" href="/docs/base/badge">
+    A short label for a status, a category or a count.
+  </Card>
+  <Card title="IconTile" href="/docs/base/icon-tile">
+    An icon in a tinted tile, to lead a line in a feature list.
+  </Card>
+  <Card title="Stepper" href="/docs/composites/stepper">
+    The steps of a task, with the current one marked.
+  </Card>
+</Cards>

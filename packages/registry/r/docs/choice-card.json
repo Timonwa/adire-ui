@@ -1,0 +1,169 @@
+{
+  "name": "choice-card",
+  "components": [
+    {
+      "name": "ChoiceCard",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form and what a screen reader says come from the browser, and it renders on the server.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The card's title"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon at the card's start"
+        },
+        {
+          "name": "type",
+          "type": "ChoiceCardType",
+          "values": [
+            "checkbox",
+            "radio"
+          ],
+          "required": false,
+          "default": "\"checkbox\"",
+          "description": "A checkbox, or a radio in a set"
+        },
+        {
+          "name": "tone",
+          "type": "ChoiceCardTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color of a chosen card"
+        },
+        {
+          "name": "size",
+          "type": "ChoiceCardSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The card's padding, text and box"
+        },
+        {
+          "name": "radius",
+          "type": "ChoiceCardRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The card's corners"
+        },
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the card starts chosen"
+        },
+        {
+          "name": "onChange",
+          "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+          "required": false,
+          "description": "The native change event"
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the card is chosen, to control it"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the card off"
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "One checkbox card with a title and a line under it.",
+      "code": "{}"
+    },
+    {
+      "name": "RadioSet",
+      "kind": "example",
+      "description": "A set of radio cards sharing a `name` inside a fieldset, one chosen at first.",
+      "code": "{\n  render: (args) => (\n    <fieldset style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <legend style={{ marginBlockEnd: \"0.5rem\", fontWeight: 500 }}>\n        Delivery\n      </legend>\n      {DELIVERY.map((option) => (\n        <ChoiceCard\n          key={option.value}\n          {...args}\n          type=\"radio\"\n          name=\"delivery\"\n          value={option.value}\n          label={option.label}\n          description={option.description}\n          icon={<Truck />}\n          defaultChecked={option.value === \"rider\"}\n        />\n      ))}\n    </fieldset>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone on a chosen card.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <ChoiceCard\n          key={tone}\n          {...args}\n          label={`Gift wrap, ${tone}`}\n          tone={tone}\n          defaultChecked\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <ChoiceCard\n          key={size}\n          {...args}\n          label={`Gift wrap, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A card the reader can't choose.",
+      "code": "{\n  args: { disabled: true, description: \"Not available for indigo cloth\" },\n}"
+    },
+    {
+      "name": "TheWholeCardChooses",
+      "kind": "behavior",
+      "description": "A click anywhere on the card ticks its box, named by the title and described by the line under it."
+    },
+    {
+      "name": "ChosenCardShowsItsTone",
+      "kind": "behavior",
+      "description": "A chosen card's border takes the tone, and an unchosen one keeps the plain border."
+    },
+    {
+      "name": "RadioSetMovesWithArrowsAndSubmits",
+      "kind": "behavior",
+      "description": "In a radio set, the arrow keys move the choice between cards, and the chosen value submits."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the icon sits at the right and the box at the left."
+    }
+  ]
+}

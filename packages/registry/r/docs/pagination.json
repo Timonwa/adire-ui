@@ -15,7 +15,7 @@
           "name": "pageCount",
           "type": "number",
           "required": true,
-          "description": "How many pages there are"
+          "description": "How many pages there are; below 1, nothing renders"
         },
         {
           "name": "siblingCount",
@@ -86,60 +86,11 @@
           "description": "The shape the controls take: `worded`, `summary`, `numbers` or `edges`"
         },
         {
-          "name": "summary",
-          "type": "(page: number, pageCount: number) => string",
+          "name": "labels",
+          "type": "Partial<PaginationLabels>",
           "required": false,
-          "default": "(page, pageCount) => `Page ${page} of ${pageCount}`",
-          "description": "Returns the text between the controls, given the page and the page count"
-        },
-        {
-          "name": "previousLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Previous page\"",
-          "description": "The previous control's accessible name"
-        },
-        {
-          "name": "nextLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Next page\"",
-          "description": "The next control's accessible name"
-        },
-        {
-          "name": "firstLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"First page\"",
-          "description": "The first-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "lastLabel",
-          "type": "string",
-          "required": false,
-          "default": "\"Last page\"",
-          "description": "The last-page control's accessible name, in the `edges` shape"
-        },
-        {
-          "name": "previousWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Previous\"",
-          "description": "The visible word on the previous control, in the `worded` shape"
-        },
-        {
-          "name": "nextWord",
-          "type": "string",
-          "required": false,
-          "default": "\"Next\"",
-          "description": "The visible word on the next control, in the `worded` shape"
-        },
-        {
-          "name": "pageLabel",
-          "type": "(page: number) => string",
-          "required": false,
-          "default": "(page) => `Go to page ${page}`",
-          "description": "Returns a page control's accessible name in the `numbers` shape, given its page"
+          "default": "DEFAULT_PAGINATION_LABELS",
+          "description": "The controls' words, to replace any of the English defaults, such as for translation"
         },
         {
           "name": "hideSummary",
@@ -147,6 +98,20 @@
           "required": false,
           "default": "false",
           "description": "Leaves out the summary, for a page that already shows where the reader is"
+        },
+        {
+          "name": "showEdges",
+          "type": "boolean",
+          "required": false,
+          "default": "true for the `edges` shape, false otherwise",
+          "description": "Adds first-page and last-page controls at the ends, in any shape"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every control, such as while the next page loads"
         },
         {
           "name": "onPageChange",
@@ -265,6 +230,18 @@
       "code": "{\n  args: { variant: \"edges\", page: 1 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"First page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Last page\" }),\n    ).toBeVisible();\n  },\n}"
     },
     {
+      "name": "NumbersWithEdges",
+      "kind": "example",
+      "description": "First and last controls with the numbers, for a long list read from either end.",
+      "code": "{\n  args: { variant: \"numbers\", showEdges: true },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Every control turned off, such as while the next page loads.",
+      "code": "{\n  args: { variant: \"numbers\", disabled: true },\n}"
+    },
+    {
       "name": "KeyboardNavigates",
       "kind": "behavior",
       "description": "Every page control is reachable by Tab in reading order, and fires on Enter. A dead edge keeps its tab stop, says it is unavailable, and does nothing when pressed."
@@ -283,6 +260,16 @@
       "name": "PagesAreSpacedForPointers",
       "kind": "behavior",
       "description": "Even at the smallest size and density, neighboring pages are 24px apart center to center, which meets the spacing exception for a control under 24px."
+    },
+    {
+      "name": "NoPagesRendersNothing",
+      "kind": "behavior",
+      "description": "With no pages, nothing renders, rather than \"Page 1 of 0\"."
+    },
+    {
+      "name": "DisabledGoesNowhere",
+      "kind": "behavior",
+      "description": "A turned-off control stays focusable, says it's unavailable and reports no page."
     },
     {
       "name": "RightToLeft",

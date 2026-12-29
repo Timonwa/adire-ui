@@ -1,0 +1,243 @@
+---
+title: "Stat"
+description: "One figure on a dashboard with its label and how much it moved, the direction written as a word as well as an arrow and a color."
+---
+
+```tsx preview
+import { Stat } from "@/ui/composites/stat";
+
+export default function ClothsSold() {
+  return (
+    <Stat
+      label="Cloths sold"
+      value="1,284"
+      change="12%"
+      trend="up"
+      description="since last month"
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="stat" />
+
+## Usage
+
+Import Stat from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Stat } from "@/ui/composites/stat";
+```
+
+Pass what the figure counts as `label` and the figure as `value`, formatted the way you want it read. Add how much it moved as `change`, and which way as `trend`:
+
+```tsx
+<Stat label="Cloths sold" value="1,284" change="12%" trend="up" />
+```
+
+Stat renders a `<dl>`, with the label as its term and the figure and the change as its details. A screen reader reads the change with its direction first, such as "Up 12%", so the direction never rests on the arrow or the color. Stat holds no state and renders on the server.
+
+## When to use it
+
+Use Stat for a headline figure on a dashboard or a report, such as sales this month. These do nearby jobs:
+
+- **[Meter](/docs/composites/meter)** shows a measurement against its range, such as stock left out of a shelf's room.
+- **[ProgressBar](/docs/base/progress-bar)** shows how far a task has come.
+- **[DescriptionList](/docs/base/description-list)** lists several labeled facts, such as a cloth's details.
+
+## Examples
+
+### Show a rise, a fall or no change
+
+`trend` sets the arrow, the word read before the change and its color: a rise in the success color, a fall in the danger color, and no change muted. `description` adds a line after the change, such as the period it covers:
+
+```tsx preview
+import { Stat } from "@/ui/composites/stat";
+
+export default function Trends() {
+  return (
+    <div className="flex flex-wrap gap-10">
+      <Stat
+        label="Cloths sold"
+        value="1,284"
+        change="12%"
+        trend="up"
+        description="since last month"
+      />
+      <Stat
+        label="Orders"
+        value="312"
+        change="4%"
+        trend="down"
+        description="since last month"
+      />
+      <Stat
+        label="Dyers"
+        value="18"
+        change="0"
+        trend="flat"
+        description="since last month"
+      />
+    </div>
+  );
+}
+```
+
+### Color a fall as good
+
+`inverted` colors a fall as good and a rise as bad, for a figure that should go down, such as returns. The words stay the same, so a fall still reads "Down":
+
+```tsx preview
+import { Stat } from "@/ui/composites/stat";
+
+export default function Returns() {
+  return (
+    <Stat
+      label="Returns"
+      value="9"
+      change="3"
+      trend="down"
+      inverted
+      description="since last month"
+    />
+  );
+}
+```
+
+### Add an icon and size it
+
+`icon` puts an icon beside the label; give it `aria-hidden`. `size` sets the figure's size from `xs` to `3xl`, with the label and the change scaled to it:
+
+```tsx preview
+import { Stat } from "@/ui/composites/stat";
+
+function Bag() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0" />
+    </svg>
+  );
+}
+
+export default function Sized() {
+  return (
+    <Stat
+      icon={<Bag />}
+      label="Takings"
+      value="₦2.4m"
+      change="8%"
+      trend="up"
+      size="xl"
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label, the figure and the change start at the right. The arrows point up and down, so they don't mirror.
+
+This example's Arabic text says "Cloths sold", "Up" and "since last month", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Stat } from "@/ui/composites/stat";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Stat
+        label="الأقمشة المباعة"
+        value="1,284"
+        change="12%"
+        trend="up"
+        description="منذ الشهر الماضي"
+        labels={{ up: "ارتفاع", down: "انخفاض", flat: "بلا تغيير" }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Stat
+      label="Cloths sold"
+      value="1,284"
+      change="12%"
+      trend="up"
+      description="since last month"
+    />
+  );
+}
+```
+
+## Accessibility
+
+Stat handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a `<dl>`, so the label is the term for the figure and a screen reader can tell which label goes with which number.
+- The change reads with its direction as a word first, such as "Up 12%", from `labels`. The arrow is hidden from screen readers, and the color only repeats what the word says.
+- The colors are your theme's success, danger and muted text roles, which meet the text contrast ratio.
+
+Your part:
+
+- Format `value` and `change` the way they should be read, with units, such as "₦2.4m" or "12%".
+- Pass `labels` in your app's language, as the right-to-left example does.
+
+## Styling
+
+`className` adds your classes to the `<dl>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every stat, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the figures in your theme's display font:
+
+```css
+[data-slot="stat-value"] {
+  font-family: var(--font-display);
+}
+```
+
+Stat is your own file in `ui/composites/stat.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="stat" />
+
+### Slots
+
+<SlotsTable item="stat" />
+
+### Tokens
+
+Stat reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                            |
+| ----------------------------- | --------------------------------------------------- |
+| `--heading`                   | The figure                                          |
+| `--muted`                     | The label, the line after the change, and no change |
+| `--success-text`              | A rise, or a fall with `inverted`                   |
+| `--danger-text`               | A fall, or a rise with `inverted`                   |
+| `--type-root`, `--type-ratio` | The text sizes at each `size`                       |
+
+### Types and exports
+
+<TypesAndExports item="stat" />
+
+## Related
+
+<Cards>
+  <Card title="Meter" href="/docs/composites/meter">
+    A measurement against its range.
+  </Card>
+  <Card title="DescriptionList" href="/docs/base/description-list">
+    Several labeled facts.
+  </Card>
+</Cards>

@@ -1,0 +1,82 @@
+{
+  "name": "navigation-menu",
+  "components": [
+    {
+      "name": "NavigationMenu",
+      "description": "A site's header navigation: links in a bar, and groups whose buttons show a panel of links. It's the ARIA disclosure navigation pattern, not a menu: every item is a real link or button in the Tab order, one panel opens at a time, and Escape closes it. The current page is marked with `aria-current`.",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly NavigationMenuItem[]",
+          "required": true,
+          "description": "The bar's items, in order"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Main\"",
+          "description": "The landmark's accessible name"
+        },
+        {
+          "name": "currentHref",
+          "type": "string",
+          "required": false,
+          "description": "The current page's address"
+        },
+        {
+          "name": "size",
+          "type": "NavigationMenuSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The bar's and panels' size"
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A site header: links of their own, and groups whose buttons show a panel of links.",
+      "code": "{}"
+    },
+    {
+      "name": "ButtonOpensThePanel",
+      "kind": "behavior",
+      "description": "A group's button shows its panel, Tab moves into the links, and Escape closes and returns."
+    },
+    {
+      "name": "OnePanelAtATime",
+      "kind": "behavior",
+      "description": "One panel at a time: opening another group closes the first, and pressing the open one again closes it."
+    },
+    {
+      "name": "LeavingClosesThePanel",
+      "kind": "behavior",
+      "description": "Focus leaving the nav closes the open panel."
+    },
+    {
+      "name": "MarksTheCurrentPage",
+      "kind": "behavior",
+      "description": "The current page's link carries `aria-current=\"page\"`, and no other does."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first item sits rightmost, and a panel opens from its button's right edge."
+    }
+  ]
+}

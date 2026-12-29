@@ -26,11 +26,11 @@ export function PlatformSection() {
           <p className="font-mono text-sm text-accent-text">&lt;dialog&gt;</p>
           <PreviewStage
             src={getDemoUrl("platform-dialog")}
-            title="Dialog preview"
+            title="AlertDialog preview"
             framed
             className={FRAME}
           />
-          <p className="text-sm text-muted">Modal, Dialog and Drawer</p>
+          <p className="text-sm text-muted">Modal, AlertDialog and Drawer</p>
         </div>
         <div className={TILE}>
           <p className="font-mono text-sm text-accent-text">

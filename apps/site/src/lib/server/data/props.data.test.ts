@@ -45,14 +45,16 @@ describe("props read from the types", () => {
     expect(byName.get("start")?.defaultValue).toBeNull();
   });
 
-  it("shows a default's fallback, not the expression around it", () => {
-    expect(byName.get("tone")?.defaultValue).toBe('"primary"');
-    expect(byName.get("tone")?.defaultValue).not.toContain("??");
+  it("shows a computed default in words from its @default tag, not the expression", () => {
+    expect(byName.get("tone")?.defaultValue).toBe(
+      'The tone of a container that sets `ButtonToneContext`, such as Alert, or "primary"',
+    );
+    expect(byName.get("tone")?.defaultValue).not.toContain("containerTone");
   });
 
   it("spells out a short set of words and keeps a long one's name", () => {
     expect(byName.get("variant")?.type).toBe(
-      '"solid" | "soft" | "outline" | "ghost" | "link"',
+      '"solid" | "surface" | "soft" | "outline" | "ghost" | "link"',
     );
     expect(byName.get("radius")?.type).not.toContain("|");
   });
@@ -104,8 +106,8 @@ describe("slots read from the markup", () => {
   const slots = new Map(getSlots(dataTable).map((slot) => [slot.slot, slot]));
 
   it("reads each slot with the comment above it", () => {
-    expect(slots.get("data-table-frame")?.description).toBe(
-      "The box holding the table and its paging bar.",
+    expect(slots.get("data-table")?.description).toBe(
+      "The box holding the table and its paging bar, or the loading or empty state in their place. It takes `className`.",
     );
     expect(slots.get("data-table-head")?.element).toBe("<th>");
   });
@@ -121,14 +123,14 @@ describe("slots read from the markup", () => {
     if (!link) throw new Error("registry.json has no link item.");
     const linkSlot = getSlots(link).find((slot) => slot.slot === "link");
     expect(linkSlot?.description).not.toBe("");
-    /* The element is chosen at runtime, so none is guessed. */
+    /* The element is chosen at runtime, so none is guessed, not even the <span> of a disabled link. */
     expect(linkSlot?.element).toBe("");
   });
 
   it("reads the files a component re-exports parts from", () => {
     expect(slots.has("data-table-toolbar")).toBe(true);
-    /* A *-shared file's parts render inside the component, so its slots count too. */
-    expect(slots.has("page-bar")).toBe(true);
+    /* A support file's parts render inside the component, so its slots count too. */
+    expect(slots.has("data-table-page-bar")).toBe(true);
   });
 });
 
@@ -160,11 +162,11 @@ describe("export definitions read from the source", () => {
     expect(fields).toContain("pageBar");
     expect(fields).not.toContain("onClick");
     const base = shapes.get("DataTableBaseProps");
-    const busyLabel =
+    const spinner =
       base?.kind === "members"
-        ? base.members.find((m) => m.name === "busyLabel")
+        ? base.members.find((m) => m.name === "spinner")
         : undefined;
-    expect(busyLabel?.defaultValue).toBe('"Updating…"');
+    expect(spinner?.defaultValue).toBe("true");
   });
 
   it("shows a function's signature and keeps comments out of code", () => {
@@ -200,12 +202,12 @@ describe("an item named for its concept", () => {
 
 describe("exports read from any registry file", () => {
   it("returns the named exports in the order asked, with their definitions", () => {
-    const items = getFileExports("components/overlay-shared.tsx", [
-      "useEscapeKey",
+    const items = getFileExports("lib/focus.ts", [
+      "keepFocusNearby",
       "useReturnFocus",
     ]);
     expect(items.map((item) => item.name)).toEqual([
-      "useEscapeKey",
+      "keepFocusNearby",
       "useReturnFocus",
     ]);
     expect(items[0]?.shape?.kind).toBe("code");
@@ -219,7 +221,7 @@ describe("exports read from any registry file", () => {
 
 describe("an overloaded function", () => {
   it("shows every overload, one per line", () => {
-    const [hook] = getFileExports("components/list-controls-shared.tsx", [
+    const [hook] = getFileExports("composites/list-controls.tsx", [
       "useListControls",
     ]);
     const code = hook?.shape?.kind === "code" ? hook.shape.code : "";

@@ -5,7 +5,7 @@ import type { ComponentEntry } from "@/lib/types";
 
 export interface LibraryStats {
   base: number;
-  components: number;
+  composites: number;
   /** Every story; the Storybook tests run Axe on each one. */
   stories: number;
   /** Stories with a play function: behavior tests, keyboard ones among them. */
@@ -17,7 +17,7 @@ export function getLibraryStats(): LibraryStats {
   const components = listComponentPages();
   return {
     base: components.filter((entry) => entry.tier === "base").length,
-    components: components.filter((entry) => entry.tier === "components")
+    composites: components.filter((entry) => entry.tier === "composites")
       .length,
     stories: storybook.stories,
     playTests: storybook.playTests,

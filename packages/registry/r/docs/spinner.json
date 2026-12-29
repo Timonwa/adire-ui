@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Spinner",
-      "description": "A spinning circle that shows something is loading. Button, IconButton and Select render it for their loading states.",
+      "description": "Shows that something is loading, as a spinning ring, pulsing dots or pulsing bars. With `children` and `loading`, it stands in for the content until it arrives. Button, IconButton and Select render it for their loading states.",
       "props": [
         {
           "name": "tone",
@@ -32,17 +32,67 @@
             "lg",
             "xl",
             "2xl",
-            "3xl"
+            "3xl",
+            "text"
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The spinner's diameter, from `xs` to `3xl`"
+          "description": "The spinner's size, from `xs` to `3xl`, or `text` to follow the font around it"
+        },
+        {
+          "name": "variant",
+          "type": "SpinnerVariant",
+          "values": [
+            "ring",
+            "dots",
+            "bars"
+          ],
+          "required": false,
+          "default": "\"ring\"",
+          "description": "The spinner's shape: a ring, dots or bars"
+        },
+        {
+          "name": "thickness",
+          "type": "SpinnerThickness",
+          "values": [
+            "medium",
+            "thin",
+            "thick"
+          ],
+          "required": false,
+          "default": "\"medium\"",
+          "description": "How heavy the ring's line is"
+        },
+        {
+          "name": "speed",
+          "type": "SpinnerSpeed",
+          "values": [
+            "slow",
+            "normal",
+            "fast"
+          ],
+          "required": false,
+          "default": "\"normal\"",
+          "description": "How fast the spinner moves"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "description": "Words a screen reader announces for the wait, in a `role=\"status\"` region; leave it out inside a component that already announces"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "With children, shows the spinner while true and the children once false"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content shown in the spinner's place once `loading` is `false`, such as the results that were loading."
         }
       ],
       "passesThrough": [
@@ -76,6 +126,24 @@
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Spinner {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Every shape: a ring, dots and bars.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {SPINNER_VARIANTS.map((variant) => (\n        <Spinner {...args} key={variant} variant={variant} size=\"xl\" />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Thicknesses",
+      "kind": "example",
+      "description": "The ring at every thickness.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {SPINNER_THICKNESSES.map((thickness) => (\n        <Spinner {...args} key={thickness} thickness={thickness} size=\"xl\" />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "FollowsTheText",
+      "kind": "example",
+      "description": "Sized to the text around it, inside a line.",
+      "code": "{\n  render: (args) => (\n    <p style={{ fontSize: \"1.5rem\" }}>\n      Dyeing the cloth <Spinner {...args} size=\"text\" />\n    </p>\n  ),\n}"
+    },
+    {
       "name": "Decorative",
       "kind": "behavior",
       "description": "Without a label it is decoration, hidden from assistive technology, as inside a loading Button."
@@ -84,6 +152,11 @@
       "name": "LabelArrivesAfterTheRegion",
       "kind": "behavior",
       "description": "A labeled spinner's status region mounts empty and its label arrives one commit later: a region that arrives already full is often read by no screen reader."
+    },
+    {
+      "name": "StandsInForContent",
+      "kind": "behavior",
+      "description": "With children, the spinner stands in until `loading` turns false, then the children show."
     },
     {
       "name": "RightToLeft",

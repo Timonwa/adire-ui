@@ -1,8 +1,8 @@
-import type { DataColumn } from "@/ui/components/data-table";
+import type { DataColumn } from "@/ui/composites/data-table";
 import {
   getFilterValues,
   type PagedListParams,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls";
 
 export type Pattern = {
   id: string;
@@ -143,7 +143,7 @@ export function queryPatterns({
   sortBy,
   sortOrder,
   page,
-  limit,
+  pageSize,
 }: PagedListParams) {
   const markets = getFilterValues(filters, "market");
   const matched = patterns.filter(
@@ -158,7 +158,7 @@ export function queryPatterns({
       : a.name.localeCompare(b.name) * direction,
   );
   return {
-    rows: sorted.slice((page - 1) * limit, page * limit),
-    totalRows: matched.length,
+    rows: sorted.slice((page - 1) * pageSize, page * pageSize),
+    totalCount: matched.length,
   };
 }

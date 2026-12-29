@@ -3,13 +3,18 @@ title: "ThemeModeProvider"
 description: "Keeps light, dark or system mode current after the page loads, saves the reader's choice, and gives toggles and your own code the mode through `useThemeMode`."
 ---
 
-ThemeModeProvider keeps the page's mode current once it has loaded. [ThemeScript](/docs/theme-modes/theme-script) or `adire-ui-mode.js` sets the first mode before the page paints; the provider takes over from there. It saves a new choice and updates `data-mode` on `<html>`. While the choice is `system`, it follows the system setting, and it hears a choice made in another tab.
+ThemeModeProvider keeps your app's mode current after the page loads. Before the page paints, [ThemeModeScript](/docs/theme-modes/theme-mode-script) or `adire-ui-mode.js` sets the first mode. The provider takes over from there:
+
+- It applies a new choice by setting `data-mode` on `<html>`, which your theme's dark block reads.
+- It saves the choice, in `localStorage` by default.
+- While the choice is `system`, it follows the operating system's setting as it changes.
+- It picks up a choice the reader makes in another tab.
 
 ## Install
 
 <Install item="theme-mode-provider" />
 
-[ThemeToggle](/docs/theme-modes/theme-toggle) installs ThemeModeProvider too, so `npx adire-ui add theme-toggle` gives you both.
+[ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) installs ThemeModeProvider too, so `npx adire-ui add theme-mode-toggle` gives you both.
 
 ## Usage
 
@@ -19,7 +24,7 @@ Import ThemeModeProvider from your `ui` folder, the one [adire-ui.json](/docs/cl
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
 ```
 
-Wrap your app in it, once, near the root:
+Wrap your app in it once, near the root:
 
 ```tsx
 <ThemeModeProvider>
@@ -27,23 +32,23 @@ Wrap your app in it, once, near the root:
 </ThemeModeProvider>
 ```
 
-ThemeModeProvider is a client component, so in a framework with server components it goes in a `"use client"` file of your own. The next example shows where it goes in a Next.js app and in a Vite app.
+ThemeModeProvider is a client component. In a framework with server components, it goes in a `"use client"` file of your own, as [Add it to your app](#add-it-to-your-app) shows.
 
 ## When to use it
 
-Use ThemeModeProvider in any app that lets the reader change the mode. For the rest of the job, use these:
+Use ThemeModeProvider in any app that lets the reader change the mode. These cover the rest of the job:
 
-- **[ThemeScript](/docs/theme-modes/theme-script)** sets the first mode before the page paints in a server-rendered app. The provider doesn't replace it.
-- **[ThemeToggle](/docs/theme-modes/theme-toggle)** is the control that reads and changes the provider's mode.
-- **`applyMode`** from ThemeScript's file changes the mode without a provider. It suits an app with one control of its own and nothing else that reads the mode.
+- **[ThemeModeScript](/docs/theme-modes/theme-mode-script)** sets the first mode before the page paints in a server-rendered app. The provider doesn't replace it.
+- **[ThemeModeToggle](/docs/theme-modes/theme-mode-toggle)** is a ready-made control that reads and changes the provider's mode.
+- **`applyMode`**, from ThemeModeScript's file, changes the mode without a provider. It suits an app with one control of its own and nothing else that reads the mode.
 
 ## Examples
 
-ThemeModeProvider renders no element of its own, so these examples show the code without a preview.
+ThemeModeProvider renders no element of its own, so these examples show code without a preview.
 
 ### Add it to your app
 
-In a Next.js app, put the provider in a `"use client"` file and render that from your root layout. Keep other providers there too: a provider that takes a function prop, such as `LinkProvider`, fails `next build` when it sits in the server layout.
+In a Next.js app, put the provider in a `"use client"` file and render that file from your root layout. Keep your other providers in the same file. A provider that takes a function prop, such as `LinkProvider`, fails `next build` when it sits in the server layout.
 
 ```tsx title="src/app/providers.tsx"
 "use client";
@@ -84,7 +89,13 @@ createRoot(document.getElementById("root")!).render(
 
 ### Read the mode in your own component
 
-`useThemeMode` returns the reader's choice as `mode`, the mode on screen as `resolvedMode`, and `setMode` to change it. It throws outside a ThemeModeProvider. This example picks a chart color for the mode on screen:
+`useThemeMode` returns what the provider holds. Three of its values describe the mode:
+
+- `mode` is the reader's choice: `light`, `dark` or `system`.
+- `resolvedMode` is the mode on screen, with `system` worked out to `light` or `dark`.
+- `systemMode` is the operating system's setting, `light` or `dark`, whatever the reader chose. Use it to label a "System" option with the mode it would show.
+
+`useThemeMode` throws outside a ThemeModeProvider. This example picks a chart color for the mode on screen:
 
 ```tsx
 "use client";
@@ -98,13 +109,13 @@ export function PatternChart() {
 }
 ```
 
-Reach for `resolvedMode` only where CSS can't follow the mode, such as a color passed to a chart library. Classes and theme roles change with `data-mode` on their own.
+Use `resolvedMode` only where CSS can't follow the mode, such as a color you pass to a chart library. Tailwind CSS classes and theme roles change with `data-mode` on their own.
 
-On the first render after hydration, `mode` is `defaultMode`, because the server can't read the browser's storage. It changes to the saved choice right after, so render nothing mode-specific that can't change.
+On the first render after hydration, `mode` is `defaultMode`, because the server can't read the browser's storage. It changes to the saved choice right after, so don't render anything mode-specific that can't change.
 
 ### Change the mode from your own control
 
-`setMode` applies a choice to the page, saves it and notifies every component that reads the provider. Call it from a control of your own:
+`setMode` applies a choice to the page, saves it and updates every component that reads the provider. Call it from a control of your own:
 
 ```tsx
 "use client";
@@ -121,19 +132,123 @@ export function NightDyeingButton() {
 }
 ```
 
+`setMode` also takes a function, which gets the current choice and returns the next one. Use it when the next choice depends on the current one, such as stepping through light, dark and system in turn:
+
+```tsx
+setMode((current) =>
+  current === "light" ? "dark" : current === "dark" ? "system" : "light",
+);
+```
+
+### Switch between light and dark
+
+`toggleMode` switches to the opposite of the mode on screen. Light becomes dark, and dark becomes light. When the choice is `system`, it picks the opposite of what the operating system shows, so the screen always changes:
+
+```tsx
+"use client";
+
+import { useThemeMode } from "@/ui/base/theme-mode-provider";
+
+export function ModeSwitch() {
+  const { resolvedMode, toggleMode } = useThemeMode();
+  return (
+    <button type="button" onClick={toggleMode}>
+      {resolvedMode === "dark" ? "Light mode" : "Dark mode"}
+    </button>
+  );
+}
+```
+
+`toggleMode` leaves `system` behind for good, so offer a way back to it too. [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) offers all three choices.
+
+### Go back to the default
+
+`resetMode` forgets the saved choice and returns to `defaultMode`. It suits a "Reset to default" button in your settings, or signing a reader out on a shared device:
+
+```tsx
+"use client";
+
+import { useThemeMode } from "@/ui/base/theme-mode-provider";
+
+export function ResetModeButton() {
+  const { resetMode } = useThemeMode();
+  return (
+    <button type="button" onClick={resetMode}>
+      Use the default mode
+    </button>
+  );
+}
+```
+
+### Show one mode on a page
+
+`forcedMode` shows one mode whatever the reader chose, such as on a page of night photos that's always dark. The reader's saved choice doesn't change, and it returns once you remove `forcedMode`. A toggle still saves a new choice while the mode is forced, but the screen stays in `forcedMode`:
+
+```tsx
+<ThemeModeProvider forcedMode="dark">{children}</ThemeModeProvider>
+```
+
+To keep the first paint from flashing the reader's own mode, pass the same value to ThemeModeScript's `mode` on that page.
+
+### Switch every color at once
+
+When the mode changes, each element with a CSS transition fades to its new colors at its own speed, so the page changes unevenly. `suppressTransitions` turns transitions off for the moment the mode changes, so every color switches at once:
+
+```tsx
+<ThemeModeProvider suppressTransitions>{children}</ThemeModeProvider>
+```
+
+It sets a `data-mode-changing` attribute on `<html>` for one frame, and Adire UI's `base.css` turns transitions off while the attribute is there. Animations keep running.
+
 ### Start in a mode other than system
 
-`defaultMode` is the mode used when the browser has no saved choice. It defaults to `system`. Pass the same value to ThemeScript, so the first paint and the provider agree:
+`defaultMode` is the mode the provider uses when nothing is saved. It defaults to `system`. Pass the same value to ThemeModeScript, so the first paint and the provider agree:
 
 ```tsx
 <ThemeModeProvider defaultMode="dark">{children}</ThemeModeProvider>
 ```
 
-`adire-ui-mode.js` always defaults to `system`. In an app that loads it, change its `d="system"` to match, or keep `system`.
+`adire-ui-mode.js` always starts from `system`. In an app that loads it, change its `d="system"` to match, or keep `system`.
+
+### Save the choice under your own key
+
+`storageKey` is the key the choice is saved under. It defaults to `"adire-ui-mode"`, the same key ThemeModeScript reads. Change it on both together, such as when two apps share a domain and shouldn't share a choice:
+
+```tsx
+<ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>
+```
+
+### Save the choice somewhere else
+
+`storage` replaces `localStorage` with any object that has the same `getItem`, `setItem` and `removeItem` methods. The `ThemeModeStorage` type describes that shape.
+
+This example saves the choice in `sessionStorage`, so it lasts only until the reader closes the tab. Define the object outside your component. It then reads `sessionStorage` only when the provider calls it, which keeps a server render from failing, and it stays the same object between renders:
+
+```tsx
+"use client";
+
+import type { ReactNode } from "react";
+import {
+  ThemeModeProvider,
+  type ThemeModeStorage,
+} from "@/ui/base/theme-mode-provider";
+
+const tabStorage: ThemeModeStorage = {
+  getItem: (key) => sessionStorage.getItem(key),
+  setItem: (key, value) => sessionStorage.setItem(key, value),
+  removeItem: (key) => sessionStorage.removeItem(key),
+};
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <ThemeModeProvider storage={tabStorage}>{children}</ThemeModeProvider>;
+}
+```
+
+ThemeModeScript reads only `localStorage`, because it runs before your app's code loads. With any other storage, have the server pass the choice to the script's `mode`, or the first paint uses `defaultMode`. A choice made in another tab reaches the provider only through `localStorage`.
 
 ### Control the mode yourself
 
-`mode` makes the provider controlled, so you can keep the choice in your own storage, such as a cookie. The provider reads the choice from your state and never reads or writes `localStorage`. `onModeChange` receives each new choice; save it and pass it back as `mode`:
+`mode` makes the provider controlled. Use it when your app keeps the choice itself, such as in a cookie the server reads or in the reader's account. The provider then never reads or writes storage. `onModeChange` receives each new choice, including from `toggleMode` and `resetMode`. Save it and pass it back as `mode`:
 
 ```tsx
 <ThemeModeProvider mode={mode} onModeChange={setMode}>
@@ -141,19 +256,11 @@ export function NightDyeingButton() {
 </ThemeModeProvider>
 ```
 
-The provider still sets `data-mode` from `mode`, and resolves `system` from the system setting. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) shows saving the choice in a cookie, so the server can render it.
-
-### Save the choice under your own key
-
-`storageKey` is the `localStorage` key the choice is saved under. It defaults to `"adire-ui-mode"`, the same key ThemeScript reads. Change both together:
-
-```tsx
-<ThemeModeProvider storageKey="pattern-book-mode">{children}</ThemeModeProvider>
-```
+The provider still sets `data-mode` from `mode`, and works out `system` from the operating system's setting. [Keep the reader's choice](/docs/theme-modes/keep-the-choice) shows saving the choice in a cookie, so the server can render it.
 
 ### Build a component that works with or without the provider
 
-`useOptionalThemeMode` returns the provider's value, or `null` outside one. ThemeToggle uses it to work either inside a provider or with its own `mode` and `onModeChange`:
+`useOptionalThemeMode` returns the provider's value, or `null` outside a provider. ThemeModeToggle uses it to work inside a provider or with its own `mode` and `onModeChange`:
 
 ```tsx
 "use client";
@@ -171,23 +278,21 @@ export function ModeNote() {
 
 ThemeModeProvider handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- While the choice is `system`, it follows the system setting as it changes. A reader whose device switches to dark at night gets dark mode without reloading.
-- It sets `color-scheme` with `data-mode`, so native controls match the mode.
-- When `localStorage` is blocked, a choice still applies and stays for the life of the page, so a toggle shows what the reader picked.
+- While the choice is `system`, it follows the operating system's setting as it changes. A reader whose device switches to dark at night gets dark mode without reloading.
+- It sets `color-scheme` along with `data-mode`, so native controls and scrollbars match the mode.
+- When the browser blocks storage, a choice still applies and lasts for the life of the page, so a toggle shows what the reader picked.
 - It never saves a value on its own. Only a choice the reader makes is saved, so loading a page never overwrites their choice with the default.
 
 Your part:
 
-- Give the reader a control, such as [ThemeToggle](/docs/theme-modes/theme-toggle), and keep `system` on offer unless your product has a reason not to.
-- Match `defaultMode` and `storageKey` to ThemeScript's, so the first paint and the provider agree.
+- Give the reader a control, such as [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle), and keep `system` on offer unless your product has a reason not to.
+- Match `defaultMode` and `storageKey` to ThemeModeScript's, so the first paint and the provider agree.
 
-### Keyboard
-
-ThemeModeProvider renders nothing a reader interacts with, so it takes no keyboard input. [ThemeToggle](/docs/theme-modes/theme-toggle#keyboard) lists the keys for the control.
+ThemeModeProvider renders nothing a reader interacts with, so it has no keys of its own. [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle#keyboard) lists the keys for its control.
 
 ## Styling
 
-ThemeModeProvider renders no element, so it takes no `className`. The colors of each mode come from your theme file; [How theming works](/docs/theming) covers them.
+ThemeModeProvider renders no element, so it takes no `className`. The colors of each mode come from your theme file, which [How theming works](/docs/theming) covers.
 
 ThemeModeProvider is your own file in `ui/base/theme-mode-provider.tsx`, so you can also edit it directly.
 
@@ -199,7 +304,7 @@ ThemeModeProvider is your own file in `ui/base/theme-mode-provider.tsx`, so you 
 
 ### Slots
 
-ThemeModeProvider is a context provider and renders no element, so it has no slots.
+ThemeModeProvider renders no element, so it has no slots.
 
 ### Tokens
 
@@ -212,19 +317,16 @@ ThemeModeProvider reads no tokens. It sets `data-mode`, which your theme's `[dat
 ## Related
 
 <Cards>
-  <Card title="ThemeToggle" href="/docs/theme-modes/theme-toggle">
+  <Card title="ThemeModeToggle" href="/docs/theme-modes/theme-mode-toggle">
     A light, dark and system control that reads and saves the provider's mode.
   </Card>
-  <Card title="ThemeScript" href="/docs/theme-modes/theme-script">
+  <Card title="ThemeModeScript" href="/docs/theme-modes/theme-mode-script">
     Sets the first mode before the page paints in a server-rendered app.
   </Card>
   <Card
     title="Keep the reader's choice"
     href="/docs/theme-modes/keep-the-choice"
   >
-    Save the choice in a cookie or an account instead of the browser.
-  </Card>
-  <Card title="Connect your router" href="/docs/guides/connect-your-router">
-    Set up LinkProvider beside ThemeModeProvider in the same client file.
+    Save the choice in a cookie or an account in place of the browser.
   </Card>
 </Cards>

@@ -35,7 +35,7 @@ npx adire-ui init
 @import "./adire-ui/index.css";
 ```
 
-It installs [ThemeScript](/docs/theme-modes/theme-script) and renders it in the `<head>` of your root layout, and adds `suppressHydrationWarning` to `<html>`. When your layout isn't one `init` can edit safely, such as one without an `<html>` element, it lists the step under `Left for you to do` instead.
+It installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it in the `<head>` of your root layout, and adds `suppressHydrationWarning` to `<html>`. When your layout isn't one `init` can edit safely, such as one without an `<html>` element, it lists the step under `Left for you to do` instead.
 
 </Step>
 <Step>
@@ -58,7 +58,7 @@ If your app already has a mode system, such as next-themes' `ThemeProvider`, rem
 Add a button, a light and dark toggle and an image. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire-ui add button theme-toggle image
+npx adire-ui add button theme-mode-toggle image
 ```
 
 </Step>
@@ -98,7 +98,7 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-Then wrap your layout's `<body>` content in it. Leave the `<head>` with `ThemeScript` as `init` wrote it:
+Then wrap your layout's `<body>` content in it. Leave the `<head>` with `ThemeModeScript` as `init` wrote it:
 
 ```tsx title="src/app/layout.tsx"
 import { Providers } from "./providers";
@@ -116,23 +116,23 @@ Without the wrapper, `next build` passes but `next dev` fails with `Image with s
 
 ### Use a component
 
-Render the components on any page. A Server Component page can render Button, Image and ThemeToggle directly:
+Render the components on any page. A Server Component page can render Button, Image and ThemeModeToggle directly:
 
 ```tsx title="src/app/page.tsx"
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
   );
 }
 ```
 
-[Server Components](/docs/guides/server-components) covers the components that need a client file of their own, such as a Dialog with its open state.
+[Server Components](/docs/guides/server-components) covers the components that need a client file of their own, such as a AlertDialog with its open state.
 
 </Step>
 <Step>

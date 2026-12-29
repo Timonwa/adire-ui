@@ -1,0 +1,107 @@
+{
+  "name": "toolbar",
+  "components": [
+    {
+      "name": "Toolbar",
+      "description": "A named row of controls, such as the formatting buttons over an editor. It's the ARIA toolbar pattern: the whole row is one Tab stop, the arrow keys move between its controls, and Tab returns to the one used last. It takes buttons, toggle buttons with `pressed`, links and Selects; a text field inside keeps its own arrow keys.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The toolbar's accessible name"
+        },
+        {
+          "name": "orientation",
+          "type": "ToolbarOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "A row or a column, and which arrow keys move focus"
+        },
+        {
+          "name": "gap",
+          "type": "ToolbarGap",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"xs\"",
+          "description": "The space between the controls"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The controls"
+        },
+        {
+          "name": "onKeyDown",
+          "type": "KeyboardEventHandler<HTMLDivElement>",
+          "required": false,
+          "description": "The native key event"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    },
+    {
+      "name": "ToolbarSeparator",
+      "description": "A rule between groups of controls in a toolbar, across its direction.",
+      "props": [],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A row of formatting toggles and actions, with a separator between the groups.",
+      "code": "{}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "A column, where the up and down arrows move focus.",
+      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+    },
+    {
+      "name": "ArrowsMoveWithinOneTabStop",
+      "kind": "behavior",
+      "description": "One Tab stop: the arrows move between the controls, skipping a disabled one, and wrap."
+    },
+    {
+      "name": "HomeEndAndToggles",
+      "kind": "behavior",
+      "description": "Home and End jump to the ends, and a toggle inside still presses with Space."
+    },
+    {
+      "name": "SeparatorRunsAcross",
+      "kind": "behavior",
+      "description": "A separator reports the direction across the toolbar: vertical in a row."
+    },
+    {
+      "name": "TextFieldKeepsItsArrows",
+      "kind": "behavior",
+      "description": "A text field inside keeps its own arrow keys, so the caret moves and focus stays."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first control sits rightmost, and the left arrow moves to the next."
+    }
+  ]
+}

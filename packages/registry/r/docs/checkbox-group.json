@@ -1,0 +1,164 @@
+{
+  "name": "checkbox-group",
+  "components": [
+    {
+      "name": "CheckboxGroup",
+      "description": "A set of checkboxes that answer one question together, in a `<fieldset>` with its `<legend>`, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state while only some are ticked.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The question the checkboxes answer"
+        },
+        {
+          "name": "options",
+          "type": "readonly CheckboxGroupOption[]",
+          "required": true,
+          "description": "The checkboxes, in order"
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false,
+          "description": "The ticked values, to control the group"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "The values ticked at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false,
+          "description": "Called with the new list of ticked values"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the label"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name every checkbox submits under"
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Adds a box that ticks or clears every option"
+        },
+        {
+          "name": "tone",
+          "type": "CheckboxGroupTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color of a ticked box"
+        },
+        {
+          "name": "size",
+          "type": "CheckboxGroupSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The boxes and text size"
+        },
+        {
+          "name": "orientation",
+          "type": "CheckboxGroupOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "A column, or a row that wraps"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A fieldset of checkboxes that answer one question, with one ticked at first.",
+      "code": "{}"
+    },
+    {
+      "name": "WithSelectAll",
+      "kind": "example",
+      "description": "A box above the options ticks or clears them all, and shows mixed while some are ticked.",
+      "code": "{\n  args: { selectAllLabel: \"All dyes\" },\n}"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A hint and an error for the whole group.",
+      "code": "{\n  args: {\n    description: \"The dyes the cloth goes into, in any order.\",\n    error: \"Choose at least one dye.\",\n    defaultValue: [],\n  },\n}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "A row that wraps, for short options.",
+      "code": "{\n  args: { orientation: \"horizontal\" },\n}"
+    },
+    {
+      "name": "WithADisabledOption",
+      "kind": "example",
+      "description": "One option the reader can't change, here a dye that's sold out.",
+      "code": "{\n  args: {\n    options: [\n      ...DYES,\n      { value: \"henna\", label: \"Henna (sold out)\", disabled: true },\n    ],\n  },\n}"
+    },
+    {
+      "name": "ReportsTheListInOrder",
+      "kind": "behavior",
+      "description": "Ticking reports the full list in the options' order, whatever order the reader ticked in."
+    },
+    {
+      "name": "SelectAllTicksTheRest",
+      "kind": "behavior",
+      "description": "Select-all ticks every changeable box, shows mixed while some are ticked, and leaves a disabled one alone."
+    },
+    {
+      "name": "SubmitsEveryTickedValue",
+      "kind": "behavior",
+      "description": "Every ticked box submits its value under the group's `name`."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left each box sits at the right of its label."
+    }
+  ]
+}

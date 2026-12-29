@@ -1,5 +1,5 @@
 import { BookOpen, FileCode } from "lucide-react";
-import { ExternalLink } from "@/ui/base/external-link";
+import { Link } from "@/ui/base/link";
 import { GITHUB_URL, STORYBOOK_URL } from "@/lib/config";
 import type { ComponentEntry } from "@/lib/types";
 
@@ -16,23 +16,25 @@ const LINK =
 export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <ExternalLink
+      <Link
+        external
         href={`${GITHUB_URL}/blob/main/packages/registry/${entry.path}`}
         variant="none"
         className={LINK}
       >
         <FileCode aria-hidden="true" className="size-4" />
         Source
-      </ExternalLink>
+      </Link>
       {storybookPath && (
-        <ExternalLink
+        <Link
+          external
           href={`${STORYBOOK_URL}?path=/docs/${storybookPath}--docs`}
           variant="none"
           className={LINK}
         >
           <BookOpen aria-hidden="true" className="size-4" />
           Storybook
-        </ExternalLink>
+        </Link>
       )}
     </div>
   );

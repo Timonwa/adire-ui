@@ -1,0 +1,320 @@
+"use client";
+
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { Kbd } from "@/ui/base/kbd";
+import { Modal } from "@/ui/composites/modal";
+import { cn } from "@/lib/utils/cn";
+import { TEXT_CLASSES, type SelectOption, type Size } from "@/lib/utils/scales";
+import {
+  ListOption,
+  OPTION_PADDING,
+  flattenOptions,
+  getOptionText,
+  moveActiveOption,
+  scrollOptionIntoView,
+  type ListOptionSlots,
+} from "@/ui/composites/listbox-shared";
+
+/** A value of `size`: the search text and the commands' padding and text, from `xs` to `3xl`. */
+export type CommandMenuSize = Size;
+
+/** One command: an option with words to find it by, a shortcut to show and what it does. */
+export interface CommandMenuItem extends SelectOption {
+  /** More words the search matches, such as "colour" for a "Change the dye" command. */
+  keywords?: readonly string[];
+  /** The command's own keyboard shortcut, shown at its end, such as "⌘ D". Handling it is your app's job. */
+  shortcut?: ReactNode;
+  /** Runs when the reader chooses the command, before the menu closes. */
+  onSelect?: () => void;
+}
+
+/** Commands listed under one heading. */
+export interface CommandMenuGroup {
+  /** The group's heading. */
+  label: ReactNode;
+  /** The commands in the group, in order. */
+  options: readonly CommandMenuItem[];
+}
+
+/** The words CommandMenu shows and reads, so they can be in your app's language. */
+export interface CommandMenuLabels {
+  /** Shown when no command matches the search. */
+  empty: string;
+  /** The search field's accessible name. */
+  search: string;
+}
+
+/** The English words, which `labels` overrides one by one. */
+export const DEFAULT_COMMAND_MENU_LABELS: CommandMenuLabels = {
+  empty: "No commands found",
+  search: "Search commands",
+};
+
+/* The slots of each command's parts, which the shared list draws. */
+const OPTION_SLOTS: ListOptionSlots = {
+  option: {
+    /* One command in the list. */
+    "data-slot": "command-menu-item",
+  },
+  label: {
+    /* The command's label. */
+    "data-slot": "command-menu-item-label",
+  },
+  description: {
+    /* The command's second line, from its `description`. */
+    "data-slot": "command-menu-item-description",
+  },
+  indicator: {
+    /* The box at the command's end, empty since a command is run, not chosen. */
+    "data-slot": "command-menu-item-indicator",
+  },
+};
+
+function isGroup(
+  item: CommandMenuItem | CommandMenuGroup,
+): item is CommandMenuGroup {
+  return "options" in item;
+}
+
+/* A command matches when every typed word is in its text or keywords, in any order. */
+function matches(item: CommandMenuItem, words: readonly string[]): boolean {
+  const haystack = [getOptionText(item), ...(item.keywords ?? [])]
+    .join(" ")
+    .toLocaleLowerCase();
+  return words.every((word) => haystack.includes(word));
+}
+
+/** CommandMenu's props. */
+export interface CommandMenuProps {
+  /** Whether the menu is open. Set it from your own state, or let `shortcut` open it. */
+  open: boolean;
+  /** Called with `true` when `shortcut` opens the menu and `false` when it closes. Pass your state's setter. */
+  onOpenChange: (open: boolean) => void;
+  /** The commands, in order. Put a group in the array to list its commands under a heading. */
+  items: readonly (CommandMenuItem | CommandMenuGroup)[];
+  /** Called with a command's `value` when the reader chooses it, after its own `onSelect`. */
+  onSelect?: (value: string) => void;
+  /** Opens the menu when the reader presses this key with Cmd on a Mac or Ctrl elsewhere, such as `"k"`. */
+  shortcut?: string;
+  /**
+   * The menu's accessible name.
+   * @default "Command menu"
+   */
+  label?: string;
+  /** The text in the search field while it's empty. */
+  placeholder?: string;
+  /** Sets the search text and the commands' padding and text. */
+  size?: CommandMenuSize;
+  /** The words CommandMenu shows and reads, merged over `DEFAULT_COMMAND_MENU_LABELS`. */
+  labels?: Partial<CommandMenuLabels>;
+  /** Classes for the panel. */
+  className?: string;
+}
+
+/**
+ * A command palette: a search field over a list of commands in a modal, such as "New
+ * pattern" or "Go to orders". Typing narrows the list by each word, the arrows move, and
+ * Enter runs the command and closes the menu. `shortcut` opens it from anywhere.
+ */
+export function CommandMenu({
+  open,
+  onOpenChange,
+  items,
+  onSelect,
+  shortcut,
+  label = "Command menu",
+  placeholder = "Type a command or search…",
+  size = "md",
+  labels,
+  className,
+}: CommandMenuProps) {
+  const words = { ...DEFAULT_COMMAND_MENU_LABELS, ...labels };
+  const listId = `${useId()}-list`;
+  const listRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const shown = items.flatMap(
+    (item): (CommandMenuItem | CommandMenuGroup)[] => {
+      if (!isGroup(item)) return matches(item, terms) ? [item] : [];
+      const kept = item.options.filter((option) => matches(option, terms));
+      return kept.length > 0 ? [{ ...item, options: kept }] : [];
+    },
+  );
+  const commands = flattenOptions(shown);
+  /* Kept in range as the list narrows, so Enter always has a command to run. */
+  const active = Math.min(activeIndex, Math.max(commands.length - 1, 0));
+
+  useEffect(() => {
+    scrollOptionIntoView(listRef.current, active);
+  }, [active]);
+
+  const onShortcut = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (
+      shortcut &&
+      event.key.toLowerCase() === shortcut.toLowerCase() &&
+      (event.metaKey || event.ctrlKey)
+    ) {
+      event.preventDefault();
+      onOpenChange(!open);
+    }
+  });
+  useEffect(() => {
+    const listener = (event: globalThis.KeyboardEvent) => onShortcut(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const close = () => {
+    onOpenChange(false);
+    setQuery("");
+    setActiveIndex(0);
+  };
+
+  const run = (index: number) => {
+    const command = commands[index];
+    if (!command || command.disabled) return;
+    command.onSelect?.();
+    onSelect?.(command.value);
+    close();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const moved = moveActiveOption(commands, active, event.key);
+    /* Home and End stay with the text, so the reader can edit the search. */
+    if (moved !== null && event.key !== "Home" && event.key !== "End") {
+      event.preventDefault();
+      setActiveIndex(Math.max(moved, 0));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      run(active);
+    }
+  };
+
+  const renderCommand = (command: CommandMenuItem) => {
+    const index = commands.indexOf(command);
+    return (
+      <ListOption
+        key={command.value}
+        option={command}
+        index={index}
+        listId={listId}
+        isActive={index === active}
+        isSelected={false}
+        size={size}
+        slots={OPTION_SLOTS}
+        end={
+          command.shortcut != null ? <Kbd>{command.shortcut}</Kbd> : undefined
+        }
+        onChoose={() => run(index)}
+        onHover={() => setActiveIndex(index)}
+      />
+    );
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      label={label}
+      padded={false}
+      width="md"
+      /* Near the top rather than centered, so the list grows down without the field moving. */
+      className={cn("mt-[12vh] self-start", className)}
+    >
+      <div
+        /* The search field and the commands under it. */
+        data-slot="command-menu"
+        className={cn("flex flex-col", TEXT_CLASSES[size])}
+      >
+        <input
+          /* The search field, a combobox whose list is always open. */
+          data-slot="command-menu-search"
+          data-initial-focus=""
+          type="text"
+          role="combobox"
+          aria-label={words.search}
+          aria-autocomplete="list"
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-activedescendant={
+            commands[active] ? `${listId}-${active}` : undefined
+          }
+          autoComplete="off"
+          placeholder={placeholder}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActiveIndex(0);
+          }}
+          onKeyDown={handleKeyDown}
+          className={cn(
+            /* The panel draws the frame, so the field is a bare line with a rule under it. */
+            "w-full rounded-none border-0 border-b border-border bg-transparent pe-12 shadow-none focus:border-border focus:shadow-none focus:ring-0 focus:outline-hidden",
+            OPTION_PADDING[size],
+            "py-3",
+          )}
+        />
+        <div
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          /* The commands that match the search. */
+          data-slot="command-menu-list"
+          aria-label={label}
+          className="max-h-80 overflow-y-auto p-1"
+        >
+          {shown.map((item, groupIndex) => {
+            if (!isGroup(item)) return renderCommand(item);
+            const groupId = `${listId}-group-${groupIndex}`;
+            return (
+              <div
+                key={groupId}
+                role="group"
+                aria-labelledby={groupId}
+                /* Commands under one heading. */
+                data-slot="command-menu-group"
+                className={
+                  groupIndex > 0
+                    ? "mt-1 border-t border-border pt-1"
+                    : undefined
+                }
+              >
+                <div
+                  id={groupId}
+                  /* The group's heading, which names it. */
+                  data-slot="command-menu-group-label"
+                  className={cn(
+                    "font-medium text-muted text-xs",
+                    OPTION_PADDING[size],
+                  )}
+                >
+                  {item.label}
+                </div>
+                {item.options.map(renderCommand)}
+              </div>
+            );
+          })}
+        </div>
+        {commands.length === 0 && (
+          <p
+            /* The message shown when nothing matches. */
+            data-slot="command-menu-empty"
+            role="status"
+            className={cn(
+              "text-center text-muted",
+              OPTION_PADDING[size],
+              "py-6",
+            )}
+          >
+            {words.empty}
+          </p>
+        )}
+      </div>
+    </Modal>
+  );
+}

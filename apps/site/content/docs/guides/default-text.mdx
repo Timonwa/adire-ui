@@ -9,20 +9,20 @@ The words an Adire UI component shows or announces on its own, such as a close b
 
 A component's own text comes in through three kinds of prop, and its props table lists each one with its default:
 
-- **A prop ending in `Label`**, such as Dialog's `confirmLabel` or SearchInput's `clearLabel`, holds one string.
-- **A `labels` object**, such as ThemeToggle's or PhotoGrid's, holds a set of strings. You pass only the ones you change, and the rest keep their defaults.
-- **A function**, such as PhotoGrid's `labels.openPhoto` or UsageMeter's `amountLabel`, builds text around a number, so your language's word order and plurals stay yours.
+- **A prop ending in `Label`**, such as AlertDialog's `confirmLabel` or SearchInput's `clearLabel`, holds one string.
+- **A `labels` object**, such as ThemeModeToggle's or PhotoGrid's, holds a set of strings. You pass only the ones you change, and the rest keep their defaults.
+- **A function**, such as PhotoGrid's `labels.openPhoto` or Meter's `amountLabel`, builds text around a number, so your language's word order and plurals stay yours.
 
-Text you pass as content, such as a Button's `children` or a Dialog's `title`, has no default. It's already yours.
+Text you pass as content, such as a Button's `children` or an AlertDialog's `title`, has no default. It's already yours.
 
 ## Change one label
 
-Pass the prop on the use you're changing. This Dialog asks before deleting a pattern, so its buttons say what they do instead of "Confirm" and "Cancel":
+Pass the prop on the use you're changing. This AlertDialog asks before deleting a pattern, so its buttons say what they do instead of "Confirm" and "Cancel":
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Dialog } from "@/ui/components/dialog";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
 
 export default function DeleteThePattern() {
   const [open, setOpen] = useState(false);
@@ -30,9 +30,9 @@ export default function DeleteThePattern() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Delete the pattern</Button>
-      <Dialog
+      <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Delete the Olokun pattern?"
         description="Dyers can't order cloth in it anymore."
         tone="danger"
@@ -49,11 +49,11 @@ A label is also an accessible name. When a control shows only an icon, such as a
 
 ## Translate a component
 
-Pass every label in your app's language. This Pagination uses French names for its previous and next buttons, and French text between them through `summary`:
+Pass every label in your app's language. This Pagination passes French names for its previous and next buttons, and French text between them, through `labels`:
 
 ```tsx preview
 import { useState } from "react";
-import { Pagination } from "@/ui/components/pagination";
+import { Pagination } from "@/ui/composites/pagination";
 
 export default function PagesInFrench() {
   const [page, setPage] = useState(3);
@@ -63,9 +63,11 @@ export default function PagesInFrench() {
       <Pagination
         variant="summary"
         label="Pages des motifs"
-        previousLabel="Page précédente"
-        nextLabel="Page suivante"
-        summary={(current, total) => `Page ${current} sur ${total}`}
+        labels={{
+          previous: "Page précédente",
+          next: "Page suivante",
+          summary: (current, total) => `Page ${current} sur ${total}`,
+        }}
         page={page}
         pageCount={12}
         onPageChange={setPage}
@@ -92,20 +94,20 @@ A label that holds a count is a function, so you decide the word order and the p
 />
 ```
 
-UsageMeter works the same way with `amountLabel`, which gets the used and limit amounts already formatted, and `overLabel`, which gets the amount over the limit. DataTable's `labels.results` gets the number of results after a search or filter. Breadcrumbs takes `expandLabel` as a finished string, so you build it with the count of hidden levels yourself.
+Meter works the same way with `amountLabel`, which gets the used and limit amounts already formatted, and `overLabel`, which gets the amount over the limit. DataTable's `labels.results` gets the number of results after a search or filter. Breadcrumbs' `expandLabel` gets the number of hidden levels, and AvatarGroup's `remainingLabel` the number of faces not shown.
 
 ## Format numbers for your locale
 
 Components that show a number format it in `en-US` by default, such as "1,250". Where a component takes a formatter, pass one for your locale:
 
-- **[Slider](/docs/components/slider)** takes `formatValue`.
-- **[RangeSlider](/docs/components/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
-- **[UsageMeter](/docs/components/usage-meter)** takes `formatValue`.
+- **[Slider](/docs/composites/slider)** takes `formatValue`.
+- **[RangeSlider](/docs/composites/range-slider)** takes `formatValue` for the shown values and `formatFieldValue` for its number fields.
+- **[Meter](/docs/composites/meter)** takes `formatValue`.
 
 [`formatNumberWithLocale`](/docs/utilities/number) from Adire UI's `number` utility takes a `locale` and any `Intl.NumberFormat` option:
 
 ```tsx
-import { Slider } from "@/ui/components/slider";
+import { Slider } from "@/ui/composites/slider";
 import { formatNumberWithLocale } from "@/lib/utils/number";
 
 <Slider
@@ -123,7 +125,7 @@ import { formatNumberWithLocale } from "@/lib/utils/number";
 />;
 ```
 
-The range under [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid), such as "1–10 of 240", is replaced as a whole through `rangeLabel`. [Pagination](/docs/components/pagination)'s text between its controls comes from `summary`, a function given the page and the page count.
+The range under [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid), such as "1–10 of 240", comes from `labels.range`, a function given the first row, the last and the total. [Pagination](/docs/composites/pagination)'s text between its controls comes from `labels.summary`, a function given the page and the page count.
 
 ## Change the text for your whole app
 
@@ -132,13 +134,18 @@ Passing the same labels on every use repeats them. There are two ways to set the
 - **Wrap the component** in a file of your own that passes your labels, and use the wrapper everywhere. The labels can come from your translation library or from constants. This keeps Adire UI's file as it was installed, so an [update](/docs/get-started/install-and-update) replaces it with no merge conflicts.
 - **Edit the defaults in the installed file.** Each component is your own code in your `ui` folder. Changing a default there, such as Toast's `closeLabel = "Close"`, changes every use.
 
-A wrapper that sets Dialog's buttons in French:
+A wrapper that sets AlertDialog's buttons in French:
 
 ```tsx title="components/app-dialog.tsx"
-import { Dialog, type DialogProps } from "@/ui/components/dialog";
+import {
+  AlertDialog,
+  type AlertDialogProps,
+} from "@/ui/composites/alert-dialog";
 
-export function AppDialog(props: DialogProps) {
-  return <Dialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />;
+export function AppDialog(props: AlertDialogProps) {
+  return (
+    <AlertDialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />
+  );
 }
 ```
 
@@ -148,9 +155,9 @@ Props passed to `AppDialog` still win, because they come after the defaults.
 
 A few strings are written into the component's file with no prop for them. To change them, edit the file:
 
-- **[ExternalLink](/docs/base/external-link)** adds "(opens in new tab)" for screen readers. `announceNewTab={false}` removes it when your link text already says so.
-- **[Modal](/docs/components/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
-- **[DataTable](/docs/components/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
+- **[Link](/docs/base/link)** with `external` adds "(opens in new tab)" for screen readers, through `newTabLabel`. Pass `""` when your link text already says so.
+- **[Modal](/docs/composites/modal)** names its panel "Content" when you give it neither `label` nor `labelledBy`. Pass either one and this name never applies.
+- **[DataTable](/docs/composites/data-table)** shows "N of M selected" while rows are selected, and names its page controls with your `caption` plus "pages".
 
 ## Next steps
 

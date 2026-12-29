@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/field.stories";
+import * as stories from "@/ui/composites/field.stories";
 import { cleanup, render } from "./render";
 
 const { Default, WithDescriptionAndError, Required } = composeStories(stories);
@@ -40,7 +40,8 @@ it("reads the description and the error with the control, and marks it invalid",
   await expect(phrases[1]).toBe(
     "combobox, Rows per page, Applies to every list of palettes. Choose a page size., has popup listbox, not expanded, 1 control, invalid",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads required from the control", async () => {

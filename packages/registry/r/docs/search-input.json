@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "SearchInput",
-      "description": "A native `type=\"search\"` input with a magnifier at its start, a clear button once it holds text, and a spinner while results load. The clear button needs a controlled `value` and `onClear`.",
+      "description": "A native `type=\"search\"` input with a magnifier at its start, a clear button once it holds text, and a spinner while results load. The clear button and Escape empty it, controlled or not.",
       "props": [
         {
           "name": "description",
@@ -44,7 +44,13 @@
           "name": "onClear",
           "type": "() => void",
           "required": false,
-          "description": "Called when the clear button is pressed; shows the button while the controlled `value` holds text"
+          "description": "Called after the field is cleared, by the clear button or by Escape"
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the text when the reader presses Enter"
         },
         {
           "name": "clearLabel",
@@ -111,8 +117,8 @@
     {
       "name": "WithError",
       "kind": "example",
-      "description": "The message is announced and the field is marked invalid.",
-      "code": "{\n  args: { error: \"Enter at least two characters.\" },\n  render: (args) => <ControlledSearch {...args} initialValue=\"j\" />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"searchbox\")).toHaveAttribute(\n      \"aria-invalid\",\n      \"true\",\n    );\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Enter at least two characters.\",\n    );\n  },\n}"
+      "description": "The message reaches the field as its description, and the field is marked invalid.",
+      "code": "{\n  args: { error: \"Enter at least two characters.\" },\n  render: (args) => <ControlledSearch {...args} initialValue=\"j\" />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"searchbox\")).toHaveAttribute(\n      \"aria-invalid\",\n      \"true\",\n    );\n    /* Described, not live: the app moves focus to the field on submit (#142). */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    await expect(\n      canvas.getByText(\"Enter at least two characters.\"),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "Disabled",
@@ -136,7 +142,7 @@
       "name": "ErrorWithoutAVisibleLabel",
       "kind": "example",
       "description": "Named by aria-label alone, it still shows its error and is marked invalid.",
-      "code": "{\n  args: {\n    label: undefined,\n    \"aria-label\": \"Find\",\n    error: \"Type at least two letters.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"searchbox\", { name: \"Find\" }),\n    ).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Type at least two letters.\",\n    );\n  },\n}"
+      "code": "{\n  args: {\n    label: undefined,\n    \"aria-label\": \"Find\",\n    error: \"Type at least two letters.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"searchbox\", { name: \"Find\" }),\n    ).toHaveAttribute(\"aria-invalid\", \"true\");\n    /* Described, not live: the app moves focus to the field on submit (#142). */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    await expect(canvas.getByText(\"Type at least two letters.\")).toBeVisible();\n  },\n}"
     },
     {
       "name": "ClearsByKeyboard",
@@ -152,6 +158,21 @@
       "name": "FocusStaysWhenLoadingStarts",
       "kind": "behavior",
       "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
+    },
+    {
+      "name": "ClearsWhenUncontrolled",
+      "kind": "behavior",
+      "description": "Uncontrolled, the clear button still appears with text and empties the field."
+    },
+    {
+      "name": "EscapeClears",
+      "kind": "behavior",
+      "description": "Escape empties a field with text; on an empty field it does nothing."
+    },
+    {
+      "name": "EnterSubmits",
+      "kind": "behavior",
+      "description": "Enter hands the text to `onSubmit`, such as to run the search."
     },
     {
       "name": "RightToLeft",

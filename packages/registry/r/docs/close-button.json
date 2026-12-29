@@ -1,0 +1,148 @@
+{
+  "name": "close-button",
+  "components": [
+    {
+      "name": "CloseButton",
+      "description": "The button that closes or dismisses something, such as a panel, a banner or a toast: a ghost IconButton with an ✕ and the name \"Close\". Use one close control everywhere, so every panel closes the same way.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\"",
+          "description": "The button's accessible name, such as a translation of `Close`"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": "An ✕ drawn in the text color",
+          "description": "The icon, in place of the ✕"
+        },
+        {
+          "name": "size",
+          "type": "IconButtonSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\"",
+          "description": "The square's side and the icon's size together"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`."
+        },
+        {
+          "name": "radius",
+          "type": "IconButtonRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "description": "The corners. `full` makes a round button."
+        },
+        {
+          "name": "variant",
+          "type": "IconButtonVariant",
+          "values": [
+            "solid",
+            "surface",
+            "soft",
+            "outline",
+            "ghost",
+            "link"
+          ],
+          "required": false,
+          "description": "How much the button stands out. `ghost` suits a close or toolbar button."
+        },
+        {
+          "name": "tone",
+          "type": "IconButtonTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"neutral\"",
+          "description": "The color family. Use `danger` for an action that deletes something."
+        },
+        {
+          "name": "edge",
+          "type": "IconButtonEdge",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "description": "Pulls the button out by the space around its icon on one side, so the icon lines up with\nthe text above or below it, such as a close button at the end of a heading row."
+        },
+        {
+          "name": "onClick",
+          "type": "MouseEventHandler<HTMLButtonElement>",
+          "required": false,
+          "description": "Called when the button is pressed"
+        }
+      ],
+      "passesThrough": [
+        "button"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The ✕ button that closes a panel, named \"Close\".",
+      "code": "{}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size, matching IconButton's steps.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <CloseButton\n          {...args}\n          key={size}\n          size={size}\n          label={`Close, ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "SpecificLabel",
+      "kind": "example",
+      "description": "A label that says what closes, for a page with more than one panel open.",
+      "code": "{\n  args: { label: \"Close the price list\" },\n}"
+    },
+    {
+      "name": "KeyboardCloses",
+      "kind": "behavior",
+      "description": "Tab reaches it, it's named \"Close\", and Enter presses it."
+    },
+    {
+      "name": "DoesNotSubmit",
+      "kind": "behavior",
+      "description": "It never submits a form it sits in, since its type is \"button\"."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the button keeps its ✕; placed at the end of a row, it sits at the left."
+    }
+  ]
+}

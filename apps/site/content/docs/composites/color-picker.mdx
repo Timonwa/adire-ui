@@ -1,0 +1,205 @@
+---
+title: "ColorPicker"
+description: "A color field with the browser's own color picker, a hex field to type a code into, and optional swatches to pick in one press, all showing the same color."
+---
+
+```tsx preview
+import { ColorPicker } from "@/ui/composites/color-picker";
+
+const DYES = [
+  { color: "#1e3a8a", label: "Indigo" },
+  { color: "#9a3412", label: "Camwood" },
+  { color: "#a16207", label: "Kola nut" },
+];
+
+export default function ThreadColor() {
+  return (
+    <ColorPicker label="Thread color" defaultValue="#1e3a8a" swatches={DYES} />
+  );
+}
+```
+
+## Install
+
+<Install item="color-picker" />
+
+## Usage
+
+Import ColorPicker from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ColorPicker } from "@/ui/composites/color-picker";
+```
+
+Pass a `label`, and read the color from `onValueChange`:
+
+```tsx
+<ColorPicker label="Thread color" onValueChange={(color) => setThread(color)} />
+```
+
+ColorPicker is a `<fieldset>` with `label` as its legend. The browser's own color picker opens the platform's chooser, and the hex field beside it takes a code typed with or without `#`, in three or six digits, committed when the reader presses <kbd>Enter</kbd> or leaves the field. Text that isn't a color is marked invalid while typed, and leaving the field puts the color back. `onValueChange` reports the color as lowercase `#rrggbb`. To keep it in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use ColorPicker when the reader can choose any color, such as a thread or a brand color. These do nearby jobs:
+
+- **[SwatchPicker](/docs/base/swatch-picker)** chooses one of a fixed set of colors, with nothing to type.
+- **[Input](/docs/base/input)** takes a color code as plain text, with no picker.
+
+## Examples
+
+### Offer swatches
+
+`swatches` adds colors to pick in one press, under the fields, each with a `color` as a hex code and a `label` that names it. The swatch matching the color shows as pressed, and choosing another color in the picker or the hex field moves it off:
+
+```tsx preview
+import { ColorPicker } from "@/ui/composites/color-picker";
+
+export default function Swatches() {
+  return (
+    <ColorPicker
+      label="Dye"
+      defaultValue="#9a3412"
+      swatches={[
+        { color: "#1e3a8a", label: "Indigo" },
+        { color: "#9a3412", label: "Camwood" },
+        { color: "#14532d", label: "Leaf green" },
+      ]}
+    />
+  );
+}
+```
+
+### Add a hint and an error
+
+`description` adds a hint under the fields, and `error` a message under it, which marks the hex field invalid. Both reach the group through `aria-describedby`:
+
+```tsx preview
+import { ColorPicker } from "@/ui/composites/color-picker";
+
+export default function HintAndError() {
+  return (
+    <ColorPicker
+      label="Thread color"
+      defaultValue="#a16207"
+      description="The color the pattern is stitched in."
+      error="Choose a darker thread."
+    />
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the color as `#rrggbb` through a hidden input:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { ColorPicker } from "@/ui/composites/color-picker";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get("thread")));
+      }}
+    >
+      <ColorPicker label="Thread color" name="thread" defaultValue="#1e3a8a" />
+      <Button type="submit">Save the thread</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the legend starts at the right and the picker sits at the right of the hex field. The hex code itself still reads left to right.
+
+This example's Arabic text says "Thread color", with `lang="ar"` so screen readers pronounce it in Arabic. `labels` names the fields in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ColorPicker } from "@/ui/composites/color-picker";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ColorPicker
+        label="لون الخيط"
+        defaultValue="#1e3a8a"
+        labels={{ picker: "اختر لونًا", hex: "رمز اللون", swatches: "عينات" }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return <ColorPicker label="Thread color" defaultValue="#1e3a8a" />;
+}
+```
+
+## Accessibility
+
+ColorPicker handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a `<fieldset>` with `label` as its `<legend>`, so a screen reader reads what the color is for on entering it.
+- The picker is the browser's own color input, so its chooser and keys come from the platform. The hex field gives screen-reader and keyboard readers an exact way to set the color without it.
+- Each field has its own name from `labels`, and the swatches are a [SwatchPicker](/docs/base/swatch-picker), each named by its `label` and pressed while it matches.
+- Text that isn't a color sets `aria-invalid` on the hex field while it's typed.
+
+Your part:
+
+- Write a `label` that says what the color is for.
+- Give every swatch a `label` that names the color, such as "Indigo", since a color alone can't be read.
+- Pass `labels` in your app's language.
+
+### Keyboard
+
+| Key                                | What it does                                           |
+| ---------------------------------- | ------------------------------------------------------ |
+| <kbd>Tab</kbd>                     | Moves to the picker, the hex field, then the swatches. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the browser's color chooser from the picker.     |
+| <kbd>Enter</kbd>                   | Commits a typed hex code.                              |
+| Arrow keys                         | Move between the swatches, as in SwatchPicker.         |
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every color picker, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to widen the hex field:
+
+```css
+[data-slot="color-picker-hex"] {
+  width: 10rem;
+}
+```
+
+ColorPicker is your own file in `ui/composites/color-picker.tsx`, so you can also edit it directly. Its fields read [Input's tokens](/docs/base/input#tokens), and its swatches SwatchPicker's.
+
+## API reference
+
+### Props
+
+<PropsTable item="color-picker" />
+
+### Slots
+
+<SlotsTable item="color-picker" />
+
+### Types and exports
+
+<TypesAndExports item="color-picker" />
+
+## Related
+
+<Cards>
+  <Card title="SwatchPicker" href="/docs/base/swatch-picker">
+    One of a fixed set of colors.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    A color code as plain text.
+  </Card>
+</Cards>

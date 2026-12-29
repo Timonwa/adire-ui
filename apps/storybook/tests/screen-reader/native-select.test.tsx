@@ -43,7 +43,8 @@ it("reads the error after the name and marks the field invalid", async () => {
   await expect(phrases[1]).toBe(
     "combobox, Workshop city, Pick a city to continue., has popup listbox, not expanded, invalid",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own. */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads a loading field as busy and unavailable", async () => {

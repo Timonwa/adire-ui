@@ -1,0 +1,95 @@
+{
+  "name": "menubar",
+  "components": [
+    {
+      "name": "Menubar",
+      "description": "A row of menus, as at the top of an editor: File, Edit, View. It's the ARIA menubar pattern: one Tab stop, the left and right arrows move along the bar, Down, Enter or Space opens a menu, and with one open, the arrows and the pointer move to the next.",
+      "props": [
+        {
+          "name": "menus",
+          "type": "readonly MenubarMenu[]",
+          "required": true,
+          "description": "The menus, in order along the bar"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The bar's accessible name"
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: MenuItem) => void",
+          "required": false,
+          "description": "Called with the item chosen in any menu"
+        },
+        {
+          "name": "size",
+          "type": "MenubarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The bar's and menus' size"
+        },
+        {
+          "name": "radius",
+          "type": "MenubarRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The menus' corners"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A bar of menus, as at the top of a pattern editor, with one turned off.",
+      "code": "{}"
+    },
+    {
+      "name": "ArrowsMoveAlongTheBar",
+      "kind": "behavior",
+      "description": "One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap."
+    },
+    {
+      "name": "OpenMenusMoveWithTheArrows",
+      "kind": "behavior",
+      "description": "Down opens a menu onto its first item; with one open, the arrow moves to the next menu, open."
+    },
+    {
+      "name": "ChoosingReturnsToTheBar",
+      "kind": "behavior",
+      "description": "Choosing an item runs it, closes the menu and returns focus to the bar."
+    },
+    {
+      "name": "HoverMovesTheOpenMenu",
+      "kind": "behavior",
+      "description": "With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first menu sits rightmost, and the left arrow moves to the next."
+    }
+  ]
+}

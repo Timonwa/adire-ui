@@ -22,6 +22,7 @@
           "type": "AlertVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline"
           ],
@@ -88,15 +89,14 @@
             "assertive"
           ],
           "required": false,
-          "default": "\"assertive\" for a danger alert that scrolls into view, \"off\" otherwise",
+          "default": "\"assertive\" for a danger alert with `reveal`, \"off\" otherwise",
           "description": "How a screen reader announces the alert when it appears; danger alerts default to assertive"
         },
         {
           "name": "reveal",
           "type": "boolean",
           "required": false,
-          "default": "true for `tone=\"danger\"`, false otherwise",
-          "description": "Scrolls the alert into view when it appears, so an error below the fold is seen."
+          "description": "Scrolls the alert into view when it appears, such as an error from a form submitted\nbelow the fold. A danger alert that reveals itself also announces, unless `live` says otherwise."
         },
         {
           "name": "icon",
@@ -112,10 +112,10 @@
           "description": "Buttons or links under the message. A Button here takes the alert's tone unless it sets its own."
         },
         {
-          "name": "onClose",
-          "type": "() => void",
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
           "required": false,
-          "description": "Shows a close button and runs when it's pressed. Removing the alert is your code's job;\nwhen it goes with focus inside, focus moves to the next control after it, or the one before."
+          "description": "Shows a close button, and is called with `false` when it's pressed. Removing the alert is\nyour code's job; when it goes with focus inside, focus moves to the next control after it, or the one before."
         },
         {
           "name": "closeLabel",
@@ -171,7 +171,7 @@
       "name": "Dismissible",
       "kind": "example",
       "description": "Dismissible only when the message is not load-bearing: nothing the reader must act on should be closable.",
-      "code": "{\n  args: { onClose: fn(), title: \"Heads up\", tone: \"warning\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const dismiss = canvas.getByRole(\"button\", { name: \"Close\" });\n    await userEvent.click(dismiss);\n    await expect(args.onClose).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "{\n  args: { onOpenChange: fn(), title: \"Heads up\", tone: \"warning\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const dismiss = canvas.getByRole(\"button\", { name: \"Close\" });\n    await userEvent.click(dismiss);\n    await expect(args.onOpenChange).toHaveBeenCalledOnce();\n  },\n}"
     },
     {
       "name": "WithActions",
@@ -195,13 +195,13 @@
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix. Only the four semantic tones carry a default icon: primary, secondary and neutral have no meaning of their own to signal.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <Alert {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Alert>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {ALERT_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <Alert {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Alert>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Padding, icon and text together. Match the density of what the alert sits inside.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Alert {...args} key={size} size={size} onClose={fn()}>\n          {`Size ${size}`}\n        </Alert>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Alert {...args} key={size} size={size} onOpenChange={fn()}>\n          {`Size ${size}`}\n        </Alert>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Radii",
@@ -226,9 +226,9 @@
       "description": "The dismiss control is reachable and fires from the keyboard, not just a click."
     },
     {
-      "name": "DangerScrollsIntoView",
+      "name": "DangerScrollsOnlyWithReveal",
       "kind": "behavior",
-      "description": "A danger alert scrolls itself into view when it appears, so an error below the fold is seen."
+      "description": "A danger alert stays where it is unless it has `reveal`, so an error already on the page at load, or on a navigation back, never jumps the page. With `reveal`, it scrolls itself into view."
     },
     {
       "name": "OnlyRevealedAlertsScroll",
@@ -241,14 +241,14 @@
       "description": "A button that sets its own tone keeps it; one that doesn't takes the alert's."
     },
     {
-      "name": "DangerAnnouncesAssertively",
+      "name": "RevealedDangerAnnouncesAssertively",
       "kind": "behavior",
-      "description": "A danger alert with no `live` set interrupts, as an error should."
+      "description": "A danger alert with `reveal` and no `live` set interrupts, as an error after a submit should; without `reveal` it stays quiet, like any alert already on the page."
     },
     {
       "name": "RefReachesTheAlert",
       "kind": "behavior",
-      "description": "A ref reaches the alert, and a danger alert still scrolls itself into view."
+      "description": "A ref reaches the alert, and a revealed alert still scrolls itself into view."
     },
     {
       "name": "IconCentersOnTheFirstLine",

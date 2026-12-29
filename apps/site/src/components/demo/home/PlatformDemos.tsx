@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Accordion } from "@/ui/components/accordion";
-import { Dialog } from "@/ui/components/dialog";
-import { Popover } from "@/ui/components/popover";
+import { Accordion } from "@/ui/composites/accordion";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+import { Popover } from "@/ui/composites/popover";
 import { Stage } from "../Stage";
 import { usePreviewFrame } from "../use-preview-frame";
 
@@ -25,9 +25,9 @@ export function PlatformDialogDemo() {
       >
         Open a dialog
       </Button>
-      <Dialog
+      <AlertDialog
         open={isOpen}
-        onClose={() => setIsOpen(false)}
+        onOpenChange={setIsOpen}
         title="A native dialog"
         description="The browser keeps focus inside and closes it on Esc."
         confirmLabel="Close"

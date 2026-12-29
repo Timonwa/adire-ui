@@ -4,7 +4,7 @@ import { createContext, use, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { PanelLeftOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
-import { Drawer } from "@/ui/components/drawer";
+import { Drawer } from "@/ui/composites/drawer";
 import type { DocsNav } from "@/lib/types";
 import { getSidebar, getSidebarTitle } from "@/lib/utils";
 import { DocsSidebar, normalizePath } from "@/ui/blocks/DocsSidebar";
@@ -72,7 +72,7 @@ export function DocsLayout({
       </div>
       <Drawer
         open={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        onOpenChange={setIsDrawerOpen}
         title={title}
         edge="start"
         depth="sm"

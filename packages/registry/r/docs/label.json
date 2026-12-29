@@ -47,6 +47,12 @@
           "description": "The id of the control the caption names"
         },
         {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the `<label>` element itself"
+        },
+        {
           "name": "children",
           "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
           "required": false,
@@ -87,6 +93,11 @@
       "name": "RequiredMarkerIsNotAnnounced",
       "kind": "behavior",
       "description": "The asterisk is a visual marker only: the field's name stays the label's words and never gains a stray \"*\". What makes a field required for assistive tech is `required` on the control itself, which is why the marker alone is not enough."
+    },
+    {
+      "name": "ClassNameOnTheLabel",
+      "kind": "behavior",
+      "description": "`className` lands on the `<label>`, the element that carries the `label` slot and `htmlFor`."
     },
     {
       "name": "RightToLeft",

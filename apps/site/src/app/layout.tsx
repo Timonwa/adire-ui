@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
 
 // Themes load no fonts; the theme's font stacks read these variables.
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
    preview frames load globals.css (the landing demos) or demo.css (the builder and Themes frames). */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // ThemeScript sets data-mode and color-scheme on <html> before React hydrates.
+    // ThemeModeScript sets data-mode and color-scheme on <html> before React hydrates.
     // Tells Next.js 16 the smooth scrolling is base.css's, so it turns it off and jumps a new page to the top.
     <html
       lang="en"
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
+        <ThemeModeScript />
       </head>
       {/* Browser extensions (Grammarly, ColorZilla) add attributes to <body> before hydration;
           this covers <body>'s own attributes only, not its children. */}

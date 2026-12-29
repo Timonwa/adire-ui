@@ -204,7 +204,7 @@ Render the toggle where readers look for it. `variant="button"` is one icon butt
 ```tsx
 // src/app/page.tsx
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeToggle } from "@/ui/composites/theme-toggle";
 
 export default function Home() {
   return (

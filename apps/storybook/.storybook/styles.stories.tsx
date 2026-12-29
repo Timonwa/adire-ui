@@ -8,7 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/ui/components/card";
+} from "@/ui/composites/card";
 import { Page, Section } from "./foundation-shared";
 
 /* Storybook-only: an app's theme holds one style, but the generated preview

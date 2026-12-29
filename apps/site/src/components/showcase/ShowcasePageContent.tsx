@@ -1,4 +1,4 @@
-import { ExternalLink } from "@/ui/base/external-link";
+import { Link } from "@/ui/base/link";
 import { Image } from "@/ui/base/image";
 import { DocsDescription, DocsTitle } from "@/ui/base/docs";
 import {
@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardImage,
   CardTitle,
-} from "@/ui/components/card";
+} from "@/ui/composites/card";
 import { GITHUB_URL } from "@/lib/config";
 import { listShowcaseProjects } from "@/lib/server";
 
@@ -56,13 +56,14 @@ export function ShowcasePageContent() {
       </ul>
       <p className="mt-12 text-muted">
         Built something with Adire UI?{" "}
-        <ExternalLink
+        <Link
+          external
           href={`${GITHUB_URL}/tree/main/apps/site/content/showcase`}
           variant="none"
           className={LINK}
         >
           Add your project
-        </ExternalLink>
+        </Link>
         .
       </p>
     </div>

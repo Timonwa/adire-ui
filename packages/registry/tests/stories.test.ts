@@ -6,7 +6,7 @@ import { GAPS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 /* The story conventions, as checks. Each of these caught something real when it was a
    one-off script; here they keep it caught. */
 
-const DIRS = ["src/base", "src/components"];
+const DIRS = ["src/base", "src/composites"];
 const files = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter((file) => file.endsWith(".stories.tsx"))
@@ -24,25 +24,38 @@ const GROUPS = [
   "Overlay",
 ];
 
-it("finds a story file for every component", () => {
-  const components = DIRS.flatMap((dir) =>
-    readdirSync(dir).filter(
-      (file) =>
-        file.endsWith(".tsx") &&
-        !file.endsWith(".stories.tsx") &&
-        /* Shared seams are exercised through the blocks that run on them, and
-				   theme-script and theme-mode-provider render nothing of their own, so
-				   each has a unit test instead of a visual one. */
-        !file.endsWith("-shared.tsx") &&
-        file !== "theme-script.tsx" &&
-        file !== "theme-mode-provider.tsx",
+/* Each component item's own file, from both manifests. A support file (`"meta": { "support":
+   true }`) or an item's second file is exercised through the components that use it. */
+type ManifestItem = {
+  type: string;
+  files?: { path: string }[];
+  meta?: { support?: boolean };
+};
+const componentFiles = ["registry.json", "firebase/registry.json"].flatMap(
+  (manifest) =>
+    (JSON.parse(read(manifest)) as { items: ManifestItem[] }).items.flatMap(
+      (item) => {
+        const path = item.files?.[0]?.path ?? "";
+        const isComponent =
+          item.type === "registry:ui" &&
+          !item.meta?.support &&
+          DIRS.some((dir) => path.startsWith(`${dir}/`));
+        return isComponent ? [path] : [];
+      },
     ),
+);
+
+it("finds a story file for every component", () => {
+  const components = componentFiles.filter(
+    /* theme-mode-script and theme-mode-provider render nothing of their own, so each has a
+       unit test instead of a visual one. */
+    (path) =>
+      !path.endsWith("/theme-mode-script.tsx") &&
+      !path.endsWith("/theme-mode-provider.tsx"),
   );
+  expect(components.length).toBeGreaterThan(0);
   const missing = components.filter(
-    (file) =>
-      !files.some((path) =>
-        path.endsWith(file.replace(".tsx", ".stories.tsx")),
-      ),
+    (path) => !files.includes(path.replace(".tsx", ".stories.tsx")),
   );
   expect(missing).toEqual([]);
 });
@@ -68,7 +81,7 @@ describe("every story file", () => {
     const wrong = files.filter((path) => {
       const title = read(path).match(/\n  title:\s*"([^"]+)"/)?.[1] ?? "";
       const parts = title.split("/");
-      const tier = path.includes("/base/") ? "Base" : "Components";
+      const tier = path.includes("/base/") ? "Base" : "Composites";
       return (
         parts.length !== 3 ||
         parts[0] !== tier ||

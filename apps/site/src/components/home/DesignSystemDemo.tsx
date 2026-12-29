@@ -4,7 +4,7 @@ import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import type { StyleSeeds } from "@/lib/types";
-import { Slider } from "@/ui/components/slider";
+import { Slider } from "@/ui/composites/slider";
 import { CodeFrame } from "@/ui/blocks/CodePanel";
 import { StyleCardPreview } from "./StyleCardPreview";
 

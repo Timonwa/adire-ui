@@ -101,10 +101,11 @@
           "description": "Classes for the frame, which sets the size, such as `w-64`"
         },
         {
-          "name": "as",
+          "name": "imageAs",
           "type": "ElementType",
           "required": false,
-          "description": "An image component for this one Image, in place of the one `ImageProvider` set."
+          "default": "The ImageProvider's component, or \"img\"",
+          "description": "The image component for this one Image, in place of the one `ImageProvider` sets."
         }
       ],
       "passesThrough": [
@@ -161,6 +162,16 @@
       "description": "A dead URL shows the fallback frame, never the browser's broken-image icon."
     },
     {
+      "name": "NewSourceAfterAFailure",
+      "kind": "behavior",
+      "description": "A new `src` after a failed one shows the new picture, not the old fallback."
+    },
+    {
+      "name": "YourHandlersRunToo",
+      "kind": "behavior",
+      "description": "Your `onLoad` runs, and Image's own still clears the shimmer."
+    },
+    {
       "name": "RendersThroughTheProvider",
       "kind": "behavior",
       "description": "Inside an ImageProvider, the picture renders through the app's image component."
@@ -168,7 +179,7 @@
     {
       "name": "OneInstanceOverrides",
       "kind": "behavior",
-      "description": "`as` swaps the image component for one instance, provider or not."
+      "description": "`imageAs` swaps the image component for one instance, provider or not."
     },
     {
       "name": "FillModeStaysInTheFrame",

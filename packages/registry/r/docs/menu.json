@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Menu",
-      "description": "A list of actions, anchored to what opened it. Implements the ARIA menu pattern: focus moves onto each item as you arrow through it. Use `Select` instead to choose a value: that pattern keeps focus on the trigger and reports a selection, where this one runs an action and closes. Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run the item, Escape closes and hands focus back, and Tab closes rather than walking into the page behind an open menu. Disabled items take focus but don't run, so a reader moving through the menu learns the action exists. A `groupLabel` heads its items as a named group; arrows and typing pass over it.",
+      "description": "A list of actions, anchored to what opened it. Implements the ARIA menu pattern: focus moves onto each item as you arrow through it. Use `Select` instead to choose a value: that pattern keeps focus on the trigger and reports a selection, where this one runs an action and closes. Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run the item, Escape closes and hands focus back, and Tab closes rather than walking into the page behind an open menu. Disabled items take focus but don't run, so a reader moving through the menu learns the action exists. A `groupLabel` heads its items as a named group; arrows and typing pass over it. An item with `items` opens a submenu beside it.",
       "props": [
         {
           "name": "trigger",
@@ -12,22 +12,42 @@
           "description": "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles"
         },
         {
-          "name": "actions",
-          "type": "MenuAction[]",
+          "name": "items",
+          "type": "MenuItem[]",
           "required": true,
           "description": "The items, in order: each an action to run with `onSelect` or a page to open with `href`"
         },
         {
           "name": "open",
           "type": "boolean",
-          "required": true,
+          "required": false,
           "description": "Whether the menu is open, kept in your state"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the menu is open at first, when `open` isn't passed"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
-          "required": true,
+          "required": false,
           "description": "Called with the new open state on a trigger click, or `false` when an item runs or the menu is dismissed"
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: MenuItem) => void",
+          "required": false,
+          "description": "Called with the item the reader chose, for one handler for the whole menu"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether choosing an action closes the menu; an item's own `closeOnSelect` wins"
         },
         {
           "name": "label",
@@ -39,10 +59,10 @@
           "name": "side",
           "type": "AnchorSide",
           "values": [
-            "start",
-            "end",
             "top",
-            "bottom"
+            "bottom",
+            "start",
+            "end"
           ],
           "required": false,
           "default": "\"bottom\"",
@@ -52,9 +72,9 @@
           "name": "align",
           "type": "AnchorAlign",
           "values": [
-            "center",
             "start",
-            "end"
+            "end",
+            "center"
           ],
           "required": false,
           "default": "\"start\"",
@@ -97,7 +117,9 @@
           "description": "Classes for the menu panel, merged after Menu's own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     }
   ],
   "stories": [
@@ -111,43 +133,43 @@
       "name": "WithADangerousAction",
       "kind": "example",
       "description": "A destructive item takes danger text, and a rule above it sets it apart.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "WithASuccessAction",
       "kind": "example",
       "description": "A confirming item takes success text, and its label still says what it does.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
     },
     {
       "name": "WithIconsAndShortcuts",
       "kind": "example",
       "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
-      "code": "{\n  args: {\n    actions: ACTIONS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
+      "code": "{\n  args: {\n    items: ITEMS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
     },
     {
       "name": "WithASeparator",
       "kind": "example",
       "description": "A rule groups related actions without needing a heading for each group.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
     },
     {
       "name": "WithAGroupLabel",
       "kind": "example",
       "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
     },
     {
       "name": "WithALink",
       "kind": "example",
       "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
     },
     {
       "name": "WithADisabledAction",
       "kind": "example",
       "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
-      "code": "{\n  args: {\n    actions: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
+      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
     },
     {
       "name": "Sides",
@@ -172,6 +194,24 @@
       "kind": "example",
       "description": "Item padding, text and panel width together.",
       "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState<string>();\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n        {SIZES.map((size) => (\n          <Menu\n            {...args}\n            key={size}\n            size={size}\n            label={`Order actions at ${size}`}\n            open={open === size}\n            onOpenChange={(next) => setOpen(next ? size : undefined)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\" size={size}>\n                {size}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "CheckboxAndRadioItems",
+      "kind": "example",
+      "description": "Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open.",
+      "code": "{\n  render: function Render() {\n    const [showDyed, setShowDyed] = useState(true);\n    const [sort, setSort] = useState(\"newest\");\n    return (\n      <Menu\n        label=\"View options\"\n        defaultOpen\n        trigger={\n          <Button variant=\"outline\" tone=\"neutral\">\n            View\n          </Button>\n        }\n        items={[\n          {\n            id: \"dyed\",\n            label: \"Show dyed cloths\",\n            type: \"checkbox\",\n            checked: showDyed,\n            onSelect: () => setShowDyed(!showDyed),\n          },\n          {\n            id: \"newest\",\n            label: \"Newest first\",\n            type: \"radio\",\n            checked: sort === \"newest\",\n            groupLabel: \"Sort\",\n            separatorBefore: true,\n            onSelect: () => setSort(\"newest\"),\n          },\n          {\n            id: \"price\",\n            label: \"Price\",\n            type: \"radio\",\n            checked: sort === \"price\",\n            groupLabel: \"Sort\",\n            onSelect: () => setSort(\"price\"),\n          },\n        ]}\n      />\n    );\n  },\n}"
+    },
+    {
+      "name": "DescriptionsAndShortcuts",
+      "kind": "example",
+      "description": "A second line under an item's label, and its shortcut drawn as a key.",
+      "code": "{\n  args: {\n    defaultOpen: true,\n    open: undefined,\n    items: [\n      {\n        id: \"duplicate\",\n        label: \"Duplicate\",\n        description: \"A copy with the same colors\",\n        shortcut: \"⌘D\",\n      },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        description: \"Hidden from the market, kept for you\",\n      },\n    ],\n  },\n}"
+    },
+    {
+      "name": "WithASubmenu",
+      "kind": "example",
+      "description": "An item with `items` opens a submenu beside it, marked with an arrow.",
+      "code": "{\n  args: { items: SHARE_ITEMS },\n}"
     },
     {
       "name": "RunningAnAction",
@@ -227,6 +267,41 @@
       "name": "SpaceFollowsALink",
       "kind": "behavior",
       "description": "Space runs a link item too, as the menu pattern asks, though a link has no Space of its own."
+    },
+    {
+      "name": "CheckboxItemStaysOpen",
+      "kind": "behavior",
+      "description": "A checkbox item toggles, stays open and reads as checked; an action closes the menu."
+    },
+    {
+      "name": "TypeaheadCyclesMatches",
+      "kind": "behavior",
+      "description": "Typing the same letter again moves on to the next match, past a disabled one."
+    },
+    {
+      "name": "DisabledLinkHasNoAddress",
+      "kind": "behavior",
+      "description": "A disabled link has no address, so neither a click nor a middle-click opens it."
+    },
+    {
+      "name": "MenuOnSelectHearsEveryItem",
+      "kind": "behavior",
+      "description": "The menu's `onSelect` hears every item chosen, with the item."
+    },
+    {
+      "name": "SubmenuOpensAndClosesWithArrows",
+      "kind": "behavior",
+      "description": "The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item."
+    },
+    {
+      "name": "ChoosingInASubmenuClosesAll",
+      "kind": "behavior",
+      "description": "Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu."
+    },
+    {
+      "name": "HoverOpensASubmenu",
+      "kind": "behavior",
+      "description": "The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it."
     },
     {
       "name": "RightToLeft",

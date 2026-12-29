@@ -80,10 +80,10 @@ Without `ImageProvider`, Image renders a plain `<img>` with `loading="lazy"`, an
 
 ## Change the image component for one image
 
-`as` on Image renders that one picture through a different component, in place of the one `ImageProvider` set. Avatar takes the same choice as `imageAs`:
+`imageAs` on Image or Avatar renders that one picture through a different component, in place of the one `ImageProvider` set:
 
 ```tsx
-<Image as="img" src="/patterns/olokun.svg" alt="The Olokun pattern" />
+<Image imageAs="img" src="/patterns/olokun.svg" alt="The Olokun pattern" />
 ```
 
 ## Follow the provider in your own components

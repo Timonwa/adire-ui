@@ -2,7 +2,7 @@
 
 import { createContext, use, useId, useState, type ReactNode } from "react";
 import { Label } from "@/ui/base/label";
-import { Select } from "@/ui/components/select";
+import { Select } from "@/ui/composites/select";
 
 /** The languages a right-to-left example shows, in the order the picker lists them; Arabic, the file's default export, comes first. */
 export const EXAMPLE_LANGUAGES = [

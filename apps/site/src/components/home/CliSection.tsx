@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Tabs } from "@/ui/components/tabs";
+import { Tabs } from "@/ui/composites/tabs";
 import { useInView, useReducedMotion, useSequence } from "@/lib/hooks";
 import { SectionHeading } from "./SectionHeading";
 

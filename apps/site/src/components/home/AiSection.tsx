@@ -38,7 +38,9 @@ export function AiSection() {
           className="rounded-2xl border border-border bg-surface-raised shadow-3"
         >
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
-            <p className="text-sm font-medium text-heading">Docs · Dialog</p>
+            <p className="text-sm font-medium text-heading">
+              Docs · AlertDialog
+            </p>
             <div className="relative">
               <div className="flex overflow-hidden rounded-md border border-border-strong text-sm">
                 <span className="px-3 py-1.5">Copy page</span>

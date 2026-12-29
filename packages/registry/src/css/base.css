@@ -40,6 +40,15 @@
     }
   }
 
+  /* ThemeModeProvider's suppressTransitions sets this for one frame, so every color
+	   changes mode at once rather than fading at each element's own speed. */
+  [data-mode-changing],
+  [data-mode-changing] *,
+  [data-mode-changing] *::before,
+  [data-mode-changing] *::after {
+    transition: none !important;
+  }
+
   /* Anything targeted by a fragment link clears a fixed header when scrolled to.
 	   Set --header-height once in the app if its header is taller. */
   [id] {
@@ -76,7 +85,7 @@
     color: var(--color-on-accent);
   }
 
-  /* One focus language everywhere; components refine with focus-ring. */
+  /* One focus language everywhere; components refine it with FOCUS_RING and FOCUS_RING_INSET (scales.ts). */
   :focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 2px;

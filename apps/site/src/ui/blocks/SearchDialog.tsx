@@ -19,7 +19,7 @@ import {
 import { Link } from "@/ui/base/link";
 import { Input } from "@/ui/base/input";
 import { Spinner } from "@/ui/base/spinner";
-import { Modal } from "@/ui/components/modal";
+import { Modal } from "@/ui/composites/modal";
 import {
   SEARCH_SECTIONS,
   loadPagefind,
@@ -68,10 +68,10 @@ type Status = "idle" | "searching" | "done" | "unavailable";
 
 export function SearchDialog({
   open,
-  onClose,
+  onOpenChange,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const listId = useId();
@@ -123,7 +123,7 @@ export function SearchDialog({
   const active = ordered[activeIndex];
 
   function openResult(result: SearchResult) {
-    onClose();
+    onOpenChange(false);
     /* The index only holds pages the build wrote, so its addresses are real routes. */
     router.push(result.url as Route);
   }
@@ -147,7 +147,7 @@ export function SearchDialog({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       label="Search the docs"
       width="xl"
       radius="lg"
@@ -266,7 +266,7 @@ export function SearchDialog({
                     <Link
                       href={result.url}
                       tabIndex={-1}
-                      onClick={onClose}
+                      onClick={() => onOpenChange(false)}
                       className="flex items-start gap-3 px-3 py-2"
                     >
                       <span className="mt-0.5 shrink-0 text-subtle">

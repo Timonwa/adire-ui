@@ -1,0 +1,141 @@
+---
+title: "getButtonClasses"
+description: "Returns Button's classes, for an element that has to look like a button but can't be one, such as the label of a file input."
+---
+
+```tsx preview
+import { getButtonClasses } from "@/ui/base/button";
+
+export default function UploadAPattern() {
+  return (
+    <label
+      className={getButtonClasses({
+        variant: "outline",
+        tone: "neutral",
+        /* The input is hidden, so the label shows its focus ring. */
+        className:
+          "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-border-focus",
+      })}
+    >
+      Upload a pattern
+      <input type="file" accept="image/*" className="sr-only" />
+    </label>
+  );
+}
+```
+
+## Install
+
+`getButtonClasses` ships in the `button` item, beside [Button](/docs/base/button). Button installs it for you. To add it on its own, run:
+
+```bash
+npx adire-ui add button
+```
+
+## Usage
+
+Import it from Button's file, in the `base` folder of your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { getButtonClasses } from "@/ui/base/button";
+```
+
+Pass the same style props Button takes, and put the classes it returns on your element:
+
+```tsx
+<label className={getButtonClasses({ variant: "outline", size: "sm" })}>
+  Upload a pattern
+  <input type="file" className="sr-only" />
+</label>
+```
+
+It returns a string of classes, merged with [`cn`](/docs/utilities/cn), with your `className` last so yours win where they clash. It sets the look only: the element keeps its own role, keys and focus, so Button's `loading`, `start` and `end` aren't part of it. `button.tsx` starts with `"use client"`, so in an app with React Server Components, call it from a client component.
+
+## When to use it
+
+Use `getButtonClasses` when the element that takes the press isn't a button, such as a `<label>` that opens a file picker or a `<summary>` that opens a `<details>`, and should still look like one. These do nearby jobs:
+
+- **[Button](/docs/base/button)** is the button itself, with its loading state and icons. Use it wherever a `<button>` or a link will do, including a link with `href`.
+- **[IconButton](/docs/base/icon-button)** is a button with only an icon and a name, and uses the same classes.
+
+## Examples
+
+### Match a button beside it
+
+The options are the ones Button's look takes: `variant`, `tone`, `size`, `radius`, `fullWidth`, `justify`, `compact` and `className`. Give them the same values as a Button beside the element, and the two match:
+
+```tsx preview
+import { Button, getButtonClasses } from "@/ui/base/button";
+
+export default function SideBySide() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <label className={getButtonClasses({ size: "sm" })}>
+        Add photos
+        <input type="file" multiple className="sr-only" />
+      </label>
+      <Button size="sm" variant="outline" tone="neutral">
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Unlike Button, it doesn't read the tone of a container such as Alert, so pass `tone` when it should match one.
+
+### Open a disclosure
+
+A `<summary>` opens and closes its `<details>` on its own, with no script. Give it Button's classes for a disclosure that looks like the buttons around it:
+
+```tsx preview
+import { getButtonClasses } from "@/ui/base/button";
+
+export default function MoreDetails() {
+  return (
+    <details>
+      <summary
+        className={getButtonClasses({
+          variant: "ghost",
+          tone: "neutral",
+          size: "sm",
+        })}
+      >
+        How the cloth is dyed
+      </summary>
+      <p className="mt-2 text-sm">
+        The dyer draws the pattern in cassava paste, then dips the cloth in
+        indigo.
+      </p>
+    </details>
+  );
+}
+```
+
+## Accessibility
+
+`getButtonClasses` styles an element; it adds no role, name or keys. The element you style must already be one a keyboard and a screen reader can use:
+
+- A `<label>` for a file input takes the press, and its input takes focus. Keep the input in the page, hidden with `sr-only` rather than `display: none`, so it still takes focus and the label's text names it. Since the hidden input can't show a focus ring, give the label one with `has-[:focus-visible]:` classes, as the first example does.
+- A `<summary>` takes focus and opens with <kbd>Enter</kbd> and <kbd>Space</kbd> on its own.
+- Never put the classes on a `<div>` or a `<span>` to fake a button: use [Button](/docs/base/button), which is a real `<button>`.
+
+## API reference
+
+The function and the options it takes, with their definitions and doc comments, read from `base/button.tsx`:
+
+<ExportReference
+  file="base/button.tsx"
+  names="getButtonClasses, ButtonStyleProps"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Button" href="/docs/base/button">
+    The button these classes come from.
+  </Card>
+  <Card title="cn" href="/docs/utilities/cn">
+    Merges class names so the last one wins where two clash.
+  </Card>
+</Cards>

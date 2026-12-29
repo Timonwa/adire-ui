@@ -4,8 +4,8 @@ import { useId, useState } from "react";
 import { Link2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Checkbox } from "@/ui/base/checkbox";
-import { Modal } from "@/ui/components/modal";
-import { SegmentedControl } from "@/ui/components/segmented-control";
+import { Modal } from "@/ui/composites/modal";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
 import {
   PACKAGE_RUNNERS,
   isPackageManager,
@@ -61,13 +61,13 @@ const toFileName = (name: string) =>
 /** The preset as an init command, a prompt for an AI tool, or the theme file itself, ready to copy. */
 export function GetCodeDialog({
   open,
-  onClose,
+  onOpenChange,
   code,
   css,
   name,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   code: string;
   /** The theme file the preset makes, for pasting in by hand. */
   css: string;
@@ -133,7 +133,7 @@ export function GetCodeDialog({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       width="lg"
       labelledBy={titleId}
       /* One height for every output, so switching between them never resizes the dialog;
@@ -163,7 +163,11 @@ export function GetCodeDialog({
       }
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" tone="neutral" onClick={onClose}>
+          <Button
+            variant="ghost"
+            tone="neutral"
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button

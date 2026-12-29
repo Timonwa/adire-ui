@@ -62,6 +62,10 @@ These read the static build, so run `pnpm build-storybook` first.
 
 Run `npx @guidepup/setup` once per machine before the screen-reader script; VoiceOver speaks and takes the keyboard while it runs. The Screen readers workflow in GitHub Actions runs the same script with NVDA on Windows.
 
+## The real pointer
+
+The browser has a real pointer as well as the events `userEvent` sends. Where it rests differs by system, and in Linux Chromium it can sit over the top corner and open a tooltip there. `apps/storybook/tests/park-pointer.ts` moves it off the page before every story in the Chromium passes. When a story fails only in CI, and only in the left-to-right Chromium passes, check for a hover the story didn't send.
+
 ## The integrity checks
 
 These Node.js checks in `packages/registry/tests/` read the registry's files; the `integrity` project runs them. When one fails, fix the file it names. Change a check only when the owner changes the convention.
@@ -72,7 +76,7 @@ These Node.js checks in `packages/registry/tests/` read the registry's files; th
 | `registry.test.ts`       | the manifests and the tree agree; dependencies resolve in both directions; `r/` and the MCP server's docs are current; `argTypes` descriptions name real props; stylesheet items; exported types; the two registries stay apart                             |
 | `slots.test.ts`          | every exported component carries `data-slot="<kebab-name>"`; the `NO_SLOT` exceptions still exist                                                                                                                                                           |
 | `classes.test.ts`        | every themed class a component uses exists in the compiled CSS; the token contract matches the theme; right-to-left selectors use `[dir]`                                                                                                                   |
-| `react-compiler.test.ts` | every file in `src/base`, `src/components` and `src/lib` compiles under the React Compiler with nothing skipped                                                                                                                                             |
+| `react-compiler.test.ts` | every file in `src/base`, `src/composites` and `src/lib` compiles under the React Compiler with nothing skipped                                                                                                                                             |
 | `themes.test.ts`         | the theme files (the `adire-ui-theme` skill)                                                                                                                                                                                                                |
 | `tokens.test.ts`         | the generated design tokens and Figma files (the `adire-ui-theme` skill)                                                                                                                                                                                    |
 

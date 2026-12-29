@@ -8,12 +8,12 @@ import {
   DataTableSearch,
   DataTableToolbar,
   type DataColumn,
-} from "@/ui/components/data-table";
-import { DEFAULT_LIST_LABELS } from "@/ui/components/data-table-shared";
+} from "@/ui/composites/data-table";
+import { DEFAULT_LIST_LABELS } from "@/ui/composites/data-table-shared";
 import {
   getFilterValues,
   useListControls,
-} from "@/ui/components/list-controls-shared";
+} from "@/ui/composites/list-controls";
 import { cn } from "@/lib/utils/cn";
 import { useSequence } from "@/lib/hooks";
 import { Stage } from "../Stage";
@@ -116,7 +116,7 @@ export function OrdersTableDemo() {
     defaultSortBy: "collectBy",
     pageSize: 3,
   });
-  const { search, filters, sortBy, sortOrder, page, limit } = list.params;
+  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;
   const statuses = getFilterValues(filters, "status");
   const matched = matchOrders(search, statuses);
   const factor = sortOrder === "asc" ? 1 : -1;
@@ -140,6 +140,7 @@ export function OrdersTableDemo() {
     noMatchesTitle: `No orders match ${quote(search)}`,
     noMatchesDescription: "Try another search, or clear the filters.",
     clearSearchAndFilters: "Clear filters",
+    loading: LOADING_LABEL,
   };
   /* What the table's own status line says; the inner quotes turn single inside the box's own. */
   const hears = loading
@@ -184,11 +185,12 @@ export function OrdersTableDemo() {
           list={list}
           caption="Cloth orders"
           columns={COLUMNS}
-          rows={loading ? [] : sorted.slice((page - 1) * limit, page * limit)}
-          totalRows={matched.length}
+          rows={
+            loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)
+          }
+          totalCount={matched.length}
           rowKey={(order) => order.id}
           loading={loading}
-          loadingLabel={LOADING_LABEL}
           labels={labels}
           size="md"
           radius="none"

@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/card.stories";
+import * as stories from "@/ui/composites/card.stories";
 import { cleanup, render } from "./render";
 
 const { Default, SemanticElement, Composed, ComposedAsLink } =
@@ -52,7 +52,7 @@ it("reads a composed card's parts in order", async () => {
     "Lagos · Saturday, 10am",
     "end of paragraph",
     "New",
-    "Learn resist-dyeing from scratch: folding, tying, and two indigo dips. Materials included.",
+    "Learn to dye a cloth from start to finish: folding, tying and two rounds of indigo. Materials included.",
     "button, Reserve a place",
     "button, Details",
     "end of article",

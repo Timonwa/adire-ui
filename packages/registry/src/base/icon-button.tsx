@@ -1,10 +1,12 @@
 "use client";
 
+import { use } from "react";
 import type { ComponentProps, ElementType } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Link } from "@/ui/base/link";
 import { Spinner } from "@/ui/base/spinner";
 import {
+  ButtonToneContext,
   getButtonClasses,
   type ButtonRadius,
   type ButtonSize,
@@ -20,6 +22,33 @@ export type IconButtonTone = ButtonTone;
 export type IconButtonSize = ButtonSize;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type IconButtonRadius = ButtonRadius;
+
+/** The values of `edge`: which side of the button lines its icon up with the content beside it. */
+export const ICON_BUTTON_EDGES = ["start", "end"] as const;
+/** A value of `edge`: `start` or `end`. */
+export type IconButtonEdge = (typeof ICON_BUTTON_EDGES)[number];
+
+/* Half of (box side - icon side) at each size, so the icon's edge meets the text's. */
+const EDGE_CLASSES: Record<IconButtonEdge, Record<IconButtonSize, string>> = {
+  start: {
+    xs: "-ms-1.75",
+    sm: "-ms-2",
+    md: "-ms-2.5",
+    lg: "-ms-3",
+    xl: "-ms-3",
+    "2xl": "-ms-3.5",
+    "3xl": "-ms-4",
+  },
+  end: {
+    xs: "-me-1.75",
+    sm: "-me-2",
+    md: "-me-2.5",
+    lg: "-me-3",
+    xl: "-me-3",
+    "2xl": "-me-3.5",
+    "3xl": "-me-4",
+  },
+};
 
 /* Square boxes matching Button's height ladder; the icon scales with the box. */
 const SIZES: Record<IconButtonSize, string> = {
@@ -41,7 +70,10 @@ export interface IconButtonCommonProps {
   label: string;
   /** How much the button stands out. `ghost` suits a close or toolbar button. */
   variant?: IconButtonVariant;
-  /** The color family. Use `danger` for an action that deletes something. */
+  /**
+   * The color family. Use `danger` for an action that deletes something.
+   * @default The tone of a container that sets `ButtonToneContext`, such as Alert, or "neutral"
+   */
   tone?: IconButtonTone;
   /** Sets the square's side and the icon's size together, matching Button's height at each step. */
   size?: IconButtonSize;
@@ -49,12 +81,19 @@ export interface IconButtonCommonProps {
   radius?: IconButtonRadius;
   /** Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`. */
   loading?: boolean;
+  /**
+   * Pulls the button out by the space around its icon on one side, so the icon lines up with
+   * the text above or below it, such as a close button at the end of a heading row.
+   */
+  edge?: IconButtonEdge;
 }
 
 /** IconButton's props: the common props, plus a `<button>`'s attributes, or an `<a>`'s when you pass `href`. */
 export type IconButtonProps =
   | (IconButtonCommonProps &
       Omit<ComponentProps<"button">, "aria-label"> & {
+        /** Makes the button a toggle that stays pressed, such as a "Show the grid" button in a toolbar: it sets `aria-pressed` and shows a bar under the icon while `true`. */
+        pressed?: boolean;
         href?: undefined;
       })
   | (IconButtonCommonProps &
@@ -70,13 +109,15 @@ export type IconButtonProps =
 
 /** A square button for one icon, with `label` as its accessible name, or a link when you pass `href`. */
 export function IconButton(props: IconButtonProps) {
+  const containerTone = use(ButtonToneContext);
   const {
     label,
     variant = "ghost",
-    tone = "neutral",
+    tone = containerTone ?? "neutral",
     size = "md",
     radius = "md",
     loading = false,
+    edge,
     className,
     children,
     ...rest
@@ -86,6 +127,7 @@ export function IconButton(props: IconButtonProps) {
     /* Square sizing replaces Button's text-driven padding. */
     "p-0",
     SIZES[size],
+    edge && EDGE_CLASSES[edge][size],
     className,
   );
   const content = loading ? <Spinner /> : children;
@@ -114,8 +156,9 @@ export function IconButton(props: IconButtonProps) {
   const {
     type = "button",
     disabled,
+    pressed,
     ...buttonProps
-  } = rest as ComponentProps<"button">;
+  } = rest as ComponentProps<"button"> & { pressed?: boolean };
   return (
     <button
       /* The icon button, or the link when it has `href`. */
@@ -128,6 +171,7 @@ export function IconButton(props: IconButtonProps) {
       disabled={disabled}
       aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       {...buttonProps}
       /* After the spread, so the guard cannot be overwritten. preventDefault
 			   also stops a submit button from submitting mid-request. */

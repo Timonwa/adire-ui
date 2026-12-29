@@ -37,15 +37,15 @@ Pass the caption as `children` and the control's `id` as `htmlFor`:
 </div>
 ```
 
-Label renders a native `<label>`, so a click on it focuses the control, and its text becomes the control's accessible name. It sits in a row with an optional hint at the end, outside the `<label>`.
+Label renders a native `<label>`. A click on it focuses the control, and its text becomes the control's accessible name. The `<label>` sits in a row with an optional hint at the end, outside the `<label>`.
 
 ## When to use it
 
 Use Label for a control that has no label of its own, such as a native `<input>` or a control you build yourself. These do nearby jobs:
 
 - **[Input](/docs/base/input)**, **[Textarea](/docs/base/textarea)**, **[Checkbox](/docs/base/checkbox)** and **[NativeSelect](/docs/base/native-select)** take a `label` prop and render their own caption.
-- **[Field](/docs/components/field)** gives a control a label, a description and an error, and connects them with `aria-describedby` for you.
-- **[FieldGroup](/docs/components/field-group)** names a group of controls that answer one question.
+- **[Field](/docs/composites/field)** gives a control a label, a description and an error, and connects them with `aria-describedby` for you.
+- **[Fieldset](/docs/composites/fieldset)** names a group of controls that answer one question.
 
 ## Examples
 
@@ -70,7 +70,7 @@ export default function RequiredField() {
 
 ### Add a hint
 
-`hint` shows a short note at the end of the caption's row, such as "Optional". It sits outside the `<label>`, so it never joins the control's name. Give it an id with `hintId`, and pass the same id to the control's `aria-describedby`, so screen readers read the hint after the name.
+`hint` shows a short note at the end of the caption's row, such as "Optional". It sits outside the `<label>`, so it never joins the control's name. To have screen readers read it, give it an id with `hintId` and pass the same id to the control's `aria-describedby`:
 
 ```tsx preview
 import { Label } from "@/ui/base/label";
@@ -93,7 +93,7 @@ export default function HintedField() {
 
 ### Count characters in the hint
 
-`hint` takes any content, so it can show a count that changes as the reader types. Because the hint isn't part of the `<label>`, the control's name stays the same on every keystroke.
+`hint` takes any content, such as a count that changes as the reader types. The hint isn't part of the `<label>`, so the control's name stays the same on every keystroke:
 
 ```tsx preview
 import { useState } from "react";
@@ -125,7 +125,7 @@ export default function CharacterCount() {
 
 ### Set the size
 
-`size` sets the caption's and the hint's text size, from `xs` to `3xl`. It defaults to `md`. Match it to the `size` of the control the label names. `xs` and `sm` share one text size, as do `md` and `lg`.
+`size` sets the caption's and the hint's text size, from `xs` to `3xl`. It defaults to `md`. Match it to the `size` of the control the label names; `xs` and `sm` share one text size, as do `md` and `lg`:
 
 ```tsx preview
 import { Label } from "@/ui/base/label";
@@ -147,7 +147,9 @@ export default function Sizes() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the caption starts at the right edge of its row and the hint sits at the left. The asterisk follows the caption's text, so it sits to its left. This example uses Arabic text ("Pattern name" and "Optional"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the caption starts at the right edge of its row and the hint sits at the left. The asterisk follows the caption's text, so it sits to its left.
+
+This example's Arabic text says "Pattern name" and "Optional", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Label } from "@/ui/base/label";
@@ -195,8 +197,8 @@ export function English() {
 
 Label handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<label>`, so with `htmlFor` its text names the control and a click on it focuses the control.
-- The `required` asterisk is `aria-hidden`, so the control's name stays the caption's words.
+- It renders a native `<label>`. With `htmlFor`, its text names the control and a click on it focuses the control.
+- The `required` asterisk is `aria-hidden`, and the control's name stays the caption's words.
 - The hint sits outside the `<label>`, so a note or a count never joins the control's name.
 - [`adire-ui check contrast`](/docs/cli/check) checks the hint's `--subtle` color against the page background, in light and dark.
 
@@ -213,7 +215,7 @@ Label takes no keyboard input and isn't in the Tab order. The control it names t
 
 ## Styling
 
-`className` adds your classes after Label's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Label puts them on the row that holds the caption and the hint, not on the `<label>` itself. Here `uppercase tracking-wide` changes the row's text:
+`className` adds your classes to the `<label>` after Label's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. The row around it, which also holds the hint, has the `label-row` slot. Here `uppercase tracking-wide` changes the caption's text:
 
 ```tsx
 <Label htmlFor="dyer-name" className="uppercase tracking-wide">
@@ -221,7 +223,7 @@ Label takes no keyboard input and isn't in the Tab order. The control it names t
 </Label>
 ```
 
-To change every label, target its slots in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+To change every label, target its slots in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every hint in italics:
 
 ```css
 [data-slot="label-hint"] {
@@ -229,7 +231,7 @@ To change every label, target its slots in your `overrides.css`; [Slots](#slots)
 }
 ```
 
-Label is your own file in `ui/base/label.tsx`, so you can also edit it directly. To change Label for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Label is your own file in `ui/base/label.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -259,7 +261,7 @@ Label reads these tokens from your [theme](/docs/theming/themes). The [Token ref
 ## Related
 
 <Cards>
-  <Card title="Field" href="/docs/components/field">
+  <Card title="Field" href="/docs/composites/field">
     A label, a description and an error for one control, connected for you.
   </Card>
   <Card title="Input" href="/docs/base/input">

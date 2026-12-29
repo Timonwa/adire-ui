@@ -10,13 +10,13 @@ Adire UI's components render internal links through one [Link](/docs/base/link) 
 Every component that renders a link to a page in your app goes through Link, so one `LinkProvider` covers all of them:
 
 - [Button](/docs/base/button) and [IconButton](/docs/base/icon-button) with `href`.
-- [Card](/docs/components/card) and [AnnouncementBanner](/docs/components/announcement-banner) with `href`.
-- [Breadcrumbs](/docs/components/breadcrumbs), [TabsNav](/docs/components/tabs-nav) and [Stepper](/docs/components/stepper) with `href`.
-- [Menu](/docs/components/menu) items with `href`.
-- [Pagination](/docs/components/pagination), [DataTable](/docs/components/data-table) and [DataGrid](/docs/components/data-grid) when they page with `href`.
+- [Card](/docs/composites/card) and [Banner](/docs/composites/banner) with `href`.
+- [Breadcrumbs](/docs/composites/breadcrumbs), [TabsNav](/docs/composites/tabs-nav) and [Stepper](/docs/composites/stepper) with `href`.
+- [Menu](/docs/composites/menu) items with `href`.
+- [Pagination](/docs/composites/pagination), [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) when they page with `href`.
 - [Link](/docs/base/link) itself.
 
-[ExternalLink](/docs/base/external-link) is for addresses outside your app, so it always renders a plain `<a>`.
+A Link with `external` is for addresses outside your app, so it always renders a plain `<a>`.
 
 ## Set the router's link
 
@@ -48,10 +48,10 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-Then wrap the body of your root layout in it, and keep the `<head>` with `ThemeScript` as `init` wrote it:
+Then wrap the body of your root layout in it, and keep the `<head>` with `ThemeModeScript` as `init` wrote it:
 
 ```tsx title="app/layout.tsx"
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 import { Providers } from "./providers";
 
 export default function RootLayout({
@@ -62,7 +62,7 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning lang="en">
       <head>
-        <ThemeScript />
+        <ThemeModeScript />
       </head>
       <body>
         <Providers>{children}</Providers>
@@ -88,7 +88,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { LinkProvider } from "~/ui/base/link";
-import { ThemeScript } from "~/ui/base/theme-script";
+import { ThemeModeScript } from "~/ui/base/theme-mode-script";
 
 // Adire UI's Link passes `href`; React Router's Link takes `to`.
 function AppLink({
@@ -102,7 +102,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning lang="en">
       <head>
-        <ThemeScript />
+        <ThemeModeScript />
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -134,7 +134,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { LinkProvider } from "@/ui/base/link";
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 
 // The starter's Route = createRootRoute({ ..., shellComponent: RootDocument }) stays as it is.
 
@@ -150,7 +150,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning lang="en">
       <head>
-        <ThemeScript />
+        <ThemeModeScript />
         <HeadContent />
       </head>
       <body>

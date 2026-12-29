@@ -46,16 +46,14 @@ export function Label({
 	   aria-describedby on the control instead. */
   return (
     <span
-      className={cn(
-        "flex items-baseline justify-between gap-2",
-        SIZES[size],
-        className,
-      )}
+      /* The row holding the caption and the hint. */
+      data-slot="label-row"
+      className={cn("flex items-baseline justify-between gap-2", SIZES[size])}
     >
       <label
-        /* The caption, tied to its control by `htmlFor`. */
+        /* The caption, tied to its control by `htmlFor`. It takes `className`. */
         data-slot="label"
-        className="font-medium text-text"
+        className={cn("font-medium text-text", className)}
         {...props}
       >
         {children}

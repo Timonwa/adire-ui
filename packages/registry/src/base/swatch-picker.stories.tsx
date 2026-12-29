@@ -5,7 +5,7 @@ import { SwatchPicker } from "@/ui/base/swatch-picker";
 import {
   SIZES,
   SWATCHES,
-  SWATCH_TOKENS,
+  SWATCH_COLORS,
   type SwatchKey,
 } from "@/lib/utils/scales";
 
@@ -16,9 +16,29 @@ const meta = {
     label: "Label color",
     size: "md",
     value: "",
-    onValueChange: () => {},
+    onValueChange: fn(),
   },
   argTypes: {
+    swatches: {
+      control: false,
+      description:
+        "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label` and an optional `disabled`. Defaults to `SWATCHES`.",
+    },
+    defaultValue: {
+      control: false,
+      description:
+        "The swatch chosen at first when `value` isn't passed, so the picker keeps its own state.",
+    },
+    columns: {
+      control: { type: "number", min: 1 },
+      description:
+        "Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row.",
+    },
+    disabled: {
+      control: "boolean",
+      description:
+        "Stops every swatch being picked, and leaves the value out of a form.",
+    },
     label: {
       control: "text",
       description:
@@ -28,7 +48,7 @@ const meta = {
       control: "select",
       options: ["", ...SWATCHES.map((swatch) => swatch.key)],
       description:
-        "The chosen swatch's key, such as `teal`, or an empty string for none.",
+        "The chosen swatch's key, such as `teal`, or an empty string for none. Pass it with `onValueChange` to control the picker.",
     },
     size: {
       control: "select",
@@ -39,7 +59,17 @@ const meta = {
     getSwatchLabel: {
       control: false,
       description:
-        "Returns a swatch's accessible name from its English hue name, to translate the names or say what each color means.",
+        "Returns a swatch's accessible name from its `label`, to translate the names or say what each color means.",
+    },
+    onValueChange: {
+      control: false,
+      description:
+        "Called with the key of the swatch the reader picks, or an empty string when they press the chosen swatch again to clear it.",
+    },
+    name: {
+      control: "text",
+      description:
+        "Submits the chosen key with a form under this name, through a hidden input.",
     },
   },
 } satisfies Meta<typeof SwatchPicker>;
@@ -65,7 +95,7 @@ function PickerDemo({
         {color ? (
           <span
             style={{
-              background: SWATCH_TOKENS[color],
+              background: SWATCH_COLORS[color],
               color: "white",
               padding: "0.125rem 0.5rem",
               borderRadius: "1rem",
@@ -130,6 +160,93 @@ export const CustomSwatchLabels: Story = {
   },
 };
 
+/** `swatches` takes any colors, each with its own key, color and name. */
+export const OwnColors: Story = {
+  args: {
+    value: undefined,
+    swatches: [
+      { key: "indigo", color: "#1f2a6b", label: "Indigo" },
+      { key: "kola", color: "#8a4b1c", label: "Kola nut" },
+      { key: "cassava", color: "#f1e6c8", label: "Cassava starch" },
+      { key: "camwood", color: "#9b2d20", label: "Camwood" },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("button")).toHaveLength(4);
+    /* The default palette is gone, not added to. */
+    await expect(canvas.queryByRole("button", { name: "Teal" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Kola nut" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith("kola");
+  },
+};
+
+/** `columns` lays the swatches out in a grid of that many columns. */
+export const Grid: Story = {
+  args: { columns: 4 },
+  play: async ({ canvasElement }) => {
+    const [first, , , , fifth] = within(canvasElement).getAllByRole("button");
+    /* The fifth swatch starts the second row, under the first. */
+    await expect(fifth!.getBoundingClientRect().top).toBeGreaterThan(
+      first!.getBoundingClientRect().bottom,
+    );
+    await expect(
+      Math.abs(
+        fifth!.getBoundingClientRect().left -
+          first!.getBoundingClientRect().left,
+      ),
+    ).toBeLessThan(1);
+  },
+};
+
+/** Without `value`, the picker keeps its own state, starting at `defaultValue`. */
+export const Uncontrolled: Story = {
+  args: { value: undefined, defaultValue: "green" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Blue" }));
+    await expect(
+      canvas.getByRole("button", { name: "Blue", pressed: true }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: false }),
+    ).toBeVisible();
+    await expect(args.onValueChange).toHaveBeenCalledWith("blue");
+  },
+};
+
+/** `disabled` stops every swatch being picked. */
+export const Disabled: Story = {
+  args: { disabled: true, value: "teal" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const button of canvas.getAllByRole("button")) {
+      await expect(button).toBeDisabled();
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Blue" }), {
+      pointerEventsCheck: 0,
+    });
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A swatch with `disabled` stays in the set but can't be picked. */
+export const DisabledSwatch: Story = {
+  args: {
+    swatches: SWATCHES.map((swatch) =>
+      swatch.key === "amber" ? { ...swatch, disabled: true } : swatch,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Amber" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Green" })).toBeEnabled();
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -163,7 +280,7 @@ export const EverySwatchIsNamed: Story = {
   },
 };
 
-/** Every swatch is a button, so the palette is walkable by Tab and pressed by Enter. */
+/** Tab reaches the first swatch, and Enter picks it. */
 export const KeyboardPicks: Story = {
   args: { onValueChange: fn() },
   play: async ({ args, canvasElement }) => {
@@ -243,7 +360,88 @@ export const ColorsAndChoiceSurviveForcedColors: Story = {
   },
 };
 
-/** In right to left the palette starts at the right: the first swatch is rightmost. */
+/**
+ * The swatches are one Tab stop: the arrow keys move between them and wrap, Home and End
+ * jump to the ends, and a disabled swatch is stepped over.
+ */
+export const ArrowKeysMoveBetweenSwatches: Story = {
+  args: {
+    swatches: SWATCHES.map((swatch) =>
+      swatch.key === "gray" ? { ...swatch, disabled: true } : swatch,
+    ),
+  },
+  render: (args) => (
+    <>
+      <SwatchPicker {...args} />
+      <button type="button">After</button>
+    </>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = (name: string) => canvas.getByRole("button", { name });
+    /* The horizontal arrows follow the reading order, so they swap in right to left. */
+    const rtl = document.documentElement.dir === "rtl";
+    const next = rtl ? "{ArrowLeft}" : "{ArrowRight}";
+    const prev = rtl ? "{ArrowRight}" : "{ArrowLeft}";
+    await userEvent.tab();
+    await expect(swatch("Light gray")).toHaveFocus();
+    /* Gray is disabled, so the arrow skips to Brown. */
+    await userEvent.keyboard(next);
+    await expect(swatch("Brown")).toHaveFocus();
+    await userEvent.keyboard(`${prev}${prev}`);
+    await expect(swatch("Red")).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(swatch("Light gray")).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    await expect(swatch("Red")).toHaveFocus();
+    /* Moving focus picks nothing. */
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    /* One Tab leaves the whole set. */
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
+    /* Shift+Tab comes back to the swatch focused last. */
+    await userEvent.tab({ shift: true });
+    await expect(swatch("Red")).toHaveFocus();
+  },
+};
+
+/** With `columns`, the up and down arrows move by a row and stop at the first and last rows. */
+export const ArrowsMoveByRowInAGrid: Story = {
+  args: { columns: 4 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(swatch("Amber")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(swatch("Purple")).toHaveFocus();
+    /* No row below the last, so focus stays. */
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(swatch("Purple")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
+    await expect(swatch("Light gray")).toHaveFocus();
+  },
+};
+
+/** A disabled picker leaves its value out of the form, as a disabled native control does. */
+export const DisabledLeavesTheForm: Story = {
+  args: { value: "brown", disabled: true },
+  render: (args) => (
+    <form aria-label="Label">
+      <SwatchPicker {...args} name="color" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("color")).toBeNull();
+  },
+};
+
+/**
+ * In right to left the palette starts at the right: the first swatch is rightmost, and
+ * the left arrow moves on to the next swatch.
+ */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
@@ -252,5 +450,9 @@ export const RightToLeft: Story = {
     await expect(first!.getBoundingClientRect().left).toBeGreaterThan(
       second!.getBoundingClientRect().right,
     );
+    await userEvent.tab();
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(second).toHaveFocus();
   },
 };

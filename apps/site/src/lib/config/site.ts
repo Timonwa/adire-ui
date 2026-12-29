@@ -5,7 +5,7 @@ export const SITE_DESCRIPTION =
 /* The site's address, for the sitemap, robots.txt and share links, with no trailing slash. */
 export const SITE_URL = "https://www.adire-ui.com";
 
-/** For a Button or IconButton that leaves the site: it opens a new tab, as ExternalLink does. */
+/** For a Button or IconButton that leaves the site: it opens a new tab, as an external Link does. */
 export const NEW_TAB = {
   target: "_blank",
   rel: "noopener noreferrer",

@@ -79,8 +79,9 @@
     padding: 0.125em 0.375em;
   }
 
-  /* A keycap: inline-flex and vertical-align keep it on the line in prose. */
-  kbd {
+  /* A keycap: inline-flex and vertical-align keep it on the line in prose. A <kbd> that
+     holds others is a key combination, so only the keys inside are drawn. */
+  kbd:not(:has(kbd)) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

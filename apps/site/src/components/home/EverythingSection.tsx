@@ -6,7 +6,7 @@ import {
   Server,
   SunMoon,
 } from "lucide-react";
-import { IconBadge } from "@/ui/base/icon-badge";
+import { IconTile } from "@/ui/base/icon-tile";
 
 const POINTS = [
   {
@@ -64,9 +64,9 @@ export function EverythingSection() {
       <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-2 lg:grid-cols-3">
         {POINTS.map(({ Icon, title, detail }) => (
           <li key={title} className="flex flex-col gap-3 bg-surface-raised p-6">
-            <IconBadge tone="primary" size="sm">
+            <IconTile tone="primary" size="sm">
               <Icon />
-            </IconBadge>
+            </IconTile>
             <p className="font-medium text-heading">{title}</p>
             <p className="mt-1 text-muted">{detail}</p>
           </li>

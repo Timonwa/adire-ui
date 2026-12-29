@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
 import { playwright } from "@vitest/browser-playwright";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { PASSES, PASS_NAMES, isPassName } from "./.storybook/passes.ts";
@@ -24,6 +25,12 @@ const browser = (
   headless: true,
   instances: [{ browser: name }],
 });
+
+/* Moves the real pointer off the page. Linux Chromium can start with it resting over the
+   top corner, where it hovers whatever a story renders there and opens tooltips. */
+const parkPointer: BrowserCommand<[]> = async ({ page }) => {
+  await page.mouse.move(-10, -10);
+};
 
 /* Stories ARE the component tests: the storybook project renders every story
    in a real browser and runs its play function; a11y violations fail the run.
@@ -62,7 +69,14 @@ export default defineConfig({
         define: { __ADIRE_UI_PASS__: JSON.stringify(passName) },
         test: {
           name: "storybook",
-          browser: browser(pass.browser, pass.context),
+          /* Chromium only: it's where the pointer hovers, and moving it in Firefox can take
+             focus from a story running in another window. */
+          setupFiles:
+            pass.browser === "chromium" ? ["./tests/park-pointer.ts"] : [],
+          browser: {
+            ...browser(pass.browser, pass.context),
+            commands: { parkPointer },
+          },
         },
       },
       {
@@ -73,6 +87,11 @@ export default defineConfig({
             "@/lib/utils/scales": registry("src/lib/scales.ts"),
             "@/lib/utils/number": registry("src/lib/number.ts"),
             "@/lib/utils/refs": registry("src/lib/refs.ts"),
+            "@/lib/utils/dom": registry("src/lib/dom.ts"),
+            "@/lib/utils/state": registry("src/lib/state.ts"),
+            "@/lib/utils/focus": registry("src/lib/focus.ts"),
+            "@/lib/utils/anchor": registry("src/lib/anchor.ts"),
+            "@/lib/utils/dismiss": registry("src/lib/dismiss.ts"),
             "@/ui": registry("src"),
           },
         },
@@ -92,6 +111,11 @@ export default defineConfig({
             "@/lib/utils/scales": registry("src/lib/scales.ts"),
             "@/lib/utils/number": registry("src/lib/number.ts"),
             "@/lib/utils/refs": registry("src/lib/refs.ts"),
+            "@/lib/utils/dom": registry("src/lib/dom.ts"),
+            "@/lib/utils/state": registry("src/lib/state.ts"),
+            "@/lib/utils/focus": registry("src/lib/focus.ts"),
+            "@/lib/utils/anchor": registry("src/lib/anchor.ts"),
+            "@/lib/utils/dismiss": registry("src/lib/dismiss.ts"),
             "@/ui": registry("src"),
           },
         },

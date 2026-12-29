@@ -1,0 +1,325 @@
+---
+title: "Breadcrumbs"
+description: "The trail of pages from the top of your app down to the current one, as a navigation landmark that wraps, scrolls or collapses when it runs long."
+---
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function PatternTrail() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "#" },
+        { label: "Patterns", href: "#" },
+        { label: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="breadcrumbs" />
+
+## Usage
+
+Import Breadcrumbs from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+```
+
+Pass the trail as `items`, from the top level down to the current page, which is the last entry:
+
+```tsx
+<Breadcrumbs
+  items={[
+    { label: "Home", href: "/" },
+    { label: "Patterns", href: "/patterns" },
+    { label: "Indigo wax" },
+  ]}
+/>
+```
+
+Breadcrumbs renders a `<nav>` landmark named "Breadcrumb", around an ordered list. Each entry with an `href` is a link, through your router's link, and a chevron sits between entries. The last entry is the current page, shown as text and marked as such for screen readers.
+
+## When to use it
+
+Use Breadcrumbs on pages several levels deep, so the reader sees where they are and can step back up, such as a product inside a category. These do nearby jobs:
+
+- **[TabsNav](/docs/composites/tabs-nav)** switches between pages at the same level.
+- **[Pagination](/docs/composites/pagination)** moves through pages of one list.
+
+## Examples
+
+### Add an icon
+
+An entry's `icon` shows before its label, such as a house on the first entry. Breadcrumbs sizes it to match `size`. Add `aria-hidden` to it, since the label names the entry:
+
+```tsx preview
+import { House } from "lucide-react";
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function WithIcon() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "#", icon: <House aria-hidden /> },
+        { label: "Patterns", href: "#" },
+        { label: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+### Change the separator
+
+`separator` replaces the chevron between entries, such as with a slash. It isn't flipped in right-to-left layouts, so pass one that points no way, or flip it yourself:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function Slashes() {
+  return (
+    <Breadcrumbs
+      separator="/"
+      items={[
+        { label: "Home", href: "#" },
+        { label: "Patterns", href: "#" },
+        { label: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+### Choose a tone and size
+
+`tone` sets the current page's text color, from `primary`, the default, to `info`; the links keep your theme's navigation color. `size` sets the text, icons, separators and gaps together, from `xs` to `3xl`, and defaults to `md`:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+const items = [
+  { label: "Home", href: "#" },
+  { label: "Patterns", href: "#" },
+  { label: "Indigo wax" },
+];
+
+export default function ToneAndSize() {
+  return (
+    <div className="grid gap-3">
+      <Breadcrumbs items={items} tone="neutral" size="sm" />
+      <Breadcrumbs items={items} tone="secondary" size="lg" />
+    </div>
+  );
+}
+```
+
+### Collapse a long trail
+
+`maxItems` hides the middle entries behind a "…" button once the trail has more entries than that. Pressing the button shows them all. `keepStart` and `keepEnd` set how many entries stay at each end, and both default to `1`:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function Collapsed() {
+  return (
+    <Breadcrumbs
+      maxItems={3}
+      items={[
+        { label: "Home", href: "#" },
+        { label: "Markets", href: "#" },
+        { label: "Abeokuta", href: "#" },
+        { label: "Dyers", href: "#" },
+        { label: "Ada Lovelace", href: "#" },
+        { label: "Moon and stars" },
+      ]}
+    />
+  );
+}
+```
+
+`expandLabel` returns the button's accessible name, given how many entries it hides, such as "Show 4 hidden levels". Translate it with the rest of your interface.
+
+### Scroll in place of wrapping
+
+`overflow` sets what a trail too wide for its container does. `wrap`, the default, breaks it onto more lines. `scroll` keeps it on one line that scrolls sideways. A scrolling trail opens scrolled to its end, so the current page shows, and its edges fade where entries run past:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function Scrolling() {
+  return (
+    <div className="max-w-64">
+      <Breadcrumbs
+        overflow="scroll"
+        items={[
+          { label: "Home", href: "#" },
+          { label: "Markets", href: "#" },
+          { label: "Abeokuta", href: "#" },
+          { label: "Dyers", href: "#" },
+          { label: "Moon and stars" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Show a level that isn't a page
+
+An entry without `href` shows as text, such as a grouping with no page of its own:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function GroupLevel() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "#" },
+        { label: "Cloths" },
+        { label: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+### Navigate in your own code
+
+`onNavigate` is called when a link in the trail is pressed, with its entry and the click. Call `event.preventDefault()` in it to navigate in your own code, such as to save a draft first:
+
+```tsx
+<Breadcrumbs
+  items={items}
+  onNavigate={(entry, event) => {
+    event.preventDefault();
+    saveDraft().then(() => router.push(entry.href ?? "/"));
+  }}
+/>
+```
+
+`linkAs` replaces the router link for every link in the trail, such as `"a"` so the browser handles the addresses.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the trail starts at the right, and the chevrons flip to point left.
+
+This example's Arabic entries say "Home", "Patterns" and "Indigo wax", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Breadcrumbs
+        label="مسار التنقل"
+        items={[
+          { label: "الرئيسية", href: "#" },
+          { label: "النقوش", href: "#" },
+          { label: "شمع نيلي" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "#" },
+        { label: "Patterns", href: "#" },
+        { label: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+Breadcrumbs handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<nav>` landmark named by `label`, around an ordered list, so a screen reader hears how many levels there are and where each one sits.
+- The last entry is text with `aria-current="page"`, read as "current page", and takes no Tab stop.
+- The separators are hidden from screen readers, so they never reach an entry's name.
+- Collapsed entries are left out of the page, not hidden with CSS, so the list a screen reader hears matches what's shown.
+- The "…" button is a native button with `aria-expanded`, named with the count it hides. Pressing it moves focus to the first link it revealed, since the button itself goes away.
+- The "…" button takes a press anywhere in a 24 by 24 pixel square, at every size and density.
+- In the default `wrap` mode, each entry is at least 24 pixels tall, and a long label breaks rather than running off a narrow screen.
+
+Your part:
+
+- Make the last entry the page the reader is on, with a label that matches the page's heading.
+- Change `label` from "Breadcrumb" when your app isn't in English, and translate `expandLabel` with it.
+- Add `aria-hidden` to each `icon`.
+
+### Keyboard
+
+These keys work on the trail's links and its "…" button:
+
+| Key              | What it does                                                               |
+| ---------------- | -------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves through each link and the "…" button. The current page is skipped.   |
+| <kbd>Enter</kbd> | Follows the focused link, or shows the hidden entries from the "…" button. |
+| <kbd>Space</kbd> | Shows the hidden entries from the "…" button.                              |
+
+## Styling
+
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every trail, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the current page in bold:
+
+```css
+[data-slot="breadcrumbs-text"][aria-current="page"] {
+  font-weight: 700;
+}
+```
+
+Breadcrumbs is your own file in `ui/composites/breadcrumbs.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="breadcrumbs" />
+
+### Slots
+
+<SlotsTable item="breadcrumbs" />
+
+### Tokens
+
+Breadcrumbs reads these tokens from your [theme](/docs/theming/themes). The current page row shows the `primary` tone. The other tones read their own text role, such as `--danger-text`, and `neutral` reads `--text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                              |
+| ----------------------------- | ----------------------------------------------------- |
+| `--accent-text`               | The current page's text                               |
+| `--nav-item`                  | The links, entries without `href` and the "…" button  |
+| `--nav-item-hover`            | A link's text and the "…" button on hover             |
+| `--neutral-soft`              | The "…" button's fill on hover                        |
+| `--subtle`                    | The separators                                        |
+| `--border-focus`              | The focus ring                                        |
+| `--radius`                    | The corners of the focus ring and the "…" button      |
+| `--type-root`, `--type-ratio` | The text at each `size`                               |
+| `--density`                   | The gaps between entries and the "…" button's padding |
+
+### Types and exports
+
+<TypesAndExports item="breadcrumbs" />
+
+## Related
+
+<Cards>
+  <Card title="TabsNav" href="/docs/composites/tabs-nav">
+    Links to pages at the same level, as a row of tabs.
+  </Card>
+  <Card title="Link" href="/docs/base/link">
+    The router link every entry renders through.
+  </Card>
+</Cards>

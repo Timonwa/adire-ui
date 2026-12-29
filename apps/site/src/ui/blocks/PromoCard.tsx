@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card, CardDescription, CardTitle } from "@/ui/components/card";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 
 export interface PromoCardProps {
   title: string;

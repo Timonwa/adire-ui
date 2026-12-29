@@ -3,8 +3,8 @@ import { composeStories } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import { Menu } from "@/ui/components/menu";
-import * as stories from "@/ui/components/menu.stories";
+import { Menu } from "@/ui/composites/menu";
+import * as stories from "@/ui/composites/menu.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);
@@ -41,7 +41,7 @@ it("reads the open menu by name, each item with its place in the set", async () 
       onOpenChange={() => {}}
       label="Palette actions"
       trigger={<button type="button">Actions</button>}
-      actions={[
+      items={[
         { id: "edit", label: "Edit palette" },
         { id: "archive", label: "Archive", separatorBefore: true },
         { id: "unpublish", label: "Unpublish", disabled: true },
@@ -73,7 +73,7 @@ function MenuBetweenButtons() {
         open={open}
         onOpenChange={setOpen}
         trigger={<button type="button">Actions</button>}
-        actions={[
+        items={[
           { id: "rename", label: "Rename" },
           { id: "docs", label: "View palette", href: "#view-palette" },
         ]}

@@ -1,8 +1,13 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 
-/** A value of `shape`: a line of text sized to the font, a circle or a rectangle. */
-export type SkeletonShape = "text" | "circle" | "rect";
+/** The values of `shape`: a line of text sized to the font, a circle or a rectangle. */
+export const SKELETON_SHAPES = ["rect", "text", "circle"] as const;
+/** A value of `shape`: `rect`, `text` or `circle`. */
+export type SkeletonShape = (typeof SKELETON_SHAPES)[number];
+/** A value of `radius`: the placeholder's corners, from `none` to `full`. */
+export type SkeletonRadius = Radius;
 
 const SHAPES: Record<SkeletonShape, string> = {
   /* Slightly inset so stacked text lines read as lines, not a block. */
@@ -17,19 +22,57 @@ export interface SkeletonProps extends ComponentProps<"div"> {
   shape?: SkeletonShape;
   /** With `shape="text"`, the number of lines to stack, with the last one shorter. */
   lines?: number;
+  /** The placeholder's corners, in place of the shape's own. */
+  radius?: SkeletonRadius;
+  /**
+   * Whether the shimmer moves. Turn it off for a quieter placeholder; under reduced motion it holds still either way.
+   * @default true
+   */
+  animated?: boolean;
+  /**
+   * With `children`, shows the placeholder in the content's shape while `true`, then the content.
+   * @default true
+   */
+  loading?: boolean;
+  /** The content that's loading. While `loading`, it's hidden but keeps its size, so the placeholder takes its exact shape. */
+  children?: ReactNode;
 }
 
 /**
  * A shimmering placeholder in the shape of content that's still loading. Size it with
- * `className`, such as `h-24 w-40`. It's hidden from screen readers, so mark the region
- * it fills with `aria-busy`.
+ * `className`, such as `h-24 w-40`, or wrap the content and toggle `loading`. It's hidden
+ * from screen readers, so mark the region it fills with `aria-busy`.
  */
 export function Skeleton({
   shape = "rect",
   lines,
+  radius,
+  animated = true,
+  loading = true,
   className,
+  children,
   ...props
 }: SkeletonProps) {
+  /* `animate-none` over the skeleton utility's shimmer, for a still placeholder. */
+  const stillness = !animated && "animate-none";
+  const corners = radius ? RADIUS_CLASSES[radius] : undefined;
+
+  if (children !== undefined) {
+    if (!loading) return <>{children}</>;
+    return (
+      <div
+        /* The placeholder, shaped by the hidden content inside it. */
+        data-slot="skeleton"
+        aria-hidden="true"
+        className={cn("skeleton", SHAPES[shape], stillness, corners, className)}
+        {...props}
+      >
+        {/* Invisible, not removed: it gives the placeholder its size and can't be focused. */}
+        <div className="invisible">{children}</div>
+      </div>
+    );
+  }
+
   if (shape === "text" && lines && lines > 1) {
     return (
       <div
@@ -42,7 +85,13 @@ export function Skeleton({
         {Array.from({ length: lines }, (_, i) => (
           <div
             key={i}
-            className={cn("skeleton", SHAPES.text, i === lines - 1 && "w-4/5")}
+            className={cn(
+              "skeleton",
+              SHAPES.text,
+              stillness,
+              corners,
+              i === lines - 1 && "w-4/5",
+            )}
           />
         ))}
       </div>
@@ -54,7 +103,7 @@ export function Skeleton({
       /* The placeholder, or the stack of lines with `lines`. */
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("skeleton", SHAPES[shape], className)}
+      className={cn("skeleton", SHAPES[shape], stillness, corners, className)}
       {...props}
     />
   );

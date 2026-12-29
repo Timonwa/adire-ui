@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Menu, type MenuAction } from "@/ui/components/menu";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
 import { useCopyToClipboard } from "@/lib/hooks";
 
 function openAssistant(base: string, markdownUrl: string) {
@@ -68,7 +68,7 @@ export function CopyPageMenu({
   const [isOpen, setIsOpen] = useState(false);
   const { isCopied, copy } = useCopyToClipboard();
 
-  const actions: MenuAction[] = [
+  const items: MenuItem[] = [
     {
       id: "copy",
       icon: <Copy />,
@@ -87,7 +87,7 @@ export function CopyPageMenu({
       label: "Open in GitHub",
       onSelect: () => window.open(sourceUrl, "_blank", "noopener"),
     },
-    ...ASSISTANTS.map((assistant, index): MenuAction => ({
+    ...ASSISTANTS.map((assistant, index): MenuItem => ({
       id: assistant.id,
       separatorBefore: index === 0,
       groupLabel: "Ask about this page in",
@@ -113,7 +113,7 @@ export function CopyPageMenu({
         label="More ways to use this page"
         open={isOpen}
         onOpenChange={setIsOpen}
-        actions={actions}
+        items={items}
         align="end"
         size="sm"
         trigger={

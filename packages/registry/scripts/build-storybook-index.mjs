@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 let stories = 0;
 let playTests = 0;
 const pages = {};
-for (const tier of ["base", "components"]) {
+for (const tier of ["base", "composites"]) {
   for (const file of readdirSync(join(ROOT, "src", tier)).sort()) {
     /* The Firebase twins are a second registry, not part of the library the site describes. */
     if (!file.endsWith(".stories.tsx") || file.includes("-firebase")) continue;

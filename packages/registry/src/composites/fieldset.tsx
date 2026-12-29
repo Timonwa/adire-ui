@@ -1,0 +1,174 @@
+import type { ComponentProps, ReactNode } from "react";
+import { useId } from "react";
+import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
+import type { Size } from "@/lib/utils/scales";
+
+/** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
+export type FieldsetSize = Size;
+/** The values `layout` takes: how the controls inside the group are arranged. */
+export const FIELDSET_LAYOUTS = ["stack", "row", "columns"] as const;
+/** A value of `layout`: how the controls inside the group are arranged. */
+export type FieldsetLayout = (typeof FIELDSET_LAYOUTS)[number];
+/** The values `variant` takes: no frame, or a border around the group with the legend set into it. */
+export const FIELDSET_VARIANTS = ["plain", "outline"] as const;
+/** A value of `variant`: whether the group has a frame. */
+export type FieldsetVariant = (typeof FIELDSET_VARIANTS)[number];
+
+const SIZES: Record<
+  FieldsetSize,
+  { legend: string; helper: string; gap: string }
+> = {
+  xs: { legend: "text-xs", helper: "text-2xs", gap: "gap-2" },
+  sm: { legend: "text-sm", helper: "text-xs", gap: "gap-2.5" },
+  md: { legend: "text-sm", helper: "text-xs", gap: "gap-3" },
+  lg: { legend: "text-base", helper: "text-sm", gap: "gap-3.5" },
+  xl: { legend: "text-base", helper: "text-sm", gap: "gap-4" },
+  "2xl": { legend: "text-lg", helper: "text-base", gap: "gap-5" },
+  "3xl": { legend: "text-xl", helper: "text-lg", gap: "gap-6" },
+};
+
+/** Fieldset's props, plus every `<fieldset>` attribute, such as `disabled`. */
+export interface FieldsetProps extends Omit<
+  ComponentProps<"fieldset">,
+  "children"
+> {
+  /** The group's name, rendered as its `<legend>`: the question its controls answer together, such as "Delivery address". */
+  legend: ReactNode;
+  /** A hint under the legend for the whole group. Screen readers read it with the group's name, through `aria-describedby`. */
+  description?: ReactNode;
+  /** An error message for the whole group, under the hint. It sets `aria-invalid` on the `<fieldset>`. Pass `true` to mark it invalid with no message. */
+  error?: ReactNode;
+  /** Sets the text size of the legend and the lines under it, and the gap between controls. Each control keeps its own `size`. */
+  size?: FieldsetSize;
+  /**
+   * How the controls are arranged: `stack` runs down, `row` wraps along a line, and
+   * `columns` fills a grid that drops columns as the space narrows, for short fields
+   * such as address lines.
+   */
+  layout?: FieldsetLayout;
+  /** The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length. */
+  minColumnWidth?: string;
+  /**
+   * `outline` draws a border around the group, with the legend set into its top edge,
+   * to set one group apart from the fields around it.
+   * @default "plain"
+   */
+  variant?: FieldsetVariant;
+  /** Hides the legend from view but keeps it for screen readers, for a group a heading nearby already names. */
+  hideLegend?: boolean;
+  /** The controls that answer the group's question, each with its own label. */
+  children: ReactNode;
+}
+
+/**
+ * A `<fieldset>` and `<legend>` around controls that answer one question together,
+ * such as the lines of an address or a set of radios. A screen reader announces the
+ * legend with each control inside it. For one control, use Field.
+ */
+export function Fieldset({
+  legend,
+  description,
+  error,
+  size = "md",
+  layout = "stack",
+  variant = "plain",
+  hideLegend = false,
+  minColumnWidth = "12rem",
+  className,
+  children,
+  "aria-describedby": consumerDescribedBy,
+  ...props
+}: FieldsetProps) {
+  const id = useId();
+  const descriptionId = `${id}-description`;
+  const errorId = `${id}-error`;
+  /* `error={true}` marks the group invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
+  const sizes = SIZES[size];
+
+  /* The caller's ids first, then both lines, never one instead of the other: the
+	   description carries the rule the group answers to, and an error appears exactly
+	   when a reader needs that rule in front of them. */
+  const describedBy = joinIds(
+    consumerDescribedBy,
+    description ? descriptionId : undefined,
+    errorText ? errorId : undefined,
+  );
+
+  return (
+    <fieldset
+      /* The `<fieldset>` around the whole group. */
+      data-slot="fieldset"
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
+      /* min-w-0 defeats the browser's own `min-inline-size: min-content` on a
+			   fieldset, which otherwise stops its contents ever scrolling or shrinking. */
+      className={cn(
+        "min-w-0",
+        variant === "outline"
+          ? "rounded-lg border border-border px-4 pt-2 pb-4"
+          : "border-0 p-0",
+        className,
+      )}
+      {...props}
+    >
+      <legend
+        /* The `<legend>` that names the group. */
+        data-slot="fieldset-legend"
+        className={cn(
+          "font-semibold text-text",
+          variant === "outline" ? "-ms-1 px-1" : "p-0",
+          hideLegend ? "sr-only" : "mb-1.5",
+          sizes.legend,
+        )}
+      >
+        {legend}
+      </legend>
+
+      {description && (
+        <p
+          id={descriptionId}
+          /* The hint under the legend. */
+          data-slot="fieldset-description"
+          className={cn("mb-2 text-muted", sizes.helper)}
+        >
+          {description}
+        </p>
+      )}
+
+      {errorText && (
+        <p
+          id={errorId}
+          /* The error message under the hint. */
+          data-slot="fieldset-error"
+          /* Described, not live: a live error can be read twice, so the app moves
+             focus on submit. */
+          className={cn("mb-2 text-danger-text", sizes.helper)}
+        >
+          {errorText}
+        </p>
+      )}
+
+      <div
+        /* The box that lays out the controls. */
+        data-slot="fieldset-content"
+        style={
+          layout === "columns"
+            ? {
+                gridTemplateColumns: `repeat(auto-fit, minmax(min(${minColumnWidth}, 100%), 1fr))`,
+              }
+            : undefined
+        }
+        className={cn(
+          sizes.gap,
+          layout === "stack" && "flex flex-col",
+          layout === "row" && "flex flex-wrap items-end",
+          layout === "columns" && "grid",
+        )}
+      >
+        {children}
+      </div>
+    </fieldset>
+  );
+}

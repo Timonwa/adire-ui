@@ -1,5 +1,5 @@
-import { ExternalLink } from "@/ui/base/external-link";
-import { Card } from "@/ui/components/card";
+import { Link } from "@/ui/base/link";
+import { Card } from "@/ui/composites/card";
 import type { DocsLink } from "@/lib/types";
 
 export interface DocsPageFooterProps {
@@ -50,14 +50,15 @@ export function DocsPageFooter({
         </nav>
       )}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-subtle">
-        <ExternalLink
+        <Link
+          external
           variant="none"
           href={editUrl}
-          hideIcon
+          externalIcon={null}
           className="underline-offset-4 transition-colors hover:text-heading hover:underline"
         >
           Edit this page on GitHub
-        </ExternalLink>
+        </Link>
         {lastUpdated && <p>Last updated {lastUpdated}</p>}
       </div>
     </footer>

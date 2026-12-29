@@ -38,10 +38,10 @@ Adire UI's docs follow the Google developer documentation style guide. This skil
 
 Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire UI's:
 
-- **Tiers:** base, components, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", never "base components", and later "blocks" and "templates", never "block components". Everything Adire UI ships is a component: "a component in base", "the components tier". Say "item" only for a registry entry.
+- **Tiers:** base, composites, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", "composites", and later "blocks" and "templates", never "base components" or "composite components". Everything Adire UI ships is a component: "a component in base", "a composite". Say "item" only for a registry entry.
   - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
-  - **Component:** built from base, such as a dialog or a data table, in `packages/registry/src/components/`.
-  - **Block:** a page section built from components.
+  - **Composite:** built from base, such as a dialog or a data table, in `packages/registry/src/composites/`.
+  - **Block:** a page section built from composites.
   - **Template:** a whole page built from blocks.
 - **Item:** an entry in the registry, which `npx adire-ui add` installs.
 - **Style:** corners, spacing, type sizes, depth and motion, one file in `packages/registry/styles/`. List them in the order AGENTS.md, Naming gives.
@@ -146,7 +146,7 @@ Examples:
 A utility is a helper or hook that works without the component it ships with, so an app can use it in its own code: one in `packages/registry/src/lib/`, in a `*-shared.tsx` file, or exported from a component's file, such as Avatar's `getInitialsFromName`. Its page is in `apps/site/content/docs/utilities/`, and its component's page keeps its example and links to it. A helper that only makes sense with its component, such as Button's `getButtonClasses` or Toast's `toast`, stays on that component's page. A utility renders nothing, so its page has no preview, Slots or Tokens. The outline, in this order:
 
 1. **Frontmatter:** `title` (the export's name, such as `useEscapeKey`, or the file's name for a file of helpers, such as `number`) and a one-sentence `description`.
-2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `overlay-shared`. Say which components install it for you.
+2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `focus`. Say which components install it for you.
 3. **Usage:** an import block, then a call in a short `tsx` block, each with a sentence before it.
 4. **When to use it:** what it's for, then the utilities that do nearby jobs, introduced and written as on a component page.
 5. **Examples:** `###` task headings, each with prose naming the option and a `tsx` block. Use a `tsx preview` only when the example renders something worth seeing. About 3 to 8.

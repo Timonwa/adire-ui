@@ -35,7 +35,7 @@ npx adire-ui init
 @import "./adire-ui/index.css";
 ```
 
-It installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `src/routes/__root.tsx`, and adds `suppressHydrationWarning` to `<html>`. It writes the import in double quotes with a semicolon, so run your formatter if your files use another style.
+It installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `src/routes/__root.tsx`, and adds `suppressHydrationWarning` to `<html>`. It writes the import in double quotes with a semicolon, so run your formatter if your files use another style.
 
 When your app has a `.vscode/` folder, `init` also writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp), in the same plan. Delete it if you don't want it.
 
@@ -46,8 +46,8 @@ When your app has a `.vscode/` folder, `init` also writes `.vscode/mcp.json` wit
 
 If your root already sets light and dark mode, remove it so only Adire UI's sets the mode. An app from TanStack's standard scaffold has one: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire UI's `data-mode`.
 
-1. In `src/routes/__root.tsx`, delete your mode script and whatever renders it, such as `THEME_INIT_SCRIPT` and its `<ScriptOnce>`. Keep Adire UI's `<ThemeScript />`.
-2. Remove your own theme toggle. Adire UI's `ThemeToggle` replaces it in a later step.
+1. In `src/routes/__root.tsx`, delete your mode script and whatever renders it, such as `THEME_INIT_SCRIPT` and its `<ScriptOnce>`. Keep Adire UI's `<ThemeModeScript />`.
+2. Remove your own theme toggle. Adire UI's `ThemeModeToggle` replaces it in a later step.
 
 </Step>
 <Step>
@@ -70,7 +70,7 @@ Rules such as `box-sizing`, `min-height` or `body { margin: 0 }` don't touch Adi
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge` with your package manager:
 
 ```bash
-npx adire-ui add button theme-toggle
+npx adire-ui add button theme-mode-toggle
 ```
 
 </Step>
@@ -112,14 +112,14 @@ Render the components in any route:
 ```tsx title="src/routes/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/ui/base/button";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
   );

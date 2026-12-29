@@ -39,6 +39,23 @@
   border-radius: var(--radius-md);
 }
 
+/* Paints text with the gradient set on it, such as bg-linear-to-r from-primary-400
+   to-secondary-500. Forced colors drop background images, so the text falls back to the
+   system text color instead of turning invisible. */
+@utility text-gradient {
+  background-clip: text;
+  color: transparent;
+  @media (forced-colors: active) {
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+/* The theme's --gradient-ambient as a still background. */
+@utility bg-ambient {
+  background-image: var(--gradient-ambient);
+}
+
 /* Ambient gradient — a slow-drifting tinted glow behind an element (featured
    cards, hero accents). Painted via ::before so the element's own background
    stays intact; reduced motion is handled globally in base.css. */
@@ -57,15 +74,6 @@
     pointer-events: none;
     z-index: -1;
     filter: blur(2px);
-  }
-}
-
-/* Focus ring for keyboard nav. */
-@utility focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-xl);
   }
 }
 

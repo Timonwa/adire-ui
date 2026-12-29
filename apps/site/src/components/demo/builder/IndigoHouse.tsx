@@ -6,12 +6,12 @@ import { Avatar } from "@/ui/base/avatar";
 import { Badge, type BadgeTone } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Alert } from "@/ui/components/alert";
-import { Card } from "@/ui/components/card";
-import { DataTable, type DataColumn } from "@/ui/components/data-table";
-import { Drawer } from "@/ui/components/drawer";
-import { SearchInput } from "@/ui/components/search-input";
-import { UsageMeter } from "@/ui/components/usage-meter";
+import { Alert } from "@/ui/composites/alert";
+import { Card } from "@/ui/composites/card";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
+import { Drawer } from "@/ui/composites/drawer";
+import { SearchInput } from "@/ui/composites/search-input";
+import { Meter } from "@/ui/composites/meter";
 
 interface Order {
   id: string;
@@ -123,7 +123,7 @@ function HouseMenu() {
           </li>
         ))}
       </ul>
-      <UsageMeter
+      <Meter
         label="Indigo in the dye pot"
         value={70}
         limit={100}
@@ -131,7 +131,7 @@ function HouseMenu() {
         tone="secondary"
         size="sm"
         thresholds={false}
-        className="mt-auto gap-2 rounded-lg border border-border bg-surface-raised p-3 [&>div:first-child]:flex-nowrap [&>div:first-child]:gap-x-2 [&_[data-slot=usage-meter-label]]:font-normal [&_[data-slot=usage-meter-label]]:whitespace-nowrap [&_[data-slot=usage-meter-label]]:text-muted [&_[data-slot=usage-meter-track]]:bg-secondary-soft [&_[data-slot=usage-meter-value]]:font-medium [&_[data-slot=usage-meter-value]]:text-heading"
+        className="mt-auto gap-2 rounded-lg border border-border bg-surface-raised p-3 [&>div:first-child]:flex-nowrap [&>div:first-child]:gap-x-2 [&_[data-slot=meter-label]]:font-normal [&_[data-slot=meter-label]]:whitespace-nowrap [&_[data-slot=meter-label]]:text-muted [&_[data-slot=meter-track]]:bg-secondary-soft [&_[data-slot=meter-value]]:font-medium [&_[data-slot=meter-value]]:text-heading"
       />
     </div>
   );
@@ -157,7 +157,7 @@ export function IndigoHouse() {
         {/* Below the wide layout the menu is a drawer from the start edge, as a phone shows it. */}
         <Drawer
           open={isMenuOpen}
-          onClose={() => setIsMenuOpen(false)}
+          onOpenChange={setIsMenuOpen}
           title="Indigo House"
           edge="start"
           depth="xs"
@@ -293,7 +293,7 @@ export function IndigoHouse() {
                 rowKey={(order) => order.id}
                 size="lg"
                 radius="none"
-                footer={false}
+                pageBar={false}
                 headerFilled
                 tableClassName="text-sm text-start [&_:is(th,td)]:whitespace-nowrap [&_thead_tr]:border-b-0 [&_thead_th]:px-4 [&_thead_th]:py-2 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_:is(th,td)]:px-4 [&_tbody_:is(th,td)]:py-2.5 [&_tbody_th]:font-normal [&_tbody_th]:text-heading"
               />

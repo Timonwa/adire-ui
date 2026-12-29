@@ -1,0 +1,161 @@
+{
+  "name": "listbox",
+  "components": [
+    {
+      "name": "Listbox",
+      "description": "A list of options shown in place, where the reader chooses one or several, such as the markets a cloth ships to. It's the ARIA listbox pattern: one Tab stop, the arrows and typing move through the options, and Space or Enter chooses. The chosen values submit with a form through hidden inputs.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly (SelectOption | SelectOptionGroup)[]",
+          "required": true,
+          "description": "The options, in order"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the list"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name each chosen value submits under"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns the list off"
+        },
+        {
+          "name": "size",
+          "type": "ListboxSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The options' padding and text"
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "The tallest the list may get"
+        },
+        {
+          "name": "multiple",
+          "type": "false",
+          "required": false,
+          "description": "Lets the reader choose several options"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen value or values, to control the list"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The value or values chosen at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the chosen value, or the list of them"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the list"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The list's accessible name when it has no visible label."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A list of markets shown in place, where the reader chooses one.",
+      "code": "{\n  args: { defaultValue: \"itoku\" },\n}"
+    },
+    {
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several markets chosen at once.",
+      "code": "{\n  args: { multiple: true, defaultValue: [\"oje\", \"bodija\"] },\n}"
+    },
+    {
+      "name": "Groups",
+      "kind": "example",
+      "description": "Options under group headings.",
+      "code": "{\n  args: { options: GROUPED },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "A hint and an error under the list.",
+      "code": "{\n  args: {\n    description: \"The market the cloth ships from.\",\n    error: \"Choose a market.\",\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A list the reader can't change.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"oje\" },\n}"
+    },
+    {
+      "name": "KeysMoveAndChoose",
+      "kind": "behavior",
+      "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
+    },
+    {
+      "name": "MultipleTogglesInOrder",
+      "kind": "behavior",
+      "description": "With `multiple`, each option toggles, and the list is reported in the options' order."
+    },
+    {
+      "name": "TypingFindsAnOption",
+      "kind": "behavior",
+      "description": "Typing a letter moves to the first option that starts with it."
+    },
+    {
+      "name": "SubmitsTheChoice",
+      "kind": "behavior",
+      "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the labels start at the right and the check sits at the left."
+    }
+  ]
+}

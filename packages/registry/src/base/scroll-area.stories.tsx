@@ -1,0 +1,155 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  SCROLL_AREA_ORIENTATIONS,
+  SCROLL_AREA_SCROLLBARS,
+  ScrollArea,
+} from "@/ui/base/scroll-area";
+
+const ORDERS = Array.from(
+  { length: 20 },
+  (_, index) => `Order ${4800 + index}: indigo wax, ${(index % 5) + 1} yards`,
+);
+
+const meta = {
+  title: "Base/Display/ScrollArea",
+  component: ScrollArea,
+  args: {
+    label: "Order history",
+    orientation: "vertical",
+    className: "h-48 w-72",
+  },
+  argTypes: {
+    label: {
+      control: "text",
+      description: "Names the area for screen readers",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...SCROLL_AREA_ORIENTATIONS],
+      description: "The directions the content scrolls in",
+    },
+    scrollbar: {
+      control: "inline-radio",
+      options: [...SCROLL_AREA_SCROLLBARS],
+      description: "How wide the scrollbar is",
+    },
+  },
+  render: (args) => (
+    <ScrollArea {...args}>
+      <ul
+        role="list"
+        style={{ display: "grid", gap: "0.5rem", padding: "0.5rem" }}
+      >
+        {ORDERS.map((order) => (
+          <li key={order}>{order}</li>
+        ))}
+      </ul>
+    </ScrollArea>
+  ),
+} satisfies Meta<typeof ScrollArea>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A list taller than its box, scrolling inside it. */
+export const Default: Story = {};
+
+/** A row wider than its box, scrolling sideways. */
+export const Horizontal: Story = {
+  args: { orientation: "horizontal", className: "w-72" },
+  render: (args) => (
+    <ScrollArea {...args}>
+      <div
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          padding: "0.5rem",
+          width: "max-content",
+        }}
+      >
+        {ORDERS.slice(0, 8).map((order) => (
+          <span key={order}>{order}</span>
+        ))}
+      </div>
+    </ScrollArea>
+  ),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** It's a named region in the Tab order, and its content scrolls inside it. */
+export const RegionIsReachable: Story = {
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", {
+      name: "Order history",
+    });
+    await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+  },
+};
+
+/** Vertical scrolling hides sideways overflow; horizontal hides the other way. */
+export const OrientationSetsTheAxis: Story = {
+  render: () => (
+    <>
+      <ScrollArea label="Down" className="h-10">
+        x
+      </ScrollArea>
+      <ScrollArea label="Across" orientation="horizontal" className="w-10">
+        x
+      </ScrollArea>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const down = getComputedStyle(canvas.getByRole("region", { name: "Down" }));
+    const across = getComputedStyle(
+      canvas.getByRole("region", { name: "Across" }),
+    );
+    await expect(down.overflowY).toBe("auto");
+    await expect(down.overflowX).toBe("hidden");
+    await expect(across.overflowX).toBe("auto");
+    await expect(across.overflowY).toBe("hidden");
+  },
+};
+
+/** In right to left a sideways scroll starts at the right edge. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  args: { orientation: "horizontal", className: "w-72" },
+  render: (args) => (
+    <ScrollArea {...args}>
+      <div
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          padding: "0.5rem",
+          width: "max-content",
+        }}
+      >
+        {ORDERS.slice(0, 8).map((order) => (
+          <span key={order}>{order}</span>
+        ))}
+      </div>
+    </ScrollArea>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Order history" });
+    const first = canvas.getByText(ORDERS[0]!);
+    await expect(
+      Math.abs(
+        first.getBoundingClientRect().right -
+          region.getBoundingClientRect().right,
+      ),
+    ).toBeLessThan(12);
+  },
+};

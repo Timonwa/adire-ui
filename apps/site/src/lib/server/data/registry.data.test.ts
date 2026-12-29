@@ -18,13 +18,13 @@ describe("a block's item", () => {
   });
 
   it("resolves a theme-mode part the catalogs leave out", () => {
-    const toggle = resolveBlockItem("theme-toggle");
+    const toggle = resolveBlockItem("theme-mode-toggle");
     expect(toggle).toMatchObject({
-      title: "ThemeToggle",
-      path: "src/components/theme-toggle.tsx",
+      title: "ThemeModeToggle",
+      path: "src/composites/theme-mode-toggle.tsx",
     });
     expect(isCatalogComponent(toggle)).toBe(false);
-    expect(COMPONENTS.some((entry) => entry.name === "theme-toggle")).toBe(
+    expect(COMPONENTS.some((entry) => entry.name === "theme-mode-toggle")).toBe(
       false,
     );
   });
@@ -35,12 +35,12 @@ describe("a block's item", () => {
       item: "@adire-ui-firebase/data-table",
       name: "data-table",
       title: "DataTable",
-      path: "src/components/data-table-firebase.tsx",
+      path: "src/composites/data-table-firebase.tsx",
     });
     expect(isCatalogComponent(table)).toBe(false);
     /* The bare name is Adire UI's own DataTable, never the twin. */
     expect(resolveBlockItem("data-table").path).toBe(
-      "src/components/data-table.tsx",
+      "src/composites/data-table.tsx",
     );
   });
 
@@ -69,20 +69,20 @@ describe("what an item reads", { timeout: 30_000 }, () => {
 
   it("lists a theme-mode part among what a component brings", () => {
     const titles = getInstallDetails(
-      resolveBlockItem("theme-toggle"),
+      resolveBlockItem("theme-mode-toggle"),
     ).components.map((component) => component.title);
     expect(titles).toContain("ThemeModeProvider");
-    expect(titles).not.toContain("ThemeToggle");
+    expect(titles).not.toContain("ThemeModeToggle");
   });
 
   it("reads a Firebase twin's props from its own file", () => {
     const names = getProps(
       resolveBlockItem("@adire-ui-firebase/pagination"),
     ).map((prop) => prop.name);
-    expect(names).toContain("hasNext");
+    expect(names).toContain("hasNextPage");
     expect(
       getProps(resolveBlockItem("pagination")).map((p) => p.name),
-    ).not.toContain("hasNext");
+    ).not.toContain("hasNextPage");
   });
 
   it("links a twin to no Storybook page rather than its regular file's", () => {
@@ -93,7 +93,7 @@ describe("what an item reads", { timeout: 30_000 }, () => {
   });
 
   it("tells a props type that takes only its own props from one that spreads an element's", () => {
-    expect(takesOtherProps(resolveBlockItem("theme-script"))).toBe(false);
+    expect(takesOtherProps(resolveBlockItem("theme-mode-script"))).toBe(false);
     expect(takesOtherProps(resolveBlockItem("button"))).toBe(true);
   });
 });

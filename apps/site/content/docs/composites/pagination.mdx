@@ -1,0 +1,378 @@
+---
+title: "Pagination"
+description: "Moves between the pages of a list with previous and next controls, a summary or a row of page numbers, as buttons or as links."
+---
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function PatternPages() {
+  const [page, setPage] = useState(4);
+  return (
+    <Pagination
+      className="w-full"
+      page={page}
+      pageCount={20}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="pagination" />
+
+## Usage
+
+Import Pagination from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Pagination } from "@/ui/composites/pagination";
+```
+
+Pass the page the reader is on as `page`, counting from one, and how many pages there are as `pageCount`. Then pass `onPageChange`, which makes the controls buttons and reports the page the reader asked for:
+
+```tsx
+const [page, setPage] = useState(1);
+
+<Pagination page={page} pageCount={20} onPageChange={setPage} />;
+```
+
+Pagination renders a `<nav>` landmark named "Pagination", around Previous and Next with "Page 4 of 20" between them. It doesn't slice your list: it reports where the reader asked to go, and your code changes `page` and shows that page's rows. With no pages, `pageCount={0}`, it renders nothing.
+
+## When to use it
+
+Use Pagination under a list you lay out yourself, such as a feed of cards or search results, when the list is split into pages. These do nearby jobs:
+
+- **[DataTable](/docs/composites/data-table)** shows records in a table and adds these page controls under it.
+- **[CardGrid](/docs/composites/card-grid)** shows records as cards and adds the same page controls.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filters, sort and page of a list in one state, for your own list.
+
+## Examples
+
+### Choose a shape
+
+`variant` sets the shape the controls take:
+
+- `worded`, the default, shows outlined Previous and Next with the summary between them.
+- `summary` puts chevrons around the summary, in less room.
+- `numbers` shows a control for each page, so any page is one click away.
+- `edges` adds first and last controls outside previous and next.
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function Shapes() {
+  const [page, setPage] = useState(4);
+  return (
+    <div className="grid w-full max-w-lg gap-6">
+      <Pagination
+        variant="worded"
+        page={page}
+        pageCount={20}
+        onPageChange={setPage}
+      />
+      <Pagination
+        variant="summary"
+        page={page}
+        pageCount={20}
+        onPageChange={setPage}
+      />
+      <Pagination
+        variant="numbers"
+        page={page}
+        pageCount={20}
+        onPageChange={setPage}
+      />
+      <Pagination
+        variant="edges"
+        page={page}
+        pageCount={20}
+        onPageChange={setPage}
+      />
+    </div>
+  );
+}
+```
+
+### Show more pages around the current one
+
+In the `numbers` shape, `siblingCount` sets how many pages show on each side of the current page, and `boundaryCount` how many always show at each end. Both default to `1`. A stretch left out shows as "…":
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function MorePages() {
+  const [page, setPage] = useState(10);
+  return (
+    <Pagination
+      variant="numbers"
+      siblingCount={2}
+      page={page}
+      pageCount={20}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Add first and last controls
+
+`showEdges` adds first-page and last-page controls at the ends, in any shape. The `edges` shape shows them already. Use it with `numbers` for a long list a reader might want to jump to the end of:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function NumbersWithEdges() {
+  const [page, setPage] = useState(6);
+  return (
+    <Pagination
+      variant="numbers"
+      showEdges
+      page={page}
+      pageCount={40}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Turn the controls off
+
+`disabled` turns off every control, such as while the next page loads. The controls stay in place and focusable, and screen readers hear that they're unavailable:
+
+```tsx preview
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function Loading() {
+  return (
+    <Pagination
+      variant="numbers"
+      disabled
+      page={3}
+      pageCount={9}
+      onPageChange={() => {}}
+    />
+  );
+}
+```
+
+A control that leads nowhere, such as Previous on the first page, is turned off the same way on its own.
+
+### Make the pages links
+
+`href` makes the controls links in place of buttons, through your router's link. It's a function that returns a page's address, given its number. Use it for pages a reader can bookmark or share:
+
+```tsx preview
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function Links() {
+  return (
+    <Pagination variant="numbers" page={2} pageCount={6} href={() => "#"} />
+  );
+}
+```
+
+`linkAs` replaces the router link, such as `"a"` so the browser handles the addresses. The type refuses `onPageChange` and `href` together.
+
+### Leave out the summary
+
+`hideSummary` leaves out "Page 4 of 20", for a page that already shows where the reader is:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function NoSummary() {
+  const [page, setPage] = useState(4);
+  return (
+    <Pagination hideSummary page={page} pageCount={20} onPageChange={setPage} />
+  );
+}
+```
+
+### Change the words
+
+`labels` replaces any of the words, merged over `DEFAULT_PAGINATION_LABELS`, such as for translation. `page` and `summary` are functions, given the page numbers. The current page is named "Page 4" by default, and the others "Go to page 5":
+
+```tsx
+<Pagination
+  page={page}
+  pageCount={20}
+  onPageChange={setPage}
+  labels={{
+    previousText: "Back",
+    summary: (page, pageCount) => `${page} / ${pageCount}`,
+  }}
+/>
+```
+
+### Set the size and corners
+
+`size` sets the controls' height, padding, text and icons together, from `xs` to `3xl`, and defaults to `md`. `radius` sets each control's corners, and defaults to `md`:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function SizeAndCorners() {
+  const [page, setPage] = useState(3);
+  return (
+    <Pagination
+      variant="numbers"
+      size="sm"
+      radius="full"
+      page={page}
+      pageCount={8}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Work out the run of pages yourself
+
+[`getPageItems`](/docs/utilities/get-page-items) returns the run of pages the `numbers` shape shows, for controls you build yourself. It takes the current page, the page count, and the sibling and boundary counts. It returns page numbers, with `"gap-start"` and `"gap-end"` where a stretch is left out:
+
+```tsx preview
+import { getPageItems } from "@/ui/composites/pagination";
+
+export default function RunOfPages() {
+  const items = getPageItems(7, 20);
+  return (
+    <ol className="flex gap-2 text-sm">
+      {items.map((item) => (
+        <li key={item}>{typeof item === "number" ? item : "…"}</li>
+      ))}
+    </ol>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, Previous sits at the right and Next at the left, and the chevrons flip to point the way they go.
+
+This example's Arabic words say "Previous", "Next" and "Page 4 of 20", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function RightToLeft() {
+  const [page, setPage] = useState(4);
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <Pagination
+        page={page}
+        pageCount={20}
+        onPageChange={setPage}
+        label="التنقل بين الصفحات"
+        labels={{
+          previous: "الصفحة السابقة",
+          next: "الصفحة التالية",
+          previousText: "السابق",
+          nextText: "التالي",
+          summary: (page, pageCount) => `الصفحة ${page} من ${pageCount}`,
+        }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [page, setPage] = useState(4);
+  return (
+    <Pagination
+      className="w-full"
+      page={page}
+      pageCount={20}
+      onPageChange={setPage}
+    />
+  );
+}
+```
+
+## Accessibility
+
+Pagination handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<nav>` landmark named by `label`, around a list of controls.
+- Each control is named by what it does, such as "Next page", and the current page has `aria-current="page"` and is named "Page 4", where the reader is.
+- A control that goes nowhere, or every control with `disabled`, stays focusable with `aria-disabled`, so focus never falls to the top of the page as Next turns off on the last page.
+- In link mode, a dead end is a `role="link"` span, since a link without an address can't take focus.
+- The "…" gaps are hidden from screen readers, since the pages either side already say a stretch is left out.
+- Numbers use tabular digits, so controls don't shift width as the page changes.
+
+Your part:
+
+- Move focus to the list's start, or announce the new page, after a page change, so a screen reader user knows the content changed.
+- Translate `label` and `labels` with the rest of your interface.
+
+### Keyboard
+
+| Key              | What it does                                     |
+| ---------------- | ------------------------------------------------ |
+| <kbd>Tab</kbd>   | Moves through the controls.                      |
+| <kbd>Enter</kbd> | Presses the focused button, or follows the link. |
+| <kbd>Space</kbd> | Presses the focused button.                      |
+
+## Styling
+
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every pagination, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the summary in bold:
+
+```css
+[data-slot="pagination-summary"] {
+  font-weight: 600;
+}
+```
+
+Pagination is your own file in `ui/composites/pagination.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="pagination" />
+
+### Slots
+
+<SlotsTable item="pagination" />
+
+### Tokens
+
+Pagination reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `--accent`, `--on-accent`     | The current page's fill and number, in the `numbers` shape                |
+| `--nav-item`                  | The controls' text and chevrons                                           |
+| `--nav-item-hover`            | A control's text on hover                                                 |
+| `--neutral-soft`              | A control's fill on hover                                                 |
+| `--subtle`                    | A control that goes nowhere, and the gaps                                 |
+| `--text`                      | The summary                                                               |
+| `--border-strong`, `--border` | The outline of Previous and Next in the `worded` shape, and of a dead end |
+| `--border-focus`              | The focus ring                                                            |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`                     |
+| `--type-root`, `--type-ratio` | The text at each `size`                                                   |
+| `--density`                   | The controls' height, padding and the gaps between them                   |
+
+### Types and exports
+
+<TypesAndExports item="pagination" />
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    Records in a table, with these page controls under it.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    One state for a list's search, filters, sort and page.
+  </Card>
+</Cards>

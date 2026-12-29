@@ -195,6 +195,7 @@ export const PAIRS: Pair[] = [
   ["--muted", "--bg-inset", 4.5, "muted on bg-inset"],
   ["--heading", "--bg-inset", 4.5, "heading on bg-inset"],
   ["--text", "--surface-raised", 4.5, "text on surface-raised"],
+  ["--heading", "--surface-raised", 4.5, "a key on its keycap"],
   ["--muted", "--surface-raised", 4.5, "muted on surface-raised"],
   ["--text", "--card-bg", 4.5, "text on card-bg"],
   ["--muted", "--card-bg", 4.5, "muted on card-bg"],
@@ -300,7 +301,7 @@ export const PAIRS: Pair[] = [
     "--surface-raised",
     "--border-strong",
     3.0,
-    "dual toggle thumb on its track",
+    "choice switch thumb on its track",
   ],
 ];
 

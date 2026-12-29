@@ -1,0 +1,211 @@
+---
+title: "ContextMenu"
+description: "A menu of actions over an area, opened where the reader right-clicks or long-presses, or with Shift+F10 from inside it, with Menu's items, keys and submenus."
+---
+
+```tsx preview
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function PatternActions() {
+  return (
+    <ContextMenu
+      label="Pattern actions"
+      items={[
+        { id: "open", label: "Open pattern" },
+        { id: "duplicate", label: "Duplicate" },
+        {
+          id: "delete",
+          label: "Delete pattern",
+          tone: "danger",
+          separatorBefore: true,
+        },
+      ]}
+    >
+      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
+        <button type="button">Eleko pattern</button>
+      </div>
+    </ContextMenu>
+  );
+}
+```
+
+## Install
+
+<Install item="context-menu" />
+
+## Usage
+
+Import ContextMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ContextMenu } from "@/ui/composites/context-menu";
+```
+
+Wrap the area the menu belongs to, and pass a `label` and the `items`, the same shape [Menu](/docs/composites/menu) takes:
+
+```tsx
+<ContextMenu label="Pattern actions" items={actions}>
+  <PatternCard pattern={pattern} />
+</ContextMenu>
+```
+
+A right-click inside the area opens the menu at the pointer, in place of the browser's own. On touch screens, a long press does the same. From the keyboard, <kbd>Shift</kbd> + <kbd>F10</kbd> or the menu key opens it under whatever has focus inside the area. Focus moves onto the first item, and the items, keys and submenus work as Menu's do.
+
+## When to use it
+
+Use ContextMenu for shortcuts to the actions on one thing, such as a pattern in a grid. Readers often don't know a context menu is there, so put every action somewhere visible too, such as a [Menu](/docs/composites/menu) behind a button. These do nearby jobs:
+
+- **[Menu](/docs/composites/menu)** opens the same kind of list from a button the reader can see.
+- **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
+
+## Examples
+
+### Add a submenu and shortcuts
+
+An item with `items` opens a submenu beside it, and `shortcut` shows a key at an item's end. Both work as in [Menu](/docs/composites/menu#open-a-submenu):
+
+```tsx preview
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function Submenu() {
+  return (
+    <ContextMenu
+      label="Pattern actions"
+      items={[
+        { id: "duplicate", label: "Duplicate", shortcut: "⌘D" },
+        {
+          id: "move",
+          label: "Move to",
+          items: [
+            { id: "indigo", label: "Indigo collection" },
+            { id: "kola", label: "Kola collection" },
+          ],
+        },
+      ]}
+    >
+      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
+        <button type="button">Eleko pattern</button>
+      </div>
+    </ContextMenu>
+  );
+}
+```
+
+### Leave the browser's menu in place
+
+`disabled` leaves the browser's own context menu, for a moment the actions don't apply, such as while the area is being edited. `longPressDelay` sets how long a touch has to be held, in milliseconds, 500 unless you set it:
+
+```tsx
+<ContextMenu
+  label="Pattern actions"
+  items={actions}
+  disabled={isEditing}
+  longPressDelay={600}
+>
+  <PatternCard pattern={pattern} />
+</ContextMenu>
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the menu opens at the pointer as before, its items start at the right, and a submenu opens to the left.
+
+This example's Arabic text names the actions, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ContextMenu
+        label="إجراءات النقش"
+        items={[
+          { id: "open", label: "افتح النقش" },
+          { id: "duplicate", label: "تكرار" },
+        ]}
+      >
+        <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
+          <button type="button">نقش إليكو</button>
+        </div>
+      </ContextMenu>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <ContextMenu
+      label="Pattern actions"
+      items={[
+        { id: "open", label: "Open pattern" },
+        { id: "duplicate", label: "Duplicate" },
+      ]}
+    >
+      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
+        <button type="button">Eleko pattern</button>
+      </div>
+    </ContextMenu>
+  );
+}
+```
+
+## Accessibility
+
+ContextMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Menu](/docs/composites/menu#accessibility) covers for its list:
+
+- <kbd>Shift</kbd> + <kbd>F10</kbd> and the menu key open it from the keyboard,
+  under the focused element, so the menu doesn't need a mouse.
+- The menu is a `menu` named by `label`, and focus moves onto its first item. <kbd>Escape</kbd> closes it and returns focus to where it was.
+- A long press opens it on touch screens that don't send a right-click.
+
+Your part:
+
+- Put something focusable inside the area, such as a button or a link, so keyboard readers can reach it to open the menu.
+- Make every action reachable some other way too, since a context menu can't be seen until it's opened.
+
+### Keyboard
+
+| Key                                         | What it does                               |
+| ------------------------------------------- | ------------------------------------------ |
+| <kbd>Shift</kbd> + <kbd>F10</kbd>, menu key | Opens the menu from focus inside the area. |
+| Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> | Move through the items, as in Menu.        |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>          | Runs the focused item.                     |
+| <kbd>Escape</kbd>                           | Closes the menu, or a submenu.             |
+
+## Styling
+
+`className` adds your classes to the area, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. The menu is Menu's panel, with Menu's slots and tokens; target `[data-slot="menu"]` in your `overrides.css` to change it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+
+```css
+[data-slot="context-menu"]:focus-within {
+  outline: 2px dashed var(--border-focus);
+}
+```
+
+ContextMenu is your own file in `ui/composites/context-menu.tsx`, so you can also edit it directly. Its menu draws from `menu-shared.tsx`, which Menu and Menubar share.
+
+## API reference
+
+### Props
+
+<PropsTable item="context-menu" />
+
+### Slots
+
+<SlotsTable item="context-menu" />
+
+### Types and exports
+
+<TypesAndExports item="context-menu" />
+
+## Related
+
+<Cards>
+  <Card title="Menu" href="/docs/composites/menu">
+    The same list behind a button.
+  </Card>
+  <Card title="Menubar" href="/docs/composites/menubar">
+    An editor's menus along a bar.
+  </Card>
+</Cards>

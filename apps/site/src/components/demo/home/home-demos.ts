@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { DialogDemo } from "./DialogDemo";
+import { AlertDialogDemo } from "./AlertDialogDemo";
 import { OrdersTableDemo } from "./OrdersTableDemo";
 import { PhoneFieldDemo } from "./PhoneFieldDemo";
 import {
@@ -14,7 +14,7 @@ export const HOME_DEMOS: Record<string, ComponentType> = {
   "components-table": OrdersTableDemo,
   "components-field": PhoneFieldDemo,
   "components-toast": ToastDemo,
-  "components-dialog": DialogDemo,
+  "components-dialog": AlertDialogDemo,
   "platform-dialog": PlatformDialogDemo,
   "platform-popover": PlatformPopoverDemo,
   "platform-accordion": PlatformAccordionDemo,

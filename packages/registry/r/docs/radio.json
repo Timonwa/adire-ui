@@ -21,7 +21,7 @@
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description. It sets `aria-invalid` on the group."
+          "description": "An error message under the description; marks the group invalid"
         },
         {
           "name": "name",
@@ -34,6 +34,12 @@
           "type": "string",
           "required": false,
           "description": "The selected radio's `value`, to control the selection. Pair it with `onValueChange`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The radio selected at first, when you don't control the selection"
         },
         {
           "name": "onValueChange",
@@ -77,8 +83,8 @@
           "name": "orientation",
           "type": "RadioGroupOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
           "default": "\"vertical\"",
@@ -89,6 +95,24 @@
           "type": "boolean",
           "required": false,
           "description": "Requires a choice before the form submits, and shows an asterisk after the label.\nHTML has no required fieldset, so it sets `required` on every radio in the group."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the radios focusable and readable but stops the reader changing the selection"
+        },
+        {
+          "name": "labelPlacement",
+          "type": "RadioLabelPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "The side of each radio its label sits on"
         }
       ],
       "passesThrough": [
@@ -136,6 +160,17 @@
           "required": false,
           "default": "RadioGroup's size, or \"md\"",
           "description": "Sets this radio and its text size, in place of the group's."
+        },
+        {
+          "name": "labelPlacement",
+          "type": "RadioLabelPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "RadioGroup's labelPlacement, or \"end\"",
+          "description": "The side of the radio its label sits on, in place of the group's."
         },
         {
           "name": "label",
@@ -201,8 +236,26 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "The group carries the rule and the error, read when a screen reader enters it; the error marks the group invalid and announces itself when it appears.",
-      "code": "{\n  args: {\n    description: \"Each session dyes one length of cloth.\",\n    error: \"Choose a session to book your place.\",\n  },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const group = canvas.getByRole(\"group\", { name: \"Workshop session\" });\n    await expect(group).toHaveAccessibleDescription(\n      \"Each session dyes one length of cloth. Choose a session to book your place.\",\n    );\n    await expect(group).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Choose a session to book your place.\",\n    );\n  },\n}"
+      "description": "The group carries the rule and the error, read when a screen reader enters it; the error marks the group invalid.",
+      "code": "{\n  args: {\n    description: \"Each session dyes one length of cloth.\",\n    error: \"Choose a session to book your place.\",\n  },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const group = canvas.getByRole(\"group\", { name: \"Workshop session\" });\n    await expect(group).toHaveAccessibleDescription(\n      \"Each session dyes one length of cloth. Choose a session to book your place.\",\n    );\n    await expect(group).toHaveAttribute(\"aria-invalid\", \"true\");\n    /* A field error is described, not live: a live region can be read twice, and the\n       app announces errors on submit by moving focus. */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "DefaultValue",
+      "kind": "example",
+      "description": "The group picks its first selection with `defaultValue`, so no radio needs `defaultChecked`.",
+      "code": "{\n  args: { defaultValue: \"afternoon\" },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n}"
+    },
+    {
+      "name": "LabelAtStart",
+      "kind": "example",
+      "description": "Labels before their radios, as in a settings list.",
+      "code": "{\n  args: { labelPlacement: \"start\" },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A booking the reader can see but not change.",
+      "code": "{\n  args: { readOnly: true },\n}"
     },
     {
       "name": "KeyboardMovesWithinTheGroup",
@@ -213,6 +266,16 @@
       "name": "HitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A radio with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the dot still selects it."
+    },
+    {
+      "name": "ReadOnlyKeepsTheSelection",
+      "kind": "behavior",
+      "description": "A read-only group keeps its selection when another radio is clicked, stays focusable, and takes the radiogroup role with `aria-readonly`."
+    },
+    {
+      "name": "DisabledGroupDims",
+      "kind": "behavior",
+      "description": "A disabled group dims each radio's label, not only the inputs the fieldset disables, so the options look as unavailable as they are."
     },
     {
       "name": "RightToLeft",

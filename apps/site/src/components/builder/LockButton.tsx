@@ -2,7 +2,7 @@
 
 import { Lock, LockOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
-import { Tooltip } from "@/ui/components/tooltip";
+import { Tooltip } from "@/ui/composites/tooltip";
 
 /** Keeps one input as it is when Shuffle runs. */
 export function LockButton({

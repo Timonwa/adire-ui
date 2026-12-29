@@ -2,8 +2,8 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { Drawer } from "@/ui/components/drawer";
-import * as stories from "@/ui/components/drawer.stories";
+import { Drawer } from "@/ui/composites/drawer";
+import * as stories from "@/ui/composites/drawer.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);
@@ -38,7 +38,7 @@ it("reads the drawer named by its heading and described, then its body as a regi
         open
         title="Indigo Wax"
         description="Twelve swatches, published in March."
-        onClose={() => {}}
+        onOpenChange={() => {}}
       >
         <p>Ada Lovelace dyed this set.</p>
       </Drawer>,

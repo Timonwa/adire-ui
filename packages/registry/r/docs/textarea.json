@@ -54,6 +54,25 @@
           "description": "Shows how many characters the field holds, against `maxLength` when set"
         },
         {
+          "name": "resize",
+          "type": "TextareaResize",
+          "values": [
+            "none",
+            "horizontal",
+            "vertical",
+            "both"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "Which way the reader can drag the field's corner to resize it"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the outer box holding the label, the textarea and the hints"
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -146,6 +165,12 @@
       "code": "{\n  args: { disabled: true, defaultValue: \"Locked content\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Release notes\" }),\n    ).toBeDisabled();\n  },\n}"
     },
     {
+      "name": "Resize",
+      "kind": "example",
+      "description": "Every `resize` side by side: vertical, none, horizontal and both.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n      {TEXTAREA_RESIZES.map((resize) => (\n        <Textarea\n          {...args}\n          key={resize}\n          resize={resize}\n          label={`Resize ${resize}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
       "name": "KeyboardReaches",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes."
@@ -159,6 +184,11 @@
       "name": "RefReachesTheTextarea",
       "kind": "behavior",
       "description": "A ref reaches the textarea, and the textarea's own ref still grows it."
+    },
+    {
+      "name": "ResizeFollowsTheProp",
+      "kind": "behavior",
+      "description": "`resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says."
     },
     {
       "name": "RightToLeft",

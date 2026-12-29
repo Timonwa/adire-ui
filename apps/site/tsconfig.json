@@ -15,14 +15,19 @@
     "paths": {
       "@/ui/base/docs": ["./src/ui/base/docs/index.ts"],
       "@/ui/base/docs/*": ["./src/ui/base/docs/*"],
-      "@/ui/components/docs": ["./src/ui/components/docs/index.ts"],
-      "@/ui/components/docs/*": ["./src/ui/components/docs/*"],
+      "@/ui/composites/docs": ["./src/ui/composites/docs/index.ts"],
+      "@/ui/composites/docs/*": ["./src/ui/composites/docs/*"],
       "@/ui/base/*": ["../../packages/registry/src/base/*"],
-      "@/ui/components/*": ["../../packages/registry/src/components/*"],
+      "@/ui/composites/*": ["../../packages/registry/src/composites/*"],
       "@/lib/utils/cn": ["../../packages/registry/src/lib/cn.ts"],
       "@/lib/utils/scales": ["../../packages/registry/src/lib/scales.ts"],
       "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
       "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
+      "@/lib/utils/dom": ["../../packages/registry/src/lib/dom.ts"],
+      "@/lib/utils/state": ["../../packages/registry/src/lib/state.ts"],
+      "@/lib/utils/focus": ["../../packages/registry/src/lib/focus.ts"],
+      "@/lib/utils/anchor": ["../../packages/registry/src/lib/anchor.ts"],
+      "@/lib/utils/dismiss": ["../../packages/registry/src/lib/dismiss.ts"],
       "@/*": ["./src/*"],
       "@adire-ui/cli/*": ["../../packages/cli/src/*"]
     }

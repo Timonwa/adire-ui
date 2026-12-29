@@ -67,8 +67,36 @@ describe("getAvatarToneFromName", () => {
       "Annie Easley",
       "Mary Jackson",
     ];
-    const tones = new Set(names.map(getAvatarToneFromName));
+    /* Called with the name alone: passed straight to map, the index would land in the options. */
+    const tones = new Set(names.map((name) => getAvatarToneFromName(name)));
     expect(tones.size).toBeGreaterThan(1);
+  });
+
+  it("picks only from the tones it's given", () => {
+    const names = [
+      "Ada Lovelace",
+      "Grace Hopper",
+      "Alan Turing",
+      "Mary Jackson",
+    ];
+    for (const name of names) {
+      expect(["primary", "secondary"]).toContain(
+        getAvatarToneFromName(name, { tones: ["primary", "secondary"] }),
+      );
+    }
+    /* Without the option, some of these names land outside that pair. */
+    expect(
+      names.some(
+        (name) =>
+          !["primary", "secondary"].includes(getAvatarToneFromName(name)),
+      ),
+    ).toBe(true);
+  });
+
+  it("picks neutral from an empty list of tones", () => {
+    expect(getAvatarToneFromName("Ada Lovelace", { tones: [] })).toBe(
+      "neutral",
+    );
   });
 
   it("answers with a real tone for any name", () => {

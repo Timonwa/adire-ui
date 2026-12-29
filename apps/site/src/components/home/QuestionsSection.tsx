@@ -1,4 +1,4 @@
-import { Accordion } from "@/ui/components/accordion";
+import { Accordion } from "@/ui/composites/accordion";
 
 const QUESTIONS = [
   {

@@ -2,7 +2,7 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import type { PreviewMode } from "@/lib/constants";
 import { getThemePreviewUrl } from "@/lib/utils";
@@ -20,7 +20,7 @@ export function ThemePreviewModeScope({ children }: { children: ReactNode }) {
       {/* Pinned under the navbar (65px) and, below xl, the phone's PageBar (44px more), so the switch
           stays in reach down the list; it lets go when the list ends. Under PageBar's z-10 list. */}
       <div className="sticky top-[6.8125rem] z-[5] flex justify-end border-b border-border bg-bg py-2.5 xl:top-[4.0625rem]">
-        <ThemeToggle
+        <ThemeModeToggle
           modes={["light", "dark"]}
           mode={chosenMode ?? pageMode}
           onModeChange={(next) => {

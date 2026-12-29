@@ -1,6 +1,6 @@
 ---
 title: "Tag"
-description: "Labels something chosen, such as a keyword, an applied filter or a person, with an optional icon and remove button."
+description: "Labels something chosen, such as a keyword, an applied filter or a person, with optional icons, a link and a remove button."
 ---
 
 ```tsx preview
@@ -29,7 +29,7 @@ Pass the text as `children`:
 <Tag>Indigo</Tag>
 ```
 
-Tag renders a `<span>`, so screen readers read it as its text. It defaults to the `soft` variant in the `neutral` tone. Pass `onRemove` to add a remove button.
+Tag renders a `<span>`, and screen readers read it as its text. It defaults to the `soft` variant in the `neutral` tone. Pass `onRemove` to add a remove button.
 
 ## When to use it
 
@@ -42,17 +42,24 @@ Use Tag to label something already chosen or assigned, such as a keyword on a pa
 
 ### Choose a variant
 
-`variant` sets how the tag is painted. `solid` fills it with the tone, `soft` tints it and `outline` draws only its border. It defaults to `soft`.
+`variant` sets how the tag is painted:
+
+- `solid` fills it with the tone's color.
+- `surface` tints it and draws a border in the tone's color.
+- `soft`, the default, tints it.
+- `outline` draws only the border.
 
 ```tsx preview
-import { Tag } from "@/ui/base/tag";
+import { TAG_VARIANTS, Tag } from "@/ui/base/tag";
 
 export default function Variants() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Tag variant="solid">Solid</Tag>
-      <Tag variant="soft">Soft</Tag>
-      <Tag variant="outline">Outline</Tag>
+      {TAG_VARIANTS.map((variant) => (
+        <Tag key={variant} variant={variant} tone="primary">
+          {variant}
+        </Tag>
+      ))}
     </div>
   );
 }
@@ -60,7 +67,7 @@ export default function Variants() {
 
 ### Choose a tone
 
-`tone` picks the color family, from `primary` to `info`. It defaults to `neutral`. Use a status tone, such as `success` or `danger`, only when the tag marks that status, and let the text say it too.
+`tone` picks the color family, from `primary` to `info`. It defaults to `neutral`:
 
 ```tsx preview
 import { Tag } from "@/ui/base/tag";
@@ -80,58 +87,14 @@ export default function Tones() {
 }
 ```
 
-### Set the size
+Use a status tone, such as `success` or `danger`, only when the tag marks that status, and let the text say it too.
 
-`size` sets the height, padding and text size together, from `xs` to `3xl`. It defaults to `md`.
+### Add icons
 
-```tsx preview
-import { Tag } from "@/ui/base/tag";
-
-export default function Sizes() {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Tag size="xs">xs</Tag>
-      <Tag size="sm">sm</Tag>
-      <Tag size="md">md</Tag>
-      <Tag size="lg">lg</Tag>
-      <Tag size="xl">xl</Tag>
-      <Tag size="2xl">2xl</Tag>
-      <Tag size="3xl">3xl</Tag>
-    </div>
-  );
-}
-```
-
-### Round the corners
-
-`radius` sets the corners, from `none` to `full`. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+`start` places an icon or avatar before the text, and `end` places an icon after it. Tag sizes an `<svg>` in either to the text, and hides both from screen readers, so the tag reads as its text alone. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
 
 ```tsx preview
-import { Tag } from "@/ui/base/tag";
-
-export default function Radii() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Tag radius="none">none</Tag>
-      <Tag radius="xs">xs</Tag>
-      <Tag radius="sm">sm</Tag>
-      <Tag radius="md">md</Tag>
-      <Tag radius="lg">lg</Tag>
-      <Tag radius="xl">xl</Tag>
-      <Tag radius="2xl">2xl</Tag>
-      <Tag radius="3xl">3xl</Tag>
-      <Tag radius="full">full</Tag>
-    </div>
-  );
-}
-```
-
-### Add an icon
-
-`start` places an icon or avatar before the text. Tag sizes an `svg` in `start` to the text, and hides `start` from screen readers, so the tag reads as its text alone. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
-
-```tsx preview
-import { Droplet, UserRound } from "lucide-react";
+import { Droplet, Lock, UserRound } from "lucide-react";
 import { Tag } from "@/ui/base/tag";
 
 export default function Icons() {
@@ -141,14 +104,36 @@ export default function Icons() {
       <Tag tone="info" start={<Droplet />}>
         Indigo
       </Tag>
+      <Tag end={<Lock />}>Members only</Tag>
     </div>
   );
 }
 ```
 
+### Link a tag to a page
+
+`href` makes the tag's text a link, such as a keyword that opens the patterns filed under it. It renders through [Link](/docs/base/link), so it uses your router's link; `linkAs` replaces that for one tag:
+
+```tsx preview
+import { Tag } from "@/ui/base/tag";
+
+export default function KeywordLink() {
+  return (
+    <p className="flex items-center gap-2">
+      Filed under
+      <Tag href="#" tone="primary">
+        Indigo
+      </Tag>
+    </p>
+  );
+}
+```
+
+Only the text is the link. A remove button beside it stays a separate control.
+
 ### Let the reader remove a tag
 
-`onRemove` adds a remove button, named "Remove" followed by the tag's text, such as "Remove resist". Tag doesn't remove itself, so take the tag out of your list in `onRemove`. When it goes while its button has focus, focus moves to the next control after it, or the one before. A keyboard user can then clear a row in turn.
+`onRemove` adds a remove button, named "Remove" followed by the tag's text, such as "Remove resist". Tag doesn't remove itself, so take the tag out of your list in `onRemove`:
 
 ```tsx preview
 import { useState } from "react";
@@ -176,16 +161,18 @@ export default function AppliedFilters() {
 }
 ```
 
+With focus on a remove button, <kbd>Backspace</kbd> and <kbd>Delete</kbd> remove the tag too, as they delete a chosen item in a text field. When a tag goes while its button has focus, focus moves to the next control after it, or the one before, so a keyboard user can clear a row in turn.
+
 ### Name the remove button
 
-`removeLabel` replaces "Remove", the first word of the button's name, for another language or another action. The tag's text still follows it. When `children` isn't a plain string, Tag can't read the text, so pass it as `name`. Without it, every remove button in a row is named only with `removeLabel`.
+`removeLabel` replaces "Remove", the first word of the button's name, for another language or another action. The tag's text still follows it. When `children` isn't a plain string, Tag can't read the text, so pass it as `textValue`; without it, every remove button in a row is named only with `removeLabel`:
 
 ```tsx preview
 import { Tag } from "@/ui/base/tag";
 
 export default function AssignedDyer() {
   return (
-    <Tag removeLabel="Unassign" name="Grace Hopper" onRemove={() => {}}>
+    <Tag removeLabel="Unassign" textValue="Grace Hopper" onRemove={() => {}}>
       <strong>Grace</strong> Hopper
     </Tag>
   );
@@ -194,9 +181,68 @@ export default function AssignedDyer() {
 
 The remove button in this example is named "Unassign Grace Hopper".
 
+### Stop a tag being changed
+
+`disabled` disables the remove button, which dims, and shows the text without its link. The text keeps its full contrast, since the reader still reads it:
+
+```tsx preview
+import { Tag } from "@/ui/base/tag";
+
+export default function LockedTag() {
+  return (
+    <Tag disabled onRemove={() => {}}>
+      indigo
+    </Tag>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, padding and text size together, from `xs` to `3xl`. It defaults to `md`:
+
+```tsx preview
+import { Tag } from "@/ui/base/tag";
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Tag size="xs">xs</Tag>
+      <Tag size="sm">sm</Tag>
+      <Tag size="md">md</Tag>
+      <Tag size="lg">lg</Tag>
+      <Tag size="xl">xl</Tag>
+      <Tag size="2xl">2xl</Tag>
+      <Tag size="3xl">3xl</Tag>
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`. It defaults to `lg`. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+
+```tsx preview
+import { Tag } from "@/ui/base/tag";
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Tag radius="none">none</Tag>
+      <Tag radius="sm">sm</Tag>
+      <Tag radius="md">md</Tag>
+      <Tag radius="lg">lg</Tag>
+      <Tag radius="xl">xl</Tag>
+      <Tag radius="full">full</Tag>
+    </div>
+  );
+}
+```
+
 ### Fit long text
 
-A tag never grows wider than its container. Text that doesn't fit is cut off with an ellipsis, and screen readers still read all of it.
+A tag never grows wider than its container. Text that doesn't fit is cut off with an ellipsis, and screen readers still read all of it:
 
 ```tsx preview
 import { Tag } from "@/ui/base/tag";
@@ -212,7 +258,9 @@ export default function LongTag() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, `start` sits at the right of the text and the remove button at the left end of the tag. This example uses Arabic text ("Indigo" and "Ada Lovelace"), with `removeLabel` set to "Remove" in Arabic and `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, `start` sits at the right of the text, and `end` and the remove button at the left end of the tag.
+
+This example's Arabic text says "Indigo" and "Ada Lovelace", with `removeLabel` set to "Remove" in Arabic and `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { UserRound } from "lucide-react";
@@ -245,34 +293,39 @@ export function English() {
 
 Tag handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a `<span>` with no role, so screen readers read it as its text.
-- `start` sits in a wrapper hidden from screen readers.
+- It renders a `<span>` with no role, and screen readers read it as its text.
+- `start` and `end` sit in wrappers hidden from screen readers.
+- With `href`, the text is a link that takes focus and opens with <kbd>Enter</kbd>.
 - The remove button is a native `<button type="button">` named with `removeLabel` and the tag's text, such as "Remove indigo". Each one in a row has its own name.
+- <kbd>Backspace</kbd> and <kbd>Delete</kbd> on the remove button call
+  `onRemove`.
 - When a tag is removed with focus inside it, focus moves to the next control after it, or the one before. It doesn't fall to the page.
 - The remove button's hit area is at least 24 by 24 pixels at every size.
-- Text cut off with an ellipsis stays whole in the page, so screen readers read all of it.
+- `disabled` disables the remove button natively and leaves the text at full contrast.
+- Text cut off with an ellipsis stays whole in the page, and screen readers read all of it.
 - The remove button's focus ring is a 2px outline in the tag's text color, shown on keyboard focus.
 
 Your part:
 
 - Take the tag out of your list in `onRemove`. Tag doesn't remove itself.
-- Pass `name` when `children` isn't a plain string, so the remove button's name includes the tag's text.
+- Pass `textValue` when `children` isn't a plain string, so the remove button's name includes the tag's text.
 - Translate `removeLabel` when your interface isn't in English.
 - Don't show meaning by tone alone: a tag's text says what it marks.
 
 ### Keyboard
 
-A tag takes no keys itself. With `onRemove`, its remove button takes these keys from the browser:
+A tag takes no keys itself. Its link and remove button take these keys:
 
-| Key              | What it does                            |
-| ---------------- | --------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the tag's remove button. |
-| <kbd>Enter</kbd> | Calls `onRemove`.                       |
-| <kbd>Space</kbd> | Calls `onRemove`.                       |
+| Key                                     | What it does                                           |
+| --------------------------------------- | ------------------------------------------------------ |
+| <kbd>Tab</kbd>                          | Moves focus to the tag's link, then its remove button. |
+| <kbd>Enter</kbd>                        | Follows the link, or calls `onRemove` on the button.   |
+| <kbd>Space</kbd>                        | Calls `onRemove` on the remove button.                 |
+| <kbd>Backspace</kbd>, <kbd>Delete</kbd> | Call `onRemove` on the remove button.                  |
 
 ## Styling
 
-`className` adds your classes after Tag's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Every other `<span>` prop, `ref` included, goes on the tag too. Here `uppercase` and `tracking-wide` set the text in spaced capitals:
+`className` adds your classes after Tag's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `ref` and every other `<span>` prop go on the tag too. Here `uppercase` and `tracking-wide` set the text in spaced capitals:
 
 ```tsx
 <Tag className="tracking-wide uppercase">Indigo</Tag>
@@ -286,7 +339,7 @@ To change every tag, target its parts in your `overrides.css`; [Slots](#slots) l
 }
 ```
 
-Tag is your own file in `ui/base/tag.tsx`, so you can also edit its sizes there. To change Tag for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Tag is your own file in `ui/base/tag.tsx`, so you can also edit its sizes there. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -300,16 +353,17 @@ Tag is your own file in `ui/base/tag.tsx`, so you can also edit its sizes there.
 
 ### Tokens
 
-Tag reads these tokens from your [theme](/docs/theming/themes). The color rows show the `neutral` tone, the default; the other tones read their own roles, such as `--accent`, `--on-accent`, `--accent-soft` and `--accent-text`. The [Token reference](/docs/theming/tokens) lists every token.
+Tag reads these tokens from your [theme](/docs/theming/themes). The color rows show the `neutral` tone, the default. The other tones read their own roles, such as `--accent`, `--on-accent`, `--accent-soft` and `--accent-text`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                                         | Used for                                                  |
-| --------------------------------------------- | --------------------------------------------------------- |
-| `--neutral-soft`, `--text`                    | The `soft` fill and its text                              |
-| `--neutral`, `--on-neutral`                   | The `solid` fill and its text                             |
-| `--border-strong`                             | The `outline` border                                      |
-| `--radius`                                    | The corners at every `radius` step from `xs` to `3xl`     |
-| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`                              |
-| `--density`                                   | The height, padding and gap between the icon and the text |
+| Token                                         | Used for                                                   |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `--neutral-soft`, `--text`                    | The `surface` and `soft` fill and their text               |
+| `--neutral`, `--on-neutral`                   | The `solid` fill and its text                              |
+| `--border-strong`                             | The `surface` and `outline` border                         |
+| `--border-focus`                              | The link's focus ring                                      |
+| `--radius`                                    | The corners at every `radius` step from `xs` to `3xl`      |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`                               |
+| `--density`                                   | The height, padding and gap between the icons and the text |
 
 ### Types and exports
 
@@ -324,7 +378,7 @@ Tag reads these tokens from your [theme](/docs/theming/themes). The color rows s
   <Card title="Badge" href="/docs/base/badge">
     A label for a status or a count.
   </Card>
-  <Card title="DataTable" href="/docs/components/data-table">
+  <Card title="DataTable" href="/docs/composites/data-table">
     A table of records that shows each applied filter as a removable Tag.
   </Card>
 </Cards>

@@ -25,7 +25,7 @@ export interface DarkModePlan {
 }
 
 /**
- * Whether the app loads the mode script as a file rather than ThemeScript: an app rendered only in
+ * Whether the app loads the mode script as a file rather than ThemeModeScript: an app rendered only in
  * the browser, or a setup init doesn't recognize, since React runs no inline script it renders in the
  * browser and a file in <head> works however the page renders.
  */
@@ -36,7 +36,7 @@ const read = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
 /**
- * Puts the mode script where it runs before the first paint: ThemeScript in the root
+ * Puts the mode script where it runs before the first paint: ThemeModeScript in the root
  * layout's <head> for a server-rendered app, a script file loaded from index.html for a
  * client-only one or a setup init doesn't recognize. Edits only what it recognizes; anything
  * else becomes a manual step.
@@ -78,7 +78,7 @@ export function planDarkMode(
   if (framework === "astro")
     return planAstroDarkMode(appDir, themeScriptImport, readFile);
 
-  const manual = `Render <ThemeScript /> (from "${themeScriptImport}") inside <head> in your root layout, so dark mode is set before the page paints.`;
+  const manual = `Render <ThemeModeScript /> (from "${themeScriptImport}") inside <head> in your root layout, so dark mode is set before the page paints.`;
   const layout = (ROOT_LAYOUTS[framework] ?? [])
     .map((path) => join(appDir, path))
     .find((path) => readFile(path) !== null);
@@ -131,7 +131,7 @@ function findTagEnd(source: string, start: number): number {
 }
 
 /**
- * Imports ThemeScript and renders it first in <head> — adding a <head> when the layout
+ * Imports ThemeModeScript and renders it first in <head> — adding a <head> when the layout
  * has none — and marks <html> with suppressHydrationWarning, since the script sets an
  * attribute before React hydrates. Null when the layout has no <html> to work from.
  */
@@ -139,7 +139,7 @@ export function addThemeScript(
   source: string,
   importPath: string,
 ): string | null {
-  if (/<ThemeScript\b/.test(source)) return source;
+  if (/<ThemeModeScript\b/.test(source)) return source;
   const htmlStart = source.indexOf("<html");
   if (htmlStart === -1) return null;
   const htmlEnd = findTagEnd(source, htmlStart);
@@ -166,14 +166,14 @@ export function addThemeScript(
     const end = head.index + head[0].length;
     const inner =
       result.slice(end).match(/^\r?\n([ \t]*)/)?.[1] ?? indent + step + step;
-    result = `${result.slice(0, end)}\n${inner}<ThemeScript />${result.slice(end)}`;
+    result = `${result.slice(0, end)}\n${inner}<ThemeModeScript />${result.slice(end)}`;
   } else {
     const end = htmlEnd + offset + 1;
     const child = indent + step;
-    result = `${result.slice(0, end)}\n${child}<head>\n${child}${step}<ThemeScript />\n${child}</head>${result.slice(end)}`;
+    result = `${result.slice(0, end)}\n${child}<head>\n${child}${step}<ThemeModeScript />\n${child}</head>${result.slice(end)}`;
   }
 
-  const importLine = `import { ThemeScript } from "${importPath}";`;
+  const importLine = `import { ThemeModeScript } from "${importPath}";`;
   const imports = [
     ...result.matchAll(/^import\s[\s\S]*?["'][^"']+["'];?[ \t]*$/gm),
   ];
@@ -183,7 +183,7 @@ export function addThemeScript(
   return `${result.slice(0, after)}\n${importLine}${result.slice(after)}`;
 }
 
-/* In Astro, ThemeScript renders on the server like any React component without a client directive. */
+/* In Astro, ThemeModeScript renders on the server like any React component without a client directive. */
 function planAstroDarkMode(
   appDir: string,
   themeScriptImport: string,
@@ -196,16 +196,16 @@ function planAstroDarkMode(
   const withScript =
     source === null
       ? null
-      : addToHead(source, "<ThemeScript />", "<ThemeScript");
+      : addToHead(source, "<ThemeModeScript />", "<ThemeModeScript");
   if (!host || source === null || withScript === null) {
     return {
       writes: [],
-      manual: `Render <ThemeScript /> (from "${themeScriptImport}") inside <head> in the layout or page that holds it.`,
+      manual: `Render <ThemeModeScript /> (from "${themeScriptImport}") inside <head> in the layout or page that holds it.`,
     };
   }
   const edited = addToFrontmatter(
     withScript,
-    `import { ThemeScript } from "${themeScriptImport}";`,
+    `import { ThemeModeScript } from "${themeScriptImport}";`,
   );
   return {
     writes:

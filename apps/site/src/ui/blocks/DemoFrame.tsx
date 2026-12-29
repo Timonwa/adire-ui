@@ -63,7 +63,7 @@ export function DemoFrame({
 
   const [contentHeight, setContentHeight] = useState<number>();
 
-  /* The frame paints the saved mode itself (ThemeScript); a frame that loads after a change asks for the current state. */
+  /* The frame paints the saved mode itself (ThemeModeScript); a frame that loads after a change asks for the current state. */
   const onFrameMessage = useEffectEvent((data: unknown) => {
     if (isPreviewHeight(data)) {
       if (fitHeight) setContentHeight(data.height);

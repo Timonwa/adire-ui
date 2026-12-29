@@ -1,0 +1,13 @@
+{
+  "name": "state",
+  "type": "registry:lib",
+  "title": "state",
+  "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way.",
+  "files": [
+    {
+      "path": "src/lib/state.ts",
+      "type": "registry:lib",
+      "content": "import { useState } from \"react\";\n\n/** What `useControllableState` takes besides the controlled value. */\nexport interface ControllableStateOptions<Value> {\n  /** The starting value when the caller doesn't pass one to control. */\n  defaultValue: Value;\n  /** Called with each new value, controlled or not, and only when it differs from the current one. */\n  onValueChange?: (value: Value) => void;\n}\n\n/**\n * Holds a value the caller may control, for a component that takes `value`,\n * `defaultValue` and `onValueChange`. With `value` set, it reads that and only reports\n * changes; with `value` undefined, it keeps its own state, starting at `defaultValue`.\n */\nexport function useControllableState<Value>(\n  value: Value | undefined,\n  { defaultValue, onValueChange }: ControllableStateOptions<Value>,\n): [Value, (next: Value) => void] {\n  const [own, setOwn] = useState(defaultValue);\n  const isControlled = value !== undefined;\n  const current = isControlled ? value : own;\n\n  const setValue = (next: Value) => {\n    if (!isControlled) setOwn(next);\n    /* Radix's useControllableState reports only a real change, so a repeat pick is quiet. */\n    if (!Object.is(next, current)) onValueChange?.(next);\n  };\n\n  return [current, setValue];\n}\n"
+    }
+  ]
+}

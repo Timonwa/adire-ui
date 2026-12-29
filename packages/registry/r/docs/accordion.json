@@ -23,7 +23,33 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Opens the panel on first render. After that the browser keeps the open state, as with the native `open` attribute."
+          "description": "Opens the panel on first render, when `open` isn't passed. After that the browser keeps the open state."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the panel is open, for a panel you control. The panel follows it each time it changes; pass the new state back from `onOpenChange`."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with the new state when the reader opens or closes the panel. Pass it from a client component."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the panel in place but stops the reader opening or closing it."
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": "A chevron pointing down",
+          "description": "The icon at the end of the title, in place of the chevron. It turns upside down while the panel is open."
         },
         {
           "name": "name",
@@ -36,6 +62,7 @@
           "type": "AccordionVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline"
           ],
@@ -117,21 +144,30 @@
         },
         {
           "name": "exclusive",
-          "type": "string",
+          "type": "boolean",
           "required": false,
-          "description": "A name that lets only one panel open at a time. Make it unique on the page"
+          "default": "false",
+          "description": "Lets only one panel open at a time"
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": "A chevron pointing down",
+          "description": "The icon at the end of every title, in place of the chevron"
         },
         {
           "name": "variant",
           "type": "AccordionVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline"
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How each panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border"
+          "description": "How each panel is painted: `solid` fills it, `soft` tints it, `outline` draws its border and `surface` does both"
         },
         {
           "name": "tone",
@@ -194,19 +230,19 @@
       "name": "Default",
       "kind": "example",
       "description": "Every panel closed, so the page opens at its shortest and the reader chooses what to expand.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const panel = panelOf(canvas, \"Can I edit the files?\");\n    await expect(panel).not.toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).not.toHaveAttribute(\"open\");\n  },\n}"
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const panel = panelOf(canvas, \"Can I order my own pattern?\");\n    await expect(panel).not.toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I order my own pattern?\"));\n    await expect(panel).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I order my own pattern?\"));\n    await expect(panel).not.toHaveAttribute(\"open\");\n  },\n}"
     },
     {
       "name": "HeadingSemantics",
       "kind": "example",
       "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list.",
-      "code": "{\n  args: { headingLevel: 4 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", {\n        level: 4,\n        name: \"How do I change the look?\",\n      }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: { headingLevel: 4 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", {\n        level: 4,\n        name: \"How do I wash it?\",\n      }),\n    ).toBeVisible();\n  },\n}"
     },
     {
       "name": "Exclusive",
       "kind": "example",
       "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
-      "code": "{\n  args: { exclusive: \"faq\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
+      "code": "{\n  args: { exclusive: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How is the cloth dyed?\");\n    const second = panelOf(canvas, \"Can I order my own pattern?\");\n    await userEvent.click(summaryOf(canvas, \"How is the cloth dyed?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I order my own pattern?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
     },
     {
       "name": "DefaultOpen",
@@ -218,7 +254,7 @@
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix, every panel open so the surfaces are comparable.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <AccordionItem\n              {...axes(args)}\n              key={tone}\n              variant={variant}\n              tone={tone}\n              defaultOpen\n              title={`${variant} · ${tone}`}\n            >\n              Panel content in the {tone} tone.\n            </AccordionItem>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {ACCORDION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <AccordionItem\n              {...axes(args)}\n              key={tone}\n              variant={variant}\n              tone={tone}\n              defaultOpen\n              title={`${variant} · ${tone}`}\n            >\n              Panel content in the {tone} tone.\n            </AccordionItem>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Sizes",
@@ -239,9 +275,42 @@
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <ul style={{ margin: 0, paddingInlineStart: \"1.25rem\" }}>\n          <li>Card</li>\n          <li>Bank transfer</li>\n          <li>Apple Pay</li>\n        </ul>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Invoices\" tone=\"neutral\">\n        Every component ships with its own story.\n      </AccordionItem>\n    </div>\n  ),\n}"
     },
     {
+      "name": "DisabledPanel",
+      "kind": "example",
+      "description": "A disabled panel stays in place, dimmed, and can't be opened.",
+      "code": "{\n  args: {\n    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),\n  },\n}"
+    },
+    {
+      "name": "CustomChevron",
+      "kind": "example",
+      "description": "Your own icon in place of the chevron; it still turns over while the panel is open.",
+      "code": "{\n  args: {\n    chevron: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n      >\n        <path d=\"M12 5v14M5 12h14\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "A panel whose open state lives in your component, reported through `onOpenChange`.",
+      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <button type=\"button\" onClick={() => setOpen(!open)}>\n          {open ? \"Hide the washing notes\" : \"Show the washing notes\"}\n        </button>\n        <AccordionItem\n          {...axes(args)}\n          title=\"How do I wash it?\"\n          open={open}\n          onOpenChange={setOpen}\n        >\n          Wash it by hand in cold water.\n        </AccordionItem>\n      </div>\n    );\n  },\n}"
+    },
+    {
       "name": "KeyboardFocus",
       "kind": "behavior",
       "description": "Reachable by keyboard with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+    },
+    {
+      "name": "ExclusiveAccordionsStayApart",
+      "kind": "behavior",
+      "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
+    },
+    {
+      "name": "OpenStateIsReported",
+      "kind": "behavior",
+      "description": "`onOpenChange` reports each open and close, and `open` from outside opens the panel."
+    },
+    {
+      "name": "DisabledPanelStaysShut",
+      "kind": "behavior",
+      "description": "A disabled panel ignores a press and leaves the Tab order; its neighbors still open."
     },
     {
       "name": "RightToLeft",

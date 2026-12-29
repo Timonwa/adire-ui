@@ -1,6 +1,6 @@
 ---
 name: adire-ui-components
-description: How Adire UI's components, hooks and helpers are built in packages/registry/src/. Covers picking the tier and file, writing server-safe React 19 code that passes the React Compiler test, shaping props and parts (native props, ref, className, controlled and uncontrolled state, callbacks, labels, compound parts, form values), styling with theme tokens and scales.ts, naming every prop, type, slot and file, and renaming without breaking apps. Use when adding, changing, reviewing or renaming anything in packages/registry/src/base, src/components or src/lib.
+description: How Adire UI's components, hooks and helpers are built in packages/registry/src/. Covers picking the tier and file, writing server-safe React 19 code that passes the React Compiler test, shaping props and parts (native props, ref, className, controlled and uncontrolled state, callbacks, labels, compound parts, form values), styling with theme tokens and scales.ts, naming every prop, type, slot and file, and renaming without breaking apps. Use when adding, changing, reviewing or renaming anything in packages/registry/src/base, src/composites or src/lib.
 ---
 
 # Build Adire UI components
@@ -23,13 +23,14 @@ Lookup material is in `references/`:
 
 ## Pick the tier and the file
 
-- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/components/`, because installing a button must never fetch a table.
-- **A component is built from base.** A dialog, a select, a data table: `packages/registry/src/components/`. A block (a page section) and a template (a whole page) are later tiers built from components; don't put either in `components/`.
+- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/composites/`, because installing a button must never fetch a table.
+- **A composite is built from base.** A dialog, a select, a data table: `packages/registry/src/composites/`. A block (a page section) and a template (a whole page) are later tiers built from components; don't put either in `components/`.
 - **Search `packages/registry/src/` before you build.** A new need is often an existing component with one more prop. Never paste a near-copy of a component; the Firebase twins are the one recorded exception (AGENTS.md, Firebase twins).
-- **Internals two or more components share go in a `*-shared.tsx` file** in `src/components/`, named for what it holds: `overlay-shared.tsx` (anchoring, dismissal, Escape), `modal-shared.tsx`, `busy-shared.tsx`. It installs as its own registry item.
+- **Internals two or more components share go in a `*-shared.tsx` file** in `src/composites/`, named for what it holds: `busy-shared.tsx`, `live-shared.tsx`, `state-shared.tsx`. It installs as its own registry item, marked `"meta": { "support": true }` in `registry.json`, as is any file in `src/composites/` that isn't a component of its own (`modal-dialog.tsx`, `paging.tsx`, `list-controls.tsx`): the story check, the docs check and the website's catalogs read that mark.
+- **A hook or helper an app can use on its own goes in `src/lib/`, in a file named for its job:** `focus.ts`, `dismiss.ts`, `anchor.ts`, `state.ts`, never in a `*-shared.tsx` file, because its import path is part of its API.
 - **A pure helper or a hook a base file needs goes in `src/lib/`**, since base can't import from `components/`. It installs to the app's `<lib>/utils/` folder and is imported as `@/lib/utils/<name>` (`useMergedRefs` and `keepFocusNearby` in `lib/refs.ts`). Add its path to `packages/typescript-config/registry.json`, which lists each lib file by name.
-- **Name the file in kebab-case, flat in its tier:** `search-input.tsx`, never a folder per component. The file name is the item name and the import path, so `@/ui/components/search-input` exports `SearchInput`.
-- **Import through the registry's aliases:** `@/ui/base/<name>`, `@/ui/components/<name>` and `@/lib/utils/<name>`, never a relative path. The CLI's `rewriteImports` (`packages/cli/src/install.ts`) swaps `@/ui/` and `@/lib/` for the app's own aliases, and a relative path would break when the tiers install to different folders.
+- **Name the file in kebab-case, flat in its tier:** `search-input.tsx`, never a folder per component. The file name is the item name and the import path, so `@/ui/composites/search-input` exports `SearchInput`.
+- **Import through the registry's aliases:** `@/ui/base/<name>`, `@/ui/composites/<name>` and `@/lib/utils/<name>`, never a relative path. The CLI's `rewriteImports` (`packages/cli/src/install.ts`) swaps `@/ui/` and `@/lib/` for the app's own aliases, and a relative path would break when the tiers install to different folders.
 - **Order imports:** React, external packages, internal aliases, then relative paths.
 
 ## Write the component
@@ -41,17 +42,17 @@ Lookup material is in `references/`:
 - **Leave it off where a server page passes a function prop**, such as `Pagination`'s `href` builder. A server component can't pass a function into a client component.
 - **Prefer a native element that already has the behavior:** `Accordion` is `<details>` and `<summary>`, which open and close with no React state, so the file stays server-safe.
 - **Make no network calls.** A component takes data and reports intent; the app fetches. `DataTable` never sorts or pages its own data: it calls `onSortChange` and `onPageChange` and renders the rows it's given.
-- **Never use `dangerouslySetInnerHTML`.** `ThemeScript`'s fixed inline script is the one exception.
+- **Never use `dangerouslySetInnerHTML`.** `ThemeModeScript`'s fixed inline script is the one exception.
 
 ### Write strict TypeScript
 
 The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code passes the strictest settings an app might use.
 
-- **Never use `any`, `@ts-ignore`, `@ts-expect-error` or a non-null `!`.** Take `unknown` and narrow it with `instanceof`, `typeof` or a type guard, as `useDismiss` does with `event.target instanceof Node` (`overlay-shared.tsx`).
+- **Never use `any`, `@ts-ignore`, `@ts-expect-error` or a non-null `!`.** Take `unknown` and narrow it with `instanceof`, `typeof` or a type guard, as `useDismiss` does with `event.target instanceof Node` (`lib/dismiss.ts`).
 - **Handle the `undefined` an index can return** with `?.` or `??`: `tabs[index]` is `HTMLButtonElement | undefined`. A `Record<Size, string>` indexed by a `Size` needs no check.
 - **Use `as` only for `as const`** or a narrowing the code proves but the compiler can't follow, such as splitting `ButtonProps` on `href` (`button.tsx`). Never use `as` to make data fit a type.
 - **Make props that change the rendered element a discriminated union** on the prop that decides, as `ButtonProps` and `CardProps` are on `href`.
-- **Make a list component generic over its record** (`DataTable<Row>`, `DataGrid<Row>`), so apps pass their own rows without a cast.
+- **Make a list component generic over its record** (`DataTable<Row>`, `CardGrid<Row>`), so apps pass their own rows without a cast.
 - **Build word sets from a constant:** `export const SIZES = [...] as const` with `export type Size = (typeof SIZES)[number]`. No `enum` and no value `namespace`. Use `satisfies` to check a subset against its ladder and keep its literals (`POPOVER_RADII` in `popover.tsx`).
 - **Annotate parameters, props and exported return types; let locals infer.** Use `import type` or an inline `type` for type-only imports.
 - **Export every type an exported component, prop type or function uses.** `registry.test.ts` fails on a hidden one, because an app would re-declare it by hand and the copy would drift.
@@ -62,7 +63,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 - **Derive what props and state determine, during render.** A value copied into state and kept in step by an effect is a bug: `Tabs` computes `const selected = value ?? uncontrolled`.
 - **Use an effect only to sync with something outside React,** such as a DOM property, a listener, a timer or a native `<dialog>`, and clean up every effect. `Checkbox` sets `indeterminate`, a property with no attribute, in an effect.
 - **Respond to an event in its handler**, never in an effect that watches state, and never call `setState` straight in an effect body.
-- **Read the latest props from an effect with `useEffectEvent`,** so the effect doesn't re-run when a callback changes (`useEscapeKey` and `useDismiss` in `overlay-shared.tsx`, `textarea.tsx`).
+- **Read the latest props from an effect with `useEffectEvent`,** so the effect doesn't re-run when a callback changes (`useEscapeKey` and `useDismiss` in `lib/dismiss.ts`, `textarea.tsx`).
 - **Use `useLayoutEffect` only to measure or register before paint**, such as an anchored panel's position.
 - **Read a browser value during render through `useSyncExternalStore`** with a server snapshot, so server and client render the same first frame (`toast.tsx`, `theme-mode-provider.tsx`).
 - **Make ids with `useId`,** never a counter or a literal, and derive the rest from it (`${inputId}-error`).
@@ -72,14 +73,14 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 ### Pass the React Compiler test
 
-`packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/components` and `src/lib` through the React Compiler and fails on any function it skips, because an app with the compiler on silently loses memoization for that function.
+`packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/composites` and `src/lib` through the React Compiler and fails on any function it skips, because an app with the compiler on silently loses memoization for that function.
 
 - **Rewrite the code when it fails; never suppress the rule.** The failure names the line and the reason. A common fix is to give a compound condition a name first, as `input.tsx` does with `isAtLimit`.
 - **Don't write `useMemo`, `useCallback` or `memo` by reflex.** Apps with the compiler memoize for you. Keep one only where an app without the compiler would re-render every context consumer, or where an identity must hold across renders, with a comment saying which (`theme-mode-provider.tsx`, `lib/refs.ts`).
 
 ### Write hooks and helpers
 
-- **A hook does one thing,** takes its inputs as parameters and is named `use<Subject>` (`useDismiss`, `useReturnFocus`). It keeps no module state one caller could leak into another, except a store meant to be shared and read through `useSyncExternalStore` (the toast queue, the Escape layer stack).
+- **A hook does one thing,** takes what it acts on as its first parameter and everything optional in a trailing options object (`useDismiss(insideRefs, { open, onDismiss })`), and is named `use<Subject>` (`useDismiss`, `useReturnFocus`). It keeps no module state one caller could leak into another, except a store meant to be shared and read through `useSyncExternalStore` (the toast queue, the Escape layer stack).
 - **Return a named object** once a hook returns more than two values.
 - **Make a helper pure,** and reuse it instead of writing the logic inline again (`clampNumber` and `formatNumberWithLocale` in `lib/number.ts`).
 - **Take the version that handles more cases.** When another package's hook or helper covers cases Adire UI's doesn't, copy its behavior in and name the package in a one-line comment (`lib/number.ts`). Never add it as a dependency, because every dependency installs into every app that adds the item.
@@ -90,20 +91,20 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **Extend the rendered element's own props and spread them onto it:** `interface InputBaseProps extends Omit<ComponentProps<"input">, "size">`. Every attribute, handler, `aria-*` and `ref` then reaches the element without a new prop.
 - **Omit a native prop only when the component replaces it,** such as `onChange` and `defaultValue` on `Tabs`, which reports `onValueChange(value)` instead.
-- **Every exported component takes `ref`.** It lands on the element that takes `className`; a component built around a native `<dialog>` puts it there (`PanelAxes` in `modal-shared.tsx`).
+- **Every exported component takes `ref`.** It lands on the element that takes `className`; a component built around a native `<dialog>` puts it there (`PanelAxes` in `modal-dialog.tsx`).
 - **Merge `className` last through `cn()`,** so the caller's classes win. Put a guard that must survive the spread after it, as `Button` puts its loading `onClick` after `{...buttonProps}`.
 
 ### Handle state controlled and uncontrolled
 
 - **Let every value a user can change work both ways.** Controlled is `value` with `onValueChange`; uncontrolled is `defaultValue` alone. Internal state updates only when uncontrolled, and the callback fires either way (`select` in `tabs.tsx`).
 - **Name the state for what it is.** A control whose job is one value uses `value`, `defaultValue` and `onValueChange(value)` (`Tabs`, `Select`, `Slider`). Any other piece of state uses its own name in the same three forms: `open`, `defaultOpen` and `onOpenChange(open)`; `page` and `onPageChange(page)`.
-- **An overlay that renders its own trigger** (`Popover`, `Menu`) supports `defaultOpen` as well as `open`. One the app opens from its own state (`Dialog`, `Modal`, `Drawer`) takes `open` and `onOpenChange` alone.
+- **An overlay that renders its own trigger** (`Popover`, `Menu`) supports `defaultOpen` as well as `open`. One the app opens from its own state (`AlertDialog`, `Modal`, `Drawer`) takes `open` and `onOpenChange` alone.
 - **Report intent where the app owns the data.** `DataTable`'s `onSortChange` and `onSelectionChange` report what the user asked for; the app sorts and selects, so a server-paged table sorts on the server.
 
 ### Own the behavior
 
 - **The component handles open and close, focus in and back, outside press and Escape.** The caller sets `open` and listens to `onOpenChange`, nothing more.
-- **Use the platform's top layer for overlays:** a native `<dialog>` with `showModal()` (`modal-shared.tsx`) or the `popover` attribute (`popover.tsx`), never a portal or a `z-index` race.
+- **Use the platform's top layer for overlays:** a native `<dialog>` with `showModal()` (`modal-dialog.tsx`) or the `popover` attribute (`popover.tsx`), never a portal or a `z-index` race.
 - **Ship a skeleton built on the component's own shell** when it waits on data, so nothing shifts when the data arrives (`DataTableSkeleton`, `PhotoGridSkeleton`).
 - **Use `busy` for data on screen being replaced, and `loading` for a control whose own action is running.** `BusyProps` is in `busy-shared.tsx`; a loading `Button` stays focusable and ignores clicks.
 - **Take `loading` from the app's form state.** A submit button inside a form Action gets `loading={pending}` from the app's `useFormStatus`, so the component stays usable outside one.
@@ -117,7 +118,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **Export parts as separate named exports:** `Card`, `CardHeader`, `CardTitle`, `CardBody`. Never use static properties such as `Card.Header`, which a server component can't reach through a client module.
 - **Ship a data-driven wrapper for the common case beside the parts.** `Accordion` takes `items` and renders `AccordionItem`s; an app that needs more uses the parts.
-- **Prefer `children` and slot props** (`start`, `end`, `action`, `media`) to render functions. Use a render function only when the caller needs values from inside: `renderItem` and `renderSkeleton` on `DataGrid`.
+- **Prefer `children` and slot props** (`start`, `end`, `action`, `media`) to render functions. Use a render function only when the caller needs values from inside: `renderItem` and `renderSkeleton` on `CardGrid`.
 - **Let a nested Adire UI component keep its own slot,** props and behavior. `DataTable` owns its toolbar, header, rows, footer and pagination as separable parts, so an app arranges them rather than rebuilding them (AGENTS.md, Code).
 - **Render nothing for a region given nothing:** no empty wrapper, padding or landmark. `StatePanel` renders its title, description and actions only when each has content (`state-shared.tsx`).
 
@@ -137,10 +138,10 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **Style with theme tokens through utilities,** never raw values: roles for color (`bg-surface-raised`, `text-muted`, `border-border`), and the theme's spacing, radius, shadow (`shadow-1` to `shadow-4`) and duration (`duration-fast`) steps. What each token means is the `adire-ui-theme` skill's.
 - **Write every class name out in full.** Tailwind CSS compiles only the class names it finds as literal strings, so `` `rounded-${size}` `` produces no CSS. `packages/registry/tests/classes.test.ts` compiles the CSS and fails on a themed class that doesn't exist.
-- **Map each axis to classes in a `Record<Axis, string>`.** A map one component uses stays in its file; a map two or more use moves to `scales.ts` (`FIELD_TEXT`, `RADII`, `SURFACE_TONES`).
+- **Map each axis to classes in a `Record<Axis, string>`.** A map one component uses stays in its file; a map two or more use moves to `scales.ts` (`FIELD_TEXT_CLASSES`, `RADIUS_CLASSES`, `SURFACE_TONE_CLASSES`).
 - **Take the look from the shared axes:** `variant`, `tone`, `size` and `radius`, with the words in `scales.ts`. A difference in look is a prop value, never a second component. A component that needs only another's look exports a class getter, as `getButtonClasses` serves `IconButton`.
 - **Narrow a ladder rather than writing a second one:** `export type DataTableRadius = Exclude<Radius, "full">` makes the unwanted step a type error.
-- **Reuse the shared constants** for focus (`FOCUS_RING`, `FOCUS_RING_INSET`), disabled (`DISABLED`), target size (`TARGET_FLOOR`), panels (`PANEL`, `SCRIM`) and tones. Never write them again by hand.
+- **Reuse the shared constants** for focus (`FOCUS_RING`, `FOCUS_RING_INSET`, and `FOCUS_RING_PEER` for a part drawn beside a hidden native input), disabled (`DISABLED`), target size (`TARGET_FLOOR`), panels (`PANEL`, `SCRIM`) and tones. Never write them again by hand.
 - **Register every custom theme utility with `cn()`'s merge config** (`extendTailwindMerge` in `lib/cn.ts`), so a custom size such as `text-control` or a custom shadow such as `shadow-cta` merges by its kind. Plain `tailwind-merge` reads an unknown `text-*` as a color and drops the wrong class.
 - **Style state through the attributes the component already sets:** `open:`, `disabled:`, `aria-invalid:`, `aria-expanded:`, `aria-selected:`, `peer-checked:`, `group-open:`. The attribute is the one source of truth, so a form library that sets only `aria-invalid` gets the error look. Add a `data-*` attribute only for state no native or ARIA attribute carries.
 - **Use logical classes** (`ps-`, `me-`, `start-`, `border-s`) so layouts mirror in right-to-left; the details are in the `adire-ui-accessibility` skill.
@@ -166,7 +167,7 @@ A renamed prop, type, slot or file breaks every app that uses it, and the type c
 1. Search every place the name appears: `git grep -n <name>` across `packages/registry`, `packages/cli`, `apps/storybook` and `apps/site/content`.
 2. Change the declaration, its default, every read and every caller, and the stories: args, `argTypes`, descriptions and comments. `registry.test.ts` fails on an `argTypes` entry for a prop that no longer exists.
 3. For an inverted boolean (`showX` to `hideX`), flip the default and the logic along with the name.
-4. Make the same rename in the Firebase twin in the same commit when the component is `data-table`, `data-grid`, `pagination` or `paged-shared`, and in `packages/registry/firebase/README.md`.
+4. Make the same rename in the Firebase twin in the same commit when the component is `data-table`, `card-grid`, `pagination` or `paging`, and in `packages/registry/firebase/README.md`.
 5. Update the screen-reader test in `apps/storybook/tests/screen-reader/`, the component's docs page, `FEATURES.md` and AGENTS.md wherever the old name appears.
 6. Run `pnpm typecheck`, then `pnpm build` and `pnpm verify`.
 7. Add a changeset that says what to rename, old name to new: it's the only notice an upgrading app gets (AGENTS.md, Workflow).

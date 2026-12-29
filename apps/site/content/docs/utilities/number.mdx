@@ -1,11 +1,11 @@
 ---
 title: "number"
-description: "Helpers for clamping a number into a range, formatting it for a locale, adding and rounding decimals exactly, and working out a percentage."
+description: "Helpers for clamping a number into a range, formatting it or a count for a locale, adding and rounding decimals exactly, and working out a percentage."
 ---
 
 ## Install
 
-The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/components/slider), [RangeSlider](/docs/components/range-slider), [UsageMeter](/docs/components/usage-meter) and [Pagination](/docs/components/pagination). To add it on its own, run:
+The number helpers are the `number` item. Components that show or take a number install it for you, such as [ProgressBar](/docs/base/progress-bar), [Slider](/docs/composites/slider), [RangeSlider](/docs/composites/range-slider), [Meter](/docs/composites/meter) and [Pagination](/docs/composites/pagination). To add it on its own, run:
 
 ```bash
 npx adire-ui add number
@@ -34,8 +34,8 @@ The helpers are plain functions with no state, so they run on the server and in 
 
 Use these helpers for numbers you show to the reader or take from a control. For the controls themselves, use one of these:
 
-- **[Slider](/docs/components/slider)** and **[RangeSlider](/docs/components/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
-- **[ProgressBar](/docs/base/progress-bar)** and **[UsageMeter](/docs/components/usage-meter)** show how much of a total is done or used.
+- **[Slider](/docs/composites/slider)** and **[RangeSlider](/docs/composites/range-slider)** take a number or a range from the reader, already clamped and rounded to their `step`.
+- **[ProgressBar](/docs/base/progress-bar)** and **[Meter](/docs/composites/meter)** show how much of a total is done or used.
 
 ## Examples
 
@@ -76,6 +76,15 @@ formatNumberWithLocale(1234567.5, { locale: "de-DE" }); // "1.234.567,5"
 
 An invalid `locale` falls back to the runtime's.
 
+### Format a count the way the components do
+
+`formatCount` groups a count's digits in `DEFAULT_LOCALE`, `"en-US"`, which Adire UI's components format their numbers in unless you pass a locale. Pass a second argument for another locale:
+
+```tsx
+formatCount(12500); // "12,500"
+formatCount(12500, "de-DE"); // "12.500"
+```
+
 ### Add decimals without a rounding error
 
 `addDecimals` adds two numbers as the decimals they print as, where `+` adds their binary values and can show a long tail. Pass a negative second number to subtract:
@@ -95,7 +104,12 @@ roundNumberToNearest(0.7, 0.25); // 0.75
 roundNumberToNearest(1234, 50); // 1250
 ```
 
-A step of `0` has no multiples, so it returns `NaN`.
+A step of `0` has no multiples, so it returns `NaN`. `roundNumberToDecimal` rounds to a number of decimal places the same way, on the decimal the number prints as:
+
+```tsx
+roundNumberToDecimal(1.005, 2); // 1.01
+roundNumberToDecimal(-2.345, 2); // -2.35
+```
 
 ### Work out a percentage
 
@@ -109,25 +123,67 @@ calculateNumberPercentage(5, 0); // 0
 
 The result isn't capped, so a value above the total gives more than 100. Pass it through `clampNumber` with `{ min: 0, max: 100 }` when it fills a bar.
 
+### Write a percentage for a locale
+
+`formatNumberAsPercent` writes a percentage, given from 0 to 100, with the sign where the language puts it. English writes "42%", and Turkish "%42", so a percentage built as `${percent}%` reads wrong in some languages:
+
+```tsx
+formatNumberAsPercent(42); // "42%"
+formatNumberAsPercent(42, { locale: "tr-TR" }); // "%42"
+formatNumberAsPercent(33.333, { maximumFractionDigits: 1 }); // "33.3%"
+```
+
+### Write a count with its noun
+
+`formatCountWithNoun` writes a count with the noun its language's plural rule picks, through `Intl.PluralRules`. Give it the forms your language has, and `other` for the rest:
+
+```tsx
+formatCountWithNoun(1, { one: "result", other: "results" }); // "1 result"
+formatCountWithNoun(1200, { one: "result", other: "results" }); // "1,200 results"
+formatCountWithNoun(
+  3,
+  { one: "wynik", few: "wyniki", other: "wyników" },
+  "pl-PL",
+); // "3 wyniki"
+```
+
+### Read a number someone typed
+
+`parseStringToNumber` reads typed text as a number. It drops units and spaces, reads a typographic minus (−), takes `1.234,5` and `1,234.5` alike by treating the last separator as the decimal point, and reads `1e3`. Text that isn't a number yet returns `null`, so a field can be emptied mid-edit:
+
+```tsx
+parseStringToNumber("₦ 1,500"); // 1500
+parseStringToNumber("1.234,5"); // 1234.5
+parseStringToNumber("−5"); // -5
+parseStringToNumber("-"); // null
+```
+
+Pass `locale` when you know the language the text was typed in. Its own marks then decide, so `1.500` is fifteen hundred in German, where the last-separator rule would read one and a half. [NumberInput](/docs/composites/number-input) reads typing this way:
+
+```tsx
+parseStringToNumber("1.500", { locale: "de-DE" }); // 1500
+parseStringToNumber("1.500"); // 1.5
+```
+
 ## API reference
 
 Each helper and option type, with its definition and doc comment, read from `lib/number.ts`:
 
 <ExportReference
   file="lib/number.ts"
-  names="clampNumber, ClampNumberOptions, formatNumberWithLocale, FormatNumberWithLocaleOptions, addDecimals, roundNumberToNearest, calculateNumberPercentage, CalculateNumberPercentageOptions"
+  names="clampNumber, ClampNumberOptions, formatNumberWithLocale, FormatNumberWithLocaleOptions, formatCount, DEFAULT_LOCALE, addDecimals, roundNumberToNearest, calculateNumberPercentage, CalculateNumberPercentageOptions, roundNumberToDecimal, formatNumberAsPercent, FormatNumberAsPercentOptions, formatCountWithNoun, CountNouns, parseStringToNumber, ParseStringToNumberOptions"
 />
 
 ## Related
 
 <Cards>
-  <Card title="Slider" href="/docs/components/slider">
+  <Card title="Slider" href="/docs/composites/slider">
     A control for one number, clamped to its range and rounded to its step.
   </Card>
   <Card title="ProgressBar" href="/docs/base/progress-bar">
     A bar that shows how much of a task is done.
   </Card>
-  <Card title="UsageMeter" href="/docs/components/usage-meter">
+  <Card title="Meter" href="/docs/composites/meter">
     A meter that shows how much of a limit is used.
   </Card>
 </Cards>

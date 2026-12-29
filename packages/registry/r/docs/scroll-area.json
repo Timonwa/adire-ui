@@ -1,0 +1,72 @@
+{
+  "name": "scroll-area",
+  "components": [
+    {
+      "name": "ScrollArea",
+      "description": "A box whose content scrolls inside it, with the platform's own scrollbar in your theme's color. It's a named region in the Tab order, so keyboard users can scroll it. Set its height or width with `className`.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the area for screen readers"
+        },
+        {
+          "name": "orientation",
+          "type": "ScrollAreaOrientation",
+          "values": [
+            "horizontal",
+            "vertical",
+            "both"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "The directions the content scrolls in"
+        },
+        {
+          "name": "scrollbar",
+          "type": "ScrollAreaScrollbar",
+          "values": [
+            "auto",
+            "thin"
+          ],
+          "required": false,
+          "default": "\"thin\"",
+          "description": "How wide the scrollbar is"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A list taller than its box, scrolling inside it.",
+      "code": "{}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "A row wider than its box, scrolling sideways.",
+      "code": "{\n  args: { orientation: \"horizontal\", className: \"w-72\" },\n  render: (args) => (\n    <ScrollArea {...args}>\n      <div\n        style={{\n          display: \"flex\",\n          gap: \"0.5rem\",\n          padding: \"0.5rem\",\n          width: \"max-content\",\n        }}\n      >\n        {ORDERS.slice(0, 8).map((order) => (\n          <span key={order}>{order}</span>\n        ))}\n      </div>\n    </ScrollArea>\n  ),\n}"
+    },
+    {
+      "name": "RegionIsReachable",
+      "kind": "behavior",
+      "description": "It's a named region in the Tab order, and its content scrolls inside it."
+    },
+    {
+      "name": "OrientationSetsTheAxis",
+      "kind": "behavior",
+      "description": "Vertical scrolling hides sideways overflow; horizontal hides the other way."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a sideways scroll starts at the right edge."
+    }
+  ]
+}

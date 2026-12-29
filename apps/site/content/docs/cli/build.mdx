@@ -65,7 +65,7 @@ The manifest is a JSON file with a `name` and a list of `items`. This manifest h
 - Each item lists at least one file, each with a `path` and a `type`. Each file exists and sits inside the manifest's folder.
 - Each entry in `registryDependencies` has a namespace, such as `@adire-ui/cn`. An entry in the manifest's own namespace, `@<name>/`, names an item in the manifest.
 
-A file installs by the folder its `path` starts with: `src/base/` to the app's `<ui>/base/`, `src/components/` to `<ui>/components/`, `src/lib/` to `<lib>/utils/` and `src/css/` to the app's `adire-ui/` folder. The CLI doesn't install a file from any other folder. Write imports as `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to each app's aliases.
+A file installs by the folder its `path` starts with: `src/base/` to the app's `<ui>/base/`, `src/composites/` to `<ui>/composites/`, `src/lib/` to `<lib>/utils/` and `src/css/` to the app's `adire-ui/` folder. The CLI doesn't install a file from any other folder. Write imports as `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to each app's aliases.
 
 ## Examples
 

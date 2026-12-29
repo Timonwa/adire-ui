@@ -9,7 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/ui/components/card";
+} from "@/ui/composites/card";
 import type { StyleSeeds } from "@/lib/types";
 
 /* The theme derives its corner and shadow steps on :root, so a scope that changes the

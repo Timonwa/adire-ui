@@ -1,0 +1,61 @@
+{
+  "name": "mark",
+  "components": [
+    {
+      "name": "Mark",
+      "description": "Highlights text that's relevant here, such as the words that matched a search. Most screen readers don't announce a highlight, so never let it carry meaning alone.",
+      "props": [
+        {
+          "name": "tone",
+          "type": "MarkTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The highlight's color"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The highlighted text"
+        }
+      ],
+      "passesThrough": [
+        "mark"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The words that matched a search, highlighted in a result.",
+      "code": "{\n  render: (args) => (\n    <p>\n      Adire cloth dyed in <Mark {...args} /> with a cassava starch pattern.\n    </p>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. Status tones are left out, since a highlight isn't a status.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {MARK_TONES.map((tone) => (\n        <p key={tone}>\n          Dyed in <Mark {...args} tone={tone} /> at the night market.\n        </p>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "IsANativeMark",
+      "kind": "behavior",
+      "description": "It renders a native `<mark>`, so a screen reader that announces highlights can."
+    },
+    {
+      "name": "TonesPaintApart",
+      "kind": "behavior",
+      "description": "Tones paint different backgrounds, so each reads apart from the others."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the line starts at the right, so code at its start sits at the right edge."
+    }
+  ]
+}

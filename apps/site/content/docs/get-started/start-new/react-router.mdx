@@ -41,7 +41,7 @@ npx adire-ui init
 @import "./adire-ui/index.css";
 ```
 
-It also installs [ThemeScript](/docs/theme-modes/theme-script) and renders it first in the `<head>` of `app/root.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
+It also installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `app/root.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
 
 </Step>
 <Step>
@@ -60,7 +60,7 @@ Delete that `html, body` rule from `app/app.css`. The template's `@theme` block 
 Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
 
 ```bash
-npx adire-ui add button theme-toggle
+npx adire-ui add button theme-mode-toggle
 ```
 
 </Step>
@@ -84,7 +84,7 @@ import {
 import "./app.css";
 import { LinkProvider } from "~/ui/base/link";
 import { ThemeModeProvider } from "~/ui/base/theme-mode-provider";
-import { ThemeScript } from "~/ui/base/theme-script";
+import { ThemeModeScript } from "~/ui/base/theme-mode-script";
 
 // Adire UI's Link passes `href`; React Router's Link takes `to`.
 function AppLink({
@@ -98,7 +98,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning lang="en">
       <head>
-        <ThemeScript />
+        <ThemeModeScript />
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -127,12 +127,12 @@ Replace the home route's component in `app/routes/home.tsx` with one that uses t
 
 ```tsx title="app/routes/home.tsx"
 import { Button } from "~/ui/base/button";
-import { ThemeToggle } from "~/ui/components/theme-toggle";
+import { ThemeModeToggle } from "~/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
     <main className="flex flex-col gap-4 p-8">
-      <ThemeToggle />
+      <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
   );

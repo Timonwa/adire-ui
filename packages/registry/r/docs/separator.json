@@ -3,31 +3,74 @@
   "components": [
     {
       "name": "Separator",
-      "description": "A line in your theme's border color that divides content, across or down, with optional text in the middle.",
+      "description": "A line in your theme's border color that divides content, across or down, with optional text on it.",
       "props": [
         {
           "name": "orientation",
           "type": "SeparatorOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
           "default": "\"horizontal\"",
           "description": "Whether the line runs across, between stacked content, or down, between items in a row"
         },
         {
-          "name": "decorative",
+          "name": "semantic",
           "type": "boolean",
           "required": false,
-          "default": "true",
-          "description": "Hides the line from screen readers; set `false` to announce it as a separator. Ignored with `label`"
+          "default": "false",
+          "description": "Announces the line as a separator, for a break that means something; without it the line is hidden from screen readers"
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
           "description": "Text centered on the line, such as \"or\", which also names the separator"
+        },
+        {
+          "name": "labelPlacement",
+          "type": "SeparatorLabelPlacement",
+          "values": [
+            "start",
+            "end",
+            "center"
+          ],
+          "required": false,
+          "default": "\"center\"",
+          "description": "Where the label sits along the line"
+        },
+        {
+          "name": "variant",
+          "type": "SeparatorVariant",
+          "values": [
+            "solid",
+            "dashed",
+            "dotted"
+          ],
+          "required": false,
+          "default": "\"solid\"",
+          "description": "How the line is drawn: solid, dashed or dotted"
+        },
+        {
+          "name": "thickness",
+          "type": "SeparatorThickness",
+          "values": [
+            "medium",
+            "thin",
+            "thick"
+          ],
+          "required": false,
+          "default": "\"thin\"",
+          "description": "How heavy the line is: 1px, 2px or 4px"
+        },
+        {
+          "name": "inset",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Pulls the line in from both ends"
         }
       ],
       "passesThrough": [
@@ -57,8 +100,26 @@
     {
       "name": "AnnouncedAsSeparator",
       "kind": "example",
-      "description": "A rule that marks real structure: `decorative={false}` exposes the separator role.",
-      "code": "{\n  args: { decorative: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"separator\")).toBeVisible();\n  },\n}"
+      "description": "A rule that marks real structure: `semantic` exposes the separator role.",
+      "code": "{\n  args: { semantic: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"separator\")).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "StylesAndThicknesses",
+      "kind": "example",
+      "description": "Every line style and thickness, one under another.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n      {SEPARATOR_VARIANTS.map((variant) =>\n        SEPARATOR_THICKNESSES.map((thickness) => (\n          <Separator\n            {...args}\n            key={`${variant}-${thickness}`}\n            variant={variant}\n            thickness={thickness}\n          />\n        )),\n      )}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "LabelPlacements",
+      "kind": "example",
+      "description": "The label at the start, the center and the end of the line.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n      {SEPARATOR_LABEL_PLACEMENTS.map((placement) => (\n        <Separator\n          {...args}\n          key={placement}\n          label={`Dye works, ${placement}`}\n          labelPlacement={placement}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Inset",
+      "kind": "example",
+      "description": "Pulled in from both ends, as between items in a padded list.",
+      "code": "{\n  args: { inset: true },\n  render: (args) => (\n    <div style={{ width: \"20rem\", border: \"1px solid var(--color-border)\" }}>\n      <p style={{ padding: \"0.5rem 1rem\" }}>Indigo</p>\n      <Separator {...args} />\n      <p style={{ padding: \"0.5rem 1rem\" }}>Kola nut brown</p>\n    </div>\n  ),\n}"
     },
     {
       "name": "Decorative",
@@ -74,6 +135,11 @@
       "name": "LineShowsInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drops background colors, and the line is one, so it takes the system text color there instead of vanishing into the page."
+    },
+    {
+      "name": "LineFollowsTheProps",
+      "kind": "behavior",
+      "description": "`thickness` and `variant` reach the drawn line as its border width and style."
     },
     {
       "name": "RightToLeft",

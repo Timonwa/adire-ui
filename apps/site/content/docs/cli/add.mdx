@@ -21,7 +21,7 @@ Replace `<items...>` with one or more item names, such as `button` or `data-tabl
 
 For each item you name, `add` also installs every item it needs, such as [`cn`](/docs/utilities/cn) for the class names, before the item itself. Then it plans these changes:
 
-- **Files:** it creates each item's files in the folders [adire-ui.json](/docs/cli/adire-ui-json) names. A component in base goes to `<ui>/base/`, a component in components to `<ui>/components/` and a helper to `<lib>/utils/`.
+- **Files:** it creates each item's files in the folders [adire-ui.json](/docs/cli/adire-ui-json) names. A component in base goes to `<ui>/base/`, a component in components to `<ui>/composites/` and a helper to `<lib>/utils/`.
 - **Imports:** it rewrites the imports in each file to your aliases, such as `@/ui/base/button`.
 - **adire-ui.json:** it records each item with the version it came from and a hash, a short fingerprint, of each file.
 - **npm packages:** it installs the packages the items import and your `package.json` doesn't list, with your package manager. [CLI](/docs/cli#how-the-cli-picks-your-package-manager) covers how it picks one.
@@ -89,7 +89,7 @@ npx adire-ui add button --overwrite
 
 ### Add a component's story
 
-Every component in base and components has a story item, named `<name>-story`. It installs the component's Storybook story with its interaction tests beside the component:
+Every component in base and composites has a story item, named `<name>-story`. It installs the component's Storybook story with its interaction tests beside the component:
 
 ```bash
 npx adire-ui add button-story

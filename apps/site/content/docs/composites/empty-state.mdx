@@ -1,0 +1,233 @@
+---
+title: "EmptyState"
+description: "Stands in for content that isn't there, such as an empty list or a search with no matches, with an icon, a message and the action that fills it."
+---
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function NoPatterns() {
+  return (
+    <EmptyState
+      title="No patterns yet"
+      description="Patterns you save will show here."
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="empty-state" />
+
+## Usage
+
+Import EmptyState from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { EmptyState } from "@/ui/composites/empty-state";
+```
+
+Render it where the content would be, and say what's missing:
+
+```tsx
+{
+  patterns.length === 0 ? (
+    <EmptyState
+      title="No patterns yet"
+      description="Patterns you save will show here."
+    />
+  ) : (
+    <PatternList patterns={patterns} />
+  );
+}
+```
+
+EmptyState renders a centered panel with an inbox badge, a title and a description. Without your own words, it says "Nothing to show yet" and "Anything added will appear here."
+
+## When to use it
+
+Use EmptyState for a region that loaded with nothing in it, such as a new account's list or a search with no matches. These do nearby jobs:
+
+- **[ErrorState](/docs/composites/error-state)** stands in for content that failed to load.
+- **[LoadingState](/docs/composites/loading-state)** stands in for content still on its way.
+
+## Examples
+
+### Add an action
+
+`actions` adds buttons or links under the message, such as the action that fills the empty space:
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function WithAction() {
+  return (
+    <EmptyState
+      title="No orders yet"
+      description="Orders from your stall will show here."
+      actions={
+        <a href="#" className="underline">
+          Set up your stall
+        </a>
+      }
+    />
+  );
+}
+```
+
+### Change the icon or show an illustration
+
+`icon` replaces the inbox in the badge, or removes the badge with `false`. `media` takes an illustration that shouldn't sit in a badge:
+
+```tsx preview
+import { SearchX } from "lucide-react";
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function NoMatches() {
+  return (
+    <EmptyState
+      icon={<SearchX />}
+      title="No patterns match 'kola'"
+      description="Try another word, or clear the search."
+    />
+  );
+}
+```
+
+### Show the title alone
+
+`description={null}` leaves the description out, for a small space where the title says enough:
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function TitleOnly() {
+  return <EmptyState size="sm" title="No messages" description={null} />;
+}
+```
+
+### Make the title a heading
+
+The title is a paragraph by default. `headingLevel` makes it a heading at that level, for a panel that stands in for a whole section:
+
+```tsx
+<EmptyState headingLevel={2} title="No orders yet" />
+```
+
+### Draw a box, set the size and corners
+
+`variant` sets whether the panel draws a box: `plain`, the default, `outline` or `dashed`. `size` sets the padding, gaps, text and badge together, from `xs` to `3xl`, and defaults to `md`. `radius` sets the box's corners:
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function Boxed() {
+  return (
+    <EmptyState
+      variant="dashed"
+      size="sm"
+      radius="lg"
+      title="Drop cloths here"
+    />
+  );
+}
+```
+
+### Announce it when it replaces content
+
+`live` makes the panel announce its words when it appears, such as when a search empties a list the reader was looking at. It defaults to `off`, since an empty list on arrival needs no announcement:
+
+```tsx
+<EmptyState live="polite" title="No patterns match 'kola'" />
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the panel stays centered, and the buttons in its actions row start at the right.
+
+This example's Arabic words say "No patterns yet", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <EmptyState
+        title="لا توجد نقوش بعد"
+        description="ستظهر النقوش التي تحفظها هنا."
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <EmptyState
+      title="No patterns yet"
+      description="Patterns you save will show here."
+    />
+  );
+}
+```
+
+## Accessibility
+
+EmptyState handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The badge is hidden from screen readers, so the words carry the message.
+- With `live`, only the words are announced, not the actions.
+- Rendered on the server, its words are in the HTML, so it reads without JavaScript.
+
+Your part:
+
+- Say what's missing and how to fill it, such as "No orders yet" with a link to set up a stall.
+- Set `live` when the panel replaces content the reader was looking at.
+
+EmptyState takes no keyboard input; links and buttons in `actions` keep their own.
+
+## Styling
+
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every empty panel, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+EmptyState is your own file in `ui/composites/empty-state.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="empty-state" />
+
+### Slots
+
+<SlotsTable item="empty-state" />
+
+### Tokens
+
+EmptyState reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                        |
+| ----------------------------- | --------------------------------------------------------------- |
+| `--heading`                   | The title                                                       |
+| `--muted`                     | The description                                                 |
+| `--neutral-soft`, `--text`    | The badge's fill and its icon                                   |
+| `--border`                    | The `outline` and `dashed` borders                              |
+| `--radius`                    | The corners of the box at every `radius` step, and of the badge |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                    |
+| `--density`                   | The padding and gaps at each `size`                             |
+
+### Types and exports
+
+<TypesAndExports item="empty-state" />
+
+## Related
+
+<Cards>
+  <Card title="ErrorState" href="/docs/composites/error-state">
+    Stands in for content that failed to load.
+  </Card>
+  <Card title="LoadingState" href="/docs/composites/loading-state">
+    Stands in for content still on its way.
+  </Card>
+</Cards>

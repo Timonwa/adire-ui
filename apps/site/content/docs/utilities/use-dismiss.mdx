@@ -5,27 +5,30 @@ description: "Closes a non-modal panel when the reader presses or moves focus ou
 
 ## Install
 
-`useDismiss` ships in the `overlay-shared` item. [Popover](/docs/components/popover) and [Menu](/docs/components/menu) install it for you. To add it on its own, run:
+`useDismiss` ships in the `dismiss` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
-npx adire-ui add overlay-shared
+npx adire-ui add dismiss
 ```
 
 ## Usage
 
-Import the hook from the `components` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useDismiss } from "@/ui/components/overlay-shared";
+import { useDismiss } from "@/lib/utils/dismiss";
 ```
 
-Pass the panel's `open` state, a function that closes it and refs to every element that counts as inside:
+Pass refs to every element that counts as inside, then the panel's `open` state and the function that closes it:
 
 ```tsx
-useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+useDismiss([triggerRef, panelRef], {
+  open,
+  onDismiss: () => setOpen(false),
+});
 ```
 
-While `open` is true, the hook calls your function on a `pointerdown` or `focusin` outside every element in the list, and on Escape through [useEscapeKey](/docs/utilities/use-escape-key). While `open` is false, it listens for nothing.
+While `open` is true, the hook calls `onDismiss` on a `pointerdown` or `focusin` outside every element in the list, and on Escape through [useEscapeKey](/docs/utilities/use-escape-key). A touch counts on its `click` instead of its `pointerdown`, so a finger scrolling the page doesn't close the panel. While `open` is false, it listens for nothing.
 
 ## When to use it
 
@@ -35,7 +38,7 @@ Use `useDismiss` for a panel that sits over the page without blocking it, such a
 - **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which blocks presses outside it and handles Escape itself.
 - **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its trigger.
 - **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the trigger when the panel closes.
-- **[Popover](/docs/components/popover)** is a finished panel with this hook already wired in.
+- **[Popover](/docs/composites/popover)** is a finished panel with this hook already wired in.
 
 ## Examples
 
@@ -45,7 +48,7 @@ Pass the trigger and the panel as the inside elements. A press anywhere else clo
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useDismiss } from "@/ui/components/overlay-shared";
+import { useDismiss } from "@/lib/utils/dismiss";
 
 export default function OutsidePress() {
   const panelId = useId();
@@ -53,7 +56,10 @@ export default function OutsidePress() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+  useDismiss([triggerRef, panelRef], {
+    open,
+    onDismiss: () => setOpen(false),
+  });
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -92,7 +98,7 @@ Include the trigger in `insideRefs`. Without it, a press on the trigger counts a
 
 ```tsx
 // The trigger toggles the panel, rather than closing and reopening it.
-useDismiss(open, close, [triggerRef, panelRef]);
+useDismiss([triggerRef, panelRef], { open, onDismiss: close });
 ```
 
 ### Count more than one panel as inside
@@ -100,7 +106,26 @@ useDismiss(open, close, [triggerRef, panelRef]);
 Add a ref for each element that belongs to the panel but renders elsewhere, such as a second panel it opens in the top layer. A press inside any of them keeps the panel open:
 
 ```tsx
-useDismiss(open, close, [triggerRef, panelRef, colorListRef]);
+useDismiss([triggerRef, panelRef, colorListRef], {
+  open,
+  onDismiss: close,
+});
+```
+
+### Keep the panel open for some presses
+
+`shouldDismiss` receives each outside event before the panel closes. Return `false` to keep it open, such as for a press on a toast that sits over the page:
+
+```tsx
+useDismiss([triggerRef, panelRef], {
+  open,
+  onDismiss: close,
+  shouldDismiss: (event) =>
+    !(
+      event.target instanceof Element &&
+      event.target.closest('[data-slot="toast"]')
+    ),
+});
 ```
 
 ## Accessibility
@@ -120,9 +145,9 @@ Your part:
 
 ## API reference
 
-`useDismiss`, read from `overlay-shared.tsx`:
+`useDismiss`, read from `lib/dismiss.ts`:
 
-<ExportReference file="components/overlay-shared.tsx" names="useDismiss" />
+<ExportReference file="lib/dismiss.ts" names="useDismiss, DismissOptions" />
 
 ## Related
 
@@ -136,7 +161,7 @@ Your part:
   <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
     Place the panel beside its trigger and keep it on screen.
   </Card>
-  <Card title="Popover" href="/docs/components/popover">
+  <Card title="Popover" href="/docs/composites/popover">
     A finished panel that closes on an outside press, focus outside or Escape.
   </Card>
 </Cards>

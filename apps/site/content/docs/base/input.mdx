@@ -1,6 +1,6 @@
 ---
 title: "Input"
-description: "Takes one line of text in a native `<input>`, with its label, hint, error and character count wired to it, and an icon or a prefix inside."
+description: "Takes one line of text in a native `<input>`, with its label, hint, error and character count wired to it, and an icon, a prefix or a spinner inside."
 ---
 
 ```tsx preview
@@ -33,17 +33,17 @@ Pass the text above the field as `label`, and any `<input>` attribute, such as `
 <Input label="Email" name="email" type="email" autoComplete="email" />
 ```
 
-Input renders a native `<input>` with a `<label>` tied to it, so the form submits its value under `name` with no extra code. Every attribute you pass, `ref` included, reaches the `<input>`.
+Input renders a native `<input>` with a `<label>` tied to it, and the form submits its value under `name` with no extra code. `ref` and every `<input>` attribute you pass reach the `<input>`.
 
 ## When to use it
 
 Use Input for one line of text the reader types, such as a name, an email address or a price. These do nearby jobs:
 
 - **[Textarea](/docs/base/textarea)** takes text over more than one line, such as notes or a description.
-- **[PasswordInput](/docs/components/password-input)** takes a password, with a button that shows or hides it.
-- **[SearchInput](/docs/components/search-input)** takes a search, with a button that clears it.
-- **[InputSelect](/docs/components/input-select)** takes a value with a unit chosen from a list, such as an amount and its currency.
-- **[NativeSelect](/docs/base/native-select)** and **[Select](/docs/components/select)** pick one value from a fixed list.
+- **[PasswordInput](/docs/composites/password-input)** takes a password, with a button that shows or hides it.
+- **[SearchInput](/docs/composites/search-input)** takes a search, with a button that clears it.
+- **[InputGroup](/docs/composites/input-group)** holds an input with parts that are controls, such as a currency select or a copy button.
+- **[NativeSelect](/docs/base/native-select)** and **[Select](/docs/composites/select)** pick one value from a fixed list.
 
 ## Examples
 
@@ -69,7 +69,7 @@ export default function Hint() {
 
 ### Show an error
 
-`error` shows a message under the hint and sets `aria-invalid` on the input, which turns its border to the danger color. Keep `description` when you add an error, so the reader still sees the rule while fixing the value:
+`error` shows a message under the hint and sets `aria-invalid` on the input, which turns its border to your theme's danger color. Keep `description` when you add an error, so the reader still sees the rule while fixing the value:
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
@@ -91,9 +91,11 @@ export default function ErrorMessage() {
 
 The danger border comes from `aria-invalid`, not from `error`. A form library that sets only `aria-invalid` on the input gets the same look.
 
+The message doesn't announce itself when it appears; screen readers read it as part of the field's description. When the reader submits a form with errors, move focus to the first invalid field or to an error summary.
+
 ### Mark a field as required
 
-`required` sets the native attribute, so the browser stops the form from submitting while the field is empty. Input adds an asterisk after the label, hidden from screen readers, since they announce `required` from the input.
+`required` sets the native attribute, and the browser stops the form from submitting while the field is empty. Input adds an asterisk after the label. Screen readers skip the asterisk, since they announce `required` from the input.
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
@@ -107,31 +109,9 @@ export default function Required() {
 }
 ```
 
-### Set the size
-
-`size` sets the height, padding and text size together, from `xs` to `3xl`. It defaults to `md`. Each step has the same height as a [Button](/docs/base/button) at that step, so a field and a button in one row line up.
-
-```tsx preview
-import { Input } from "@/ui/base/input";
-
-export default function Sizes() {
-  return (
-    <div className="grid w-full max-w-sm gap-4">
-      <Input size="xs" label="xs" placeholder="Indigo" />
-      <Input size="sm" label="sm" placeholder="Indigo" />
-      <Input size="md" label="md" placeholder="Indigo" />
-      <Input size="lg" label="lg" placeholder="Indigo" />
-      <Input size="xl" label="xl" placeholder="Indigo" />
-      <Input size="2xl" label="2xl" placeholder="Indigo" />
-      <Input size="3xl" label="3xl" placeholder="Indigo" />
-    </div>
-  );
-}
-```
-
 ### Add an icon or a prefix
 
-`start` places an icon or text inside the field at its start, and `end` at its end. Input sizes an icon to the text, so pass it without a size class. Screen readers don't read `start` and `end` as content. They read text such as `$` or `.com` with the field, as its description, and skip an icon. This example uses `lucide-react`, and any icon that renders an `svg` works the same way.
+`start` places an icon or text inside the field at its start, and `end` at its end. Input sizes an icon to the text, so pass it without a size class. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
 
 ```tsx preview
 import { Mail } from "lucide-react";
@@ -142,7 +122,25 @@ export default function StartAndEnd() {
     <div className="grid w-full max-w-sm gap-4">
       <Input label="Email" type="email" start={<Mail />} />
       <Input label="Price" type="number" placeholder="0.00" start="$" />
-      <Input label="Shop address" placeholder="adire-ui-house" end=".com" />
+      <Input label="Shop address" placeholder="ada-dye-works" end=".com" />
+    </div>
+  );
+}
+```
+
+Screen readers read text in `start` or `end`, such as `$` or `.com`, with the field, as part of its description. They skip an icon. For a button or a select inside the field, use [InputGroup](/docs/composites/input-group).
+
+### Show that something is loading
+
+`loading` shows a spinner inside the field while something it depends on loads, such as a check that a shop name is free. The field stays usable, and it sets `aria-busy`. The spinner takes the place of `end` by default; `loadingPlacement="start"` puts it in place of `start`:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+
+export default function CheckingName() {
+  return (
+    <div className="w-full max-w-sm">
+      <Input label="Shop name" defaultValue="ada-dye-works" loading />
     </div>
   );
 }
@@ -166,9 +164,31 @@ export default function CountCharacters() {
 
 When you control the field with `value`, the count follows `value`, so a value your code sets without a keystroke is counted too.
 
+### Set the size
+
+`size` sets the height, padding and text size together, from `xs` to `3xl`. It defaults to `md`. Each step has the same height as a [Button](/docs/base/button) at that step, so a field and a button in one row line up:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <Input size="xs" label="xs" placeholder="Indigo" />
+      <Input size="sm" label="sm" placeholder="Indigo" />
+      <Input size="md" label="md" placeholder="Indigo" />
+      <Input size="lg" label="lg" placeholder="Indigo" />
+      <Input size="xl" label="xl" placeholder="Indigo" />
+      <Input size="2xl" label="2xl" placeholder="Indigo" />
+      <Input size="3xl" label="3xl" placeholder="Indigo" />
+    </div>
+  );
+}
+```
+
 ### Use a field without a visible label
 
-Pass `aria-label` instead of `label` when the page already shows what the field is for. An example is a field for a pattern's name beside a **Rename** button. The type requires one of the two, so a field always has a name.
+Pass `aria-label` in place of `label` when the page already shows what the field is for, such as a pattern's name beside a **Rename** button. The type requires one of the two, so a field always has a name.
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
@@ -182,11 +202,13 @@ export default function NoVisibleLabel() {
 }
 ```
 
-With no `label`, `description`, `error` or `showCount`, Input renders the field alone, with no wrapper around it.
+With no `label`, `description`, `error` or `showCount`, Input renders the field alone, with no outer box around it.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the label and the text start at the right. `start` sits at the right edge of the field, and `end` at the left. This example uses an Arabic label ("Shop address"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the label and the text start at the right. `start` sits at the right edge of the field, and `end` at the left.
+
+This example's Arabic label says "Shop address", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Globe } from "lucide-react";
@@ -215,9 +237,10 @@ Input handles these, on top of what [Accessibility](/docs/guides/accessibility) 
 
 - It renders a native `<input>` with a `<label>` tied to it. The label is the field's accessible name, and clicking it focuses the field.
 - The type requires a `label` or an `aria-label`, so a field can't render without a name.
-- The hint, the error, the count and the text in `start` and `end` reach the input through `aria-describedby`, so the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the input, and the error renders with `role="alert"`.
+- The hint, the error, the count and the text in `start` and `end` reach the input through `aria-describedby`, and the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
+- `error` sets `aria-invalid` on the input.
 - `required` sets the native attribute. The asterisk after the label is hidden from screen readers.
+- `loading` sets `aria-busy`, and the field stays focusable and usable.
 - On focus, the border turns to your theme's `--border-focus` with a ring around it. In forced colors mode, which drops the border color and the ring, an outline shows instead.
 - At `md`, the text is never smaller than 16px, so iOS Safari doesn't zoom in when the field takes focus.
 
@@ -239,7 +262,7 @@ These keys come from the browser, as on any text field:
 
 ## Styling
 
-`className` adds your classes to the `<input>` after Input's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-mono` sets the field's text in your theme's monospace font:
+`className` adds your classes to the `<input>` after Input's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the outer box that holds the label, the input and the hints. Here `font-mono` sets the field's text in your theme's monospace font:
 
 ```tsx
 <Input label="Batch code" className="font-mono tracking-wider" />
@@ -253,7 +276,7 @@ To change every field, target its parts in your `overrides.css`; [Slots](#slots)
 }
 ```
 
-Input is your own file in `ui/base/input.tsx`, so you can also edit it directly. To change Input for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Input is your own file in `ui/base/input.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -269,23 +292,23 @@ Input is your own file in `ui/base/input.tsx`, so you can also edit it directly.
 
 Input reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                         | Used for                                                             |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `--field`                     | The field's fill                                                     |
-| `--border-strong`             | The field's border                                                   |
-| `--accent`                    | The border on hover                                                  |
-| `--border-focus`              | The border on focus                                                  |
-| `--accent-soft`               | The ring around the field on focus                                   |
-| `--danger`                    | The border with an error, and the asterisk after the label           |
-| `--danger-soft`               | The ring around the field on focus with an error                     |
-| `--danger-text`               | The error message, and the count at the limit                        |
-| `--text`                      | The label                                                            |
-| `--muted`                     | The hint                                                             |
-| `--subtle`                    | The placeholder, the count and the icon or text in `start` and `end` |
-| `--bg-subtle`                 | The fill of a `readOnly` field                                       |
-| `--radius`                    | The field's corners                                                  |
-| `--type-root`, `--type-ratio` | The text sizes at each `size`                                        |
-| `--density`                   | The field's height and padding, and the space under the label        |
+| Token                         | Used for                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `--field`                     | The field's fill                                                                  |
+| `--border-strong`             | The field's border                                                                |
+| `--accent`                    | The border on hover                                                               |
+| `--border-focus`              | The border on focus                                                               |
+| `--accent-soft`               | The ring around the field on focus                                                |
+| `--danger`                    | The border with an error, and the asterisk after the label                        |
+| `--danger-soft`               | The ring around the field on focus with an error                                  |
+| `--danger-text`               | The error message, and the count at the limit                                     |
+| `--text`                      | The label                                                                         |
+| `--muted`                     | The hint                                                                          |
+| `--subtle`                    | The placeholder, the count, the spinner and the icon or text in `start` and `end` |
+| `--bg-subtle`                 | The fill of a `readOnly` field                                                    |
+| `--radius`                    | The field's corners                                                               |
+| `--type-root`, `--type-ratio` | The text sizes at each `size`                                                     |
+| `--density`                   | The field's height and padding, and the space under the label                     |
 
 ### Types and exports
 
@@ -297,11 +320,8 @@ Input reads these tokens from your [theme](/docs/theming/themes). The [Token ref
   <Card title="Textarea" href="/docs/base/textarea">
     A field for text over more than one line, wired the same way.
   </Card>
-  <Card title="PasswordInput" href="/docs/components/password-input">
-    A password field with a button that shows or hides the password.
-  </Card>
-  <Card title="SearchInput" href="/docs/components/search-input">
-    A search field with a button that clears it.
+  <Card title="InputGroup" href="/docs/composites/input-group">
+    An input with controls inside its frame, such as a currency select.
   </Card>
   <Card title="Build forms" href="/docs/guides/forms">
     Fields, labels, errors and a submit button together in one form.

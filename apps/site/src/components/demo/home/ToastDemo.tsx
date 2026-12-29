@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Toaster, type Toast } from "@/ui/components/toast";
+import { Toaster, type Toast } from "@/ui/composites/toast";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
 import { toastTitle } from "./landing-demo.data";

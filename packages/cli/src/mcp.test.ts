@@ -192,7 +192,7 @@ describe("list_components", () => {
       expect.objectContaining({ name: "button", tier: "base" }),
     );
     expect(items).toContainEqual(
-      expect.objectContaining({ name: "data-table", tier: "components" }),
+      expect.objectContaining({ name: "data-table", tier: "composites" }),
     );
     expect(items.some((item) => item.name.endsWith("-story"))).toBe(false);
   });
@@ -222,7 +222,7 @@ describe("list_components", () => {
       name: string;
     }[];
     expect(themes.map((item) => item.name)).toContain("theme-default");
-    expect(themes.map((item) => item.name)).not.toContain("theme-toggle");
+    expect(themes.map((item) => item.name)).not.toContain("theme-mode-toggle");
   });
 
   it("says what this app has installed", async () => {
@@ -321,11 +321,14 @@ describe("get_component", () => {
       })
     ).json();
     expect(twin.install).toBe("npx adire-ui add @adire-ui-firebase/pagination");
-    expect(twin.import).toBe("@/ui/components/pagination-firebase");
+    expect(twin.import).toBe("@/ui/composites/pagination-firebase");
   });
 
   it("tells the model when a name doesn't exist", async () => {
-    const result = await call(empty(), "get_component", { name: "carousel" });
+    /* A name no component will ever take: "carousel" served here until Carousel shipped. */
+    const result = await call(empty(), "get_component", {
+      name: "no-such-component",
+    });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("list_components");
   });

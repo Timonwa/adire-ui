@@ -34,7 +34,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     <SearchContext value={{ openSearch: () => setOpen(true) }}>
       {children}
       {/* Mounted only while open, so each search starts from an empty field. */}
-      {open && <SearchDialog open onClose={() => setOpen(false)} />}
+      {open && <SearchDialog open onOpenChange={setOpen} />}
     </SearchContext>
   );
 }

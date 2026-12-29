@@ -1,6 +1,6 @@
 ---
 title: "Textarea"
-description: "Takes text over several lines in a `<textarea>` that can grow as the reader types, with its label, hint, error and character count wired to it."
+description: "Takes text over several lines in a native `<textarea>` that can grow as the reader types, with its label, hint, error and character count wired to it."
 ---
 
 ```tsx preview
@@ -36,7 +36,7 @@ Pass the text above the field as `label`, and any `<textarea>` attribute, such a
 <Textarea label="Pattern notes" name="notes" />
 ```
 
-Textarea renders a native `<textarea>` with a `<label>` tied to it, so the form submits its text under `name` with no extra code. Every attribute you pass, `ref` included, reaches the `<textarea>`.
+Textarea renders a native `<textarea>` with a `<label>` tied to it, and the form submits its text under `name` with no extra code. `ref` and every `<textarea>` attribute you pass reach the `<textarea>`.
 
 ## When to use it
 
@@ -46,7 +46,7 @@ Use Textarea for text that runs over more than one line, such as notes, a messag
 
 ### Set the number of rows
 
-`rows` sets how many lines of text the field shows before it scrolls. It defaults to 3. The reader can drag the field taller or shorter, but not wider.
+`rows` sets how many lines of text the field shows before it scrolls. It defaults to 3:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -60,9 +60,25 @@ export default function Rows() {
 }
 ```
 
+### Choose how the reader resizes it
+
+`resize` sets which way the reader can drag the field's corner: `vertical`, the default, `none`, `horizontal` or `both`. Use `none` where the layout around the field can't make room:
+
+```tsx preview
+import { Textarea } from "@/ui/base/textarea";
+
+export default function FixedSize() {
+  return (
+    <div className="w-full max-w-sm">
+      <Textarea label="Stall sign" rows={2} resize="none" />
+    </div>
+  );
+}
+```
+
 ### Grow with the text
 
-`autoGrow` makes the field grow with its text instead of scrolling, and turns off the drag handle. `maxRows` sets the most rows it grows to, after which it scrolls. Without `maxRows`, it keeps growing.
+`autoGrow` makes the field grow with its text in place of scrolling, and turns off the resize handle whatever `resize` says. `maxRows` sets the most rows it grows to, after which it scrolls. Without `maxRows`, it keeps growing.
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -123,7 +139,7 @@ export default function Hint() {
 
 ### Show an error
 
-`error` shows a message under the hint and sets `aria-invalid` on the textarea, which turns its border to the danger color. Keep `description` when you add an error, so the reader still sees the rule while fixing the text:
+`error` shows a message under the hint and sets `aria-invalid` on the textarea, which turns its border to your theme's danger color. Keep `description` when you add an error, so the reader still sees the rule while fixing the text:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -134,18 +150,18 @@ export default function ErrorMessage() {
       <Textarea
         label="Care instructions"
         description="Buyers see these on the pattern's page."
-        error="Add how to wash the cloth before you publish the pattern."
+        error="Add at least one line on washing the cloth."
       />
     </div>
   );
 }
 ```
 
-The danger border comes from `aria-invalid`, not from `error`. A form library that sets only `aria-invalid` on the textarea gets the same look.
+The message doesn't announce itself when it appears; screen readers read it as part of the field's description. When the reader submits a form with errors, move focus to the first invalid field or to an error summary.
 
 ### Mark a field as required
 
-`required` sets the native attribute, so the browser stops the form from submitting while the field is empty. Textarea adds an asterisk after the label, hidden from screen readers, since they announce `required` from the textarea.
+`required` sets the native attribute, and the browser stops the form from submitting while the field is empty. Textarea adds an asterisk after the label that screen readers skip, since they announce `required` from the textarea.
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -153,7 +169,7 @@ import { Textarea } from "@/ui/base/textarea";
 export default function Required() {
   return (
     <div className="w-full max-w-sm">
-      <Textarea label="Delivery address" required />
+      <Textarea label="Reason for the return" required />
     </div>
   );
 }
@@ -161,7 +177,7 @@ export default function Required() {
 
 ### Set the size
 
-`size` sets the padding and text size together, from `xs` to `3xl`. It defaults to `md`. The height comes from `rows`, so set both to change how tall the field is.
+`size` sets the padding and text size together, from `xs` to `3xl`. It defaults to `md`. The height comes from `rows`, or from the text with `autoGrow`:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -170,11 +186,8 @@ export default function Sizes() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <Textarea size="xs" label="xs" rows={2} />
-      <Textarea size="sm" label="sm" rows={2} />
       <Textarea size="md" label="md" rows={2} />
-      <Textarea size="lg" label="lg" rows={2} />
       <Textarea size="xl" label="xl" rows={2} />
-      <Textarea size="2xl" label="2xl" rows={2} />
       <Textarea size="3xl" label="3xl" rows={2} />
     </div>
   );
@@ -183,7 +196,7 @@ export default function Sizes() {
 
 ### Use a field without a visible label
 
-Pass `aria-label` instead of `label` when the page already shows what the field is for, such as a reply box under a message. The type requires one of the two, so a field always has a name.
+Pass `aria-label` in place of `label` when the page already shows what the field is for, such as a reply box under a message. The type requires one of the two, so a field always has a name.
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -191,10 +204,7 @@ import { Textarea } from "@/ui/base/textarea";
 export default function NoVisibleLabel() {
   return (
     <div className="w-full max-w-sm">
-      <Textarea
-        aria-label="Reply to Grace Hopper"
-        placeholder="Write a reply"
-      />
+      <Textarea aria-label="Reply to Ada Lovelace" rows={2} />
     </div>
   );
 }
@@ -202,7 +212,9 @@ export default function NoVisibleLabel() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the label, the hint and the text start at the right, and the count sits at the left. This example uses an Arabic label ("Pattern notes") and hint ("One line for each step"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the label, the text and the hint start at the right, and the count sits at the left.
+
+This example's Arabic label says "Pattern notes", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
@@ -210,12 +222,7 @@ import { Textarea } from "@/ui/base/textarea";
 export default function RightToLeft() {
   return (
     <div dir="rtl" lang="ar" className="w-full max-w-sm">
-      <Textarea
-        label="ملاحظات النقش"
-        description="سطر واحد لكل خطوة"
-        showCount
-        maxLength={80}
-      />
+      <Textarea label="ملاحظات النقش" showCount maxLength={200} />
     </div>
   );
 }
@@ -223,12 +230,7 @@ export default function RightToLeft() {
 export function English() {
   return (
     <div className="w-full max-w-sm">
-      <Textarea
-        label="Pattern notes"
-        description="One line for each step"
-        showCount
-        maxLength={80}
-      />
+      <Textarea label="Pattern notes" showCount maxLength={200} />
     </div>
   );
 }
@@ -240,8 +242,8 @@ Textarea handles these, on top of what [Accessibility](/docs/guides/accessibilit
 
 - It renders a native `<textarea>` with a `<label>` tied to it. The label is the field's accessible name, and clicking it focuses the field.
 - The type requires a `label` or an `aria-label`, so a field can't render without a name.
-- The hint, the error and the count reach the textarea through `aria-describedby`, so the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the textarea, and the error renders with `role="alert"`.
+- The hint, the error and the count reach the textarea through `aria-describedby`, and the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
+- `error` sets `aria-invalid` on the textarea.
 - `required` sets the native attribute. The asterisk after the label is hidden from screen readers.
 - On focus, the border turns to your theme's `--border-focus` with a ring around it. In forced colors mode, which drops the border color and the ring, an outline shows instead.
 - At `md`, the text is never smaller than 16px, so iOS Safari doesn't zoom in when the field takes focus.
@@ -265,7 +267,7 @@ These keys come from the browser, as on any textarea:
 
 ## Styling
 
-`className` adds your classes to the `<textarea>` after Textarea's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-mono` sets the text in your theme's monospace font:
+`className` adds your classes to the `<textarea>` after Textarea's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the outer box that holds the label, the textarea and the hints. Here `font-mono` sets the text in your theme's monospace font:
 
 ```tsx
 <Textarea label="Dye recipe" className="font-mono leading-relaxed" />
@@ -279,7 +281,7 @@ To change every textarea, target its parts in your `overrides.css`; [Slots](#slo
 }
 ```
 
-Textarea is your own file in `ui/base/textarea.tsx`, so you can also edit it directly. To change Textarea for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Textarea is your own file in `ui/base/textarea.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 

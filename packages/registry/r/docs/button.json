@@ -13,6 +13,37 @@
           "description": "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus"
         },
         {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The label while `loading`, in place of `children`"
+        },
+        {
+          "name": "loadingPlacement",
+          "type": "ButtonLoadingPlacement",
+          "values": [
+            "start",
+            "center"
+          ],
+          "required": false,
+          "default": "\"start\"",
+          "description": "Where the spinner shows while `loading`: in place of the `start` icon, or centered over the hidden label"
+        },
+        {
+          "name": "spinner",
+          "type": "ReactNode",
+          "required": false,
+          "default": "Spinner",
+          "description": "Your own spinner in place of Adire UI's"
+        },
+        {
+          "name": "focusableWhenDisabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps a disabled button in the Tab order with `aria-disabled`, so a tooltip can say why"
+        },
+        {
           "name": "start",
           "type": "ReactNode",
           "required": false,
@@ -35,10 +66,11 @@
           "type": "ButtonVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline",
-            "link",
-            "ghost"
+            "ghost",
+            "link"
           ],
           "required": false,
           "default": "\"solid\"",
@@ -57,7 +89,7 @@
             "info"
           ],
           "required": false,
-          "default": "containerTone ?? \"primary\"",
+          "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"primary\"",
           "description": "The color family, such as `primary` or `danger`"
         },
         {
@@ -102,6 +134,26 @@
           "description": "Stretches the button to the width of its container"
         },
         {
+          "name": "justify",
+          "type": "ButtonJustify",
+          "values": [
+            "start",
+            "end",
+            "center",
+            "between"
+          ],
+          "required": false,
+          "default": "\"center\"",
+          "description": "Where a full-width button puts its content: `between` pushes `start` and `end` to the edges"
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Less height and padding at the same text size"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -118,6 +170,12 @@
           "type": "string",
           "required": false,
           "description": "Renders an `<a>` to this address, styled as a button"
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the button a toggle that stays pressed"
         },
         {
           "name": "linkAs",
@@ -225,6 +283,30 @@
       "code": "{\n  args: { fullWidth: true },\n  parameters: { layout: \"padded\" },\n}"
     },
     {
+      "name": "JustifyBetween",
+      "kind": "example",
+      "description": "A full-width button with its label at the start and a chevron pushed to the end, as in a settings list.",
+      "code": "{\n  args: {\n    fullWidth: true,\n    justify: \"between\",\n    variant: \"outline\",\n    tone: \"neutral\",\n    children: \"Dye works settings\",\n    end: <ChevronIcon />,\n  },\n  parameters: { layout: \"padded\" },\n}"
+    },
+    {
+      "name": "Compact",
+      "kind": "example",
+      "description": "Compact at every size: the same text in less height, for a dense toolbar or table row.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Button {...args} key={size} size={size} compact>\n          {`Compact ${size}`}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "LoadingText",
+      "kind": "example",
+      "description": "The label changes while the action runs, such as \"Saving…\" in place of \"Save the pattern\".",
+      "code": "{\n  args: {\n    loading: true,\n    children: \"Save the pattern\",\n    loadingText: \"Saving…\",\n  },\n}"
+    },
+    {
+      "name": "CenteredSpinner",
+      "kind": "example",
+      "description": "The spinner centered over the hidden label, so the button keeps its width and shows only the wait.",
+      "code": "{\n  args: { loading: true, loadingPlacement: \"center\" },\n}"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
@@ -243,6 +325,24 @@
       "code": "{\n  /* Unset, so the story checks the default rather than the meta's own `md`. */\n  args: { children: \"Search\", radius: undefined },\n  render: (args) => (\n    <div className=\"flex items-center gap-2\">\n      <input type=\"search\" aria-label=\"Search the dye works\" />\n      <Button {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const radius = (element: HTMLElement) =>\n      getComputedStyle(element).borderTopLeftRadius;\n    const field = canvas.getByRole(\"searchbox\");\n    await expect(radius(field)).not.toBe(\"0px\");\n    await expect(radius(canvas.getByRole(\"button\"))).toBe(radius(field));\n  },\n}"
     },
     {
+      "name": "FocusableWhileDisabled",
+      "kind": "example",
+      "description": "With `focusableWhenDisabled`, a disabled button stays in the Tab order with `aria-disabled`, so a tooltip can explain it, and still ignores a press.",
+      "code": "{\n  args: { disabled: true, focusableWhenDisabled: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Dye the cloth\" });\n    await expect(button).not.toBeDisabled();\n    await expect(button).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.tab();\n    await expect(button).toHaveFocus();\n    await userEvent.click(button);\n    await expect(args.onClick).not.toHaveBeenCalled();\n  },\n}"
+    },
+    {
+      "name": "LoadingKeepsWidthAndName",
+      "kind": "example",
+      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      <Button {...args}>Dye the cloth</Button>\n      <Button {...args} loading loadingPlacement=\"center\">\n        Dye the cloth\n      </Button>\n      <Button {...args} loading loadingText=\"Dyeing…\">\n        Dye the cloth\n      </Button>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const buttons = within(canvasElement).getAllByRole(\"button\");\n    const [idle, centered, texted] = buttons;\n    await expect(centered).toHaveAccessibleName(\"Dye the cloth\");\n    await expect(centered?.getBoundingClientRect().width).toBeCloseTo(\n      idle?.getBoundingClientRect().width ?? 0,\n      0,\n    );\n    await expect(texted).toHaveAccessibleName(\"Dyeing…\");\n    await expect(texted).not.toHaveTextContent(\"Dye the cloth\");\n  },\n}"
+    },
+    {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <Button\n        size={args.size}\n        radius={args.radius}\n        variant=\"ghost\"\n        tone=\"neutral\"\n        pressed\n      >\n        Bold\n      </Button>\n      <Button\n        size={args.size}\n        radius={args.radius}\n        variant=\"ghost\"\n        tone=\"neutral\"\n        pressed={false}\n      >\n        Italic\n      </Button>\n    </div>\n  ),\n}"
+    },
+    {
       "name": "KeyboardActivates",
       "kind": "behavior",
       "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
@@ -251,6 +351,11 @@
       "name": "RefReachesTheButton",
       "kind": "behavior",
       "description": "A ref reaches the button element."
+    },
+    {
+      "name": "PressedShowsItsState",
+      "kind": "behavior",
+      "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
     },
     {
       "name": "RightToLeft",

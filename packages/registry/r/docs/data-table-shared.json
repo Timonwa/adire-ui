@@ -8,23 +8,21 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "title",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "A visible title at the toolbar's start, as a heading at `headingLevel`."
         },
         {
-          "name": "titleAs",
-          "type": "DataTableTitleLevel",
-          "values": [
-            "h2",
-            "h3",
-            "h4"
-          ],
+          "name": "headingLevel",
+          "type": "DataTableHeadingLevel",
           "required": false,
-          "default": "\"h2\""
+          "default": "2",
+          "description": "The heading level of `title`, to fit your page's outline."
         },
         {
           "name": "children",
@@ -35,7 +33,8 @@
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the toolbar's row, merged with its own."
         }
       ],
       "passesThrough": []
@@ -47,12 +46,14 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the part's root, merged with its own."
         }
       ],
       "passesThrough": []
@@ -64,12 +65,14 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the part's root, merged with its own."
         }
       ],
       "passesThrough": []
@@ -87,12 +90,14 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the part's root, merged with its own."
         }
       ],
       "passesThrough": []
@@ -104,12 +109,14 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the part's root, merged with its own."
         },
         {
           "name": "label",
@@ -127,17 +134,20 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The chips' words, to replace any of the English defaults."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the row of chips, merged with its own."
         }
       ],
       "passesThrough": []
@@ -149,12 +159,14 @@
         {
           "name": "onClear",
           "type": "() => void",
-          "required": true
+          "required": true,
+          "description": "Called when the reader presses the button that clears the search and filters."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The state's words, to replace any of the English defaults."
         }
       ],
       "passesThrough": []
@@ -166,12 +178,14 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The announcement's words, such as `results`, to replace the English default."
         }
       ],
       "passesThrough": []

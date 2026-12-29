@@ -15,7 +15,7 @@ import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 import { WidthPicker } from "@/ui/blocks/WidthPicker";
-import { Alert } from "@/ui/components/alert";
+import { Alert } from "@/ui/composites/alert";
 import {
   composeTheme,
   decodePreset,
@@ -240,12 +240,12 @@ export function ThemeBuilder({
       </div>
       <OpenPresetDialog
         open={dialog === "open"}
-        onClose={() => setDialog(null)}
+        onOpenChange={() => setDialog(null)}
         onOpen={setPreset}
       />
       <GetCodeDialog
         open={dialog === "code"}
-        onClose={() => setDialog(null)}
+        onOpenChange={() => setDialog(null)}
         code={code}
         css={css}
         name={name}

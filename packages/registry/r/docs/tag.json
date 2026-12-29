@@ -16,12 +16,13 @@
           "type": "TagVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline"
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the tag is painted: a solid fill, a tint or an outline."
+          "description": "How the tag is painted: a solid fill, a tint with a border, a tint or an outline"
         },
         {
           "name": "tone",
@@ -80,6 +81,32 @@
           "description": "An icon or avatar before the text, hidden from screen readers."
         },
         {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon after the text, before the remove button"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Makes the tag's text a link to this address"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for a tag with `href`, such as `\"a\"`"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Dims the tag and disables its link and remove button"
+        },
+        {
           "name": "onRemove",
           "type": "() => void",
           "required": false,
@@ -93,10 +120,10 @@
           "description": "The first word of the remove button's accessible name, which ends with the tag's text."
         },
         {
-          "name": "name",
+          "name": "textValue",
           "type": "string",
           "required": false,
-          "description": "The tag's text for the remove button's name. Pass it when `children` isn't a plain\nstring, or every remove button in a row is named only \"Remove\"."
+          "description": "The tag's text as plain words, for the remove button's name, when `children` isn't a plain string"
         }
       ],
       "passesThrough": [
@@ -115,7 +142,7 @@
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "Every variant in every tone.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Tag {...args} key={tone} variant={variant} tone={tone}>\n              {tone}\n            </Tag>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TAG_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Tag {...args} key={tone} variant={variant} tone={tone}>\n              {tone}\n            </Tag>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Sizes",
@@ -154,6 +181,18 @@
       "code": "{\n  render: () => <FilterListDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove resist\" }),\n    );\n    await expect(canvas.queryByText(\"resist\")).not.toBeInTheDocument();\n    await expect(canvas.getByText(\"indigo\")).toBeVisible();\n  },\n}"
     },
     {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "A keyword whose text links to its page.",
+      "code": "{\n  args: { href: \"/patterns/indigo\" },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
+      "code": "{\n  args: { disabled: true, onRemove: fn() },\n}"
+    },
+    {
       "name": "KeyboardRemoves",
       "kind": "behavior",
       "description": "The remove control is its own button, so a tag is dismissible without a mouse."
@@ -167,6 +206,16 @@
       "name": "RemoveHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "The remove glyph is small, so its hit area is held at 24px at any density: a press just above or below the drawn button still removes the tag."
+    },
+    {
+      "name": "BackspaceRemoves",
+      "kind": "behavior",
+      "description": "Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field."
+    },
+    {
+      "name": "DisabledTagDoesNothing",
+      "kind": "behavior",
+      "description": "A disabled tag's remove button is disabled and its text is plain, not a link."
     },
     {
       "name": "RightToLeft",

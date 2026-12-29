@@ -1,0 +1,73 @@
+{
+  "name": "button-group",
+  "components": [
+    {
+      "name": "ButtonGroup",
+      "description": "A set of related Buttons or IconButtons, spaced apart or, with `attached`, joined into one shape, such as the actions on a toolbar. Each button keeps its own Tab stop.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Names the group for screen readers; it isn't shown"
+        },
+        {
+          "name": "attached",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Joins the buttons into one shape, sharing their edges"
+        },
+        {
+          "name": "orientation",
+          "type": "ButtonGroupOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Whether the buttons sit in a row or a column"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Related buttons, spaced apart in a row.",
+      "code": "{}"
+    },
+    {
+      "name": "Attached",
+      "kind": "example",
+      "description": "Joined into one shape, sharing their edges.",
+      "code": "{\n  args: { attached: true },\n}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "In a column.",
+      "code": "{\n  args: { orientation: \"vertical\", attached: true },\n}"
+    },
+    {
+      "name": "NamedGroupOfTabStops",
+      "kind": "behavior",
+      "description": "It's a named group, and each button keeps its own Tab stop."
+    },
+    {
+      "name": "AttachedSharesCorners",
+      "kind": "behavior",
+      "description": "Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the row starts at the right, and the outer corners follow it."
+    }
+  ]
+}

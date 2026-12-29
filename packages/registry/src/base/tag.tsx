@@ -1,25 +1,36 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { Link } from "@/ui/base/link";
 import {
-  LABEL_TONES,
-  RADII,
+  FOCUS_RING,
+  LABEL_SURFACE_TONE_CLASSES,
+  LABEL_TONE_CLASSES,
+  RADIUS_CLASSES,
   TARGET_FLOOR,
   type Radius,
   type Size,
   type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `variant`: how the tag is painted, as a solid fill, a tint or an outline. */
-export type TagVariant = "solid" | "soft" | "outline";
+/** The values of `variant`: `solid` fills the tag, `surface` tints it with a border, `soft` tints it and `outline` draws its border. */
+export const TAG_VARIANTS = ["solid", "surface", "soft", "outline"] as const;
+/** A value of `variant`: how the tag is painted. */
+export type TagVariant = (typeof TAG_VARIANTS)[number];
 /** A value of `tone`: the color family, such as `neutral` or `info`. */
 export type TagTone = Tone;
 /** A value of `size`: the height, padding and text size together, from `xs` to `3xl`. */
 export type TagSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type TagRadius = Radius;
+
+const VARIANT_CLASSES: Record<TagVariant, Record<TagTone, string>> = {
+  ...LABEL_TONE_CLASSES,
+  surface: LABEL_SURFACE_TONE_CLASSES,
+};
 
 const SIZES: Record<TagSize, { tag: string; close: string }> = {
   xs: { tag: "h-5 gap-1 px-1.5 text-2xs", close: "size-3" },
@@ -35,7 +46,7 @@ const SIZES: Record<TagSize, { tag: string; close: string }> = {
 export interface TagProps extends ComponentProps<"span"> {
   /** The tag's text. Text that doesn't fit is cut off with an ellipsis. */
   children: ReactNode;
-  /** How the tag is painted: a solid fill, a tint or an outline. */
+  /** How the tag is painted. `TAG_VARIANTS` describes each. */
   variant?: TagVariant;
   /** The color family. Use a status tone only when the tag marks that status. */
   tone?: TagTone;
@@ -45,6 +56,17 @@ export interface TagProps extends ComponentProps<"span"> {
   radius?: TagRadius;
   /** An icon or avatar before the text, hidden from screen readers. */
   start?: ReactNode;
+  /** An icon after the text, before the remove button, hidden from screen readers. */
+  end?: ReactNode;
+  /** Makes the tag's text a link to this address, such as the page for a keyword, through your router's link. */
+  href?: string;
+  /**
+   * Replaces the router link for a tag with `href`, such as `"a"`.
+   * @default LinkProvider's link, or "a"
+   */
+  linkAs?: ElementType;
+  /** Disables the remove button, which dims, and shows the text without its link. The text keeps its full contrast, since it's still read. */
+  disabled?: boolean;
   /**
    * Renders a remove button that calls this. Removing the tag is your code's job. When it
    * goes with focus inside, focus moves to the next control after it, or the one before.
@@ -53,10 +75,10 @@ export interface TagProps extends ComponentProps<"span"> {
   /** The first word of the remove button's accessible name, which ends with the tag's text, as in "Remove indigo". */
   removeLabel?: string;
   /**
-   * The tag's text for the remove button's name. Pass it when `children` isn't a plain
-   * string, or every remove button in a row is named only "Remove".
+   * The tag's text as plain words, for the remove button's name. Pass it when `children`
+   * isn't a plain string, or every remove button in a row is named only "Remove".
    */
-  name?: string;
+  textValue?: string;
 }
 
 /**
@@ -70,9 +92,13 @@ export function Tag({
   size = "md",
   radius = "lg",
   start,
+  end,
+  href,
+  linkAs,
+  disabled = false,
   onRemove,
   removeLabel = "Remove",
-  name,
+  textValue,
   className,
   children,
   ref,
@@ -88,9 +114,9 @@ export function Tag({
       data-slot="tag"
       className={cn(
         "inline-flex max-w-full items-center whitespace-nowrap font-medium",
-        LABEL_TONES[variant][tone],
+        VARIANT_CLASSES[variant][tone],
         sizes.tag,
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...props}
@@ -105,20 +131,53 @@ export function Tag({
           {start}
         </span>
       )}
-      <span className="truncate">{children}</span>
+      {href && !disabled ? (
+        <Link
+          /* The tag's text as a link, with `href`. */
+          data-slot="tag-link"
+          href={href}
+          as={linkAs}
+          className={cn(
+            "truncate rounded-xs no-underline hover:underline",
+            FOCUS_RING,
+          )}
+        >
+          {children}
+        </Link>
+      ) : (
+        <span className="truncate">{children}</span>
+      )}
+      {end && (
+        <span
+          /* The box holding `end`, hidden from screen readers. */
+          data-slot="tag-end"
+          aria-hidden="true"
+          className="flex shrink-0 items-center [&_svg]:size-[1.1em]"
+        >
+          {end}
+        </span>
+      )}
       {onRemove && (
         <button
           /* The remove button, rendered with `onRemove`. */
           data-slot="tag-remove"
           type="button"
+          disabled={disabled}
           onClick={onRemove}
+          onKeyDown={(event) => {
+            /* Backspace and Delete remove a tag, as they delete a chosen item in a text field. */
+            if (event.key === "Backspace" || event.key === "Delete") {
+              event.preventDefault();
+              onRemove();
+            }
+          }}
           /* The tag text joins the name, so a row of removes stays distinguishable. */
-          aria-label={`${removeLabel} ${name ?? (typeof children === "string" ? children : "")}`.trim()}
+          aria-label={`${removeLabel} ${textValue ?? (typeof children === "string" ? children : "")}`.trim()}
           className={cn(
             /* Padding gives the glyph room to sit in; TARGET_FLOOR keeps the hit area
                24px at any density, where the padding alone is 21px on Compact (2.5.8). */
             TARGET_FLOOR,
-            "-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current",
+            "-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-40",
             sizes.close,
           )}
         >

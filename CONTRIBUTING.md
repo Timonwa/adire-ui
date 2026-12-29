@@ -83,11 +83,11 @@ The changesets collect on `main` until a release. Changesets then opens a `chore
 
 ## Add a component
 
-Each component lives in one of two tiers: `packages/registry/src/base/` for a single element, or `packages/registry/src/components/` for one built from others. A `base/` file never imports from `components/`.
+Each component lives in one of two tiers: `packages/registry/src/base/` for a single element, or `packages/registry/src/composites/` for one built from base. A `base/` file never imports from `components/`.
 
 To add a component:
 
-1. Write the file in kebab-case, such as `packages/registry/src/components/search-input.tsx`. Put `data-slot="search-input"` on the root and `search-input-<part>` on each part, on the element that takes its `className`.
+1. Write the file in kebab-case, such as `packages/registry/src/composites/search-input.tsx`. Put `data-slot="search-input"` on the root and `search-input-<part>` on each part, on the element that takes its `className`.
 2. Write its story beside it, as `search-input.stories.tsx`. [Write the stories](#write-the-stories) has the rules.
 3. Add the component's item to `packages/registry/registry.json`, copying an existing one: its `name`, `type`, `title`, `description` and `files`. Leave out `registryDependencies` and the `-story` item: `pnpm build` writes both from the files.
 4. If the component has logic worth testing on its own, add a `.test.ts` beside it.
@@ -100,7 +100,7 @@ The tests in `packages/registry/tests/` fail when:
 - A type that an exported component, prop type or function uses isn't exported.
 - A set of words a prop accepts has no named type.
 - An exported component has no `data-slot`.
-- A `base/` file imports from `components/`.
+- A `base/` file imports from `composites/`.
 - A themed class doesn't exist in the compiled CSS.
 - A component doesn't compile under the React Compiler.
 
@@ -117,7 +117,7 @@ A reviewer checks what the tests can't:
 Every component has a story file, and `packages/registry/tests/stories.test.ts` checks its shape:
 
 - The meta ends in `satisfies Meta<typeof Component>` and has `component` and `argTypes`. The file declares `type Story = StoryObj<typeof meta>`.
-- The title is `Base/<Group>/<Name>` or `Components/<Group>/<Name>`. The group is Disclosure, Display, Feedback, Forms, Navigation or Overlay.
+- The title is `Base/<Group>/<Name>` or `Composites/<Group>/<Name>`. The group is Disclosure, Display, Feedback, Forms, Navigation or Overlay.
 - The first story is `Default`, and every story has a doc comment, which Storybook shows as its description.
 - Stories that show a variation go above the `Accessibility` divider comment. Stories that only test behavior with a `play` function go below it.
 - Sizes, tones and radius steps come from the `SIZES`, `TONES` and `RADIUS_STEPS` ladders in `packages/registry/src/lib/scales.ts`.

@@ -144,8 +144,8 @@ npx adire-ui remove badge
 
 It deletes the files `adire-ui.json` records for each item you name, and removes those items from `adire-ui.json`. It leaves these alone:
 
-- **The items a component was built from.** [Dialog](/docs/components/dialog) is built from Button and helpers such as `cn`, and `add dialog` installed each of them as an item of its own. `remove dialog` deletes only Dialog's files, so Button and `cn` stay.
-- **An item another installed item needs.** While Dialog is installed, `remove button` stops with `button is still used by dialog. Remove it first, or together.` Name both, as in `npx adire-ui remove dialog button`, to remove them together.
+- **The items a component was built from.** [AlertDialog](/docs/composites/alert-dialog) is built from Button and helpers such as `cn`, and `add dialog` installed each of them as an item of its own. `remove dialog` deletes only AlertDialog's files, so Button and `cn` stay.
+- **An item another installed item needs.** While AlertDialog is installed, `remove button` stops with `button is still used by dialog. Remove it first, or together.` Name both, as in `npx adire-ui remove dialog button`, to remove them together.
 - **npm packages.** `remove` doesn't uninstall any.
 - **Adire UI's setup.** `css` and the `theme-` items can't be removed. [`npx adire-ui theme`](/docs/cli/theme) switches themes.
 

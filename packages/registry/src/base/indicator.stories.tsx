@@ -1,0 +1,193 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
+import {
+  INDICATOR_PLACEMENTS,
+  INDICATOR_TONES,
+  Indicator,
+} from "@/ui/base/indicator";
+
+function BellButton({ label = "Messages" }: { label?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      style={{
+        display: "inline-grid",
+        placeItems: "center",
+        width: "2.5rem",
+        height: "2.5rem",
+        borderRadius: "0.5rem",
+        border: "1px solid var(--color-border)",
+      }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </svg>
+    </button>
+  );
+}
+
+const meta = {
+  title: "Base/Display/Indicator",
+  component: Indicator,
+  args: { count: 3, label: "3 unread messages", children: <BellButton /> },
+  argTypes: {
+    children: { control: false, description: "The element the badge sits on" },
+    count: {
+      control: "number",
+      description: "The number to show; without it, the badge is a dot",
+    },
+    max: {
+      control: "number",
+      description:
+        "The largest number shown; above it, the badge shows `max` and a plus",
+    },
+    showZero: {
+      control: "boolean",
+      description: "Shows the badge when `count` is 0",
+    },
+    hidden: {
+      control: "boolean",
+      description: "Hides the badge while keeping the element",
+    },
+    placement: {
+      control: "select",
+      options: [...INDICATOR_PLACEMENTS],
+      description: "The corner the badge sits on",
+    },
+    tone: {
+      control: "select",
+      options: [...INDICATOR_TONES],
+      description: "The badge's color",
+    },
+    label: {
+      control: "text",
+      description: "Words screen readers read for the badge",
+    },
+  },
+} satisfies Meta<typeof Indicator>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A count of unread messages on a bell button. */
+export const Default: Story = {};
+
+/** Without `count`, a dot that says something new is there. */
+export const Dot: Story = {
+  args: { count: undefined, label: "New messages" },
+};
+
+/** Above `max`, the count shows `max` and a plus. */
+export const OverMax: Story = {
+  args: { count: 140, label: "140 unread messages" },
+};
+
+/** Each corner. */
+export const Placements: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "2rem", padding: "1rem" }}>
+      {INDICATOR_PLACEMENTS.map((placement) => (
+        <Indicator
+          {...args}
+          key={placement}
+          placement={placement}
+          label={undefined}
+        >
+          <BellButton label={`Messages, ${placement}`} />
+        </Indicator>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
+      {INDICATOR_TONES.map((tone) => (
+        <Indicator {...args} key={tone} tone={tone} label={undefined}>
+          <BellButton label={`Messages, ${tone}`} />
+        </Indicator>
+      ))}
+    </div>
+  ),
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The badge is hidden from screen readers, and `label` is read in its place. */
+export const LabelIsRead: Story = {
+  play: async ({ canvasElement }) => {
+    const badge = canvasElement.querySelector('[data-slot="indicator-badge"]')!;
+    await expect(badge).toHaveAttribute("aria-hidden", "true");
+    await expect(badge).toHaveTextContent("3");
+    await expect(
+      within(canvasElement).getByText("3 unread messages"),
+    ).toHaveClass("sr-only");
+  },
+};
+
+/** A count of 0 hides the badge and its label, unless `showZero` is set. */
+export const ZeroHidesTheBadge: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
+      <Indicator count={0} label="No unread messages" data-testid="hidden">
+        <BellButton label="Hidden" />
+      </Indicator>
+      <Indicator count={0} showZero data-testid="shown">
+        <BellButton label="Shown" />
+      </Indicator>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const hidden = canvasElement.querySelector('[data-testid="hidden"]')!;
+    const shown = canvasElement.querySelector('[data-testid="shown"]')!;
+    await expect(
+      hidden.querySelector('[data-slot="indicator-badge"]'),
+    ).toBeNull();
+    await expect(
+      within(canvasElement).queryByText("No unread messages"),
+    ).toBeNull();
+    await expect(
+      shown.querySelector('[data-slot="indicator-badge"]'),
+    ).toHaveTextContent("0");
+  },
+};
+
+/** Above `max`, the badge reads "99+", not the full count. */
+export const CapsAtMax: Story = {
+  args: { count: 140 },
+  play: async ({ canvasElement }) => {
+    const badge = canvasElement.querySelector('[data-slot="indicator-badge"]');
+    await expect(badge).toHaveTextContent(/^99\+$/);
+  },
+};
+
+/** In right to left, `top-end` puts the badge on the top left corner. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const button = within(canvasElement).getByRole("button");
+    const badge = canvasElement.querySelector('[data-slot="indicator-badge"]')!;
+    const buttonBox = button.getBoundingClientRect();
+    const badgeBox = badge.getBoundingClientRect();
+    await expect(badgeBox.left + badgeBox.width / 2).toBeLessThan(
+      buttonBox.left + 2,
+    );
+  },
+};

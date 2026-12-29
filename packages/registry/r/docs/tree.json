@@ -1,0 +1,119 @@
+{
+  "name": "tree",
+  "components": [
+    {
+      "name": "Tree",
+      "description": "A tree of items that open and close, such as folders of pattern files. It's the ARIA tree view pattern: one Tab stop, Up and Down through the open items, Right to open or go in, Left to close or go up, typing to jump, and Enter or Space to select.",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly TreeNode[]",
+          "required": true,
+          "description": "The top-level items, in order"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The tree's accessible name"
+        },
+        {
+          "name": "expanded",
+          "type": "string[]",
+          "required": false,
+          "description": "The open items, to control them"
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "The items open at first"
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: string[]) => void",
+          "required": false,
+          "description": "Called with the new list of open items"
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "required": false,
+          "description": "The selected item, to control it"
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "The item selected at first"
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called with the selected item's id"
+        },
+        {
+          "name": "size",
+          "type": "TreeSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The rows' padding and text"
+        }
+      ],
+      "passesThrough": [
+        "ul"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Folders of pattern files, with the first open.",
+      "code": "{}"
+    },
+    {
+      "name": "WithASelection",
+      "kind": "example",
+      "description": "An item selected and its folder open.",
+      "code": "{\n  args: { defaultExpanded: [\"patterns\", \"tied\"], defaultSelected: \"oniko\" },\n}"
+    },
+    {
+      "name": "ArrowsMoveOpenAndClose",
+      "kind": "behavior",
+      "description": "Up and Down move through the open items; Right opens then goes in, Left closes then goes up."
+    },
+    {
+      "name": "HomeEndAndTyping",
+      "kind": "behavior",
+      "description": "Home and End jump to the first and last open item, and typing jumps to a label."
+    },
+    {
+      "name": "SelectsWithEnterAndClick",
+      "kind": "behavior",
+      "description": "Enter selects an item and a click does too; a disabled item can't be selected."
+    },
+    {
+      "name": "OneTabStop",
+      "kind": "behavior",
+      "description": "One Tab stop: only the item focused last is in the Tab order."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the items indent from the right, and the left arrow opens a folder."
+    }
+  ]
+}

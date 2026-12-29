@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "NativeSelect",
-      "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
+      "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
       "props": [
         {
           "name": "description",
@@ -45,6 +45,24 @@
           "required": false,
           "default": "\"md\"",
           "description": "The height, padding and text size together, matching Input's and Button's heights"
+        },
+        {
+          "name": "options",
+          "type": "(NativeSelectOption | NativeSelectOptionGroup)[]",
+          "required": false,
+          "description": "The options as data, in place of `<option>` children; a group lists its options under a heading"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon inside the field at its start, such as a flag"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the outer box holding the label, the select and the hints"
         },
         {
           "name": "disabled",
@@ -126,9 +144,26 @@
       "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Workshop city\" }),\n    ).toBeDisabled();\n  },\n}"
     },
     {
+      "name": "OptionsAsData",
+      "kind": "example",
+      "description": "The options as data, with a group under a heading and an option that can't be chosen.",
+      "code": "{\n  args: {\n    children: undefined,\n    options: [\n      { value: \"abeokuta\", label: \"Abeokuta\" },\n      {\n        label: \"Lagos\",\n        options: [\n          { value: \"ikeja\", label: \"Ikeja\" },\n          { value: \"yaba\", label: \"Yaba\", disabled: true },\n        ],\n      },\n    ],\n  },\n}"
+    },
+    {
+      "name": "WithStartIcon",
+      "kind": "example",
+      "description": "An icon at the field's start, such as a pin for a place.",
+      "code": "{\n  args: {\n    start: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n        <circle cx=\"12\" cy=\"10\" r=\"2\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
       "name": "KeyboardReaches",
       "kind": "behavior",
       "description": "A native select, so Tab reaches it and the platform's own list keys apply."
+    },
+    {
+      "name": "OptionsRenderNatively",
+      "kind": "behavior",
+      "description": "Options from data render as real options and groups, and a disabled option can't be chosen."
     },
     {
       "name": "RightToLeft",

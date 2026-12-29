@@ -51,7 +51,22 @@ export interface FormatNumberWithLocaleOptions
 /** An Intl formatter that never shows a minus on a value that rounds to zero (`"-0.00"`),
  *  for the locale or, when that one is invalid, the runtime's; `undefined` when the
  *  options themselves are (an unknown currency). Explicit `signDisplay` options win. */
+/* Building an Intl formatter is slow next to using one, and a table formats a number per
+   cell, so each locale and set of options is built once. */
+const formatCache = new Map<string, Intl.NumberFormat | undefined>();
+
 function createNumberFormat(
+  locale: string | undefined,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat | undefined {
+  const key = `${locale ?? ""}|${JSON.stringify(options)}`;
+  if (formatCache.has(key)) return formatCache.get(key);
+  const format = buildNumberFormat(locale, options);
+  formatCache.set(key, format);
+  return format;
+}
+
+function buildNumberFormat(
   locale: string | undefined,
   options: Intl.NumberFormatOptions,
 ): Intl.NumberFormat | undefined {
@@ -78,6 +93,17 @@ function createNumberFormat(
     }
   }
   return undefined;
+}
+
+/** The locale Adire UI's components format numbers in unless you pass one: fixed, so server and browser render the same digits. */
+export const DEFAULT_LOCALE = "en-US";
+
+/** Formats a count with grouped digits, such as `"12,500"`, in `locale`, which defaults to `DEFAULT_LOCALE`. */
+export function formatCount(
+  count: number,
+  locale: string = DEFAULT_LOCALE,
+): string {
+  return formatNumberWithLocale(count, { locale });
 }
 
 /**
@@ -205,4 +231,181 @@ export function calculateNumberPercentage(
   if (!Number.isFinite(value) || !Number.isFinite(total)) return Number.NaN;
   if (total === 0) return 0;
   return roundHalfAwayFromZero((value / total) * 100, options?.decimals ?? 2);
+}
+
+/**
+ * Rounds a number to a number of decimal places, half away from zero, on the decimal it
+ * prints as, so `1.005` to 2 places is `1.01`. A non-number or non-finite `decimals`
+ * gives `NaN`.
+ *
+ * @example roundNumberToDecimal(2.345, 2) // 2.35
+ */
+export function roundNumberToDecimal(
+  value: number | null | undefined,
+  decimals: number | null | undefined,
+): number {
+  return roundHalfAwayFromZero(value, decimals);
+}
+
+/** How `formatNumberAsPercent` writes a percentage. */
+export interface FormatNumberAsPercentOptions {
+  /**
+   * The locale to write it in, which sets where the sign goes: "50%" in English, "%50" in Turkish.
+   * @default DEFAULT_LOCALE
+   */
+  locale?: string;
+  /**
+   * The most decimal places to show.
+   * @default 0
+   */
+  maximumFractionDigits?: number;
+}
+
+/**
+ * Writes a percentage, given as a number from 0 to 100, with the sign where the locale
+ * puts it, so it reads right in every language rather than always ending in "%".
+ *
+ * @example formatNumberAsPercent(42) // "42%"
+ */
+export function formatNumberAsPercent(
+  percent: number,
+  options?: FormatNumberAsPercentOptions | null,
+): string {
+  return formatNumberWithLocale(percent / 100, {
+    style: "percent",
+    locale: options?.locale ?? DEFAULT_LOCALE,
+    maximumFractionDigits: options?.maximumFractionDigits ?? 0,
+  });
+}
+
+/** The noun for each plural form `formatCountWithNoun` may need; `other` is used for any form you leave out. */
+export interface CountNouns {
+  /** The noun for one, such as "result". */
+  one?: string;
+  /** The noun for two, in a language with a dual form. */
+  two?: string;
+  /** The noun for a few, in a language with that form. */
+  few?: string;
+  /** The noun for many, in a language with that form. */
+  many?: string;
+  /** The noun for zero, in a language with that form. */
+  zero?: string;
+  /** The noun for every other count, such as "results". */
+  other: string;
+}
+
+const pluralCache = new Map<string, Intl.PluralRules>();
+
+/**
+ * Writes a count with the noun its language's plural rule picks, such as "1 result" and
+ * "12 results", through `Intl.PluralRules`, so a language with more than two forms gets
+ * the right one.
+ *
+ * @example formatCountWithNoun(3, { one: "palette", other: "palettes" }) // "3 palettes"
+ */
+export function formatCountWithNoun(
+  count: number,
+  nouns: CountNouns,
+  locale: string = DEFAULT_LOCALE,
+): string {
+  let rules = pluralCache.get(locale);
+  if (!rules) {
+    rules = new Intl.PluralRules(locale);
+    pluralCache.set(locale, rules);
+  }
+  const noun = nouns[rules.select(count)] ?? nouns.other;
+  return `${formatCount(count, locale)} ${noun}`;
+}
+
+/* Joins digit groups split by one separator, or null when a group after the first isn't
+   three digits, so "1.2.3" stays unreadable while "1.234.567" reads. */
+function joinDigitGroups(text: string, separator: string): string | null {
+  const [head, ...rest] = text.split(separator);
+  if (rest.some((group) => !/^\d{3}$/.test(group))) return null;
+  return [head, ...rest].join("");
+}
+
+/** Options for `parseStringToNumber`. */
+export interface ParseStringToNumberOptions {
+  /**
+   * The BCP 47 locale the text was typed in, such as `"de-DE"`. Its group and decimal
+   * marks decide, so `1.500` reads as 1500 in German. Unset, the last mark is the decimal point.
+   */
+  locale?: string;
+}
+
+/* The locale's group and decimal marks, from a formatted sample. */
+function readLocaleMarks(locale: string): { group: string; decimal: string } {
+  const parts = createNumberFormat(locale, {})?.formatToParts(12345.6) ?? [];
+  return {
+    group: parts.find((part) => part.type === "group")?.value ?? ",",
+    decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
+  };
+}
+
+/**
+ * Reads typed text as a number. It drops units and spaces, reads a typographic minus (−)
+ * as a minus, takes `1.234,5` and `1,234.5` alike by treating the last separator as the
+ * decimal point, and reads `1e3`. With `locale`, that locale's marks decide instead. Text
+ * that isn't a number yet, such as an empty field or a lone minus, returns `null`.
+ *
+ * @example parseStringToNumber("₦ 1.234,5") // 1234.5
+ * @example parseStringToNumber("1.500", { locale: "de-DE" }) // 1500
+ */
+export function parseStringToNumber(
+  text: string,
+  options?: ParseStringToNumberOptions | null,
+): number | null {
+  let source = text;
+  if (options?.locale) {
+    const { group, decimal } = readLocaleMarks(options.locale);
+    /* A space-like group mark (French, Swiss) also matches the other spaces people type. */
+    const groups = /\s/.test(group) ? /[\s'\u00A0\u202F]/g : group;
+    source = source.replaceAll(groups, "").replaceAll(decimal, ".");
+  }
+  const normalized = source.replace(/[\u2212\u2012\u2013\uFE63\uFF0D]/g, "-");
+  /* An exponent counts only right after a digit, so the "e" in a word is dropped. */
+  const exponentMatch = /(\d)[eE]([+-]?\d+)\s*$/.exec(normalized);
+  const exponent = exponentMatch ? Number(exponentMatch[2]) : 0;
+  const body = exponentMatch
+    ? normalized.slice(0, exponentMatch.index + 1)
+    : normalized;
+  const kept = body.replace(/[^\d.,-]/g, "");
+  const isNegative = kept.startsWith("-");
+  const unsigned = isNegative ? kept.slice(1) : kept;
+  if (!/\d/.test(unsigned) || unsigned.includes("-")) return null;
+
+  const lastDot = unsigned.lastIndexOf(".");
+  const lastComma = unsigned.lastIndexOf(",");
+  let digits: string | null;
+  if (lastDot !== -1 && lastComma !== -1) {
+    const decimal = lastDot > lastComma ? "." : ",";
+    const group = decimal === "." ? "," : ".";
+    const [whole = "", fraction = ""] = [
+      unsigned.slice(0, Math.max(lastDot, lastComma)),
+      unsigned.slice(Math.max(lastDot, lastComma) + 1),
+    ];
+    const joined = joinDigitGroups(whole, group);
+    digits =
+      joined === null || fraction.includes(group)
+        ? null
+        : `${joined}.${fraction}`;
+  } else {
+    const separator = lastDot !== -1 ? "." : lastComma !== -1 ? "," : null;
+    const count = separator ? unsigned.split(separator).length - 1 : 0;
+    const afterLast = separator
+      ? unsigned.slice(unsigned.lastIndexOf(separator) + 1)
+      : "";
+    if (separator === null) digits = unsigned;
+    else if (count > 1) digits = joinDigitGroups(unsigned, separator);
+    /* One comma before exactly three digits groups thousands, "1,500"; any other
+       lone separator is the decimal point, "4.5" or "4,5". */
+    else if (separator === "," && afterLast.length === 3)
+      digits = unsigned.replace(",", "");
+    else digits = unsigned.replace(separator, ".");
+  }
+  if (digits === null || digits === "." || digits === "") return null;
+  const parsed = Number(digits) * 10 ** exponent;
+  if (!Number.isFinite(parsed)) return null;
+  return isNegative ? -parsed : parsed;
 }

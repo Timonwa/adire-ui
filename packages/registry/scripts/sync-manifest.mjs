@@ -13,7 +13,7 @@ const MANIFESTS = [
 ];
 const FIREBASE = "-firebase";
 const IMPORT =
-  /from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g;
+  /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g;
 const isCode = (path) => /\.tsx?$/.test(path);
 const isStory = (path) => path.endsWith(".stories.tsx");
 
@@ -22,7 +22,7 @@ const manifests = MANIFESTS.map((entry) => ({
   data: JSON.parse(readFileSync(entry.file, "utf8")),
 }));
 
-/* An import names a file (`paged-firebase-shared`); this finds the item that ships it. */
+/* An import names a file (`paging-firebase`); this finds the item that ships it. */
 const itemByFile = new Map();
 for (const { namespace, data } of manifests) {
   for (const item of data.items) {
@@ -63,7 +63,7 @@ function storyFiles(dir) {
 /* The export a story documents, from the last part of its meta title ("…/DataTable"). */
 function exportNameOf(path) {
   const title = readFileSync(path, "utf8").match(
-    /title:\s*"((?:Base|Components)\/[^"]+)"/,
+    /title:\s*"((?:Base|Composites)\/[^"]+)"/,
   )?.[1];
   if (!title)
     throw new Error(`${path} has no meta title to name its story item.`);

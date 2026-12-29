@@ -1,5 +1,5 @@
 import { CopyPageMenu } from "@/ui/blocks/CopyPageMenu";
-import { Breadcrumbs, type BreadcrumbEntry } from "@/ui/components/breadcrumbs";
+import { Breadcrumbs, type BreadcrumbEntry } from "@/ui/composites/breadcrumbs";
 
 export interface DocsPageActionsProps {
   breadcrumbs: BreadcrumbEntry[];

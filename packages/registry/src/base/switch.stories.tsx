@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Switch } from "@/ui/base/switch";
+import { SWITCH_LABEL_PLACEMENTS, Switch } from "@/ui/base/switch";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -35,9 +35,23 @@ const meta = {
         "Sets the track, thumb, label and description sizes together.",
     },
     labelPlacement: {
-      control: "select",
-      options: ["start", "end"],
-      description: "The side of the switch the label sits on.",
+      control: "inline-radio",
+      options: [...SWITCH_LABEL_PLACEMENTS],
+      description: "The side of the switch the label sits on",
+    },
+    error: {
+      control: "text",
+      description:
+        "An error message under the description; marks the switch invalid",
+    },
+    readOnly: {
+      control: "boolean",
+      description:
+        "Keeps the switch focusable and readable but stops the reader flipping it",
+    },
+    thumbIcon: {
+      control: false,
+      description: "An icon inside the thumb, such as a check when on",
     },
     disabled: {
       control: "boolean",
@@ -181,6 +195,37 @@ export const DescriptionWithAriaLabel: Story = {
     const canvas = within(canvasElement);
     const toggle = canvas.getByRole("switch", { name: "Standalone" });
     await expect(toggle).not.toHaveAttribute("aria-describedby");
+  },
+};
+
+/** An error under the label, for a setting that has to be on before the reader goes on. */
+export const WithError: Story = {
+  args: {
+    label: "Share my dye works with buyers",
+    error: "Turn this on to list your cloth at the market.",
+  },
+};
+
+/** A setting the reader can see but not change, such as one their plan doesn't allow. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultChecked: true },
+};
+
+/** A check inside the thumb, drawn while the switch is on. */
+export const ThumbIcon: Story = {
+  args: {
+    defaultChecked: true,
+    thumbIcon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    ),
   },
 };
 
@@ -332,6 +377,40 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(control).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+};
+
+/**
+ * A read-only switch stays focusable and keeps its state when clicked, its label clicked or
+ * Space pressed, reports no change, and screen readers hear it's read-only.
+ */
+export const ReadOnlyKeepsItsState: Story = {
+  args: { readOnly: true, defaultChecked: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch");
+    await expect(toggle).toHaveAttribute("aria-readonly", "true");
+    await userEvent.click(toggle);
+    await expect(toggle).toBeChecked();
+    await userEvent.click(canvas.getByText(String(args.label)));
+    await expect(toggle).toBeChecked();
+    await userEvent.keyboard(" ");
+    await expect(toggle).toBeChecked();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** The error reaches the switch as its description and marks it invalid, without a live alert. */
+export const ErrorIsDescribed: Story = {
+  args: WithError.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch");
+    await expect(toggle).toHaveAttribute("aria-invalid", "true");
+    await expect(toggle).toHaveAccessibleDescription(
+      "Turn this on to list your cloth at the market.",
+    );
+    await expect(canvas.queryByRole("alert")).toBeNull();
   },
 };
 

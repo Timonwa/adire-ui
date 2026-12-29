@@ -1,0 +1,147 @@
+{
+  "name": "table",
+  "components": [
+    {
+      "name": "Table",
+      "description": "A styled native table for data you show as it is, such as a price list. Build it from TableHeader, TableBody, TableRow, TableHead, TableCell and the other parts. For sorting, paging and selection, use DataTable.",
+      "props": [
+        {
+          "name": "size",
+          "type": "TableSize",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "How much room each cell has"
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shades every other body row"
+        },
+        {
+          "name": "regionLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the scrolling box and makes it a Tab stop"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the box that scrolls"
+        }
+      ],
+      "passesThrough": [
+        "table"
+      ]
+    },
+    {
+      "name": "TableHeader",
+      "description": "The table's header rows, holding TableHead cells.",
+      "props": [],
+      "passesThrough": [
+        "thead"
+      ]
+    },
+    {
+      "name": "TableBody",
+      "description": "The table's body rows.",
+      "props": [],
+      "passesThrough": [
+        "tbody"
+      ]
+    },
+    {
+      "name": "TableFooter",
+      "description": "The table's footer rows, such as a total.",
+      "props": [],
+      "passesThrough": [
+        "tfoot"
+      ]
+    },
+    {
+      "name": "TableRow",
+      "description": "One row of cells.",
+      "props": [],
+      "passesThrough": [
+        "tr"
+      ]
+    },
+    {
+      "name": "TableHead",
+      "description": "A header cell, naming its column or row. Set `scope` to `\"row\"` for a header at the start of a row.",
+      "props": [],
+      "passesThrough": [
+        "th"
+      ]
+    },
+    {
+      "name": "TableCell",
+      "description": "A data cell.",
+      "props": [],
+      "passesThrough": [
+        "td"
+      ]
+    },
+    {
+      "name": "TableCaption",
+      "description": "The table's title, which also names it for screen readers. It shows under the table.",
+      "props": [],
+      "passesThrough": [
+        "caption"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A price list with a caption, a header, rows and a total.",
+      "code": "{}"
+    },
+    {
+      "name": "Striped",
+      "kind": "example",
+      "description": "Every other body row shaded.",
+      "code": "{\n  args: { striped: true },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size, from compact to roomy.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {TABLE_SIZES.map((size) => (\n        <div key={size}>{meta.render({ ...args, size })}</div>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Scrolls",
+      "kind": "example",
+      "description": "A table wider than its container scrolls, in a named box keyboard users can reach.",
+      "code": "{\n  args: { regionLabel: \"Price list\", wrapperClassName: \"max-w-48\" },\n}"
+    },
+    {
+      "name": "CaptionNamesTheTable",
+      "kind": "behavior",
+      "description": "The caption names the table, and header cells name their columns."
+    },
+    {
+      "name": "SizeSetsThePadding",
+      "kind": "behavior",
+      "description": "Size changes the cells' padding: `sm` is tighter than `lg`."
+    },
+    {
+      "name": "ScrollingBoxIsReachable",
+      "kind": "behavior",
+      "description": "With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first column sits at the right, and text starts at each cell's right."
+    }
+  ]
+}

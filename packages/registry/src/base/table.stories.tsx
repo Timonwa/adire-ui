@@ -1,0 +1,175 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  TABLE_SIZES,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+const PRICES = [
+  { cloth: "Indigo wax", dyer: "Ada Lovelace", price: "$40" },
+  { cloth: "Kola nut", dyer: "Grace Hopper", price: "$35" },
+  { cloth: "Cassava starch", dyer: "Katherine Johnson", price: "$28" },
+  { cloth: "Camwood", dyer: "Mary Jackson", price: "$32" },
+];
+
+const meta = {
+  title: "Base/Display/Table",
+  component: Table,
+  args: { size: "md" },
+  argTypes: {
+    size: {
+      control: "inline-radio",
+      options: [...TABLE_SIZES],
+      description: "How much room each cell has",
+    },
+    striped: { control: "boolean", description: "Shades every other body row" },
+    regionLabel: {
+      control: "text",
+      description: "Names the scrolling box and makes it a Tab stop",
+    },
+    wrapperClassName: {
+      control: false,
+      description: "Classes for the box that scrolls",
+    },
+  },
+  render: (args) => (
+    <Table {...args}>
+      <TableCaption>Price list, night market</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Dyer</TableHead>
+          <TableHead className="text-end">Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {PRICES.map((row) => (
+          <TableRow key={row.cloth}>
+            <TableCell>{row.cloth}</TableCell>
+            <TableCell>{row.dyer}</TableCell>
+            <TableCell className="text-end">{row.price}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableHead scope="row" colSpan={2}>
+            Total
+          </TableHead>
+          <TableCell className="text-end">$135</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  ),
+} satisfies Meta<typeof Table>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A price list with a caption, a header, rows and a total. */
+export const Default: Story = {};
+
+/** Every other body row shaded. */
+export const Striped: Story = {
+  args: { striped: true },
+};
+
+/** Each size, from compact to roomy. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {TABLE_SIZES.map((size) => (
+        <div key={size}>{meta.render({ ...args, size })}</div>
+      ))}
+    </div>
+  ),
+};
+
+/** A table wider than its container scrolls, in a named box keyboard users can reach. */
+export const Scrolls: Story = {
+  args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
+};
+
+/* ── Accessibility ────────────────────────────────────────────────────────────
+   Stories the component's props do not drive: they assert its assistive-technology
+   and keyboard behavior, setting only what that behavior needs in order to happen
+   — a spy, or the data it operates on. A story that sets a prop in order to show
+   that prop is a variation and belongs above, whatever else it demonstrates.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The caption names the table, and header cells name their columns. */
+export const CaptionNamesTheTable: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("table", { name: "Price list, night market" }),
+    ).toBeVisible();
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(3);
+    await expect(
+      canvas.getByRole("rowheader", { name: "Total" }),
+    ).toBeVisible();
+  },
+};
+
+/** Size changes the cells' padding: `sm` is tighter than `lg`. */
+export const SizeSetsThePadding: Story = {
+  render: () => (
+    <>
+      <Table size="sm">
+        <TableBody>
+          <TableRow>
+            <TableCell>Small</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <Table size="lg">
+        <TableBody>
+          <TableRow>
+            <TableCell>Large</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const small = parseFloat(
+      getComputedStyle(canvas.getByText("Small")).paddingTop,
+    );
+    const large = parseFloat(
+      getComputedStyle(canvas.getByText("Large")).paddingTop,
+    );
+    await expect(small).toBeLessThan(large);
+  },
+};
+
+/** With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't. */
+export const ScrollingBoxIsReachable: Story = {
+  args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Price list" });
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+  },
+};
+
+/** In right to left the first column sits at the right, and text starts at each cell's right. */
+export const RightToLeft: Story = {
+  globals: { dir: "rtl" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const [cloth, dyer] = within(canvasElement).getAllByRole("columnheader");
+    await expect(cloth!.getBoundingClientRect().left).toBeGreaterThan(
+      dyer!.getBoundingClientRect().left,
+    );
+  },
+};

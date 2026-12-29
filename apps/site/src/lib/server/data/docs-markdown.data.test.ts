@@ -89,10 +89,10 @@ describe("toMarkdown", () => {
 
 describe("a component page's copy", () => {
   const button = pageMarkdown("base/button");
-  const dataTable = pageMarkdown("components/data-table");
+  const dataTable = pageMarkdown("composites/data-table");
 
   it("keeps the code samples whole", () => {
-    expect(button).toContain('<Button variant="solid">Solid</Button>');
+    expect(button).toContain('<Button tone="primary">Primary</Button>');
     expect(button).toMatch(/^\s*<\/Button>$/m);
   });
 
@@ -121,7 +121,7 @@ describe("a component page's copy", () => {
 
   it("holds the slots and exports tables", () => {
     expect(dataTable).toContain("| Slot | Element | What it is |");
-    expect(dataTable).toMatch(/^\| `data-table-frame` \| /m);
+    expect(dataTable).toMatch(/^\| `data-table-table` \| /m);
     expect(dataTable).toContain("| Export | Kind | What it's for |");
     expect(dataTable).toMatch(/^\| `DataTable` \| component \| /m);
     expect(dataTable).not.toMatch(/<(SlotsTable|TypesAndExports) /);
@@ -129,7 +129,7 @@ describe("a component page's copy", () => {
 
   it("lists the related pages as links", () => {
     expect(dataTable).toMatch(
-      /^- \[DataGrid\]\(\/docs\/components\/data-grid\): \S/m,
+      /^- \[CardGrid\]\(\/docs\/composites\/card-grid\): \S/m,
     );
   });
 });
@@ -153,7 +153,7 @@ describe("an item block in the copy", () => {
 
   it("renders the item its tag names, whichever page it's on", () => {
     const markdown = toMarkdown(
-      '<PropsTable item="theme-toggle" />\n\n<Install item="@adire-ui-firebase/data-table" />',
+      '<PropsTable item="theme-mode-toggle" />\n\n<Install item="@adire-ui-firebase/data-table" />',
       blocks,
     );
     expect(markdown).toMatch(/^\| `variant` \| /m);
@@ -173,15 +173,18 @@ describe("an item block in the copy", () => {
   });
 
   it("says a table holds every prop when the component takes no element's props", () => {
-    const markdown = toMarkdown('<PropsTable item="theme-script" />', blocks);
-    expect(markdown).toContain("ThemeScript takes these props:");
+    const markdown = toMarkdown(
+      '<PropsTable item="theme-mode-script" />',
+      blocks,
+    );
+    expect(markdown).toContain("ThemeModeScript takes these props:");
     expect(markdown).not.toContain("also takes every prop");
   });
 
   it("fills the theme-mode and Firebase pages' blocks", () => {
-    const toggle = pageMarkdown("theme-modes/theme-toggle");
-    expect(toggle).toContain("- npm: `npx adire-ui add theme-toggle`");
-    expect(toggle).toMatch(/^\| `theme-toggle-status` \| /m);
+    const toggle = pageMarkdown("theme-modes/theme-mode-toggle");
+    expect(toggle).toContain("- npm: `npx adire-ui add theme-mode-toggle`");
+    expect(toggle).toMatch(/^\| `theme-mode-toggle-status` \| /m);
     const table = pageMarkdown("firebase/data-table");
     expect(table).toMatch(/^\| `hasNextPage` \| /m);
     expect(table).toMatch(/^\| `DataTable` \| component \| /m);
@@ -195,10 +198,10 @@ describe("the item a page documents", () => {
         '```mdx\n<Install item="fenced" />\n```\n\n<Install item="button" />\n\n<PropsTable item="link" />',
       ),
     ).toEqual(["button", "link"]);
-    const page = getDocsPageSource("theme-modes/theme-toggle");
-    if (!page) throw new Error("content/docs has no theme-toggle page.");
+    const page = getDocsPageSource("theme-modes/theme-mode-toggle");
+    if (!page) throw new Error("content/docs has no theme-mode-toggle page.");
     expect(getPageComponent(page)?.path).toBe(
-      "src/components/theme-toggle.tsx",
+      "src/composites/theme-mode-toggle.tsx",
     );
   });
 });

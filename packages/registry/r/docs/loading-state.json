@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "LoadingState",
-      "description": "Stands in for content still loading, with a spinner and a label it announces politely. For placeholders shaped like the content that's coming, use Skeleton instead.",
+      "description": "Stands in for content still loading, with a spinner and a label it announces politely. It waits `delay` before showing, and with `children` and `loading`, it swaps to the content when it arrives, after at least `minDuration` on screen. For placeholders shaped like the content that's coming, use Skeleton instead.",
       "props": [
         {
           "name": "label",
@@ -13,7 +13,7 @@
           "description": "The text shown under the spinner and announced"
         },
         {
-          "name": "labelHidden",
+          "name": "hideLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
@@ -25,6 +25,26 @@
           "required": false,
           "default": "250",
           "description": "Milliseconds before anything renders; 0 shows the panel at once"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether the content is still loading; with children, the panel stands in for them while it's true"
+        },
+        {
+          "name": "minDuration",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Once shown, the least time in milliseconds the panel stays before the children replace it"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content the panel stands in for, shown once `loading` is `false`."
         },
         {
           "name": "size",
@@ -43,24 +63,6 @@
           "description": "The padding, gaps, text and spinner size together"
         },
         {
-          "name": "actions",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Buttons under the label, such as a cancel button for a long wait"
-        },
-        {
-          "name": "variant",
-          "type": "StateVariant",
-          "values": [
-            "outline",
-            "plain",
-            "dashed"
-          ],
-          "required": false,
-          "default": "\"plain\"",
-          "description": "Whether the panel draws a box: none, a border or a dashed border"
-        },
-        {
           "name": "radius",
           "type": "StateRadius",
           "values": [
@@ -77,6 +79,24 @@
           "required": false,
           "default": "\"lg\"",
           "description": "The box's corners, for the outline and dashed variants"
+        },
+        {
+          "name": "variant",
+          "type": "StateVariant",
+          "values": [
+            "outline",
+            "plain",
+            "dashed"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box: none, a border or a dashed border"
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons under the label, such as a cancel button for a long wait"
         }
       ],
       "passesThrough": [
@@ -101,7 +121,7 @@
       "name": "LabelHidden",
       "kind": "example",
       "description": "The label is still announced when it isn't shown.",
-      "code": "{\n  args: { labelHidden: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(canvas.getByRole(\"status\")).toHaveTextContent(\"Loading…\"),\n    );\n    /* sr-only, so it reaches a screen reader without taking space on screen. */\n    await expect(canvas.getByText(\"Loading…\")).toHaveClass(\"sr-only\");\n  },\n}"
+      "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await waitFor(() =>\n      expect(canvas.getByRole(\"status\")).toHaveTextContent(\"Loading…\"),\n    );\n    /* sr-only, so it reaches a screen reader without taking space on screen. */\n    await expect(canvas.getByText(\"Loading…\")).toHaveClass(\"sr-only\");\n  },\n}"
     },
     {
       "name": "AppearsOnlyAfterTheDelay",
@@ -140,9 +160,20 @@
       "code": "{\n  render: () => <DelayDropsToZero />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"status\")).toBeNull();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Show it now\" }));\n    await expect(canvas.getByRole(\"status\")).toBeVisible();\n  },\n}"
     },
     {
+      "name": "StandsInForContent",
+      "kind": "example",
+      "description": "With `loading` and `children`, the panel stands in for the content and swaps to it when it arrives.",
+      "code": "{\n  render: function Render(args) {\n    const [loading, setLoading] = useState(true);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n        <button type=\"button\" onClick={() => setLoading(!loading)}>\n          {loading ? \"Finish loading\" : \"Load again\"}\n        </button>\n        <LoadingState {...args} delay={0} loading={loading} minDuration={400}>\n          <p>Twelve dyers have stalls open tonight.</p>\n        </LoadingState>\n      </div>\n    );\n  },\n}"
+    },
+    {
       "name": "AnnouncedAfterTheDelay",
       "kind": "behavior",
       "description": "The panel's status region mounts empty when the delay ends and the label arrives one commit later, so screen readers announce it; the spinner is not part of it."
+    },
+    {
+      "name": "HoldsForTheMinimum",
+      "kind": "behavior",
+      "description": "A panel that just appeared stays for `minDuration` before the content replaces it, so a wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once."
     },
     {
       "name": "RightToLeft",

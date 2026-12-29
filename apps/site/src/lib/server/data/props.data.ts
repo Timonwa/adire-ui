@@ -13,6 +13,7 @@ import type {
 } from "@/lib/types";
 import {
   getComponentSourcePath,
+  isSupportModule,
   listRegistryComponents,
   REGISTRY_DIR,
 } from "@/lib/server/data/registry.data";
@@ -241,7 +242,7 @@ export function getProps(
 
 /**
  * Whether a component's props type takes props Adire UI doesn't declare itself, such as an
- * element's attributes or `ref`; false for one like ThemeScript, whose table is all it takes.
+ * element's attributes or `ref`; false for one like ThemeModeScript, whose table is all it takes.
  */
 export function takesOtherProps(entry: ComponentEntry): boolean {
   const sourceFile = getSourceFile(entry);
@@ -454,7 +455,7 @@ function shapeOf(
     /* As written when the source spells it out, so the order matches the code. */
     const written = ts.isUnionTypeNode(declaration.type)
       ? null
-      : expandLiterals(declaration.type, checker);
+      : (writtenWords(declaration.type, checker)?.join(" | ") ?? null);
     const value =
       written ??
       (ts.isUnionTypeNode(declaration.type)
@@ -526,7 +527,7 @@ export function getExports(entry: ComponentEntry): ExportDoc[] {
 
 /**
  * The named exports of any registry file, in the order given, for a utility page's reference.
- * `file` is relative to the registry's `src/`, such as `lib/cn.ts` or `components/overlay-shared.tsx`.
+ * `file` is relative to the registry's `src/`, such as `lib/cn.ts` or `composites/modal-dialog.tsx`.
  */
 export function getFileExports(file: string, names: string[]): ExportDoc[] {
   const sourceFile = getProgram().getSourceFile(
@@ -575,20 +576,20 @@ function leadingComment(node: ts.Node, sourceFile: ts.SourceFile): string {
 }
 
 /* The files whose parts render inside a component: those it re-exports parts from, such as
-   DataTable's toolbar, and the *-shared files it imports, such as the state components' panel. */
+   DataTable's toolbar, and the support files it imports, such as the state components' panel. */
 function reExportedFiles(sourceFile: ts.SourceFile): ts.SourceFile[] {
   return sourceFile.statements.flatMap((statement) => {
     const isShared =
       ts.isImportDeclaration(statement) &&
       ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text.endsWith("-shared");
+      isSupportModule(statement.moduleSpecifier.text);
     if (
       !(ts.isExportDeclaration(statement) || isShared) ||
       !statement.moduleSpecifier ||
       !ts.isStringLiteral(statement.moduleSpecifier)
     )
       return [];
-    const match = /^@\/ui\/(base|components)\/([a-z0-9-]+)$/.exec(
+    const match = /^@\/ui\/(base|composites)\/([a-z0-9-]+)$/.exec(
       statement.moduleSpecifier.text,
     );
     if (!match) return [];
@@ -607,6 +608,9 @@ export function getSlots(entry: ComponentEntry): SlotDoc[] {
   const componentFile = getSourceFile(entry);
   if (!componentFile) return [];
   const slots = new Map<string, SlotDoc>();
+  /* Slots set where the element is chosen at runtime, such as Link's router link. Naming
+     only the elements the source does spell out would pass one off as the whole answer. */
+  const runtimeSlots = new Set<string>();
   for (const sourceFile of [componentFile, ...reExportedFiles(componentFile)]) {
     const record = (slot: string, name: string, node: ts.Node) => {
       const found = slots.get(slot);
@@ -659,11 +663,14 @@ export function getSlots(entry: ComponentEntry): SlotDoc[] {
         node.name.text === "data-slot" &&
         ts.isStringLiteral(node.initializer)
       ) {
+        if (!objectTag) runtimeSlots.add(node.initializer.text);
         record(node.initializer.text, objectTag ? `<${objectTag}>` : "", node);
       }
       ts.forEachChild(node, (child) => walk(child, element, innerObjectTag));
     };
     walk(sourceFile, "", "");
   }
-  return [...slots.values()];
+  return [...slots.values()].map((slot) =>
+    runtimeSlots.has(slot.slot) ? { ...slot, element: "" } : slot,
+  );
 }

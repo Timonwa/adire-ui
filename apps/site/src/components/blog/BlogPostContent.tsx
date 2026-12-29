@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { DocsBody, DocsTitle } from "@/ui/base/docs";
-import { Breadcrumbs } from "@/ui/components/breadcrumbs";
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
 import { ROUTES, SITE_URL } from "@/lib/config";
 import { toCategoryTitle } from "@/lib/constants";
 import { getPost, getPostContent, listPosts } from "@/lib/server";

@@ -16,7 +16,7 @@ const NAV: DocsNav = {
     "cli",
     "guides",
     "base",
-    "components",
+    "composites",
     "utilities",
     "resources",
   ].map(group),
@@ -29,11 +29,11 @@ describe("getSidebar", () => {
     for (const path of [
       "/docs/catalog",
       "/docs/base/button",
-      "/docs/components",
+      "/docs/composites",
       "/docs/utilities/cn",
     ]) {
       const sidebar = getSidebar(NAV, path);
-      expect(ids(sidebar)).toEqual(["base", "components", "utilities"]);
+      expect(ids(sidebar)).toEqual(["base", "composites", "utilities"]);
       expect(sidebar.introduction?.href).toBe("/docs/catalog");
       expect(sidebar.introduction?.title).toBe("Overview");
     }
@@ -62,7 +62,7 @@ describe("getSidebar", () => {
 
   it("matches whole folder names, not prefixes", () => {
     expect(ids(getSidebar(NAV, "/docs/base-notes"))).not.toContain("base");
-    expect(getNavSection("/docs/components-guide")).toBe("docs");
+    expect(getNavSection("/docs/composites-guide")).toBe("docs");
     expect(getNavSection("/docs/guides-old")).toBe("docs");
   });
 });

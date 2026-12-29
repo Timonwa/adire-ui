@@ -37,7 +37,7 @@ Every source file in `packages/cli/src/` and what it does. Tests sit beside the 
 | `detect.ts`     | Reads the project without changing it: framework, package manager, import alias, Tailwind CSS version and its stylesheets, and the workspace with its UI package candidates. `readJsonc` reads `tsconfig.json` with comments. |
 | `setup.ts`      | `PendingFiles`, the in-memory edits that later steps read back. `planSetup` adds what a fresh starter lacks: Tailwind CSS v4 with the framework's plugin, React in Astro, and an `@/*` alias.                                 |
 | `stylesheet.ts` | Adds Adire UI's import after Tailwind CSS's, adds `@source` in a monorepo, and rewrites the active theme line in `index.css`.                                                                                                 |
-| `dark-mode.ts`  | Puts the mode script before first paint: `ThemeScript` in a server-rendered app's root layout, or `adire-ui-mode.js` loaded from `index.html` in a browser-only app.                                                          |
+| `dark-mode.ts`  | Puts the mode script before first paint: `ThemeModeScript` in a server-rendered app's root layout, or `adire-ui-mode.js` loaded from `index.html` in a browser-only app.                                                      |
 | `mcp-config.ts` | Plans the `adire-ui` entry in `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json` for the AI tools the project already uses, keeping other servers.                                                                        |
 
 ## Pure modules shared with the website and the registry

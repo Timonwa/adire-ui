@@ -16,7 +16,7 @@ export function HomePageContent() {
   const stats = getLibraryStats();
   return (
     <>
-      <HeroSection base={stats.base} components={stats.components} />
+      <HeroSection base={stats.base} composites={stats.composites} />
       <FrameworksSection />
       <DesignSystemSection />
       <AccessibilitySection
