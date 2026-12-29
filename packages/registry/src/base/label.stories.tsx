@@ -13,6 +13,10 @@ const meta = {
     htmlFor: "demo-field",
   },
   argTypes: {
+    className: {
+      control: "text",
+      description: "Classes for the `<label>` element itself",
+    },
     children: { control: "text", description: "The caption text" },
     size: {
       control: "select",
@@ -125,6 +129,19 @@ export const RequiredMarkerIsNotAnnounced: Story = {
     const field = canvas.getByRole("textbox");
     await expect(field).toHaveAccessibleName("Display name");
     await expect(field).toBeRequired();
+  },
+};
+
+/** `className` lands on the `<label>`, the element that carries the `label` slot and `htmlFor`. */
+export const ClassNameOnTheLabel: Story = {
+  args: { className: "uppercase" },
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('[data-slot="label"]');
+    await expect(label?.tagName).toBe("LABEL");
+    await expect(label).toHaveClass("uppercase");
+    await expect(
+      canvasElement.querySelector('[data-slot="label-row"]'),
+    ).not.toHaveClass("uppercase");
   },
 };
 

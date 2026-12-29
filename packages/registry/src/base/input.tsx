@@ -9,9 +9,15 @@ import {
   FIELD_TEXT_CLASSES,
   type Size,
 } from "@/lib/utils/scales";
+import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
+
+/** The values of `loadingPlacement`: the side of the field the spinner shows on. */
+export const INPUT_LOADING_PLACEMENTS = ["end", "start"] as const;
+/** A value of `loadingPlacement`: `end`, in place of `end`, or `start`, in place of `start`. */
+export type InputLoadingPlacement = (typeof INPUT_LOADING_PLACEMENTS)[number];
 
 /* Field heights match the Button ladder, so input + button rows sit flush. */
 const SIZES: Record<
@@ -62,7 +68,7 @@ export interface InputBaseProps extends Omit<
 > {
   /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. */
+  /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description. */
   start?: ReactNode;
@@ -72,6 +78,15 @@ export interface InputBaseProps extends Omit<
   showCount?: boolean;
   /** Sets the height, padding and text size together, matching Button's heights at the same step. */
   size?: InputSize;
+  /** Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`. */
+  loading?: boolean;
+  /**
+   * The side of the field the spinner shows on, in place of the `start` or `end` content.
+   * @default "end"
+   */
+  loadingPlacement?: InputLoadingPlacement;
+  /** Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself. */
+  wrapperClassName?: string;
 }
 
 /**
@@ -106,6 +121,9 @@ export function Input({
   end,
   size = "md",
   showCount = false,
+  loading = false,
+  loadingPlacement = "end",
+  wrapperClassName,
   className,
   id,
   disabled,
@@ -118,11 +136,17 @@ export function Input({
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const countId = `${inputId}-count`;
   const startId = `${inputId}-start`;
   const endId = `${inputId}-end`;
   const sizes = SIZES[size];
-  const hasHelper = Boolean(error || description);
+  const hasHelper = Boolean(errorText || description);
+  const spinner = <Spinner className="size-[1em]" />;
+  const startContent =
+    loading && loadingPlacement === "start" ? spinner : start;
+  const endContent = loading && loadingPlacement === "end" ? spinner : end;
   const [typedLength, setTypedLength] = useState(
     String(props.defaultValue ?? "").length,
   );
@@ -140,13 +164,20 @@ export function Input({
     start ? startId : undefined,
     end ? endId : undefined,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
     showCount ? countId : undefined,
   );
 
   const field = (
-    <span className="relative block">
-      {start && (
+    <span
+      /* The box holding the input with its start and end content. */
+      data-slot="input-control"
+      className={cn(
+        "relative block",
+        !label && !hasHelper && !showCount && wrapperClassName,
+      )}
+    >
+      {startContent && (
         <span
           /* The icon or prefix inside the field at its start. */
           data-slot="input-start"
@@ -154,7 +185,7 @@ export function Input({
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
         >
-          {start}
+          {startContent}
         </span>
       )}
       <input
@@ -164,6 +195,7 @@ export function Input({
         disabled={disabled}
         required={required}
         aria-invalid={error ? true : undefined}
+        aria-busy={loading || undefined}
         aria-describedby={describedBy}
         onChange={(event) => {
           if (showCount) setTypedLength(event.target.value.length);
@@ -172,8 +204,8 @@ export function Input({
         className={cn(
           "w-full",
           sizes.field,
-          start && "ps-9",
-          end && "pe-9",
+          startContent && "ps-9",
+          endContent && "pe-9",
           /* aria-invalid styling, not error-prop styling — form libraries that
 					   only set the attribute get the same treatment. */
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
@@ -181,7 +213,7 @@ export function Input({
         )}
         {...props}
       />
-      {end && (
+      {endContent && (
         <span
           /* The icon or suffix inside the field at its end. */
           data-slot="input-end"
@@ -189,7 +221,7 @@ export function Input({
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
         >
-          {end}
+          {endContent}
         </span>
       )}
     </span>
@@ -198,7 +230,11 @@ export function Input({
   if (!label && !hasHelper && !showCount) return field;
 
   return (
-    <span className={cn("block", disabled && "opacity-70")}>
+    <span
+      /* The field's outer box: its label, the input and its hints. It takes `wrapperClassName`. */
+      data-slot="input-field"
+      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+    >
       {label && (
         <label
           /* The visible label above the field. */
@@ -234,18 +270,15 @@ export function Input({
                 {description}
               </span>
             )}
-            {error && (
-              /* An error that appears after submit must announce itself. The
-							   hint stays put: the rule it states is what the reader needs
-							   most while fixing the error. */
+            {errorText && (
+              /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
               <span
                 /* The error message under the hint. */
                 data-slot="input-error"
                 id={errorId}
-                role="alert"
                 className="text-danger-text"
               >
-                {error}
+                {errorText}
               </span>
             )}
           </span>

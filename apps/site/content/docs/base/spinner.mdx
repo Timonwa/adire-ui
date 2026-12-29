@@ -1,6 +1,6 @@
 ---
 title: "Spinner"
-description: "Shows that something is loading with a spinning circle, and announces the wait to screen readers when you give it a label."
+description: "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, and announces the wait to screen readers when you give it a label."
 ---
 
 ```tsx preview
@@ -31,7 +31,7 @@ Render it while something loads, with a `label` that says what's loading:
 }
 ```
 
-Spinner renders an `<svg>` hidden from screen readers. With `label`, it wraps the circle in a `role="status"` region that holds the label as text for screen readers only.
+Spinner renders an `<svg>` hidden from screen readers. With `label`, it wraps the drawing in a `role="status"` region that holds the label as text for screen readers only.
 
 ## When to use it
 
@@ -46,7 +46,7 @@ Use Spinner for a short wait in a small space, such as beside a line of text or 
 
 ### Announce the wait
 
-`label` takes the words a screen reader announces for the wait, such as "Loading swatches". Spinner puts them in a `role="status"` region, so the reader hears them without moving focus. Without `label`, the spinner is decoration and a screen reader reads nothing.
+`label` takes the words a screen reader announces for the wait, such as "Loading swatches". Spinner puts them in a `role="status"` region, and the reader hears them without moving focus. Without `label`, the spinner is decoration, and a screen reader reads nothing.
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
@@ -56,16 +56,82 @@ export default function Labeled() {
 }
 ```
 
+### Stand in for the content
+
+Pass the content that's loading as `children` and set `loading` from your state. Spinner shows while `loading` is `true`, and the children take its place once it's `false`:
+
+```tsx preview
+import { useState } from "react";
+import { Spinner } from "@/ui/base/spinner";
+
+export default function SearchResults() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="grid gap-3">
+      <button
+        type="button"
+        onClick={() => setLoading(!loading)}
+        className="justify-self-start rounded-md border border-border px-3 py-1.5"
+      >
+        {loading ? "Show the results" : "Search again"}
+      </button>
+      <Spinner loading={loading} label="Searching patterns">
+        <p>Three patterns match "indigo".</p>
+      </Spinner>
+    </div>
+  );
+}
+```
+
+### Choose a shape
+
+`variant` sets the spinner's shape:
+
+- `ring`, the default, spins.
+- `dots` pulses three dots in turn.
+- `bars` pulses three bars in turn.
+
+```tsx preview
+import { Spinner } from "@/ui/base/spinner";
+
+export default function Shapes() {
+  return (
+    <div className="flex items-center gap-6">
+      <Spinner variant="ring" tone="primary" size="xl" />
+      <Spinner variant="dots" tone="primary" size="xl" />
+      <Spinner variant="bars" tone="primary" size="xl" />
+    </div>
+  );
+}
+```
+
+### Change the weight and speed
+
+`thickness` sets how heavy the ring's line is: `thin`, `medium`, the default, or `thick`. `speed` sets how fast any shape moves: `slow`, `normal`, the default, or `fast`:
+
+```tsx preview
+import { Spinner } from "@/ui/base/spinner";
+
+export default function WeightAndSpeed() {
+  return (
+    <div className="flex items-center gap-6">
+      <Spinner thickness="thin" speed="slow" tone="primary" size="xl" />
+      <Spinner thickness="thick" speed="fast" tone="primary" size="xl" />
+    </div>
+  );
+}
+```
+
 ### Choose a tone
 
-`tone` sets the spinner's color. It defaults to `auto`, which takes the color of the text around it. The other tones run from `primary` to `info`, and `neutral` uses your theme's muted text color.
+`tone` sets the spinner's color. It defaults to `auto`, which takes the color of the text around it. The other tones run from `primary` to `info`, and `neutral` uses your theme's muted text color:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
 export default function Tones() {
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-3">
       <Spinner tone="auto" />
       <Spinner tone="primary" />
       <Spinner tone="secondary" />
@@ -74,29 +140,31 @@ export default function Tones() {
       <Spinner tone="warning" />
       <Spinner tone="danger" />
       <Spinner tone="info" />
-    </>
+    </div>
   );
 }
 ```
 
 ### Set the size
 
-`size` sets the spinner's diameter, from `xs` to `3xl`. It defaults to `md`.
+`size` sets the spinner's size, from `xs` to `3xl`. It defaults to `md`. `text` makes it as tall as the font around it, for a spinner inside a line of text:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
 export default function Sizes() {
   return (
-    <>
-      <Spinner tone="primary" size="xs" />
-      <Spinner tone="primary" size="sm" />
-      <Spinner tone="primary" size="md" />
-      <Spinner tone="primary" size="lg" />
-      <Spinner tone="primary" size="xl" />
-      <Spinner tone="primary" size="2xl" />
-      <Spinner tone="primary" size="3xl" />
-    </>
+    <div className="grid gap-4">
+      <div className="flex items-center gap-3">
+        <Spinner tone="primary" size="xs" />
+        <Spinner tone="primary" size="md" />
+        <Spinner tone="primary" size="xl" />
+        <Spinner tone="primary" size="3xl" />
+      </div>
+      <p className="text-2xl">
+        Dyeing the cloth <Spinner size="text" />
+      </p>
+    </div>
   );
 }
 ```
@@ -120,7 +188,9 @@ export default function BesideText() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, a spinner at the start of a line of text sits to the right of the text. The circle itself doesn't change. This example uses Arabic text and an Arabic `label` ("Fetching the indigo swatches" and "Loading swatches"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, a spinner at the start of a line of text sits to the right of the text. The drawing doesn't change, and the dots and bars still pulse in the same order.
+
+This example's Arabic text and `label` say "Fetching the indigo swatches" and "Loading swatches", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
@@ -148,11 +218,11 @@ export function English() {
 
 Spinner handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The circle has `aria-hidden="true"`, so a spinner without `label` is silent.
-- With `label`, the spinner renders a `role="status"` region, so a screen reader announces the label politely, without moving focus.
+- The drawing has `aria-hidden="true"`, so a spinner without `label` is silent.
+- With `label`, the spinner renders a `role="status"` region, and a screen reader announces the label politely, without moving focus.
 - The region renders empty and gets its label one render later. Screen readers often skip a region that appears with its text already in it.
 - The label is text in the region, not an `aria-label`, because screen readers announce text more reliably.
-- With reduced motion turned on, the circle stops spinning.
+- With reduced motion turned on, the ring stops spinning and the dots and bars stop pulsing.
 
 Your part:
 
@@ -164,21 +234,21 @@ Spinner takes no keyboard input, so it has no keys of its own.
 
 ## Styling
 
-`className` adds your classes to the `<svg>`, after Spinner's own, merged with [`cn`](/docs/utilities/cn). Here `size-7` sets a diameter between two `size` steps:
+`className` adds your classes to the `<svg>`, after Spinner's own, merged with [`cn`](/docs/utilities/cn). Here `size-7` sets a size between two `size` steps:
 
 ```tsx
 <Spinner className="size-7" label="Loading swatches" />
 ```
 
-To change every spinner, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example:
+To change every spinner, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to slow every ring:
 
 ```css
 [data-slot="spinner"] {
-  animation-duration: 0.8s;
+  animation-duration: 1.2s;
 }
 ```
 
-Spinner is your own file in `ui/base/spinner.tsx`, so you can also edit its tones and sizes directly. To change Spinner for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Spinner is your own file in `ui/base/spinner.tsx`, so you can also edit its tones and sizes directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -194,13 +264,13 @@ Spinner is your own file in `ui/base/spinner.tsx`, so you can also edit its tone
 
 Spinner reads these tokens from your [theme](/docs/theming/themes). The default `auto` tone reads none, since it takes the color of the text around it. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                                          | Used for                    |
-| ---------------------------------------------- | --------------------------- |
-| `--accent`                                     | The `primary` tone          |
-| `--secondary`                                  | The `secondary` tone        |
-| `--muted`                                      | The `neutral` tone          |
-| `--success`, `--warning`, `--danger`, `--info` | The status tones            |
-| `--density`                                    | The diameter at each `size` |
+| Token                                          | Used for                |
+| ---------------------------------------------- | ----------------------- |
+| `--accent`                                     | The `primary` tone      |
+| `--secondary`                                  | The `secondary` tone    |
+| `--muted`                                      | The `neutral` tone      |
+| `--success`, `--warning`, `--danger`, `--info` | The status tones        |
+| `--density`                                    | The size at each `size` |
 
 ### Types and exports
 
@@ -213,7 +283,7 @@ Spinner reads these tokens from your [theme](/docs/theming/themes). The default 
     Stands in for a region while its content loads, and announces the wait.
   </Card>
   <Card title="Button" href="/docs/base/button">
-    Shows a Spinner in place of its icon while `loading` is set.
+    Shows a Spinner while `loading` is set.
   </Card>
   <Card title="Skeleton" href="/docs/base/skeleton">
     Placeholders in the shape of content that's still loading.

@@ -125,10 +125,12 @@ To keep the choice in the reader's account instead, read it from your data where
 
 ThemeModeScript's file exports the helpers the provider uses, for code that runs outside React or without the provider:
 
-- `readStoredMode(storageKey, fallback)` returns the saved choice, or `fallback` when nothing valid is saved. Both arguments are optional and default to `MODE_STORAGE_KEY` and `system`.
+- `readStoredMode(storageKey, fallback, storage)` returns the saved choice, or `fallback` when nothing valid is saved. Every argument is optional, and they default to `MODE_STORAGE_KEY`, `system` and `localStorage`.
 - `readSystemMode()` returns `light` or `dark` from the system setting, or `light` where the browser can't say.
 - `setModeAttribute(resolved)` sets `data-mode` and `color-scheme` on `<html>` without saving anything.
-- `applyMode(mode, storageKey)` sets the mode and saves it, and returns the mode on screen.
+- `applyMode(mode, storageKey, storage)` sets the mode and saves it, and returns the mode on screen.
+- `saveMode(mode, storageKey, storage)` saves the choice without changing the page.
+- `clearStoredMode(storageKey, storage)` forgets the saved choice, so the next read falls back to the default.
 
 For example, this reads the mode on screen from a plain script:
 

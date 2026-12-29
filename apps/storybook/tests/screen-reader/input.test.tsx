@@ -46,7 +46,8 @@ it("reads the description and the error after the name, and marks it invalid", a
   await expect(phrases[1]).toBe(
     "textbox, Email, We never share your email. Enter a valid email address., invalid, placeholder you@example.com",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own. */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads a prefix or suffix with the field, and leaves an icon silent", async () => {

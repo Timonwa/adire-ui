@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Input } from "@/ui/base/input";
+import { INPUT_LOADING_PLACEMENTS, Input } from "@/ui/base/input";
 import { SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {
@@ -24,6 +24,21 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
+    loading: {
+      control: "boolean",
+      description:
+        "Shows a spinner inside the field while something it depends on loads",
+    },
+    loadingPlacement: {
+      control: "inline-radio",
+      options: [...INPUT_LOADING_PLACEMENTS],
+      description: "The side of the field the spinner shows on",
+    },
+    wrapperClassName: {
+      control: "text",
+      description:
+        "Classes for the outer box holding the label, the input and the hints",
+    },
     label: {
       control: "text",
       description:
@@ -125,9 +140,11 @@ export const WithDescriptionAndError: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/never share/)).toBeVisible();
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Enter a valid email address.",
-    );
+    await expect(
+      canvas.getByText("Enter a valid email address."),
+    ).toBeVisible();
+    /* Described, not live: the app moves focus to the field on submit. */
+    await expect(canvas.queryByRole("alert")).toBeNull();
     const described = canvas
       .getByRole("textbox")
       .getAttribute("aria-describedby");
@@ -227,6 +244,16 @@ export const NamedByAriaLabel: Story = {
   },
 };
 
+/** A spinner at the field's end while the address is checked, as the reader types. */
+export const Loading: Story = {
+  args: { loading: true, defaultValue: "ada@example.com" },
+};
+
+/** The spinner at the start, in place of an icon there. */
+export const LoadingAtStart: Story = {
+  args: { loading: true, loadingPlacement: "start", start: <MailIcon /> },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -292,6 +319,18 @@ export const RefReachesTheInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(inputRef.current).toBe(canvas.getByRole("textbox"));
+  },
+};
+
+/** A loading field stays usable: the reader can keep typing, and `aria-busy` says it's busy. */
+export const LoadingStaysUsable: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox", { name: "Email" });
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    await expect(field).not.toBeDisabled();
+    await userEvent.type(field, "ada");
+    await expect(field).toHaveValue("ada");
   },
 };
 

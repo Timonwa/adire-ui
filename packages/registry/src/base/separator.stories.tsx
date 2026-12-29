@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Separator } from "@/ui/base/separator";
+import {
+  SEPARATOR_LABEL_PLACEMENTS,
+  SEPARATOR_ORIENTATIONS,
+  SEPARATOR_THICKNESSES,
+  SEPARATOR_VARIANTS,
+  Separator,
+} from "@/ui/base/separator";
 
 const meta = {
   title: "Base/Display/Separator",
@@ -9,9 +15,28 @@ const meta = {
     orientation: "horizontal",
   },
   argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: [...SEPARATOR_VARIANTS],
+      description: "How the line is drawn: solid, dashed or dotted",
+    },
+    thickness: {
+      control: "inline-radio",
+      options: [...SEPARATOR_THICKNESSES],
+      description: "How heavy the line is: 1px, 2px or 4px",
+    },
+    labelPlacement: {
+      control: "inline-radio",
+      options: [...SEPARATOR_LABEL_PLACEMENTS],
+      description: "Where the label sits along the line",
+    },
+    inset: {
+      control: "boolean",
+      description: "Pulls the line in from both ends",
+    },
     orientation: {
       control: "select",
-      options: ["horizontal", "vertical"],
+      options: [...SEPARATOR_ORIENTATIONS],
       description:
         "Whether the line runs across, between stacked content, or down, between items in a row",
     },
@@ -84,6 +109,52 @@ export const AnnouncedAsSeparator: Story = {
   },
 };
 
+/** Every line style and thickness, one under another. */
+export const StylesAndThicknesses: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem", width: "20rem" }}>
+      {SEPARATOR_VARIANTS.map((variant) =>
+        SEPARATOR_THICKNESSES.map((thickness) => (
+          <Separator
+            {...args}
+            key={`${variant}-${thickness}`}
+            variant={variant}
+            thickness={thickness}
+          />
+        )),
+      )}
+    </div>
+  ),
+};
+
+/** The label at the start, the center and the end of the line. */
+export const LabelPlacements: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem", width: "20rem" }}>
+      {SEPARATOR_LABEL_PLACEMENTS.map((placement) => (
+        <Separator
+          {...args}
+          key={placement}
+          label={`Dye works, ${placement}`}
+          labelPlacement={placement}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Pulled in from both ends, as between items in a padded list. */
+export const Inset: Story = {
+  args: { inset: true },
+  render: (args) => (
+    <div style={{ width: "20rem", border: "1px solid var(--color-border)" }}>
+      <p style={{ padding: "0.5rem 1rem" }}>Indigo</p>
+      <Separator {...args} />
+      <p style={{ padding: "0.5rem 1rem" }}>Kola nut brown</p>
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -136,6 +207,22 @@ export const LineShowsInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(line).backgroundColor).not.toBe(page);
+  },
+};
+
+/** `thickness` and `variant` reach the drawn line as its border width and style. */
+export const LineFollowsTheProps: Story = {
+  args: { variant: "dashed", thickness: "thick" },
+  render: (args) => (
+    <div style={{ width: "20rem" }}>
+      <Separator {...args} data-testid="line" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const line = within(canvasElement).getByTestId("line");
+    const style = getComputedStyle(line);
+    await expect(style.borderTopStyle).toBe("dashed");
+    await expect(style.borderTopWidth).toBe("4px");
   },
 };
 

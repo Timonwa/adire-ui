@@ -1,7 +1,12 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Radio, RadioGroup } from "@/ui/base/radio";
+import {
+  RADIO_GROUP_ORIENTATIONS,
+  RADIO_LABEL_PLACEMENTS,
+  Radio,
+  RadioGroup,
+} from "@/ui/base/radio";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -31,8 +36,28 @@ const meta = {
     },
     orientation: {
       control: "select",
-      options: ["vertical", "horizontal"],
+      options: [...RADIO_GROUP_ORIENTATIONS],
       description: "Lays the radios out in a column, or in a row that wraps",
+    },
+    defaultValue: {
+      control: "text",
+      description:
+        "The radio selected at first, when you don't control the selection",
+    },
+    readOnly: {
+      control: "boolean",
+      description:
+        "Keeps the radios focusable and readable but stops the reader changing the selection",
+    },
+    labelPlacement: {
+      control: "inline-radio",
+      options: [...RADIO_LABEL_PLACEMENTS],
+      description: "The side of each radio its label sits on",
+    },
+    error: {
+      control: "text",
+      description:
+        "An error message under the description; marks the group invalid",
     },
   },
   render: (args) => (
@@ -159,7 +184,7 @@ export const DisabledGroup: Story = {
 
 /**
  * The group carries the rule and the error, read when a screen reader enters it; the
- * error marks the group invalid and announces itself when it appears.
+ * error marks the group invalid.
  */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -179,10 +204,31 @@ export const WithDescriptionAndError: Story = {
       "Each session dyes one length of cloth. Choose a session to book your place.",
     );
     await expect(group).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Choose a session to book your place.",
-    );
+    /* A field error is described, not live: a live region can be read twice, and the
+       app announces errors on submit by moving focus. */
+    await expect(canvas.queryByRole("alert")).toBeNull();
   },
+};
+
+/** The group picks its first selection with `defaultValue`, so no radio needs `defaultChecked`. */
+export const DefaultValue: Story = {
+  args: { defaultValue: "afternoon" },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  ),
+};
+
+/** Labels before their radios, as in a settings list. */
+export const LabelAtStart: Story = {
+  args: { labelPlacement: "start" },
+};
+
+/** A booking the reader can see but not change. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -244,6 +290,38 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX - 11.5, centerY)!);
     await expect(dot).toBeChecked();
+  },
+};
+
+/**
+ * A read-only group keeps its selection when another radio is clicked, stays focusable,
+ * and takes the radiogroup role with `aria-readonly`.
+ */
+export const ReadOnlyKeepsTheSelection: Story = {
+  args: { readOnly: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("radiogroup", { name: "Workshop session" });
+    await expect(group).toHaveAttribute("aria-readonly", "true");
+    const [morning, afternoon] = canvas.getAllByRole("radio");
+    await userEvent.click(afternoon!);
+    await expect(morning).toBeChecked();
+    await expect(afternoon).not.toBeChecked();
+  },
+};
+
+/**
+ * A disabled group dims each radio's label, not only the inputs the fieldset disables, so
+ * the options look as unavailable as they are.
+ */
+export const DisabledGroupDims: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText("Morning");
+    const row = label.closest('[data-slot="radio"]');
+    await expect(Number(getComputedStyle(row ?? label).opacity)).toBeLessThan(
+      1,
+    );
   },
 };
 

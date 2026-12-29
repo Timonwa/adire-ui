@@ -92,6 +92,8 @@ export interface IconButtonCommonProps {
 export type IconButtonProps =
   | (IconButtonCommonProps &
       Omit<ComponentProps<"button">, "aria-label"> & {
+        /** Makes the button a toggle that stays pressed, such as a "Show the grid" button in a toolbar: it sets `aria-pressed` and shows a bar under the icon while `true`. */
+        pressed?: boolean;
         href?: undefined;
       })
   | (IconButtonCommonProps &
@@ -154,8 +156,9 @@ export function IconButton(props: IconButtonProps) {
   const {
     type = "button",
     disabled,
+    pressed,
     ...buttonProps
-  } = rest as ComponentProps<"button">;
+  } = rest as ComponentProps<"button"> & { pressed?: boolean };
   return (
     <button
       /* The icon button, or the link when it has `href`. */
@@ -168,6 +171,7 @@ export function IconButton(props: IconButtonProps) {
       disabled={disabled}
       aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       {...buttonProps}
       /* After the spread, so the guard cannot be overwritten. preventDefault
 			   also stops a submit button from submitting mid-request. */

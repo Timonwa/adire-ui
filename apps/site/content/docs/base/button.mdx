@@ -277,6 +277,27 @@ export default function SubmitAForm() {
 
 While `loading` is set, a click doesn't submit the form again.
 
+### Make it a toggle
+
+`pressed` makes the button a toggle that stays pressed, such as Bold in an editor's toolbar. It sets `aria-pressed`, which screen readers read as "pressed" or "not pressed", and shows a bar under the label while `true`. Keep the state in your own state and flip it in `onClick`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+
+export default function Toggle() {
+  const [bold, setBold] = useState(true);
+
+  return (
+    <Button variant="ghost" tone="neutral" pressed={bold} onClick={() => setBold(!bold)}>
+      Bold
+    </Button>
+  );
+}
+```
+
+Keep the label the same whether pressed or not, since the state already says which. For several toggles in a row, [ToggleGroup](/docs/composites/toggle-group) keeps their state for you.
+
 ### Make it a link
 
 `href` renders a link with the button's look, in place of a `<button>`. It renders through [Link](/docs/base/link), which uses your router's link. `linkAs` replaces that for one button; `linkAs="a"` renders a plain `<a>`, such as for a file the browser downloads:

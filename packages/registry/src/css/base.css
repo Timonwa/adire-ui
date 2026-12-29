@@ -40,6 +40,15 @@
     }
   }
 
+  /* ThemeModeProvider's suppressTransitions sets this for one frame, so every color
+	   changes mode at once rather than fading at each element's own speed. */
+  [data-mode-changing],
+  [data-mode-changing] *,
+  [data-mode-changing] *::before,
+  [data-mode-changing] *::after {
+    transition: none !important;
+  }
+
   /* Anything targeted by a fragment link clears a fixed header when scrolled to.
 	   Set --header-height once in the app if its header is taller. */
   [id] {

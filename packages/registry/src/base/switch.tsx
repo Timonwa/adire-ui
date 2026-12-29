@@ -91,8 +91,10 @@ const SIZES: Record<
   },
 };
 
+/** The values of `labelPlacement`: the side of the switch the label sits on. */
+export const SWITCH_LABEL_PLACEMENTS = ["end", "start"] as const;
 /** A value of `labelPlacement`: the side of the switch the label sits on. */
-export type SwitchLabelPlacement = "start" | "end";
+export type SwitchLabelPlacement = (typeof SWITCH_LABEL_PLACEMENTS)[number];
 
 /** Switch's props apart from its name, which `SwitchProps` adds. Every other `<input>` prop passes through to the checkbox. */
 export interface SwitchBaseProps extends Omit<
@@ -107,6 +109,15 @@ export interface SwitchBaseProps extends Omit<
   size?: SwitchSize;
   /** The side of the switch the label sits on. Use `start` for a settings row, with `w-full` on `className` to push the switch to the far end. */
   labelPlacement?: SwitchLabelPlacement;
+  /** An error message under the description. It marks the switch invalid and reaches screen readers through `aria-describedby`. Pass `true` to mark it invalid with no message. */
+  error?: ReactNode;
+  /**
+   * Keeps the switch focusable and readable but stops the reader flipping it, with
+   * `aria-readonly`. A native checkbox ignores `readOnly`, so Switch blocks the change itself.
+   */
+  readOnly?: boolean;
+  /** An icon inside the thumb, such as a check when on. Add `aria-hidden` to it; the switch's state is announced already. */
+  thumbIcon?: ReactNode;
 }
 
 /** Switch's props. It takes a visible `label` or an `aria-label`, so TypeScript rejects a switch with no name. */
@@ -136,44 +147,58 @@ export function Switch({
   tone = "primary",
   size = "md",
   labelPlacement = "end",
+  error,
+  readOnly = false,
+  thumbIcon,
   className,
   id,
   disabled,
   required,
+  onClick,
+  onChange,
   "aria-describedby": consumerDescribedBy,
+  "aria-invalid": consumerInvalid,
   ...props
 }: SwitchProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
+  const errorId = `${inputId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const sizes = SIZES[size];
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
     label && description ? descriptionId : undefined,
+    errorText ? errorId : undefined,
   );
 
   /* Bare, the track alone is the target, under 24px tall at the small sizes: a label
      around it grows the hit area (2.5.8). With a visible label the row is the target. */
-  const Control = label ? "span" : "label";
-  const control = (
-    <Control
-      className={cn(
-        "relative inline-flex shrink-0",
-        !label && TARGET_FLOOR,
-        sizes.track,
-        !label && className,
-      )}
-    >
+  const parts = (
+    <>
       <input
         /* The checkbox under the drawn switch, which takes `ref` and every native prop. */
-        data-slot="switch"
+        data-slot="switch-input"
         type="checkbox"
         role="switch"
         id={inputId}
         disabled={disabled}
         required={required}
+        aria-readonly={readOnly || undefined}
+        aria-invalid={consumerInvalid ?? (error ? true : undefined)}
+        onClick={(event) => {
+          /* A prevented click leaves the switch as it was, for the mouse, the label and Space. */
+          if (readOnly) event.preventDefault();
+          onClick?.(event);
+        }}
+        onChange={(event) => {
+          /* React reports a change from the click even when it's prevented. */
+          if (readOnly) return;
+          onChange?.(event);
+        }}
         /* Only when the description actually renders — it lives in the label branch. */
         aria-describedby={describedBy}
         className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed"
@@ -187,11 +212,13 @@ export function Switch({
           /* A solid track either way; the thumb's side says on or off, so the state never rests on hue. */
           "pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
           /* forced-colors strips background colors, so the drawn track needs
-					   a border to stay visible in High Contrast Mode. */
+  					   a border to stay visible in High Contrast Mode. */
           "forced-colors:border forced-colors:border-[ButtonBorder]",
           TONES[tone],
           FOCUS_RING_PEER,
           "peer-disabled:opacity-50",
+          /* The track's own fill can't show an error, so it takes a danger outline. */
+          "peer-aria-invalid:outline-2 peer-aria-invalid:outline-offset-2 peer-aria-invalid:outline-danger",
         )}
       />
       <span
@@ -201,12 +228,33 @@ export function Switch({
         className={cn(
           "pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-[translate] duration-base ease-out-expo",
           "forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:bg-[ButtonFace]",
+          "flex items-center justify-center text-text [&_svg]:size-[70%]",
           sizes.thumb,
           sizes.travel,
           "peer-disabled:opacity-70",
         )}
-      />
-    </Control>
+      >
+        {thumbIcon}
+      </span>
+    </>
+  );
+  const trackClasses = cn("relative inline-flex shrink-0", sizes.track);
+  const control = label ? (
+    <span
+      /* The box holding the track and thumb, beside the label. */
+      data-slot="switch-control"
+      className={trackClasses}
+    >
+      {parts}
+    </span>
+  ) : (
+    <label
+      /* The switch, with its hit area grown to 24px. It takes `className`. */
+      data-slot="switch"
+      className={cn(trackClasses, TARGET_FLOOR, className)}
+    >
+      {parts}
+    </label>
   );
 
   if (!label) return control;
@@ -214,6 +262,8 @@ export function Switch({
   /* Same clean-name pattern as Checkbox: the label wraps only the label text. */
   return (
     <span
+      /* The switch with its label, description and error. It takes `className`. */
+      data-slot="switch"
       className={cn(
         /* inline-flex so the row hugs its content; add w-full for a
 				   settings row, where justify-between spreads label and control. */
@@ -256,6 +306,16 @@ export function Switch({
             className={cn("block text-muted", sizes.description)}
           >
             {description}
+          </span>
+        )}
+        {errorText && (
+          <span
+            /* The error message under the description. */
+            data-slot="switch-error"
+            id={errorId}
+            className={cn("block text-danger-text", sizes.description)}
+          >
+            {errorText}
           </span>
         )}
       </span>

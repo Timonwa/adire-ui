@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
@@ -16,6 +16,11 @@ import {
 export type CheckboxTone = Tone;
 /** A value of `size`: the box and its text together, from `xs` to `3xl`. */
 export type CheckboxSize = Size;
+
+/** The values of `labelPlacement`: the side of the box the label sits on. */
+export const CHECKBOX_LABEL_PLACEMENTS = ["end", "start"] as const;
+/** A value of `labelPlacement`: `end`, the label after the box, or `start`, before it. */
+export type CheckboxLabelPlacement = (typeof CHECKBOX_LABEL_PLACEMENTS)[number];
 
 const SIZES: Record<
   CheckboxSize,
@@ -43,6 +48,20 @@ export interface CheckboxBaseProps extends Omit<
   size?: CheckboxSize;
   /** Shows the mixed state, for a "Select all" box when only some of its items are ticked. Screen readers announce it, but it isn't submitted with the form. */
   indeterminate?: boolean;
+  /** An error message under the description. It marks the checkbox invalid and reaches screen readers through `aria-describedby`. Pass `true` to mark it invalid with no message. */
+  error?: ReactNode;
+  /**
+   * The side of the box the label sits on. `start` puts the label first, as in a settings row.
+   * @default "end"
+   */
+  labelPlacement?: CheckboxLabelPlacement;
+  /**
+   * Keeps the checkbox focusable and readable but stops the reader changing it, with
+   * `aria-readonly`. A native checkbox ignores `readOnly`, so Checkbox blocks the change itself.
+   */
+  readOnly?: boolean;
+  /** The value a form submits under `name` while the box is clear. Without it, a clear box submits nothing. */
+  uncheckedValue?: string;
 }
 
 /**
@@ -69,71 +88,137 @@ export type CheckboxProps = CheckboxBaseProps &
 export function Checkbox({
   label,
   description,
+  error,
   tone = "primary",
   size = "md",
   indeterminate = false,
+  labelPlacement = "end",
+  readOnly = false,
+  uncheckedValue,
   className,
   id,
+  name,
+  checked,
+  defaultChecked,
   disabled,
   required,
+  onChange,
+  onClick,
   "aria-describedby": consumerDescribedBy,
+  "aria-invalid": consumerInvalid,
   ref,
   ...props
 }: CheckboxProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
+  const errorId = `${inputId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
+  /* Tracked only to know when the clear box's hidden value should submit. */
+  const [ownChecked, setOwnChecked] = useState(Boolean(defaultChecked));
+  const isChecked = checked ?? ownChecked;
 
   /* indeterminate is a DOM property, not an attribute — it can only be set here. */
   useEffect(() => {
     if (inputRef.current) inputRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
+  /* A form reset puts the box back to `defaultChecked`, so the hidden value follows it. */
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form || uncheckedValue === undefined) return;
+    const reset = () => setOwnChecked(Boolean(defaultChecked));
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, [defaultChecked, uncheckedValue]);
+
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
     label && description ? descriptionId : undefined,
+    errorText ? errorId : undefined,
   );
 
   const input = (
     <input
-      /* The checkbox itself. */
-      data-slot="checkbox"
+      /* The native checkbox inside, which takes `ref` and every `<input>` prop. */
+      data-slot="checkbox-input"
       ref={mergedRef}
       type="checkbox"
       id={inputId}
+      name={name}
+      checked={checked}
+      defaultChecked={defaultChecked}
       disabled={disabled}
       required={required}
+      aria-readonly={readOnly || undefined}
+      aria-invalid={consumerInvalid ?? (error ? true : undefined)}
       /* Only when the description actually renders — it lives in the label branch. */
       aria-describedby={describedBy}
+      onClick={(event) => {
+        /* A prevented click leaves the box as it was, for the mouse, the label and Space. */
+        if (readOnly) event.preventDefault();
+        onClick?.(event);
+      }}
+      onChange={(event) => {
+        /* React reports a change from the click even when it's prevented. */
+        if (readOnly) return;
+        setOwnChecked(event.target.checked);
+        onChange?.(event);
+      }}
       className={cn(
         /* Nudged to sit on the label's first line; bare, it centers in its hit area. */
         label && "mt-0.5",
         SIZES[size].box,
         ACCENT_TONE_CLASSES[tone],
-        !label && className,
+        /* accent-color can't draw an error, so the box gets a danger outline. */
+        "aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-danger",
       )}
       {...props}
+    />
+  );
+  /* Disabled with the box, as a clear checkbox submits nothing of its own. */
+  const fallback = uncheckedValue !== undefined && name && !isChecked && (
+    <input
+      type="hidden"
+      name={name}
+      value={uncheckedValue}
+      disabled={disabled}
     />
   );
 
   /* Bare, the box alone is the target: a label around it grows the hit area to 24px
      (2.5.8) and hands its clicks to the box. aria-label still names the control. */
   if (!label)
-    return <label className={cn("inline-flex", TARGET_FLOOR)}>{input}</label>;
+    return (
+      <label
+        /* The checkbox, with its hit area. It takes `className`. */
+        data-slot="checkbox"
+        className={cn("inline-flex", TARGET_FLOOR, className)}
+      >
+        {input}
+        {fallback}
+      </label>
+    );
 
   /* The label wraps ONLY the label text, so the accessible name stays clean —
 	   the description reaches the control via aria-describedby, not the name. */
   return (
     <span
+      /* The checkbox with its label, description and error. It takes `className`. */
+      data-slot="checkbox"
       className={cn(
         "flex items-start gap-2.5",
+        /* Visual order only; one focusable inside, so the DOM order can stay box-first. */
+        labelPlacement === "start" && "flex-row-reverse justify-end",
         disabled && "cursor-not-allowed opacity-70",
         className,
       )}
     >
+      {fallback}
       {input}
       <span className="min-w-0">
         <label
@@ -163,6 +248,16 @@ export function Checkbox({
             className={cn("block text-muted", SIZES[size].description)}
           >
             {description}
+          </span>
+        )}
+        {errorText && (
+          <span
+            /* The error message under the description. */
+            data-slot="checkbox-error"
+            id={errorId}
+            className={cn("block text-danger-text", SIZES[size].description)}
+          >
+            {errorText}
           </span>
         )}
       </span>

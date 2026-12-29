@@ -20,6 +20,20 @@ const meta = {
     ),
   },
   argTypes: {
+    options: {
+      control: false,
+      description:
+        "The options as data, in place of `<option>` children; a group lists its options under a heading",
+    },
+    start: {
+      control: false,
+      description: "An icon inside the field at its start, such as a flag",
+    },
+    wrapperClassName: {
+      control: "text",
+      description:
+        "Classes for the outer box holding the label, the select and the hints",
+    },
     label: {
       control: "text",
       description:
@@ -186,6 +200,41 @@ export const Disabled: Story = {
   },
 };
 
+/** The options as data, with a group under a heading and an option that can't be chosen. */
+export const OptionsAsData: Story = {
+  args: {
+    children: undefined,
+    options: [
+      { value: "abeokuta", label: "Abeokuta" },
+      {
+        label: "Lagos",
+        options: [
+          { value: "ikeja", label: "Ikeja" },
+          { value: "yaba", label: "Yaba", disabled: true },
+        ],
+      },
+    ],
+  },
+};
+
+/** An icon at the field's start, such as a pin for a place. */
+export const WithStartIcon: Story = {
+  args: {
+    start: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z" />
+        <circle cx="12" cy="10" r="2" />
+      </svg>
+    ),
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -199,6 +248,21 @@ export const KeyboardReaches: Story = {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(canvas.getByRole("combobox")).toHaveFocus();
+  },
+};
+
+/** Options from data render as real options and groups, and a disabled option can't be chosen. */
+export const OptionsRenderNatively: Story = {
+  args: OptionsAsData.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("option", { name: "Abeokuta" }),
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole("group", { name: "Lagos" }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("option", { name: "Yaba" })).toBeDisabled();
   },
 };
 

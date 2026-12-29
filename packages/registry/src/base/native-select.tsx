@@ -52,6 +52,26 @@ const SIZES: Record<
   },
 };
 
+/** One option in NativeSelect's `options`, rendered as an `<option>`. */
+export interface NativeSelectOption {
+  /** The value the form submits and `onChange` reads when this option is chosen. */
+  value: string;
+  /** The option's text. A native `<option>` shows text only. */
+  label: string;
+  /** Keeps the option in the list but stops it being chosen. */
+  disabled?: boolean;
+}
+
+/** Options under a heading in NativeSelect's `options`, rendered as an `<optgroup>`. */
+export interface NativeSelectOptionGroup {
+  /** The group's heading. */
+  label: string;
+  /** The options under the heading. */
+  options: NativeSelectOption[];
+  /** Stops every option in the group being chosen. */
+  disabled?: boolean;
+}
+
 /** The props NativeSelect takes besides its name, plus every `<select>` attribute except `size`. */
 export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
@@ -59,7 +79,7 @@ export interface NativeSelectBaseProps extends Omit<
 > {
   /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. */
+  /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** The text of a disabled first option with an empty value, such as "Choose a city…", shown until the reader picks one. */
   placeholder?: string;
@@ -67,6 +87,12 @@ export interface NativeSelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
   size?: NativeSelectSize;
+  /** The options as data, in place of `<option>` children. Put an option group in the array to list its options under a heading. */
+  options?: (NativeSelectOption | NativeSelectOptionGroup)[];
+  /** An icon inside the field at its start, such as a flag. Add `aria-hidden` to it; the chosen option names the field's value. */
+  start?: ReactNode;
+  /** Classes for the field's outer box, which holds the label, the select and the hints. `className` styles the select itself. */
+  wrapperClassName?: string;
 }
 
 /**
@@ -91,7 +117,7 @@ export type NativeSelectProps = NativeSelectBaseProps &
 
 /**
  * The browser's own `<select>`, with its label, description and error wired to it and a
- * chevron of its own. Pass `<option>` elements as `children`; the open list is the
+ * chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the
  * platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.
  */
 export function NativeSelect({
@@ -101,6 +127,9 @@ export function NativeSelect({
   placeholder,
   loading = false,
   size = "md",
+  options,
+  start,
+  wrapperClassName,
   className,
   id,
   disabled,
@@ -120,8 +149,10 @@ export function NativeSelect({
   const selectId = id ?? autoId;
   const descriptionId = `${selectId}-description`;
   const errorId = `${selectId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const sizes = SIZES[size];
-  const hasHelper = Boolean(error || description);
+  const hasHelper = Boolean(errorText || description);
   /* The value before a change, to put back one that slips through while loading. */
   const settledValue = useRef("");
 
@@ -129,11 +160,25 @@ export function NativeSelect({
   const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
   );
 
   const field = (
-    <span className="relative block">
+    <span
+      /* The box holding the select with its start icon and chevron. */
+      data-slot="native-select-control"
+      className={cn("relative block", !label && !hasHelper && wrapperClassName)}
+    >
+      {start && (
+        <span
+          /* The icon inside the field at its start. */
+          data-slot="native-select-start"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+        >
+          {start}
+        </span>
+      )}
       <select
         /* The select itself. */
         data-slot="native-select"
@@ -176,6 +221,7 @@ export function NativeSelect({
         }}
         className={cn(
           "w-full appearance-none pe-9",
+          start && "ps-9",
           sizes.field,
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
@@ -186,6 +232,33 @@ export function NativeSelect({
           <option value="" disabled>
             {placeholder}
           </option>
+        )}
+        {options?.map((item) =>
+          "options" in item ? (
+            <optgroup
+              key={item.label}
+              label={item.label}
+              disabled={item.disabled}
+            >
+              {item.options.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </optgroup>
+          ) : (
+            <option
+              key={item.value}
+              value={item.value}
+              disabled={item.disabled}
+            >
+              {item.label}
+            </option>
+          ),
         )}
         {children}
       </select>
@@ -216,7 +289,11 @@ export function NativeSelect({
   return (
     /* Dimmed only when disabled: a loading field is still in use, and its label keeps
        full contrast (1.4.3). */
-    <span className={cn("block", disabled && "opacity-70")}>
+    <span
+      /* The field's outer box: its label, the select and its hints. It takes `wrapperClassName`. */
+      data-slot="native-select-field"
+      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+    >
       {label && (
         <label
           /* The visible label above the field. */
@@ -244,18 +321,15 @@ export function NativeSelect({
           {description}
         </span>
       )}
-      {error && (
+      {errorText && (
         <span
           /* The error message under the hint. */
           data-slot="native-select-error"
           id={errorId}
-          /* An error that appears after submit must announce itself. The hint
-					   stays put: the rule it states is what the reader needs most while
-					   fixing the error. */
-          role="alert"
+          /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
           className={cn("mt-1.5 block text-danger-text", sizes.helper)}
         >
-          {error}
+          {errorText}
         </span>
       )}
     </span>

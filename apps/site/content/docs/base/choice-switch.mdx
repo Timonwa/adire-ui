@@ -4,11 +4,9 @@ description: "Chooses between two named values, such as Retail and Wholesale, wi
 ---
 
 ```tsx preview
-import { useState } from "react";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
 export default function PriceList() {
-  const [price, setPrice] = useState("retail");
   return (
     <ChoiceSwitch
       label="Price"
@@ -16,8 +14,6 @@ export default function PriceList() {
         { value: "retail", label: "Retail" },
         { value: "wholesale", label: "Wholesale" },
       ]}
-      value={price}
-      onValueChange={setPrice}
     />
   );
 }
@@ -35,7 +31,7 @@ Import ChoiceSwitch from your `ui` folder, the one [adire-ui.json](/docs/cli/adi
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 ```
 
-Pass the two `options`, a `label` that names the choice, the chosen `value` and an `onValueChange` that stores the new one:
+Pass the two `options` and a `label` that names the choice:
 
 ```tsx
 <ChoiceSwitch
@@ -44,12 +40,10 @@ Pass the two `options`, a `label` that names the choice, the chosen `value` and 
     { value: "retail", label: "Retail" },
     { value: "wholesale", label: "Wholesale" },
   ]}
-  value={price}
-  onValueChange={setPrice}
 />
 ```
 
-ChoiceSwitch keeps no state of its own. It shows the option whose `value` you pass, or the first option when `value` is unset, and reports a choice through `onValueChange`. Store that value and pass it back as `value`, or the toggle doesn't move.
+ChoiceSwitch keeps the choice itself, starting from the first option. `defaultValue` starts it on the other one, and `onValueChange` reports each new choice. To hold the choice in your own state, pass `value` with `onValueChange`, as [Show what the choice changes](#show-what-the-choice-changes) does.
 
 ## When to use it
 
@@ -63,7 +57,7 @@ Use ChoiceSwitch to choose between exactly two values that both have names, such
 
 ### Show what the choice changes
 
-`value` is the chosen option's `value`, so the rest of the page can read the same state. Here the price follows the chosen list:
+`value` with `onValueChange` puts the choice in your own state, so the rest of the page can read it. Here the price follows the chosen list:
 
 ```tsx preview
 import { useState } from "react";
@@ -91,43 +85,82 @@ export default function PatternPrice() {
 }
 ```
 
-### Choose a tone
+### Stop one option being chosen
 
-`tone` sets the color the track fills with when the second option is chosen, from `primary`, the default, to `info`. With the first option chosen, the track stays gray in every tone. The `warning` tone fills with its darker text color, so the thumb still stands out against it.
+`disabled` on an option stops the reader choosing it, while the other stays available, such as a price list a seller's plan doesn't include. `disabled` on ChoiceSwitch stops both:
 
 ```tsx preview
-import { useState } from "react";
-import { ChoiceSwitch, type ChoiceSwitchTone } from "@/ui/base/choice-switch";
+import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
-function PriceToggle({ tone }: { tone: ChoiceSwitchTone }) {
-  const [price, setPrice] = useState("wholesale");
+export default function WholesaleLocked() {
   return (
-    <div className="flex items-center gap-4">
-      <span className="w-20 text-sm text-muted">{tone}</span>
-      <ChoiceSwitch
-        label={`Price, ${tone}`}
-        tone={tone}
-        options={[
-          { value: "retail", label: "Retail" },
-          { value: "wholesale", label: "Wholesale" },
-        ]}
-        value={price}
-        onValueChange={setPrice}
-      />
-    </div>
+    <ChoiceSwitch
+      label="Price"
+      options={[
+        { value: "retail", label: "Retail" },
+        { value: "wholesale", label: "Wholesale", disabled: true },
+      ]}
+    />
   );
 }
+```
+
+### Show a choice the reader can't change
+
+`readOnly` keeps both options focusable and readable, but stops the reader changing the choice, such as an order already placed. The group sets `aria-readonly`, and screen readers say "read only":
+
+```tsx preview
+import { ChoiceSwitch } from "@/ui/base/choice-switch";
+
+export default function PlacedOrder() {
+  return (
+    <ChoiceSwitch
+      label="Delivery"
+      readOnly
+      defaultValue="courier"
+      options={[
+        { value: "pickup", label: "Pick up at the market" },
+        { value: "courier", label: "Courier" },
+      ]}
+    />
+  );
+}
+```
+
+Unlike `disabled`, a read-only ChoiceSwitch keeps its normal look and stays in the Tab order.
+
+### Choose a tone
+
+`tone` sets the color the track fills with when the second option is chosen, from `primary`, the default, to `info`. With the first option chosen, the track stays gray in every tone. The `warning` tone fills with its darker text color, so the thumb still stands out against it:
+
+```tsx preview
+import { ChoiceSwitch, type ChoiceSwitchTone } from "@/ui/base/choice-switch";
+
+const TONES: ChoiceSwitchTone[] = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+];
 
 export default function Tones() {
   return (
-    <div className="grid gap-3">
-      <PriceToggle tone="primary" />
-      <PriceToggle tone="secondary" />
-      <PriceToggle tone="neutral" />
-      <PriceToggle tone="success" />
-      <PriceToggle tone="warning" />
-      <PriceToggle tone="danger" />
-      <PriceToggle tone="info" />
+    <div className="grid justify-items-start gap-3">
+      {TONES.map((tone) => (
+        <ChoiceSwitch
+          key={tone}
+          label={`Price, ${tone}`}
+          tone={tone}
+          defaultValue="wholesale"
+          options={[
+            { value: "retail", label: "Retail" },
+            { value: "wholesale", label: "Wholesale" },
+          ]}
+        />
+      ))}
     </div>
   );
 }
@@ -135,38 +168,27 @@ export default function Tones() {
 
 ### Set the size
 
-`size` sets the track, thumb and option labels together, from `xs` to `3xl`. It defaults to `md`.
+`size` sets the track, thumb and option labels together, from `xs` to `3xl`. It defaults to `md`:
 
 ```tsx preview
-import { useState } from "react";
 import { ChoiceSwitch, type ChoiceSwitchSize } from "@/ui/base/choice-switch";
 
-function PriceToggle({ size }: { size: ChoiceSwitchSize }) {
-  const [price, setPrice] = useState("retail");
-  return (
-    <ChoiceSwitch
-      label={`Price, ${size}`}
-      size={size}
-      options={[
-        { value: "retail", label: "Retail" },
-        { value: "wholesale", label: "Wholesale" },
-      ]}
-      value={price}
-      onValueChange={setPrice}
-    />
-  );
-}
+const SIZES: ChoiceSwitchSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 
 export default function Sizes() {
   return (
     <div className="grid justify-items-start gap-3">
-      <PriceToggle size="xs" />
-      <PriceToggle size="sm" />
-      <PriceToggle size="md" />
-      <PriceToggle size="lg" />
-      <PriceToggle size="xl" />
-      <PriceToggle size="2xl" />
-      <PriceToggle size="3xl" />
+      {SIZES.map((size) => (
+        <ChoiceSwitch
+          key={size}
+          label={`Price, ${size}`}
+          size={size}
+          options={[
+            { value: "retail", label: "Retail" },
+            { value: "wholesale", label: "Wholesale" },
+          ]}
+        />
+      ))}
     </div>
   );
 }
@@ -174,14 +196,12 @@ export default function Sizes() {
 
 ### Submit the choice with a form
 
-`name` sets the radios' shared name, so a form submits the chosen option's `value` under it. Without `name`, the radios share an id from `useId`, and the form submits the value under that id.
+`name` sets the radios' shared name, and a form submits the chosen option's `value` under it. Without `name`, the radios share an id from React's `useId`, and the form submits the value under that id.
 
 ```tsx preview
-import { useState } from "react";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
 export default function DeliveryForm() {
-  const [delivery, setDelivery] = useState("pickup");
   return (
     <form>
       <ChoiceSwitch
@@ -191,8 +211,6 @@ export default function DeliveryForm() {
           { value: "pickup", label: "Pick up at the market" },
           { value: "courier", label: "Courier" },
         ]}
-        value={delivery}
-        onValueChange={setDelivery}
       />
     </form>
   );
@@ -201,14 +219,14 @@ export default function DeliveryForm() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first option sits at the right and the second at the left. The thumb sits at the right while the first option is chosen, and slides left for the second. This example uses Arabic labels ("Retail" and "Wholesale", in a group named "Price"), with `lang="ar"` so screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the first option sits at the right and the second at the left. The thumb sits at the right while the first option is chosen, and slides left for the second.
+
+This example's Arabic labels say "Retail" and "Wholesale", in a group named "Price", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
-import { useState } from "react";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
 export default function RightToLeft() {
-  const [price, setPrice] = useState("retail");
   return (
     <div dir="rtl" lang="ar">
       <ChoiceSwitch
@@ -217,15 +235,12 @@ export default function RightToLeft() {
           { value: "retail", label: "التجزئة" },
           { value: "wholesale", label: "الجملة" },
         ]}
-        value={price}
-        onValueChange={setPrice}
       />
     </div>
   );
 }
 
 export function English() {
-  const [price, setPrice] = useState("retail");
   return (
     <div>
       <ChoiceSwitch
@@ -234,8 +249,6 @@ export function English() {
           { value: "retail", label: "Retail" },
           { value: "wholesale", label: "Wholesale" },
         ]}
-        value={price}
-        onValueChange={setPrice}
       />
     </div>
   );
@@ -247,17 +260,18 @@ export function English() {
 ChoiceSwitch handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
 - It renders a `role="radiogroup"` named by `label`, with two native radios inside. Screen readers announce a group of two options and which one is chosen, not a switch that's on or off.
-- Each option's text is a `<label>` for its radio, so clicking it chooses that option. Clicking the track chooses the other one.
+- Each option's text is a `<label>` for its radio, and clicking it chooses that option. Clicking the track chooses the other one.
 - The track and thumb are hidden from screen readers and can't take focus, so the radios are the only controls.
 - The thumb's side shows which option is chosen, so the choice never rests on color alone. The thumb stands out from the gray track and every tone's fill by at least 3:1.
-- In forced colors mode, the track takes an outline and the thumb a system color, so the thumb's side still shows the choice.
-- `disabled` disables both radios. Screen readers still read which option is chosen.
+- In forced colors mode, the track takes an outline and the thumb a system color, and the thumb's side still shows the choice.
+- `disabled` disables both radios, or one option's radio when set on that option. Screen readers still read which option is chosen.
+- `readOnly` sets `aria-readonly` on the group and blocks clicks and the arrow keys from changing the choice.
 - The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the focused option's label on keyboard focus.
 
 Your part:
 
 - Write a `label` that names the choice, such as "Price". It isn't shown, so place the toggle beside a heading or text that says what it chooses.
-- Store the value `onValueChange` reports and pass it back as `value`.
+- When you pass `value`, store what `onValueChange` reports and pass it back, or the toggle doesn't move.
 
 ### Keyboard
 
@@ -270,16 +284,10 @@ These keys come from the browser's radios:
 
 ## Styling
 
-`className` adds your classes to the group holding both options and the track, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Every other `<div>` prop, `ref` included, goes on the group too. Here `gap-4` adds space between the labels and the track:
+`className` adds your classes to the group holding both options and the track, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `ref` and every other `<div>` prop go on the group too. Here `gap-4` adds space between the labels and the track:
 
 ```tsx
-<ChoiceSwitch
-  className="gap-4"
-  label="Price"
-  options={options}
-  value={price}
-  onValueChange={setPrice}
-/>
+<ChoiceSwitch className="gap-4" label="Price" options={options} />
 ```
 
 To change every ChoiceSwitch, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space out the letters of each option:
@@ -290,7 +298,7 @@ To change every ChoiceSwitch, target its parts in your `overrides.css`; [Slots](
 }
 ```
 
-ChoiceSwitch is your own file in `ui/base/choice-switch.tsx`, so you can also edit it directly. To change ChoiceSwitch for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+ChoiceSwitch is your own file in `ui/base/choice-switch.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -304,7 +312,7 @@ ChoiceSwitch is your own file in `ui/base/choice-switch.tsx`, so you can also ed
 
 ### Tokens
 
-ChoiceSwitch reads these tokens from your [theme](/docs/theming/themes). The filled track shows the `primary` tone; the other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+ChoiceSwitch reads these tokens from your [theme](/docs/theming/themes). The filled track shows the `primary` tone. The other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
 
 | Token                                                   | Used for                                                |
 | ------------------------------------------------------- | ------------------------------------------------------- |

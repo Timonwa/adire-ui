@@ -36,6 +36,23 @@ const SIZES: Record<
   "3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
 };
 
+/** The values of `resize`: which way the reader can drag the field's corner to resize it. */
+export const TEXTAREA_RESIZES = [
+  "vertical",
+  "none",
+  "horizontal",
+  "both",
+] as const;
+/** A value of `resize`: `vertical`, `none`, `horizontal` or `both`. */
+export type TextareaResize = (typeof TEXTAREA_RESIZES)[number];
+
+const RESIZE_CLASSES: Record<TextareaResize, string> = {
+  vertical: "resize-y",
+  none: "resize-none",
+  horizontal: "resize-x",
+  both: "resize",
+};
+
 /** The props Textarea takes besides its name, plus every `<textarea>` attribute. */
 export interface TextareaBaseProps extends Omit<
   ComponentProps<"textarea">,
@@ -43,7 +60,7 @@ export interface TextareaBaseProps extends Omit<
 > {
   /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. */
+  /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the padding and text size together. The height comes from `rows`, or from the content with `autoGrow`. */
   size?: TextareaSize;
@@ -53,6 +70,13 @@ export interface TextareaBaseProps extends Omit<
   maxRows?: number;
   /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
   showCount?: boolean;
+  /**
+   * Which way the reader can drag the field's corner to resize it. `autoGrow` turns the handle off.
+   * @default "vertical"
+   */
+  resize?: TextareaResize;
+  /** Classes for the field's outer box, which holds the label, the textarea and the hints. `className` styles the textarea itself. */
+  wrapperClassName?: string;
 }
 
 /**
@@ -87,6 +111,8 @@ export function Textarea({
   autoGrow = false,
   maxRows,
   showCount = false,
+  resize: resizeDirection = "vertical",
+  wrapperClassName,
   className,
   id,
   disabled,
@@ -104,9 +130,11 @@ export function Textarea({
   const fieldId = id ?? autoId;
   const descriptionId = `${fieldId}-description`;
   const errorId = `${fieldId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const countId = `${fieldId}-count`;
   const sizes = SIZES[size];
-  const hasHelper = Boolean(error || description);
+  const hasHelper = Boolean(errorText || description);
   const ref = useRef<HTMLTextAreaElement>(null);
   const mergedRef = useMergedRefs(ref, callerRef);
   const [typedLength, setLength] = useState(
@@ -139,12 +167,16 @@ export function Textarea({
   const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
     showCount ? countId : undefined,
   );
 
   return (
-    <span className={cn("block", disabled && "opacity-70")}>
+    <span
+      /* The field's outer box: its label, the textarea and its hints. It takes `wrapperClassName`. */
+      data-slot="textarea-field"
+      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+    >
       {label && (
         <label
           /* The visible label above the field. */
@@ -182,7 +214,7 @@ export function Textarea({
         className={cn(
           "block w-full",
           sizes.field,
-          autoGrow && "resize-none",
+          autoGrow ? "resize-none" : RESIZE_CLASSES[resizeDirection],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}
@@ -206,18 +238,15 @@ export function Textarea({
                 {description}
               </span>
             )}
-            {error && (
-              /* An error that appears after submit must announce itself. The
-							   hint stays put: the rule it states is what the reader needs
-							   most while fixing the error. */
+            {errorText && (
+              /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
               <span
                 /* The error message under the hint. */
                 data-slot="textarea-error"
                 id={errorId}
-                role="alert"
                 className="text-danger-text"
               >
-                {error}
+                {errorText}
               </span>
             )}
           </span>

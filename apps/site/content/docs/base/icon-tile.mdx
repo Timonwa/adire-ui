@@ -28,7 +28,7 @@ Import IconTile from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { IconTile } from "@/ui/base/icon-tile";
 ```
 
-Pass the icon as `children`. IconTile sizes any `svg` inside it to match `size`, so pass the icon without a size class:
+Pass the icon as `children`. IconTile sizes any `<svg>` inside it to match `size`, so pass the icon without a size class:
 
 ```tsx
 <IconTile tone="success">
@@ -36,11 +36,11 @@ Pass the icon as `children`. IconTile sizes any `svg` inside it to match `size`,
 </IconTile>
 ```
 
-IconTile renders a `<span>` that screen readers skip, since the icon usually sits beside text that says the same thing. Pass `label` when the icon means something on its own. The examples use icons from `lucide-react`, and any icon that renders an `svg` works the same way.
+IconTile renders a `<span>` that screen readers skip, since the icon usually sits beside text that says the same thing. Pass `label` when the icon means something on its own. The examples use icons from `lucide-react`; any icon that renders an `<svg>` works the same way.
 
 ## When to use it
 
-Use IconTile to set an icon apart, such as at the start of each row in a feature list. It also suits the top of a stat card. These do nearby jobs:
+Use IconTile to set an icon apart, such as at the start of each row in a feature list or at the top of a stat card. These do nearby jobs:
 
 - **[Badge](/docs/base/badge)** shows a short text label, such as a status or a count.
 - **[IconButton](/docs/base/icon-button)** is an icon the reader presses to run an action.
@@ -50,106 +50,87 @@ Use IconTile to set an icon apart, such as at the start of each row in a feature
 
 ### Choose a variant
 
-`variant` sets how the tile is painted: `solid` fills it, `soft` tints it and `outline` draws its border. It defaults to `soft`.
+`variant` sets how the tile is painted:
+
+- `solid` fills it with the tone's color.
+- `surface` tints it and draws a border in the tone's color.
+- `soft`, the default, tints it.
+- `outline` draws only the border.
 
 ```tsx preview
 import { Palette } from "lucide-react";
-import { IconTile } from "@/ui/base/icon-tile";
+import { ICON_TILE_VARIANTS, IconTile } from "@/ui/base/icon-tile";
 
 export default function Variants() {
   return (
-    <>
-      <IconTile variant="solid">
-        <Palette />
-      </IconTile>
-      <IconTile variant="soft">
-        <Palette />
-      </IconTile>
-      <IconTile variant="outline">
-        <Palette />
-      </IconTile>
-    </>
+    <div className="flex flex-wrap gap-2">
+      {ICON_TILE_VARIANTS.map((variant) => (
+        <IconTile key={variant} variant={variant}>
+          <Palette />
+        </IconTile>
+      ))}
+    </div>
   );
 }
 ```
 
 ### Choose a tone
 
-`tone` picks the color of the tile and the icon, from `primary`, the default, to `info`. Every variant takes every tone.
+`tone` picks the color of the tile and the icon, from `primary`, the default, to `info`. Every variant takes every tone:
 
 ```tsx preview
 import { Palette } from "lucide-react";
-import { IconTile } from "@/ui/base/icon-tile";
+import { IconTile, type IconTileTone } from "@/ui/base/icon-tile";
+
+const TONES: IconTileTone[] = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+];
 
 export default function Tones() {
   return (
-    <>
-      <IconTile tone="primary">
-        <Palette />
-      </IconTile>
-      <IconTile tone="secondary">
-        <Palette />
-      </IconTile>
-      <IconTile tone="neutral">
-        <Palette />
-      </IconTile>
-      <IconTile tone="success">
-        <Palette />
-      </IconTile>
-      <IconTile tone="warning">
-        <Palette />
-      </IconTile>
-      <IconTile tone="danger">
-        <Palette />
-      </IconTile>
-      <IconTile tone="info">
-        <Palette />
-      </IconTile>
-    </>
+    <div className="flex flex-wrap gap-2">
+      {TONES.map((tone) => (
+        <IconTile key={tone} tone={tone}>
+          <Palette />
+        </IconTile>
+      ))}
+    </div>
   );
 }
 ```
 
 ### Set the size
 
-`size` sets the tile's size and the icon's together, from `xs` to `3xl`. It defaults to `md`.
+`size` sets the tile's size and the icon's together, from `xs` to `3xl`. It defaults to `md`:
 
 ```tsx preview
 import { Palette } from "lucide-react";
-import { IconTile } from "@/ui/base/icon-tile";
+import { IconTile, type IconTileSize } from "@/ui/base/icon-tile";
+
+const SIZES: IconTileSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 
 export default function Sizes() {
   return (
-    <>
-      <IconTile size="xs">
-        <Palette />
-      </IconTile>
-      <IconTile size="sm">
-        <Palette />
-      </IconTile>
-      <IconTile size="md">
-        <Palette />
-      </IconTile>
-      <IconTile size="lg">
-        <Palette />
-      </IconTile>
-      <IconTile size="xl">
-        <Palette />
-      </IconTile>
-      <IconTile size="2xl">
-        <Palette />
-      </IconTile>
-      <IconTile size="3xl">
-        <Palette />
-      </IconTile>
-    </>
+    <div className="flex flex-wrap items-center gap-2">
+      {SIZES.map((size) => (
+        <IconTile key={size} size={size}>
+          <Palette />
+        </IconTile>
+      ))}
+    </div>
   );
 }
 ```
 
 ### Round the corners
 
-`radius` sets the corners, from `none` to `full`, a circle. It defaults to `lg`. Every step from `xs` to `3xl` is worked out from the `--radius` your [style](/docs/theming/styles) sets.
+`radius` sets the corners, from `none` to `full`, a circle. It defaults to `lg`. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
 
 ```tsx preview
 import { Palette } from "lucide-react";
@@ -157,14 +138,8 @@ import { IconTile } from "@/ui/base/icon-tile";
 
 export default function Radii() {
   return (
-    <>
+    <div className="flex flex-wrap gap-2">
       <IconTile radius="none">
-        <Palette />
-      </IconTile>
-      <IconTile radius="xs">
-        <Palette />
-      </IconTile>
-      <IconTile radius="sm">
         <Palette />
       </IconTile>
       <IconTile radius="md">
@@ -176,23 +151,17 @@ export default function Radii() {
       <IconTile radius="xl">
         <Palette />
       </IconTile>
-      <IconTile radius="2xl">
-        <Palette />
-      </IconTile>
-      <IconTile radius="3xl">
-        <Palette />
-      </IconTile>
       <IconTile radius="full">
         <Palette />
       </IconTile>
-    </>
+    </div>
   );
 }
 ```
 
 ### Lead a line of text
 
-Put IconTile before the text it marks, as in a feature list. The text says what the icon means, so leave out `label` and screen readers skip the tile.
+Put IconTile before the text it marks, as in a feature list. The text says what the icon means, so leave out `label`, and screen readers skip the tile:
 
 ```tsx preview
 import { Droplets, Truck } from "lucide-react";
@@ -220,7 +189,7 @@ export default function FeatureRows() {
 
 ### Name an icon that stands alone
 
-`label` gives the tile an accessible name, for an icon with no text beside it that says the same thing. With `label`, IconTile has `role="img"`, so a screen reader reads it as an image with that name.
+`label` gives the tile an accessible name, for an icon with no text beside it that says the same thing. With `label`, IconTile has `role="img"`, and a screen reader reads it as an image with that name:
 
 ```tsx preview
 import { BadgeCheck } from "lucide-react";
@@ -240,7 +209,9 @@ export default function Labeled() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, an IconTile that leads a line sits to the right of the text. The tile itself doesn't mirror, and neither does the icon, so give an icon that points a direction `rtl:-scale-x-100`. This example uses Arabic text ("Dyed by hand in natural indigo"), with `lang="ar"` so screen readers pronounce it in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, an IconTile that leads a line sits to the right of the text. The tile doesn't mirror, and neither does the icon, so give an icon that points a way `rtl:-scale-x-100`.
+
+This example's Arabic text says "Dyed by hand in natural indigo", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Droplets } from "lucide-react";
@@ -273,15 +244,15 @@ export function English() {
 
 IconTile handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- Without `label`, the tile and its icon have `aria-hidden`, so the icon isn't read beside text that says the same thing.
-- With `label`, the tile has `role="img"` and an `aria-label` of `label`, so a screen reader reads it as one image with that name.
+- Without `label`, the tile and its icon have `aria-hidden`, and the icon isn't read beside text that says the same thing.
+- With `label`, the tile has `role="img"` and an `aria-label` of `label`, and a screen reader reads it as one image with that name.
 - [`adire-ui check contrast`](/docs/cli/check) checks each tone's color against its fill, in light and dark.
 
 Your part:
 
 - Pass `label` when the icon means something the text around it doesn't say, such as a verified mark.
 - Write a `label` that says what the icon means, such as "Verified seller", not what it shows, such as "Check mark".
-- Don't put a link or a button inside IconTile: it's hidden from screen readers or read as an image, so a control inside it can't be reached.
+- Don't put a link or a button inside IconTile. It's hidden from screen readers or read as an image, so a control inside it can't be reached.
 
 IconTile takes no keyboard input and isn't focusable. For an icon the reader presses, use [IconButton](/docs/base/icon-button).
 
@@ -303,7 +274,7 @@ To change every icon tile, target its slot in your `overrides.css`; [Slots](#slo
 }
 ```
 
-IconTile is your own file in `ui/base/icon-tile.tsx`, so you can also edit it directly. To change IconTile for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+IconTile is your own file in `ui/base/icon-tile.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -317,16 +288,16 @@ IconTile is your own file in `ui/base/icon-tile.tsx`, so you can also edit it di
 
 ### Tokens
 
-IconTile reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone; the other tones read their own roles, such as `--success`, `--on-success`, `--success-soft` and `--success-text`. The `neutral` tone reads `--neutral-soft` and `--text` for `soft`, and `--border-strong` for `outline`. The [Token reference](/docs/theming/tokens) lists every token.
+IconTile reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--success`, `--on-success`, `--success-soft` and `--success-text`, and `neutral` reads `--neutral-soft`, `--text` and `--border-strong`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token           | Used for                                              |
-| --------------- | ----------------------------------------------------- |
-| `--accent`      | The `solid` fill and the `outline` border             |
-| `--on-accent`   | The icon on the `solid` fill                          |
-| `--accent-soft` | The `soft` fill                                       |
-| `--accent-text` | The icon in the `soft` and `outline` variants         |
-| `--radius`      | The corners at every `radius` step from `xs` to `3xl` |
-| `--density`     | The tile's size and the icon's at each `size`         |
+| Token           | Used for                                                    |
+| --------------- | ----------------------------------------------------------- |
+| `--accent`      | The `solid` fill, and the border of `surface` and `outline` |
+| `--on-accent`   | The icon on the `solid` fill                                |
+| `--accent-soft` | The `surface` and `soft` fill                               |
+| `--accent-text` | The icon in the `surface`, `soft` and `outline` variants    |
+| `--radius`      | The corners at every `radius` step from `xs` to `3xl`       |
+| `--density`     | The tile's size and the icon's at each `size`               |
 
 ### Types and exports
 

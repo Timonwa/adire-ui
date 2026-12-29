@@ -100,7 +100,7 @@ The shared hooks and constants these rules name, with their files, are listed in
   - Base can't import from composites, so a labeled `Spinner` does the same with its own effect.
   - Put only the words inside the region. A panel's actions and a toast's buttons sit outside it.
   - Never nest live regions. The `Toaster` stack is a labeled `role="region"` that isn't live, and each toast inside is `role="status"`.
-- **Announce politely by default.** Interrupt only for what must interrupt. `Alert` maps its `live` prop through `LIVE_ROLES` in `scales.ts` (`off`, `polite` as `status`, `assertive` as `alert`). It defaults to `off`, which suits a message already present on load, and to `assertive` for a `danger` alert that scrolls into view.
+- **Announce politely by default.** Interrupt only for what must interrupt. `Alert` maps its `live` prop through `LIVE_ROLES` in `scales.ts` (`off`, `polite` as `status`, `assertive` as `alert`). It defaults to `off`, which suits a message already present on load, and to `assertive` for a `danger` alert with `reveal`, which scrolls it into view.
 - **Announce a list's result after a search, filter or page change** through `DataTableAnnouncer` (`role="status"`), so the user hears the count without leaving the search field.
 - **Tie a field error to its control.** Render the error after the description, add its id to `aria-describedby`, and set `aria-invalid` on the control.
   - Style the error state with the `aria-invalid:` variant, not the `error` prop, so a form library that sets only the attribute gets the same look (`input.tsx`).

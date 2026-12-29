@@ -12,6 +12,8 @@ const {
   Disabled,
   NamedByAriaLabel,
   DescriptionWithAriaLabel,
+  ReadOnly,
+  WithError,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -43,7 +45,7 @@ it("reads the role, the name and the state, then the label once more", async () 
 it("reads the description after the name, never inside it", async () => {
   const [control] = await readStory(<WithDescription />);
   await expect(control).toBe(
-    "checkbox, Notify me about new workshops, We only send one digest per week — no marketing., not checked",
+    "checkbox, Notify me about new workshops, We only send one digest per week, and no marketing., not checked",
   );
 });
 
@@ -70,4 +72,18 @@ it("reads an aria-label as the name of a bare box, with nothing else", async () 
   await expect(readStory(<DescriptionWithAriaLabel />)).resolves.toEqual([
     "checkbox, Standalone, not checked",
   ]);
+});
+
+it("reads a read-only checkbox as read only", async () => {
+  await virtual.start({ container: await render(<ReadOnly />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+    "checkbox, Email me when a palette is published, checked, read only",
+  );
+});
+
+it("reads the error as the description and marks the box invalid", async () => {
+  await virtual.start({ container: await render(<WithError />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+    "checkbox, I accept the terms, Tick the box to accept the terms., not checked, invalid, required",
+  );
 });

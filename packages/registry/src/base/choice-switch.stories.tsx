@@ -42,7 +42,25 @@ const meta = {
     disabled: {
       control: "boolean",
       description:
-        "Stops both options from being chosen, and takes them out of the Tab order.",
+        "Stops both options from being chosen, and takes them out of the Tab order",
+    },
+    value: {
+      control: false,
+      description: "The chosen option's value, to control the choice",
+    },
+    defaultValue: {
+      control: "text",
+      description:
+        "The option chosen at first, when you don't control the choice",
+    },
+    readOnly: {
+      control: "boolean",
+      description:
+        "Keeps both options focusable and readable but stops the reader changing the choice",
+    },
+    onValueChange: {
+      control: false,
+      description: "Called with an option's value when it's chosen",
     },
   },
 } satisfies Meta<typeof ChoiceSwitch>;
@@ -132,6 +150,26 @@ export const Disabled: Story = {
       await expect(radio).toBeDisabled();
     }
   },
+};
+
+/** No state of your own: the switch keeps its choice, starting from `defaultValue`. */
+export const Uncontrolled: Story = {
+  args: { defaultValue: "list" },
+};
+
+/** One option unavailable while the other stays open, such as a view a plan doesn't include. */
+export const OneOptionDisabled: Story = {
+  args: {
+    options: [
+      { value: "grid", label: "Grid" },
+      { value: "list", label: "List", disabled: true },
+    ],
+  },
+};
+
+/** A choice the reader can see but not change. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultValue: "list" },
 };
 
 /* ── Accessibility ────────────────────────────────────────────────────────────
@@ -285,6 +323,51 @@ export const ThumbStandsOutFromTheTrack: Story = {
       })
       .filter((result) => Number.parseFloat(result.split(" ")[1]!) < 3);
     await expect(low).toEqual([]);
+  },
+};
+
+/**
+ * Uncontrolled, choosing an option moves the selection and reports it, with no `value`
+ * held by the app.
+ */
+export const UncontrolledChooses: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
+    await expect(args.onValueChange).toHaveBeenCalledWith("list");
+  },
+};
+
+/** A read-only switch keeps its choice when the other label or the track is clicked. */
+export const ReadOnlyKeepsTheChoice: Story = {
+  args: { readOnly: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radiogroup")).toHaveAttribute(
+      "aria-readonly",
+      "true",
+    );
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Option values with spaces still tie each label to its radio, since ids come from `useId`. */
+export const ValuesWithSpaces: Story = {
+  args: {
+    options: [
+      { value: "retail price", label: "Retail" },
+      { value: "wholesale price", label: "Wholesale" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Wholesale"));
+    await expect(
+      canvas.getByRole("radio", { name: "Wholesale" }),
+    ).toBeChecked();
   },
 };
 

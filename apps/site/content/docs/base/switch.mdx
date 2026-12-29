@@ -1,6 +1,6 @@
 ---
 title: "Switch"
-description: "Turns one setting on or off, with a native checkbox drawn as a track and thumb, a label, an optional description and a tone."
+description: "Turns one setting on or off, with a native checkbox drawn as a track and thumb, a label, an optional description and error, and a tone."
 ---
 
 ```tsx preview
@@ -33,7 +33,7 @@ Pass the setting's name as `label`, and read the new state from `onChange`, as y
 />
 ```
 
-Switch renders an `<input type="checkbox">` with `role="switch"`, so `checked`, `defaultChecked`, `onChange`, `name` and `ref` work as they do on a checkbox. Pass `defaultChecked` instead of `checked` to let the browser hold the state.
+Switch renders an `<input type="checkbox">` with `role="switch"`, so `checked`, `defaultChecked`, `onChange`, `name` and `ref` work as they do on a checkbox. Pass `defaultChecked` in place of `checked` to let the browser hold the state.
 
 ## When to use it
 
@@ -66,7 +66,7 @@ export default function WeeklyDigest() {
 
 ### Put the label first
 
-`labelPlacement="start"` puts the label before the switch, for a list of settings. Add `w-full` through `className` to push the switch to the far end of the row. Only the visual order changes, so keyboard focus and screen readers still meet the switch first.
+`labelPlacement="start"` puts the label before the switch, for a list of settings. Add `w-full` through `className` to push the switch to the far end of the row:
 
 ```tsx preview
 import { Switch } from "@/ui/base/switch";
@@ -91,53 +91,11 @@ export default function SettingsRows() {
 }
 ```
 
-### Choose a tone
-
-`tone` sets the color the track fills with when the switch is on, from `primary`, the default, to `info`. The `warning` tone fills with its darker text color, so the thumb still stands out against it.
-
-```tsx preview
-import { Switch } from "@/ui/base/switch";
-
-export default function Tones() {
-  return (
-    <div className="grid gap-3">
-      <Switch tone="primary" label="Primary" defaultChecked />
-      <Switch tone="secondary" label="Secondary" defaultChecked />
-      <Switch tone="neutral" label="Neutral" defaultChecked />
-      <Switch tone="success" label="Success" defaultChecked />
-      <Switch tone="warning" label="Warning" defaultChecked />
-      <Switch tone="danger" label="Danger" defaultChecked />
-      <Switch tone="info" label="Info" defaultChecked />
-    </div>
-  );
-}
-```
-
-### Set the size
-
-`size` sets the track, thumb, label and description sizes together, from `xs` to `3xl`. It defaults to `md`.
-
-```tsx preview
-import { Switch } from "@/ui/base/switch";
-
-export default function Sizes() {
-  return (
-    <div className="grid gap-3">
-      <Switch size="xs" label="xs" defaultChecked />
-      <Switch size="sm" label="sm" defaultChecked />
-      <Switch size="md" label="md" defaultChecked />
-      <Switch size="lg" label="lg" defaultChecked />
-      <Switch size="xl" label="xl" defaultChecked />
-      <Switch size="2xl" label="2xl" defaultChecked />
-      <Switch size="3xl" label="3xl" defaultChecked />
-    </div>
-  );
-}
-```
+Only the order on screen changes. Keyboard focus and screen readers still meet the switch first.
 
 ### Control the switch yourself
 
-`checked` with `onChange` makes Switch controlled, so your code holds the state and acts on it. Read the new state from `event.target.checked`:
+`checked` with `onChange` makes Switch controlled: your code holds the state and acts on it. Read the new state from `event.target.checked`:
 
 ```tsx preview
 import { useState } from "react";
@@ -160,9 +118,114 @@ export default function ShopOpen() {
 }
 ```
 
+### Show an error
+
+`error` shows a message under the description and outlines the track in your theme's danger color. It sets `aria-invalid` on the switch, and screen readers read the message after its name, as part of its description:
+
+```tsx preview
+import { Switch } from "@/ui/base/switch";
+
+export default function ListingError() {
+  return (
+    <Switch
+      label="Share my dye works with buyers"
+      error="Turn this on to list your cloth at the market."
+    />
+  );
+}
+```
+
+The message doesn't announce itself when it appears. When the reader submits a form with errors, move focus to the first invalid field or to an error summary, and screen readers read it then.
+
+### Show a setting the reader can't change
+
+`readOnly` keeps the switch focusable and readable, but stops the reader flipping it, such as for a setting their plan doesn't allow. A native checkbox ignores `readOnly`, so Switch blocks the change itself. It sets `aria-readonly`, and screen readers say "read only":
+
+```tsx preview
+import { Switch } from "@/ui/base/switch";
+
+export default function PlanSetting() {
+  return (
+    <Switch
+      label="Show my dye works in the market directory"
+      description="Included with every plan."
+      readOnly
+      defaultChecked
+    />
+  );
+}
+```
+
+Unlike `disabled`, a read-only switch keeps its normal look, stays in the Tab order and still submits its value.
+
+### Add an icon to the thumb
+
+`thumbIcon` puts an icon inside the thumb, such as a check that shows the switch is on. Switch sizes it to the thumb. Add `aria-hidden` to it, since screen readers already announce whether the switch is on. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
+
+```tsx preview
+import { Check } from "lucide-react";
+import { Switch } from "@/ui/base/switch";
+
+export default function WithThumbIcon() {
+  return (
+    <Switch
+      label="Weekly digest"
+      thumbIcon={<Check aria-hidden />}
+      defaultChecked
+    />
+  );
+}
+```
+
+The icon shows in both states. To show it only while the switch is on, render it from your own state.
+
+### Choose a tone
+
+`tone` sets the color the track fills with when the switch is on, from `primary`, the default, to `info`. The `warning` tone fills with its darker text color, so the thumb still stands out against it:
+
+```tsx preview
+import { Switch } from "@/ui/base/switch";
+
+export default function Tones() {
+  return (
+    <div className="grid gap-3">
+      <Switch tone="primary" label="Primary" defaultChecked />
+      <Switch tone="secondary" label="Secondary" defaultChecked />
+      <Switch tone="neutral" label="Neutral" defaultChecked />
+      <Switch tone="success" label="Success" defaultChecked />
+      <Switch tone="warning" label="Warning" defaultChecked />
+      <Switch tone="danger" label="Danger" defaultChecked />
+      <Switch tone="info" label="Info" defaultChecked />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the track, thumb, label and description sizes together, from `xs` to `3xl`. It defaults to `md`:
+
+```tsx preview
+import { Switch } from "@/ui/base/switch";
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-3">
+      <Switch size="xs" label="xs" defaultChecked />
+      <Switch size="sm" label="sm" defaultChecked />
+      <Switch size="md" label="md" defaultChecked />
+      <Switch size="lg" label="lg" defaultChecked />
+      <Switch size="xl" label="xl" defaultChecked />
+      <Switch size="2xl" label="2xl" defaultChecked />
+      <Switch size="3xl" label="3xl" defaultChecked />
+    </div>
+  );
+}
+```
+
 ### Submit it with a form
 
-`name` submits the switch with its form, as a checkbox does: while the switch is on, the form sends its `value`, which is `on` unless you set one. `required` adds an asterisk after the label, hidden from screen readers, and the browser reports the switch as required. Use it for a switch the reader must turn on before they submit, such as accepting a policy.
+`name` submits the switch with its form, as a checkbox does. While the switch is on, the form sends its `value`, which is `on` unless you set one. `required` stops the form from submitting until the switch is on, such as for accepting a policy, and adds an asterisk after the label that screen readers skip:
 
 ```tsx preview
 import { Switch } from "@/ui/base/switch";
@@ -178,7 +241,7 @@ export default function AcceptPolicy() {
 
 ### Name a switch without a visible label
 
-Leave out `label` and pass `aria-label` when the setting's name is already on screen, such as in a list of patterns. Write the `aria-label` so it names the setting on its own, since a screen reader may read it without the text beside it.
+Leave out `label` and pass `aria-label` when the setting's name is already on screen, such as in a list of patterns. Write the `aria-label` so it names the setting on its own; a screen reader may read it without the text beside it.
 
 ```tsx preview
 import { Switch } from "@/ui/base/switch";
@@ -195,7 +258,9 @@ export default function ListInShop() {
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the thumb starts at the right end of the track and slides left when the switch is on. The label sits to the left of the switch, and `labelPlacement="start"` puts it on the right. This example uses Arabic labels ("New pattern alerts" and "Weekly digest") and an Arabic description ("Every Monday"). `lang="ar"` makes screen readers pronounce them in Arabic. Its `English` export is the same layout in English, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the thumb starts at the right end of the track and slides left when the switch is on. The label sits to the left of the switch, and `labelPlacement="start"` puts it on the right.
+
+This example's Arabic labels say "New pattern alerts" and "Weekly digest", and its description says "Every Monday", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Switch } from "@/ui/base/switch";
@@ -227,14 +292,14 @@ export function English() {
 
 Switch handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<input type="checkbox">` with `role="switch"`, so screen readers announce it as a switch with its state. The browser gives it focus and the <kbd>Space</kbd> key.
+- It renders a native `<input type="checkbox">` with `role="switch"`, and screen readers announce it as a switch with its state. The browser gives it focus and the <kbd>Space</kbd> key.
 - Its type takes a `label` or an `aria-label`, so TypeScript rejects a switch with no name.
-- The `<label>` holds only the label text, and `description` reaches the switch through `aria-describedby`, after any ids you pass in `aria-describedby` yourself.
+- The `<label>` holds only the label text. The description and the error reach the switch through `aria-describedby`, after any ids you pass yourself, and `error` sets `aria-invalid`.
 - `required` sets the native attribute, which screen readers announce. The asterisk beside the label is hidden from them.
+- `readOnly` sets `aria-readonly` and blocks a click, a click on the label and <kbd>Space</kbd> from flipping the switch.
 - Clicking the label flips the switch. A switch with no visible label sits in a `<label>` that grows its hit area to at least 24 by 24 pixels.
 - The thumb's side shows whether the switch is on, so the state never rests on color alone. The thumb stands out from every tone's fill by at least 3:1.
-- In forced colors mode, the track and thumb take system-color borders, so both stay visible.
-- `labelPlacement="start"` changes only the visual order, so focus order and reading order stay the same.
+- In forced colors mode, the track and thumb take system-color borders and stay visible.
 - The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the track on keyboard focus.
 
 Your part:
@@ -242,19 +307,20 @@ Your part:
 - Write a label that names the setting, such as "Weekly digest", not "On" or "Enable".
 - Pass `aria-label` to a switch with no visible `label`, naming the setting in full.
 - Apply the change as soon as `onChange` fires, since a switch reads as taking effect at once. For a choice the reader submits with a form, use [Checkbox](/docs/base/checkbox).
+- When a form has errors on submit, move focus to the first invalid field or an error summary.
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key              | What it does                                               |
-| ---------------- | ---------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the switch. A `disabled` switch is skipped. |
-| <kbd>Space</kbd> | Turns the switch on or off.                                |
+| Key              | What it does                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the switch. A `disabled` switch is skipped; a `readOnly` one isn't. |
+| <kbd>Space</kbd> | Turns the switch on or off. A `readOnly` switch stays put.                         |
 
 ## Styling
 
-`className` adds your classes to the row holding the switch and its label, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. On a switch with no visible label, it goes on the `<label>` around the track instead. Every other prop, `ref` included, goes on the `<input>`. Here `py-2` adds space above and below a row of settings:
+`className` adds your classes to the root: the row holding the switch, its label, description and error. On a switch with no visible label, the root is the `<label>` around the track. Your classes are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `ref` and every other prop go on the `<input>`. Here `py-2` adds space above and below a row of settings:
 
 ```tsx
 <Switch className="py-2" label="New pattern alerts" />
@@ -268,7 +334,7 @@ To change every switch, target its parts in your `overrides.css`; [Slots](#slots
 }
 ```
 
-Switch is your own file in `ui/base/switch.tsx`, so you can also edit it directly. To change Switch for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Switch is your own file in `ui/base/switch.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -282,20 +348,20 @@ Switch is your own file in `ui/base/switch.tsx`, so you can also edit it directl
 
 ### Tokens
 
-Switch reads these tokens from your [theme](/docs/theming/themes). The on track shows the `primary` tone; the other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+Switch reads these tokens from your [theme](/docs/theming/themes). The on track shows the `primary` tone. The other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                                         | Used for                                            |
-| --------------------------------------------- | --------------------------------------------------- |
-| `--border-strong`                             | The track when the switch is off                    |
-| `--accent`                                    | The track when the switch is on                     |
-| `--surface-raised`                            | The thumb                                           |
-| `--elevation-1`                               | The shadow under the thumb                          |
-| `--border-focus`                              | The focus ring                                      |
-| `--text`                                      | The label                                           |
-| `--muted`                                     | The description                                     |
-| `--danger`                                    | The asterisk after a `required` switch's label      |
-| `--type-root`, `--type-ratio`, `--type-floor` | The label and description text sizes at each `size` |
-| `--duration-base`, `--ease-out-expo`          | The thumb's slide and the track's change of color   |
+| Token                                         | Used for                                                   |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `--border-strong`                             | The track when the switch is off                           |
+| `--accent`                                    | The track when the switch is on                            |
+| `--surface-raised`                            | The thumb                                                  |
+| `--text`                                      | The label, and the icon in the thumb                       |
+| `--elevation-1`                               | The shadow under the thumb                                 |
+| `--border-focus`                              | The focus ring                                             |
+| `--muted`                                     | The description                                            |
+| `--danger`, `--danger-text`                   | The asterisk, the error outline and the error message      |
+| `--type-root`, `--type-ratio`, `--type-floor` | The label, description and error text sizes at each `size` |
+| `--duration-base`, `--ease-out-expo`          | The thumb's slide and the track's change of color          |
 
 ### Types and exports
 

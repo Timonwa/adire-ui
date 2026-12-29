@@ -1,13 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Tag } from "@/ui/base/tag";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { TAG_VARIANTS, Tag } from "@/ui/base/tag";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Display/Tag",
@@ -20,11 +15,28 @@ const meta = {
     radius: "lg",
   },
   argTypes: {
+    end: {
+      control: false,
+      description: "An icon after the text, before the remove button",
+    },
+    href: {
+      control: "text",
+      description: "Makes the tag's text a link to this address",
+    },
+    linkAs: {
+      control: false,
+      description:
+        'Replaces the router link for a tag with `href`, such as `"a"`',
+    },
+    disabled: {
+      control: "boolean",
+      description: "Dims the tag and disables its link and remove button",
+    },
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
+      options: [...TAG_VARIANTS],
       description:
-        "How the tag is painted: a solid fill, a tint or an outline.",
+        "How the tag is painted: a solid fill, a tint with a border, a tint or an outline",
     },
     tone: {
       control: "select",
@@ -75,7 +87,7 @@ export const VariantsAndTones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
+      {TAG_VARIANTS.map((variant) => (
         <div
           key={variant}
           style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
@@ -196,6 +208,16 @@ export const RemovingOneFromASet: Story = {
   },
 };
 
+/** A keyword whose text links to its page. */
+export const AsLink: Story = {
+  args: { href: "/patterns/indigo" },
+};
+
+/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
+export const Disabled: Story = {
+  args: { disabled: true, onRemove: fn() },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -260,6 +282,36 @@ export const RemoveHitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onRemove).toHaveBeenCalledOnce();
+  },
+};
+
+/** Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field. */
+export const BackspaceRemoves: Story = {
+  args: { onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const remove = within(canvasElement).getByRole("button", {
+      name: "Remove indigo",
+    });
+    remove.focus();
+    await userEvent.keyboard("{Backspace}");
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Delete}");
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard("a");
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** A disabled tag's remove button is disabled and its text is plain, not a link. */
+export const DisabledTagDoesNothing: Story = {
+  args: { disabled: true, href: "/patterns/indigo", onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Remove indigo" }),
+    ).toBeDisabled();
+    await expect(canvas.queryByRole("link", { name: "indigo" })).toBeNull();
+    await expect(args.onRemove).not.toHaveBeenCalled();
   },
 };
 

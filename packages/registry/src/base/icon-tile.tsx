@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
+  LABEL_SURFACE_TONE_CLASSES,
   LABEL_TONE_CLASSES,
   RADIUS_CLASSES,
   type Radius,
@@ -8,14 +9,26 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `variant`: how the tile is painted, as a fill, a tint or an outline. */
-export type IconTileVariant = "solid" | "soft" | "outline";
+/** The values of `variant`: `solid` fills the tile, `surface` tints it with a border, `soft` tints it and `outline` draws its border. */
+export const ICON_TILE_VARIANTS = [
+  "solid",
+  "surface",
+  "soft",
+  "outline",
+] as const;
+/** A value of `variant`: how the tile is painted. */
+export type IconTileVariant = (typeof ICON_TILE_VARIANTS)[number];
 /** A value of `tone`: the color family, such as `primary` or `success`. */
 export type IconTileTone = Tone;
 /** A value of `size`: the tile and the icon inside it together, from `xs` to `3xl`. */
 export type IconTileSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type IconTileRadius = Radius;
+
+const VARIANT_CLASSES: Record<IconTileVariant, Record<IconTileTone, string>> = {
+  ...LABEL_TONE_CLASSES,
+  surface: LABEL_SURFACE_TONE_CLASSES,
+};
 
 /* The icon scales with the box — any SVG child is sized, whatever its library. */
 const SIZES: Record<IconTileSize, string> = {
@@ -30,7 +43,7 @@ const SIZES: Record<IconTileSize, string> = {
 
 /** IconTile's props, plus a `<span>`'s attributes. */
 export interface IconTileProps extends ComponentProps<"span"> {
-  /** How the tile is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
+  /** How the tile is painted. `ICON_TILE_VARIANTS` describes each. */
   variant?: IconTileVariant;
   /** The color family of the tile and the icon. */
   tone?: IconTileTone;
@@ -62,7 +75,7 @@ export function IconTile({
       data-slot="icon-tile"
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
-        LABEL_TONE_CLASSES[variant][tone],
+        VARIANT_CLASSES[variant][tone],
         SIZES[size],
         RADIUS_CLASSES[radius],
         className,

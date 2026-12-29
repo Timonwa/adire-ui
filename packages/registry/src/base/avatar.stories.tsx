@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useState, type ComponentProps } from "react";
-import { Avatar } from "@/ui/base/avatar";
+import { AVATAR_TONES, Avatar } from "@/ui/base/avatar";
 import { ImageProvider } from "@/ui/base/image";
 import {
   PASSIVE_VARIANTS,
@@ -60,18 +60,19 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [
-        "auto",
-        "primary",
-        "secondary",
-        "neutral",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: [...AVATAR_TONES],
       description:
         "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color",
+    },
+    allowedTones: {
+      control: false,
+      description:
+        'The tones `tone="auto"` picks from, such as only the brand tones, so no avatar reads as a status',
+    },
+    href: {
+      control: "text",
+      description:
+        "Renders the avatar as a link to this address, such as the person's profile, through your router's link",
     },
     variant: {
       control: "select",
@@ -216,6 +217,40 @@ export const CustomFallback: Story = {
   },
 };
 
+/** `allowedTones` limits the colors `auto` picks from, here to the two brand tones. */
+export const AllowedTones: Story = {
+  args: { allowedTones: ["primary", "secondary"] },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {["Ada Lovelace", "Grace Hopper", "Alan Turing", "Mary Jackson"].map(
+        (name) => (
+          <Avatar {...args} key={name} name={name} />
+        ),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Every avatar paints a brand tint, not a status color. */
+    for (const avatar of canvas.getAllByRole("img")) {
+      await expect(avatar.className).toMatch(/bg-(accent|secondary)-soft/);
+    }
+  },
+};
+
+/** With `href`, the avatar is a link, such as to the person's profile page. */
+export const AsALink: Story = {
+  args: { href: "/dyers/ada", name: "Ada Lovelace" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Ada Lovelace" });
+    await expect(link).toHaveAttribute("href", "/dyers/ada");
+    await expect(link).toHaveTextContent("AL");
+    /* A link, not an image inside one. */
+    await expect(canvas.queryByRole("img")).toBeNull();
+  },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -315,6 +350,50 @@ export const FallbackNameCanBeTranslated: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("img", { name: "Àwòrán" })).toBeVisible();
     await expect(canvas.queryByRole("img", { name: "Avatar" })).toBeNull();
+  },
+};
+
+/** A linked avatar is in the Tab order and follows its link on Enter. */
+export const LinkTakesFocusAndEnter: Story = {
+  /* The handler stops the navigation, so the test page stays where it is. */
+  args: {
+    href: "/dyers/ada",
+    name: "Ada Lovelace",
+    onClick: fn((event: { preventDefault: () => void }) =>
+      event.preventDefault(),
+    ),
+  },
+  play: async ({ args, canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", {
+      name: "Ada Lovelace",
+    });
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * A linked avatar keeps a name even with `alt=""`, since a link with no name can't be
+ * understood. A plain avatar with `alt=""` is hidden.
+ */
+export const LinkIsAlwaysNamed: Story = {
+  args: { href: "/dyers/ada", name: "Ada Lovelace", alt: "" },
+  render: (args) => (
+    <>
+      <Avatar {...args} />
+      <Avatar name="Grace Hopper" alt="" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Ada Lovelace" }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("img", { name: "Grace Hopper" }),
+    ).toBeNull();
   },
 };
 

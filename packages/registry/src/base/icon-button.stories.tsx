@@ -37,6 +37,10 @@ const meta = {
     onClick: fn(),
   },
   argTypes: {
+    pressed: {
+      control: "boolean",
+      description: "Makes the button a toggle that stays pressed",
+    },
     label: {
       control: "text",
       description:
@@ -253,6 +257,20 @@ export const TakesTheContainerTone: Story = {
   },
 };
 
+/** A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon. */
+export const Pressed: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <IconButton size={args.size} radius={args.radius} label="Show the grid" pressed>
+        {args.children}
+      </IconButton>
+      <IconButton size={args.size} radius={args.radius} label="Show the rulers" pressed={false}>
+        {args.children}
+      </IconButton>
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -269,6 +287,20 @@ export const KeyboardActivates: Story = {
     await expect(canvas.getByRole("button")).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalled();
+  },
+};
+
+/** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
+export const PressedShowsItsState: Story = {
+  render: Pressed.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = canvas.getByRole("button", { name: "Show the grid" });
+    const rulers = canvas.getByRole("button", { name: "Show the rulers" });
+    await expect(grid).toHaveAttribute("aria-pressed", "true");
+    await expect(rulers).toHaveAttribute("aria-pressed", "false");
+    await expect(getComputedStyle(grid, "::after").opacity).toBe("1");
+    await expect(getComputedStyle(rulers, "::after").opacity).toBe("0");
   },
 };
 

@@ -84,4 +84,101 @@ describe("ThemeModeProvider", () => {
     render({ mode: "dark", onModeChange });
     expect(document.documentElement.dataset.mode).toBe("dark");
   });
+
+  it("passes the current choice to a function given to setMode", () => {
+    render({ defaultMode: "light" });
+    act(() =>
+      context!.setMode((current) => (current === "light" ? "dark" : "light")),
+    );
+    expect(context!.mode).toBe("dark");
+    act(() =>
+      context!.setMode((current) => (current === "light" ? "dark" : "light")),
+    );
+    expect(context!.mode).toBe("light");
+  });
+
+  it("toggles to the opposite of the mode on screen", () => {
+    render({ defaultMode: "light" });
+    act(() => context!.toggleMode());
+    expect(context!.mode).toBe("dark");
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    act(() => context!.toggleMode());
+    expect(context!.mode).toBe("light");
+  });
+
+  /* The test browser reports a light system setting, so the toggle picks dark. */
+  it("toggles from system to the opposite of what the OS shows", () => {
+    render();
+    expect(context!.resolvedMode).toBe("light");
+    act(() => context!.toggleMode());
+    expect(context!.mode).toBe("dark");
+  });
+
+  it("resetMode forgets the saved choice and goes back to defaultMode", () => {
+    const onModeChange = vi.fn();
+    render({ defaultMode: "light", onModeChange });
+    act(() => context!.setMode("dark"));
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
+    act(() => context!.resetMode());
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
+    expect(context!.mode).toBe("light");
+    expect(document.documentElement.dataset.mode).toBe("light");
+    expect(onModeChange).toHaveBeenLastCalledWith("light");
+  });
+
+  it("saves to the storage it's given, and not to localStorage", () => {
+    render({ storage: sessionStorage });
+    act(() => context!.setMode("dark"));
+    expect(sessionStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
+    act(() => context!.resetMode());
+    expect(sessionStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
+    sessionStorage.clear();
+  });
+
+  it("reports the system setting as systemMode, whatever the reader chose", () => {
+    render({ defaultMode: "dark" });
+    expect(context!.mode).toBe("dark");
+    expect(context!.systemMode).toBe(
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light",
+    );
+  });
+
+  it("shows forcedMode while keeping the reader's saved choice", () => {
+    render({ forcedMode: "dark" });
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(context!.resolvedMode).toBe("dark");
+    act(() => context!.setMode("light"));
+    /* Saved, but the forced mode stays on screen. */
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("light");
+    expect(context!.mode).toBe("light");
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    /* Without forcedMode, the saved choice shows. */
+    render({});
+    expect(document.documentElement.dataset.mode).toBe("light");
+  });
+
+  it("with suppressTransitions, drops transitions for one frame as the mode changes", async () => {
+    render({ defaultMode: "light", suppressTransitions: true });
+    act(() => context!.setMode("dark"));
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(document.documentElement.hasAttribute("data-mode-changing")).toBe(
+      true,
+    );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(document.documentElement.hasAttribute("data-mode-changing")).toBe(
+      false,
+    );
+  });
+
+  it("without suppressTransitions, leaves transitions alone", () => {
+    render({ defaultMode: "light" });
+    act(() => context!.setMode("dark"));
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    expect(document.documentElement.hasAttribute("data-mode-changing")).toBe(
+      false,
+    );
+  });
 });

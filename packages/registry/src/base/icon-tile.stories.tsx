@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { IconTile } from "@/ui/base/icon-tile";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { ICON_TILE_VARIANTS, IconTile } from "@/ui/base/icon-tile";
+import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Story-local icon — the component is icon-library-agnostic. */
 function SparkIcon() {
@@ -37,7 +32,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: [...PASSIVE_VARIANTS],
+      options: [...ICON_TILE_VARIANTS],
       description: "How the tile is painted: a fill, a tint or an outline",
     },
     tone: {
@@ -77,7 +72,7 @@ export const VariantsAndTones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
+      {ICON_TILE_VARIANTS.map((variant) => (
         <div key={variant} style={{ display: "flex", gap: "0.75rem" }}>
           {TONES.map((tone) => (
             <IconTile {...args} key={tone} variant={variant} tone={tone} />

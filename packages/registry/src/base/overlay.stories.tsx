@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
-import { Overlay } from "@/ui/base/overlay";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { OVERLAY_OPACITIES, Overlay } from "@/ui/base/overlay";
 
 const meta = {
   title: "Base/Overlay/Overlay",
@@ -12,6 +12,11 @@ const meta = {
     opacity: "medium",
   },
   argTypes: {
+    contained: {
+      control: "boolean",
+      description:
+        "Covers its nearest positioned parent in place of the whole viewport",
+    },
     open: {
       control: "boolean",
       description: "Shows the scrim; when false, Overlay renders nothing",
@@ -22,7 +27,7 @@ const meta = {
     },
     opacity: {
       control: "select",
-      options: ["light", "medium", "dark"],
+      options: [...OVERLAY_OPACITIES],
       description:
         "How strongly the scrim dims the page; medium shows the theme's --overlay color as it is",
     },
@@ -75,6 +80,24 @@ export const Hidden: Story = {
   },
 };
 
+/** A scrim over one card while it saves, in place of the whole page. */
+export const Contained: Story = {
+  args: { contained: true },
+  render: (args) => (
+    <div
+      style={{
+        position: "relative",
+        width: "16rem",
+        padding: "1rem",
+        border: "1px solid var(--color-border)",
+      }}
+    >
+      <p>Saving the indigo pattern…</p>
+      <Overlay {...args} data-testid="scrim" />
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -118,8 +141,27 @@ export const ClickToDismiss: Story = {
   render: () => <DismissDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByTestId("scrim"));
-    await expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument();
+    const scrim = canvas.getByTestId("scrim");
+    await userEvent.click(scrim);
+    /* Fades out first, then unmounts once the fade ends. */
+    await expect(scrim).toHaveAttribute("data-state", "closed");
+    await waitFor(() =>
+      expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument(),
+    );
+  },
+};
+
+/** A contained scrim covers only its parent, not the viewport. */
+export const ContainedCoversItsParent: Story = {
+  args: { contained: true },
+  render: Contained.render,
+  play: async ({ canvasElement }) => {
+    const scrim = within(canvasElement).getByTestId("scrim");
+    const box = scrim.getBoundingClientRect();
+    await expect(getComputedStyle(scrim).position).toBe("absolute");
+    /* inset-0 meets the padding box, inside the parent's border. */
+    await expect(Math.round(box.width)).toBe(scrim.parentElement?.clientWidth);
+    await expect(box.width).toBeLessThan(window.innerWidth);
   },
 };
 

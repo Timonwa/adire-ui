@@ -234,6 +234,35 @@ export default function Loading() {
 
 Use `disabled` instead when the action isn't available at all.
 
+### Make it a toggle
+
+`pressed` makes the button a toggle that stays pressed, such as "Show the grid" in an editor's toolbar. It sets `aria-pressed`, which screen readers read as "pressed" or "not pressed", and shows a bar under the icon while `true`:
+
+```tsx preview
+import { useState } from "react";
+import { IconButton } from "@/ui/base/icon-button";
+
+function Grid() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 4h16v16H4zM4 12h16M12 4v16" />
+    </svg>
+  );
+}
+
+export default function Toggle() {
+  const [grid, setGrid] = useState(true);
+
+  return (
+    <IconButton label="Show the grid" pressed={grid} onClick={() => setGrid(!grid)}>
+      <Grid />
+    </IconButton>
+  );
+}
+```
+
+Keep `label` the same whether pressed or not, since the state already says which.
+
 ### Make it a link
 
 `href` renders a link with the icon button's look, in place of a `<button>`. It renders through [Link](/docs/base/link), which uses your router's link. `label` names it, and a screen reader reads "Open the dye works settings, link".

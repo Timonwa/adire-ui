@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Textarea } from "@/ui/base/textarea";
+import { TEXTAREA_RESIZES, Textarea } from "@/ui/base/textarea";
 import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
@@ -16,6 +16,17 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
+    resize: {
+      control: "inline-radio",
+      options: [...TEXTAREA_RESIZES],
+      description:
+        "Which way the reader can drag the field's corner to resize it",
+    },
+    wrapperClassName: {
+      control: "text",
+      description:
+        "Classes for the outer box holding the label, the textarea and the hints",
+    },
     label: {
       control: "text",
       description:
@@ -189,6 +200,22 @@ export const Disabled: Story = {
   },
 };
 
+/** Every `resize` side by side: vertical, none, horizontal and both. */
+export const Resize: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
+      {TEXTAREA_RESIZES.map((resize) => (
+        <Textarea
+          {...args}
+          key={resize}
+          resize={resize}
+          label={`Resize ${resize}`}
+        />
+      ))}
+    </div>
+  ),
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -250,6 +277,25 @@ export const RefReachesTheTextarea: Story = {
     const before = field.clientHeight;
     await userEvent.type(field, "One\nTwo\nThree\nFour");
     await expect(field.clientHeight).toBeGreaterThan(before);
+  },
+};
+
+/** `resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says. */
+export const ResizeFollowsTheProp: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
+      <Textarea {...args} label="Fixed" resize="none" />
+      <Textarea {...args} label="Free" resize="both" />
+      <Textarea {...args} label="Growing" resize="both" autoGrow />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const style = (name: string) =>
+      getComputedStyle(canvas.getByRole("textbox", { name })).resize;
+    await expect(style("Fixed")).toBe("none");
+    await expect(style("Free")).toBe("both");
+    await expect(style("Growing")).toBe("none");
   },
 };
 

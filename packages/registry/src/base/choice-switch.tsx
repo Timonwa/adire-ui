@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import {
   FILL_TONE_CLASSES,
   FOCUS_RING_PEER,
@@ -70,6 +71,8 @@ export interface ChoiceSwitchOption {
   value: string;
   /** The option's visible text, which also names its radio. */
   label: ReactNode;
+  /** Stops this option being chosen, while the other stays available. */
+  disabled?: boolean;
 }
 
 /** ChoiceSwitch's props. Every other `<div>` prop passes through to the group. */
@@ -81,13 +84,15 @@ export interface ChoiceSwitchProps extends Omit<
   label: string;
   /** The two options. The first sits at the reading start, the second at the end. */
   options: [ChoiceSwitchOption, ChoiceSwitchOption];
+  /** The chosen option's `value`, to control the choice. Pair it with `onValueChange`. */
+  value?: string;
   /**
-   * The chosen option's `value`. ChoiceSwitch keeps no state of its own, so pass back what `onValueChange` reports.
+   * The option chosen at first, when you don't control the choice with `value`.
    * @default The first option's `value`
    */
-  value?: string;
+  defaultValue?: string;
   /** Called with an option's `value` when it's chosen from its label, the track or the arrow keys. */
-  onValueChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /**
    * The radios' shared `name`, under which a form submits the chosen `value`.
    * @default An id from `useId`
@@ -99,6 +104,11 @@ export interface ChoiceSwitchProps extends Omit<
   size?: ChoiceSwitchSize;
   /** Stops both options from being chosen, and takes them out of the Tab order. */
   disabled?: boolean;
+  /**
+   * Keeps both options focusable and readable but stops the reader changing the choice,
+   * with `aria-readonly` on the group.
+   */
+  readOnly?: boolean;
 }
 
 /**
@@ -110,26 +120,39 @@ export function ChoiceSwitch({
   label,
   options,
   value,
+  defaultValue,
   onValueChange,
   name,
   tone = "primary",
   size = "md",
   disabled = false,
+  readOnly = false,
   className,
   ...props
 }: ChoiceSwitchProps) {
   const autoName = useId();
+  const idBase = useId();
   const groupName = name ?? autoName;
   const [start, end] = options;
-  const selected = value ?? start.value;
+  const [chosen, setChosen] = useControllableState(value, {
+    defaultValue: defaultValue ?? start.value,
+    onValueChange,
+  });
+  const selected = chosen ?? start.value;
+  const choose = (item: ChoiceSwitchOption) => {
+    if (readOnly || disabled || item.disabled) return;
+    setChosen(item.value);
+  };
   const isEnd = selected === end.value;
   const sizes = SIZES[size];
 
   /* One radio + label per option; the label shows the focus ring for its
 	   visually-hidden radio via peer-focus-visible. */
-  const option = (item: ChoiceSwitchOption) => {
-    const optionId = `${groupName}-${item.value}`;
+  const option = (item: ChoiceSwitchOption, index: number) => {
+    /* From useId and the index, not the value, which may hold a space. */
+    const optionId = `${idBase}-${index}`;
     const isSelected = selected === item.value;
+    const isDisabled = disabled || Boolean(item.disabled);
     /* Each pair is wrapped: peer-* is a sibling selector, so a flat layout
 		   would light up BOTH labels when either radio takes focus. */
     return (
@@ -144,8 +167,8 @@ export function ChoiceSwitch({
           name={groupName}
           value={item.value}
           checked={isSelected}
-          disabled={disabled}
-          onChange={() => onValueChange(item.value)}
+          disabled={isDisabled}
+          onChange={() => choose(item)}
           className="peer sr-only"
         />
         <label
@@ -155,7 +178,7 @@ export function ChoiceSwitch({
           className={cn(
             "rounded-sm font-medium transition-colors duration-fast",
             FOCUS_RING_PEER,
-            !disabled && "cursor-pointer",
+            isDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
             sizes.label,
             isSelected ? "text-nav-item-hover" : "text-nav-item",
           )}
@@ -172,6 +195,7 @@ export function ChoiceSwitch({
       data-slot="choice-switch"
       role="radiogroup"
       aria-label={label}
+      aria-readonly={readOnly || undefined}
       className={cn(
         "inline-flex items-center gap-2.5",
         disabled && "cursor-not-allowed opacity-70",
@@ -179,7 +203,7 @@ export function ChoiceSwitch({
       )}
       {...props}
     >
-      {option(start)}
+      {option(start, 0)}
       {/* Decoration — the radios own behavior; clicking flips to the other value.
 			    A <span>, not a <button>: tabIndex={-1} still allows CLICK focus, which
 			    would put focus inside an aria-hidden subtree. */}
@@ -187,11 +211,7 @@ export function ChoiceSwitch({
         /* The track between the labels. Clicking it chooses the other option. */
         data-slot="choice-switch-track"
         aria-hidden="true"
-        onClick={
-          disabled
-            ? undefined
-            : () => onValueChange(isEnd ? start.value : end.value)
-        }
+        onClick={disabled ? undefined : () => choose(isEnd ? start : end)}
         className={cn(
           "relative shrink-0 rounded-full transition-colors duration-base",
           /* Forced colors drops both fills, so the track keeps an edge (an outline, which
@@ -213,7 +233,7 @@ export function ChoiceSwitch({
           )}
         />
       </span>
-      {option(end)}
+      {option(end, 1)}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import { Skeleton } from "@/ui/base/skeleton";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
+import { SKELETON_SHAPES, Skeleton } from "@/ui/base/skeleton";
+import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Feedback/Skeleton",
@@ -9,9 +11,23 @@ const meta = {
     shape: "rect",
   },
   argTypes: {
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description: "The placeholder's corners, in place of the shape's own",
+    },
+    animated: {
+      control: "boolean",
+      description: "Whether the shimmer moves",
+    },
+    loading: {
+      control: "boolean",
+      description:
+        "With children, shows the placeholder in their shape while true, then the children",
+    },
     shape: {
       control: "select",
-      options: ["text", "circle", "rect"],
+      options: [...SKELETON_SHAPES],
       description:
         "The placeholder's shape; size `circle` and `rect` with `className`",
     },
@@ -73,6 +89,21 @@ export const CardPlaceholder: Story = {
   },
 };
 
+/** Wrapped around the real content: the placeholder takes its exact shape while loading. */
+export const WrapsContent: Story = {
+  args: { loading: true },
+  render: (args) => (
+    <Skeleton {...args} className="w-fit">
+      <p style={{ padding: "0.5rem 1rem" }}>Indigo cloth, 4 yards</p>
+    </Skeleton>
+  ),
+};
+
+/** A still placeholder, with the shimmer turned off. */
+export const Still: Story = {
+  args: { animated: false, className: "h-16 w-40" },
+};
+
 /* ── Accessibility ────────────────────────────────────────────────────────────
    Stories the component's props do not drive: they assert its assistive-technology
    and keyboard behavior, setting only what that behavior needs in order to happen
@@ -95,6 +126,51 @@ export const NothingIsRead: Story = {
     );
     /* Nothing in it can be reached by role either. */
     await expect(within(bones).queryAllByRole("generic")).toHaveLength(0);
+  },
+};
+
+/**
+ * While loading, the wrapped content is in the page but invisible and hidden from screen
+ * readers; once loading ends, the content shows and the placeholder is gone.
+ */
+export const LoadingSwapsToContent: Story = {
+  render: function Render() {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div>
+        <button type="button" onClick={() => setLoading(false)}>
+          Finish loading
+        </button>
+        <Skeleton loading={loading}>
+          <p>Indigo cloth, 4 yards</p>
+        </Skeleton>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Indigo cloth, 4 yards")).not.toBeVisible();
+    await expect(
+      canvasElement.querySelector('[data-slot="skeleton"]'),
+    ).not.toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Finish loading" }),
+    );
+    await expect(canvas.getByText("Indigo cloth, 4 yards")).toBeVisible();
+    await expect(
+      canvasElement.querySelector('[data-slot="skeleton"]'),
+    ).toBeNull();
+  },
+};
+
+/** `animated={false}` stops the shimmer. */
+export const StillHasNoAnimation: Story = {
+  args: { animated: false, className: "h-16 w-40" },
+  play: async ({ canvasElement }) => {
+    const placeholder = canvasElement.querySelector('[data-slot="skeleton"]');
+    await expect(
+      getComputedStyle(placeholder ?? document.body).animationName,
+    ).toBe("none");
   },
 };
 

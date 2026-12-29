@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   ThemeModeScript,
   applyMode,
+  clearStoredMode,
   readStoredMode,
+  saveMode,
 } from "@/ui/base/theme-mode-script";
 import modeScriptFile from "../public/adire-ui-mode.js?raw";
 
@@ -90,6 +92,37 @@ describe("readStoredMode", () => {
   it("ignores a stored value that is not a mode", () => {
     localStorage.setItem(KEY, "blue");
     expect(readStoredMode(KEY, "light")).toBe("light");
+  });
+});
+
+describe("saveMode", () => {
+  it("saves a choice without changing the page", () => {
+    document.documentElement.setAttribute("data-mode", "light");
+    saveMode("dark", KEY);
+    expect(localStorage.getItem(KEY)).toBe("dark");
+    expect(document.documentElement.getAttribute("data-mode")).toBe("light");
+  });
+});
+
+describe("clearStoredMode", () => {
+  it("forgets a stored choice, so the fallback applies again", () => {
+    applyMode("dark", KEY);
+    expect(readStoredMode(KEY, "light")).toBe("dark");
+    clearStoredMode(KEY);
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(readStoredMode(KEY, "light")).toBe("light");
+  });
+
+  it("forgets a choice storage refused, too", () => {
+    const restore = blockStorage();
+    try {
+      applyMode("dark", KEY);
+      expect(readStoredMode(KEY, "light")).toBe("dark");
+      clearStoredMode(KEY);
+      expect(readStoredMode(KEY, "light")).toBe("light");
+    } finally {
+      restore();
+    }
   });
 });
 

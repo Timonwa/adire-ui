@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   DISABLED,
   FOCUS_RING,
+  PRESSED_MARK,
   RADIUS_CLASSES,
   type Radius,
   type Size,
@@ -146,7 +147,7 @@ const JUSTIFY_CLASSES: Record<ButtonJustify, string> = {
   between: "justify-between",
 };
 
-const BASE = `relative inline-flex items-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
+const BASE = `relative inline-flex items-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED} ${PRESSED_MARK}`;
 
 /** The props that set how a Button looks, which `getButtonClasses` also takes. */
 export interface ButtonStyleProps {
@@ -231,7 +232,12 @@ export interface ButtonCommonProps extends ButtonStyleProps {
 
 /** Button's props: the style props, plus a `<button>`'s attributes, or an `<a>`'s when you pass `href`. */
 export type ButtonProps =
-  | (ButtonCommonProps & ComponentProps<"button"> & { href?: undefined })
+  | (ButtonCommonProps &
+      ComponentProps<"button"> & {
+        href?: undefined;
+        /** Makes the button a toggle that stays pressed, such as Bold in a toolbar: it sets `aria-pressed` and shows a bar under the label while `true`. */
+        pressed?: boolean;
+      })
   | (ButtonCommonProps &
       ComponentProps<"a"> & {
         /** Renders a link to this address, styled as a button, instead of a `<button>`. */
@@ -325,8 +331,9 @@ export function Button(props: ButtonProps) {
   const {
     type = "button",
     disabled,
+    pressed,
     ...buttonProps
-  } = rest as ComponentProps<"button">;
+  } = rest as ComponentProps<"button"> & { pressed?: boolean };
   const softDisabled = Boolean(disabled) && focusableWhenDisabled;
   const inert = loading || softDisabled;
   return (
@@ -339,6 +346,7 @@ export function Button(props: ButtonProps) {
       disabled={softDisabled ? undefined : disabled}
       aria-disabled={inert || undefined}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       {...buttonProps}
       /* After the spread, so the guard cannot be overwritten. preventDefault
 			   also stops a submit button from submitting mid-request. */

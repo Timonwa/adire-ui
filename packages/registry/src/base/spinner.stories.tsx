@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Spinner } from "@/ui/base/spinner";
+import {
+  SPINNER_SIZES,
+  SPINNER_SPEEDS,
+  SPINNER_THICKNESSES,
+  SPINNER_TONES,
+  SPINNER_VARIANTS,
+  Spinner,
+} from "@/ui/base/spinner";
 import { SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -13,25 +20,37 @@ const meta = {
     size: "md",
   },
   argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: [...SPINNER_VARIANTS],
+      description: "The spinner's shape: a ring, dots or bars",
+    },
+    thickness: {
+      control: "inline-radio",
+      options: [...SPINNER_THICKNESSES],
+      description: "How heavy the ring's line is",
+    },
+    speed: {
+      control: "inline-radio",
+      options: [...SPINNER_SPEEDS],
+      description: "How fast the spinner moves",
+    },
+    loading: {
+      control: "boolean",
+      description:
+        "With children, shows the spinner while true and the children once false",
+    },
     tone: {
       control: "select",
-      options: [
-        "auto",
-        "primary",
-        "secondary",
-        "neutral",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: [...SPINNER_TONES],
       description:
         "The spinner's color; `auto` takes the surrounding text color, for a spinner inside a button or a line of text",
     },
     size: {
       control: "select",
-      options: [...SIZES],
-      description: "The spinner's diameter, from `xs` to `3xl`",
+      options: [...SPINNER_SIZES],
+      description:
+        "The spinner's size, from `xs` to `3xl`, or `text` to follow the font around it",
     },
     label: {
       control: "text",
@@ -85,6 +104,37 @@ export const Sizes: Story = {
         <Spinner {...args} key={size} size={size} />
       ))}
     </div>
+  ),
+};
+
+/** Every shape: a ring, dots and bars. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1.5rem" }}>
+      {SPINNER_VARIANTS.map((variant) => (
+        <Spinner {...args} key={variant} variant={variant} size="xl" />
+      ))}
+    </div>
+  ),
+};
+
+/** The ring at every thickness. */
+export const Thicknesses: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1.5rem" }}>
+      {SPINNER_THICKNESSES.map((thickness) => (
+        <Spinner {...args} key={thickness} thickness={thickness} size="xl" />
+      ))}
+    </div>
+  ),
+};
+
+/** Sized to the text around it, inside a line. */
+export const FollowsTheText: Story = {
+  render: (args) => (
+    <p style={{ fontSize: "1.5rem" }}>
+      Dyeing the cloth <Spinner {...args} size="text" />
+    </p>
   ),
 };
 
@@ -148,6 +198,37 @@ export const LabelArrivesAfterTheRegion: Story = {
     const status = await canvas.findByRole("status");
     await waitFor(() => expect(status).toHaveTextContent("Loading swatches"));
     await expect(changedInside(status)).toBe(true);
+  },
+};
+
+/** With children, the spinner stands in until `loading` turns false, then the children show. */
+export const StandsInForContent: Story = {
+  render: function Render() {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div>
+        <button type="button" onClick={() => setLoading(false)}>
+          Finish loading
+        </button>
+        <Spinner loading={loading}>
+          <p>Three patterns found</p>
+        </Spinner>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Three patterns found")).toBeNull();
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner"]'),
+    ).not.toBeNull();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Finish loading" }),
+    );
+    await expect(canvas.getByText("Three patterns found")).toBeVisible();
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner"]'),
+    ).toBeNull();
   },
 };
 

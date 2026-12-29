@@ -10,6 +10,21 @@ export type ResolvedThemeMode = Exclude<ThemeMode, "system">;
     and must not share a choice. */
 export const MODE_STORAGE_KEY = "adire-ui-mode";
 
+/**
+ * Where a choice is saved: the Web Storage interface, so `localStorage`, `sessionStorage`
+ * or an adapter over a cookie or your own store fits.
+ */
+export type ThemeModeStorage = Pick<
+  Storage,
+  "getItem" | "setItem" | "removeItem"
+>;
+
+/* Read only when called: a module-level `localStorage` would throw on the server and in
+   a browser that blocks storage. */
+function getStorage(storage: ThemeModeStorage | undefined): ThemeModeStorage {
+  return storage ?? window.localStorage;
+}
+
 /** The props of `ThemeModeScript`. */
 export interface ThemeModeScriptProps {
   /** The mode used when nothing is saved yet. `system` follows the operating system's setting. */
@@ -77,13 +92,14 @@ function isThemeMode(value: string | null): value is ThemeMode {
 export function readStoredMode(
   storageKey = MODE_STORAGE_KEY,
   fallback: ThemeMode = "system",
+  storage?: ThemeModeStorage,
 ): ThemeMode {
   /* A choice storage refused is newer than anything storage still holds (a full quota
      refuses writes but still reads), so it wins, as in @timonwa/react-hooks. */
   const unsaved = unsavedModes.get(storageKey);
   if (unsaved) return unsaved;
   try {
-    const stored = window.localStorage.getItem(storageKey);
+    const stored = getStorage(storage).getItem(storageKey);
     if (isThemeMode(stored)) return stored;
   } catch {
     /* Blocked storage: nothing stored to read. */
@@ -91,9 +107,11 @@ export function readStoredMode(
   return fallback;
 }
 
-/** The OS preference, or light where the browser can't say (old webviews, jsdom). */
+/** The OS preference, or light where the browser can't say (old webviews, jsdom, the server). */
 export function readSystemMode(): ResolvedThemeMode {
-  return typeof window.matchMedia === "function" &&
+  /* Light on the server too, where there's no window to ask. */
+  return typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
     window.matchMedia(DARK_QUERY).matches
     ? "dark"
     : "light";
@@ -101,26 +119,55 @@ export function readSystemMode(): ResolvedThemeMode {
 
 /** Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme. */
 export function setModeAttribute(resolved: ResolvedThemeMode) {
+  /* Nothing to set on the server; the inline script sets it before paint. */
+  if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.setAttribute("data-mode", resolved);
   root.style.colorScheme = resolved;
 }
 
 /**
- * Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on
- * screen, with `system` resolved to `light` or `dark`.
+ * Saves a choice without changing the page, for code that paints the mode itself. When
+ * the browser refuses the write, the choice is kept for the page's life.
  */
-export function applyMode(
+export function saveMode(
   mode: ThemeMode,
   storageKey = MODE_STORAGE_KEY,
-): ResolvedThemeMode {
-  const resolved = mode === "system" ? readSystemMode() : mode;
-  setModeAttribute(resolved);
+  storage?: ThemeModeStorage,
+) {
   try {
-    localStorage.setItem(storageKey, mode);
+    getStorage(storage).setItem(storageKey, mode);
     unsavedModes.delete(storageKey);
   } catch {
     unsavedModes.set(storageKey, mode);
   }
+}
+
+/**
+ * Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on
+ * screen, with `system` resolved to `light` or `dark`. Saves to `localStorage` unless you
+ * pass another `storage`.
+ */
+export function applyMode(
+  mode: ThemeMode,
+  storageKey = MODE_STORAGE_KEY,
+  storage?: ThemeModeStorage,
+): ResolvedThemeMode {
+  const resolved = mode === "system" ? readSystemMode() : mode;
+  setModeAttribute(resolved);
+  saveMode(mode, storageKey, storage);
   return resolved;
+}
+
+/** Forgets the saved choice, so the next read falls back to the default mode. */
+export function clearStoredMode(
+  storageKey = MODE_STORAGE_KEY,
+  storage?: ThemeModeStorage,
+) {
+  unsavedModes.delete(storageKey);
+  try {
+    getStorage(storage).removeItem(storageKey);
+  } catch {
+    /* Blocked storage: nothing was saved there to forget. */
+  }
 }

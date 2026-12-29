@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { ProgressBar } from "@/ui/base/progress-bar";
+import { PROGRESS_BAR_ORIENTATIONS, ProgressBar } from "@/ui/base/progress-bar";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 const meta = {
@@ -15,6 +15,32 @@ const meta = {
     radius: "full",
   },
   argTypes: {
+    locale: {
+      control: "text",
+      description: "The locale numbers are written in, such as de-DE",
+    },
+    min: {
+      control: "number",
+      description: "The value that means nothing is done yet",
+    },
+    showLabel: {
+      control: "boolean",
+      description: "Shows the label above the bar and names the bar from it",
+    },
+    valueLabel: {
+      control: false,
+      description:
+        "Returns the value as words, shown with `showValue` and read as `aria-valuetext`",
+    },
+    striped: {
+      control: "boolean",
+      description: "Draws diagonal stripes on the fill",
+    },
+    orientation: {
+      control: "inline-radio",
+      options: [...PROGRESS_BAR_ORIENTATIONS],
+      description: "Whether the bar runs across or up",
+    },
     value: {
       control: { type: "range", min: 0, max: 100 },
       description:
@@ -136,6 +162,33 @@ export const Radii: Story = {
           label={`${radius} progress`}
         />
       ))}
+    </div>
+  ),
+};
+
+/** The label shown above the bar, and the value in words: "8 of 12 photos". */
+export const LabelAndValueText: Story = {
+  args: {
+    value: 8,
+    max: 12,
+    showLabel: true,
+    showValue: true,
+    valueLabel: (_percent: number, value: number, _min: number, max: number) =>
+      `${value} of ${max} photos`,
+  },
+};
+
+/** Diagonal stripes on the fill. */
+export const Striped: Story = {
+  args: { striped: true },
+};
+
+/** Upright, filling from the bottom, as in a column of stock levels. */
+export const Vertical: Story = {
+  args: { orientation: "vertical", showValue: true },
+  render: (args) => (
+    <div style={{ height: "10rem" }}>
+      <ProgressBar {...args} />
     </div>
   ),
 };
@@ -262,6 +315,38 @@ export const StillBarSitsInTheMiddle: Story = {
     await expect(
       Math.abs(inner.left - outer.left - (outer.right - inner.right)),
     ).toBeLessThan(1);
+  },
+};
+
+/**
+ * `valueLabel` reaches screen readers as `aria-valuetext`, `min` shifts the start, and with
+ * `showLabel` the bar is named by the visible label.
+ */
+export const ValueTextAndMinimum: Story = {
+  args: {
+    value: 15,
+    min: 10,
+    max: 20,
+    showLabel: true,
+    valueLabel: (percent: number) => `${percent} percent dyed`,
+  },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("progressbar", {
+      name: "Uploading photos",
+    });
+    await expect(bar).toHaveAttribute("aria-valuemin", "10");
+    await expect(bar).toHaveAttribute("aria-valuetext", "50 percent dyed");
+    await expect(bar).toHaveAttribute("aria-labelledby");
+    await expect(bar).not.toHaveAttribute("aria-label");
+  },
+};
+
+/** `locale` puts the percent sign where the language puts it, here Turkish, which writes "%62". */
+export const PercentFollowsTheLocale: Story = {
+  args: { locale: "tr-TR", showValue: true },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("progressbar");
+    await expect(bar).toHaveAttribute("aria-valuetext", "%62");
   },
 };
 
