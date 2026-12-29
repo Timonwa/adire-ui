@@ -69,7 +69,10 @@ export default defineConfig({
         define: { __ADIRE_UI_PASS__: JSON.stringify(passName) },
         test: {
           name: "storybook",
-          setupFiles: ["./tests/park-pointer.ts"],
+          /* Chromium only: it's where the pointer hovers, and moving it in Firefox can take
+             focus from a story running in another window. */
+          setupFiles:
+            pass.browser === "chromium" ? ["./tests/park-pointer.ts"] : [],
           browser: {
             ...browser(pass.browser, pass.context),
             commands: { parkPointer },

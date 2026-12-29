@@ -64,7 +64,7 @@ Run `npx @guidepup/setup` once per machine before the screen-reader script; Voic
 
 ## The real pointer
 
-The browser has a real pointer as well as the events `userEvent` sends. Where it rests differs by system, and in Linux Chromium it can sit over the top corner and open a tooltip there. `apps/storybook/tests/park-pointer.ts` moves it off the page before every story. When a story fails only in CI, and only in the left-to-right Chromium passes, check for a hover the story didn't send.
+The browser has a real pointer as well as the events `userEvent` sends. Where it rests differs by system, and in Linux Chromium it can sit over the top corner and open a tooltip there. `apps/storybook/tests/park-pointer.ts` moves it off the page before every story in the Chromium passes. When a story fails only in CI, and only in the left-to-right Chromium passes, check for a hover the story didn't send.
 
 ## The integrity checks
 

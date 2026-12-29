@@ -7,5 +7,5 @@ declare module "vitest/browser" {
   }
 }
 
-/* Before every story, so only the events its play function sends count as a pointer. */
+/* Before every story in Chromium, so only the events its play function sends count as a pointer. */
 beforeEach(() => commands.parkPointer());
