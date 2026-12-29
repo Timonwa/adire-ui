@@ -61,7 +61,7 @@ DataGrid installs from the Firebase registry, by its full name. Set Adire UI up 
 
 <Install item="@adire-ui-firebase/data-grid" />
 
-It installs `data-grid-firebase.tsx` into your `ui/composites/` folder, with the cursor paging it runs on (`paged-firebase-shared.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings [EmptyState](/docs/composites/empty-state), [LoadingState](/docs/composites/loading-state), [Select](/docs/composites/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
+It installs `data-grid-firebase.tsx` into your `ui/composites/` folder, with the cursor paging it runs on (`paging-firebase.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings [EmptyState](/docs/composites/empty-state), [LoadingState](/docs/composites/loading-state), [Select](/docs/composites/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
 
 ## Usage
 
@@ -649,12 +649,9 @@ DataGrid reads these tokens from your [theme](/docs/theming/themes). The cards a
 
 <TypesAndExports item="@adire-ui-firebase/data-grid" />
 
-The paging props come from `paged-firebase-shared.tsx`, which installs with DataGrid:
+The paging props come from `paging-firebase.tsx`, which installs with DataGrid:
 
-<ExportReference
-  file="components/paged-firebase-shared.tsx"
-  names="PagingProps"
-/>
+<ExportReference file="composites/paging-firebase.tsx" names="PagingProps" />
 
 ## Related
 

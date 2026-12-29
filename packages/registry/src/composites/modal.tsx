@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import type { Key, ReactNode } from "react";
-import { BusyWrap, useFocusHeldWhileInert } from "@/ui/composites/busy-shared";
+import { BusyWrap } from "@/ui/composites/busy-shared";
+import { useFocusHeldWhileInert } from "@/lib/utils/focus";
 import {
   ModalPanel,
   PANEL_RADII,
@@ -11,7 +12,7 @@ import {
   type PanelAxes,
   type PanelRadius,
   type PanelWidth,
-} from "@/ui/composites/modal-shared";
+} from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
 
@@ -82,7 +83,9 @@ export function Modal({
   ...panel
 }: ModalProps) {
   const footerRef = useRef<HTMLDivElement>(null);
-  const footerFocus = useFocusHeldWhileInert(Boolean(panel.busy), footerRef);
+  const footerFocus = useFocusHeldWhileInert(footerRef, {
+    inert: Boolean(panel.busy),
+  });
 
   if (header !== undefined || footer !== undefined) {
     const pad = padded ? PANEL_SIZE[panel.size ?? "md"].pad : undefined;

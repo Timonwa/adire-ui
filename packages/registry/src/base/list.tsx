@@ -3,7 +3,7 @@
 import { createContext, use } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
+import { FILL_TONE_CLASSES, type Size, type Tone } from "@/lib/utils/scales";
 
 /** What marks each item: the browser's own bullets and numbers, the tone-colored `dot`, or `none`. */
 export const LIST_MARKERS = [
@@ -228,7 +228,7 @@ export function ListItem({
             className={cn(
               "rounded-full",
               sizes.dot,
-              FILL_TONES[itemTone],
+              FILL_TONE_CLASSES[itemTone],
               /* forced-colors drops background colors, which would erase the dot. */
               "forced-colors:bg-[CanvasText]",
             )}

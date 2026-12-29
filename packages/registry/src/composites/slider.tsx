@@ -1,14 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Label } from "@/ui/base/label";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   DISABLED,
   FOCUS_RING,
-  SLIDER_SIZES,
+  SLIDER_SIZE_CLASSES,
   type Size,
   type Tone,
 } from "@/lib/utils/scales";
@@ -19,7 +20,7 @@ export type SliderSize = Size;
 export type SliderTone = Tone;
 
 /* Local: the native range reads its colors from variables in forms.css, so a tone sets
-   variables rather than classes. Warning fills with its text color, as FILL_TONES does. */
+   variables rather than classes. Warning fills with its text color, as FILL_TONE_CLASSES does. */
 const TONES: Record<SliderTone, string> = {
   primary: "[--slider-fill:var(--color-accent)]",
   secondary: "[--slider-fill:var(--color-secondary)]",
@@ -117,8 +118,11 @@ export function Slider({
   const id = useId();
   const inputId = `${id}-input`;
   /* Uncontrolled, it keeps its own value: the fill has to follow the thumb either way. */
-  const [ownValue, setOwnValue] = useState(defaultValue ?? min);
-  const current = clampNumber(value ?? ownValue, { min, max });
+  const [rawValue, setValue] = useControllableState(value, {
+    defaultValue: defaultValue ?? min,
+    onValueChange,
+  });
+  const current = clampNumber(rawValue, { min, max });
   const span = max - min;
   const fill = span > 0 ? ((current - min) / span) * 100 : 0;
   const text = formatValue(current);
@@ -129,7 +133,7 @@ export function Slider({
       data-slot="slider"
       className={cn(
         "flex w-full flex-col gap-1.5",
-        SLIDER_SIZES[size],
+        SLIDER_SIZE_CLASSES[size],
         TONES[tone],
         LOOK,
         className,
@@ -176,9 +180,7 @@ export function Slider({
         disabled={disabled}
         aria-valuetext={text}
         onChange={(event) => {
-          const next = Number(event.target.value);
-          setOwnValue(next);
-          onValueChange?.(next);
+          setValue(Number(event.target.value));
         }}
         style={{ "--fill": `${fill}%` } as CSSProperties}
         /* At least 24px tall: a press anywhere on the input moves the thumb (2.5.8). */

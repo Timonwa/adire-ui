@@ -8,9 +8,9 @@ Each row is one kind of name, its pattern and real examples.
 
 | Kind                       | Pattern                                           | Examples                                                             |
 | -------------------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
-| File                       | kebab-case, flat in its tier                      | `search-input.tsx`, `overlay-shared.tsx`                             |
-| Shared internals           | `<topic>-shared.tsx`                              | `modal-shared.tsx`, `busy-shared.tsx`                                |
-| Firebase twin source       | `<name>-firebase.tsx`, kept when installed        | `data-table-firebase.tsx`, `paged-firebase-shared.tsx`               |
+| File                       | kebab-case, flat in its tier                      | `search-input.tsx`, `modal-dialog.tsx`                               |
+| Shared internals           | `<topic>-shared.tsx`                              | `busy-shared.tsx`, `live-shared.tsx`                                 |
+| Firebase twin source       | `<name>-firebase.tsx`, kept when installed        | `data-table-firebase.tsx`, `paging-firebase.tsx`                     |
 | Component                  | PascalCase of the file name                       | `SearchInput` in `search-input.tsx`                                  |
 | Part                       | component name plus the part                      | `CardHeader`, `AccordionItem`, `DataTableSkeleton`                   |
 | Props type                 | `<Component>Props`                                | `ButtonProps`, `CardHeaderProps`                                     |
@@ -18,7 +18,7 @@ Each row is one kind of name, its pattern and real examples.
 | Word-set constant          | `UPPER_SNAKE_CASE`, plural                        | `SIZES`, `TONES`, `INTERACTIVE_VARIANTS`, `POPOVER_RADII`            |
 | Word-set type              | PascalCase, derived from the constant             | `type Size = (typeof SIZES)[number]`                                 |
 | Component's axis type      | `<Component><Axis>`                               | `ButtonSize = Size`, `CardTone = Tone`, `DataTableRadius`            |
-| Class map                  | `UPPER_SNAKE_CASE` record                         | `RADII`, `FIELD_TEXT`, `SURFACE_TONES`                               |
+| Class map                  | `UPPER_SNAKE_CASE` record                         | `RADIUS_CLASSES`, `FIELD_TEXT_CLASSES`, `SURFACE_TONE_CLASSES`       |
 | Class getter               | `get<Thing>Classes`                               | `getButtonClasses`, `getTabListClasses`                              |
 | Hook                       | `use<Subject>`                                    | `useDismiss`, `useMergedRefs`, `useModalDialog`                      |
 | Function                   | starts with a verb                                | `clampNumber`, `keepFocusNearby`, `formatNumberWithLocale`           |
@@ -56,21 +56,22 @@ These are the prop patterns, from AGENTS.md, Naming, with examples.
 
 These are the shared ladders and their types, from `packages/registry/src/lib/scales.ts`. Reuse one before writing a new set; narrow one with `Exclude` or a `satisfies` subset instead of copying it.
 
-| Constant           | Type             | Words                                                                     | Class maps that read it                                            |
-| ------------------ | ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `SIZES`            | `Size`           | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`                                | `TEXT`, `TEXT_DENSE`, `FIELD_HEIGHT`, `FIELD_TEXT`, `SLIDER_SIZES` |
-| `TONES`            | `Tone`           | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` | `SOLID_TONES`, `FILL_TONES`, `ACCENT_TONES`                        |
-| `RADIUS_STEPS`     | `Radius`         | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                | `RADII`                                                            |
-| `GAPS`             | `Gap`            | `none` and the `SIZES` steps                                              | `GAP`, `GAP_PX`                                                    |
-| `PASSIVE_VARIANTS` | `PassiveVariant` | `solid`, `soft`, `outline`                                                | `LABEL_TONES`, `MESSAGE_TONES`, `SURFACE_TONES`                    |
-| `LIVE_LEVELS`      | `Live`           | `off`, `polite`, `assertive`                                              | `LIVE_ROLES`                                                       |
-| `PANEL_WIDTHS`     | `PanelWidth`     | the `SIZES` steps                                                         | `PANEL_WIDTH`                                                      |
-| `SWATCHES`         | `SwatchKey`      | the decorative palette's keys                                             | `SWATCH_TOKENS`                                                    |
+| Constant           | Type             | Words                                                                     | Class maps that read it                                                                                   |
+| ------------------ | ---------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `SIZES`            | `Size`           | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`                                | `TEXT_CLASSES`, `TEXT_DENSE_CLASSES`, `FIELD_HEIGHT_CLASSES`, `FIELD_TEXT_CLASSES`, `SLIDER_SIZE_CLASSES` |
+| `TONES`            | `Tone`           | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` | `SOLID_TONE_CLASSES`, `FILL_TONE_CLASSES`, `ACCENT_TONE_CLASSES`                                          |
+| `RADIUS_STEPS`     | `Radius`         | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                | `RADIUS_CLASSES`                                                                                          |
+| `GAPS`             | `Gap`            | `none` and the `SIZES` steps                                              | `GAP_CLASSES`, `GAP_PX`                                                                                   |
+| `PASSIVE_VARIANTS` | `PassiveVariant` | `solid`, `soft`, `outline`                                                | `LABEL_TONE_CLASSES`, `MESSAGE_TONE_CLASSES`, `SURFACE_TONE_CLASSES`                                      |
+| `LIVE_LEVELS`      | `Live`           | `off`, `polite`, `assertive`                                              | `LIVE_ROLES`                                                                                              |
+| `PANEL_WIDTHS`     | `PanelWidth`     | the `SIZES` steps                                                         | `PANEL_WIDTH_CLASSES`                                                                                     |
+| `SWATCHES`         | `SwatchKey`      | the decorative palette's keys                                             | `SWATCH_TOKENS`                                                                                           |
+| `LINK_VARIANTS`    | `LinkVariant`    | `none`, `primary`, `secondary`                                            | `LINK_VARIANT_CLASSES`                                                                                    |
 
-`LINK_VARIANTS` is a class map whose keys are its type (`LinkVariant`). `FOCUS_RING`, `FOCUS_RING_INSET`, `DISABLED`, `TARGET_FLOOR`, `PANEL` and `SCRIM` are class strings with no word set.
+A word list is named `<NOUN>S` or `<NOUN>_STEPS`, and a map from its words to classes `<NOUN>_CLASSES`, so the name says whether you loop over it or index it (29 December 2026). `FIELD_BUTTON_SIZE_FOR` maps a field's size to its button's size. `FOCUS_RING`, `FOCUS_RING_INSET`, `FOCUS_RING_PEER`, `DISABLED`, `TARGET_FLOOR`, `PANEL` and `SCRIM` are class strings with no word set.
 
 Pick the tone map by what the component is:
 
-- **`LABEL_TONES`** for something that is the tone: a badge, a tag.
-- **`MESSAGE_TONES`** for something that carries a tone: an alert.
-- **`SURFACE_TONES`** for something the tone sits behind: a card.
+- **`LABEL_TONE_CLASSES`** for something that is the tone: a badge, a tag.
+- **`MESSAGE_TONE_CLASSES`** for something that carries a tone: an alert.
+- **`SURFACE_TONE_CLASSES`** for something the tone sits behind: a card.

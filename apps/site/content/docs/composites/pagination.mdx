@@ -244,13 +244,13 @@ export default function Radii() {
 
 ### Work out the run of pages yourself
 
-[`pageItems`](/docs/utilities/page-items) returns the run of pages the `numbers` shape shows, for controls you build yourself. It takes the current page, the page count, the sibling count and the boundary count. It returns page numbers, with `"gap-start"` and `"gap-end"` where a stretch is left out:
+[`getPageItems`](/docs/utilities/get-page-items) returns the run of pages the `numbers` shape shows, for controls you build yourself. It takes the current page, the page count, the sibling count and the boundary count. It returns page numbers, with `"gap-start"` and `"gap-end"` where a stretch is left out:
 
 ```tsx preview
-import { pageItems } from "@/ui/composites/pagination";
+import { getPageItems } from "@/ui/composites/pagination";
 
 export default function RunOfPages() {
-  const items = pageItems(7, 20, 1, 1);
+  const items = getPageItems(7, 20);
 
   return (
     <ol className="flex gap-2 text-sm">

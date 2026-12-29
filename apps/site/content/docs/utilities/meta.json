@@ -7,14 +7,16 @@
     "number",
     "refs",
     "dom",
+    "state",
     "get-initials-from-name",
-    "page-items",
+    "get-page-items",
     "use-list-controls",
     "use-paging",
     "use-anchored-panel",
     "use-dismiss",
     "use-escape-key",
     "use-return-focus",
+    "keep-focus-nearby",
     "use-modal-dialog",
     "use-focus-held-while-inert"
   ]

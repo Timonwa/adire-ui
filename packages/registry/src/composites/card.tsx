@@ -9,8 +9,8 @@ import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
-  RADII,
-  SURFACE_TONES,
+  RADIUS_CLASSES,
+  SURFACE_TONE_CLASSES,
   type Radius,
   type Size,
   type Tone,
@@ -112,9 +112,9 @@ export function Card({
 		   matches the padding, so the space under a bled image equals the space at
 		   its sides. */
     "flex flex-col gap-(--card-pad) overflow-hidden",
-    SURFACE_TONES[variant][tone],
+    SURFACE_TONE_CLASSES[variant][tone],
     SIZES[size],
-    RADII[radius],
+    RADIUS_CLASSES[radius],
     /* The house panel already carries a shadow, so only add one when asked. */
     elevation !== "none" && ELEVATIONS[elevation],
     /* forced-colors drops backgrounds; the edge keeps the card a card. */

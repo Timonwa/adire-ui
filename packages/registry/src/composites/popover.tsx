@@ -5,24 +5,25 @@ import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import {
   useAnchoredPanel,
-  useDismiss,
-  useReturnFocus,
   type AnchorAlign,
   type AnchorSide,
   type OverlayTriggerProps,
-} from "@/ui/composites/overlay-shared";
+} from "@/lib/utils/anchor";
+import { useDismiss } from "@/lib/utils/dismiss";
+import { useReturnFocus } from "@/lib/utils/focus";
 import { cn } from "@/lib/utils/cn";
 import {
   composeEventHandlers,
   FOCUSABLE_SELECTOR,
   isFocusable,
+  isShown,
 } from "@/lib/utils/dom";
 import {
   FOCUS_RING,
   PANEL,
-  RADII,
+  RADIUS_CLASSES,
   TARGET_FLOOR,
-  TEXT,
+  TEXT_CLASSES,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
@@ -115,7 +116,10 @@ export function Popover({
   const sizes = SIZES[size];
 
   useAnchoredPanel(anchorRef, panelRef, { open, side, align });
-  useDismiss(open, () => onOpenChange(false), [anchorRef, panelRef]);
+  useDismiss([anchorRef, panelRef], {
+    open,
+    onDismiss: () => onOpenChange(false),
+  });
   useReturnFocus(open, { containerRef: panelRef });
 
   /* Focus goes in, because the panel holds controls — unlike a select, where the
@@ -135,7 +139,7 @@ export function Popover({
       ].find(
         (element) =>
           isFocusable(element) ||
-          (element.hasAttribute("autofocus") && element.checkVisibility()),
+          (element.hasAttribute("autofocus") && isShown(element)),
       );
     const first = findFirst(contentRef.current) ?? findFirst(panel);
     // preventScroll: the panel is positioned a tick later, and would pull the page to where it waits.
@@ -184,8 +188,8 @@ export function Popover({
           cn("absolute inset-auto m-0 max-w-[calc(100vw-1rem)]", PANEL),
           FOCUS_RING,
           sizes.panel,
-          TEXT[size],
-          RADII[radius],
+          TEXT_CLASSES[size],
+          RADIUS_CLASSES[radius],
           !open && "hidden",
           className,
         )}

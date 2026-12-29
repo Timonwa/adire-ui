@@ -2,10 +2,11 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
-  LABEL_TONES,
-  RADII,
+  LABEL_TONE_CLASSES,
+  RADIUS_CLASSES,
   TARGET_FLOOR,
   type Radius,
   type Size,
@@ -88,9 +89,9 @@ export function Tag({
       data-slot="tag"
       className={cn(
         "inline-flex max-w-full items-center whitespace-nowrap font-medium",
-        LABEL_TONES[variant][tone],
+        LABEL_TONE_CLASSES[variant][tone],
         sizes.tag,
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...props}

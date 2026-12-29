@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADII } from "@/lib/utils/scales";
+import { RADIUS_CLASSES } from "@/lib/utils/scales";
 import {
   Avatar,
   type AvatarRadius,
@@ -146,7 +146,7 @@ export function AvatarGroup({
                 ringClassName,
                 COUNT_SIZE[size],
                 COUNT_TEXT[size],
-                RADII[radius],
+                RADIUS_CLASSES[radius],
               )}
             >
               <span aria-hidden="true">+{remaining}</span>

@@ -2,13 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect, within } from "storybook/test";
 import {
-  GAP,
+  GAP_CLASSES,
   GAP_PX,
   GAPS,
-  RADII,
+  RADIUS_CLASSES,
   RADIUS_STEPS,
   SIZES,
-  FIELD_HEIGHT,
+  FIELD_HEIGHT_CLASSES,
 } from "@/lib/utils/scales";
 import { Page, Section, useResolvedStyle } from "./foundation-shared";
 
@@ -32,10 +32,10 @@ function RadiusTile({ step }: { step: (typeof RADIUS_STEPS)[number] }) {
     <div className="flex flex-col items-center gap-2">
       <div
         ref={ref}
-        className={`${RADII[step]} size-16 border border-border bg-accent-soft`}
+        className={`${RADIUS_CLASSES[step]} size-16 border border-border bg-accent-soft`}
       />
       <div className="text-center font-mono text-xs leading-tight text-subtle">
-        <div className="text-text">{RADII[step]}</div>
+        <div className="text-text">{RADIUS_CLASSES[step]}</div>
         <div>{radius}</div>
       </div>
     </div>
@@ -72,19 +72,19 @@ export const Steps: Story = {
       </Section>
       <Section
         title="Gaps"
-        description="The space between items in a list or grid, as sizes from xs to 3xl. GAP is the class for CSS layouts; GAP_PX is the same number in pixels, for layouts measured in JavaScript such as a photo grid."
+        description="The space between items in a list or grid, as sizes from xs to 3xl. GAP_CLASSES is the class for CSS layouts; GAP_PX is the same number in pixels, for layouts measured in JavaScript such as a photo grid."
       >
         <div className="flex flex-col gap-3">
           {GAPS.map((gap) => (
             <div key={gap} className="flex items-center gap-4">
               <span className="w-12 font-mono text-xs text-subtle">{gap}</span>
-              <div className={`flex ${GAP[gap]}`}>
+              <div className={`flex ${GAP_CLASSES[gap]}`}>
                 {[0, 1, 2].map((index) => (
                   <div key={index} className="size-6 rounded-xs bg-accent" />
                 ))}
               </div>
               <span className="font-mono text-xs text-muted">
-                {GAP[gap] || "—"} · {GAP_PX[gap]}px
+                {GAP_CLASSES[gap] || "—"} · {GAP_PX[gap]}px
               </span>
             </div>
           ))}
@@ -98,10 +98,11 @@ export const Steps: Story = {
           {SIZES.map((size) => (
             <div key={size} className="flex flex-col items-center gap-2">
               <div
-                className={`${FIELD_HEIGHT[size]} w-16 rounded-md border border-border bg-surface`}
+                className={`${FIELD_HEIGHT_CLASSES[size]} w-16 rounded-md border border-border bg-surface`}
               />
               <span className="font-mono text-xs text-subtle">
-                <span className="text-text">{size}</span> {FIELD_HEIGHT[size]}
+                <span className="text-text">{size}</span>{" "}
+                {FIELD_HEIGHT_CLASSES[size]}
               </span>
             </div>
           ))}

@@ -3,7 +3,7 @@
 import { createContext, createElement, useContext } from "react";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
+import { LINK_VARIANT_CLASSES, type LinkVariant } from "@/lib/utils/scales";
 
 /** A value of `variant`: `none` adds no classes, `primary` and `secondary` color and underline the link. */
 export type { LinkVariant };
@@ -60,7 +60,7 @@ export function Link({ as, variant = "none", className, ...props }: LinkProps) {
   return createElement(as ?? routerLink, {
     /* The link. */
     "data-slot": "link",
-    className: cn(LINK_VARIANTS[variant], className),
+    className: cn(LINK_VARIANT_CLASSES[variant], className),
     ...props,
   });
 }

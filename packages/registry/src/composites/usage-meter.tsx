@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber, formatCount } from "@/lib/utils/number";
-import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
+import { FILL_TONE_CLASSES, type Size, type Tone } from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's thickness and the text around it. */
 export type UsageMeterSize = Size;
@@ -130,8 +130,8 @@ export function UsageMeter({
     level === "danger"
       ? "bg-danger"
       : level === "warning"
-        ? FILL_TONES.warning
-        : FILL_TONES[tone];
+        ? FILL_TONE_CLASSES.warning
+        : FILL_TONE_CLASSES[tone];
 
   return (
     <div

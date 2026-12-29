@@ -89,7 +89,9 @@ With this file, `<PriceTag className="px-4">` renders with `px-4` in place of `p
 cn takes any string, so a class from [scales](/docs/utilities/scales) merges the same way as one you write. Here a `radius` prop picks the corners, and the caller's `className` can still replace them:
 
 ```tsx
-<div className={cn("border border-border p-4", RADII[radius], className)} />
+<div
+  className={cn("border border-border p-4", RADIUS_CLASSES[radius], className)}
+/>
 ```
 
 ### Add your theme's own keys

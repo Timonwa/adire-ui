@@ -1,20 +1,30 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { ReactNode, Ref, RefObject } from "react";
+import type { MouseEvent, ReactNode, Ref, RefObject } from "react";
 import { IconButton } from "@/ui/base/icon-button";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
-  PANEL_WIDTH,
+  PANEL_WIDTH_CLASSES,
   PANEL_WIDTHS,
-  RADII,
+  RADIUS_CLASSES,
   SCRIM,
   TARGET_FLOOR,
   type PanelWidth,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
+
+/** What `useModalDialog` takes besides the dialog. */
+export interface ModalDialogOptions {
+  /** Whether the dialog is open. It opens with `showModal()` when this turns true. */
+  open: boolean;
+  /** Called when the dialog closes itself, such as on Escape, so your state can follow. */
+  onClose: () => void;
+  /** The element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */
+  initialFocus?: RefObject<HTMLElement | null>;
+}
 
 /**
  * Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes
@@ -26,9 +36,7 @@ import {
  */
 export function useModalDialog(
   dialogRef: RefObject<HTMLDialogElement | null>,
-  open: boolean,
-  onClose: () => void,
-  initialFocus?: RefObject<HTMLElement | null>,
+  { open, onClose, initialFocus }: ModalDialogOptions,
 ) {
   const opener = useRef<HTMLElement | null>(null);
   const isOpenRequested = useRef(open);
@@ -39,7 +47,7 @@ export function useModalDialog(
     isOpenRequested.current = open;
 
     if (open && !dialog.open) {
-      const { activeElement } = document;
+      const { activeElement } = dialog.ownerDocument;
       opener.current =
         activeElement instanceof HTMLElement ? activeElement : null;
       dialog.showModal();
@@ -83,9 +91,7 @@ export function useModalDialog(
  * element, so a press on it lands on the dialog, as does a press on the panel's padding;
  * only a point outside the panel's box counts.
  */
-export function isOnBackdrop(
-  event: React.MouseEvent<HTMLDialogElement>,
-): boolean {
+export function isOnBackdrop(event: MouseEvent<HTMLDialogElement>): boolean {
   if (event.target !== event.currentTarget) return false;
   const box = event.currentTarget.getBoundingClientRect();
   return (
@@ -101,7 +107,7 @@ export function isOnBackdrop(
  * since a text selection released past the panel's edge also clicks the dialog.
  */
 export function backdropClose(
-  event: React.MouseEvent<HTMLDialogElement>,
+  event: MouseEvent<HTMLDialogElement>,
   pressedOnBackdrop: boolean,
   onClose: () => void,
 ) {
@@ -315,7 +321,7 @@ export function ModalPanel({
   const sizes = PANEL_SIZE[size];
   const closable = dismissible && !hideClose;
 
-  useModalDialog(dialogRef, open, onClose, initialFocus);
+  useModalDialog(dialogRef, { open, onClose, initialFocus });
 
   return (
     <dialog
@@ -362,8 +368,8 @@ export function ModalPanel({
           cn(
             "m-auto max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] border border-border shadow-4",
             SCRIM,
-            PANEL_WIDTH[width],
-            RADII[radius],
+            PANEL_WIDTH_CLASSES[width],
+            RADIUS_CLASSES[radius],
           ),
         padding ?? sizes.pad,
         className,

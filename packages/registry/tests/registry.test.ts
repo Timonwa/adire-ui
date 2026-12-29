@@ -160,7 +160,7 @@ describe("dependencies resolve", () => {
       for (const dependency of item.registryDependencies ?? []) {
         const name = dependency.replace(/^@[^/]+\//, "");
         if (imported.has(name)) continue;
-        /* Or by the file it installs: @adire-ui-firebase/paged-shared is paged-firebase-shared. */
+        /* Or by the file it installs: @adire-ui-firebase/paging is paging-firebase. */
         if (
           installs(byId.get(dependency)).some(
             (file) => file && imported.has(file),
@@ -452,7 +452,7 @@ describe("the two registries", () => {
   it("never pull the regular twin into a Firebase item", () => {
     /* A Firebase table that brought the regular pagination along would install two
 		   pagers, and the app would have no way to tell which one it imports. */
-    const twins = ["data-table", "data-grid", "pagination", "paged-shared"];
+    const twins = ["data-table", "data-grid", "pagination", "paging"];
     const pulled: string[] = [];
     for (const item of items.filter((i) =>
       i.id.startsWith("@adire-ui-firebase/"),

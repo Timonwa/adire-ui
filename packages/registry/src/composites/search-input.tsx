@@ -8,9 +8,9 @@ import { Field } from "@/ui/composites/field";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
-  FIELD_BUTTON_SIZES,
-  FIELD_HEIGHT,
-  FIELD_TEXT,
+  FIELD_BUTTON_SIZE_FOR,
+  FIELD_HEIGHT_CLASSES,
+  FIELD_TEXT_CLASSES,
   type Size,
 } from "@/lib/utils/scales";
 
@@ -141,8 +141,8 @@ function SearchControl({
         aria-busy={loading || undefined}
         className={cn(
           "w-full ps-9",
-          FIELD_HEIGHT[size],
-          FIELD_TEXT[size],
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
           (showClear || loading) && "pe-10",
           /* One clear control, ours — the browser's cancel button would be a second. */
           "[&::-webkit-search-cancel-button]:hidden",
@@ -159,7 +159,7 @@ function SearchControl({
            button keeps its focus (2.4.3). */
         <IconButton
           label={clearLabel}
-          size={FIELD_BUTTON_SIZES[size]}
+          size={FIELD_BUTTON_SIZE_FOR[size]}
           variant="ghost"
           tone="neutral"
           loading={loading}

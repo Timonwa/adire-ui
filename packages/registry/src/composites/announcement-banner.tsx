@@ -2,8 +2,9 @@
 
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils/cn";
-import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
-import { TEXT_DENSE } from "@/lib/utils/scales";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/composites/card";
 import { IconButton } from "@/ui/base/icon-button";
 
@@ -108,7 +109,7 @@ export function AnnouncementBanner({
   const showClose = Boolean(onClose) && href === undefined;
 
   const shell = cn(
-    TEXT_DENSE[size],
+    TEXT_DENSE_CLASSES[size],
     backgroundImage && "relative bg-cover bg-center text-on-media",
     className,
   );

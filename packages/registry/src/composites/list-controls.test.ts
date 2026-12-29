@@ -5,7 +5,7 @@ import {
   useListControls,
   type CursorListSource,
   type UseListControlsConfig,
-} from "@/ui/composites/list-controls-shared";
+} from "@/ui/composites/list-controls";
 
 /* Tells React these updates are wrapped in act, so it doesn't warn and flushes them. */
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

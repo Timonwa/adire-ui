@@ -76,7 +76,7 @@
     color: var(--color-on-accent);
   }
 
-  /* One focus language everywhere; components refine with focus-ring. */
+  /* One focus language everywhere; components refine it with FOCUS_RING and FOCUS_RING_INSET (scales.ts). */
   :focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 2px;

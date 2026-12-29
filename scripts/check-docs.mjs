@@ -12,12 +12,12 @@ const manifest = JSON.parse(
   readFileSync("packages/registry/registry.json", "utf8"),
 );
 
-/* A page belongs to a component that installs from src/base or src/composites; shared
-   internals and story items have none. */
+/* A page belongs to a component that installs from src/base or src/composites; support
+   files (`"meta": { "support": true }`) and story items have none. */
 const components = manifest.items.filter(
   (item) =>
     item.type === "registry:ui" &&
-    !item.name.endsWith("-shared") &&
+    !item.meta?.support &&
     item.files?.some(({ path }) => /^src\/(base|composites)\//.test(path)),
 );
 

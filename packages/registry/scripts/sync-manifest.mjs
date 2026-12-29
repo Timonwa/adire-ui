@@ -22,7 +22,7 @@ const manifests = MANIFESTS.map((entry) => ({
   data: JSON.parse(readFileSync(entry.file, "utf8")),
 }));
 
-/* An import names a file (`paged-firebase-shared`); this finds the item that ships it. */
+/* An import names a file (`paging-firebase`); this finds the item that ships it. */
 const itemByFile = new Map();
 for (const { namespace, data } of manifests) {
   for (const item of data.items) {

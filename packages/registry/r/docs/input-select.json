@@ -129,7 +129,7 @@
       "name": "Default",
       "kind": "example",
       "description": "Amount and currency in one frame; each is still a real form control.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    await userEvent.type(amount, \"5000\");\n    await expect(amount).toHaveValue(\"5000\");\n    await expect(args.onChange).toHaveBeenCalled();\n    await pickCurrency(canvasElement, \"USD\");\n    await expect(args.onSelectChange).toHaveBeenCalledWith(\"USD\");\n  },\n}"
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    await userEvent.type(amount, \"5000\");\n    await expect(amount).toHaveValue(\"5000\");\n    await expect(args.onChange).toHaveBeenCalled();\n    /* Picking the currency already chosen changes nothing, so nothing is reported. */\n    await pickCurrency(canvasElement, \"USD\");\n    await expect(args.onSelectChange).not.toHaveBeenCalled();\n    await pickCurrency(canvasElement, \"NGN\");\n    await expect(args.onSelectChange).toHaveBeenCalledWith(\"NGN\");\n  },\n}"
     },
     {
       "name": "SelectAtStart",

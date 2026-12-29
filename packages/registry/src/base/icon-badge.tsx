@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
-  LABEL_TONES,
-  RADII,
+  LABEL_TONE_CLASSES,
+  RADIUS_CLASSES,
   type Radius,
   type Size,
   type Tone,
@@ -62,9 +62,9 @@ export function IconBadge({
       data-slot="icon-badge"
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
-        LABEL_TONES[variant][tone],
+        LABEL_TONE_CLASSES[variant][tone],
         SIZES[size],
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...(label

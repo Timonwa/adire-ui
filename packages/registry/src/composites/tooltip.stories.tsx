@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "@/ui/base/icon-button";
 import { Button } from "@/ui/base/button";
 import { Tooltip } from "@/ui/composites/tooltip";
 import { SIZES } from "@/lib/utils/scales";
-import { ANCHOR_ALIGNS, ANCHOR_SIDES } from "@/ui/composites/overlay-shared";
+import { ANCHOR_ALIGNS, ANCHOR_SIDES } from "@/lib/utils/anchor";
 
 const meta = {
   title: "Composites/Overlay/Tooltip",
@@ -61,6 +61,11 @@ const meta = {
       control: "text",
       description:
         "Classes for the wrapper around the child, such as `flex-1` where the child must fill a flex row",
+    },
+    onClick: {
+      control: false,
+      description:
+        "Runs after the child's own `onClick`, unless that calls `preventDefault()`; a Popover or Menu wrapped around the Tooltip opens through it",
     },
   },
   parameters: { layout: "centered" },
@@ -319,6 +324,35 @@ export const WiredWhileShut: Story = {
     await expect(
       canvas.getByRole("button", { name: "Archive palette" }),
     ).toBeInTheDocument();
+  },
+};
+
+/**
+ * Tooltip's `onClick` runs after the child's own, and not at all when the child's
+ * calls `preventDefault()`, so a trigger can keep a wrapping Popover or Menu shut.
+ */
+export const ChildCanStopTheClick: Story = {
+  args: { onClick: fn() },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <Tooltip {...args} />
+      <Tooltip {...args} content="Not open yet">
+        <Button
+          variant="outline"
+          tone="neutral"
+          onClick={(event) => event.preventDefault()}
+        >
+          Closed stall
+        </Button>
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Closed stall" }));
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Pending" }));
+    await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
 

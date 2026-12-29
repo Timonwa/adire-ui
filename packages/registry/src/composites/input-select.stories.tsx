@@ -129,8 +129,11 @@ export const Default: Story = {
     await userEvent.type(amount, "5000");
     await expect(amount).toHaveValue("5000");
     await expect(args.onChange).toHaveBeenCalled();
+    /* Picking the currency already chosen changes nothing, so nothing is reported. */
     await pickCurrency(canvasElement, "USD");
-    await expect(args.onSelectChange).toHaveBeenCalledWith("USD");
+    await expect(args.onSelectChange).not.toHaveBeenCalled();
+    await pickCurrency(canvasElement, "NGN");
+    await expect(args.onSelectChange).toHaveBeenCalledWith("NGN");
   },
 };
 

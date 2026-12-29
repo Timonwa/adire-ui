@@ -13,19 +13,19 @@ import type { ReactNode } from "react";
 import { Link } from "@/ui/base/link";
 import {
   useAnchoredPanel,
-  useDismiss,
-  useReturnFocus,
   type AnchorAlign,
   type AnchorSide,
   type OverlayTriggerProps,
-} from "@/ui/composites/overlay-shared";
+} from "@/lib/utils/anchor";
+import { useDismiss } from "@/lib/utils/dismiss";
+import { useReturnFocus } from "@/lib/utils/focus";
 import { cn } from "@/lib/utils/cn";
 import { composeEventHandlers, getNodeText } from "@/lib/utils/dom";
 import {
   FOCUS_RING_INSET,
   PANEL,
-  RADII,
-  TEXT,
+  RADIUS_CLASSES,
+  TEXT_CLASSES,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
@@ -214,7 +214,7 @@ export function Menu({
      useAnchoredPanel takes the panel out of the top layer once it closes. */
   const close = () => onOpenChange(false);
 
-  useDismiss(open, close, [anchorRef, panelRef]);
+  useDismiss([anchorRef, panelRef], { open, onDismiss: close });
   useReturnFocus(open, { containerRef: panelRef });
 
   const lastIndex = actions.length - 1;
@@ -329,7 +329,7 @@ export function Menu({
       className: cn(
         "flex w-full cursor-pointer items-center text-start no-underline",
         sizes.item,
-        RADII[radius === "none" ? "none" : "sm"],
+        RADIUS_CLASSES[radius === "none" ? "none" : "sm"],
         FOCUS_RING_INSET,
         ACTION_TONES[action.tone ?? "neutral"],
         !action.disabled && "hover:bg-neutral-soft focus:bg-neutral-soft",
@@ -416,8 +416,8 @@ export function Menu({
              beats the placed `left` in right-to-left. */
           cn("absolute inset-auto m-0", PANEL),
           sizes.panel,
-          TEXT[size],
-          RADII[radius],
+          TEXT_CLASSES[size],
+          RADIUS_CLASSES[radius],
           !open && "hidden",
           className,
         )}

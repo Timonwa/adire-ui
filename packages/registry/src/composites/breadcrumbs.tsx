@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
   TARGET_FLOOR,
-  TEXT_DENSE,
+  TEXT_DENSE_CLASSES,
   type Size,
   type Tone,
 } from "@/lib/utils/scales";
@@ -223,7 +223,7 @@ export function Breadcrumbs({
       /* The navigation landmark around the trail. */
       data-slot="breadcrumbs"
       aria-label={label}
-      className={cn(TEXT_DENSE[size], className)}
+      className={cn(TEXT_DENSE_CLASSES[size], className)}
       {...props}
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}

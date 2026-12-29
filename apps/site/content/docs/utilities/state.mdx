@@ -1,0 +1,130 @@
+---
+title: "state"
+description: "`useControllableState` holds a value your component's caller may control, so `value`, `defaultValue` and `onValueChange` behave the same as in Adire UI's components."
+---
+
+## Install
+
+The state helper is the `state` item. Components that take `value` and `defaultValue` install it for you, such as [Select](/docs/composites/select), [Slider](/docs/composites/slider) and [Tabs](/docs/composites/tabs). To add it on its own, run:
+
+```bash
+npx adire-ui add state
+```
+
+It installs as `utils/state.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It needs only React.
+
+## Usage
+
+Import the hook from your `lib` folder:
+
+```tsx
+import { useControllableState } from "@/lib/utils/state";
+```
+
+Pass the caller's `value` first, then the starting value and the callback. It returns the current value and a setter:
+
+```tsx
+const [current, setCurrent] = useControllableState(value, {
+  defaultValue: "indigo",
+  onValueChange,
+});
+```
+
+## When to use it
+
+Use `useControllableState` in a component of your own that lets its caller choose: pass `value` and `onValueChange` to keep the value in their state, or only `defaultValue` to let the component keep it. The hook does both from one call:
+
+- With `value` set, it reads `value` and calls `onValueChange` with each new value, and the caller decides whether to take it.
+- With `value` undefined, it keeps its own state, starting at `defaultValue`, and still calls `onValueChange`.
+- It calls `onValueChange` only when the new value differs from the current one, so picking the selected option again reports nothing.
+
+## Examples
+
+### Build a control that works both ways
+
+This toggle between two dye colors takes `value`, `defaultValue` and `onValueChange`. The same component works when the caller keeps the value in state and when it doesn't:
+
+```tsx preview
+import { useState } from "react";
+import { useControllableState } from "@/lib/utils/state";
+
+type Dye = "indigo" | "kola";
+
+function DyeToggle({
+  value,
+  defaultValue = "indigo",
+  onValueChange,
+}: {
+  value?: Dye;
+  defaultValue?: Dye;
+  onValueChange?: (value: Dye) => void;
+}) {
+  const [dye, setDye] = useControllableState(value, {
+    defaultValue,
+    onValueChange,
+  });
+
+  return (
+    <button
+      type="button"
+      onClick={() => setDye(dye === "indigo" ? "kola" : "indigo")}
+      className="rounded-md border border-border px-3 py-1.5 text-text"
+    >
+      Dye: {dye}
+    </button>
+  );
+}
+
+export default function BothWays() {
+  const [dye, setDye] = useState<Dye>("kola");
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <DyeToggle />
+      <DyeToggle value={dye} onValueChange={setDye} />
+      <p className="text-sm text-muted">
+        The second one is kept in state: {dye}
+      </p>
+    </div>
+  );
+}
+```
+
+### Reset a value with a form
+
+The setter goes through the same path as a choice, so calling it with the starting value on a form's `reset` event puts the value back and reports it, as [Select](/docs/composites/select) does. `useEffectEvent` reads the latest setter, so the listener is added once:
+
+```tsx
+const onFormReset = useEffectEvent(() => setCurrent(defaultValue));
+
+useEffect(() => {
+  const form = inputRef.current?.form;
+  if (!form) return;
+  const reset = () => onFormReset();
+  form.addEventListener("reset", reset);
+  return () => form.removeEventListener("reset", reset);
+}, []);
+```
+
+## API reference
+
+The hook and its options, with their definitions and doc comments, read from `lib/state.ts`:
+
+<ExportReference
+  file="lib/state.ts"
+  names="useControllableState, ControllableStateOptions"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Select" href="/docs/composites/select">
+    A list of options to choose one from, controlled or not.
+  </Card>
+  <Card title="Tabs" href="/docs/composites/tabs">
+    Panels the reader switches between, controlled or not.
+  </Card>
+  <Card title="dom" href="/docs/utilities/dom">
+    Small DOM helpers the components share.
+  </Card>
+</Cards>

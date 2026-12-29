@@ -13,7 +13,7 @@ import { DEFAULT_LIST_LABELS } from "@/ui/composites/data-table-shared";
 import {
   getFilterValues,
   useListControls,
-} from "@/ui/composites/list-controls-shared";
+} from "@/ui/composites/list-controls";
 import { cn } from "@/lib/utils/cn";
 import { useSequence } from "@/lib/hooks";
 import { Stage } from "../Stage";

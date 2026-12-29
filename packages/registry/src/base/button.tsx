@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   DISABLED,
   FOCUS_RING,
-  RADII,
+  RADIUS_CLASSES,
   type Radius,
   type Size,
   type Tone,
@@ -138,7 +138,7 @@ export function getButtonClasses({
     BASE,
     VARIANTS[variant][tone],
     SIZES[size],
-    RADII[radius],
+    RADIUS_CLASSES[radius],
     fullWidth && "w-full",
     className,
   );

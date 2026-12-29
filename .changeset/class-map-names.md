@@ -1,0 +1,5 @@
+---
+"adire-ui-registry": minor
+---
+
+Every class map in `scales` is now named `<NOUN>_CLASSES`, so a name says whether you loop over it or index it: rename `RADII` to `RADIUS_CLASSES`, `GAP` to `GAP_CLASSES`, `TEXT` to `TEXT_CLASSES`, `TEXT_DENSE` to `TEXT_DENSE_CLASSES`, `FIELD_HEIGHT` to `FIELD_HEIGHT_CLASSES`, `FIELD_TEXT` to `FIELD_TEXT_CLASSES`, `PANEL_WIDTH` to `PANEL_WIDTH_CLASSES`, `SOLID_TONES` to `SOLID_TONE_CLASSES`, `LABEL_TONES` to `LABEL_TONE_CLASSES`, `MESSAGE_TONES` to `MESSAGE_TONE_CLASSES`, `SURFACE_TONES` to `SURFACE_TONE_CLASSES`, `FILL_TONES` to `FILL_TONE_CLASSES`, `ACCENT_TONES` to `ACCENT_TONE_CLASSES`, `SLIDER_SIZES` to `SLIDER_SIZE_CLASSES`, and `FIELD_BUTTON_SIZES` to `FIELD_BUTTON_SIZE_FOR`. `LINK_VARIANTS` is now the list of link variants, and the map is `LINK_VARIANT_CLASSES`. New `FOCUS_RING_PEER` draws the focus ring on the part beside a hidden native input; Switch, DualToggle and SegmentedControl use it. The unused `focus-ring` utility, which didn't match the components' ring, is removed from `index.css`.

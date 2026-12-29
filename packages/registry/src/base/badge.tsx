@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
-  LABEL_TONES,
-  RADII,
+  LABEL_TONE_CLASSES,
+  RADIUS_CLASSES,
   type Radius,
   type Size,
   type Tone,
@@ -59,9 +59,9 @@ export function Badge({
       data-slot="badge"
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap font-medium tabular-nums",
-        LABEL_TONES[variant][tone],
+        LABEL_TONE_CLASSES[variant][tone],
         SIZES[size],
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...props}

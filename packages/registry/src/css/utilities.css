@@ -60,15 +60,6 @@
   }
 }
 
-/* Focus ring for keyboard nav. */
-@utility focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-xl);
-  }
-}
-
 /* Card surface — translucent panel used by cards and link rows. */
 @utility card-surface {
   background: var(--color-card-bg);

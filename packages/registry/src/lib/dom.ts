@@ -34,16 +34,22 @@ export function isRightToLeft(element: Element): boolean {
 export const FOCUSABLE_SELECTOR =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]';
 
+/**
+ * Whether an element is rendered: not inside `[hidden]`, `display: none` or a closed
+ * `<details>`. Where the browser lacks `checkVisibility`, an element with no box isn't.
+ */
+export function isShown(element: Element): boolean {
+  return typeof element.checkVisibility === "function"
+    ? element.checkVisibility()
+    : element.getClientRects().length > 0;
+}
+
 /** Whether an element can take keyboard focus now: focusable by tag or `tabindex`, enabled, shown and not inert. */
 export function isFocusable(element: HTMLElement): boolean {
   if (!element.matches(FOCUSABLE_SELECTOR) || element.tabIndex < 0)
     return false;
   if (element.matches(":disabled") || element.closest("[inert]")) return false;
-  /* Inside [hidden], display: none or a closed <details>, an element can't take focus. */
-  /* Older browsers lack checkVisibility; a box with no rects isn't shown. */
-  return typeof element.checkVisibility === "function"
-    ? element.checkVisibility()
-    : element.getClientRects().length > 0;
+  return isShown(element);
 }
 
 /**
@@ -51,10 +57,10 @@ export function isFocusable(element: HTMLElement): boolean {
  * then `ours`, unless `theirs` called `preventDefault()`. That lets an app stop a
  * component's own behavior for one event.
  */
-export function composeEventHandlers<Event extends SyntheticEvent>(
-  theirs: ((event: Event) => void) | undefined,
-  ours: (event: Event) => void,
-): (event: Event) => void {
+export function composeEventHandlers<HandlerEvent extends SyntheticEvent>(
+  theirs: ((event: HandlerEvent) => void) | undefined,
+  ours: (event: HandlerEvent) => void,
+): (event: HandlerEvent) => void {
   return (event) => {
     theirs?.(event);
     if (!event.defaultPrevented) ours(event);

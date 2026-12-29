@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING_INSET,
   GAP_PX,
-  RADII,
+  RADIUS_CLASSES,
   type Gap,
   type Radius,
 } from "@/lib/utils/scales";
@@ -229,7 +229,7 @@ export function PhotoGrid({
                     data-slot="photo-grid-item"
                     className={cn(
                       "group relative m-0 size-full overflow-hidden",
-                      RADII[radius],
+                      RADIUS_CLASSES[radius],
                     )}
                   >
                     {isOpenable ? (
@@ -251,7 +251,7 @@ export function PhotoGrid({
                         className={cn(
                           "block size-full cursor-pointer",
                           FOCUS_RING_INSET,
-                          RADII[radius],
+                          RADIUS_CLASSES[radius],
                         )}
                       >
                         {image}
@@ -363,7 +363,7 @@ export function PhotoGridSkeleton({
           {row.map((flex, cellIndex) => (
             <div key={cellIndex} style={{ flex }} className="min-w-0">
               <Skeleton
-                className={cn("w-full", RADII[radius])}
+                className={cn("w-full", RADIUS_CLASSES[radius])}
                 style={{ height: rowHeight }}
               />
             </div>

@@ -15,7 +15,7 @@ The registry has these items, the components and their optional Storybook storie
 | `@adire-ui-firebase/data-table`       | `data-table-firebase.tsx`         | DataTable, paged by cursor. It also exports the toolbar parts, such as `DataTableToolbar`.  |
 | `@adire-ui-firebase/data-grid`        | `data-grid-firebase.tsx`          | DataGrid, paged by cursor.                                                                  |
 | `@adire-ui-firebase/pagination`       | `pagination-firebase.tsx`         | Pagination that reports a direction instead of a page number.                               |
-| `@adire-ui-firebase/paged-shared`     | `paged-firebase-shared.tsx`       | The paging DataTable and DataGrid run on. It installs with them; you don't use it directly. |
+| `@adire-ui-firebase/paging`           | `paging-firebase.tsx`             | The paging DataTable and DataGrid run on. It installs with them; you don't use it directly. |
 | `@adire-ui-firebase/data-table-story` | `data-table-firebase.stories.tsx` | The DataTable story, with its interaction tests.                                            |
 | `@adire-ui-firebase/data-grid-story`  | `data-grid-firebase.stories.tsx`  | The DataGrid story, with its interaction tests.                                             |
 | `@adire-ui-firebase/pagination-story` | `pagination-firebase.stories.tsx` | The Pagination story, with its interaction tests.                                           |
@@ -69,7 +69,7 @@ import {
   DataTable,
   type DataColumn,
 } from "@/ui/composites/data-table-firebase";
-import { useListControls } from "@/ui/composites/list-controls-shared";
+import { useListControls } from "@/ui/composites/list-controls";
 
 type Order = { id: string; pattern: string; status: string };
 
@@ -119,7 +119,7 @@ export function ClothOrders({ page }: { page: OrdersPage }) {
 
 Your query reads `list.params`: the search, the filters, the sort, `limit`, and the `cursor` and `direction` to move by. `cursor` and `direction` are empty strings on the first page. To keep the list state in the URL, pass your own `{ params, actions }` as the second argument to `useListControls`.
 
-`useListControls` and the toolbar parts come from `@adire-ui/list-controls-shared` and `@adire-ui/data-table-shared`, which Adire UI's own DataTable uses too. They have no Firebase version. Replace the toolbar, the chips or the footer by passing your own to `toolbar`, `chips` or `footer`, or drop one with `false`.
+`useListControls` and the toolbar parts come from `@adire-ui/list-controls` and `@adire-ui/data-table-shared`, which Adire UI's own DataTable uses too. They have no Firebase version. Replace the toolbar, the chips or the footer by passing your own to `toolbar`, `chips` or `footer`, or drop one with `false`.
 
 Without `list`, page the table yourself: pass `hasPreviousPage`, `hasNextPage` and `onNavigate`. DataGrid has no `list`, so it pages this way. Pass none of these and either component pages the rows you give it in memory. Pass `pageHref` instead of `onNavigate` when the cursor lives in the URL, so each direction is a real link.
 
@@ -127,9 +127,9 @@ Without `list`, page the table yourself: pass `hasPreviousPage`, `hasNextPage` a
 
 This section is for people working on Adire UI.
 
-The sources sit beside Adire UI's own in `packages/registry/src/composites/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paged-firebase-shared.tsx`, with the stories beside them. The manifest is [`registry.json`](registry.json) in this folder, and `pnpm build` builds it into `packages/registry/r/firebase/`.
+The sources sit beside Adire UI's own in `packages/registry/src/composites/`, with a `-firebase` suffix: `data-table-firebase.tsx`, `data-grid-firebase.tsx`, `pagination-firebase.tsx` and `paging-firebase.tsx`, with the stories beside them. The manifest is [`registry.json`](registry.json) in this folder, and `pnpm build` builds it into `packages/registry/r/firebase/`.
 
-- **Mirror every change.** A change to `data-table`, `data-grid`, `pagination` or `paged-shared`, or to their stories, goes into the Firebase twin in the same commit, and the other way round. Nothing else keeps the copies aligned. `pagination-firebase.tsx` is a rewrite rather than a copy, so mirror its behavior, not its lines.
+- **Mirror every change.** A change to `data-table`, `data-grid`, `pagination` or `paging`, or to their stories, goes into the Firebase twin in the same commit, and the other way round. Nothing else keeps the copies aligned. `pagination-firebase.tsx` is a rewrite rather than a copy, so mirror its behavior, not its lines.
 - **Keep the `-firebase` file names.** The twins import each other by those names. `packages/registry/tests/registry.test.ts` fails if any import, in a component or a story, names a file nothing installs.
-- **Take shared pieces from `@adire-ui/…`, never the regular twins.** A Firebase item that depended on `@adire-ui/data-table`, `@adire-ui/data-grid`, `@adire-ui/pagination` or `@adire-ui/paged-shared` would install two tables or two pagers. `packages/registry/tests/registry.test.ts` fails if one does.
+- **Take shared pieces from `@adire-ui/…`, never the regular twins.** A Firebase item that depended on `@adire-ui/data-table`, `@adire-ui/data-grid`, `@adire-ui/pagination` or `@adire-ui/paging` would install two tables or two pagers. `packages/registry/tests/registry.test.ts` fails if one does.
 - **Update this README** when the twins change in a way someone using them would notice.

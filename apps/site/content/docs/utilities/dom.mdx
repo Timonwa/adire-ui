@@ -1,6 +1,6 @@
 ---
 title: "dom"
-description: "Small DOM helpers the components share: join ids for `aria-describedby`, read a node's text, check direction and focusability, and run an app's event handler before a component's."
+description: "Small DOM helpers the components share: join ids for `aria-describedby`, read a node's text, check direction, focusability and visibility, and run an app's event handler before a component's."
 ---
 
 ## Install
@@ -34,12 +34,12 @@ Use these helpers when you build a component of your own that should behave like
 - **`joinIds`** joins element ids for `aria-describedby` or `aria-labelledby`, skipping empty ones.
 - **`getNodeText`** reads the text a React node renders, such as an option's label for typeahead.
 - **`isRightToLeft`** says whether an element lays out right to left, so arrow keys and placement can mirror.
-- **`FOCUSABLE_SELECTOR`** and **`isFocusable`** find the controls that can take keyboard focus now.
+- **`FOCUSABLE_SELECTOR`** and **`isFocusable`** find the controls that can take keyboard focus now, and **`isShown`** says whether an element is rendered at all.
 - **`composeEventHandlers`** runs the handler an app put on an element, then your component's.
 
 These do nearby jobs:
 
-- **[refs](/docs/utilities/refs)** merges your ref with the caller's, and keeps focus on the page when a focused element is removed.
+- **[refs](/docs/utilities/refs)** merges your ref with the caller's.
 - **[useDismiss](/docs/utilities/use-dismiss)** closes a panel on Escape and on a press or focus outside it.
 
 ## Examples
@@ -151,27 +151,36 @@ Call `event.preventDefault()` in your handler, and `composeEventHandlers` skips 
 
 `preventDefault()` also cancels the click's default action, such as following a link or submitting a form.
 
-### Find the first control in a panel
+### Focus the first control in a panel
 
-`FOCUSABLE_SELECTOR` matches every element that can take focus by itself, and `isFocusable` drops the disabled, hidden and inert ones and those with `tabindex="-1"`:
+`FOCUSABLE_SELECTOR` matches every element that can take focus by itself, and `isFocusable` drops the disabled, hidden and inert ones and those with `tabindex="-1"`. `isShown` checks only that an element is rendered, such as one the app marked `autofocus`:
 
-```tsx
-const first = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].find(
-  isFocusable,
-);
-first?.focus();
+```ts title="lib/focus-first.ts"
+import { FOCUSABLE_SELECTOR, isFocusable } from "@/lib/utils/dom";
+
+export function focusFirstControl(panel: HTMLElement) {
+  const first = [
+    ...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ].find(isFocusable);
+  (first ?? panel).focus();
+}
 ```
+
+When the panel holds no control, focus goes to the panel itself, which needs `tabIndex={-1}` to take it.
 
 ### Mirror arrow keys in right to left
 
-`isRightToLeft` reads the direction an element inherits from the nearest `dir`, so the same handler works in either direction:
+`isRightToLeft` reads the direction an element inherits from the nearest `dir`, so one handler steps the right way in either direction. Here the arrow pointing toward the end of the line moves forward:
 
-```tsx
-function getStep(event: KeyboardEvent<HTMLElement>) {
-  const forward = isRightToLeft(event.currentTarget)
-    ? "ArrowLeft"
-    : "ArrowRight";
-  return event.key === forward ? 1 : -1;
+```ts title="lib/get-arrow-step.ts"
+import type { KeyboardEvent } from "react";
+import { isRightToLeft } from "@/lib/utils/dom";
+
+export function getArrowStep(event: KeyboardEvent<HTMLElement>): 1 | -1 | 0 {
+  const rtl = isRightToLeft(event.currentTarget);
+  if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) return 1;
+  if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) return -1;
+  return 0;
 }
 ```
 
@@ -181,14 +190,14 @@ The definitions and doc comments, read from `lib/dom.ts`:
 
 <ExportReference
   file="lib/dom.ts"
-  names="joinIds, getNodeText, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable, composeEventHandlers"
+  names="joinIds, getNodeText, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable, isShown, composeEventHandlers"
 />
 
 ## Related
 
 <Cards>
   <Card title="refs" href="/docs/utilities/refs">
-    One ref for your element and the caller's, and focus that stays on the page.
+    One ref for your element and the caller's.
   </Card>
   <Card title="useDismiss" href="/docs/utilities/use-dismiss">
     Closes a panel on Escape and on a press or focus outside it.

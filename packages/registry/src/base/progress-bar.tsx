@@ -1,7 +1,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import { calculateNumberPercentage, clampNumber } from "@/lib/utils/number";
-import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  RADIUS_CLASSES,
+  type Radius,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `tone`: the color family of the track and fill, such as `primary` or `danger`. */
 export type ProgressBarTone = Tone;
@@ -95,7 +100,7 @@ export function ProgressBar({
           "forced-colors:border forced-colors:border-[ButtonBorder]",
           tones.track,
           SIZES[size],
-          RADII[radius],
+          RADIUS_CLASSES[radius],
         )}
       >
         {indeterminate ? (
@@ -110,7 +115,7 @@ export function ProgressBar({
               "motion-reduce:start-[30%]",
               tones.fill,
               FORCED_FILL,
-              RADII[radius],
+              RADIUS_CLASSES[radius],
             )}
           />
         ) : (
@@ -121,7 +126,7 @@ export function ProgressBar({
               "block h-full transition-[width] duration-slow ease-out-expo",
               tones.fill,
               FORCED_FILL,
-              RADII[radius],
+              RADIUS_CLASSES[radius],
             )}
             style={{ width: `${percent}%` }}
           />

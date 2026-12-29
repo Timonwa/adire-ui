@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   DISABLED,
   FOCUS_RING,
-  RADII,
+  RADIUS_CLASSES,
   TARGET_FLOOR,
   type Radius,
   type Size,
@@ -81,7 +81,7 @@ export function Chip({
         "aria-pressed:forced-colors:border-[Highlight] aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
         FOCUS_RING,
         DISABLED,
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         SIZES[size],
         selected
           ? SELECTED_TONES[tone]

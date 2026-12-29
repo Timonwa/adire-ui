@@ -17,11 +17,11 @@ import type {
 } from "react";
 import {
   useAnchoredPanel,
-  useEscapeKey,
   type AnchorAlign,
   type AnchorSide,
   type OverlayTriggerProps,
-} from "@/ui/composites/overlay-shared";
+} from "@/lib/utils/anchor";
+import { useEscapeKey } from "@/lib/utils/dismiss";
 import { cn } from "@/lib/utils/cn";
 import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
@@ -48,7 +48,7 @@ const SIZES: Record<TooltipSize, string> = {
 export interface TooltipProps extends AriaAttributes {
   /** The one element the tip describes, such as a Button. It must take focus, or keyboard users never see the tip. */
   children: ReactElement<OverlayTriggerProps>;
-  /** Runs after the child's own `onClick`. A Popover or Menu wrapped around the Tooltip opens through it. */
+  /** Runs after the child's own `onClick`, unless that calls `preventDefault()`. A Popover or Menu wrapped around the Tooltip opens through it. */
   onClick?: MouseEventHandler<HTMLElement>;
   /** The tip's text: a short phrase, never links or buttons, which the pointer can't reach. */
   content: ReactNode;
@@ -132,7 +132,7 @@ export function Tooltip({
 
   /* Escape dismisses it without moving the pointer (WCAG 1.4.13), and claims the key so
 	   a dialog around the trigger stays open. */
-  useEscapeKey(open, hide);
+  useEscapeKey(hide, { enabled: open });
 
   /* Only the ARIA is cloned onto the child. The ref goes on a wrapper instead: the
 	   child may be any component, and most do not pass a ref through to their DOM

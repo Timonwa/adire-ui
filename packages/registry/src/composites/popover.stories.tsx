@@ -11,7 +11,7 @@ import {
   ANCHOR_SIDES,
   type AnchorAlign,
   type AnchorSide,
-} from "@/ui/composites/overlay-shared";
+} from "@/lib/utils/anchor";
 
 const meta = {
   title: "Composites/Overlay/Popover",

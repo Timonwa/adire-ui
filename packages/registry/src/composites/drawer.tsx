@@ -7,7 +7,7 @@ import {
   ModalPanel,
   PANEL_WIDTHS,
   type PanelAxes,
-} from "@/ui/composites/modal-shared";
+} from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING_INSET, SCRIM, type Size } from "@/lib/utils/scales";
 

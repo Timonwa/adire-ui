@@ -1,0 +1,27 @@
+{
+  "name": "anchor",
+  "wordSets": {
+    "ANCHOR_SIDES": [
+      "top",
+      "bottom",
+      "start",
+      "end"
+    ],
+    "AnchorSide": [
+      "top",
+      "bottom",
+      "start",
+      "end"
+    ],
+    "ANCHOR_ALIGNS": [
+      "start",
+      "center",
+      "end"
+    ],
+    "AnchorAlign": [
+      "start",
+      "end",
+      "center"
+    ]
+  }
+}

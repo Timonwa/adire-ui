@@ -2,15 +2,11 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { GAP, type Gap } from "@/lib/utils/scales";
+import { GAP_CLASSES, type Gap } from "@/lib/utils/scales";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
-import {
-  PageBar,
-  usePaging,
-  type PagingProps,
-} from "@/ui/composites/paged-shared";
+import { PageBar, usePaging, type PagingProps } from "@/ui/composites/paging";
 
 /* Lucide `layout-grid` — the empty state says which shape the missing data would take. */
 const EMPTY_ICON = (
@@ -185,7 +181,7 @@ export function DataGrid<Row>({
         role="list"
         aria-label={label}
         aria-busy={loading || undefined}
-        className={cn("grid list-none", GAP[gap])}
+        className={cn("grid list-none", GAP_CLASSES[gap])}
         style={columns}
       >
         {loading
@@ -224,7 +220,10 @@ export function DataGrid<Row>({
           paginationVariant={paginationVariant}
           pageHref={pageHref}
           linkAs={linkAs}
-          className={cn("mt-4 border-t border-border pt-3 text-sm", GAP[gap])}
+          className={cn(
+            "mt-4 border-t border-border pt-3 text-sm",
+            GAP_CLASSES[gap],
+          )}
         />
       )}
     </BusyWrap>

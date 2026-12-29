@@ -15,7 +15,7 @@
           "name": "onClick",
           "type": "MouseEventHandler<HTMLElement>",
           "required": false,
-          "description": "Runs after the child's own `onClick`. A Popover or Menu wrapped around the Tooltip opens through it."
+          "description": "Runs after the child's own `onClick`, unless that calls `preventDefault()`; a Popover or Menu wrapped around the Tooltip opens through it"
         },
         {
           "name": "content",
@@ -27,10 +27,10 @@
           "name": "side",
           "type": "AnchorSide",
           "values": [
-            "start",
-            "end",
             "top",
-            "bottom"
+            "bottom",
+            "start",
+            "end"
           ],
           "required": false,
           "default": "\"top\"",
@@ -40,9 +40,9 @@
           "name": "align",
           "type": "AnchorAlign",
           "values": [
-            "center",
             "start",
-            "end"
+            "end",
+            "center"
           ],
           "required": false,
           "default": "\"center\"",
@@ -155,6 +155,11 @@
       "name": "WiredWhileShut",
       "kind": "behavior",
       "description": "The tip is wired while it is shut too: a control whose only name is the tip is never nameless, and a described control reads its description in browse mode (4.1.2)."
+    },
+    {
+      "name": "ChildCanStopTheClick",
+      "kind": "behavior",
+      "description": "Tooltip's `onClick` runs after the child's own, and not at all when the child's calls `preventDefault()`, so a trigger can keep a wrapping Popover or Menu shut."
     },
     {
       "name": "KeepsItsEdgeInForcedColors",

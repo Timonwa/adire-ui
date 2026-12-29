@@ -168,7 +168,7 @@ export default function ErrorMessage() {
 
 ### Submit it with a form
 
-`name` submits the chosen value with the form, through a hidden native `<select>`. `required` stops the form submitting while nothing is chosen: Select shows the browser's message as the field's error and moves focus to the field. A form reset puts the field back to its `defaultValue`.
+`name` submits the chosen value with the form, through a hidden native `<select>`. `required` stops the form submitting while nothing is chosen: Select shows the browser's message as the field's error and moves focus to the field. A form reset puts the field back to its `defaultValue`, and calls `onValueChange` with it when the value changes.
 
 ```tsx preview
 import { useState } from "react";

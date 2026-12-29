@@ -2,12 +2,13 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { keepFocusNearby, useMergedRefs } from "@/lib/utils/refs";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
   LIVE_ROLES,
-  MESSAGE_TONES,
-  RADII,
-  TEXT,
+  MESSAGE_TONE_CLASSES,
+  RADIUS_CLASSES,
+  TEXT_CLASSES,
   type Live,
   type Radius,
   type Size,
@@ -243,9 +244,9 @@ export function Alert({
         "flex",
         sizes.box,
         sizes.gap,
-        TEXT[size],
-        MESSAGE_TONES[variant][tone],
-        RADII[radius],
+        TEXT_CLASSES[size],
+        MESSAGE_TONE_CLASSES[variant][tone],
+        RADIUS_CLASSES[radius],
         /* forced-colors drops the background, so the tone would vanish; the
 				   border keeps the banner readable as a distinct block. */
         "forced-colors:border forced-colors:border-[CanvasText]",

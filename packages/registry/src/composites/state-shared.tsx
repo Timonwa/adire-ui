@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
   LIVE_ROLES,
-  RADII,
+  RADIUS_CLASSES,
   type Live,
   type Radius,
   type Size,
@@ -30,7 +30,7 @@ export type StateLive = Live;
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
    `textGap` keeps the title and description reading as one paragraph. */
 /** The classes for each size step: the padding, the gap between parts, the gap between title and description, and both text sizes. */
-export const STATE_SIZES: Record<
+export const STATE_SIZE_CLASSES: Record<
   StateSize,
   { box: string; gap: string; textGap: string; title: string; body: string }
 > = {
@@ -148,7 +148,7 @@ export function StatePanel({
   children,
   ...props
 }: StatePanelProps) {
-  const sizes = STATE_SIZES[size];
+  const sizes = STATE_SIZE_CLASSES[size];
   const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
 
   const hasWords = Boolean(title || description);
@@ -189,7 +189,7 @@ export function StatePanel({
         sizes.box,
         sizes.gap,
         VARIANTS[variant],
-        variant !== "plain" && RADII[radius],
+        variant !== "plain" && RADIUS_CLASSES[radius],
         className,
       )}
       {...props}

@@ -124,10 +124,10 @@ The commands are in [references/test-projects.md](references/test-projects.md).
 
 ## Write unit tests
 
-Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for `getInitialsFromName`, `list-controls-shared.test.ts` for `useListControls`, `packages/registry/src/lib/number.test.ts`. Cover the success path, each edge (empty input, a surrogate pair, a locale) and each refusal.
+Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for `getInitialsFromName`, `list-controls.test.ts` for `useListControls`, `packages/registry/src/lib/number.test.ts`. Cover the success path, each edge (empty input, a surrogate pair, a locale) and each refusal.
 
 - **They run in Chromium** in the `unit` project. A test that imports a new `@/lib/utils/<file>` needs that alias wherever the existing ones are mapped; search for `@/lib/utils/refs` to find each place.
-- **Render a hook with the small `renderHook`** in `list-controls-shared.test.ts`, built on React 19's `act` and `createRoot`. No testing library is installed. Unmount in `afterEach`.
+- **Render a hook with the small `renderHook`** in `list-controls.test.ts`, built on React 19's `act` and `createRoot`. No testing library is installed. Unmount in `afterEach`.
 - **Control time** with `vi.useFakeTimers()` and `vi.advanceTimersByTime(…)`, and call `vi.useRealTimers()` in `afterEach`, so no test depends on the clock or on another test.
 - **Don't mock modules.** The code under test and everything it imports run for real; pass fakes such as `vi.fn()` in as arguments.
 

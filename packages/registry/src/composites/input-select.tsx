@@ -4,7 +4,12 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
+import {
+  FIELD_HEIGHT_CLASSES,
+  FIELD_TEXT_CLASSES,
+  type Size,
+  FOCUS_RING_INSET,
+} from "@/lib/utils/scales";
 import { Select } from "@/ui/composites/select";
 
 /** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
@@ -29,43 +34,43 @@ const SIZES: Record<
   { input: string; select: string; label: string; helper: string }
 > = {
   xs: {
-    input: FIELD_TEXT["xs"],
+    input: FIELD_TEXT_CLASSES["xs"],
     select: "ps-2 pe-6 text-xs",
     label: "text-xs",
     helper: "text-2xs",
   },
   sm: {
-    input: FIELD_TEXT["sm"],
+    input: FIELD_TEXT_CLASSES["sm"],
     select: "ps-2.5 pe-7 text-sm",
     label: "text-xs",
     helper: "text-xs",
   },
   md: {
-    input: FIELD_TEXT["md"],
+    input: FIELD_TEXT_CLASSES["md"],
     select: "ps-3 pe-8 text-sm",
     label: "text-sm",
     helper: "text-xs",
   },
   lg: {
-    input: FIELD_TEXT["lg"],
+    input: FIELD_TEXT_CLASSES["lg"],
     select: "ps-3 pe-8 text-base",
     label: "text-sm",
     helper: "text-sm",
   },
   xl: {
-    input: FIELD_TEXT["xl"],
+    input: FIELD_TEXT_CLASSES["xl"],
     select: "ps-3.5 pe-9 text-base",
     label: "text-base",
     helper: "text-sm",
   },
   "2xl": {
-    input: FIELD_TEXT["2xl"],
+    input: FIELD_TEXT_CLASSES["2xl"],
     select: "ps-4 pe-10 text-lg",
     label: "text-lg",
     helper: "text-base",
   },
   "3xl": {
-    input: FIELD_TEXT["3xl"],
+    input: FIELD_TEXT_CLASSES["3xl"],
     select: "ps-5 pe-11 text-xl",
     label: "text-xl",
     helper: "text-lg",
@@ -173,7 +178,7 @@ export function InputSelect({
      background and take only the ladder's height and padding. outline-hidden, not
      outline-none: it still shows in forced-colors mode. */
   const bareControl = cn(
-    FIELD_HEIGHT[size],
+    FIELD_HEIGHT_CLASSES[size],
     "rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
   );
 
@@ -202,7 +207,9 @@ export function InputSelect({
           bareControl,
           /* The frame shows focus for the pair, so the select also rings itself when the
              keyboard reaches it: otherwise only the caret's absence says focus moved. */
-          "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
+          FOCUS_RING_INSET,
+          /* The bare control hides its outline, so its style comes back with the ring. */
+          "focus-visible:outline-solid",
           "text-text",
           selectAtStart
             ? "border-e border-border-strong"

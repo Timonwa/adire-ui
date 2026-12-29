@@ -33,10 +33,10 @@
           "name": "edge",
           "type": "DrawerEdge",
           "values": [
-            "start",
-            "end",
             "top",
-            "bottom"
+            "bottom",
+            "start",
+            "end"
           ],
           "required": false,
           "default": "\"end\"",

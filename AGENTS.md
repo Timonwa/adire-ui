@@ -64,7 +64,7 @@ _private/                 gitignored notes and the install-test starters
 - A file installs by its manifest path's folder (`targetFor` in `packages/cli/src/install.ts`): `src/base/` to `<ui>/base/`, `src/composites/` to `<ui>/composites/`, `src/lib/` to `<lib>/utils/`, and `src/css/` to an `adire-ui/` folder beside the app's stylesheet. Manifest paths are relative to `packages/registry/`. `adire-ui.json` holds the app's folders and aliases.
 - Registry code imports `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to the app's aliases, and `packages/typescript-config/registry.json` maps them to `packages/registry/src/` for the registry and Storybook. A preset is extended as one chain (`registry.json` and `nextjs.json` each extend `react.json`), because Next.js's bundler ignores an `extends` array.
 - `adire-ui init` copies `adire-ui-mode.js` into the public folder of an app rendered only in the browser; server-rendered apps use `ThemeScript`.
-- Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test.
+- Files are kebab-case and flat in their tier. A `.test.ts` sits beside a component only when it has logic to test. A file in `src/composites/` that isn't a component of its own, such as a `*-shared.tsx` internal or `paging.tsx`, is marked `"meta": { "support": true }` in its manifest, so it needs no story or page of its own.
 
 ## Skills
 
@@ -90,6 +90,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - A custom form control with a `name` submits its value through a hidden input, so it works in any form setup.
 - `DataTable` owns its toolbar, header, rows, footer and pagination as separable parts; apps don't rebuild them around it.
 - `packages/registry/tests/react-compiler.test.ts` runs every file in `src/base`, `src/composites` and `src/lib` through the React Compiler and fails on any function it skips. Rewrite the code; never suppress the rule.
+- A hook takes what it acts on as its first parameter and everything optional in a trailing options object (`useEscapeKey(onEscape, { enabled })`), so it can gain an option without breaking a call (29 December 2026). Public hooks and helpers live in `src/lib/` files named for their job, never in a `*-shared.tsx` file.
 - Hooks and helpers take the best of Adire UI and the owner's packages, `@timonwa/react-hooks` and `@timonwa/app-utilities`: on each point, whichever handles more cases wins. Copy that behavior in with a one-line comment naming the source; never add either package as a dependency.
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
 - A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. A prop whose default is set anywhere but the component's own destructuring, such as in a part it's passed to, or whose destructured default is a name that doesn't show the value, carries a `@default` tag, which the props table and the MCP docs read and prefer. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
@@ -135,7 +136,7 @@ These are Adire UI's naming decisions.
 
 ## Firebase twins
 
-`@adire-ui-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `data-grid`, `pagination` and `paged-shared`.
+`@adire-ui-firebase` is a second registry for apps that page by Firestore cursor, with Previous and Next and no page numbers. It holds twins of `data-table`, `data-grid`, `pagination` and `paging`.
 
 - The manifest is `packages/registry/firebase/registry.json`, built into `packages/registry/r/firebase/`. The sources sit in `packages/registry/src/composites/` with a `-firebase` suffix and keep it when installed, because they import each other by those names. Item names drop it (`@adire-ui-firebase/data-table`).
 - A change to one of the four, or to its stories, goes into its twin in the same commit, in both directions. `pnpm check:twins` lists the doc comments that differ, for you to judge; the paging props differ on purpose. `pagination-firebase` is a rewrite, so mirror its behavior, not its lines.

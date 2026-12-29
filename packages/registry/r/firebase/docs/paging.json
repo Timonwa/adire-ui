@@ -1,5 +1,5 @@
 {
-  "name": "paged-shared",
+  "name": "paging",
   "components": [
     {
       "name": "PageBar",

@@ -1,6 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import type { Radius, Size, Tone } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_PEER,
+  type Radius,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `tone`: the color of the selected option's text. */
 export type SegmentedControlTone = Tone;
@@ -260,7 +265,7 @@ export function SegmentedControl({
                   "peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
                   "peer-checked:bg-surface-raised peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
-                  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
+                  FOCUS_RING_PEER,
                   /* forced-colors drops the tone; borrow the system selection. Without
                      forced-color-adjust: none the browser paints a Canvas backplate
                      behind the HighlightText words, and they vanish; the ring then needs

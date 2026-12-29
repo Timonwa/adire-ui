@@ -1,8 +1,8 @@
 /*
  * Every vocabulary the components share: what each prop word means in classes.
  *
- * Edit here to change which token a word points at: send `RADII.md` to a larger step
- * and every component's `radius="md"` follows; send `GAP.lg` somewhere else and every
+ * Edit here to change which token a word points at: send `RADIUS_CLASSES.md` to a larger step
+ * and every component's `radius="md"` follows; send `GAP_CLASSES.lg` somewhere else and every
  * collection spaced by `lg` follows. To change what the steps are *worth* (rounder,
  * denser, larger type), edit the theme instead; that is a look, not a vocabulary.
  *
@@ -103,7 +103,7 @@ export type Radius = (typeof RADIUS_STEPS)[number];
 /* `full` is an infinite radius, which CSS clamps to a stadium on a box wider than it is
    tall and a circle on a square one. A default belongs on the ladder: reach for `full`
    only where the shape carries meaning, such as a switch's moving thumb, an avatar or a dot. */
-export const RADII: Record<Radius, string> = {
+export const RADIUS_CLASSES: Record<Radius, string> = {
   none: "rounded-none",
   xs: "rounded-xs",
   sm: "rounded-sm",
@@ -123,7 +123,7 @@ export type Gap = (typeof GAPS)[number];
 /**
  * The space between items at each gap step, in pixels, for layouts measured in
  * JavaScript, such as a justified photo grid that computes its rows. CSS layouts read
- * `GAP`; edit both together, or the two kinds of layout stop matching.
+ * `GAP_CLASSES`; edit both together, or the two kinds of layout stop matching.
  */
 export const GAP_PX: Record<Gap, number> = {
   none: 0,
@@ -137,7 +137,7 @@ export const GAP_PX: Record<Gap, number> = {
 };
 
 /** The `gap-*` class for each gap step, for layouts CSS handles. Keep it in step with `GAP_PX`. */
-export const GAP: Record<Gap, string> = {
+export const GAP_CLASSES: Record<Gap, string> = {
   none: "gap-0",
   xs: "gap-1",
   sm: "gap-2",
@@ -163,6 +163,13 @@ export const FOCUS_RING_INSET =
   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus";
 
 /**
+ * The same outline, drawn on the visible part when the focusable element is a hidden
+ * native input beside it, marked `peer`: a switch's track, a segment's label.
+ */
+export const FOCUS_RING_PEER =
+  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus";
+
+/**
  * How an unavailable control looks and behaves: dimmed, and ignoring the pointer. It
  * stays in the accessibility tree, so a screen reader still finds it and reports it as
  * unavailable.
@@ -185,9 +192,9 @@ export const TARGET_FLOOR =
 
 /**
  * The text size at each size step, growing with the step, for components read one at a
- * time, such as menus and messages. `TEXT_DENSE` is the other ladder.
+ * time, such as menus and messages. `TEXT_DENSE_CLASSES` is the other ladder.
  */
-export const TEXT: Record<Size, string> = {
+export const TEXT_CLASSES: Record<Size, string> = {
   xs: "text-xs",
   sm: "text-sm",
   md: "text-sm",
@@ -201,7 +208,7 @@ export const TEXT: Record<Size, string> = {
  * The text size at each size step, held back, for components that show a lot at once:
  * tables, breadcrumbs, rows of pages. A step here buys density instead of room.
  */
-export const TEXT_DENSE: Record<Size, string> = {
+export const TEXT_DENSE_CLASSES: Record<Size, string> = {
   xs: "text-xs",
   sm: "text-xs",
   md: "text-sm",
@@ -215,8 +222,8 @@ export const TEXT_DENSE: Record<Size, string> = {
  * The height of a form control at each size step. Input, NativeSelect and Select all
  * read it, so they line up in one row, and a height changed here keeps the row matching.
  */
-/* Text fields share FIELD_TEXT for padding and type; a select adds room for its chevron on top. */
-export const FIELD_HEIGHT: Record<Size, string> = {
+/* Text fields share FIELD_TEXT_CLASSES for padding and type; a select adds room for its chevron on top. */
+export const FIELD_HEIGHT_CLASSES: Record<Size, string> = {
   xs: "h-7 py-0",
   sm: "h-8 py-0",
   md: "h-10 py-0",
@@ -227,7 +234,7 @@ export const FIELD_HEIGHT: Record<Size, string> = {
 };
 
 /** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputSelect. */
-export const FIELD_TEXT: Record<Size, string> = {
+export const FIELD_TEXT_CLASSES: Record<Size, string> = {
   xs: "px-2.5 text-xs",
   sm: "px-3 text-sm",
   md: "px-3.5 text-control",
@@ -238,7 +245,7 @@ export const FIELD_TEXT: Record<Size, string> = {
 };
 
 /** The IconButton size for a button inside a field at each size step, such as a reveal or clear button. */
-export const FIELD_BUTTON_SIZES: Record<Size, Size> = {
+export const FIELD_BUTTON_SIZE_FOR: Record<Size, Size> = {
   xs: "xs",
   sm: "xs",
   md: "sm",
@@ -283,7 +290,7 @@ export type PanelWidth = Size;
  */
 /* Widths, not a size: the type and padding inside a panel are its own `size`, so a wide
    panel can still hold ordinary text. */
-export const PANEL_WIDTH: Record<PanelWidth, string> = {
+export const PANEL_WIDTH_CLASSES: Record<PanelWidth, string> = {
   xs: "max-w-xs",
   sm: "max-w-sm",
   md: "max-w-md",
@@ -305,7 +312,7 @@ export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
  * A tone painted as a solid fill: its own color, with the text color that stays
  * legible on top. Shared by every component with a `solid` variant.
  */
-export const SOLID_TONES: Record<Tone, string> = {
+export const SOLID_TONE_CLASSES: Record<Tone, string> = {
   primary: "bg-accent text-on-accent",
   secondary: "bg-secondary text-on-secondary",
   neutral: "bg-neutral-tone text-on-neutral",
@@ -325,8 +332,11 @@ export const SOLID_TONES: Record<Tone, string> = {
  * The classes for each `variant` and `tone`, for something that *is* the tone, such as a
  * badge, a tag or an icon badge. A brand tone tints the words as well as the fill.
  */
-export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-  solid: SOLID_TONES,
+export const LABEL_TONE_CLASSES: Record<
+  PassiveVariant,
+  Record<Tone, string>
+> = {
+  solid: SOLID_TONE_CLASSES,
   soft: {
     primary: "bg-accent-soft text-accent-text",
     secondary: "bg-secondary-soft text-secondary-text",
@@ -352,8 +362,11 @@ export const LABEL_TONES: Record<PassiveVariant, Record<Tone, string>> = {
  * as an alert. Status tones tint the words; brand tones leave them in the body color,
  * so a long message stays readable.
  */
-export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-  solid: SOLID_TONES,
+export const MESSAGE_TONE_CLASSES: Record<
+  PassiveVariant,
+  Record<Tone, string>
+> = {
+  solid: SOLID_TONE_CLASSES,
   soft: {
     primary: "bg-accent-soft text-text",
     secondary: "bg-secondary-soft text-text",
@@ -379,8 +392,11 @@ export const MESSAGE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
  * as a card. The content keeps the body color in every tone but a `soft` status tone,
  * because it's yours; `outline` fills with the surface, and `neutral` uses the card tokens.
  */
-export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
-  solid: SOLID_TONES,
+export const SURFACE_TONE_CLASSES: Record<
+  PassiveVariant,
+  Record<Tone, string>
+> = {
+  solid: SOLID_TONE_CLASSES,
   soft: {
     primary: "bg-accent-soft text-text",
     secondary: "bg-secondary-soft text-text",
@@ -407,7 +423,7 @@ export const SURFACE_TONES: Record<PassiveVariant, Record<Tone, string>> = {
  * The tone as a plain fill, for a dot or a track with no text of its own. Warning fills
  * with its text color: the yellow can't reach 3:1 against a light track or page.
  */
-export const FILL_TONES: Record<Tone, string> = {
+export const FILL_TONE_CLASSES: Record<Tone, string> = {
   primary: "bg-accent",
   secondary: "bg-secondary",
   neutral: "bg-neutral-tone",
@@ -421,7 +437,7 @@ export const FILL_TONES: Record<Tone, string> = {
  * A slider's track height and thumb size per step, set as variables on its root: Slider's
  * native range reads them in forms.css, RangeSlider's drawn track and thumbs in classes.
  */
-export const SLIDER_SIZES: Record<Size, string> = {
+export const SLIDER_SIZE_CLASSES: Record<Size, string> = {
   xs: "[--slider-track:calc(var(--spacing)*1)] [--slider-thumb:calc(var(--spacing)*3.5)]",
   sm: "[--slider-track:calc(var(--spacing)*1)] [--slider-thumb:calc(var(--spacing)*4)]",
   md: "[--slider-track:calc(var(--spacing)*1.5)] [--slider-thumb:calc(var(--spacing)*5)]",
@@ -437,7 +453,7 @@ export const SLIDER_SIZES: Record<Size, string> = {
  * The tone handed to a native control through `accent-color`, which is how a real
  * checkbox or radio is colored without redrawing it.
  */
-export const ACCENT_TONES: Record<Tone, string> = {
+export const ACCENT_TONE_CLASSES: Record<Tone, string> = {
   primary: "accent-accent",
   secondary: "accent-secondary",
   neutral: "accent-neutral-tone",
@@ -452,16 +468,19 @@ export const ACCENT_TONES: Record<Tone, string> = {
  * link color, `secondary` the alternative in its secondary link color, and `none` adds
  * nothing. A link in running text wants `primary`.
  */
+/** The link styles, in the docs' order: `none` is plain text, and the other two are underlined. */
+export const LINK_VARIANTS = ["none", "primary", "secondary"] as const;
+/** A link variant: `none`, `primary` or `secondary`. */
+export type LinkVariant = (typeof LINK_VARIANTS)[number];
+
 /* `none` is Link's default because the components that render it pass their own complete
    className: a styled default would underline every link-shaped Button. It is also why
    base resets anchors: a link inside a button must look like a button. */
-export const LINK_VARIANTS = {
+/** The classes for each link variant. */
+export const LINK_VARIANT_CLASSES: Record<LinkVariant, string> = {
   none: "",
   primary:
     "text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover",
   secondary:
     "text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover",
-} as const;
-
-/** A link variant: `none`, `primary` or `secondary`. */
-export type LinkVariant = keyof typeof LINK_VARIANTS;
+};

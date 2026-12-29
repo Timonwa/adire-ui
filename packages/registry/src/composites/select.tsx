@@ -10,12 +10,25 @@ import {
 	   silent one — the prop shadows the middleware and it stops being callable. */
   size as fitInView,
 } from "@floating-ui/dom";
-import { isValidElement, useEffect, useId, useRef, useState } from "react";
+import {
+  isValidElement,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import { getNodeText, joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { FIELD_HEIGHT, PANEL, TEXT, type Size } from "@/lib/utils/scales";
+import {
+  FIELD_HEIGHT_CLASSES,
+  PANEL,
+  TEXT_CLASSES,
+  type Size,
+} from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
@@ -28,43 +41,43 @@ const SIZES: Record<
   { field: string; label: string; helper: string; option: string }
 > = {
   xs: {
-    field: `${FIELD_HEIGHT["xs"]} ps-2.5 text-xs`,
+    field: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
     label: "text-xs",
     helper: "text-2xs",
     option: "px-2.5 py-1",
   },
   sm: {
-    field: `${FIELD_HEIGHT["sm"]} ps-3 text-sm`,
+    field: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
     label: "text-xs",
     helper: "text-xs",
     option: "px-3 py-1.5",
   },
   md: {
-    field: `${FIELD_HEIGHT["md"]} ps-3.5 text-control`,
+    field: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
     label: "text-sm",
     helper: "text-xs",
     option: "px-3.5 py-2",
   },
   lg: {
-    field: `${FIELD_HEIGHT["lg"]} ps-4 text-base`,
+    field: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
     label: "text-sm",
     helper: "text-sm",
     option: "px-4 py-2",
   },
   xl: {
-    field: `${FIELD_HEIGHT["xl"]} ps-4 text-base`,
+    field: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
     label: "text-base",
     helper: "text-sm",
     option: "px-4 py-2.5",
   },
   "2xl": {
-    field: `${FIELD_HEIGHT["2xl"]} ps-5 text-lg`,
+    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
     label: "text-lg",
     helper: "text-base",
     option: "px-5 py-3",
   },
   "3xl": {
-    field: `${FIELD_HEIGHT["3xl"]} ps-6 text-xl`,
+    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
     label: "text-xl",
     helper: "text-lg",
     option: "px-6 py-3.5",
@@ -104,7 +117,7 @@ export interface SelectBaseProps extends Omit<
   value?: string;
   /** The value chosen at first when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
-  /** Called with an option's `value` when the reader chooses it, whether or not you pass `value`. */
+  /** Called with an option's `value` when the reader chooses a different one, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
   /** The text the field shows while nothing is chosen. */
   placeholder?: string;
@@ -238,8 +251,12 @@ export function Select({
   const nativeRef = useRef<HTMLSelectElement>(null);
   const typed = useRef({ query: "", at: 0 });
 
-  const [ownValue, setOwnValue] = useState(defaultValue);
-  const current = value === undefined ? ownValue : value;
+  const [current, setValue] = useControllableState<string | undefined>(value, {
+    defaultValue,
+    onValueChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
+  });
   /* The browser's own message when `required` stops a submit, shown as the field's error. */
   const [invalidMessage, setInvalidMessage] = useState("");
 
@@ -329,16 +346,17 @@ export function Select({
   }, [open]);
 
   /* A form reset puts the field back to where it started, as a native select does. */
+  const onFormReset = useEffectEvent(() => {
+    setValue(defaultValue);
+    setInvalidMessage("");
+  });
   useEffect(() => {
     const owner = nativeRef.current?.form;
     if (!owner) return;
-    const reset = () => {
-      setOwnValue(defaultValue);
-      setInvalidMessage("");
-    };
+    const reset = () => onFormReset();
     owner.addEventListener("reset", reset);
     return () => owner.removeEventListener("reset", reset);
-  }, [defaultValue]);
+  }, []);
 
   const hidePanel = () => {
     const panel = panelRef.current;
@@ -352,9 +370,8 @@ export function Select({
   };
 
   const commit = (next: string) => {
-    setOwnValue(next);
+    setValue(next);
     setInvalidMessage("");
-    onValueChange?.(next);
   };
 
   const choose = (index: number) => {
@@ -638,7 +655,7 @@ export function Select({
         className={cn(
           "absolute inset-auto m-0 overflow-y-auto p-1 rounded-md",
           PANEL,
-          TEXT[size],
+          TEXT_CLASSES[size],
           !open && "hidden",
         )}
       >

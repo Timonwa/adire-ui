@@ -4,7 +4,11 @@ import { useId, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import { FIELD_HEIGHT, FIELD_TEXT, type Size } from "@/lib/utils/scales";
+import {
+  FIELD_HEIGHT_CLASSES,
+  FIELD_TEXT_CLASSES,
+  type Size,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
@@ -15,37 +19,37 @@ const SIZES: Record<
   { field: string; label: string; helper: string }
 > = {
   xs: {
-    field: `${FIELD_HEIGHT["xs"]} ${FIELD_TEXT["xs"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["xs"]} ${FIELD_TEXT_CLASSES["xs"]}`,
     label: "text-xs",
     helper: "text-2xs",
   },
   sm: {
-    field: `${FIELD_HEIGHT["sm"]} ${FIELD_TEXT["sm"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["sm"]} ${FIELD_TEXT_CLASSES["sm"]}`,
     label: "text-xs",
     helper: "text-xs",
   },
   md: {
-    field: `${FIELD_HEIGHT["md"]} ${FIELD_TEXT["md"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["md"]} ${FIELD_TEXT_CLASSES["md"]}`,
     label: "text-sm",
     helper: "text-xs",
   },
   lg: {
-    field: `${FIELD_HEIGHT["lg"]} ${FIELD_TEXT["lg"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["lg"]} ${FIELD_TEXT_CLASSES["lg"]}`,
     label: "text-sm",
     helper: "text-sm",
   },
   xl: {
-    field: `${FIELD_HEIGHT["xl"]} ${FIELD_TEXT["xl"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["xl"]} ${FIELD_TEXT_CLASSES["xl"]}`,
     label: "text-base",
     helper: "text-sm",
   },
   "2xl": {
-    field: `${FIELD_HEIGHT["2xl"]} ${FIELD_TEXT["2xl"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ${FIELD_TEXT_CLASSES["2xl"]}`,
     label: "text-lg",
     helper: "text-base",
   },
   "3xl": {
-    field: `${FIELD_HEIGHT["3xl"]} ${FIELD_TEXT["3xl"]}`,
+    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ${FIELD_TEXT_CLASSES["3xl"]}`,
     label: "text-xl",
     helper: "text-lg",
   },

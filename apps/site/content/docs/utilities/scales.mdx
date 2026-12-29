@@ -18,13 +18,13 @@ It installs as `utils/scales.ts` in your `lib` folder, the one [adire-ui.json](/
 Import a ladder's type and its class map from your `lib` folder:
 
 ```tsx
-import { RADII, type Radius } from "@/lib/utils/scales";
+import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 ```
 
 Take the word as a prop and look up its classes. Each map is a `Record` keyed by the ladder's words, so every word has a class and a typo is a type error:
 
 ```tsx
-<div className={RADII[radius]} />
+<div className={RADIUS_CLASSES[radius]} />
 ```
 
 Each ladder also has a constant listing its words in order, such as `SIZES` and `RADIUS_STEPS`, for code that loops over every step.
@@ -41,12 +41,12 @@ Use scales when a component of your own takes Adire UI's `size`, `radius`, `tone
 
 ### Take the size ladder
 
-`SIZES` lists the size words from `xs` to `3xl`, and `Size` is their type. `TEXT` maps each to a text size that grows with the step, for content read one item at a time. `TEXT_DENSE` grows slower, for content that shows a lot at once, such as a table:
+`SIZES` lists the size words from `xs` to `3xl`, and `Size` is their type. `TEXT_CLASSES` maps each to a text size that grows with the step, for content read one item at a time. `TEXT_DENSE_CLASSES` grows slower, for content that shows a lot at once, such as a table:
 
 ```tsx title="components/market-note.tsx"
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
-import { TEXT, type Size } from "@/lib/utils/scales";
+import { TEXT_CLASSES, type Size } from "@/lib/utils/scales";
 
 interface MarketNoteProps extends ComponentProps<"p"> {
   size?: Size;
@@ -57,16 +57,18 @@ export function MarketNote({
   className,
   ...props
 }: MarketNoteProps) {
-  return <p className={cn("text-muted", TEXT[size], className)} {...props} />;
+  return (
+    <p className={cn("text-muted", TEXT_CLASSES[size], className)} {...props} />
+  );
 }
 ```
 
 ### Paint something in a tone
 
-`LABEL_TONES` gives the classes for each `variant` and `tone`, for something that is the tone, such as a label. `TONES` lists the tones in order. Here every tone is painted `soft`:
+`LABEL_TONE_CLASSES` gives the classes for each `variant` and `tone`, for something that is the tone, such as a label. `TONES` lists the tones in order. Here every tone is painted `soft`:
 
 ```tsx preview
-import { LABEL_TONES, TONES } from "@/lib/utils/scales";
+import { LABEL_TONE_CLASSES, TONES } from "@/lib/utils/scales";
 
 export default function ToneLabels() {
   return (
@@ -74,7 +76,7 @@ export default function ToneLabels() {
       {TONES.map((tone) => (
         <span
           key={tone}
-          className={`rounded-md px-2 py-0.5 text-sm font-medium ${LABEL_TONES.soft[tone]}`}
+          className={`rounded-md px-2 py-0.5 text-sm font-medium ${LABEL_TONE_CLASSES.soft[tone]}`}
         >
           {tone}
         </span>
@@ -86,34 +88,34 @@ export default function ToneLabels() {
 
 Pick the matrix by what the tone does to your component:
 
-- **`LABEL_TONES`** is for something that is the tone, such as [Badge](/docs/base/badge) and [Tag](/docs/base/tag). A brand tone tints the text as well as the fill.
-- **`MESSAGE_TONES`** is for something that carries a tone, such as [Alert](/docs/composites/alert). Brand tones keep the text in the body color, so a long message stays readable.
-- **`SURFACE_TONES`** is for something the tone sits behind, such as [Card](/docs/composites/card). Your content keeps the body color, except on a `soft` status tone. `outline` fills with the surface, and `neutral` uses the card tokens.
+- **`LABEL_TONE_CLASSES`** is for something that is the tone, such as [Badge](/docs/base/badge) and [Tag](/docs/base/tag). A brand tone tints the text as well as the fill.
+- **`MESSAGE_TONE_CLASSES`** is for something that carries a tone, such as [Alert](/docs/composites/alert). Brand tones keep the text in the body color, so a long message stays readable.
+- **`SURFACE_TONE_CLASSES`** is for something the tone sits behind, such as [Card](/docs/composites/card). Your content keeps the body color, except on a `soft` status tone. `outline` fills with the surface, and `neutral` uses the card tokens.
 
-`FILL_TONES` gives a plain fill for a dot or a track with no text, and `ACCENT_TONES` colors a native checkbox or radio through `accent-color`.
+`FILL_TONE_CLASSES` gives a plain fill for a dot or a track with no text, and `ACCENT_TONE_CLASSES` colors a native checkbox or radio through `accent-color`.
 
 ### Round the corners
 
-`RADII` maps each `radius` step to its `rounded-*` class. `none` to `3xl` follow the `--radius` your [style](/docs/theming/styles) sets, and `full` is a pill or a circle in every theme. To leave a step out, narrow the type rather than writing a second map:
+`RADIUS_CLASSES` maps each `radius` step to its `rounded-*` class. `none` to `3xl` follow the `--radius` your [style](/docs/theming/styles) sets, and `full` is a pill or a circle in every theme. To leave a step out, narrow the type rather than writing a second map:
 
 ```tsx
 type NoteRadius = Exclude<Radius, "full">;
 
-<div className={RADII[radius]} />;
+<div className={RADIUS_CLASSES[radius]} />;
 ```
 
 A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
 
 ### Line a control up with form fields
 
-`FIELD_HEIGHT` gives the height of a form control at each size, and `FIELD_TEXT` a text field's padding and text size. [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select) read `FIELD_HEIGHT`, so a control of yours that reads it at the same `size` lines up with them in one row:
+`FIELD_HEIGHT_CLASSES` gives the height of a form control at each size, and `FIELD_TEXT_CLASSES` a text field's padding and text size. [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select) read `FIELD_HEIGHT_CLASSES`, so a control of yours that reads it at the same `size` lines up with them in one row:
 
 ```tsx
 <output
   className={cn(
     "flex items-center rounded-md border border-border",
-    FIELD_HEIGHT[size],
-    FIELD_TEXT[size],
+    FIELD_HEIGHT_CLASSES[size],
+    FIELD_TEXT_CLASSES[size],
   )}
 >
   {total}
@@ -122,7 +124,7 @@ A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
 
 ### Show focus and the disabled state
 
-`FOCUS_RING` draws the ring every focusable component shows on keyboard focus, in your theme's `--border-focus`. `FOCUS_RING_INSET` draws it inside the edge, for a control flush against its container where an outer ring would be clipped. `DISABLED` dims a control with the `disabled` attribute or `aria-disabled`, and stops pointer events only for `disabled`:
+`FOCUS_RING` draws the ring every focusable component shows on keyboard focus, in your theme's `--border-focus`. `FOCUS_RING_INSET` draws it inside the edge, for a control flush against its container where an outer ring would be clipped. `FOCUS_RING_PEER` draws it on the visible part when the focusable element is a hidden native input beside it marked `peer`, such as a switch's track. `DISABLED` dims a control with the `disabled` attribute or `aria-disabled`, and stops pointer events only for `disabled`:
 
 ```tsx
 <button
@@ -197,7 +199,7 @@ Every ladder, map and type, with its definition and doc comment, read from `lib/
 
 <ExportReference
   file="lib/scales.ts"
-  names="SIZES, Size, TEXT, TEXT_DENSE, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, SOLID_TONES, LABEL_TONES, MESSAGE_TONES, SURFACE_TONES, FILL_TONES, ACCENT_TONES, RADIUS_STEPS, Radius, RADII, GAPS, Gap, GAP, GAP_PX, FIELD_HEIGHT, FIELD_TEXT, FIELD_BUTTON_SIZES, SLIDER_SIZES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH, SCRIM, FOCUS_RING, FOCUS_RING_INSET, DISABLED, TARGET_FLOOR, LIVE_LEVELS, Live, LIVE_ROLES, LINK_VARIANTS, LinkVariant, SWATCHES, SwatchKey, SwatchToken, SWATCH_TOKENS"
+  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, Live, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchToken, SWATCH_TOKENS"
 />
 
 ## Related

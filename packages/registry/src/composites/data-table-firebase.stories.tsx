@@ -21,7 +21,7 @@ import {
   getFilterValues,
   useListControls,
   type UseListControlsResult,
-} from "@/ui/composites/list-controls-shared";
+} from "@/ui/composites/list-controls";
 import { PAGINATION_VARIANTS } from "@/ui/composites/pagination-firebase";
 
 /* The visible range line; the busy layer's live region says the same words after a move. */

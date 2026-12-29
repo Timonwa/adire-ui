@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { LINK_VARIANTS, type LinkVariant } from "@/lib/utils/scales";
+import { LINK_VARIANT_CLASSES, type LinkVariant } from "@/lib/utils/scales";
 
 /** ExternalLink's props: an `<a>`'s attributes, with `href` and `children` required. */
 export interface ExternalLinkProps extends Omit<ComponentProps<"a">, "href"> {
@@ -42,7 +42,11 @@ export function ExternalLink({
       rel="noopener noreferrer"
       /* Underlined at rest unless variant="none": links in prose must not rely on
 			   color alone (WCAG G183); the underline softens to 40% so it reads refined. */
-      className={cn(LINK_VARIANTS[variant], "underline-offset-4", className)}
+      className={cn(
+        LINK_VARIANT_CLASSES[variant],
+        "underline-offset-4",
+        className,
+      )}
       {...props}
     >
       {children}

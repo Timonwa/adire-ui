@@ -11,4 +11,6 @@ export interface ComponentEntry {
   tier: Tier;
   /** The file's path inside packages/registry. */
   path: string;
+  /** A file that supports other components, such as a shared internal or a hook's file, with no page or story of its own. */
+  support: boolean;
 }

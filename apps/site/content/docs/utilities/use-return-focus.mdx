@@ -5,18 +5,18 @@ description: "Puts focus back on the control that opened a non-modal panel when 
 
 ## Install
 
-`useReturnFocus` ships in the `overlay-shared` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
+`useReturnFocus` ships in the `focus` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
 
 ```bash
-npx adire-ui add overlay-shared
+npx adire-ui add focus
 ```
 
 ## Usage
 
-Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useReturnFocus } from "@/ui/composites/overlay-shared";
+import { useReturnFocus } from "@/lib/utils/focus";
 ```
 
 Pass the panel's `open` state and a ref to the panel:
@@ -32,7 +32,7 @@ When `open` turns true, the hook records the element that has focus, before anyt
 Use `useReturnFocus` for a non-modal panel that takes focus while it's open, such as a filter panel or a list of options. Use one of these instead, or with it:
 
 - **[useModalDialog](/docs/utilities/use-modal-dialog)** returns focus for a modal `<dialog>` by itself.
-- **[`keepFocusNearby`](/docs/utilities/refs)** moves focus to a neighbor when the focused element is removed, such as an alert's close button.
+- **[`keepFocusNearby`](/docs/utilities/keep-focus-nearby)** moves focus to a neighbor when the focused element is removed, such as an alert's close button.
 - **[useDismiss](/docs/utilities/use-dismiss)** closes the panel on a press or focus outside it, or on Escape.
 
 A panel that never takes focus, such as a tooltip, doesn't need it: focus never leaves the control.
@@ -45,7 +45,7 @@ The **Done** button closes the panel and removes it from the page, which drops f
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useReturnFocus } from "@/ui/composites/overlay-shared";
+import { useReturnFocus } from "@/lib/utils/focus";
 
 export default function ReturnFocus() {
   const panelId = useId();
@@ -105,8 +105,19 @@ useReturnFocus(open, { containerRef: panelRef });
 Pair it with [useDismiss](/docs/utilities/use-dismiss). When the reader closes the panel by pressing another control or tabbing to it, focus ends on that control. Escape leaves focus inside the panel, so focus goes back to the trigger:
 
 ```tsx
-useDismiss(open, () => setOpen(false), [triggerRef, panelRef]);
+useDismiss([triggerRef, panelRef], {
+  open,
+  onDismiss: () => setOpen(false),
+});
 useReturnFocus(open, { containerRef: panelRef });
+```
+
+### Skip the return when you move focus yourself
+
+Pass `enabled: false` when closing moves focus on purpose, such as to a field the panel filled in. The hook then leaves focus where your code put it:
+
+```tsx
+useReturnFocus(open, { containerRef: panelRef, enabled: !movesFocusOnClose });
 ```
 
 ## Accessibility
@@ -125,10 +136,10 @@ Your part:
 
 ## API reference
 
-`useReturnFocus` and the type of its options, read from `overlay-shared.tsx`:
+`useReturnFocus` and the type of its options, read from `lib/focus.ts`:
 
 <ExportReference
-  file="components/overlay-shared.tsx"
+  file="lib/focus.ts"
   names="useReturnFocus, ReturnFocusOptions"
 />
 
@@ -138,9 +149,8 @@ Your part:
   <Card title="useDismiss" href="/docs/utilities/use-dismiss">
     Close the panel on a press or focus outside it, or on Escape.
   </Card>
-  <Card title="refs" href="/docs/utilities/refs">
-    Merge refs, and move focus to a neighbor when the focused element is
-    removed.
+  <Card title="keepFocusNearby" href="/docs/utilities/keep-focus-nearby">
+    Moves focus to a neighbor when the focused element is removed.
   </Card>
   <Card title="Popover" href="/docs/composites/popover">
     A finished panel that moves focus in when it opens and back when it closes.

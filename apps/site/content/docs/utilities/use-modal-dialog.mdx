@@ -5,10 +5,10 @@ description: "Opens a native dialog as a modal from a React open value, reports 
 
 ## Install
 
-`useModalDialog` ships in the `modal-shared` item. [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
+`useModalDialog` ships in the `modal-dialog` item. [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
-npx adire-ui add modal-shared
+npx adire-ui add modal-dialog
 ```
 
 The item also installs [IconButton](/docs/base/icon-button), [`cn`](/docs/utilities/cn), [`refs`](/docs/utilities/refs) and [`scales`](/docs/utilities/scales), which the panel in the same file uses.
@@ -18,13 +18,13 @@ The item also installs [IconButton](/docs/base/icon-button), [`cn`](/docs/utilit
 Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useModalDialog } from "@/ui/composites/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-dialog";
 ```
 
-Pass a ref to a `<dialog>`, its `open` state and a function that sets `open` to false:
+Pass a ref to a `<dialog>`, then its `open` state and a function that sets `open` to false:
 
 ```tsx
-useModalDialog(dialogRef, open, () => setOpen(false));
+useModalDialog(dialogRef, { open, onClose: () => setOpen(false) });
 ```
 
 When `open` turns true, the hook opens the dialog with `showModal()`. When `open` turns false, it closes the dialog. It calls your function only when the dialog closes itself, such as on Escape, so `open` stays in step with what's on screen.
@@ -48,14 +48,14 @@ Keep `open` in state, set it from a button and pass a function that sets it back
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useModalDialog } from "@/ui/composites/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-dialog";
 
 export default function OpenFromState() {
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useModalDialog(dialogRef, open, () => setOpen(false));
+  useModalDialog(dialogRef, { open, onClose: () => setOpen(false) });
 
   return (
     <>
@@ -96,14 +96,14 @@ Mark the control that should take focus first with `data-initial-focus`. Start o
 
 ```tsx preview
 import { useId, useRef, useState } from "react";
-import { useModalDialog } from "@/ui/composites/modal-shared";
+import { useModalDialog } from "@/ui/composites/modal-dialog";
 
 export default function InitialFocus() {
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useModalDialog(dialogRef, open, () => setOpen(false));
+  useModalDialog(dialogRef, { open, onClose: () => setOpen(false) });
 
   return (
     <>
@@ -145,10 +145,10 @@ export default function InitialFocus() {
 }
 ```
 
-To pick the control from code instead, pass a ref to it as the fourth argument, `initialFocus`. It wins over `data-initial-focus`:
+To pick the control from code instead, pass a ref to it as `initialFocus`. It wins over `data-initial-focus`:
 
 ```tsx
-useModalDialog(dialogRef, open, close, cancelRef);
+useModalDialog(dialogRef, { open, onClose: close, initialFocus: cancelRef });
 ```
 
 ### Close on a backdrop click
@@ -161,7 +161,7 @@ import {
   backdropClose,
   isOnBackdrop,
   useModalDialog,
-} from "@/ui/composites/modal-shared";
+} from "@/ui/composites/modal-dialog";
 
 export default function BackdropClick() {
   const titleId = useId();
@@ -170,7 +170,7 @@ export default function BackdropClick() {
   const pressedOnBackdropRef = useRef(false);
   const close = () => setOpen(false);
 
-  useModalDialog(dialogRef, open, close);
+  useModalDialog(dialogRef, { open, onClose: close });
 
   return (
     <>
@@ -245,11 +245,11 @@ Your part:
 
 ## API reference
 
-`useModalDialog` and the backdrop helpers, read from `modal-shared.tsx`:
+`useModalDialog` and the backdrop helpers, read from `modal-dialog.tsx`:
 
 <ExportReference
-  file="components/modal-shared.tsx"
-  names="useModalDialog, isOnBackdrop, backdropClose"
+  file="composites/modal-dialog.tsx"
+  names="useModalDialog, ModalDialogOptions, isOnBackdrop, backdropClose"
 />
 
 ## Related

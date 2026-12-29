@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import { isRightToLeft } from "@/lib/utils/dom";
 import {
-  TAB_SIZES,
+  TAB_SIZE_CLASSES,
   TabBadge,
   getTabClasses,
   getTabListClasses,
@@ -51,7 +52,7 @@ export interface TabsProps
   defaultValue?: string;
   /** The selected tab's `value`, to control the selection. Pair it with `onValueChange`. */
   value?: string;
-  /** Called with a tab's `value` when the reader selects it, whether or not you pass `value`. */
+  /** Called with a tab's `value` when the reader selects a different tab, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
   /** Whether the arrow keys select the tab they reach. Use `manual` when a panel is slow to render, so the arrows only move focus. */
   activation?: TabsActivation;
@@ -85,17 +86,14 @@ export function Tabs({
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const firstEnabled = items.find((item) => !item.disabled)?.value;
-  const [uncontrolled, setUncontrolled] = useState(
-    defaultValue ?? firstEnabled,
-  );
-  const selected = value ?? uncontrolled;
+  const [selected, select] = useControllableState(value, {
+    defaultValue: defaultValue ?? firstEnabled,
+    onValueChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
+  });
   const vertical = orientation === "vertical";
   const axes = { tone, size, orientation, fullWidth };
-
-  const select = (next: string) => {
-    if (value === undefined) setUncontrolled(next);
-    onValueChange?.(next);
-  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
@@ -227,7 +225,7 @@ export function Tabs({
           tabIndex={0}
           className={cn(
             "min-w-0 flex-1",
-            vertical ? undefined : TAB_SIZES[size].panel,
+            vertical ? undefined : TAB_SIZE_CLASSES[size].panel,
           )}
         >
           {item.content}

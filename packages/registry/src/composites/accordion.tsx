@@ -1,6 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADII, type Radius, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  RADIUS_CLASSES,
+  type Radius,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `variant`: how each panel is painted, as a fill, a tint or an outline. */
 export type AccordionVariant = "solid" | "soft" | "outline";
@@ -237,7 +242,7 @@ export function AccordionItem({
 				   ring drawn inside it to a sliver. */
         "has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-border-focus",
         styles.panel,
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         /* forced-colors strips backgrounds; the edge keeps the panel legible. */
         "forced-colors:border forced-colors:border-[ButtonBorder]",
         className,

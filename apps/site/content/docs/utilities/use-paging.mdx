@@ -5,10 +5,10 @@ description: "Works out which page of a list to show, its items and its range li
 
 ## Install
 
-`usePaging` ships in the `paged-shared` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) install it for you. To add it on its own, run:
+`usePaging` ships in the `paging` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [DataGrid](/docs/composites/data-grid) install it for you. To add it on its own, run:
 
 ```bash
-npx adire-ui add paged-shared
+npx adire-ui add paging
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ npx adire-ui add paged-shared
 Import the hook and the bar from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { PageBar, usePaging } from "@/ui/composites/paged-shared";
+import { PageBar, usePaging } from "@/ui/composites/paging";
 ```
 
 Pass the list's items and the paging props. Render `visible`, and pass the result to `PageBar` as `paging`:
@@ -42,7 +42,7 @@ Use `usePaging` for a list of your own that pages. It keeps the count line, the 
 Pass the whole list and `rowsPerPage`. `visible` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
 
 ```tsx preview
-import { PageBar, usePaging } from "@/ui/composites/paged-shared";
+import { PageBar, usePaging } from "@/ui/composites/paging";
 import { patterns } from "./patterns";
 
 export default function PagedPatterns() {
@@ -142,10 +142,10 @@ A `rangeLabel` you pass to `usePaging` replaces the announced text, and `false` 
 
 ## API reference
 
-`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `components/paged-shared.tsx`. `usePaging` reads `page`, `totalRows`, `hasNextPage`, `rowsPerPage`, `onPageChange`, `onRowsPerPageChange` and `rangeLabel`; `PageBar` reads the rest:
+`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalRows`, `hasNextPage`, `rowsPerPage`, `onPageChange`, `onRowsPerPageChange` and `rangeLabel`; `PageBar` reads the rest:
 
 <ExportReference
-  file="components/paged-shared.tsx"
+  file="composites/paging.tsx"
   names="usePaging, PagingProps, Paging, PageBar, PageBarProps"
 />
 

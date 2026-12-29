@@ -3,7 +3,12 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FILL_TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  FILL_TONE_CLASSES,
+  FOCUS_RING_PEER,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `tone`: the color the track fills with when the second option is chosen. */
 export type DualToggleTone = Tone;
@@ -149,7 +154,7 @@ export function DualToggle({
           htmlFor={optionId}
           className={cn(
             "rounded-sm font-medium transition-colors duration-fast",
-            "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
+            FOCUS_RING_PEER,
             !disabled && "cursor-pointer",
             sizes.label,
             isSelected ? "text-nav-item-hover" : "text-nav-item",
@@ -193,7 +198,7 @@ export function DualToggle({
              moves nothing) and the thumb a system color: its side shows the choice. */
           "forced-colors:outline forced-colors:outline-[CanvasText]",
           sizes.track,
-          isEnd ? FILL_TONES[tone] : "bg-border-strong",
+          isEnd ? FILL_TONE_CLASSES[tone] : "bg-border-strong",
           !disabled && "cursor-pointer",
         )}
       >

@@ -20,7 +20,7 @@ export default defineConfig({
       },
       { find: /^@\/ui\/(base|composites)\//, replacement: `${REGISTRY}/$1/` },
       {
-        find: /^@\/lib\/utils\/(cn|scales|number|refs|dom)$/,
+        find: /^@\/lib\/utils\/(cn|scales|number|refs|dom|state|focus|dismiss|anchor)$/,
         replacement: `${REGISTRY}/lib/$1.ts`,
       },
       { find: /^@\//, replacement: `${SRC}/` },

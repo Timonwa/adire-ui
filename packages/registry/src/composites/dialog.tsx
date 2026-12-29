@@ -11,7 +11,7 @@ import {
   type PanelAxes,
   type PanelRadius,
   type PanelWidth,
-} from "@/ui/composites/modal-shared";
+} from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
 import { TONES, type Size, type Tone } from "@/lib/utils/scales";
 
@@ -263,7 +263,7 @@ export function Dialog({
 				    a pair. */}
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
-                /* Focus starts here, on the safe answer — see the note in modal-shared
+                /* Focus starts here, on the safe answer — see the note in modal-dialog
 						   about why this is an attribute rather than React's autoFocus. */
                 data-initial-focus=""
                 /* Quiet beside a confirm button, because the confirm is the action. With

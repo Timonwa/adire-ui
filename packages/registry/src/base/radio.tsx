@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  ACCENT_TONES,
+  ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
   type Size,
   type Tone,
@@ -281,7 +281,7 @@ export function Radio({
         /* Nudged to sit on the label's first line; bare, it centers in its hit area. */
         label && "mt-0.5",
         sizes.control,
-        ACCENT_TONES[tone ?? group.tone],
+        ACCENT_TONE_CLASSES[tone ?? group.tone],
         !label && className,
       )}
       {...props}

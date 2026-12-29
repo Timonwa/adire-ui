@@ -5,24 +5,24 @@ description: "Keeps focus off the page body while content is inert during a wait
 
 ## Install
 
-`useFocusHeldWhileInert` ships in the `busy-shared` item, with `BusyWrap`, the busy state built on it. [DataTable](/docs/composites/data-table), [DataGrid](/docs/composites/data-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
+`useFocusHeldWhileInert` ships in the `focus` item. `BusyWrap`, the busy state built on it, installs it, and so do [DataTable](/docs/composites/data-table), [DataGrid](/docs/composites/data-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [Dialog](/docs/composites/dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
 
 ```bash
-npx adire-ui add busy-shared
+npx adire-ui add focus
 ```
 
 ## Usage
 
-Import the hook from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { useFocusHeldWhileInert } from "@/ui/composites/busy-shared";
+import { useFocusHeldWhileInert } from "@/lib/utils/focus";
 ```
 
 Pass whether the content is inert and a ref to an element outside it, the holder. Spread the returned `onFocus` and `onBlur` on the element that turns inert:
 
 ```tsx
-const focusTracking = useFocusHeldWhileInert(saving, holderRef);
+const focusTracking = useFocusHeldWhileInert(holderRef, { inert: saving });
 
 return (
   <div ref={holderRef}>
@@ -41,7 +41,7 @@ Use `useFocusHeldWhileInert` when you make content of your own `inert` while it 
 
 - **`BusyWrap`**, in the same file, calls this hook for you, and also dims the content, shows a spinner and announces the wait.
 - **[useReturnFocus](/docs/utilities/use-return-focus)** gives focus back to the control that opened a popover or menu when it closes.
-- **[refs](/docs/utilities/refs)** has `keepFocusNearby`, which moves focus to a neighbor when the focused element is removed, not made inert.
+- **[keepFocusNearby](/docs/utilities/keep-focus-nearby)** moves focus to a neighbor when the focused element is removed, not made inert.
 
 Disabling each control in place of `inert` drops focus the same way, because a disabled control can't keep focus.
 
@@ -53,12 +53,12 @@ Make the content `inert` for the length of the wait, and pass the same value to 
 
 ```tsx preview
 import { useRef, useState } from "react";
-import { useFocusHeldWhileInert } from "@/ui/composites/busy-shared";
+import { useFocusHeldWhileInert } from "@/lib/utils/focus";
 
 export default function HoldFocusWhileSaving() {
   const holderRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
-  const focusTracking = useFocusHeldWhileInert(saving, holderRef);
+  const focusTracking = useFocusHeldWhileInert(holderRef, { inert: saving });
 
   const save = () => {
     setSaving(true);
@@ -101,7 +101,7 @@ The holder has to be outside the element that turns inert, because an element in
 </section>
 ```
 
-While it holds focus, the hook sets `tabIndex` to `-1` on the holder, and removes the `tabindex` attribute when the wait ends. Use an element with no `tabindex` of its own as the holder.
+While it holds focus, the hook sets `tabIndex` to `-1` on a holder that has no `tabindex`, and removes it when the wait ends. A `tabindex` you set on the holder stays as it is.
 
 ### Let BusyWrap do it
 
@@ -130,11 +130,11 @@ Your part:
 
 ## API reference
 
-`useFocusHeldWhileInert`, with its definition and doc comment, read from `components/busy-shared.tsx`:
+`useFocusHeldWhileInert`, with its definition and doc comment, read from `lib/focus.ts`:
 
 <ExportReference
-  file="components/busy-shared.tsx"
-  names="useFocusHeldWhileInert"
+  file="lib/focus.ts"
+  names="useFocusHeldWhileInert, FocusHeldWhileInertOptions, FocusHeldWhileInertHandlers"
 />
 
 ## Related

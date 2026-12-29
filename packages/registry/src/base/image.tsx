@@ -10,7 +10,7 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { RADII, type Radius } from "@/lib/utils/scales";
+import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 
 /** A named frame shape: `auto` follows the image, `square` is 1:1, `video` 16:9, `portrait` 3:4 and `wide` 21:9. */
 export type ImageAspectPreset =
@@ -221,7 +221,7 @@ export function Image({
       className={cn(
         "relative block overflow-hidden",
         presetAspect,
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         shimmer && image.status === "loading" && "skeleton",
         wrapperClassName,
       )}

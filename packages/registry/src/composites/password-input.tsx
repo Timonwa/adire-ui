@@ -6,9 +6,9 @@ import { IconButton } from "@/ui/base/icon-button";
 import { Field } from "@/ui/composites/field";
 import { cn } from "@/lib/utils/cn";
 import {
-  FIELD_BUTTON_SIZES,
-  FIELD_HEIGHT,
-  FIELD_TEXT,
+  FIELD_BUTTON_SIZE_FOR,
+  FIELD_HEIGHT_CLASSES,
+  FIELD_TEXT_CLASSES,
   type Size,
 } from "@/lib/utils/scales";
 
@@ -122,8 +122,8 @@ function PasswordControl({
         aria-busy={loading || undefined}
         className={cn(
           "w-full pe-10",
-          FIELD_HEIGHT[size],
-          FIELD_TEXT[size],
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}
@@ -134,7 +134,7 @@ function PasswordControl({
       <IconButton
         label={toggleLabel}
         aria-pressed={isRevealed}
-        size={FIELD_BUTTON_SIZES[size]}
+        size={FIELD_BUTTON_SIZE_FOR[size]}
         variant="ghost"
         tone="neutral"
         loading={loading}

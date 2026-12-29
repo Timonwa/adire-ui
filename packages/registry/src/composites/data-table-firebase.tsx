@@ -10,10 +10,10 @@ import type {
 import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING,
-  RADII,
+  RADIUS_CLASSES,
   type Radius,
   type Size,
-  TEXT_DENSE,
+  TEXT_DENSE_CLASSES,
 } from "@/lib/utils/scales";
 import { Checkbox } from "@/ui/base/checkbox";
 import { Link } from "@/ui/base/link";
@@ -28,7 +28,7 @@ import {
   PageBar,
   usePaging,
   type PagingProps,
-} from "@/ui/composites/paged-firebase-shared";
+} from "@/ui/composites/paging-firebase";
 import {
   DataTableAnnouncer,
   DataTableChips,
@@ -37,7 +37,7 @@ import {
   type DataTableListLabels,
   type DataTableTitleLevel,
 } from "@/ui/composites/data-table-shared";
-import type { UseListControlsResult } from "@/ui/composites/list-controls-shared";
+import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { Tooltip } from "@/ui/composites/tooltip";
 
@@ -535,7 +535,7 @@ export function DataTable<Row>({
       linkAs={linkAs}
       className={cn(
         sizes.cell,
-        TEXT_DENSE[size],
+        TEXT_DENSE_CLASSES[size],
         /* The bar is the table's last row, so it takes the same rules. Its top
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
@@ -564,7 +564,7 @@ export function DataTable<Row>({
           /* isolate keeps the cells' z-10, which lifts controls above a row link, inside the
              table, so it never stacks against anything else on the page. */
           "isolate overflow-clip",
-          RADII[radius],
+          RADIUS_CLASSES[radius],
           borders === "all" && "border border-border-strong",
           className,
         )}
@@ -604,7 +604,7 @@ export function DataTable<Row>({
 					   draws its own, so it clears those first — otherwise every row
 					   header shows a second rule and borders="none" still shows lines. */
               "[&_td]:border-0 [&_th]:border-0",
-              TEXT_DENSE[size],
+              TEXT_DENSE_CLASSES[size],
               tableClassName,
             )}
             {...props}
@@ -1002,7 +1002,7 @@ export function DataTableSkeleton({
             "w-full border-collapse",
             fixed && "table-fixed",
             "[&_td]:border-0 [&_th]:border-0",
-            TEXT_DENSE[size],
+            TEXT_DENSE_CLASSES[size],
           )}
         >
           {fixed && (
@@ -1067,7 +1067,7 @@ export function DataTableSkeleton({
           className={cn(
             "flex flex-wrap items-center justify-between gap-3",
             sizes.cell,
-            TEXT_DENSE[size],
+            TEXT_DENSE_CLASSES[size],
           )}
         >
           <Skeleton shape="text" className="w-28" />

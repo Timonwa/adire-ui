@@ -5,6 +5,7 @@ import {
   getNodeText,
   isFocusable,
   isRightToLeft,
+  isShown,
   joinIds,
 } from "./dom";
 
@@ -73,6 +74,18 @@ describe("isFocusable", () => {
       "button, span, input",
     ))
       expect(isFocusable(element)).toBe(false);
+  });
+});
+
+describe("isShown", () => {
+  it("tells a rendered element from one hidden by an ancestor or a closed details", () => {
+    const host = mount(
+      "<span>a</span><div hidden><span>b</span></div><details><summary>c</summary><span>d</span></details>",
+    );
+    const [shown, inHidden, inDetails] = host.querySelectorAll("span");
+    expect(isShown(shown!)).toBe(true);
+    expect(isShown(inHidden!)).toBe(false);
+    expect(isShown(inDetails!)).toBe(false);
   });
 });
 

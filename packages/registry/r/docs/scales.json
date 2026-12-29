@@ -124,6 +124,11 @@
       "soft",
       "outline"
     ],
+    "LINK_VARIANTS": [
+      "none",
+      "primary",
+      "secondary"
+    ],
     "LinkVariant": [
       "primary",
       "secondary",

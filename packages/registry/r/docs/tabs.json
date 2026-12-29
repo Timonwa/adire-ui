@@ -34,7 +34,7 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with a tab's `value` when the reader selects it, whether or not you pass `value`."
+          "description": "Called with a tab's `value` when the reader selects a different tab, whether or not you pass `value`."
         },
         {
           "name": "activation",

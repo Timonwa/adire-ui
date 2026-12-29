@@ -24,6 +24,10 @@
       "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
       "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
       "@/lib/utils/dom": ["../../packages/registry/src/lib/dom.ts"],
+      "@/lib/utils/state": ["../../packages/registry/src/lib/state.ts"],
+      "@/lib/utils/focus": ["../../packages/registry/src/lib/focus.ts"],
+      "@/lib/utils/anchor": ["../../packages/registry/src/lib/anchor.ts"],
+      "@/lib/utils/dismiss": ["../../packages/registry/src/lib/dismiss.ts"],
       "@/*": ["./src/*"],
       "@adire-ui/cli/*": ["../../packages/cli/src/*"]
     }

@@ -10,7 +10,7 @@ const PAIRS = [
   ["data-table", "data-table-firebase"],
   ["data-grid", "data-grid-firebase"],
   ["pagination", "pagination-firebase"],
-  ["paged-shared", "paged-firebase-shared"],
+  ["paging", "paging-firebase"],
 ];
 
 /* Every doc comment in a file, keyed by where it sits: `DataTableBaseProps.caption`, `DataTable`. */

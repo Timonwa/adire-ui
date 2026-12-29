@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils/cn";
 import {
   DISABLED,
   FOCUS_RING,
-  RADII,
-  TEXT_DENSE,
+  RADIUS_CLASSES,
+  TEXT_DENSE_CLASSES,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
@@ -195,7 +195,7 @@ export function Pagination({
     const classes = cn(
       ITEM_BASE,
       sizes.item,
-      RADII[radius],
+      RADIUS_CLASSES[radius],
       word &&
         cn(
           "gap-1.5 border",
@@ -264,7 +264,7 @@ export function Pagination({
       /* The navigation landmark around the controls. */
       data-slot="pagination"
       /* Tabular digits, so the numbers don't shift width as the page changes. */
-      className={cn("tabular-nums", TEXT_DENSE[size], className)}
+      className={cn("tabular-nums", TEXT_DENSE_CLASSES[size], className)}
       {...rest}
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}

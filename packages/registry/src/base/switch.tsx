@@ -4,7 +4,12 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import { TARGET_FLOOR, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_PEER,
+  TARGET_FLOOR,
+  type Size,
+  type Tone,
+} from "@/lib/utils/scales";
 
 /** A value of `tone`: the color the track fills with when the switch is on. */
 export type SwitchTone = Tone;
@@ -185,7 +190,7 @@ export function Switch({
 					   a border to stay visible in High Contrast Mode. */
           "forced-colors:border forced-colors:border-[ButtonBorder]",
           TONES[tone],
-          "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus",
+          FOCUS_RING_PEER,
           "peer-disabled:opacity-50",
         )}
       />

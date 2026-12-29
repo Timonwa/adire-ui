@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/ui/base/button";
 import { Tag } from "@/ui/base/tag";
 import { EmptyState } from "@/ui/composites/empty-state";
-import type { UseListControlsResult } from "@/ui/composites/list-controls-shared";
+import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 import { SearchInput } from "@/ui/composites/search-input";
 import { cn } from "@/lib/utils/cn";

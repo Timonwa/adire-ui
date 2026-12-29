@@ -289,7 +289,7 @@
       "name": "dom",
       "type": "registry:lib",
       "title": "dom",
-      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, FOCUSABLE_SELECTOR and isFocusable, and composeEventHandlers to run an app's handler before a component's.",
+      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
       "files": [
         {
           "path": "src/lib/dom.ts",
@@ -298,13 +298,67 @@
       ]
     },
     {
-      "name": "refs",
+      "name": "state",
       "type": "registry:lib",
-      "title": "refs",
-      "description": "useMergedRefs: one ref for an element that both a component and its caller need. keepFocusNearby: a ref that moves focus to the neighboring control when a focused element is removed.",
+      "title": "state",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way.",
+      "files": [
+        {
+          "path": "src/lib/state.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "focus",
+      "type": "registry:lib",
+      "title": "focus",
+      "description": "Focus helpers: useReturnFocus gives focus back to a panel's opener when it closes, useFocusHeldWhileInert keeps focus off the page while content is inert, and keepFocusNearby moves focus to a neighbor when a focused element is removed.",
       "registryDependencies": [
         "@adire-ui/dom"
       ],
+      "files": [
+        {
+          "path": "src/lib/focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "dismiss",
+      "type": "registry:lib",
+      "title": "dismiss",
+      "description": "useEscapeKey closes only the newest open layer on Escape, and useDismiss closes a panel on a press or focus outside it, or on Escape.",
+      "files": [
+        {
+          "path": "src/lib/dismiss.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "anchor",
+      "type": "registry:lib",
+      "title": "anchor",
+      "description": "useAnchoredPanel places a panel beside its trigger in the top layer, flipped and shifted to stay on screen, and reports where it landed.",
+      "dependencies": [
+        "@floating-ui/dom"
+      ],
+      "registryDependencies": [
+        "@adire-ui/dom"
+      ],
+      "files": [
+        {
+          "path": "src/lib/anchor.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "refs",
+      "type": "registry:lib",
+      "title": "refs",
+      "description": "useMergedRefs: one ref for an element that both a component and its caller need.",
       "files": [
         {
           "path": "src/lib/refs.ts",
@@ -695,6 +749,7 @@
       "description": "Labels something chosen, such as a keyword, an applied filter or a person. It takes an optional icon and remove button, and the button's name includes the tag's text.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/focus",
         "@adire-ui/refs",
         "@adire-ui/scales"
       ],
@@ -790,6 +845,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
+        "@adire-ui/focus",
         "@adire-ui/icon-button",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
@@ -843,6 +899,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/state",
         "@adire-ui/tabs-shared"
       ],
       "files": [
@@ -866,7 +923,10 @@
           "path": "src/composites/tabs-shared.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "tabs-nav",
@@ -926,6 +986,7 @@
       "registryDependencies": [
         "@adire-ui/card",
         "@adire-ui/cn",
+        "@adire-ui/focus",
         "@adire-ui/icon-button",
         "@adire-ui/refs",
         "@adire-ui/scales"
@@ -947,7 +1008,7 @@
         "@adire-ui/cn",
         "@adire-ui/empty-state",
         "@adire-ui/loading-state",
-        "@adire-ui/paged-shared",
+        "@adire-ui/paging",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1125,7 +1186,8 @@
         "@adire-ui/cn",
         "@adire-ui/label",
         "@adire-ui/number",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1236,10 +1298,10 @@
         "@adire-ui/data-table-shared",
         "@adire-ui/empty-state",
         "@adire-ui/link",
-        "@adire-ui/list-controls-shared",
+        "@adire-ui/list-controls",
         "@adire-ui/loading-state",
-        "@adire-ui/paged-shared",
         "@adire-ui/pagination",
+        "@adire-ui/paging",
         "@adire-ui/scales",
         "@adire-ui/skeleton",
         "@adire-ui/tooltip"
@@ -1252,7 +1314,7 @@
       ]
     },
     {
-      "name": "paged-shared",
+      "name": "paging",
       "type": "registry:ui",
       "title": "Paging (shared)",
       "description": "The paging DataTable and DataGrid share. It holds the usePaging hook, which works out the page, its items and its range for a list paged in memory or by your server, and PageBar, the count line, rows-per-page control and page controls under the list.",
@@ -1264,13 +1326,16 @@
       ],
       "files": [
         {
-          "path": "src/composites/paged-shared.tsx",
+          "path": "src/composites/paging.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
-      "name": "list-controls-shared",
+      "name": "list-controls",
       "type": "registry:ui",
       "title": "List controls (shared)",
       "description": "The state a list's toolbar, chips, header and pager read from: search, single and multi-choice filters with removable chips, sort, paged or cursor pagination, the range line and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable, or on its own for a list you build yourself.",
@@ -1279,10 +1344,13 @@
       ],
       "files": [
         {
-          "path": "src/composites/list-controls-shared.tsx",
+          "path": "src/composites/list-controls.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "data-table-shared",
@@ -1293,7 +1361,7 @@
         "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/empty-state",
-        "@adire-ui/list-controls-shared",
+        "@adire-ui/list-controls",
         "@adire-ui/list-filter-menu",
         "@adire-ui/number",
         "@adire-ui/search-input",
@@ -1304,15 +1372,19 @@
           "path": "src/composites/data-table-shared.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "busy-shared",
       "type": "registry:ui",
       "title": "Busy overlay (shared)",
-      "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait, and focus waits beside it and goes back when the wait ends. DataTable, DataGrid, PhotoGrid, ListFilterMenu, Dialog, Modal and Drawer install it.",
+      "description": "The busy state for data being replaced. The content on screen stays, dimmed and inert, while a live region announces the wait. DataTable, DataGrid, PhotoGrid, ListFilterMenu, Dialog, Modal and Drawer install it.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/focus",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -1322,7 +1394,10 @@
           "path": "src/composites/busy-shared.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "live-shared",
@@ -1334,7 +1409,10 @@
           "path": "src/composites/live-shared.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "state-shared",
@@ -1351,7 +1429,10 @@
           "path": "src/composites/state-shared.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "select",
@@ -1366,7 +1447,8 @@
         "@adire-ui/dom",
         "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1467,25 +1549,7 @@
       ]
     },
     {
-      "name": "overlay-shared",
-      "type": "registry:ui",
-      "title": "Anchored overlay (shared)",
-      "description": "The positioning, dismissal and focus return that Popover, Tooltip and Menu share. It places a panel beside its trigger, flips and shifts it to stay on screen, closes it on Escape one layer at a time or on a press or focus outside, and returns focus when it closes. Installed with Popover, Tooltip and Menu.",
-      "dependencies": [
-        "@floating-ui/dom"
-      ],
-      "registryDependencies": [
-        "@adire-ui/dom"
-      ],
-      "files": [
-        {
-          "path": "src/composites/overlay-shared.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "modal-shared",
+      "name": "modal-dialog",
       "type": "registry:ui",
       "title": "Modal panel (shared)",
       "description": "The modal panel Dialog, Modal and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on the control marked data-initial-focus.",
@@ -1497,10 +1561,13 @@
       ],
       "files": [
         {
-          "path": "src/composites/modal-shared.tsx",
+          "path": "src/composites/modal-dialog.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "support": true
+      }
     },
     {
       "name": "popover",
@@ -1508,10 +1575,12 @@
       "title": "Popover",
       "description": "A panel of text or controls beside the button that opened it, without blocking the page behind. Focus moves into the panel, and Escape, a click outside or tabbing away closes it and hands focus back. The panel is a named group in the top layer, so no scrolling container can clip it.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/cn",
+        "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/focus",
         "@adire-ui/icon-button",
-        "@adire-ui/overlay-shared",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1527,9 +1596,10 @@
       "title": "Tooltip",
       "description": "A short phrase about a control, shown when the pointer rests on it or it takes focus. It's wired as the control's description, or its name with asLabel. The pointer can move onto the tip, and Escape hides it without moving focus.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/cn",
+        "@adire-ui/dismiss",
         "@adire-ui/dom",
-        "@adire-ui/overlay-shared",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1545,10 +1615,12 @@
       "title": "Menu",
       "description": "A list of actions behind a button, each running an action or opening a page. It follows the ARIA menu pattern: arrow keys move focus between items and wrap, Home and End jump, typing jumps to a label, Escape closes and returns focus, and Tab closes and moves on. Items can have separators, group headings, icons, shortcuts and a danger or success tone.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/cn",
+        "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/focus",
         "@adire-ui/link",
-        "@adire-ui/overlay-shared",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1567,7 +1639,7 @@
         "@adire-ui/busy-shared",
         "@adire-ui/button",
         "@adire-ui/cn",
-        "@adire-ui/modal-shared",
+        "@adire-ui/modal-dialog",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1585,7 +1657,8 @@
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
-        "@adire-ui/modal-shared",
+        "@adire-ui/focus",
+        "@adire-ui/modal-dialog",
         "@adire-ui/scales"
       ],
       "files": [
@@ -1603,7 +1676,7 @@
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
-        "@adire-ui/modal-shared",
+        "@adire-ui/modal-dialog",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2318,7 +2391,7 @@
         "@adire-ui/badge",
         "@adire-ui/button",
         "@adire-ui/data-table",
-        "@adire-ui/list-controls-shared",
+        "@adire-ui/list-controls",
         "@adire-ui/pagination",
         "@adire-ui/scales"
       ],
@@ -2527,9 +2600,9 @@
       "title": "Popover — Storybook story",
       "description": "Optional: the Popover story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/button",
         "@adire-ui/input",
-        "@adire-ui/overlay-shared",
         "@adire-ui/popover",
         "@adire-ui/scales",
         "@adire-ui/tooltip"
@@ -2547,9 +2620,9 @@
       "title": "Tooltip — Storybook story",
       "description": "Optional: the Tooltip story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/button",
         "@adire-ui/icon-button",
-        "@adire-ui/overlay-shared",
         "@adire-ui/scales",
         "@adire-ui/tooltip"
       ],
@@ -2566,9 +2639,9 @@
       "title": "Menu — Storybook story",
       "description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
       "registryDependencies": [
+        "@adire-ui/anchor",
         "@adire-ui/button",
         "@adire-ui/menu",
-        "@adire-ui/overlay-shared",
         "@adire-ui/scales"
       ],
       "files": [

@@ -127,7 +127,7 @@ describe("slots read from the markup", () => {
 
   it("reads the files a component re-exports parts from", () => {
     expect(slots.has("data-table-toolbar")).toBe(true);
-    /* A *-shared file's parts render inside the component, so its slots count too. */
+    /* A support file's parts render inside the component, so its slots count too. */
     expect(slots.has("page-bar")).toBe(true);
   });
 });
@@ -200,12 +200,12 @@ describe("an item named for its concept", () => {
 
 describe("exports read from any registry file", () => {
   it("returns the named exports in the order asked, with their definitions", () => {
-    const items = getFileExports("composites/overlay-shared.tsx", [
-      "useEscapeKey",
+    const items = getFileExports("lib/focus.ts", [
+      "keepFocusNearby",
       "useReturnFocus",
     ]);
     expect(items.map((item) => item.name)).toEqual([
-      "useEscapeKey",
+      "keepFocusNearby",
       "useReturnFocus",
     ]);
     expect(items[0]?.shape?.kind).toBe("code");
@@ -219,7 +219,7 @@ describe("exports read from any registry file", () => {
 
 describe("an overloaded function", () => {
   it("shows every overload, one per line", () => {
-    const [hook] = getFileExports("composites/list-controls-shared.tsx", [
+    const [hook] = getFileExports("composites/list-controls.tsx", [
       "useListControls",
     ]);
     const code = hook?.shape?.kind === "code" ? hook.shape.code : "";

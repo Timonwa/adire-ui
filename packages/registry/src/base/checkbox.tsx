@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
-  ACCENT_TONES,
+  ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
   type Size,
   type Tone,
@@ -112,7 +112,7 @@ export function Checkbox({
         /* Nudged to sit on the label's first line; bare, it centers in its hit area. */
         label && "mt-0.5",
         SIZES[size].box,
-        ACCENT_TONES[tone],
+        ACCENT_TONE_CLASSES[tone],
         !label && className,
       )}
       {...props}

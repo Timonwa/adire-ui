@@ -60,6 +60,7 @@ interface Manifest {
     type: string;
     description: string;
     files: { path: string }[];
+    meta?: { support?: boolean };
   }[];
 }
 
@@ -92,6 +93,7 @@ const REGISTRY_COMPONENTS = new Map<string, ComponentEntry>(
             description: item.description,
             tier,
             path,
+            support: item.meta?.support === true,
           },
         ],
       ];
@@ -104,9 +106,17 @@ export function listRegistryComponents(): ComponentEntry[] {
   return [...REGISTRY_COMPONENTS.values()];
 }
 
-/** A shared internal installs with the components that use it, but isn't listed as one of its own. */
+/** A support file installs with the components that use it, but isn't listed as one of its own. Marked `"meta": { "support": true }` in its manifest. */
 export function isSharedPart(entry: ComponentEntry): boolean {
-  return entry.name.endsWith("-shared");
+  return entry.support;
+}
+
+/** Whether an import such as "@/ui/composites/paging" names a support file, whose parts render inside the component importing it. */
+export function isSupportModule(specifier: string): boolean {
+  const name = specifier.split("/").pop() ?? "";
+  return [...REGISTRY_COMPONENTS.values()].some(
+    (entry) => entry.support && entry.path.endsWith(`/${name}.tsx`),
+  );
 }
 
 /** The component an item name points to, as `npx adire-ui add` reads it, or null when no registry has it. */

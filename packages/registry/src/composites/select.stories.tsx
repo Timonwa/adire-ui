@@ -66,7 +66,8 @@ const meta = {
     },
     onValueChange: {
       control: false,
-      description: "Called with an option's `value` when the reader chooses it",
+      description:
+        "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset",
     },
     description: {
       control: "text",
@@ -726,7 +727,10 @@ export const RequiredStopsTheSubmit: Story = {
   },
 };
 
-/** A form reset puts the field back to its `defaultValue`, as a native select does. */
+/**
+ * A form reset puts the field back to its `defaultValue`, as a native select does, and
+ * reports that change through `onValueChange`, so whatever follows the field follows.
+ */
 export const FormResetRestoresTheDefault: Story = {
   render: (args) => (
     <form aria-label="Batch">
@@ -734,14 +738,18 @@ export const FormResetRestoresTheDefault: Story = {
       <button type="reset">Start over</button>
     </form>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Turmeric" }));
     await expect(field).toHaveTextContent("Turmeric");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("turmeric");
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(field).toHaveTextContent("Indigo"));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(
+      args.defaultValue,
+    );
   },
 };
 

@@ -36,16 +36,14 @@ The shared hooks and constants these rules name, with their files, are listed in
   `IconButton` requires `label`. `Image` requires `alt`, empty for a decorative image, and keeps the name as `role="img"` with `aria-label` when the image fails to load.
 
 - **Keep the accessible name to the label text.** The `<label>` holds only the label. A description, error or count reaches the control through `aria-describedby`.
-- **Add to `aria-describedby`, never replace it.** Put the caller's ids first, then the ids of the parts that are rendered, so a form library can pass its own (`input.tsx`):
+- **Add to `aria-describedby`, never replace it.** Put the caller's ids first, then the ids of the parts that are rendered, through `joinIds` (`lib/dom.ts`), which leaves the attribute off when no id is left, so a form library can pass its own (`input.tsx`):
 
   ```tsx
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
     description ? descriptionId : undefined,
     error ? errorId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
   ```
 
 - **Make ids with `useId()`** and derive the rest from it, such as `${inputId}-description` and `${inputId}-error`. Reference an id only while its element is rendered.
@@ -64,13 +62,13 @@ The shared hooks and constants these rules name, with their files, are listed in
 - **Follow the reading direction with arrow keys.** In right-to-left, Left moves toward the end (`tabs.tsx`, `range-slider.tsx`).
 - **Close a menu or a select list on Tab**, and let focus move on. A panel left open behind the user covers content they can't reach.
 - **Close only the innermost layer on Escape.**
-  - A non-modal overlay registers with `useEscapeKey` (`overlay-shared.tsx`). It answers only the newest layer and calls `preventDefault()`, so an enclosing `<dialog>` stays open. It ignores a press already handled and a press during IME composition.
-  - A `<dialog>` handles Escape through its `cancel` event. When `dismissible={false}` or `busy`, `modal-shared.tsx` prevents `cancel` and also sets `closedby="none"`, because Chrome closes on a second Escape even when `cancel` is prevented.
+  - A non-modal overlay registers with `useEscapeKey` (`lib/dismiss.ts`). It answers only the newest layer and calls `preventDefault()`, so an enclosing `<dialog>` stays open. It ignores a press already handled and a press during IME composition.
+  - A `<dialog>` handles Escape through its `cancel` event. When `dismissible={false}` or `busy`, `modal-dialog.tsx` prevents `cancel` and also sets `closedby="none"`, because Chrome closes on a second Escape even when `cancel` is prevented.
 - **Keep a busy control focusable.** A loading `Button` sets `aria-disabled` and `aria-busy` and ignores clicks in its handler. The `disabled` attribute would drop focus to `<body>`, and `aria-busy` would never be announced (`button.tsx`, `DISABLED` in `scales.ts`).
 
 ## Move and show focus
 
-- **Move focus into an overlay when it opens, and back to its opener when it closes.** Modals use `useModalDialog` (`modal-shared.tsx`), which records the opener before `showModal()` and refocuses it on close. Non-modal panels use `useReturnFocus` (`overlay-shared.tsx`), which returns focus only when it was lost, so a click elsewhere keeps its focus.
+- **Move focus into an overlay when it opens, and back to its opener when it closes.** Modals use `useModalDialog` (`modal-dialog.tsx`), which records the opener before `showModal()` and refocuses it on close. Non-modal panels use `useReturnFocus` (`lib/focus.ts`), which returns focus only when it was lost, so a click elsewhere keeps its focus.
 - **Choose the first focused element on purpose.** In a modal, mark it `data-initial-focus` or pass `initialFocus`, since `autoFocus` does nothing on an element already mounted. `Dialog` starts on its cancel button, so Enter dismisses rather than confirms. `Popover` focuses the first visible control in its content, and `Select` keeps focus on its combobox.
 - **Trap focus only in a modal, and let the browser do it.** `showModal()` makes the rest of the page inert. `Popover`, `Menu`, `Select` and `Tooltip` aren't modal. They close when a click or focus lands outside them (`useDismiss`), and never trap focus.
 - **Make content `inert` while it's being replaced**, and put its announcement outside the inert part (`BusyWrap` in `busy-shared.tsx`). Because `inert` drops focus to the page, `useFocusHeldWhileInert` holds focus on the wrapper and gives it back when the wait ends.
@@ -92,7 +90,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 - **Color with theme roles only**, as AGENTS.md, Styling and themes, describes.
 - **Check contrast on the tokens, not by eye.** `PAIRS` in `packages/cli/src/contrast.ts` lists every text pair at 4.5:1 and every focus and border pair at 3:1, in light and dark. Add each new pair a component paints to `PAIRS` (the `adire-ui-theme` skill).
 - **Check the increase-contrast modes at AAA.** In the two high-contrast modes, text pairs need 7:1 and UI pairs 4.5:1. This is a deliberate exception: WCAG has no rule for the `prefers-contrast: more` setting, so readers who turn it on get more than AA.
-- **Never show meaning by color alone.** A tone also has an icon or words (`Alert`), the current step has `aria-current="step"` and a mark (`Stepper`), a link in running text is underlined (`LINK_VARIANTS`), and an error has text.
+- **Never show meaning by color alone.** A tone also has an icon or words (`Alert`), the current step has `aria-current="step"` and a mark (`Stepper`), a link in running text is underlined (`LINK_VARIANT_CLASSES`), and an error has text.
 - **Give forced colors a fallback.** Forced colors mode drops background colors and images, so anything that relies on one needs a border, an outline or a system color. Add a one-line comment saying why. For a selected state, use `Highlight` and `HighlightText` with `forced-color-adjust-none` (`segmented-control.tsx`, `pagination.tsx`). More examples are in [references/helpers.md](references/helpers.md).
 
 ## Announce changes
@@ -113,7 +111,7 @@ The shared hooks and constants these rules name, with their files, are listed in
 ## Support right-to-left
 
 - **Use logical classes only:** `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s` and `rounded-s`. Never use `ml-`, `pl-`, `left-` or `text-left`.
-- **Say `start` and `end` in placement props.** `overlay-shared.tsx` turns them into left and right in one place, and swaps them when the anchor renders right-to-left.
+- **Say `start` and `end` in placement props.** `lib/anchor.ts` turns them into left and right in one place, and swaps them when the anchor renders right-to-left.
 - **Flip directional icons with `rtl:-scale-x-100`** (`pagination.tsx`, `breadcrumbs.tsx`). A transform with no logical form gets an `ltr:` and `rtl:` pair (`range-slider.tsx`).
 - **Give numbers in mixed text `dir="auto"`**, so a value reads correctly on a right-to-left page (`range-slider.tsx`).
 

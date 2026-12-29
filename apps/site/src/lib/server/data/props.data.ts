@@ -13,6 +13,7 @@ import type {
 } from "@/lib/types";
 import {
   getComponentSourcePath,
+  isSupportModule,
   listRegistryComponents,
   REGISTRY_DIR,
 } from "@/lib/server/data/registry.data";
@@ -526,7 +527,7 @@ export function getExports(entry: ComponentEntry): ExportDoc[] {
 
 /**
  * The named exports of any registry file, in the order given, for a utility page's reference.
- * `file` is relative to the registry's `src/`, such as `lib/cn.ts` or `components/overlay-shared.tsx`.
+ * `file` is relative to the registry's `src/`, such as `lib/cn.ts` or `composites/modal-dialog.tsx`.
  */
 export function getFileExports(file: string, names: string[]): ExportDoc[] {
   const sourceFile = getProgram().getSourceFile(
@@ -575,13 +576,13 @@ function leadingComment(node: ts.Node, sourceFile: ts.SourceFile): string {
 }
 
 /* The files whose parts render inside a component: those it re-exports parts from, such as
-   DataTable's toolbar, and the *-shared files it imports, such as the state components' panel. */
+   DataTable's toolbar, and the support files it imports, such as the state components' panel. */
 function reExportedFiles(sourceFile: ts.SourceFile): ts.SourceFile[] {
   return sourceFile.statements.flatMap((statement) => {
     const isShared =
       ts.isImportDeclaration(statement) &&
       ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text.endsWith("-shared");
+      isSupportModule(statement.moduleSpecifier.text);
     if (
       !(ts.isExportDeclaration(statement) || isShared) ||
       !statement.moduleSpecifier ||

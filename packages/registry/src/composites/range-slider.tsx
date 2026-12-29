@@ -17,9 +17,9 @@ import {
   roundNumberToNearest,
 } from "@/lib/utils/number";
 import {
-  FILL_TONES,
+  FILL_TONE_CLASSES,
   FOCUS_RING,
-  SLIDER_SIZES,
+  SLIDER_SIZE_CLASSES,
   TARGET_FLOOR,
   type Size,
   type Tone,
@@ -32,7 +32,7 @@ export type RangeSliderTone = Tone;
 /** The selected range as `[low, high]`, both between `min` and `max`, with `low` never above `high`. */
 export type RangeSliderValue = [number, number];
 
-/* The track and thumb sizes come from SLIDER_SIZES, shared with Slider. */
+/* The track and thumb sizes come from SLIDER_SIZE_CLASSES, shared with Slider. */
 const SUMMARY_SIZES: Record<RangeSliderSize, string> = {
   xs: "text-2xs",
   sm: "text-xs",
@@ -49,7 +49,7 @@ const THUMB_TONES: Record<Tone, string> = {
   secondary: "border-secondary",
   neutral: "border-neutral-tone",
   success: "border-success",
-  /* As FILL_TONES: the yellow edge can't reach 3:1 against the page. */
+  /* As FILL_TONE_CLASSES: the yellow edge can't reach 3:1 against the page. */
   warning: "border-warning-text",
   danger: "border-danger",
   info: "border-info",
@@ -334,7 +334,7 @@ export function RangeSlider({
       data-slot="range-slider"
       size={size}
       disabled={disabled}
-      className={cn("w-full", SLIDER_SIZES[size], className)}
+      className={cn("w-full", SLIDER_SIZE_CLASSES[size], className)}
       {...props}
     >
       <output
@@ -380,7 +380,7 @@ export function RangeSlider({
           className={cn(
             "absolute rounded-full forced-colors:bg-[Highlight]",
             "h-(--slider-track)",
-            FILL_TONES[tone],
+            FILL_TONE_CLASSES[tone],
           )}
           style={{
             insetInlineStart: `${toPercent(low)}%`,

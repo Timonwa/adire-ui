@@ -146,7 +146,7 @@ Examples:
 A utility is a helper or hook that works without the component it ships with, so an app can use it in its own code: one in `packages/registry/src/lib/`, in a `*-shared.tsx` file, or exported from a component's file, such as Avatar's `getInitialsFromName`. Its page is in `apps/site/content/docs/utilities/`, and its component's page keeps its example and links to it. A helper that only makes sense with its component, such as Button's `getButtonClasses` or Toast's `toast`, stays on that component's page. A utility renders nothing, so its page has no preview, Slots or Tokens. The outline, in this order:
 
 1. **Frontmatter:** `title` (the export's name, such as `useEscapeKey`, or the file's name for a file of helpers, such as `number`) and a one-sentence `description`.
-2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `overlay-shared`. Say which components install it for you.
+2. **Install:** a sentence and a `bash` block with `npx adire-ui add <item>`, the registry item that ships it, such as `cn` or `focus`. Say which components install it for you.
 3. **Usage:** an import block, then a call in a short `tsx` block, each with a sentence before it.
 4. **When to use it:** what it's for, then the utilities that do nearby jobs, introduced and written as on a component page.
 5. **Examples:** `###` task headings, each with prose naming the option and a `tsx` block. Use a `tsx preview` only when the example renders something worth seeing. About 3 to 8.

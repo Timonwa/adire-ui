@@ -5,8 +5,8 @@ import { clampNumber } from "@/lib/utils/number";
 import {
   DISABLED,
   FOCUS_RING,
-  RADII,
-  TEXT_DENSE,
+  RADIUS_CLASSES,
+  TEXT_DENSE_CLASSES,
   type Radius,
   type Size,
 } from "@/lib/utils/scales";
@@ -108,19 +108,32 @@ const CHEVRONS_RIGHT = (
   </>
 );
 
-/** One entry in the row of pages `pageItems` returns: a page number, or a gap shown as an ellipsis. */
+/** One entry in the row of pages `getPageItems` returns: a page number, or a gap shown as an ellipsis. */
 export type PageItem = number | "gap-start" | "gap-end";
 
+/** How many pages `getPageItems` shows around the current page and at each end. */
+export interface PageItemsOptions {
+  /**
+   * Pages shown on each side of the current page.
+   * @default 1
+   */
+  siblingCount?: number;
+  /**
+   * Pages always shown at each end.
+   * @default 1
+   */
+  boundaryCount?: number;
+}
+
 /**
- * Returns the pages the `numbers` shape shows, given the current page, the page count, the
- * siblings and the boundary pages: every page while they fit, otherwise the pages at each end,
- * the current page's neighbors and a gap for each stretch left out.
+ * Returns the pages the `numbers` shape shows, given the current page and the page count:
+ * every page while they fit, otherwise the pages at each end, the current page's
+ * neighbors and a gap for each stretch left out.
  */
-export function pageItems(
+export function getPageItems(
   page: number,
   pageCount: number,
-  siblingCount: number,
-  boundaryCount: number,
+  { siblingCount = 1, boundaryCount = 1 }: PageItemsOptions = {},
 ): PageItem[] {
   /* Both ellipses cost a slot each, so anything shorter than this is cheaper to
 	   show in full than to abbreviate. */
@@ -268,7 +281,7 @@ export function Pagination({
   const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
   const items =
     variant === "numbers"
-      ? pageItems(clamped, pageCount, siblingCount, boundaryCount)
+      ? getPageItems(clamped, pageCount, { siblingCount, boundaryCount })
       : [];
 
   const step = (
@@ -310,7 +323,7 @@ export function Pagination({
     const classes = cn(
       ITEM_BASE,
       sizes.item,
-      RADII[radius],
+      RADIUS_CLASSES[radius],
       word &&
         cn(
           "gap-1.5 border",
@@ -380,7 +393,7 @@ export function Pagination({
       /* The navigation landmark around the controls. */
       data-slot="pagination"
       /* Tabular digits, so the numbers don't shift width as the page changes. */
-      className={cn("tabular-nums", TEXT_DENSE[size], className)}
+      className={cn("tabular-nums", TEXT_DENSE_CLASSES[size], className)}
       {...rest}
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
@@ -453,7 +466,7 @@ export function Pagination({
             const classes = cn(
               ITEM_BASE,
               sizes.item,
-              RADII[radius],
+              RADIUS_CLASSES[radius],
               isCurrent ? ITEM_CURRENT : ITEM_IDLE,
             );
 

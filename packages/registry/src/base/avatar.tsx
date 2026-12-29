@@ -4,8 +4,8 @@ import { createElement } from "react";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
-  LABEL_TONES,
-  RADII,
+  LABEL_TONE_CLASSES,
+  RADIUS_CLASSES,
   type PassiveVariant,
   type Radius,
   type Size,
@@ -43,7 +43,7 @@ const SIZES: Record<AvatarSize, string> = {
   "3xl": "size-24 text-2xl",
 };
 
-const TONE_ORDER = Object.keys(LABEL_TONES.soft) as Array<
+const TONE_ORDER = Object.keys(LABEL_TONE_CLASSES.soft) as Array<
   Exclude<AvatarTone, "auto">
 >;
 
@@ -179,10 +179,10 @@ export function Avatar({
       className={cn(
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden align-middle font-semibold",
         SIZES[size],
-        RADII[radius],
+        RADIUS_CLASSES[radius],
         /* The tone chip is always the backdrop, so transparent images (e.g.
 				   illustrated avatars) sit on the same color initials would. */
-        LABEL_TONES[variant][resolvedTone],
+        LABEL_TONE_CLASSES[variant][resolvedTone],
         className,
       )}
       {...(!showImage &&

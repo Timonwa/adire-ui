@@ -2,7 +2,7 @@ import type { DataColumn } from "@/ui/composites/data-table";
 import {
   getFilterValues,
   type PagedListParams,
-} from "@/ui/composites/list-controls-shared";
+} from "@/ui/composites/list-controls";
 
 export type Pattern = {
   id: string;

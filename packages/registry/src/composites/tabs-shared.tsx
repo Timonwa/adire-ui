@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import type { Size, Tone } from "@/lib/utils/scales";
+import { FOCUS_RING_INSET, type Size, type Tone } from "@/lib/utils/scales";
 
 /** A value of `tone`: the color of the selected tab's underline, such as `primary` or `danger`. */
 export type TabsTone = Tone;
@@ -23,7 +23,7 @@ const INDICATORS: Record<TabsTone, string> = {
 };
 
 /** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
-export const TAB_SIZES: Record<
+export const TAB_SIZE_CLASSES: Record<
   TabsSize,
   { tab: string; icon: string; panel: string }
 > = {
@@ -78,13 +78,13 @@ export function getTabClasses({
   fullWidth = false,
 }: TabsAxes & { selected: boolean }) {
   const vertical = orientation === "vertical";
-  const sizes = TAB_SIZES[size];
+  const sizes = TAB_SIZE_CLASSES[size];
 
   return cn(
     "flex items-center gap-1.5 whitespace-nowrap",
     vertical ? "justify-start" : "justify-center",
     "transition-colors duration-fast",
-    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
+    FOCUS_RING_INSET,
     vertical
       ? "-me-px rounded-s-md border-e-2 text-start"
       : "-mb-px rounded-t-md border-b-2",

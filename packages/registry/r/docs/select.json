@@ -27,7 +27,7 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with an option's `value` when the reader chooses it"
+          "description": "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset"
         },
         {
           "name": "placeholder",
@@ -295,7 +295,7 @@
     {
       "name": "FormResetRestoresTheDefault",
       "kind": "behavior",
-      "description": "A form reset puts the field back to its `defaultValue`, as a native select does."
+      "description": "A form reset puts the field back to its `defaultValue`, as a native select does, and reports that change through `onValueChange`, so whatever follows the field follows."
     },
     {
       "name": "ActiveOptionIsRinged",
