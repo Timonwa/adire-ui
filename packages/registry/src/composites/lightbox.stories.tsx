@@ -37,22 +37,27 @@ const meta = {
     thumbnails: false,
     zoom: true,
     counter: true,
-    onClose: () => {},
+    open: false,
+    onOpenChange: () => {},
   },
   argTypes: {
     photos: { control: false, description: "The photos to step through" },
+    open: {
+      control: false,
+      description: "Whether the viewer is open, set from your own state",
+    },
     index: {
       control: false,
       description:
-        "The index of the photo on screen, or undefined while the viewer is closed",
+        "The index of the photo on screen, such as the one clicked in a grid",
     },
     onIndexChange: {
       control: false,
       description: "Called with the new index when the reader moves",
     },
-    onClose: {
+    onOpenChange: {
       control: false,
-      description: "Called when the reader closes the viewer",
+      description: "Called with `false` when the reader closes the viewer",
     },
     thumbnails: {
       control: "boolean",
@@ -100,9 +105,10 @@ const meta = {
         />
         <Lightbox
           {...args}
+          open={index !== undefined}
           index={index}
           onIndexChange={setIndex}
-          onClose={() => setIndex(undefined)}
+          onOpenChange={() => setIndex(undefined)}
         />
       </div>
     );
@@ -113,8 +119,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Driven by index, not a boolean, which is what lets a grid open straight onto the
- * photo that was clicked rather than always onto the first.
+ * Opens on the photo at `index`, which lets a grid open straight onto the photo that was
+ * clicked rather than always onto the first.
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {

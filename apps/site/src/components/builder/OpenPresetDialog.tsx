@@ -8,11 +8,11 @@ import { decodePreset, type Preset } from "@/lib/utils";
 /** Loads a preset code into every input. */
 export function OpenPresetDialog({
   open,
-  onClose,
+  onOpenChange,
   onOpen,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   onOpen: (preset: Preset, code: string) => void;
 }) {
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ export function OpenPresetDialog({
       onOpen(decodePreset(trimmed), trimmed);
       setCode("");
       setError(null);
-      onClose();
+      onOpenChange(false);
     } catch {
       /* Why it failed is no use to the reader: a wrong code is wrong, whatever was changed. */
       setError("That preset code isn't correct.");
@@ -34,7 +34,7 @@ export function OpenPresetDialog({
   return (
     <AlertDialog
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       title="Open a preset"
       description="Paste a preset code from the theme builder or a shared link."
       confirmLabel="Open"

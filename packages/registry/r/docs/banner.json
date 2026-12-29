@@ -139,7 +139,7 @@
           "description": "One link or button after the message"
         },
         {
-          "name": "onClose",
+          "name": "onOpenChange",
           "type": "never",
           "required": false
         },
@@ -178,7 +178,7 @@
       "name": "Dismissible",
       "kind": "example",
       "description": "A close button, for an announcement the reader should be able to be rid of.",
-      "code": "{\n  args: { onClose: fn(), icon: <SparkIcon /> },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(args.onClose).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "{\n  args: { onOpenChange: fn(), icon: <SparkIcon /> },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(args.onOpenChange).toHaveBeenCalledOnce();\n  },\n}"
     },
     {
       "name": "Closed",
@@ -190,7 +190,7 @@
       "name": "DismissingHidesIt",
       "kind": "example",
       "description": "What the app owns: whether it comes back. Here it does not, for this session.",
-      "code": "{\n  args: { icon: <SparkIcon /> },\n  render: function Render(args) {\n    const [open, setOpen] = useState(true);\n    return (\n      <Banner\n        {...args}\n        /* A bar that closes never links, so the story's args can't make it one. */\n        href={undefined}\n        linkAs={undefined}\n        open={open}\n        onClose={() => setOpen(false)}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(canvas.queryByRole(\"complementary\")).toBeNull();\n  },\n}"
+      "code": "{\n  args: { icon: <SparkIcon /> },\n  render: function Render(args) {\n    const [open, setOpen] = useState(true);\n    return (\n      <Banner\n        {...args}\n        /* A bar that closes never links, so the story's args can't make it one. */\n        href={undefined}\n        linkAs={undefined}\n        open={open}\n        onOpenChange={setOpen}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Close announcement\" }),\n    );\n    await expect(canvas.queryByRole(\"complementary\")).toBeNull();\n  },\n}"
     },
     {
       "name": "Tones",
@@ -231,7 +231,7 @@
     {
       "name": "ClickableBar",
       "kind": "example",
-      "description": "The whole bar as one link. `action` and `onClose` are compile errors here: a control inside an anchor is invalid HTML, and pressing it would follow the link too. A bar that links and can be closed puts its link in `action`.",
+      "description": "The whole bar as one link. `action` and `onOpenChange` are compile errors here: a control inside an anchor is invalid HTML, and pressing it would follow the link too. A bar that links and can be closed puts its link in `action`.",
       "code": "{\n  args: {\n    href: \"/launch\",\n    icon: <SparkIcon />,\n    children: \"Adire UI 1.0 is out — read the notes\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Named by what it shows, so a speech-input user can say the words they see. */\n    const link = canvas.getByRole(\"link\", {\n      name: \"Adire UI 1.0 is out — read the notes\",\n    });\n    await expect(link).toHaveAttribute(\"href\", \"/launch\");\n    /* One stop for the strip, and no control nested inside it. */\n    await expect(canvas.queryAllByRole(\"button\")).toHaveLength(0);\n  },\n}"
     },
     {

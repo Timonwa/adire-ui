@@ -40,7 +40,7 @@ export function SiteMenu() {
       </IconButton>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Menu"
         edge="top"
         size="md"

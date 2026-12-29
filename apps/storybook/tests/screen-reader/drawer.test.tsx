@@ -38,7 +38,7 @@ it("reads the drawer named by its heading and described, then its body as a regi
         open
         title="Indigo Wax"
         description="Twelve swatches, published in March."
-        onClose={() => {}}
+        onOpenChange={() => {}}
       >
         <p>Ada Lovelace dyed this set.</p>
       </Drawer>,

@@ -54,7 +54,7 @@ it("reads the ways out as unavailable, not gone, while the answer runs", async (
       open
       busy
       title="Publish the “Indigo Wax” palette?"
-      onClose={() => {}}
+      onOpenChange={() => {}}
       onConfirm={() => {}}
       confirmLabel="Publish palette"
     />,
@@ -73,7 +73,7 @@ it("stays open through repeated real Escapes when it must be answered", async ()
       open
       dismissible={false}
       title="Two themes claim the same name"
-      onClose={() => (closes += 1)}
+      onOpenChange={() => (closes += 1)}
       onConfirm={() => {}}
     />,
   );

@@ -134,12 +134,12 @@ export const AnnouncedAssertively: Story = {
  * on should be closable.
  */
 export const Dismissible: Story = {
-  args: { onClose: fn(), title: "Heads up", tone: "warning" },
+  args: { onOpenChange: fn(), title: "Heads up", tone: "warning" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: "Close" });
     await userEvent.click(dismiss);
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    await expect(args.onOpenChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -207,7 +207,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <Alert {...args} key={size} size={size} onClose={fn()}>
+        <Alert {...args} key={size} size={size} onOpenChange={fn()}>
           {`Size ${size}`}
         </Alert>
       ))}
@@ -267,14 +267,14 @@ export const NotAnnouncedByDefault: Story = {
 
 /** The dismiss control is reachable and fires from the keyboard, not just a click. */
 export const KeyboardDismisses: Story = {
-  args: { onClose: fn() },
+  args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: "Close" });
     dismiss.focus();
     await expect(dismiss).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(args.onClose).toHaveBeenCalled();
+    await expect(args.onOpenChange).toHaveBeenCalled();
     /* The caller kept the alert, so focus stays where it was. */
     await expect(dismiss).toHaveFocus();
   },
@@ -387,11 +387,11 @@ export const IconCentersOnTheFirstLine: Story = {
   render: (args) => (
     <div className="flex flex-col gap-3">
       {SIZES.map((size) => (
-        <Alert {...args} key={size} size={size} onClose={fn()}>
+        <Alert {...args} key={size} size={size} onOpenChange={fn()}>
           {`Size ${size}`}
         </Alert>
       ))}
-      <Alert {...args} title="Indigo batch delayed" onClose={fn()}>
+      <Alert {...args} title="Indigo batch delayed" onOpenChange={fn()}>
         The dyers need two more days for the second dip. The market stall opens
         on Saturday with the first batch only.
       </Alert>
@@ -482,7 +482,7 @@ function ClosesItself() {
         Earlier swatch
       </Button>
       {isOpen && (
-        <Alert tone="warning" onClose={() => setIsOpen(false)}>
+        <Alert tone="warning" onOpenChange={setIsOpen}>
           Two swatches share a name.
         </Alert>
       )}
@@ -515,7 +515,7 @@ export const ClosingKeepsFocusNearby: Story = {
 /** In right-to-left the icon sits at the right of the words and the close button at the left. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
-  args: { onClose: fn(), tone: "info" },
+  args: { onOpenChange: fn(), tone: "info" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

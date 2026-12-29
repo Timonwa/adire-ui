@@ -58,10 +58,10 @@
           "description": "Whether the panel is open. Set it from your own state."
         },
         {
-          "name": "onClose",
-          "type": "() => void",
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
           "required": true,
-          "description": "Called when the reader closes the panel: the close button, a backdrop click or Escape."
+          "description": "Called with `false` when the reader closes the panel: the close button, a backdrop click or Escape."
         },
         {
           "name": "label",

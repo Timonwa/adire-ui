@@ -59,7 +59,7 @@ export function DyeDialog() {
       <Button onClick={() => setOpen(true)}>Dye the cloth</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Dye this cloth indigo?"
         description="The pattern can't be washed out once the cloth is dyed."
         confirmLabel="Dye cloth"

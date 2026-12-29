@@ -34,7 +34,7 @@ it("reads the trigger while the modal is shut", async () => {
 it("reads the modal by its name, then the close button and the content", async () => {
   await expect(
     readStory(
-      <Modal open label="Edit palette" onClose={() => {}}>
+      <Modal open label="Edit palette" onOpenChange={() => {}}>
         <p>Indigo Wax, twelve swatches.</p>
       </Modal>,
     ),
@@ -55,7 +55,7 @@ it("reads the close button as unavailable while busy, and a body region by the h
       open
       busy
       labelledBy="dye-log"
-      onClose={() => {}}
+      onOpenChange={() => {}}
       header={<h2 id="dye-log">Dye log</h2>}
       footer={<button type="button">Save</button>}
     >

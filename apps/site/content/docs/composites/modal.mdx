@@ -14,7 +14,7 @@ export default function PatternNotes() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Read the notes</Button>
-      <Modal open={open} onClose={() => setOpen(false)} label="Notes on Olokun">
+      <Modal open={open} onOpenChange={setOpen} label="Notes on Olokun">
         <div className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold text-heading">
             Notes on Olokun
@@ -45,17 +45,17 @@ Import Modal from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Modal } from "@/ui/composites/modal";
 ```
 
-Keep whether it's open in your own state. Pass that state as `open`, an `onClose` that sets it back to `false`, a `label` that names the modal and your content as `children`:
+Keep whether it's open in your own state. Pass that state as `open`, an `onOpenChange` that sets it back to `false`, a `label` that names the modal and your content as `children`:
 
 ```tsx
 const [open, setOpen] = useState(false);
 
-<Modal open={open} onClose={() => setOpen(false)} label="Notes on Olokun">
+<Modal open={open} onOpenChange={setOpen} label="Notes on Olokun">
   <p>Ada draws the pattern in cassava paste before dyeing.</p>
 </Modal>;
 ```
 
-Modal renders a native `<dialog>` and opens it with `showModal()`. The close button in its corner, a click on the backdrop and <kbd>Escape</kbd> all call `onClose`. Modal adds no heading or buttons of its own, so put them in `children`.
+Modal renders a native `<dialog>` and opens it with `showModal()`. The close button in its corner, a click on the backdrop and <kbd>Escape</kbd> all call `onOpenChange`. Modal adds no heading or buttons of its own, so put them in `children`.
 
 ## When to use it
 
@@ -84,7 +84,7 @@ export default function NamedByHeading() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Read the notes</Button>
-      <Modal open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
+      <Modal open={open} onOpenChange={setOpen} labelledBy={headingId}>
         <h2 id={headingId} className="text-lg font-semibold text-heading">
           Notes on Ibadandun
         </h2>
@@ -128,7 +128,7 @@ export default function Widths() {
       ))}
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         width={width}
         label={`Modal at width ${width}`}
       >
@@ -171,7 +171,7 @@ export default function Sizes() {
       ))}
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         size={size}
         label={`Modal at size ${size}`}
       >
@@ -212,7 +212,7 @@ export default function Radii() {
       ))}
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         radius={radius}
         label={`Modal at radius ${radius}`}
       >
@@ -243,7 +243,7 @@ export default function HeaderAndFooter() {
       <Button onClick={() => setOpen(true)}>Open the dye log</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         labelledBy={headingId}
         header={
           <h2 id={headingId} className="text-lg font-semibold text-heading">
@@ -295,7 +295,7 @@ export default function Unpadded() {
       <Button onClick={() => setOpen(true)}>See the cloth</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Olokun cloth"
         padded={false}
         width="xl"
@@ -327,11 +327,7 @@ export default function InitialFocus() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Review the order</Button>
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        label="Review the order"
-      >
+      <Modal open={open} onOpenChange={setOpen} label="Review the order">
         <p>12 yards of Olokun for Katherine Johnson.</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button
@@ -377,7 +373,7 @@ export default function Busy() {
       <Button onClick={() => setOpen(true)}>Edit the notes</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Notes on Olokun"
         busy={isSaving}
         busyLabel="Saving the notes…"
@@ -411,7 +407,7 @@ export default function MustFinish() {
       <Button onClick={() => setOpen(true)}>Start the stall setup</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Set up your stall"
         dismissible={false}
       >
@@ -446,7 +442,7 @@ export default function StepThroughRecords() {
       <Button onClick={() => setOpen(true)}>Rate the dyers</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Rate the dyers"
         bodyKey={index}
         footer={
@@ -484,7 +480,7 @@ export default function RightToLeft() {
       <Button onClick={() => setOpen(true)}>ملاحظات النقش</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="ملاحظات النقش"
         closeLabel="إغلاق"
       >
@@ -503,7 +499,7 @@ export function English() {
       <Button onClick={() => setOpen(true)}>Pattern notes</Button>
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Pattern notes"
         closeLabel="Close"
       >
@@ -540,13 +536,13 @@ Your part:
 
 These keys work while the modal is open:
 
-| Key                                | What it does                                                                                      |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves to the next control in the modal. The page behind is skipped.                               |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the modal.                                                       |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                             |
-| <kbd>Escape</kbd>                  | Closes the modal and calls `onClose`. It does nothing with `dismissible={false}` or while `busy`. |
-| Arrow keys                         | Scroll the body when it has focus, with `header` or `footer`.                                     |
+| Key                                | What it does                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| <kbd>Tab</kbd>                     | Moves to the next control in the modal. The page behind is skipped.                                    |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the modal.                                                            |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                                  |
+| <kbd>Escape</kbd>                  | Closes the modal and calls `onOpenChange`. It does nothing with `dismissible={false}` or while `busy`. |
+| Arrow keys                         | Scroll the body when it has focus, with `header` or `footer`.                                          |
 
 ## Styling
 
@@ -556,7 +552,7 @@ These keys work while the modal is open:
 <Modal
   className="border-accent"
   open={open}
-  onClose={() => setOpen(false)}
+  onOpenChange={setOpen}
   label="Notes on Olokun"
 >
   <p>Ada draws the pattern in cassava paste before dyeing.</p>

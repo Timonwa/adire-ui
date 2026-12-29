@@ -261,8 +261,8 @@ export function PanelClose({
 export interface ModalPanelProps extends PanelAxes {
   /** Whether the panel is open. Set it from your own state. */
   open: boolean;
-  /** Called when the reader closes the panel: the close button, a backdrop click or Escape. */
-  onClose: () => void;
+  /** Called with `false` when the reader closes the panel: the close button, a backdrop click or Escape. */
+  onOpenChange: (open: boolean) => void;
   /** The panel's accessible name, for a panel with no heading to name it. */
   label?: string;
   /** The id of a heading inside the panel that names it. Used instead of `label` when set. */
@@ -295,7 +295,7 @@ export interface ModalPanelProps extends PanelAxes {
  */
 export function ModalPanel({
   open,
-  onClose,
+  onOpenChange,
   label,
   labelledBy,
   describedBy,
@@ -321,7 +321,8 @@ export function ModalPanel({
   const sizes = PANEL_SIZE[size];
   const closable = dismissible && !hideClose;
 
-  useModalDialog(dialogRef, { open, onClose, initialFocus });
+  const close = () => onOpenChange(false);
+  useModalDialog(dialogRef, { open, onClose: close, initialFocus });
 
   return (
     <dialog
@@ -337,7 +338,7 @@ export function ModalPanel({
 			   on the dialog itself, where capture and bubble are the same moment. */
       onClickCapture={(event) => {
         if (dismissible && !busy && closeOnBackdrop) {
-          backdropClose(event, pressedOnBackdropRef.current, onClose);
+          backdropClose(event, pressedOnBackdropRef.current, close);
         }
       }}
       /* The platform fires cancel for Escape; preventing it is what holds a panel
@@ -382,7 +383,7 @@ export function ModalPanel({
                 label={closeLabel}
                 size={sizes.close}
                 disabled={busy}
-                onClose={onClose}
+                onClose={close}
               />
             ) : null,
           )

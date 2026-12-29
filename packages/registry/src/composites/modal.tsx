@@ -33,8 +33,8 @@ export type ModalSize = Size;
 export interface ModalProps extends PanelAxes {
   /** Whether the modal is open. Set it from your own state. */
   open: boolean;
-  /** Called when the reader closes the modal with the close button, a backdrop click or Escape. Set `open` to `false` in it. */
-  onClose: () => void;
+  /** Called with `false` when the reader closes the modal with the close button, a backdrop click or Escape. Pass your state's setter. */
+  onOpenChange: (open: boolean) => void;
   /**
    * The modal's accessible name. Without it or `labelledBy`, screen readers announce only
    * "dialog". With `header` or `footer`, it also names the scrolling body.

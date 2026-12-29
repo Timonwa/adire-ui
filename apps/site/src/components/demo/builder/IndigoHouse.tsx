@@ -157,7 +157,7 @@ export function IndigoHouse() {
         {/* Below the wide layout the menu is a drawer from the start edge, as a phone shows it. */}
         <Drawer
           open={isMenuOpen}
-          onClose={() => setIsMenuOpen(false)}
+          onOpenChange={setIsMenuOpen}
           title="Indigo House"
           edge="start"
           depth="xs"

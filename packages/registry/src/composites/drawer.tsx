@@ -71,8 +71,8 @@ const EDGES: Record<DrawerEdge, string> = {
 export interface DrawerProps extends PanelAxes {
   /** Whether the drawer is open. Set it from your own state. */
   open: boolean;
-  /** Called when the reader closes the drawer with the close button, a backdrop click or Escape. Set `open` to `false` in it. */
-  onClose: () => void;
+  /** Called with `false` when the reader closes the drawer with the close button, a backdrop click or Escape. Pass your state's setter. */
+  onOpenChange: (open: boolean) => void;
   /** The heading, as an `<h2>`. It's also the drawer's accessible name. */
   title: ReactNode;
   /** A line under the title. Screen readers read it after the title when the drawer opens. */
@@ -104,7 +104,7 @@ export interface DrawerProps extends PanelAxes {
  */
 export function Drawer({
   open,
-  onClose,
+  onOpenChange,
   title,
   description,
   edge = "end",
@@ -131,7 +131,7 @@ export function Drawer({
       data-slot="drawer-content"
       {...panel}
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       size={size}
       busy={busy}
       labelledBy={headingId}

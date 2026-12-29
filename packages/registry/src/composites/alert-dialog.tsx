@@ -103,8 +103,8 @@ const ICONS: Record<AlertDialogTone, ReactNode> = {
 export interface AlertDialogProps extends PanelAxes {
   /** Whether the dialog is open. Set it from your own state. */
   open: boolean;
-  /** Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape. Set `open` to `false` in it. */
-  onClose: () => void;
+  /** Called with `false` when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape. Pass your state's setter. */
+  onOpenChange: (open: boolean) => void;
   /** The question, as an `<h2>`. It's also the dialog's accessible name. */
   title: ReactNode;
   /** What confirming does, such as what's lost. Screen readers read it after the title. */
@@ -148,7 +148,7 @@ export interface AlertDialogProps extends PanelAxes {
  */
 export function AlertDialog({
   open,
-  onClose,
+  onOpenChange,
   title,
   description,
   children,
@@ -175,7 +175,7 @@ export function AlertDialog({
       }}
       {...panel}
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       size={size}
       labelledBy={titleId}
       describedBy={description ? descriptionId : undefined}
@@ -275,7 +275,7 @@ export function AlertDialog({
                 /* aria-disabled, so a focused Cancel keeps focus when the work starts (2.4.3). */
                 aria-disabled={busy || undefined}
                 onClick={() => {
-                  if (!busy) onClose();
+                  if (!busy) onOpenChange(false);
                 }}
               >
                 {cancelLabel}

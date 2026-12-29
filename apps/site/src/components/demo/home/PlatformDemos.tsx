@@ -27,7 +27,7 @@ export function PlatformDialogDemo() {
       </Button>
       <AlertDialog
         open={isOpen}
-        onClose={() => setIsOpen(false)}
+        onOpenChange={setIsOpen}
         title="A native dialog"
         description="The browser keeps focus inside and closes it on Esc."
         confirmLabel="Close"

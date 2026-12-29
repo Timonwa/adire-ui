@@ -32,7 +32,7 @@ export default function DeleteThePattern() {
       <Button onClick={() => setOpen(true)}>Delete the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Delete the Olokun pattern?"
         description="Dyers can't order cloth in it anymore."
         tone="danger"

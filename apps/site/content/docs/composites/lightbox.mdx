@@ -17,9 +17,10 @@ export default function ViewThePhotos() {
       <Button onClick={() => setIndex(0)}>View the photos</Button>
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
       />
     </>
   );
@@ -38,20 +39,21 @@ Import Lightbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Lightbox } from "@/ui/composites/lightbox";
 ```
 
-Keep the index of the photo on screen in your own state, with `undefined` while the viewer is closed. Pass it as `index`, with the photos as `photos`. Add `onIndexChange` to follow the reader as they move, and an `onClose` that sets the index back to `undefined`:
+Keep the index of the photo on screen in your own state, with `undefined` while the viewer is closed. Pass whether it's set as `open` and the index as `index`, with the photos as `photos`. Add `onIndexChange` to follow the reader as they move, and an `onClose` that sets the index back to `undefined`:
 
 ```tsx
 const [index, setIndex] = useState<number>();
 
 <Lightbox
   photos={photos}
+  open={index !== undefined}
   index={index}
   onIndexChange={setIndex}
-  onClose={() => setIndex(undefined)}
+  onOpenChange={() => setIndex(undefined)}
 />;
 ```
 
-Each photo needs `src` and `alt`, and takes `width`, `height` and `caption`. Setting `index` to a number opens the viewer on that photo. The viewer's code loads the first time a photo opens, so a page with a Lightbox doesn't load it until then.
+Each photo needs `src` and `alt`, and takes `width`, `height` and `caption`. Setting `open` opens the viewer on the photo at `index`. The viewer's code loads the first time a photo opens, so a page with a Lightbox doesn't load it until then.
 
 ## When to use it
 
@@ -86,9 +88,10 @@ export default function FromAGrid() {
       />
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
       />
     </div>
   );
@@ -113,9 +116,10 @@ export default function Thumbnails() {
       <Button onClick={() => setIndex(0)}>Browse the photos</Button>
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
         thumbnails
       />
     </>
@@ -146,9 +150,10 @@ export default function Captions() {
       <Button onClick={() => setIndex(0)}>View the photos</Button>
       <Lightbox
         photos={captioned}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
       />
     </>
   );
@@ -173,9 +178,10 @@ export default function Labels() {
       <Button onClick={() => setIndex(0)}>Voir les photos</Button>
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
         labels={{
           previous: "Précédente",
           next: "Suivante",
@@ -206,9 +212,10 @@ export default function RightToLeft() {
       <Button onClick={() => setIndex(0)}>عرض الصور</Button>
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
         labels={{ previous: "السابق", next: "التالي", close: "إغلاق" }}
       />
     </div>
@@ -223,9 +230,10 @@ export function English() {
       <Button onClick={() => setIndex(0)}>View the photos</Button>
       <Lightbox
         photos={dyePhotos}
+        open={index !== undefined}
         index={index}
         onIndexChange={setIndex}
-        onClose={() => setIndex(undefined)}
+        onOpenChange={() => setIndex(undefined)}
         labels={{ previous: "Previous", next: "Next", close: "Close" }}
       />
     </div>
@@ -247,7 +255,7 @@ Your part:
 
 - Write `alt` text for every photo that says what it shows. A `caption` doesn't replace it.
 - Pass `labels` in your app's language.
-- Set `index` back to `undefined` in `onClose`, or the viewer stays open.
+- Set `open` back to `false` in `onOpenChange`, or the viewer stays open.
 
 ### Keyboard
 
@@ -258,7 +266,7 @@ These keys work while the viewer is open:
 | <kbd>Tab</kbd>                     | Moves between the viewer's buttons.                                  |
 | <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button.                                            |
 | Arrow keys                         | Move to the previous or next photo, in the page's reading direction. |
-| <kbd>Escape</kbd>                  | Closes the viewer and calls `onClose`.                               |
+| <kbd>Escape</kbd>                  | Closes the viewer and calls `onOpenChange` with `false`.             |
 
 ## Styling
 

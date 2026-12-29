@@ -72,7 +72,7 @@ export function DocsLayout({
       </div>
       <Drawer
         open={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        onOpenChange={setIsDrawerOpen}
         title={title}
         edge="start"
         depth="sm"

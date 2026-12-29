@@ -16,7 +16,7 @@ export default function PatternDetails() {
       <Button onClick={() => setOpen(true)}>Show the details</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Olokun"
         description="Drawn in cassava paste, dipped four times."
       >
@@ -46,17 +46,17 @@ Import Drawer from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Drawer } from "@/ui/composites/drawer";
 ```
 
-Keep whether it's open in your own state. Pass that state as `open`, an `onClose` that sets it back to `false`, a `title` and your content as `children`:
+Keep whether it's open in your own state. Pass that state as `open`, an `onOpenChange` that sets it back to `false`, a `title` and your content as `children`:
 
 ```tsx
 const [open, setOpen] = useState(false);
 
-<Drawer open={open} onClose={() => setOpen(false)} title="Olokun">
+<Drawer open={open} onOpenChange={setOpen} title="Olokun">
   <p>Drawn in cassava paste, dipped four times.</p>
 </Drawer>;
 ```
 
-Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen: the right in a left-to-right page. The close button, a click on the backdrop and <kbd>Escape</kbd> all call `onClose`. The body scrolls on its own, under the title.
+Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen: the right in a left-to-right page. The close button, a click on the backdrop and <kbd>Escape</kbd> all call `onOpenChange`. The body scrolls on its own, under the title.
 
 ## When to use it
 
@@ -100,7 +100,7 @@ export default function Edges() {
       ))}
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         edge={edge}
         title={`From the ${edge} edge`}
       >
@@ -145,7 +145,7 @@ export default function Depths() {
       ))}
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         depth={depth}
         title={`Depth ${depth}`}
       >
@@ -173,7 +173,7 @@ export default function FullScreen() {
       <Button onClick={() => setOpen(true)}>Edit the pattern</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         depth="full"
         title="Edit Olokun"
       >
@@ -216,7 +216,7 @@ export default function Sizes() {
       ))}
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         size={size}
         title={`Size ${size}`}
         description="Drawn in cassava paste, dipped four times."
@@ -247,7 +247,7 @@ export default function Footer() {
       <Button onClick={() => setOpen(true)}>Filter the patterns</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Filter the patterns"
         footer={
           <>
@@ -303,7 +303,7 @@ export default function Busy() {
       <Button onClick={() => setOpen(true)}>Edit the pattern</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Edit Olokun"
         busy={isSaving}
         busyLabel="Saving the pattern…"
@@ -333,7 +333,7 @@ export default function MustFinish() {
       <Button onClick={() => setOpen(true)}>Review the order</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Review the order"
         dismissible={false}
         footer={
@@ -386,7 +386,7 @@ export default function UnpaddedBody() {
       <Button onClick={() => setOpen(true)}>Show the patterns</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Patterns"
         padBody={false}
       >
@@ -423,7 +423,7 @@ export default function RightToLeft() {
       <Button onClick={() => setOpen(true)}>تفاصيل النقش</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="تفاصيل النقش"
         closeLabel="إغلاق"
       >
@@ -441,7 +441,7 @@ export function English() {
       <Button onClick={() => setOpen(true)}>Pattern details</Button>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Pattern details"
         closeLabel="Close"
       >
@@ -475,13 +475,13 @@ Your part:
 
 These keys work while the drawer is open:
 
-| Key                                | What it does                                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves to the next control in the drawer, then the body. The page behind is skipped.                |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the drawer.                                                       |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                              |
-| <kbd>Escape</kbd>                  | Closes the drawer and calls `onClose`. It does nothing with `dismissible={false}` or while `busy`. |
-| Arrow keys                         | Scroll the body when it has focus.                                                                 |
+| Key                                | What it does                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the next control in the drawer, then the body. The page behind is skipped.                     |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the drawer.                                                            |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                                   |
+| <kbd>Escape</kbd>                  | Closes the drawer and calls `onOpenChange`. It does nothing with `dismissible={false}` or while `busy`. |
+| Arrow keys                         | Scroll the body when it has focus.                                                                      |
 
 ## Styling
 
@@ -491,7 +491,7 @@ These keys work while the drawer is open:
 <Drawer
   className="shadow-none"
   open={open}
-  onClose={() => setOpen(false)}
+  onOpenChange={setOpen}
   title="Olokun"
 >
   <p>Drawn in cassava paste, dipped four times.</p>

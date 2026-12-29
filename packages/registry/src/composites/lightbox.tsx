@@ -108,15 +108,17 @@ export interface LightboxLabels {
 export interface LightboxProps {
   /** The photos to step through, in order. */
   photos: LightboxPhoto[];
+  /** Whether the viewer is open. Set it from your own state, such as when a photo in a grid is clicked. */
+  open: boolean;
+  /** Called with `false` when the reader closes the viewer. Pass your state's setter. */
+  onOpenChange: (open: boolean) => void;
   /**
-   * The index of the photo on screen, or `undefined` while the viewer is closed. An index
-   * opens the viewer on that photo, such as the one clicked in a grid.
+   * The index of the photo on screen, such as the one clicked in a grid.
+   * @default 0
    */
   index?: number;
   /** Called with the new index when the reader moves to another photo. */
   onIndexChange?: (index: number) => void;
-  /** Called when the reader closes the viewer. Set `index` to `undefined` in it. */
-  onClose: () => void;
   /**
    * Shows a strip of thumbnails along the bottom, for a set worth browsing.
    * @default false
@@ -150,14 +152,14 @@ const LightboxViewer = lazy(() =>
  * through the set. It wraps `yet-another-react-lightbox`, which supplies zoom, swipe and
  * the focus trap, and colors it from your theme.
  *
- * Pass the index of the photo to open and `undefined` to close, as PhotoGrid's
- * `onPhotoClick` reports it. The viewer's code loads the first time a photo opens.
+ * Set `open` and the `index` of the photo to show, such as the one PhotoGrid's
+ * `onPhotoClick` reports. The viewer's code loads the first time it opens.
  */
 export function Lightbox(props: LightboxProps) {
   /* Mounted on first open and kept after, so the library's close animation still
 	   runs; state set during render on the prop change, not in an effect. */
-  const [hasOpened, setHasOpened] = useState(props.index !== undefined);
-  if (props.index !== undefined && !hasOpened) setHasOpened(true);
+  const [hasOpened, setHasOpened] = useState(props.open);
+  if (props.open && !hasOpened) setHasOpened(true);
   if (!hasOpened) return null;
 
   return (

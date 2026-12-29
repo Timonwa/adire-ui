@@ -41,9 +41,10 @@ function getLibraryLabels(labels: LightboxLabels) {
  */
 export function LightboxViewer({
   photos,
+  open,
   index,
   onIndexChange,
-  onClose,
+  onOpenChange,
   thumbnails = false,
   zoom = true,
   counter = true,
@@ -63,9 +64,9 @@ export function LightboxViewer({
 
   return (
     <YARL
-      open={index !== undefined}
+      open={open}
       index={index ?? 0}
-      close={onClose}
+      close={() => onOpenChange(false)}
       on={{ view: ({ index: next }) => onIndexChange?.(next) }}
       plugins={plugins}
       labels={getLibraryLabels(labels)}

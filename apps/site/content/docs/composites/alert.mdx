@@ -226,7 +226,7 @@ export default function Actions() {
 
 ### Let the reader close it
 
-`onClose` adds a close button at the end of the row and runs when it's pressed. Alert doesn't remove itself, so keep whether it shows in your state and change it in `onClose`. When the alert goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the button for screen readers and defaults to "Close".
+`onOpenChange` adds a close button at the end of the row, and is called with `false` when it's pressed. Alert doesn't remove itself, so keep whether it shows in your state and change it in `onOpenChange`. When the alert goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the button for screen readers and defaults to "Close".
 
 ```tsx preview
 import { useState } from "react";
@@ -239,7 +239,7 @@ export default function Dismissible() {
   return (
     <div className="grid w-full justify-items-start gap-3">
       {isOpen ? (
-        <Alert tone="info" onClose={() => setIsOpen(false)} className="w-full">
+        <Alert tone="info" onOpenChange={setIsOpen} className="w-full">
           New swatches arrive at the Abeokuta market every Tuesday.
         </Alert>
       ) : (
@@ -252,7 +252,7 @@ export default function Dismissible() {
 }
 ```
 
-Leave `onClose` off an alert the reader has to act on, so they can't close it before they do.
+Leave `onOpenChange` off an alert the reader has to act on, so they can't close it before they do.
 
 ### Announce an alert when it appears
 
@@ -299,7 +299,7 @@ export default function RightToLeft() {
           tone="success"
           title="تم حفظ النقش"
           closeLabel="إغلاق"
-          onClose={() => setIsOpen(false)}
+          onOpenChange={setIsOpen}
         >
           سيظهر في السوق غدًا.
         </Alert>
@@ -318,7 +318,7 @@ export function English() {
           tone="success"
           title="The pattern was saved"
           closeLabel="Close"
-          onClose={() => setIsOpen(false)}
+          onOpenChange={setIsOpen}
         >
           It shows in the market tomorrow.
         </Alert>
@@ -345,7 +345,7 @@ Your part:
 - Write words that say the status, such as "Payment failed", so the message doesn't rest on color.
 - Set `live` to `polite` for an alert that appears after an action, and leave it `off` for one on the page at load.
 - Set `headingLevel` only when the alert heads a part of the page.
-- Leave `onClose` off an alert the reader has to act on.
+- Leave `onOpenChange` off an alert the reader has to act on.
 - When a page shows several alerts with a close button, give each a `closeLabel` that names it, such as "Close the delivery notice".
 
 ### Keyboard

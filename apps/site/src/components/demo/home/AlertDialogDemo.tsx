@@ -20,7 +20,7 @@ export function AlertDialogDemo() {
       </Button>
       <AlertDialog
         open={isOpen}
-        onClose={close}
+        onOpenChange={close}
         title={`Cancel order ${ALERT_DIALOG_ORDER}?`}
         description="Bisi will get a text saying it's cancelled."
         cancelLabel="Keep it"

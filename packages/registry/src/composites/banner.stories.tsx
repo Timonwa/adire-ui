@@ -160,13 +160,13 @@ export const WithExternalAction: Story = {
 
 /** A close button, for an announcement the reader should be able to be rid of. */
 export const Dismissible: Story = {
-  args: { onClose: fn(), icon: <SparkIcon /> },
+  args: { onOpenChange: fn(), icon: <SparkIcon /> },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole("button", { name: "Close announcement" }),
     );
-    await expect(args.onClose).toHaveBeenCalledOnce();
+    await expect(args.onOpenChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -191,7 +191,7 @@ export const DismissingHidesIt: Story = {
         href={undefined}
         linkAs={undefined}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
       />
     );
   },
@@ -313,7 +313,7 @@ export const AbovePageContent: Story = {
 };
 
 /**
- * The whole bar as one link. `action` and `onClose` are compile errors here: a control
+ * The whole bar as one link. `action` and `onOpenChange` are compile errors here: a control
  * inside an anchor is invalid HTML, and pressing it would follow the link too. A bar
  * that links and can be closed puts its link in `action`.
  */
@@ -354,13 +354,13 @@ export const WithBackgroundImage: Story = {
 
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
 export const KeyboardDismisses: Story = {
-  args: { onClose: fn() },
+  args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: /Close/ });
     dismiss.focus();
     await userEvent.keyboard("{Enter}");
-    await expect(args.onClose).toHaveBeenCalled();
+    await expect(args.onOpenChange).toHaveBeenCalled();
   },
 };
 
@@ -379,7 +379,7 @@ export const ClosingKeepsFocusNearby: Story = {
           href={undefined}
           linkAs={undefined}
           open={open}
-          onClose={() => setOpen(false)}
+          onOpenChange={setOpen}
         />
         <nav aria-label="Main" style={{ padding: "1rem" }}>
           <Link href="/workshops">Workshops</Link>
@@ -401,7 +401,7 @@ export const ClosingKeepsFocusNearby: Story = {
 /** In right to left the close button sits at the bar's left edge, after the words. */
 export const RightToLeft: Story = {
   globals: { dir: "rtl" },
-  args: { onClose: fn() },
+  args: { onOpenChange: fn() },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

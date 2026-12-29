@@ -78,7 +78,7 @@ export default function IconAndAction() {
 
 ### Make the whole bar a link
 
-`href` makes the whole bar one link, named by its text, for news with one place to go, such as a launch. A bar with `href` can't take `action` or `onClose`, and TypeScript rejects them, since a control inside a link is invalid HTML. To link a bar the reader can close, put the link in `action` instead. `linkAs` replaces your router's link for this bar, such as `linkAs="a"` for a plain anchor.
+`href` makes the whole bar one link, named by its text, for news with one place to go, such as a launch. A bar with `href` can't take `action` or `onOpenChange`, and TypeScript rejects them, since a control inside a link is invalid HTML. To link a bar the reader can close, put the link in `action` instead. `linkAs` replaces your router's link for this bar, such as `linkAs="a"` for a plain anchor.
 
 ```tsx preview
 import { Banner } from "@/ui/composites/banner";
@@ -96,7 +96,7 @@ export default function LinkingBar() {
 
 ### Let the reader close it
 
-`onClose` adds a close button at the end of the bar and runs when it's pressed. `open` decides whether the bar renders at all, and defaults to `true`. Keep it in your state and set it to `false` in `onClose`. When the bar goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the close button and defaults to "Close announcement".
+`onOpenChange` adds a close button at the end of the bar, and is called with `false` when it's pressed. `open` decides whether the bar renders at all, and defaults to `true`. Keep it in your state and set it to `false` in `onOpenChange`. When the bar goes while its close button has focus, focus moves to the next control after it, or the one before. `closeLabel` names the close button and defaults to "Close announcement".
 
 ```tsx preview
 import { useState } from "react";
@@ -108,7 +108,7 @@ export default function Dismissible() {
 
   return (
     <div className="grid w-full justify-items-center gap-3">
-      <Banner open={open} onClose={() => setOpen(false)} className="w-full">
+      <Banner open={open} onOpenChange={setOpen} className="w-full">
         The Ibadan market stall is closed on Friday.
       </Banner>
       {!open && (
@@ -283,7 +283,7 @@ export default function RightToLeft() {
     <div dir="rtl" lang="ar" className="w-full">
       <Banner
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="إعلان"
         closeLabel="إغلاق الإعلان"
         icon={<Sparkles />}
@@ -306,7 +306,7 @@ export function English() {
     <div className="w-full">
       <Banner
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Announcement"
         closeLabel="Close announcement"
         icon={<Sparkles />}
@@ -329,7 +329,7 @@ Banner handles these, on top of what [Accessibility](/docs/guides/accessibility)
 
 - It renders an `<aside>` named by `label`, so screen reader users can find it among the page's landmarks, or skip it.
 - With `href`, the whole bar is one link and one Tab stop. It's named by its visible text, so a voice control user can say the words they see.
-- TypeScript rejects `action` and `onClose` on a bar with `href`, because a control inside a link is invalid HTML.
+- TypeScript rejects `action` and `onOpenChange` on a bar with `href`, because a control inside a link is invalid HTML.
 - The icon and the layer over a photo are hidden from screen readers.
 - When the bar is removed while its close button has focus, focus moves to the next control after it, or the one before. It doesn't fall to the top of the page.
 - `open={false}` renders nothing, rather than a hidden bar.

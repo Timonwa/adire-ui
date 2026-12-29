@@ -61,13 +61,13 @@ const toFileName = (name: string) =>
 /** The preset as an init command, a prompt for an AI tool, or the theme file itself, ready to copy. */
 export function GetCodeDialog({
   open,
-  onClose,
+  onOpenChange,
   code,
   css,
   name,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   code: string;
   /** The theme file the preset makes, for pasting in by hand. */
   css: string;
@@ -133,7 +133,7 @@ export function GetCodeDialog({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onOpenChange={onOpenChange}
       width="lg"
       labelledBy={titleId}
       /* One height for every output, so switching between them never resizes the dialog;
@@ -163,7 +163,11 @@ export function GetCodeDialog({
       }
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" tone="neutral" onClick={onClose}>
+          <Button
+            variant="ghost"
+            tone="neutral"
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button

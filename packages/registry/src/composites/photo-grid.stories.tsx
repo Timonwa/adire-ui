@@ -366,9 +366,10 @@ export const PairedWithALightbox: Story = {
         />
         <Lightbox
           photos={PHOTOS}
+          open={opened !== undefined}
           index={opened}
           onIndexChange={setOpened}
-          onClose={() => setOpened(undefined)}
+          onOpenChange={() => setOpened(undefined)}
         />
       </>
     );

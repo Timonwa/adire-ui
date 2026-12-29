@@ -16,7 +16,7 @@ export default function PublishThePattern() {
       <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Publish the Olokun pattern?"
         description="Every dyer in the market can see it and order cloth in it."
         confirmLabel="Publish pattern"
@@ -39,14 +39,14 @@ Import AlertDialog from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { AlertDialog } from "@/ui/composites/alert-dialog";
 ```
 
-Keep whether it's open in your own state. Pass that state as `open` and the question as `title`, with an `onClose` that sets it back to `false`. Pass your action as `onConfirm`, and close the dialog there too:
+Keep whether it's open in your own state. Pass that state as `open` and the question as `title`, with an `onOpenChange` that sets it back to `false`. Pass your action as `onConfirm`, and close the dialog there too:
 
 ```tsx
 const [open, setOpen] = useState(false);
 
 <AlertDialog
   open={open}
-  onClose={() => setOpen(false)}
+  onOpenChange={setOpen}
   title="Delete the Olokun pattern?"
   description="Dyers can't order cloth in it any more."
   confirmLabel="Delete pattern"
@@ -58,7 +58,7 @@ const [open, setOpen] = useState(false);
 />;
 ```
 
-AlertDialog renders a native `<dialog>` and opens it with `showModal()`. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> all call `onClose`. The confirm button only calls `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
+AlertDialog renders a native `<dialog>` and opens it with `showModal()`. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> all call `onOpenChange`. The confirm button only calls `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
 
 ## When to use it
 
@@ -105,7 +105,7 @@ export default function Tones() {
       ))}
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         tone={tone}
         title="Send the cloth to the market?"
         description="The stall keeper gets the order today."
@@ -151,7 +151,7 @@ export default function Widths() {
       ))}
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         width={width}
         title={`Save the pattern? (width ${width})`}
         description="It goes into your pattern book."
@@ -198,7 +198,7 @@ export default function Sizes() {
       ))}
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         size={size}
         title={`Save the pattern? (size ${size})`}
         description="It goes into your pattern book."
@@ -244,7 +244,7 @@ export default function Radii() {
       ))}
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         radius={radius}
         title={`Save the pattern? (radius ${radius})`}
         description="It goes into your pattern book."
@@ -273,7 +273,7 @@ export default function MoreContent() {
       <Button onClick={() => setOpen(true)}>Send the order</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Send the order to Ada's dye works?"
         description="Ada starts dyeing as soon as the order arrives."
         confirmLabel="Send order"
@@ -307,7 +307,7 @@ export default function Acknowledge() {
       <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         tone="success"
         title="Pattern published"
         description="Dyers in the market can order cloth in Olokun now."
@@ -343,7 +343,7 @@ export default function ConfirmWaits() {
       </Button>
       <AlertDialog
         open={open}
-        onClose={close}
+        onOpenChange={close}
         tone="danger"
         title="Close the market stall?"
         description="Orders for cloth from this stall stop today."
@@ -388,7 +388,7 @@ export default function Busy() {
       <Button onClick={() => setOpen(true)}>Save the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Save the Olokun pattern?"
         description="It replaces the copy in your pattern book."
         confirmLabel="Save pattern"
@@ -419,7 +419,7 @@ export default function MustAnswer() {
       <Button onClick={() => setOpen(true)}>Import the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         dismissible={false}
         title="Two patterns are named Olokun"
         description="Replace the one in your pattern book, or keep both."
@@ -449,7 +449,7 @@ export default function RightToLeft() {
       <Button onClick={() => setOpen(true)}>نشر النقش</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="نشر النقش؟"
         description="يستطيع كل صبّاغ في السوق أن يراه."
         confirmLabel="نشر"
@@ -469,7 +469,7 @@ export function English() {
       <Button onClick={() => setOpen(true)}>Publish the pattern</Button>
       <AlertDialog
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Publish the pattern?"
         description="Every dyer in the market can see it."
         confirmLabel="Publish"
@@ -504,13 +504,13 @@ Your part:
 
 These keys work while the dialog is open:
 
-| Key                               | What it does                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>                    | Moves to the next control in the dialog. The page behind is skipped.                               |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves to the previous control in the dialog.                                                       |
-| <kbd>Enter</kbd>                  | Presses the focused button. On open, that's cancel, which closes the dialog.                       |
-| <kbd>Space</kbd>                  | Presses the focused button.                                                                        |
-| <kbd>Escape</kbd>                 | Closes the dialog and calls `onClose`. It does nothing with `dismissible={false}` or while `busy`. |
+| Key                               | What it does                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                    | Moves to the next control in the dialog. The page behind is skipped.                                    |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves to the previous control in the dialog.                                                            |
+| <kbd>Enter</kbd>                  | Presses the focused button. On open, that's cancel, which closes the dialog.                            |
+| <kbd>Space</kbd>                  | Presses the focused button.                                                                             |
+| <kbd>Escape</kbd>                 | Closes the dialog and calls `onOpenChange`. It does nothing with `dismissible={false}` or while `busy`. |
 
 ## Styling
 
@@ -520,7 +520,7 @@ These keys work while the dialog is open:
 <AlertDialog
   className="border-accent"
   open={open}
-  onClose={() => setOpen(false)}
+  onOpenChange={setOpen}
   title="Save the pattern?"
 />
 ```

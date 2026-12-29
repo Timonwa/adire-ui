@@ -38,7 +38,7 @@ const meta = {
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
-    onClose: () => {},
+    onOpenChange: () => {},
     children: null,
   },
   argTypes: {
@@ -46,7 +46,7 @@ const meta = {
       control: false,
       description: "Whether the modal is open, set from your own state",
     },
-    onClose: {
+    onOpenChange: {
       control: false,
       description:
         "Called when the reader closes the modal with the close button, a backdrop click or Escape",
@@ -126,7 +126,7 @@ const meta = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
-        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+        <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
             <h2 className="font-semibold text-heading text-lg">Edit palette</h2>
             <Input label="Author" defaultValue="Ada Lovelace" />
@@ -175,7 +175,7 @@ function SlottedModal({
         label="Dye log"
         open={open}
         busy={busy}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         bodyKey={batch}
         header={<h2 className="font-semibold text-heading text-lg">Dye log</h2>}
         footer={
@@ -250,7 +250,7 @@ export const Widths: Story = {
             open
             width={openWidth}
             label={`Modal at ${openWidth}`}
-            onClose={() => setOpenWidth(null)}
+            onOpenChange={() => setOpenWidth(null)}
           >
             <div className="flex flex-col gap-3">
               <h2 className="font-semibold text-heading text-lg">
@@ -292,7 +292,7 @@ export const Sizes: Story = {
             open
             size={openSize}
             label={`Modal at ${openSize}`}
-            onClose={() => setOpenSize(null)}
+            onOpenChange={() => setOpenSize(null)}
           >
             <p className="text-muted">Padding, and the close button with it.</p>
           </Modal>
@@ -326,7 +326,7 @@ export const Radii: Story = {
             open
             radius={openRadius}
             label={`Modal at ${openRadius}`}
-            onClose={() => setOpenRadius(null)}
+            onOpenChange={() => setOpenRadius(null)}
           >
             <p className="text-muted">{`radius=${openRadius}`}</p>
           </Modal>
@@ -348,7 +348,7 @@ export const Unpadded: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
-        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+        <Modal {...args} open={open} onOpenChange={setOpen}>
           <img
             src={swatch(1200, 800)}
             alt="Indigo cloth drying on a line"
@@ -476,7 +476,7 @@ export const FocusStartsWhereMarked: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
-        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+        <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
             <Input label="Author" defaultValue="Ada Lovelace" />
             <Input
@@ -593,7 +593,7 @@ export const HiddenWhileOpenFreesThePage: Story = {
           Show again
         </Button>
         <Activity mode={isShown ? "visible" : "hidden"}>
-          <Modal {...args} open={open} onClose={() => setOpen(false)}>
+          <Modal {...args} open={open} onOpenChange={setOpen}>
             <Button onClick={() => setIsShown(false)}>Hide this view</Button>
           </Modal>
         </Activity>
@@ -616,10 +616,10 @@ export const HiddenWhileOpenFreesThePage: Story = {
 };
 
 /* Module-level so the story can check the very spy it handed the modal. */
-const onCloseSpy = fn();
+const onOpenChangeSpy = fn();
 
 /**
- * Closing it from the app, through `open`, is not reported back through `onClose`:
+ * Closing it from the app, through `open`, is not reported back through `onOpenChange`:
  * the app already knows, and a second close would run its close logic twice.
  */
 export const ClosingFromTheAppIsNotReportedBack: Story = {
@@ -628,7 +628,7 @@ export const ClosingFromTheAppIsNotReportedBack: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
-        <Modal {...args} open={open} onClose={onCloseSpy}>
+        <Modal {...args} open={open} onOpenChange={onOpenChangeSpy}>
           <Button onClick={() => setOpen(false)}>Done</Button>
         </Modal>
       </>
@@ -636,11 +636,11 @@ export const ClosingFromTheAppIsNotReportedBack: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    onCloseSpy.mockClear();
+    onOpenChangeSpy.mockClear();
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     await userEvent.click(await canvas.findByRole("button", { name: "Done" }));
     await waitFor(() => expect(document.querySelector(":modal")).toBeNull());
-    await expect(onCloseSpy).not.toHaveBeenCalled();
+    await expect(onOpenChangeSpy).not.toHaveBeenCalled();
   },
 };
 

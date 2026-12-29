@@ -240,12 +240,12 @@ export function ThemeBuilder({
       </div>
       <OpenPresetDialog
         open={dialog === "open"}
-        onClose={() => setDialog(null)}
+        onOpenChange={() => setDialog(null)}
         onOpen={setPreset}
       />
       <GetCodeDialog
         open={dialog === "code"}
-        onClose={() => setDialog(null)}
+        onOpenChange={() => setDialog(null)}
         code={code}
         css={css}
         name={name}

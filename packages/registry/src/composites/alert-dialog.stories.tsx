@@ -35,7 +35,7 @@ const meta = {
     radius: "lg",
     dismissible: true,
     open: false,
-    onClose: fn(),
+    onOpenChange: fn(),
     onConfirm: fn(),
   },
   argTypes: {
@@ -43,7 +43,7 @@ const meta = {
       control: false,
       description: "Whether the dialog is open, set from your own state",
     },
-    onClose: {
+    onOpenChange: {
       control: false,
       description:
         "Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape",
@@ -142,9 +142,9 @@ const meta = {
         <AlertDialog
           {...args}
           open={open}
-          onClose={() => {
-            args.onClose();
-            setOpen(false);
+          onOpenChange={(next) => {
+            args.onOpenChange(next);
+            setOpen(next);
           }}
           /* Only when the story asked for one: passing a function unconditionally
 					   would mean no story could ever show a dialog without a confirm. */
@@ -206,7 +206,7 @@ export const Widths: Story = {
             width={openWidth}
             size="md"
             title={`Publish the “Indigo Wax” palette? (${openWidth})`}
-            onClose={() => setOpenWidth(null)}
+            onOpenChange={() => setOpenWidth(null)}
             onConfirm={() => setOpenWidth(null)}
           />
         )}
@@ -240,7 +240,7 @@ export const Sizes: Story = {
             open
             size={openSize}
             title={`Publish the “Indigo Wax” palette? (${openSize})`}
-            onClose={() => setOpenSize(null)}
+            onOpenChange={() => setOpenSize(null)}
             onConfirm={() => setOpenSize(null)}
           />
         )}
@@ -276,7 +276,7 @@ export const Radii: Story = {
             open
             radius={openRadius}
             title={`Publish the “Indigo Wax” palette? (${openRadius})`}
-            onClose={() => setOpenRadius(null)}
+            onOpenChange={() => setOpenRadius(null)}
             onConfirm={() => setOpenRadius(null)}
           />
         )}
@@ -380,7 +380,7 @@ export const Tones: Story = {
             title={COPY[tone].title}
             description={COPY[tone].description}
             confirmLabel={COPY[tone].confirm}
-            onClose={() => setTone(null)}
+            onOpenChange={() => setTone(null)}
             onConfirm={() => setTone(null)}
           />
         )}
@@ -510,7 +510,7 @@ export const Confirming: Story = {
     await waitFor(() => expect(dialog).toBeVisible());
     await userEvent.click(dialog);
     await waitFor(() => expect(dialog).toBeVisible());
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
 };
 
@@ -622,7 +622,7 @@ export const PanelPaddingKeepsItOpen: Story = {
       target: dialog,
       coords: { clientX: box.left + 4, clientY: box.top + 4 },
     });
-    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
     await expect(canvas.getByRole("dialog")).toBeVisible();
   },
 };

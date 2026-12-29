@@ -73,7 +73,7 @@ function WithFooter({
         open={open || Boolean(rest.open)}
         busy={args.busy || isApplying}
         title="Edit Indigo Wax"
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         footer={
           <>
             <Button
@@ -153,7 +153,7 @@ const meta = {
     hideClose: false,
     closeOnBackdrop: true,
     open: false,
-    onClose: () => {},
+    onOpenChange: () => {},
     children: null,
   },
   argTypes: {
@@ -161,7 +161,7 @@ const meta = {
       control: false,
       description: "Whether the drawer is open, set from your own state",
     },
-    onClose: {
+    onOpenChange: {
       control: false,
       description:
         "Called when the reader closes the drawer with the close button, a backdrop click or Escape",
@@ -241,7 +241,7 @@ const meta = {
         <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
           Details
         </Button>
-        <Drawer {...args} open={open} onClose={() => setOpen(false)}>
+        <Drawer {...args} open={open} onOpenChange={setOpen}>
           <Details />
         </Drawer>
       </>
@@ -278,7 +278,7 @@ export const UnpaddedBody: Story = {
         <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
           Details
         </Button>
-        <Drawer {...args} open={open} onClose={() => setOpen(false)}>
+        <Drawer {...args} open={open} onOpenChange={setOpen}>
           <Tabs
             label="Record sections"
             listClassName="sticky top-0 z-10 bg-surface-raised"
@@ -335,7 +335,7 @@ export const Widths: Story = {
             open
             depth={openDepth}
             title={`Indigo Wax (${openDepth})`}
-            onClose={() => setOpenDepth(null)}
+            onOpenChange={() => setOpenDepth(null)}
           >
             <Details />
           </Drawer>
@@ -367,7 +367,7 @@ export const Sizes: Story = {
             open
             size={openSize}
             title={`Indigo Wax (${openSize})`}
-            onClose={() => setOpenSize(null)}
+            onOpenChange={() => setOpenSize(null)}
           >
             <Details />
           </Drawer>
@@ -403,7 +403,7 @@ export const Edges: Story = {
             open
             edge={openEdge}
             title={`Indigo Wax (${openEdge})`}
-            onClose={() => setOpenEdge(null)}
+            onOpenChange={() => setOpenEdge(null)}
           >
             <Details />
           </Drawer>
@@ -431,7 +431,7 @@ export const WithAForm: Story = {
           open={open}
           title="Edit Indigo Wax"
           description="Changes publish when you apply them."
-          onClose={() => setOpen(false)}
+          onOpenChange={setOpen}
           footer={
             <>
               <Button

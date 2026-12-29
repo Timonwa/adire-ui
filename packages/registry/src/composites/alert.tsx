@@ -154,10 +154,10 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   /** Buttons or links under the message. A Button here takes the alert's tone unless it sets its own. */
   actions?: ReactNode;
   /**
-   * Shows a close button and runs when it's pressed. Removing the alert is your code's job;
-   * when it goes with focus inside, focus moves to the next control after it, or the one before.
+   * Shows a close button, and is called with `false` when it's pressed. Removing the alert is
+   * your code's job; when it goes with focus inside, focus moves to the next control after it, or the one before.
    */
-  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   /** The close button's accessible name. */
   closeLabel?: string;
 }
@@ -189,7 +189,7 @@ export function Alert({
   live: liveProp,
   icon,
   actions,
-  onClose,
+  onOpenChange,
   closeLabel = "Close",
   className,
   children,
@@ -303,11 +303,11 @@ export function Alert({
       </div>
 
       {/* The button is taller than a line; it overflows this box into the padding, centered. */}
-      {onClose && (
+      {onOpenChange && (
         <span className="flex h-lh shrink-0 items-center">
           <IconButton
             label={closeLabel}
-            onClick={onClose}
+            onClick={() => onOpenChange(false)}
             variant="ghost"
             tone="neutral"
             size={sizes.dismiss}

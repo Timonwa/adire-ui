@@ -42,7 +42,7 @@ export interface BannerOwnProps extends CardAxes {
 
 /**
  * Banner's props: either `href`, which makes the whole bar one link, or `action`
- * and `onClose`, never both, since a control inside a link is invalid HTML.
+ * and `onOpenChange`, never both, since a control inside a link is invalid HTML.
  */
 export type BannerProps = BannerOwnProps &
   (
@@ -52,7 +52,7 @@ export type BannerProps = BannerOwnProps &
         /** Replaces the router's link for this bar, such as `"a"` for a plain anchor. */
         linkAs?: ElementType;
         action?: never;
-        onClose?: never;
+        onOpenChange?: never;
       }
     | {
         href?: undefined;
@@ -60,10 +60,10 @@ export type BannerProps = BannerOwnProps &
         /** One link or button after the message. */
         action?: ReactNode;
         /**
-         * Shows a close button and runs when it's pressed. Hiding the bar and remembering
-         * the choice are your code's job; focus then moves to the next control after it.
+         * Shows a close button, and is called with `false` when it's pressed. Hiding the bar
+         * and remembering the choice are your code's job; focus then moves to the next control after it.
          */
-        onClose?: () => void;
+        onOpenChange?: (open: boolean) => void;
       }
   ) &
   Omit<HTMLAttributes<HTMLElement>, "children"> & {
@@ -94,11 +94,11 @@ export function Banner({
   children,
   ...rest
 }: BannerProps) {
-  const { href, linkAs, action, onClose, ref, ...regionProps } = rest as {
+  const { href, linkAs, action, onOpenChange, ref, ...regionProps } = rest as {
     href?: string;
     linkAs?: ElementType;
     action?: ReactNode;
-    onClose?: () => void;
+    onOpenChange?: (open: boolean) => void;
   } & HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
   /* Called before the early return: a hook can't follow one. */
   const asideRef = useMergedRefs(keepFocusNearby, ref);
@@ -106,7 +106,7 @@ export function Banner({
 
   const sizes = SIZES[size];
   /* Never inside the linking bar, where it would be a control in a link (4.1.2). */
-  const showClose = Boolean(onClose) && href === undefined;
+  const showClose = Boolean(onOpenChange) && href === undefined;
 
   const shell = cn(
     TEXT_DENSE_CLASSES[size],
@@ -146,7 +146,7 @@ export function Banner({
       {showClose && (
         <IconButton
           label={closeLabel}
-          onClick={onClose}
+          onClick={() => onOpenChange?.(false)}
           variant="ghost"
           tone="neutral"
           size={sizes.dismiss}
