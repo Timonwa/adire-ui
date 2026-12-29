@@ -1,37 +1,15 @@
 ---
 title: "Build a form"
-description: "Label every field, submit each control's value with the form, and show hints and errors that screen readers read, with Adire UI's form controls."
+description: "Label fields, submit their values, check them, and help a reader fix what's wrong, using Adire UI's form controls with any form library or none."
 ---
 
-Adire UI's form controls render native elements, or carry a hidden native one, so a plain `<form>` reads every value through `FormData`. The steps work with any way your app handles a submit, such as React's form actions, a route action or a form library.
+Adire UI's form controls work in a plain `<form>`: each one submits its value under its `name`, as an `<input>` would. That means they fit however your app sends a form, such as a React form action, your router's actions or a form library.
 
-## Label every field
+This guide builds an order form a piece at a time.
 
-Pass the visible label as `label`. [Input](/docs/base/input), [Textarea](/docs/base/textarea), [NativeSelect](/docs/base/native-select), [Select](/docs/composites/select), [InputGroup](/docs/composites/input-group), [PasswordInput](/docs/composites/password-input) and [SearchInput](/docs/composites/search-input) each tie it to their field. Clicking the label focuses the field, and a screen reader reads the label as the field's name:
+## Label and name each field
 
-```tsx
-<Input label="Dyer's name" name="dyer" />
-```
-
-When a field has no visible label, such as a search box in a toolbar, pass `aria-label` instead. The type refuses a field with neither, so every field has an accessible name:
-
-```tsx
-<SearchInput aria-label="Search patterns" name="q" />
-```
-
-[Checkbox](/docs/base/checkbox), [Switch](/docs/base/switch) and [Radio](/docs/base/radio) take their `label` as the text beside the control.
-
-## Submit each value with the form
-
-Give each control a `name`, and the form submits its value under it. Controls built on native elements submit as any `<input>` does. That includes [Slider](/docs/composites/slider), a native range, and [ChoiceSwitch](/docs/base/choice-switch) and [SegmentedControl](/docs/composites/segmented-control), which are native radios. [RadioGroup](/docs/base/radio) gives each Radio inside it the same `name`, so the form submits the selected one's `value`.
-
-The custom controls carry a hidden native element when you pass `name`:
-
-- **[Select](/docs/composites/select)** submits the chosen `value` through a hidden `<select>`, which also resets with the form.
-- **[RangeSlider](/docs/composites/range-slider)** submits the low and high values, both under `name`.
-- **[SwatchPicker](/docs/base/swatch-picker)** submits its `value`, the chosen swatch's key.
-
-This form reads its values with a React form action, a function passed to `action` that gets the form's `FormData`:
+Give every field a `label` for the reader and a `name` for the form:
 
 ```tsx preview
 import { useState } from "react";
@@ -75,56 +53,57 @@ export default function OrderCloth() {
 }
 ```
 
-Each control also works controlled. Pass `value` with `onChange` on a native control, or `value` with `onValueChange` on a custom one, and the form still submits what's shown.
+The label is what a screen reader calls the field, and clicking it moves focus there. Where there's no room for a visible one, such as a search box in a toolbar, pass `aria-label` instead.
 
-## Mark a field as required
+A control that holds several values, such as [CheckboxGroup](/docs/base/checkbox-group) or a [Combobox](/docs/composites/combobox) with `multiple`, submits each one under the same name. Read them with `formData.getAll(name)`.
 
-Set `required` on the control. The field shows an asterisk after its label, and the browser stops the submit and says what's missing. Screen readers announce the field as required:
+## Say what a field needs
 
-```tsx
-<Input label="Email" name="email" type="email" required />
-```
-
-On a [RadioGroup](/docs/base/radio), `required` sets `required` on every radio inside it, since HTML has no required fieldset. On [Select](/docs/composites/select), the browser's message shows as the field's error when a submit stops on it.
-
-## Add a hint
-
-Pass a hint about the format or a rule as `description`. It shows under the field, and screen readers read it after the label, through `aria-describedby`:
+Two props set expectations before the reader types:
 
 ```tsx
 <Input
   label="Pattern code"
   name="code"
   description="Four letters, such as OLKN."
+  required
 />
 ```
 
-## Show an error
+- **`description`** shows a hint under the field, and a screen reader reads it with the field.
+- **`required`** adds an asterisk to the label. The browser then stops the form from submitting while the field is empty, and says why.
 
-Pass the message as `error` once you've checked the value, on submit or after the reader leaves the field. The field sets `aria-invalid` and its border turns the danger color. Screen readers announce the message when it appears, then read it with the field:
+## Show what's wrong
+
+Pass the message as `error`. The field's border turns to your theme's danger color, and a screen reader hears that the field is invalid and why when focus reaches it.
+
+The message isn't announced when it appears, because announcing several at once is hard to follow. Move focus to the first field with an error instead, so every reader lands on what to fix:
 
 ```tsx preview
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 
 export default function CheckTheCode() {
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  const codeRef = useRef<HTMLInputElement>(null);
 
   return (
     <form
       className="grid w-full max-w-sm gap-4"
       noValidate
-      action={(formData) => {
-        const code = String(formData.get("code") ?? "");
-        setError(
-          /^[A-Z]{4}$/.test(code)
-            ? ""
-            : "Enter four capital letters, such as OLKN.",
-        );
+      onSubmit={(event) => {
+        event.preventDefault();
+        const code = String(new FormData(event.currentTarget).get("code"));
+        const isValid = /^[A-Z]{4}$/.test(code);
+        setError(isValid ? "" : "Enter four capital letters, such as OLKN.");
+        setSaved(isValid ? code : "");
+        if (!isValid) codeRef.current?.focus();
       }}
     >
       <Input
+        ref={codeRef}
         label="Pattern code"
         name="code"
         defaultValue="olk"
@@ -132,41 +111,19 @@ export default function CheckTheCode() {
         error={error}
       />
       <Button type="submit">Save the code</Button>
+      <p role="status">{saved && `Saved ${saved}.`}</p>
     </form>
   );
 }
 ```
 
-Say what to do, not only what's wrong: "Enter four capital letters", not "Invalid code". The error look comes from `aria-invalid`, so a form library that sets only that attribute gets the same border.
+`noValidate` turns off the browser's own messages, so only yours show. Leave it out to let the browser check `required`, `type="email"` and the rest for you.
 
-## Group controls that answer one question
+Write errors that say what to do: "Enter four capital letters", not "Invalid code".
 
-Wrap related controls in a [Fieldset](/docs/composites/fieldset), such as the lines of an address. It renders a `<fieldset>` with `legend` as its `<legend>`, and a screen reader announces the legend with each control inside it:
+## Show that it's sending
 
-```tsx
-<Fieldset legend="Delivery address" layout="columns">
-  <Input label="Street" name="street" autoComplete="street-address" />
-  <Input label="City" name="city" autoComplete="address-level2" />
-</Fieldset>
-```
-
-Fieldset takes its own `description` and `error` for the whole group. `disabled` on it disables every control inside, as on any `<fieldset>`. A set of radios uses [RadioGroup](/docs/base/radio), which is a fieldset too.
-
-## Label a control from somewhere else
-
-A control with no `label`, `description` or `error` props, such as a date picker from another package or one you built, goes inside a [Field](/docs/composites/field). Field gives the control an `id`, `aria-describedby`, `aria-invalid` and `aria-required`, so its label, hint and error are tied to it as on Adire UI's own fields:
-
-```tsx
-<Field label="Dye day" description="The day the cloth goes in." error={error}>
-  <DatePicker name="dyeDay" />
-</Field>
-```
-
-The control has to pass those props on to its own focusable element. Field renders only the first element you give it.
-
-## Show that the form is sending
-
-While the submit runs, set `loading` on the submit [Button](/docs/base/button), so the reader knows it's working:
+Set `loading` on the submit button while the request runs. The button keeps its place and its focus, and ignores more clicks, so the form can't be sent twice:
 
 ```tsx
 <Button type="submit" loading={isPending}>
@@ -174,18 +131,49 @@ While the submit runs, set `loading` on the submit [Button](/docs/base/button), 
 </Button>
 ```
 
-`isPending` comes from wherever your submit runs, such as `useActionState`, `useFormStatus` or your form library.
+`isPending` comes from whatever sends the form, such as React's `useActionState` or your form library.
 
-## What stays with you
+Afterwards, say what happened. Put it in a `role="status"` line, as in the examples, or in a [Toast](/docs/composites/toast).
 
-Adire UI labels, describes and marks each field. These stay in your code:
+## Group related fields
 
-- Checking the values, on the client, on the server or both.
-- Moving focus to the first field with an error after a failed submit, so a keyboard reader finds it.
-- Saying what happened after a submit that succeeds, such as in a `role="status"` line or a [Toast](/docs/composites/toast).
+Wrap fields that belong together in a [Fieldset](/docs/composites/fieldset). A screen reader says the legend as the reader enters the group, so "Street" is heard as part of the delivery address:
+
+```tsx
+<Fieldset legend="Delivery address" layout="columns">
+  <Input label="Street" name="street" autoComplete="address-line1" />
+  <Input label="City" name="city" autoComplete="address-level2" />
+</Fieldset>
+```
+
+For one question with several choices, use [RadioGroup](/docs/base/radio) or [CheckboxGroup](/docs/base/checkbox-group), which have a legend of their own.
+
+## Add a control Adire UI doesn't have
+
+Put a control from another package, or one you built, inside a [Field](/docs/composites/field). It gives the control the same label, hint and error as the rest of the form:
+
+```tsx
+<Field label="Dye day" description="The day the cloth goes in." error={error}>
+  <DatePicker name="dyeDay" />
+</Field>
+```
+
+The control has to pass `id`, `disabled` and the `aria-*` props it receives to the element that takes focus. [Wrap a control you built](/docs/composites/field#wrap-a-control-you-built) shows one that does.
+
+## Use a form library
+
+Most libraries give you a value and a change handler for each field. Text fields, checkboxes and switches take `value` or `checked` with `onChange`, which receives the browser's event. Every other control takes `value` with `onValueChange`, which receives the value itself:
+
+```tsx
+<Input
+  label="Dyer"
+  value={dyer}
+  onChange={(event) => setDyer(event.target.value)}
+/>
+<Select label="Cloth" options={CLOTHS} value={cloth} onValueChange={setCloth} />
+```
 
 ## Next steps
 
-- [Accessibility](/docs/guides/accessibility) covers what every component handles and what stays with you.
-- [Change default text](/docs/guides/default-text) covers the words form controls show on their own, such as PasswordInput's `toggleLabel`.
-- [Input](/docs/base/input) and [Select](/docs/composites/select) list every prop the two most used fields take.
+- [Accessibility](/docs/guides/accessibility): what the controls handle, and what to test yourself.
+- [Change default text](/docs/guides/default-text): translate the words controls show on their own.

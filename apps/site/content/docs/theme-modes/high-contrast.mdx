@@ -1,68 +1,51 @@
 ---
 title: "High contrast"
-description: "How Adire UI's themes answer the system's increase-contrast setting in light and dark, and how to test, check and change the stronger colors."
+description: "Your theme has stronger colors for readers who ask their device for more contrast. See them in your app, use them in your own styles and change them."
 ---
 
-Every Adire UI theme answers the operating system's increase-contrast setting with stronger colors, in light and dark mode alike. Text then reaches a contrast ratio of 7:1 and controls 4.5:1, with no code of yours.
+Some readers turn on increased contrast in their device's accessibility settings. Your theme answers with stronger colors in light and dark mode: text reaches a contrast ratio of 7:1, and controls and borders 4.5:1. You don't set anything up, and the reader doesn't choose anything in your app.
 
-## What changes
+It isn't a third mode. `data-mode` stays `light` or `dark`, and [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) has no option for it.
 
-The browser reports the setting as the `prefers-contrast: more` media query. Your theme file answers it with three blocks:
+## See it in your app
 
-- `@media (prefers-contrast: more) { :root { … } }` for light mode.
-- A `[data-mode="dark"]` block inside the same media query, for dark mode.
-- A copy of the dark block inside `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`, for a page with no `data-mode` set that follows a dark system setting.
+1. Turn on increased contrast in your operating system's accessibility settings, or emulate `prefers-contrast: more` in your browser's developer tools. The page updates without a reload.
+2. Look at secondary text, borders and links, where the change shows most.
+3. Switch to the other mode and look again. Each mode has its own stronger colors.
 
-Only the roles that carry text, borders and solid labels change, such as `--text`, `--muted`, `--border-strong`, `--border-focus`, `--accent` and `--on-accent`. Each moves to a stronger step of its own ramp, so the theme keeps its colors. Surfaces, shadows, sizes and motion stay as they are.
+Windows' contrast themes are a different setting, forced colors. The browser then replaces the page's colors with ones the reader picked, whatever your theme says. [Accessibility](/docs/guides/accessibility) covers what Adire UI's components do there.
 
-High contrast isn't a mode a reader picks in your app. `data-mode` stays `light` or `dark`, and ThemeModeScript, ThemeModeProvider and ThemeModeToggle don't change it. The system setting turns it on and off.
+## Use it in your own styles
 
-The targets are stricter than WCAG 2.2 AA, which asks for 4.5:1 for text and 3:1 for controls and has no rule for this setting. A reader who asks their system for more contrast gets more than the minimum.
-
-## Test your app in high contrast
-
-Turn the setting on, then look through your app in light and dark mode:
-
-1. Turn on increased contrast in your operating system's accessibility settings, or emulate `prefers-contrast: more` in your browser's developer tools.
-2. Reload your app. Roles such as `--muted` and `--border-strong` change to stronger colors, so secondary text and borders stand out more against the page.
-3. Switch to the other mode with your [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle), and check it there too.
-
-Windows' contrast themes turn on forced colors mode, which replaces the page's colors with the system's own. That's a separate setting from increased contrast; Adire UI's components stay readable in it, and [Accessibility](/docs/guides/accessibility) covers it.
-
-## Check the contrast
-
-`npx adire-ui check contrast` measures each color pair in your themes. For a theme with increased-contrast blocks, it measures them too, against 7:1 for text and 4.5:1 for controls:
-
-```bash
-npx adire-ui check contrast
-```
-
-It also reads your stylesheet and `overrides.css` on top of each theme, so a color you change there is measured as well. [check](/docs/cli/check) covers its output.
-
-## Change a color in high contrast
-
-The theme file is yours, so you can change any role in its increased-contrast blocks. Keep each change in step across the three blocks:
-
-1. Find the role in the `@media (prefers-contrast: more)` block's `:root` and change it for light mode.
-2. Change it in the `[data-mode="dark"]` block inside the same media query for dark mode.
-3. Copy the dark value into the block inside `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`, so the two dark blocks match.
-4. Run `npx adire-ui check contrast` to confirm the pair still reaches its target.
-
-When you change a role in light or dark mode, check whether the increased-contrast blocks set it too. They come later in the file and win while the setting is on.
-
-A theme from the [theme builder](/builder) writes these blocks from your colors, so a new theme has them without editing. [Make your own theme](/docs/theming/make-your-own) covers the builder.
-
-## Style your own elements for high contrast
-
-Your own classes can use theme roles, which follow the setting with no extra work. For a change only high contrast needs, Tailwind CSS's `contrast-more:` variant applies a class while the setting is on:
+Classes built on your theme's roles, such as `text-muted` and `border-border-strong`, get the stronger colors on their own. For a change only high contrast needs, use Tailwind CSS's `contrast-more:` variant:
 
 ```tsx
 <p className="text-subtle contrast-more:text-text">Last dyed in March</p>
 ```
 
+## Change a high-contrast color
+
+Your theme file sets the stronger colors in blocks near its end. Each block lists only the roles that change, mostly those for text, borders, links and solid fills. Backgrounds and surfaces keep the mode's own values.
+
+Dark mode's colors are written twice: once for a page with `data-mode` set, and once for a page whose script didn't run. Change them in both places:
+
+1. For light mode, change the role under `:root` in `@media (prefers-contrast: more)`.
+2. For dark mode, change it under `[data-mode="dark"]` in the same media query.
+3. Copy the dark value into `@media (prefers-contrast: more) and (prefers-color-scheme: dark)`.
+4. In your app's folder, measure the result:
+
+   ```bash
+   npx adire-ui check contrast
+   ```
+
+The [check](/docs/cli/check) holds these colors to 7:1 for text and 4.5:1 for controls. WCAG 2.2 AA asks for 4.5:1 and 3:1, and has no rule for this setting. The bar is higher here because the reader asked for more.
+
+These blocks come after the light and dark ones. If you change a role for light or dark mode and it's listed here too, readers with increased contrast still get the value from these blocks.
+
+The [theme builder](/builder) writes the blocks for you from the colors you pick.
+
 ## Next steps
 
-- [Set up modes](/docs/theme-modes): how light, dark and system modes work.
-- [Token reference](/docs/theming/tokens): every role a theme declares, including the ones high contrast changes.
-- [Make your own theme](/docs/theming/make-your-own): build a theme whose high-contrast colors are written for you.
-- [check](/docs/cli/check): the contrast check and its output.
+- [Token reference](/docs/theming/tokens): every role a theme declares.
+- [Make your own theme](/docs/theming/make-your-own): build a theme in the browser, high-contrast colors included.
+- [Accessibility](/docs/guides/accessibility): what else the components handle, and what's left to you.

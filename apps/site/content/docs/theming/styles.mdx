@@ -1,36 +1,17 @@
 ---
 title: "Styles"
-description: "What each of Adire UI's styles sets for corners, spacing, type, shadows and motion, and how to change the style your theme uses."
+description: "A style is a theme's look without its colors. Compare the styles, then change the one your app uses without losing your colors and fonts."
 ---
 
-A _style_ is the look of a theme without its colors: corners, spacing, type sizes, shadows, motion, heading sizes and layering. Every theme is built on one style, and any style works with any colors and fonts. [How theming works](/docs/theming) covers how a style and colors make a theme.
+A _style_ decides how a theme looks apart from its colors and fonts: how round the corners are, how tight the spacing is, how large the text runs, how deep the shadows fall and how fast things move. Every theme is built on one, and any style works with any colors and fonts.
 
-## What a style sets
-
-A style sets a few seeds, and each seed decides a group of values:
-
-- **Corners:** `--radius`. Every radius step from `--radius-xs` to `--radius-3xl` is a multiple of it, so `rounded-md` is `--radius` and `rounded-2xl` is twice it.
-- **Spacing:** `--density`, the spacing unit inside Adire UI's components. Every padding, gap and control height in a component is a multiple of it. Your own spacing classes, such as `p-4` and `gap-2`, aren't affected.
-- **Type:** `--type-root`, the body text size, and `--type-ratio`, the ratio between neighboring text steps from `--text-xs` to `--text-4xl`. `--prose-leading` sets the body line height, and `--type-tighten` how much it shrinks per step up.
-- **Shadows:** `--depth-y`, `--depth-blur` and `--depth-alpha`, the offset, blur and opacity that the shadow steps `shadow-1` to `shadow-4` multiply.
-- **Motion:** `--duration-base`. `--duration-fast` and `--duration-slow` are multiples of it.
-
-A style also sets values that aren't calculated from a seed:
-
-- the font weights and the easing curves;
-- the overlay's backdrop blur (`--blur-sm`) and the smallest text size (`--type-floor`);
-- the heading sizes, weight and line height;
-- the layering order of sticky bars, menus, dialogs and toasts (`--z-sticky` to `--z-toast`).
-
-[Token reference](/docs/theming/tokens) lists each one.
+To see them side by side, open the [theme builder](/builder) and switch between them under **Style**. The sample app changes as you pick.
 
 ## The styles
 
-One style, **Balanced**, sits in the middle, with medium corners and standard spacing. The others come in pairs of opposites, each pair at the two ends of one setting: **Compact** and **Roomy** in spacing, **Sharp** and **Soft** in corners, **Plain** and **Bold** in presence, and **Crisp** and **Calm** in pace. The theme builder groups them the same way.
+Balanced sits in the middle. The others are four pairs of opposites:
 
-This table gives each style's character, in the words its file opens with:
-
-| Style    | What it sets                                                            |
+| Style    | How it looks                                                            |
 | -------- | ----------------------------------------------------------------------- |
 | Balanced | Medium corners, standard spacing, light shadows, quick motion           |
 | Compact  | Small corners, compact spacing, smaller text, nearly flat, quick motion |
@@ -42,40 +23,57 @@ This table gives each style's character, in the words its file opens with:
 | Crisp    | Small corners, tight spacing, thin crisp shadows, the fastest motion    |
 | Calm     | Gentle corners, a quiet type scale, barely-there shadows, slow motion   |
 
-You can read [each style's file on GitHub](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/styles), named for the style, such as `soft.css`. The default theme uses Soft. To compare the styles on a sample app, open the [theme builder](/builder) and pick each one from **Style**.
+The default theme uses Soft.
 
 ## Change your app's style
 
-A style has no file of its own in your app: its values are part of your theme file, whose header comment names the style. Pick one of these ways to change it, depending on how much of the theme you want to keep.
+Your app has no style file. The style's values are written into your theme file, and its opening comment names the style. How you change it depends on how much you want to change.
 
-### Apply another style to your theme
+### Apply another style
 
-This keeps your theme's colors and fonts, and replaces only its style:
+This keeps your colors and fonts, and replaces only the style:
 
-1. Open the [theme builder](/builder) and choose a style from **Style**. The sliders move to that style's values; change any of them.
-2. Select **Get code**, and choose **Command** to run the change yourself or **Prompt** to have your AI tool run it. For a prompt, keep **Existing app** selected.
-3. Under **Apply**, keep the **Style** checkbox selected and clear **Colors** and **Fonts**.
-4. In your app's folder, run the command, or paste the prompt into your AI tool, which runs the same command and then `npx adire-ui check`. The command is:
+1. In the [theme builder](/builder), pick a style under **Style**. The sliders move to its values, and you can adjust them.
+2. Select **Get code**.
+3. Under **Apply**, clear **Colors** and **Fonts**.
+4. Copy the command and run it in your app's folder:
 
    ```bash
    npx adire-ui init --preset <code> --only style
    ```
 
-   Replace `<code>` with the preset code from the builder. The command rewrites the values between the `Style:` markers in your active theme file, and keeps its colors, fonts and header comment.
+   The builder fills in `<code>`, which holds the style and your slider changes.
 
-[Make your own theme](/docs/theming/make-your-own) covers the builder's other settings.
+The command edits your active theme file in place. The file's opening comment isn't rewritten, so it still names the old style.
 
 ### Change one value
 
-Edit a seed between the `Style:` markers in your theme file, such as `--radius: 0.5rem;`. [What's in your theme file](/docs/theming#whats-in-your-theme-file) shows where the markers are. Every value calculated from it follows. Change a seed rather than a calculated step: a step set to a fixed value no longer follows its seed.
+To make only the corners rounder, or only the spacing tighter, change that seed in your theme file. It's between the `Style:` comments:
 
-### Switch to a theme on another style
+```css title="adire-ui/themes/default.css"
+--radius: 0.5rem;
+```
 
-Each of Adire UI's themes names its style, and `npx adire-ui theme <name>` installs one and makes it active. This replaces your colors and fonts too. [Themes](/docs/theming/themes) shows each theme's style.
+Everything calculated from the seed follows. Change the seed rather than a value that depends on it: a corner you set to a fixed size stops following `--radius`. [Token reference](/docs/theming/tokens) shows which values depend on which seed.
+
+### Switch to a theme in another style
+
+Each of [Adire UI's themes](/docs/theming/themes) names its style. Switching to one replaces your colors and fonts as well:
+
+```bash
+npx adire-ui theme ocean
+```
+
+## What a style sets
+
+- Corners, spacing, the text sizes and their line heights, shadows and durations, each worked out from seeds.
+- Font weights, and the easing curves that decide how movement feels.
+- The size, weight, line height and letter spacing of headings.
+- The smallest text size, and the blur behind a dialog.
+- The stacking order of sticky bars, overlays and toasts.
 
 ## Next steps
 
-- [Themes](/docs/theming/themes): Adire UI's themes, each a style with its own colors and fonts.
-- [Make your own theme](/docs/theming/make-your-own): pick a style, colors and fonts in the theme builder and write the theme into your app.
-- [Token reference](/docs/theming/tokens): every variable a style sets, by group.
-- [How theming works](/docs/theming): how a style and colors make a theme file.
+- [Make your own theme](/docs/theming/make-your-own): add your colors and fonts to a style.
+- [Token reference](/docs/theming/tokens): each value a style sets, and the class that applies it.
+- [Customize with overrides.css](/docs/theming/overrides): change the spacing in one area instead of the whole app.

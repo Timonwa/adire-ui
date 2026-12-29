@@ -1,43 +1,40 @@
 ---
 title: "Use your own fonts"
-description: "Load a font and set `--font-family`, `--font-family-display` or `--font-family-mono` to use it in Adire UI's components, headings and code."
+description: "Load a font in your app and give Adire UI its name through one CSS variable. Covers font files, Google Fonts, font packages, Next.js and Astro."
 ---
 
-Adire UI's themes load no fonts. They use fonts the device already has, such as the system font, until you set one of your own. To use your own font, load it in your app, then set a CSS variable to its family name.
+Adire UI's themes load no fonts. They use ones the reader's device already has, so nothing downloads until you add your own. To use your own font, load it in your app, then put its name in a CSS variable.
 
-## Set your font
+## Name your font
 
 Each variable sets the font for one kind of text:
 
-| Variable                | Sets the font of                                   |
-| ----------------------- | -------------------------------------------------- |
-| `--font-family`         | Body text and every component                      |
-| `--font-family-display` | Headings, `h1` to `h6`                             |
-| `--font-family-mono`    | Inline code: the `code`, `samp` and `kbd` elements |
+| Variable                | What it changes                                        |
+| ----------------------- | ------------------------------------------------------ |
+| `--font-family`         | Body text and every component, and headings by default |
+| `--font-family-display` | Headings only                                          |
+| `--font-family-mono`    | Inline code and keyboard keys                          |
 
-Set the variables on `:root` in any of your own CSS, such as your main stylesheet or `overrides.css`:
+Set the ones you need on `:root`, in your own stylesheet:
 
-```css
+```css title="overrides.css"
 :root {
   --font-family: "Inter";
   --font-family-display: "Source Serif 4";
-  --font-family-mono: "JetBrains Mono";
 }
 ```
 
-Set only the ones you need. Headings use `--font-family` when you leave `--font-family-display` unset. A variable you leave unset keeps the theme's font.
+A variable you don't set keeps the theme's font. They must be on `:root` or `<html>`, because the theme reads them there; on `body` they do nothing.
 
-Use `:root`, not `body`. The theme reads the variables on the root element, so a value set on `body` or lower has no effect. The order of your stylesheets doesn't matter, because no Adire UI file sets these variables.
-
-To use the same fonts on your own elements, add the `font-sans`, `font-display` or `font-mono` class.
+Your own elements can use the same fonts through the `font-sans`, `font-display` and `font-mono` classes.
 
 ## Load the font
 
-Load the font in one of these ways, then set its variable. The examples put the variables in `overrides.css`, which [Customize with overrides.css](/docs/theming/overrides) covers.
+Pick the way that suits your app. Next.js and Astro set the variable for you; with the others, you set it as shown above.
 
-### Host the font files yourself
+### From font files
 
-Declare each font with `@font-face`. This example serves the files from your app's public folder:
+Put the file in your public folder and declare it:
 
 ```css title="overrides.css"
 @font-face {
@@ -52,11 +49,11 @@ Declare each font with `@font-face`. This example serves the files from your app
 }
 ```
 
-### Load a font from Google Fonts
+### From Google Fonts
 
-Add the font's `<link>` tags to your page's `<head>`, such as in `index.html` or your root layout:
+Add the font's links to your page's `<head>`, in `index.html` or your root layout, then set `--font-family: "Inter"`:
 
-```html
+```html title="index.html"
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -65,73 +62,56 @@ Add the font's `<link>` tags to your page's `<head>`, such as in `index.html` or
 />
 ```
 
-Then set `--font-family` to the font's family name:
+### From a package
 
-```css title="overrides.css"
-:root {
-  --font-family: "Inter";
-}
-```
-
-To load the font from your stylesheet instead, put its `@import url(…)` on the first line, before Tailwind CSS:
-
-```css title="src/index.css"
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
-@import "tailwindcss";
-@import "./adire-ui/index.css";
-```
-
-### Install a font package
-
-A font package, such as one from [Fontsource](https://fontsource.org), installs the font files with your package manager:
+[Fontsource](https://fontsource.org) publishes fonts as packages, so the files ship with your app:
 
 ```bash
 npm install @fontsource-variable/inter
 ```
 
-Import it once in your app's entry file:
+Import the package once, in the file that starts your app:
 
 ```tsx title="src/main.tsx"
 import "@fontsource-variable/inter";
 ```
 
-Then set the variable to the family name the package's docs give. Fontsource's variable packages add `Variable` to the name:
+Then set the variable to the name the package gives the font. Fontsource adds `Variable` to its variable fonts, so this one is `--font-family: "Inter Variable"`.
 
-```css title="overrides.css"
-:root {
-  --font-family: "Inter Variable";
-}
-```
+### In Next.js
 
-### Use next/font in Next.js
+`next/font` sets the variable itself. Name it in `variable`, and put the font's class on `<html>`:
 
-`next/font` sets the variable for you. Pass the variable's name as `variable`, and put the font's `variable` class on `<html>`:
-
-```tsx title="app/layout.tsx"
+```tsx title="src/app/layout.tsx"
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 
 const sans = Geist({ variable: "--font-family", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-family-mono", subsets: ["latin"] });
+```
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
-    </html>
-  );
+```tsx title="src/app/layout.tsx"
+<html
+  suppressHydrationWarning
+  lang="en"
+  className={`${sans.variable} ${mono.variable}`}
+>
+```
+
+Keep the rest of your layout as it is. If your app came from a Next.js starter, it already loads fonts under names such as `--font-geist-sans`. Rename those, and delete the lines that read them from your stylesheet:
+
+```css title="src/app/globals.css"
+@theme inline {
+  /* Delete these two lines. */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 ```
 
-Keep the rest of your layout, such as the `ThemeModeScript` that `adire-ui init` added to `<head>`.
+If you leave them, body text uses your font and headings keep the theme's.
 
-### Use Astro's font API
+### In Astro
 
-Astro's font API also sets the variable for you. List the font in your config, with the variable's name as `cssVariable`:
+Astro's font API also sets the variable. Name it as `cssVariable` in your config:
 
 ```js title="astro.config.mjs"
 import { defineConfig, fontProviders } from "astro/config";
@@ -143,12 +123,13 @@ export default defineConfig({
       provider: fontProviders.fontsource(),
       name: "Inter",
       cssVariable: "--font-family",
+      weights: ["100 900"],
     },
   ],
 });
 ```
 
-Then render Astro's `Font` component in your layout's `<head>`, after `ThemeModeScript`:
+Then render Astro's `Font` component in your layout's `<head>`, after ThemeModeScript:
 
 ```astro title="src/layouts/Layout.astro"
 ---
@@ -162,33 +143,26 @@ import { ThemeModeScript } from "@/ui/base/theme-mode-script";
 </head>
 ```
 
-Astro loads only the 400 weight unless you list others in the font's `weights`. Astro's [fonts guide](https://docs.astro.build/en/guides/fonts/) covers its other providers and options.
+Without `weights`, Astro loads only the regular weight. [Astro's fonts guide](https://docs.astro.build/en/guides/fonts/) covers its other sources.
+
+## Load every weight
+
+Load a variable font, or one declared with a range such as `font-weight: 100 900`. Some [styles](/docs/theming/styles) use weights between the usual hundreds, such as Balanced's 450 and 650, and a font with only a few fixed weights shows the nearest one it has.
 
 ## Fix a font that doesn't show
 
-If the page still shows the theme's font, check these:
+If the page still shows the theme's font, check these in order:
 
-- **Your starter sets a font.** Many starters ship a rule such as `body { font-family: Arial, Helvetica, sans-serif; }`. A rule outside a cascade layer beats Adire UI's font, which sits in `@layer base`, so delete the starter's `font-family` line.
-- **The family name is wrong.** The variable must match the name the font was loaded with, letter for letter, such as `"Inter Variable"` for Fontsource's variable package.
-- **The variable is set on `body`.** Move it to `:root`.
-- **The `@import` comes after Tailwind CSS.** CSS ignores an `@import` that follows other rules, so move it to the first line. The build only warns `@import rules must precede all rules aside from @charset and @layer statements`.
+1. **Another rule sets the font.** Starters often include `body { font-family: Arial, Helvetica, sans-serif; }`, which wins over Adire UI's. Delete that line.
+2. **The name doesn't match.** The variable has to hold the exact name the font was loaded under, such as `"Inter Variable"`.
+3. **The variable is in the wrong place.** Move it from `body` to `:root`.
+4. **The font isn't loading.** Look for a failed request in your browser's developer tools. If you load it with `@import url(…)` in your stylesheet, that line has to come first, before Tailwind CSS.
 
-## Match the weights your style uses
+## Change the font in the theme instead
 
-Each [style](/docs/theming/styles) sets the weights Adire UI's components use, and some fall between the usual hundreds, such as Balanced's 450 and 650. A variable font, or a font loaded with a `font-weight` range, shows those weights exactly. A font with a few fixed weights shows the nearest one it has. The weight variables are in the [Token reference](/docs/theming/tokens).
-
-## Change the theme's own fonts
-
-To change the fonts your theme uses, pick a **Heading font** and a **Body font** in the [theme builder](/builder), then apply only the fonts to your theme with Adire UI's CLI:
-
-```bash
-npx adire-ui init --preset <code> --only fonts
-```
-
-Replace `<code>` with the builder's preset code. [Themes](/docs/theming/themes) lists each theme's fonts.
+To make a font part of the theme, so it goes wherever the theme goes, pick it in the [theme builder](/builder) and [take only the fonts](/docs/theming/make-your-own#take-only-the-colors-fonts-or-style). You still load the font in your app.
 
 ## Next steps
 
-- [Customize with overrides.css](/docs/theming/overrides): where your `@font-face` rules and variables go.
-- [Make your own theme](/docs/theming/make-your-own): pick fonts, colors and a style in the theme builder.
-- [Token reference](/docs/theming/tokens): the font and weight variables, with every other token.
+- [Token reference](/docs/theming/tokens#type): the font weights and text sizes.
+- [Customize with overrides.css](/docs/theming/overrides): the file these examples put the variables in.
