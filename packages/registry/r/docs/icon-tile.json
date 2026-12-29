@@ -10,6 +10,7 @@
           "type": "IconTileVariant",
           "values": [
             "solid",
+            "surface",
             "soft",
             "outline"
           ],
@@ -90,7 +91,7 @@
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconTile {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {ICON_TILE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconTile {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
       "name": "Sizes",

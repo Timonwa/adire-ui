@@ -6,6 +6,17 @@
       "description": "A surface that groups content about one subject. With `href` the whole card is one link, so its title, image and text are one Tab stop instead of three.",
       "props": [
         {
+          "name": "orientation",
+          "type": "CardOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "Whether the card's parts stack or sit side by side, with a `CardImage` at the start"
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -17,11 +28,13 @@
           "values": [
             "solid",
             "soft",
-            "outline"
+            "outline",
+            "ghost",
+            "raised"
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the card is painted: `solid` fills it, `soft` tints it and `outline` draws its border"
+          "description": "How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border, `raised` is an opaque raised surface and `ghost` has none"
         },
         {
           "name": "tone",
@@ -120,7 +133,7 @@
     },
     {
       "name": "CardImage",
-      "description": "Media at the top of a card, such as an `Image`. It reaches past the card's padding to its top and side edges, and the card clips it to its corners.",
+      "description": "Media at the top of a card, such as an `Image`, or at its start in a horizontal card. It reaches past the card's padding to its edges, and the card clips it to its corners.",
       "props": [
         {
           "name": "children",
@@ -184,11 +197,11 @@
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "The section's content."
+          "description": "The description text."
         }
       ],
       "passesThrough": [
-        "div"
+        "p"
       ]
     },
     {
@@ -276,7 +289,7 @@
       "name": "Composed",
       "kind": "example",
       "description": "The composable shape: media that reaches the card's edge, a header with an action slot, a body, and a footer with a full-width rule.",
-      "code": "{\n  args: { size: \"md\", children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn resist-dyeing from scratch: folding, tying, and two indigo dips.\n          Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A real article with a real heading, not a div of styled text. */\n    await expect(canvas.getByRole(\"article\")).toBeVisible();\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Adire workshop\" }),\n    ).toBeVisible();\n    await expect(canvas.getByRole(\"img\")).toHaveAccessibleName(\n      \"Indigo-dyed cloth drying on a line\",\n    );\n  },\n}"
+      "code": "{\n  args: { size: \"md\", children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn to dye a cloth from start to finish: folding, tying and two\n          rounds of indigo. Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A real article with a real heading, not a div of styled text. */\n    await expect(canvas.getByRole(\"article\")).toBeVisible();\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Adire workshop\" }),\n    ).toBeVisible();\n    await expect(canvas.getByRole(\"img\")).toHaveAccessibleName(\n      \"Indigo-dyed cloth drying on a line\",\n    );\n  },\n}"
     },
     {
       "name": "ComposedAsLink",
@@ -291,6 +304,18 @@
       "code": "{\n  args: { children: undefined },\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "RaisedAndGhost",
+      "kind": "example",
+      "description": "`raised` is an opaque surface with a border, for a theme whose card surface lets the page show through; `ghost` has no surface.",
+      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n        gridTemplateColumns: \"1fr 1fr\",\n      }}\n    >\n      <Card {...args} variant=\"raised\">\n        raised\n      </Card>\n      <Card {...args} variant=\"ghost\">\n        ghost\n      </Card>\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "With `orientation=\"horizontal\"`, the image sits at the start, reaching the card's edges, beside the rest.",
+      "code": "{\n  args: { children: undefined },\n  render: (args) => (\n    <div style={{ maxWidth: \"32rem\" }}>\n      <Card {...axes(args)} orientation=\"horizontal\" as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo cloth drying on a line\"\n            aspect=\"square\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardBody>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos, Saturday at 10am</CardDescription>\n        </CardBody>\n      </Card>\n    </div>\n  ),\n}"
+    },
+    {
       "name": "KeyboardFollowsALinkedCard",
       "kind": "behavior",
       "description": "A linked card is one link, not a clickable box: one tab stop, followed by Enter, with the focus ring drawn around the whole card."
@@ -299,6 +324,16 @@
       "name": "LiftHoldsThroughAViewTransition",
       "kind": "behavior",
       "description": "During a view transition the browser's overlay takes the pointer, so a hovered card loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise under a still cursor."
+    },
+    {
+      "name": "RaisedIsOpaque",
+      "kind": "behavior",
+      "description": "A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through."
+    },
+    {
+      "name": "HorizontalImageBesideTheBody",
+      "kind": "behavior",
+      "description": "In a horizontal card the image sits beside the body, from the card's top to its bottom edge."
     },
     {
       "name": "RightToLeft",

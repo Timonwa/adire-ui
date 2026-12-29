@@ -102,6 +102,43 @@
           "description": "The grid's words, to replace any of the English defaults, such as for translation"
         },
         {
+          "name": "list",
+          "type": "UseListControlsResult<string, \"paged\">",
+          "required": false,
+          "description": "The list's state from useListControls, which adds the toolbar"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A visible title in the toolbar"
+        },
+        {
+          "name": "headingLevel",
+          "type": "CardGridHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of the toolbar's title"
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the toolbar, or false drops it"
+        },
+        {
+          "name": "chips",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the filter chips, or false drops them"
+        },
+        {
+          "name": "loadMore",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the grid in place of the page bar"
+        },
+        {
           "name": "pageSize",
           "type": "number",
           "required": false,
@@ -176,6 +213,13 @@
           "type": "boolean",
           "required": false,
           "description": "Leaves out the line saying which items show; the range is still announced after each move"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale numbers are written in, such as de-DE"
         },
         {
           "name": "busy",
@@ -279,6 +323,18 @@
       "kind": "example",
       "description": "An API that returns a `has_next` flag and no count, as GitHub and Stripe do. Pass `hasNextPage` instead of `totalCount`: the range line drops the total it cannot know, and the control keeps to Previous/Next since page numbers would have to be invented.",
       "code": "{\n  render: function Render(args) {\n    const pageSize = 2;\n    const [page, setPage] = useState(1);\n    return (\n      <CardGrid\n        {...args}\n        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}\n        page={page}\n        pageSize={pageSize}\n        hasNextPage={page * pageSize < PALETTES.length}\n        onPageChange={setPage}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A range, with no \"of 5\" — the server never said how many there are. */\n    await expect(\n      canvas.getByText(\"1\\u20132\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(\n      canvas.getByText(\"3\\u20134\", { selector: COUNT_LINE }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "WithAList",
+      "kind": "example",
+      "description": "With `list`, the grid takes DataTable's toolbar: a search box, applied-filter chips and a way back when nothing matches.",
+      "code": "{\n  render: function Render(args) {\n    const list = useListControls({\n      search: { label: \"Search palettes\", mode: \"submit\" },\n      pageSize: 4,\n    });\n    const matched = PALETTES.filter((palette) =>\n      palette.name.toLowerCase().includes(list.params.search.toLowerCase()),\n    );\n    return (\n      <CardGrid\n        {...args}\n        list={list}\n        title=\"Palettes\"\n        items={matched.slice(0, 4)}\n        totalCount={matched.length}\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const search = canvas.getByRole(\"searchbox\", { name: \"Search palettes\" });\n    await userEvent.type(search, \"zzz{Enter}\");\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"button\", { name: \"Clear search and filters\" }),\n      ).toBeVisible(),\n    );\n    /* The toolbar stays, so the reader can change the search. */\n    await expect(search).toBeInTheDocument();\n  },\n}"
+    },
+    {
+      "name": "LoadMore",
+      "kind": "example",
+      "description": "`loadMore` sits under an unpaged grid in place of the page bar, for a list grown in place.",
+      "code": "{\n  render: function Render(args) {\n    const [count, setCount] = useState(3);\n    return (\n      <CardGrid\n        {...args}\n        items={PALETTES.slice(0, count)}\n        paged={false}\n        loadMore={\n          count < PALETTES.length ? (\n            <Button variant=\"outline\" onClick={() => setCount(count + 3)}>\n              Load more palettes\n            </Button>\n          ) : undefined\n        }\n      />\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvasElement.querySelector(COUNT_LINE)).toBeNull();\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(3);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Load more palettes\" }),\n    );\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(PALETTES.length);\n  },\n}"
     },
     {
       "name": "Busy",

@@ -60,6 +60,13 @@
           "description": "Controls at the end of the tab row, outside the tab list. Horizontal tabs only"
         },
         {
+          "name": "lazy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Renders a panel's content only once its tab is first selected, then keeps it"
+        },
+        {
           "name": "tone",
           "type": "TabsTone",
           "values": [
@@ -95,8 +102,8 @@
           "name": "orientation",
           "type": "TabsOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
           "default": "\"horizontal\"",
@@ -108,6 +115,17 @@
           "required": false,
           "default": "false",
           "description": "Spreads horizontal tabs evenly across the full width"
+        },
+        {
+          "name": "variant",
+          "type": "TabsVariant",
+          "values": [
+            "line",
+            "pills"
+          ],
+          "required": false,
+          "default": "\"line\"",
+          "description": "How the tabs are drawn: `line` underlines the selected one, `pills` raises it in a tinted tray"
         }
       ],
       "passesThrough": [
@@ -120,7 +138,7 @@
       "name": "Default",
       "kind": "example",
       "description": "Panels in one place, with a roving tabindex so the list is one tab stop and the arrows move within it.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"tablist\", { name: \"Palette sections\" });\n    await expect(list).toBeVisible();\n    await expect(canvas.getAllByRole(\"tab\")).toHaveLength(3);\n    await expect(canvas.getByRole(\"tab\", { name: \"Overview\" })).toHaveAttribute(\n      \"aria-selected\",\n      \"true\",\n    );\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"installs and contrast at a glance\",\n    );\n\n    await userEvent.click(canvas.getByRole(\"tab\", { name: \"Settings\" }));\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"Rename the palette\",\n    );\n  },\n}"
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"tablist\", { name: \"Palette sections\" });\n    await expect(list).toBeVisible();\n    await expect(canvas.getAllByRole(\"tab\")).toHaveLength(3);\n    await expect(canvas.getByRole(\"tab\", { name: \"Overview\" })).toHaveAttribute(\n      \"aria-selected\",\n      \"true\",\n    );\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"patterns and prices at a glance\",\n    );\n\n    await userEvent.click(canvas.getByRole(\"tab\", { name: \"Settings\" }));\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"Rename the stall\",\n    );\n  },\n}"
     },
     {
       "name": "ManualActivation",
@@ -156,7 +174,7 @@
       "name": "ManyTabs",
       "kind": "example",
       "description": "A long list scrolls rather than wrapping, so the row stays one line.",
-      "code": "{\n  args: {\n    label: \"Palette report\",\n    items: [\n      \"Swatches\",\n      \"Contrast\",\n      \"Dark mode\",\n      \"Installs\",\n      \"Versions\",\n      \"Reviews\",\n      \"Exports\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    })),\n  },\n  render: (args) => (\n    <div style={{ maxWidth: \"26rem\" }}>\n      <Tabs {...args} />\n    </div>\n  ),\n}"
+      "code": "{\n  args: {\n    label: \"Stall report\",\n    items: [\n      \"Patterns\",\n      \"Cloths\",\n      \"Dyers\",\n      \"Orders\",\n      \"Prices\",\n      \"Reviews\",\n      \"Deliveries\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    })),\n  },\n  render: (args) => (\n    <div style={{ maxWidth: \"26rem\" }}>\n      <Tabs {...args} />\n    </div>\n  ),\n}"
     },
     {
       "name": "StickyList",
@@ -186,7 +204,19 @@
       "name": "WithActions",
       "kind": "example",
       "description": "Controls at the end of the tab row, sharing its rule behind a divider. Vertical tabs ignore them.",
-      "code": "{\n  args: { actions: ACTIONS },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"New swatch\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "{\n  args: { actions: ACTIONS },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"New pattern\" }),\n    ).toBeVisible();\n  },\n}"
+    },
+    {
+      "name": "Pills",
+      "kind": "example",
+      "description": "The `pills` look: the selected tab raised in a tinted tray.",
+      "code": "{\n  args: { variant: \"pills\" },\n}"
+    },
+    {
+      "name": "Lazy",
+      "kind": "example",
+      "description": "Panels render their content only once their tab is first selected, for panels slow to build.",
+      "code": "{\n  args: { lazy: true },\n}"
     },
     {
       "name": "PanelsStayMounted",
@@ -212,6 +242,21 @@
       "name": "BadgeIsReadWithTheName",
       "kind": "behavior",
       "description": "The badge joins the tab's name with a space, so a screen reader says \"Activity 3\"."
+    },
+    {
+      "name": "TabStopFallsBackToTheFirst",
+      "kind": "behavior",
+      "description": "A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached."
+    },
+    {
+      "name": "IdsSurviveSpaces",
+      "kind": "behavior",
+      "description": "A value with a space still makes valid ids, so each tab and its panel stay linked."
+    },
+    {
+      "name": "LazyPanelsRenderOnFirstVisit",
+      "kind": "behavior",
+      "description": "A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered."
     },
     {
       "name": "RightToLeft",

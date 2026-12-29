@@ -12,6 +12,13 @@
           "description": "How far along the work is, from 0 to `max`; leave it out when the length is unknown"
         },
         {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The value that means nothing is done yet"
+        },
+        {
           "name": "max",
           "type": "number",
           "required": false,
@@ -25,11 +32,50 @@
           "description": "The accessible name, saying what is progressing"
         },
         {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the label above the bar and names the bar from it"
+        },
+        {
           "name": "showValue",
           "type": "boolean",
           "required": false,
           "default": "false",
           "description": "Shows the percentage as text at the end of the bar"
+        },
+        {
+          "name": "valueLabel",
+          "type": "( percent: number, value: number, min: number, max: number, ) => string",
+          "required": false,
+          "default": "The percentage in `locale`, such as \"42%\"",
+          "description": "Returns the value as words, shown with `showValue` and read as `aria-valuetext`"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE",
+          "description": "The locale numbers are written in, such as de-DE"
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws diagonal stripes on the fill"
+        },
+        {
+          "name": "orientation",
+          "type": "ProgressBarOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Whether the bar runs across or up"
         },
         {
           "name": "tone",
@@ -125,6 +171,24 @@
       "code": "{\n  args: { size: \"2xl\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <ProgressBar\n          {...args}\n          key={radius}\n          radius={radius}\n          label={`${radius} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "LabelAndValueText",
+      "kind": "example",
+      "description": "The label shown above the bar, and the value in words: \"8 of 12 photos\".",
+      "code": "{\n  args: {\n    value: 8,\n    max: 12,\n    showLabel: true,\n    showValue: true,\n    valueLabel: (_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`,\n  },\n}"
+    },
+    {
+      "name": "Striped",
+      "kind": "example",
+      "description": "Diagonal stripes on the fill.",
+      "code": "{\n  args: { striped: true },\n}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "Upright, filling from the bottom, as in a column of stock levels.",
+      "code": "{\n  args: { orientation: \"vertical\", showValue: true },\n  render: (args) => (\n    <div style={{ height: \"10rem\" }}>\n      <ProgressBar {...args} />\n    </div>\n  ),\n}"
+    },
+    {
       "name": "Clamped",
       "kind": "behavior",
       "description": "Values clamp, so the fill never overflows the track or reports more than `max`."
@@ -143,6 +207,16 @@
       "name": "StillBarSitsInTheMiddle",
       "kind": "behavior",
       "description": "Under reduced motion the unknown-length bar holds still in the middle of the track, where it can't be read as 40% done. The passes don't emulate reduced motion, so the position is measured only where it is on."
+    },
+    {
+      "name": "ValueTextAndMinimum",
+      "kind": "behavior",
+      "description": "`valueLabel` reaches screen readers as `aria-valuetext`, `min` shifts the start, and with `showLabel` the bar is named by the visible label."
+    },
+    {
+      "name": "PercentFollowsTheLocale",
+      "kind": "behavior",
+      "description": "`locale` puts the percent sign where the language puts it, here Turkish, which writes \"%62\"."
     },
     {
       "name": "RightToLeft",

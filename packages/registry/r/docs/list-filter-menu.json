@@ -63,6 +63,31 @@
           "description": "The panel's words, to replace any of the English defaults, such as for translation"
         },
         {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the panel is open, to control it"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the panel starts open"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the panel opens or closes"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the panel"
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLButtonElement>",
           "required": false,
@@ -96,6 +121,12 @@
       "kind": "example",
       "description": "A filter can take several values at once: none checked means all of them.",
       "code": "{\n  render: (args) => <MultiChoiceMenu {...args} />,\n}"
+    },
+    {
+      "name": "WithCounts",
+      "kind": "example",
+      "description": "An option's `count` shows beside its label, and is part of its name.",
+      "code": "{\n  args: {\n    filters: [\n      {\n        key: \"dye\",\n        label: \"Dye\",\n        multiple: true,\n        options: [\n          { value: \"indigo\", label: \"Indigo\", count: 24 },\n          { value: \"kola\", label: \"Kola\", count: 9 },\n          { value: \"camwood\", label: \"Camwood\", count: 0 },\n        ],\n        values: [],\n        onValueChange: fn(),\n      },\n    ],\n    defaultOpen: true,\n  },\n  play: async () => {\n    await expect(\n      await within(document.body).findByRole(\"checkbox\", {\n        name: \"Indigo (24)\",\n      }),\n    ).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "WithoutSort",
@@ -161,6 +192,11 @@
       "name": "TextTriggerSaysWhatItHolds",
       "kind": "behavior",
       "description": "A text trigger's name starts with its visible text, and says when filters apply."
+    },
+    {
+      "name": "OpenCanBeControlled",
+      "kind": "behavior",
+      "description": "The panel's open state can be controlled, and every open and close is reported."
     },
     {
       "name": "RightToLeft",

@@ -95,6 +95,12 @@
           "description": "How many entries a collapsed trail keeps after the … button"
         },
         {
+          "name": "onNavigate",
+          "type": "( entry: BreadcrumbEntry, event: MouseEvent<HTMLAnchorElement>, ) => void",
+          "required": false,
+          "description": "Called when a link is pressed, with its entry and the click; prevent the click to navigate in your own code"
+        },
+        {
           "name": "expandLabel",
           "type": "(count: number) => string",
           "required": false,
@@ -135,7 +141,7 @@
     {
       "name": "Scrolling",
       "kind": "example",
-      "description": "The alternative: one line that scrolls sideways.",
+      "description": "The alternative: one line that scrolls sideways, opening at the current page, with its edges faded.",
       "code": "{\n  args: { items: DEEP, overflow: \"scroll\" },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
     },
     {
@@ -197,6 +203,16 @@
       "name": "LongTrailFitsANarrowScreen",
       "kind": "behavior",
       "description": "On a 320px screen a long trail wraps and a long label breaks, so nothing runs off the side; wrapped rows sit at least 24px apart, so each crumb stays easy to press."
+    },
+    {
+      "name": "ScrollingShowsTheCurrentPage",
+      "kind": "behavior",
+      "description": "A scrolling trail opens scrolled to its end, so the current page shows without scrolling."
+    },
+    {
+      "name": "NavigateInCode",
+      "kind": "behavior",
+      "description": "`onNavigate` hears each press with its entry, and can stop the link to navigate in code."
     },
     {
       "name": "RightToLeft",

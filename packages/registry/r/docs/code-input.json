@@ -1,0 +1,205 @@
+{
+  "name": "code-input",
+  "components": [
+    {
+      "name": "CodeInput",
+      "description": "A row of boxes for a one-time code, one character each. Typing moves to the next box, Backspace to the one before, and a pasted or autofilled code spreads across them all. The first box asks the browser for the code from a text message, and the whole code submits through a hidden input.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's name above the boxes"
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the label but keeps it as the group's name"
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "How many boxes"
+        },
+        {
+          "name": "type",
+          "type": "CodeInputType",
+          "values": [
+            "numeric",
+            "alphanumeric"
+          ],
+          "required": false,
+          "default": "\"numeric\"",
+          "description": "Which characters the boxes take"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The code, to control the boxes"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "The code shown at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the code so far"
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the whole code when the last box fills"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the code submits under"
+        },
+        {
+          "name": "mask",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows each character as a dot"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the boxes"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "size",
+          "type": "CodeInputSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each box's size and text"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every box"
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Focuses the first box on first render"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<CodeInputLabels>",
+          "required": false,
+          "description": "The boxes' names"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Six boxes for a code sent by text message.",
+      "code": "{}"
+    },
+    {
+      "name": "WithADescription",
+      "kind": "example",
+      "description": "A hint under the boxes, such as where the code was sent.",
+      "code": "{\n  args: { description: \"We sent a code to the number ending in 4821.\" },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "An error under the boxes, which marks every box invalid.",
+      "code": "{\n  args: {\n    defaultValue: \"482193\",\n    error: \"That code has expired. Ask for a new one.\",\n  },\n}"
+    },
+    {
+      "name": "MaskedPin",
+      "kind": "example",
+      "description": "A four-digit PIN, each digit shown as a dot.",
+      "code": "{\n  args: { label: \"Stall PIN\", length: 4, mask: true, defaultValue: \"73\" },\n}"
+    },
+    {
+      "name": "Alphanumeric",
+      "kind": "example",
+      "description": "Letters and digits, for a code such as a pickup reference.",
+      "code": "{\n  args: { label: \"Pickup reference\", type: \"alphanumeric\", length: 5 },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <CodeInput\n          key={size}\n          {...args}\n          label={`Verification code, ${size}`}\n          size={size}\n          length={4}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Boxes the reader can't change.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"4821\" },\n}"
+    },
+    {
+      "name": "TypingAdvancesAndCompletes",
+      "kind": "behavior",
+      "description": "Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once."
+    },
+    {
+      "name": "BackspaceWalksBack",
+      "kind": "behavior",
+      "description": "Backspace in an empty box clears the one before and moves back to it."
+    },
+    {
+      "name": "FocusGoesToTheFirstEmptyBox",
+      "kind": "behavior",
+      "description": "A click on a later empty box lands on the first empty one, so the code has no gaps."
+    },
+    {
+      "name": "PasteFillsEveryBox",
+      "kind": "behavior",
+      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
+    },
+    {
+      "name": "SubmitsTheCode",
+      "kind": "behavior",
+      "description": "The whole code submits under `name`."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label starts at the right, but the boxes still read left to right, as codes do."
+    }
+  ]
+}

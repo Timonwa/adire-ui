@@ -30,6 +30,21 @@
           "type": "ReactNode",
           "required": false,
           "description": "An icon in the marker's circle for this item, in place of its number or dot, such as a tick."
+        },
+        {
+          "name": "tone",
+          "type": "TimelineTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "description": "Colors the item's marker, such as `success` for a delivered order. A status tone\nneeds words or an icon that say the same, since color alone says nothing to some readers."
         }
       ],
       "passesThrough": [
@@ -55,6 +70,12 @@
       "kind": "example",
       "description": "An item's own icon in place of its number, such as a tick on a step already done.",
       "code": "{\n  render: (args) => (\n    <Timeline {...args}>\n      <TimelineItem icon={<CheckIcon />}>\n        <p className=\"font-semibold text-heading\">Draw the pattern</p>\n      </TimelineItem>\n      <TimelineItem>\n        <p className=\"font-semibold text-heading\">Dip in indigo</p>\n      </TimelineItem>\n    </Timeline>\n  ),\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "An item's `tone` colors its marker, such as a delivered order, with the same news in its words.",
+      "code": "{\n  args: { marker: \"dot\", \"aria-label\": \"Order 1042\" },\n  render: (args) => (\n    <Timeline {...args}>\n      <TimelineItem>\n        <p className=\"font-semibold text-heading\">Ordered, 2 March</p>\n      </TimelineItem>\n      <TimelineItem tone=\"warning\">\n        <p className=\"font-semibold text-heading\">\n          Delayed at the dye works, 4 March\n        </p>\n      </TimelineItem>\n      <TimelineItem tone=\"success\">\n        <p className=\"font-semibold text-heading\">Delivered, 9 March</p>\n      </TimelineItem>\n    </Timeline>\n  ),\n  play: async ({ canvasElement }) => {\n    const markers = canvasElement.querySelectorAll<HTMLElement>(\n      '[data-slot=\"timeline-marker\"]',\n    );\n    const [plain, , delivered] = [...markers].map(\n      (marker) => getComputedStyle(marker).backgroundColor,\n    );\n    /* Forced colors paints every dot the system color, by design. */\n    if (!matchMedia(\"(forced-colors: active)\").matches) {\n      await expect(delivered).not.toBe(plain);\n    }\n  },\n}"
     },
     {
       "name": "APlainList",

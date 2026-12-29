@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Chip",
-      "description": "A button that toggles on and off, such as a filter above a list. For a label that isn't pressed, use Tag or Badge.",
+      "description": "A button that toggles on and off, such as a filter above a list. It keeps its own state, or follows `selected` when you pass it. For a label that isn't pressed, use Tag or Badge.",
       "props": [
         {
           "name": "children",
@@ -15,8 +15,37 @@
           "name": "selected",
           "type": "boolean",
           "required": false,
-          "default": "false",
           "description": "Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the chip starts pressed, when you don't control it"
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(selected: boolean) => void",
+          "required": false,
+          "description": "Called with the new state when the chip is pressed"
+        },
+        {
+          "name": "variant",
+          "type": "ChipVariant",
+          "values": [
+            "soft",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How an unselected chip is painted: a border or a gray tint"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon before the text, sized to match `size`"
         },
         {
           "name": "tone",
@@ -112,6 +141,18 @@
       "code": "{\n  args: { disabled: true, selected: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\")).toBeDisabled();\n  },\n}"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Both variants side by side, each unselected and selected.",
+      "code": "{\n  args: { selected: undefined },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      {CHIP_VARIANTS.map((variant) => (\n        <Chip {...args} key={variant} variant={variant}>\n          {variant}\n        </Chip>\n      ))}\n      {CHIP_VARIANTS.map((variant) => (\n        <Chip {...args} key={`${variant}-on`} variant={variant} defaultSelected>\n          {`${variant}, pressed`}\n        </Chip>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "WithStartIcon",
+      "kind": "example",
+      "description": "An icon before the text, such as a dye color.",
+      "code": "{\n  args: {\n    selected: undefined,\n    children: \"Indigo\",\n    start: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"6\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
       "name": "KeyboardToggles",
       "kind": "behavior",
       "description": "A pressable chip is a button: Space and Enter both toggle it."
@@ -125,6 +166,16 @@
       "name": "HitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a press just above or below the drawn chip still toggles it."
+    },
+    {
+      "name": "KeepsItsOwnState",
+      "kind": "behavior",
+      "description": "With no `selected`, a chip keeps its own state: a press toggles it and reports the new state through `onSelectedChange`."
+    },
+    {
+      "name": "ControlledWaitsForTheApp",
+      "kind": "behavior",
+      "description": "With `selected` passed, a press reports the change but the chip waits for the app to update it."
     },
     {
       "name": "RightToLeft",

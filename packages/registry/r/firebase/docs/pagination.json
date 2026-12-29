@@ -84,6 +84,20 @@
           "description": "The controls' words, to replace any of the English defaults, such as for translation"
         },
         {
+          "name": "showEdges",
+          "type": "boolean",
+          "required": false,
+          "default": "true for the `edges` shape, false otherwise",
+          "description": "Adds first-page and last-page controls at the ends, in any shape"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every control, such as while the next page loads"
+        },
+        {
           "name": "onNavigate",
           "type": "(direction: CursorDirection) => void",
           "required": false,
@@ -176,6 +190,18 @@
       "code": "{\n  args: { variant: \"edges\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"First page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"first\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"last\");\n  },\n}"
     },
     {
+      "name": "WithEdges",
+      "kind": "example",
+      "description": "First and last controls in the worded shape.",
+      "code": "{\n  args: { showEdges: true },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Every control turned off, such as while the next page loads.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
       "name": "KeyboardNavigates",
       "kind": "behavior",
       "description": "Tab reaches each step in order; Enter presses the one with focus."
@@ -189,6 +215,11 @@
       "name": "StepsAreSpacedForPointers",
       "kind": "behavior",
       "description": "Even at the smallest size and density, neighboring steps are 24px apart center to center, which meets the spacing exception for a control under 24px."
+    },
+    {
+      "name": "DisabledGoesNowhere",
+      "kind": "behavior",
+      "description": "A turned-off control stays focusable, says it's unavailable and asks for no page."
     },
     {
       "name": "RightToLeft",

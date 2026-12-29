@@ -1,0 +1,173 @@
+{
+  "name": "file-upload",
+  "components": [
+    {
+      "name": "FileUpload",
+      "description": "Collects files from a file button or a drop, checks them against `accept`, `maxSize` and `maxFiles`, and lists them with a remove button each. It never uploads: your app reads the files from `onFilesChange`, or a form submits them from the native input.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the files are for"
+        },
+        {
+          "name": "files",
+          "type": "File[]",
+          "required": false,
+          "description": "The chosen files, to control them"
+        },
+        {
+          "name": "defaultFiles",
+          "type": "File[]",
+          "required": false,
+          "default": "[]",
+          "description": "The files chosen at first"
+        },
+        {
+          "name": "onFilesChange",
+          "type": "(files: File[]) => void",
+          "required": false,
+          "description": "Called with the new list of files"
+        },
+        {
+          "name": "onReject",
+          "type": "(rejections: FileRejection[]) => void",
+          "required": false,
+          "description": "Called with the files turned away, and why"
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "description": "The kinds of file taken"
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "description": "The largest file taken, in bytes"
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "description": "How many files may be chosen"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets the reader choose several"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the drop zone"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "The locale for file sizes"
+        },
+        {
+          "name": "size",
+          "type": "FileUploadSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The text and spacing"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<FileUploadLabels>",
+          "required": false,
+          "description": "The words the field shows and reads"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the outer box, which holds the label, the drop zone and the list. `className` styles the drop zone."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the field off"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the files submit under"
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A drop zone with a file button, taking up to three photos.",
+      "code": "{}"
+    },
+    {
+      "name": "WithFiles",
+      "kind": "example",
+      "description": "Two files already chosen, each with its size and a remove button.",
+      "code": "{\n  args: {\n    defaultFiles: [\n      makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n      makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n    ],\n  },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "An error under the drop zone.",
+      "code": "{\n  args: { error: \"Add at least one photo.\" },\n}"
+    },
+    {
+      "name": "ChecksEachFile",
+      "kind": "behavior",
+      "description": "Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud."
+    },
+    {
+      "name": "LimitsAndRemoves",
+      "kind": "behavior",
+      "description": "Files past `maxFiles` are turned away, and a file's remove button takes it off."
+    },
+    {
+      "name": "DropAddsFiles",
+      "kind": "behavior",
+      "description": "A drop adds files, and the zone marks itself while a file is dragged over it."
+    },
+    {
+      "name": "SubmitsTheFiles",
+      "kind": "behavior",
+      "description": "A form submits the chosen files from the native input, dropped ones included."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left a file's name starts at the right and its remove button sits at the left."
+    }
+  ]
+}

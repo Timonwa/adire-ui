@@ -42,6 +42,25 @@
           "description": "The space between photos"
         },
         {
+          "name": "layout",
+          "type": "PhotoGridLayout",
+          "values": [
+            "rows",
+            "columns",
+            "masonry"
+          ],
+          "required": false,
+          "default": "\"rows\"",
+          "description": "Rows that fill the width, equal columns, or a masonry wall"
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "default": "2, 3 or 4, by the grid's width",
+          "description": "How many columns `columns` and `masonry` use"
+        },
+        {
           "name": "radius",
           "type": "PhotoGridRadius",
           "values": [
@@ -80,6 +99,7 @@
           "name": "empty",
           "type": "ReactNode",
           "required": false,
+          "default": "An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`",
           "description": "What shows when there are no photos"
         },
         {
@@ -93,7 +113,7 @@
           "name": "labels",
           "type": "Partial<PhotoGridLabels>",
           "required": false,
-          "default": "{ openPhoto: (position, total) => `Open photo ${position} of ${total}` }",
+          "default": "English labels",
           "description": "The grid's words, to replace its English defaults"
         },
         {
@@ -141,7 +161,7 @@
         }
       ],
       "passesThrough": [
-        "div"
+        "section"
       ]
     },
     {
@@ -254,6 +274,24 @@
       "code": "{\n  args: { busy: true, busyLabel: \"Updating the album\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Still rendered, unlike `loading` — that is the whole difference. */\n    await expect(canvas.getAllByRole(\"img\").length).toBeGreaterThan(0);\n  },\n}"
     },
     {
+      "name": "Columns",
+      "kind": "example",
+      "description": "`columns` lays the photos in columns of equal width, filled in order.",
+      "code": "{\n  args: { layout: \"columns\", columns: 3 },\n}"
+    },
+    {
+      "name": "Masonry",
+      "kind": "example",
+      "description": "`masonry` fills the shortest column first, for photos of very different heights.",
+      "code": "{\n  args: { layout: \"masonry\", columns: 3 },\n}"
+    },
+    {
+      "name": "EmptyByDefault",
+      "kind": "example",
+      "description": "With no photos and no `empty`, the grid shows its own empty state in the same named region.",
+      "code": "{\n  args: { photos: [] },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const region = canvas.getByRole(\"region\", { name: \"Adire workshop\" });\n    await expect(within(region).getByText(\"No photos yet\")).toBeVisible();\n  },\n}"
+    },
+    {
       "name": "Empty",
       "kind": "example",
       "description": "Nothing to show: your own empty state stands in for the rows.",
@@ -275,7 +313,7 @@
       "name": "PairedWithALightbox",
       "kind": "example",
       "description": "The grid ships no viewer; this is what pairing it with Lightbox looks like.",
-      "code": "{\n  args: { onPhotoClick: fn() },\n  render: function Render(args) {\n    const [opened, setOpened] = useState<number>();\n    return (\n      <>\n        <PhotoGrid\n          {...args}\n          onPhotoClick={(index) => {\n            setOpened(index);\n            args.onPhotoClick?.(index);\n          }}\n        />\n        <Lightbox\n          photos={PHOTOS}\n          open={opened !== undefined}\n          index={opened}\n          onIndexChange={setOpened}\n          onOpenChange={() => setOpened(undefined)}\n        />\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Dye trays\" }));\n    /* The viewer loads lazily on first open, which under a busy test run can take\n\t\t   longer than waitFor's one-second default. */\n    await waitFor(\n      () => expect(document.querySelector(\".yarl__container\")).toBeTruthy(),\n      { timeout: 5000 },\n    );\n  },\n}"
+      "code": "{\n  args: { onPhotoClick: fn() },\n  /* Loads the viewer's code before the click, so a busy full run doesn't spend the\n     test's time on the lazy import. */\n  beforeEach: async () => {\n    await import(\"@/ui/composites/lightbox-shared\");\n  },\n  render: function Render(args) {\n    const [opened, setOpened] = useState<number>();\n    return (\n      <>\n        <PhotoGrid\n          {...args}\n          onPhotoClick={(index) => {\n            setOpened(index);\n            args.onPhotoClick?.(index);\n          }}\n        />\n        <Lightbox\n          photos={PHOTOS}\n          open={opened !== undefined}\n          index={opened}\n          onIndexChange={setOpened}\n          onOpenChange={() => setOpened(undefined)}\n        />\n      </>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Dye trays\" }));\n    /* The viewer loads lazily on first open, which under a busy test run can take\n\t\t   longer than waitFor's one-second default. */\n    await waitFor(\n      () => expect(document.querySelector(\".yarl__container\")).toBeTruthy(),\n      { timeout: 5000 },\n    );\n  },\n}"
     },
     {
       "name": "NamedGalleryRegion",
@@ -311,6 +349,16 @@
       "name": "CaptionsShowWithoutAPointer",
       "kind": "behavior",
       "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
+    },
+    {
+      "name": "LoadingKeepsTheRegion",
+      "kind": "behavior",
+      "description": "While `loading`, the named region stays, says it's busy and announces the wait."
+    },
+    {
+      "name": "BusyPropsReachTheLayer",
+      "kind": "behavior",
+      "description": "`spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner."
     },
     {
       "name": "RightToLeft",

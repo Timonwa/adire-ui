@@ -1,0 +1,100 @@
+{
+  "name": "action-bar",
+  "components": [
+    {
+      "name": "ActionBar",
+      "description": "A bar of actions for what the reader has selected, such as cards in a grid, with the count and a way to clear it. It shows while `count` is above 0, and a status line reads the count as it changes. For a DataTable, use its own `selectionActions`.",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "How many things are selected"
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "How many there are in all"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The actions for the selection"
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false,
+          "description": "Shows a clear button that calls this"
+        },
+        {
+          "name": "placement",
+          "type": "ActionBarPlacement",
+          "values": [
+            "floating",
+            "inline"
+          ],
+          "required": false,
+          "default": "\"floating\"",
+          "description": "At the bottom of the window, or in the page's flow"
+        },
+        {
+          "name": "size",
+          "type": "ActionBarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The bar's padding and text"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ActionBarLabels>",
+          "required": false,
+          "description": "The words the bar shows and reads"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Two of four patterns selected, with their actions and a clear button.",
+      "code": "{}"
+    },
+    {
+      "name": "Floating",
+      "kind": "example",
+      "description": "Floating at the bottom of the window, over the page.",
+      "code": "{\n  args: { placement: \"floating\" },\n}"
+    },
+    {
+      "name": "ShowsWithASelection",
+      "kind": "behavior",
+      "description": "The bar shows only while something is selected, and the status says the count as it changes."
+    },
+    {
+      "name": "ClearOnlyWithOnClear",
+      "kind": "behavior",
+      "description": "Without `onClear`, there's no clear button."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the count sits at the right and the actions at the left."
+    }
+  ]
+}

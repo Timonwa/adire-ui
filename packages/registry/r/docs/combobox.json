@@ -1,0 +1,243 @@
+{
+  "name": "combobox",
+  "components": [
+    {
+      "name": "Combobox",
+      "description": "A text field that filters a list of options as the reader types, choosing one or, with `multiple`, several shown as tags. It's the ARIA combobox pattern with list autocomplete: focus stays in the field, the arrows move through the matches, Enter chooses, and Escape closes. `allowCustomValue` adds what's typed, and `filter={false}` with `onInputValueChange` takes results from a server.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly (SelectOption | SelectOptionGroup)[]",
+          "required": true,
+          "description": "The options, in order"
+        },
+        {
+          "name": "inputValue",
+          "type": "string",
+          "required": false,
+          "description": "The typed text, to control it"
+        },
+        {
+          "name": "onInputValueChange",
+          "type": "(text: string) => void",
+          "required": false,
+          "description": "Called with the typed text"
+        },
+        {
+          "name": "filter",
+          "type": "ComboboxFilter | false",
+          "required": false,
+          "default": "matchOptionText",
+          "description": "Which options show for the typed text"
+        },
+        {
+          "name": "allowCustomValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets the reader add what they typed"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the list is open, to control it"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the list opens or closes"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows that the options are arriving"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the field"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the value submits under"
+        },
+        {
+          "name": "size",
+          "type": "ComboboxSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The field's and the options' size"
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "The tallest the list may get"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ComboboxLabels>",
+          "required": false,
+          "description": "The words the field shows and reads"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the field off"
+        },
+        {
+          "name": "multiple",
+          "type": "false",
+          "required": false,
+          "description": "Lets the reader choose several, shown as tags"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "The text shown while the field is empty"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen value or values, to control the field"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The value or values chosen at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the chosen value, or the list of them"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the field"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The field's accessible name when it has no visible label."
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A field that narrows a list of patterns as the reader types.",
+      "code": "{}"
+    },
+    {
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several patterns chosen, each shown as a tag.",
+      "code": "{\n  args: { multiple: true, defaultValue: [\"eleko\", \"oniko\"] },\n}"
+    },
+    {
+      "name": "Groups",
+      "kind": "example",
+      "description": "Options under group headings.",
+      "code": "{\n  args: { options: GROUPED },\n}"
+    },
+    {
+      "name": "AllowCustomValue",
+      "kind": "example",
+      "description": "Free text: the reader can add a pattern that isn't in the list.",
+      "code": "{\n  args: {\n    multiple: true,\n    allowCustomValue: true,\n    label: \"Keywords\",\n    placeholder: \"Add a keyword\",\n  },\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "While results arrive, a spinner shows in the field and a message in the list.",
+      "code": "{\n  args: { loading: true, options: [] },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "A hint and an error under the field.",
+      "code": "{\n  args: {\n    description: \"The pattern on the cloth.\",\n    error: \"Choose a pattern.\",\n  },\n}"
+    },
+    {
+      "name": "TypingNarrowsAndEnterChooses",
+      "kind": "behavior",
+      "description": "Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field."
+    },
+    {
+      "name": "ArrowsSkipADisabledOption",
+      "kind": "behavior",
+      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
+    },
+    {
+      "name": "EscapeClosesThenClears",
+      "kind": "behavior",
+      "description": "Escape closes the list and puts the text back; a second Escape clears the field."
+    },
+    {
+      "name": "SaysWhenNothingMatches",
+      "kind": "behavior",
+      "description": "With nothing matching, the list says so."
+    },
+    {
+      "name": "MultipleAddsAndRemovesTags",
+      "kind": "behavior",
+      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
+    },
+    {
+      "name": "AddsWhatIsTyped",
+      "kind": "behavior",
+      "description": "With `allowCustomValue`, an \"Add\" option ends the list and adds what's typed."
+    },
+    {
+      "name": "FilterOffShowsEveryOption",
+      "kind": "behavior",
+      "description": "With `filter={false}`, the list shows the options as given, for results filtered elsewhere."
+    },
+    {
+      "name": "SubmitsTheChoice",
+      "kind": "behavior",
+      "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the text starts at the right and the chevron sits at the left."
+    }
+  ]
+}

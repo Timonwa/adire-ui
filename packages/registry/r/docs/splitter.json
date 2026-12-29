@@ -1,0 +1,111 @@
+{
+  "name": "splitter",
+  "components": [
+    {
+      "name": "Splitter",
+      "description": "Two panels with a separator between them the reader drags or moves with the arrow keys, such as a list beside the pattern it opens. It's the ARIA window splitter pattern: the separator is focusable and reports the first panel's share as its value.",
+      "props": [
+        {
+          "name": "children",
+          "type": "[ReactNode, ReactNode]",
+          "required": true,
+          "description": "The two panels, in order"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The separator's accessible name"
+        },
+        {
+          "name": "orientation",
+          "type": "SplitterOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Side by side, or one above the other"
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "description": "The first panel's share, to control it"
+        },
+        {
+          "name": "defaultSize",
+          "type": "number",
+          "required": false,
+          "default": "50",
+          "description": "The first panel's share at first"
+        },
+        {
+          "name": "onSizeChange",
+          "type": "(size: number) => void",
+          "required": false,
+          "description": "Called with the first panel's new share"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "The smallest share of the first panel"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "90",
+          "description": "The largest share of the first panel"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How much an arrow key moves the separator"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A pattern list beside the pattern it opens, the list taking 40% at first.",
+      "code": "{}"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "One panel above the other.",
+      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+    },
+    {
+      "name": "KeysResize",
+      "kind": "behavior",
+      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+    },
+    {
+      "name": "DragResizes",
+      "kind": "behavior",
+      "description": "Dragging the separator resizes the first panel to where the pointer is."
+    },
+    {
+      "name": "VerticalUsesUpAndDown",
+      "kind": "behavior",
+      "description": "In a column, Down grows the first panel and the separator runs across."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first panel sits at the right, and the left arrow grows it."
+    }
+  ]
+}

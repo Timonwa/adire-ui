@@ -13,7 +13,7 @@
         },
         {
           "name": "onOpenChange",
-          "type": "(open: boolean) => void",
+          "type": "(open: boolean, reason?: AlertDialogCloseReason) => void",
           "required": true,
           "description": "Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape"
         },
@@ -22,6 +22,13 @@
           "type": "ReactNode",
           "required": true,
           "description": "The question, as a heading that also names the dialog"
+        },
+        {
+          "name": "headingLevel",
+          "type": "AlertDialogHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of the title's heading. Match it to your page outline"
         },
         {
           "name": "description",
@@ -168,16 +175,28 @@
           "description": "False stops a click on the backdrop closing the dialog"
         },
         {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel opens"
+        },
+        {
+          "name": "finalFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel closes"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the `<dialog>` element, merged with the panel's own."
+          "description": "Classes for the `<dialog>` element"
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "description": "A ref to the `<dialog>` element."
+          "description": "A ref to the `<dialog>` element"
         }
       ],
       "passesThrough": []
@@ -188,7 +207,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A question with two answers. Focus starts on the safe one, so Enter never confirms a destruction by accident.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\", {\n      name: \"Publish the “Indigo Wax” palette?\",\n    });\n    await waitFor(() => expect(dialog).toBeVisible());\n  },\n}"
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"alertdialog\", {\n      name: \"Publish the “Indigo Wax” palette?\",\n    });\n    await waitFor(() => expect(dialog).toBeVisible());\n  },\n}"
     },
     {
       "name": "Widths",
@@ -224,37 +243,37 @@
       "name": "Acknowledgement",
       "kind": "example",
       "description": "A dialog that reports rather than asks. There is no such thing as a dialog with no button: with nothing to confirm, the one that closes is the answer, so it takes the tone and is worded as an acknowledgement rather than a cancellation.",
-      "code": "{\n  args: {\n    title: \"Palette published\",\n    description: \"Find it in the registry whenever you need it.\",\n    onConfirm: undefined,\n    confirmLabel: undefined,\n    cancelLabel: \"Got it\",\n    tone: \"success\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    /* One answer, and it is the acknowledgement. */\n    await waitFor(() =>\n      expect(\n        within(dialog).getByRole(\"button\", { name: \"Got it\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      within(dialog).queryByRole(\"button\", { name: /Confirm|Publish/ }),\n    ).toBeNull();\n  },\n}"
+      "code": "{\n  args: {\n    title: \"Palette published\",\n    description: \"Find it in the registry whenever you need it.\",\n    onConfirm: undefined,\n    confirmLabel: undefined,\n    cancelLabel: \"Got it\",\n    tone: \"success\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"alertdialog\");\n    /* One answer, and it is the acknowledgement. */\n    await waitFor(() =>\n      expect(\n        within(dialog).getByRole(\"button\", { name: \"Got it\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      within(dialog).queryByRole(\"button\", { name: /Confirm|Publish/ }),\n    ).toBeNull();\n  },\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
       "description": "No close button, but still dismissible by the backdrop and Escape, for a question whose answers are the way out, so a third control in the corner only adds noise.",
-      "code": "{\n  args: { hideClose: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    /* Still leaveable: hideClose takes the button away, not the ways out. */\n    await userEvent.click(dialog);\n    await waitFor(() => expect(canvas.queryByRole(\"dialog\")).toBeNull());\n  },\n}"
+      "code": "{\n  args: { hideClose: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"alertdialog\");\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    /* Still leaveable: hideClose takes the button away, not the ways out. */\n    await userEvent.click(dialog);\n    await waitFor(() => expect(canvas.queryByRole(\"alertdialog\")).toBeNull());\n  },\n}"
     },
     {
       "name": "BackdropIgnoresStrayClicks",
       "kind": "example",
       "description": "A stray click on the backdrop no longer discards the question. The close button and Escape still work: this prop guards against the accident, not against leaving. For a dialog that must not be left at all, use `dismissible`.",
-      "code": "{\n  args: { closeOnBackdrop: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await waitFor(() =>\n      expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeVisible(),\n    );\n  },\n}"
+      "code": "{\n  args: { closeOnBackdrop: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"alertdialog\");\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await waitFor(() =>\n      expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeVisible(),\n    );\n  },\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
       "description": "A decision with no way around it: no close button, no backdrop click, and Escape does nothing. The two answers in the footer are the only exits, which is the point: use it where deferring the choice would leave the app in a state it cannot render.",
-      "code": "{\n  args: {\n    dismissible: false,\n    title: \"Two themes claim the same name\",\n    description:\n      \"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.\",\n    confirmLabel: \"Replace it\",\n    cancelLabel: \"Keep both\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = canvas.getByRole(\"dialog\");\n    /* No close button offered, and Escape leaves it standing. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    /* Real Escape, pressed twice, was checked separately: Chrome closes a dialog on\n\t\t   the second press unless close requests are off. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n  },\n}"
+      "code": "{\n  args: {\n    dismissible: false,\n    title: \"Two themes claim the same name\",\n    description:\n      \"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.\",\n    confirmLabel: \"Replace it\",\n    cancelLabel: \"Keep both\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = canvas.getByRole(\"alertdialog\");\n    /* No close button offered, and Escape leaves it standing. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    /* Real Escape, pressed twice, was checked separately: Chrome closes a dialog on\n\t\t   the second press unless close requests are off. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n  },\n}"
     },
     {
       "name": "Confirming",
       "kind": "example",
       "description": "The confirm button waits while the action runs, and cannot be pressed again.",
-      "code": "{\n  args: { busy: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"dialog\");\n\n    /* Every way out is shut while the action runs: dismissing mid-flight would\n\t\t   abandon work the caller has already started. aria-disabled, not disabled, so\n\t\t   either keeps focus if it had it when the work began. */\n    const cancel = canvas.getByRole(\"button\", { name: \"Cancel\" });\n    const close = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(cancel).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(close).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(cancel).toBeEnabled();\n    await userEvent.click(cancel);\n    await userEvent.click(close);\n    /* No close request reaches it: Chrome would close on a second Escape otherwise. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n\n    /* Escape leaves it standing, and so does a click on the backdrop — which is the\n\t\t   dialog element itself, since the backdrop is not an element of its own. */\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await expect(args.onOpenChange).not.toHaveBeenCalled();\n  },\n}"
+      "code": "{\n  args: { busy: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    const dialog = await canvas.findByRole(\"alertdialog\");\n\n    /* Every way out is shut while the action runs: dismissing mid-flight would\n\t\t   abandon work the caller has already started. aria-disabled, not disabled, so\n\t\t   either keeps focus if it had it when the work began. */\n    const cancel = canvas.getByRole(\"button\", { name: \"Cancel\" });\n    const close = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(cancel).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(close).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(cancel).toBeEnabled();\n    await userEvent.click(cancel);\n    await userEvent.click(close);\n    /* No close request reaches it: Chrome would close on a second Escape otherwise. */\n    await expect(dialog).toHaveAttribute(\"closedby\", \"none\");\n\n    /* Escape leaves it standing, and so does a click on the backdrop — which is the\n\t\t   dialog element itself, since the backdrop is not an element of its own. */\n    await userEvent.keyboard(\"{Escape}\");\n    await waitFor(() => expect(dialog).toBeVisible());\n    await userEvent.click(dialog);\n    await waitFor(() => expect(dialog).toBeVisible());\n    await expect(args.onOpenChange).not.toHaveBeenCalled();\n  },\n}"
     },
     {
       "name": "ConfirmWaits",
       "kind": "example",
       "description": "The confirm waits on something inside, such as a phrase typed or a box ticked, while cancel stays live: waiting is not the same as running.",
-      "code": "{\n  args: { confirmDisabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    await canvas.findByRole(\"dialog\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Publish palette\" }),\n    ).toBeDisabled();\n    await expect(canvas.getByRole(\"button\", { name: \"Cancel\" })).toBeEnabled();\n  },\n}"
+      "code": "{\n  args: { confirmDisabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Open dialog\" }));\n    await canvas.findByRole(\"alertdialog\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Publish palette\" }),\n    ).toBeDisabled();\n    await expect(canvas.getByRole(\"button\", { name: \"Cancel\" })).toBeEnabled();\n  },\n}"
     },
     {
       "name": "FocusStartsOnTheSafeAnswer",
@@ -285,6 +304,16 @@
       "name": "RefReachesTheDialog",
       "kind": "behavior",
       "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
+    },
+    {
+      "name": "BusyIsAnnouncedWithoutABody",
+      "kind": "behavior",
+      "description": "With no body, the busy label is still announced, from a status region rendered from the start."
+    },
+    {
+      "name": "CancelReportsItsReason",
+      "kind": "behavior",
+      "description": "Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button."
     },
     {
       "name": "RightToLeft",

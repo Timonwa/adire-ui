@@ -1,0 +1,17 @@
+{
+  "name": "mark",
+  "type": "registry:ui",
+  "title": "Mark",
+  "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's colors and the system's highlight color in forced colors mode.",
+  "registryDependencies": [
+    "@adire-ui/cn",
+    "@adire-ui/scales"
+  ],
+  "files": [
+    {
+      "path": "src/base/mark.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport { LABEL_TONE_CLASSES } from \"@/lib/utils/scales\";\n\n/** The values of `tone`: the highlight's color. Status tones are left out, since a highlight isn't a status. */\nexport const MARK_TONES = [\"primary\", \"secondary\", \"neutral\"] as const;\n/** A value of `tone`: the highlight's color. */\nexport type MarkTone = (typeof MARK_TONES)[number];\n\n/** Mark's props, plus a `<mark>`'s attributes. */\nexport interface MarkProps extends ComponentProps<\"mark\"> {\n  /**\n   * The highlight's color.\n   * @default \"primary\"\n   */\n  tone?: MarkTone;\n}\n\n/**\n * Highlights text that's relevant here, such as the words that matched a search. Most\n * screen readers don't announce a highlight, so never let it carry meaning alone.\n */\nexport function Mark({ tone = \"primary\", className, ...props }: MarkProps) {\n  return (\n    <mark\n      /* The highlighted text. */\n      data-slot=\"mark\"\n      className={cn(\n        /* clone keeps the padding and corners on each line of a highlight that wraps. */\n        \"box-decoration-clone\",\n        LABEL_TONE_CLASSES.soft[tone],\n        /* Forced colors drops the background, so use the system's own highlight colors. */\n        \"forced-color-adjust-none forced-colors:bg-[Mark] forced-colors:text-[MarkText]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

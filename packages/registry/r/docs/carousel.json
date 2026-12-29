@@ -1,0 +1,98 @@
+{
+  "name": "carousel",
+  "components": [
+    {
+      "name": "Carousel",
+      "description": "Slides shown one at a time, such as new cloths at the top of a shop, with Previous and Next buttons and a button for each slide. It's the ARIA carousel pattern: a named region of slides named by their place. It never turns on its own unless `autoPlayInterval` is set and the reader presses Play (WCAG 2.2.2).",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The slides, one element each"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The carousel's accessible name"
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "The slide shown, to control it"
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The slide shown at first"
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Called with the new slide's index"
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Goes from the last slide back to the first"
+        },
+        {
+          "name": "autoPlayInterval",
+          "type": "number",
+          "required": false,
+          "description": "Lets the slides turn on their own, after Play"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<CarouselLabels>",
+          "required": false,
+          "description": "The words the carousel shows and reads"
+        }
+      ],
+      "passesThrough": [
+        "section"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Three cloths, one at a time, with Previous, Next and a button for each.",
+      "code": "{}"
+    },
+    {
+      "name": "AutoPlay",
+      "kind": "example",
+      "description": "Slides that can turn on their own every four seconds, once the reader presses Play.",
+      "code": "{\n  args: { autoPlayInterval: 4000, loop: true },\n}"
+    },
+    {
+      "name": "ButtonsMoveAndStopAtTheEnds",
+      "kind": "behavior",
+      "description": "Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus."
+    },
+    {
+      "name": "PickerShowsASlide",
+      "kind": "behavior",
+      "description": "A slide's button shows it, and the slides read aloud as they change."
+    },
+    {
+      "name": "PlayIsTheReadersChoice",
+      "kind": "behavior",
+      "description": "Auto-play waits for Play, turns while playing, and stops with Pause."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the Previous arrow points right, and Next moves the slides the other way."
+    }
+  ]
+}

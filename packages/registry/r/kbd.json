@@ -1,0 +1,16 @@
+{
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key on the keyboard, such as Enter or ⌘, drawn as a keycap. Wrap several in a <kbd> for a shortcut, and give a symbol a label so screen readers say its name.",
+  "registryDependencies": [
+    "@adire-ui/cn"
+  ],
+  "files": [
+    {
+      "path": "src/base/kbd.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** Kbd's props, plus a `<kbd>`'s attributes. */\nexport interface KbdProps extends ComponentProps<\"kbd\"> {\n  /** The words a screen reader says in place of the key's symbol, such as \"Command\" for ⌘. The symbol stays on screen. */\n  label?: string;\n}\n\n/**\n * A key on the keyboard, such as Enter or ⌘, drawn as a keycap. For a shortcut, wrap\n * several in an outer `<kbd>`, as HTML does for a key combination.\n */\nexport function Kbd({ label, className, children, ...props }: KbdProps) {\n  return (\n    <kbd\n      /* The keycap. */\n      data-slot=\"kbd\"\n      /* The keycap look is the kbd rule in typography.css, so a plain <kbd> in prose matches. */\n      className={cn(className)}\n      {...props}\n    >\n      {label ? (\n        <>\n          <span aria-hidden=\"true\">{children}</span>\n          <span className=\"sr-only\">{label}</span>\n        </>\n      ) : (\n        children\n      )}\n    </kbd>\n  );\n}\n"
+    }
+  ]
+}

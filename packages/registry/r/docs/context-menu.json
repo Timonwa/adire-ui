@@ -1,0 +1,134 @@
+{
+  "name": "context-menu",
+  "components": [
+    {
+      "name": "ContextMenu",
+      "description": "A menu of actions over an area, opened where the reader right-clicks or long-presses, or from the keyboard with Shift+F10 or the menu key while focus is inside the area. Its items and keys are Menu's, submenus included.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The area the menu opens over"
+        },
+        {
+          "name": "items",
+          "type": "MenuItem[]",
+          "required": true,
+          "description": "The menu's items, the shape Menu takes"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The menu's accessible name"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the menu is open, to control it"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the menu opens or closes"
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: MenuItem) => void",
+          "required": false,
+          "description": "Called with the chosen item"
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether choosing an action closes the menu"
+        },
+        {
+          "name": "longPressDelay",
+          "type": "number",
+          "required": false,
+          "default": "500",
+          "description": "How long a touch is held to open"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Leaves the browser's own menu in place"
+        },
+        {
+          "name": "size",
+          "type": "ContextMenuSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The items' and panel's size"
+        },
+        {
+          "name": "radius",
+          "type": "ContextMenuRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The panel's corners"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "An area that opens a menu of actions where the reader right-clicks or long-presses.",
+      "code": "{}"
+    },
+    {
+      "name": "RightClickOpensAtThePointer",
+      "kind": "behavior",
+      "description": "A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own."
+    },
+    {
+      "name": "ShiftF10OpensFromTheKeyboard",
+      "kind": "behavior",
+      "description": "Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back."
+    },
+    {
+      "name": "ChoosingRunsAndCloses",
+      "kind": "behavior",
+      "description": "Choosing an item runs it and closes the menu."
+    },
+    {
+      "name": "DisabledLeavesTheBrowsersMenu",
+      "kind": "behavior",
+      "description": "`disabled` leaves the browser's own context menu, and opens nothing."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the menu still opens at the pointer, and a submenu opens to the left."
+    }
+  ]
+}

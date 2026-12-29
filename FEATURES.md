@@ -64,7 +64,7 @@ Every color pair a component paints is measured against its contrast ratio. Inst
 
 ## Built on the browser
 
-Adire UI uses the browser's own elements. Dialogs use the native dialog, menus and tooltips use the Popover API, and the accordion uses the details element.
+Adire UI uses the browser's own elements. Dialogs use the native dialog, menus and tooltips use the Popover API, and the accordion and Collapsible use the details element.
 
 Overlays animate with CSS alone, with no motion library. Most components need only two small helper packages.
 

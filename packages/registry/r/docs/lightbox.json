@@ -58,11 +58,37 @@
           "description": "Shows the photo's position, such as 3 of 12"
         },
         {
+          "name": "fullscreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that fills the whole screen with the viewer"
+        },
+        {
+          "name": "download",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that saves the photo on screen"
+        },
+        {
           "name": "labels",
           "type": "LightboxLabels",
           "required": false,
           "default": "English labels",
           "description": "The viewer's words, to replace its English defaults"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the viewer's root element"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Reaches the viewer's root element while it's open"
         }
       ],
       "passesThrough": []
@@ -124,11 +150,37 @@
           "description": "Shows the photo's position in the set, such as \"3 of 12\", in the corner."
         },
         {
+          "name": "fullscreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that fills the whole screen with the viewer, where the browser allows it."
+        },
+        {
+          "name": "download",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that saves the photo on screen, from its `downloadSrc` or `src`."
+        },
+        {
           "name": "labels",
           "type": "LightboxLabels",
           "required": false,
           "default": "English labels",
           "description": "The viewer's words, to replace any of its English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the viewer's root element, which covers the screen while it's open."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Reaches the viewer's root element while it's open, and `null` once it closes."
         }
       ],
       "passesThrough": []
@@ -163,7 +215,13 @@
       "name": "WithCaptions",
       "kind": "example",
       "description": "Captions ride under the picture.",
-      "code": "{\n  args: {\n    photos: PHOTOS.map((photo, index) => ({\n      ...photo,\n      caption: `Plate ${index + 1} — ${photo.alt}`,\n    })),\n  },\n}"
+      "code": "{\n  args: {\n    photos: PHOTOS.map((photo, index) => ({\n      ...photo,\n      caption: `Plate ${index + 1}: ${photo.alt}`,\n    })),\n  },\n}"
+    },
+    {
+      "name": "WithFullscreenAndDownload",
+      "kind": "example",
+      "description": "Adds the full screen and download buttons to the toolbar, for a set worth keeping.",
+      "code": "{\n  args: { fullscreen: true, download: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Cloth drying\" }));\n    const viewer = await waitFor(() => {\n      const element = document.querySelector<HTMLElement>(\".yarl__root\");\n      expect(element).not.toBeNull();\n      return element as HTMLElement;\n    }, FIRST_OPEN);\n    await expect(\n      within(viewer).getByRole(\"button\", { name: \"Download\" }),\n    ).toBeInTheDocument();\n  },\n}"
     },
     {
       "name": "CustomWording",
@@ -180,6 +238,16 @@
       "name": "KeyboardMovesThroughTheSet",
       "kind": "behavior",
       "description": "Arrow keys move through the set, in reading order."
+    },
+    {
+      "name": "DownloadFetchesNothing",
+      "kind": "behavior",
+      "description": "Download saves through a plain link, so the component itself fetches nothing."
+    },
+    {
+      "name": "RefReachesTheRoot",
+      "kind": "behavior",
+      "description": "`ref` reaches the viewer's root while it's open, with `className` on it, and clears on close."
     },
     {
       "name": "RightToLeft",

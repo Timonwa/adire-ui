@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "PanelClose",
-      "description": "The panel's close button, an IconButton with an X icon. `ModalPanel` hands it to its children to place, since only the component built on it knows what the button sits beside.",
+      "description": "The panel's close button, a CloseButton. `ModalPanel` hands it to its children to place, since only the component built on it knows what the button sits beside.",
       "props": [
         {
           "name": "label",
@@ -49,6 +49,12 @@
           "type": "string",
           "required": true,
           "description": "The button's `data-slot`, named for the component built on the panel."
+        },
+        {
+          "name": "data-initial-focus",
+          "type": "string",
+          "required": false,
+          "description": "Marks the button as where focus starts when the panel opens."
         }
       ],
       "passesThrough": []
@@ -65,9 +71,9 @@
         },
         {
           "name": "onOpenChange",
-          "type": "(open: boolean) => void",
+          "type": "(open: boolean, reason?: PanelCloseReason) => void",
           "required": true,
-          "description": "Called with `false` when the reader closes the panel: the close button, a backdrop click or Escape."
+          "description": "Called with `false` and how the reader closed the panel: the close button, a backdrop click or Escape."
         },
         {
           "name": "label",
@@ -86,12 +92,6 @@
           "type": "string",
           "required": false,
           "description": "The id of the element that describes the panel, read after its name."
-        },
-        {
-          "name": "initialFocus",
-          "type": "RefObject<HTMLElement | null>",
-          "required": false,
-          "description": "A ref to the control that takes focus when the panel opens, in place of one marked `data-initial-focus`."
         },
         {
           "name": "padding",
@@ -113,9 +113,9 @@
         },
         {
           "name": "closeProps",
-          "type": "{ \"data-slot\": string }",
+          "type": "{ \"data-slot\": string; \"data-initial-focus\"?: string }",
           "required": true,
-          "description": "The close button's `data-slot`, named for the component built on the panel."
+          "description": "The close button's `data-slot`, named for the component built on the panel, and whether focus starts on it."
         },
         {
           "name": "children",
@@ -204,6 +204,18 @@
           "required": false,
           "default": "true",
           "description": "Set to `false` so a click on the backdrop doesn't close the panel. The close button and Escape still do."
+        },
+        {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "The control to focus when the panel opens, in place of the panel's own first choice."
+        },
+        {
+          "name": "finalFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "The control to focus when the panel closes, in place of the one that opened it, such as when that one is gone."
         },
         {
           "name": "className",

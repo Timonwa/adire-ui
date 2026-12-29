@@ -94,6 +94,12 @@
           "description": "Pulls the button out by the space around its icon on one side, to line the icon up with nearby text"
         },
         {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the button a toggle that stays pressed"
+        },
+        {
           "name": "href",
           "type": "string",
           "required": false,
@@ -175,9 +181,20 @@
       "code": "{\n  render: (args) => (\n    <ButtonToneContext value=\"danger\">\n      <IconButton {...args} tone={undefined} label=\"Close the warning\" />\n      <IconButton {...args} label=\"Close as neutral\" tone=\"neutral\" />\n    </ButtonToneContext>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const fromContainer = canvas.getByRole(\"button\", {\n      name: \"Close the warning\",\n    });\n    const own = canvas.getByRole(\"button\", { name: \"Close as neutral\" });\n    await expect(fromContainer.className).toContain(\"text-danger-text\");\n    await expect(own.className).not.toContain(\"text-danger-text\");\n  },\n}"
     },
     {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <IconButton\n        size={args.size}\n        radius={args.radius}\n        label=\"Show the grid\"\n        pressed\n      >\n        {args.children}\n      </IconButton>\n      <IconButton\n        size={args.size}\n        radius={args.radius}\n        label=\"Show the rulers\"\n        pressed={false}\n      >\n        {args.children}\n      </IconButton>\n    </div>\n  ),\n}"
+    },
+    {
       "name": "KeyboardActivates",
       "kind": "behavior",
       "description": "An icon-only control is still a button: focusable, and fired by Enter and Space."
+    },
+    {
+      "name": "PressedShowsItsState",
+      "kind": "behavior",
+      "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
     },
     {
       "name": "RightToLeft",

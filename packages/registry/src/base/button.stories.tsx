@@ -589,10 +589,22 @@ export const LoadingKeepsWidthAndName: Story = {
 export const Pressed: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
-      <Button size={args.size} radius={args.radius} variant="ghost" tone="neutral" pressed>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed
+      >
         Bold
       </Button>
-      <Button size={args.size} radius={args.radius} variant="ghost" tone="neutral" pressed={false}>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed={false}
+      >
         Italic
       </Button>
     </div>

@@ -1,0 +1,185 @@
+{
+  "name": "rating",
+  "components": [
+    {
+      "name": "Rating",
+      "description": "Stars the reader chooses a rating with, from one to `max`. Each star is a native radio in a fieldset, so the arrow keys, a form and what a screen reader says come from the browser. With `readOnly`, it shows a rating, fractions included, with its value in words.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What's rated"
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the label above the stars"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How many stars"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "The rating, to control it"
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The rating at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false,
+          "description": "Called with the new rating, or 0 when cleared"
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets the chosen star clear the rating"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the rating as a picture with its value in words"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the rating submits under"
+        },
+        {
+          "name": "tone",
+          "type": "RatingTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"warning\"",
+          "description": "The color of a filled star"
+        },
+        {
+          "name": "size",
+          "type": "RatingSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each star's size"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<RatingLabels>",
+          "required": false,
+          "description": "The words for the stars and the value"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns every star off"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Five stars with three chosen.",
+      "code": "{}"
+    },
+    {
+      "name": "WithLabel",
+      "kind": "example",
+      "description": "The label shown above the stars.",
+      "code": "{\n  args: { showLabel: true },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A review's average, read-only, filled to a fraction and named in words.",
+      "code": "{\n  args: { label: \"Average rating\", readOnly: true, defaultValue: 4.5 },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Every tone on the filled stars.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Rating\n          key={tone}\n          {...args}\n          label={`Rate the cloth, ${tone}`}\n          tone={tone}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Rating\n          key={size}\n          {...args}\n          label={`Rate the cloth, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Stars the reader can't change.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
+      "name": "ClickingAStarRates",
+      "kind": "behavior",
+      "description": "Each star is a radio named by its count in a group named by the label, and a click chooses it."
+    },
+    {
+      "name": "ArrowsMoveTheRating",
+      "kind": "behavior",
+      "description": "The arrow keys move the rating, as with any radios."
+    },
+    {
+      "name": "ChoosingAgainClears",
+      "kind": "behavior",
+      "description": "With `clearable`, choosing the chosen star clears the rating; without it, nothing changes."
+    },
+    {
+      "name": "ReadOnlyIsAPicture",
+      "kind": "behavior",
+      "description": "Read-only, the stars are one picture named by the value, with no radios to change."
+    },
+    {
+      "name": "SubmitsTheRating",
+      "kind": "behavior",
+      "description": "The chosen rating submits under `name` from its radio."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first star sits rightmost, and a half star fills from the right."
+    }
+  ]
+}

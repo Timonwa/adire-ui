@@ -25,6 +25,19 @@
           "description": "How many faces to show. Anyone past it is counted in a circle after the last face"
         },
         {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "How many people there are in all, when `people` holds only some of them"
+        },
+        {
+          "name": "showRemainingNames",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds the hidden people's names to the count, on hover and for screen readers"
+        },
+        {
           "name": "size",
           "type": "AvatarSize",
           "values": [
@@ -74,6 +87,13 @@
           "required": false,
           "default": "\"auto\"",
           "description": "The color behind initials. `auto` picks one from each name"
+        },
+        {
+          "name": "allowedTones",
+          "type": "readonly AvatarPickedTone[]",
+          "required": false,
+          "default": "Every tone but auto",
+          "description": "The tones `tone=\"auto\"` picks from for each face"
         },
         {
           "name": "remainingLabel",
@@ -145,6 +165,18 @@
       "code": "{\n  args: { people: PEOPLE.filter((person) => !person.src) },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {(\n        [\n          \"auto\",\n          \"primary\",\n          \"secondary\",\n          \"neutral\",\n          \"success\",\n          \"warning\",\n          \"danger\",\n          \"info\",\n        ] as const\n      ).map((tone) => (\n        <div key={tone} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">tone={tone}</p>\n          <AvatarGroup {...args} tone={tone} label={`Attendees in ${tone}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "TotalFromTheServer",
+      "kind": "example",
+      "description": "`total` counts everyone, when `people` is only the first page from your server.",
+      "code": "{\n  args: { total: 48 },\n}"
+    },
+    {
+      "name": "RemainingNames",
+      "kind": "example",
+      "description": "The hidden names on the count, as a tooltip on hover and in the words screen readers hear.",
+      "code": "{\n  args: { showRemainingNames: true },\n}"
+    },
+    {
       "name": "NamesAreAnnounced",
       "kind": "behavior",
       "description": "Every visible name is announced: the overlap is decoration, not a cost."
@@ -153,6 +185,21 @@
       "name": "RemainingCountIsLabeled",
       "kind": "behavior",
       "description": "The circle showing \"+2\" is announced as \"2 more\": a plus sign read aloud is punctuation, and the number of people left out is information."
+    },
+    {
+      "name": "TotalSetsTheCount",
+      "kind": "behavior",
+      "description": "`total` counts everyone past the faces, not just the people passed in."
+    },
+    {
+      "name": "CountNamesTheHidden",
+      "kind": "behavior",
+      "description": "With `showRemainingNames`, the count names the hidden people; without it, it doesn't."
+    },
+    {
+      "name": "NegativeMaxShowsNone",
+      "kind": "behavior",
+      "description": "A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last."
     },
     {
       "name": "RightToLeft",

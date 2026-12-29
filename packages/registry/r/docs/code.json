@@ -1,0 +1,60 @@
+{
+  "name": "code",
+  "components": [
+    {
+      "name": "Code",
+      "description": "A short piece of code inside a line of text, such as a prop name or a command, in a monospace font. It sizes with the text around it, and a long token wraps rather than overflowing.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "values": [
+            "soft",
+            "plain"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "Whether the code sits in a tinted box or shows in the monospace font alone"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The code to show"
+        }
+      ],
+      "passesThrough": [
+        "code"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Code inside a line of text, in a tinted box.",
+      "code": "{\n  render: (args) => (\n    <p>\n      Run <Code {...args} /> to add the tag to your app.\n    </p>\n  ),\n}"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each variant: the tinted box, and the monospace font alone.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {CODE_VARIANTS.map((variant) => (\n        <p key={variant}>\n          The{\" \"}\n          <Code {...args} variant={variant}>\n            tone\n          </Code>{\" \"}\n          prop sets the color.\n        </p>\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "LongCodeWraps",
+      "kind": "behavior",
+      "description": "A long token wraps inside a narrow column rather than overflowing it."
+    },
+    {
+      "name": "PlainHasNoBox",
+      "kind": "behavior",
+      "description": "`plain` drops the box: no background and no border, unlike the default."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the line starts at the right, so code at its start sits at the right edge."
+    }
+  ]
+}

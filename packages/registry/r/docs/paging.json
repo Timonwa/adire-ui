@@ -130,6 +130,13 @@
           "description": "Leaves out the line saying which rows show. The range is still announced after each move."
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale the range line writes its numbers in, such as `\"de-DE\"` for \"1.001–1.010\"."
+        },
+        {
           "name": "labels",
           "type": "Partial<PagingLabels>",
           "required": false,

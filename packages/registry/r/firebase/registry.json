@@ -48,11 +48,15 @@
       "title": "Card grid (Firebase)",
       "description": "The card-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
       "registryDependencies": [
+        "@adire-ui-firebase/pagination",
         "@adire-ui-firebase/paging",
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
+        "@adire-ui/data-table-shared",
         "@adire-ui/empty-state",
+        "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/number",
         "@adire-ui/scales"
       ],
       "files": [
@@ -71,16 +75,20 @@
         "@adire-ui-firebase/pagination",
         "@adire-ui-firebase/paging",
         "@adire-ui/busy-shared",
+        "@adire-ui/button",
         "@adire-ui/checkbox",
         "@adire-ui/cn",
         "@adire-ui/data-table-shared",
+        "@adire-ui/dom",
         "@adire-ui/empty-state",
         "@adire-ui/link",
         "@adire-ui/list-controls",
         "@adire-ui/loading-state",
+        "@adire-ui/menu",
         "@adire-ui/number",
         "@adire-ui/scales",
         "@adire-ui/skeleton",
+        "@adire-ui/state",
         "@adire-ui/tooltip"
       ],
       "files": [
@@ -119,7 +127,9 @@
         "@adire-ui-firebase/card-grid",
         "@adire-ui-firebase/pagination",
         "@adire-ui/badge",
+        "@adire-ui/button",
         "@adire-ui/card",
+        "@adire-ui/list-controls",
         "@adire-ui/scales",
         "@adire-ui/skeleton"
       ],

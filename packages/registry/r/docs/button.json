@@ -172,6 +172,12 @@
           "description": "Renders an `<a>` to this address, styled as a button"
         },
         {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the button a toggle that stays pressed"
+        },
+        {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
@@ -331,6 +337,12 @@
       "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      <Button {...args}>Dye the cloth</Button>\n      <Button {...args} loading loadingPlacement=\"center\">\n        Dye the cloth\n      </Button>\n      <Button {...args} loading loadingText=\"Dyeing…\">\n        Dye the cloth\n      </Button>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const buttons = within(canvasElement).getAllByRole(\"button\");\n    const [idle, centered, texted] = buttons;\n    await expect(centered).toHaveAccessibleName(\"Dye the cloth\");\n    await expect(centered?.getBoundingClientRect().width).toBeCloseTo(\n      idle?.getBoundingClientRect().width ?? 0,\n      0,\n    );\n    await expect(texted).toHaveAccessibleName(\"Dyeing…\");\n    await expect(texted).not.toHaveTextContent(\"Dye the cloth\");\n  },\n}"
     },
     {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <Button\n        size={args.size}\n        radius={args.radius}\n        variant=\"ghost\"\n        tone=\"neutral\"\n        pressed\n      >\n        Bold\n      </Button>\n      <Button\n        size={args.size}\n        radius={args.radius}\n        variant=\"ghost\"\n        tone=\"neutral\"\n        pressed={false}\n      >\n        Italic\n      </Button>\n    </div>\n  ),\n}"
+    },
+    {
       "name": "KeyboardActivates",
       "kind": "behavior",
       "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
@@ -339,6 +351,11 @@
       "name": "RefReachesTheButton",
       "kind": "behavior",
       "description": "A ref reaches the button element."
+    },
+    {
+      "name": "PressedShowsItsState",
+      "kind": "behavior",
+      "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
     },
     {
       "name": "RightToLeft",

@@ -13,7 +13,7 @@
         },
         {
           "name": "onOpenChange",
-          "type": "(open: boolean) => void",
+          "type": "(open: boolean, reason?: DrawerCloseReason) => void",
           "required": true,
           "description": "Called when the reader closes the drawer with the close button, a backdrop click or Escape"
         },
@@ -22,6 +22,28 @@
           "type": "ReactNode",
           "required": true,
           "description": "The heading, which also names the drawer"
+        },
+        {
+          "name": "headingLevel",
+          "type": "DrawerHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of the title's heading. Match it to your page outline"
+        },
+        {
+          "name": "radius",
+          "type": "DrawerRadius",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The corners that face the page"
         },
         {
           "name": "description",
@@ -86,35 +108,16 @@
           "description": "The drawer's content, in the body that scrolls"
         },
         {
-          "name": "width",
-          "type": "PanelWidth",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "default": "\"lg\"",
-          "description": "The panel's maximum width, from `xs` to `3xl`. It doesn't change the text size, which `size` sets."
+          "description": "A ref to the `<dialog>` element"
         },
         {
-          "name": "radius",
-          "type": "PanelRadius",
-          "values": [
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "none"
-          ],
+          "name": "className",
+          "type": "string",
           "required": false,
-          "default": "\"lg\"",
-          "description": "The panel's corners, from `none` to `2xl`."
+          "description": "Classes for the `<dialog>` element"
         },
         {
           "name": "size",
@@ -133,18 +136,18 @@
           "description": "The padding, title and close button together, but not the drawer's width"
         },
         {
-          "name": "dismissible",
-          "type": "boolean",
-          "required": false,
-          "default": "true",
-          "description": "False removes the close button and the backdrop click, and Escape does nothing"
-        },
-        {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
           "description": "Stops every way of closing it, and dims and blocks the body and footer"
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "False removes the close button and the backdrop click, and Escape does nothing"
         },
         {
           "name": "hideClose",
@@ -168,16 +171,16 @@
           "description": "False stops a click on the backdrop closing the drawer"
         },
         {
-          "name": "className",
-          "type": "string",
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
           "required": false,
-          "description": "Classes for the `<dialog>` element, merged with the panel's own."
+          "description": "A ref to the control to focus when the panel opens"
         },
         {
-          "name": "ref",
-          "type": "Ref<HTMLDialogElement>",
+          "name": "finalFocus",
+          "type": "RefObject<HTMLElement | null>",
           "required": false,
-          "description": "A ref to the `<dialog>` element."
+          "description": "A ref to the control to focus when the panel closes"
         }
       ],
       "passesThrough": []
@@ -284,6 +287,16 @@
       "name": "FocusStaysWhenWorkStarts",
       "kind": "behavior",
       "description": "Pressing Apply makes the body and footer inert, which would drop focus to the page. It waits on the blocked area instead and goes back to Apply when the work ends (2.4.3)."
+    },
+    {
+      "name": "FocusStartsOnTheCloseButton",
+      "kind": "behavior",
+      "description": "Focus starts on the close button itself, not a box around it."
+    },
+    {
+      "name": "SwipeDownCloses",
+      "kind": "behavior",
+      "description": "A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back."
     },
     {
       "name": "RightToLeft",

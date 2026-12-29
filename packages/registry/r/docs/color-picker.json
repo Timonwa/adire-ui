@@ -1,0 +1,136 @@
+{
+  "name": "color-picker",
+  "components": [
+    {
+      "name": "ColorPicker",
+      "description": "A color field: the browser's own color picker, a hex field to type a code into, and optional swatches to pick in one press. All three show the same color, and the value is always lowercase `#rrggbb`, submitted through a hidden input.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the color is for"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The color, to control it"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "The color at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new color as #rrggbb"
+        },
+        {
+          "name": "swatches",
+          "type": "readonly Omit<Swatch, \"key\">[]",
+          "required": false,
+          "description": "Colors to pick in one press"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the fields"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the color submits under"
+        },
+        {
+          "name": "size",
+          "type": "ColorPickerSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The fields' and swatches' size"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ColorPickerLabels>",
+          "required": false,
+          "description": "The words the fields read"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns every field off"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The browser's picker, a hex field and swatches of the dyes, all on indigo.",
+      "code": "{}"
+    },
+    {
+      "name": "WithoutSwatches",
+      "kind": "example",
+      "description": "The picker and hex field alone, with no swatches.",
+      "code": "{\n  args: { swatches: undefined },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "A hint and an error under the fields.",
+      "code": "{\n  args: {\n    description: \"The color the pattern is stitched in.\",\n    error: \"Choose a darker thread.\",\n  },\n}"
+    },
+    {
+      "name": "TypingAHexCommits",
+      "kind": "behavior",
+      "description": "A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows."
+    },
+    {
+      "name": "InvalidTextGoesBack",
+      "kind": "behavior",
+      "description": "Text that isn't a color is marked invalid, and leaving puts the color back."
+    },
+    {
+      "name": "SwatchesAndPickerAgree",
+      "kind": "behavior",
+      "description": "A swatch sets the color, and the picker's own change moves the swatch off."
+    },
+    {
+      "name": "SubmitsTheColor",
+      "kind": "behavior",
+      "description": "The color submits under `name` as #rrggbb."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the picker sits at the right of the hex field."
+    }
+  ]
+}

@@ -872,7 +872,11 @@ export const SubmenuOpensAndClosesWithArrows: Story = {
     const share = await canvas.findByRole("menuitem", { name: "Share" });
     await expect(share).toHaveAttribute("aria-haspopup", "menu");
     await expect(share).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() => expect(canvas.getByRole("menuitem", { name: "Edit palette" })).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitem", { name: "Edit palette" }),
+      ).toHaveFocus(),
+    );
     await userEvent.keyboard("{ArrowDown}");
     await expect(share).toHaveFocus();
     /* The arrow into a submenu follows the reading direction, so it's the left one in right to left. */
@@ -880,12 +884,18 @@ export const SubmenuOpensAndClosesWithArrows: Story = {
     await userEvent.keyboard(rtl ? "{ArrowLeft}" : "{ArrowRight}");
     await expect(share).toHaveAttribute("aria-expanded", "true");
     const submenu = await canvas.findByRole("menu", { name: "Share" });
-    await waitFor(() => expect(within(submenu).getByRole("menuitem", { name: "Copy link" })).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        within(submenu).getByRole("menuitem", { name: "Copy link" }),
+      ).toHaveFocus(),
+    );
     await userEvent.keyboard(rtl ? "{ArrowRight}" : "{ArrowLeft}");
     await expect(share).toHaveFocus();
     await expect(share).toHaveAttribute("aria-expanded", "false");
     /* The top menu stays open: only the submenu closed. */
-    await expect(canvas.getByRole("menu", { name: "Palette actions" })).toBeVisible();
+    await expect(
+      canvas.getByRole("menu", { name: "Palette actions" }),
+    ).toBeVisible();
   },
 };
 
@@ -898,13 +908,23 @@ export const ChoosingInASubmenuClosesAll: Story = {
     const share = await canvas.findByRole("menuitem", { name: "Share" });
     await userEvent.click(share);
     const submenu = await canvas.findByRole("menu", { name: "Share" });
-    await waitFor(() => expect(within(submenu).getByRole("menuitem", { name: "Copy link" })).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        within(submenu).getByRole("menuitem", { name: "Copy link" }),
+      ).toHaveFocus(),
+    );
     await userEvent.keyboard("{Escape}");
     await expect(share).toHaveFocus();
-    await expect(canvas.getByRole("menu", { name: "Palette actions" })).toBeVisible();
+    await expect(
+      canvas.getByRole("menu", { name: "Palette actions" }),
+    ).toBeVisible();
     await userEvent.keyboard("{Enter}");
-    await userEvent.click(await within(submenu).findByRole("menuitem", { name: "Email" }));
-    await expect(args.onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "email" }));
+    await userEvent.click(
+      await within(submenu).findByRole("menuitem", { name: "Email" }),
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "email" }),
+    );
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
   },
 };
@@ -919,9 +939,13 @@ export const HoverOpensASubmenu: Story = {
     await userEvent.hover(share);
     await expect(share).toHaveAttribute("aria-expanded", "true");
     /* Waits out the panel's fade-in, during which its opacity reads as hidden. */
-    await waitFor(() => expect(canvas.getByRole("menu", { name: "Share" })).toBeVisible());
+    await waitFor(() =>
+      expect(canvas.getByRole("menu", { name: "Share" })).toBeVisible(),
+    );
     await expect(share).toHaveFocus();
-    await userEvent.hover(canvas.getByRole("menuitem", { name: "Delete palette" }));
+    await userEvent.hover(
+      canvas.getByRole("menuitem", { name: "Delete palette" }),
+    );
     await expect(share).toHaveAttribute("aria-expanded", "false");
   },
 };

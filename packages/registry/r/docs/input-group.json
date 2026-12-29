@@ -124,6 +124,13 @@
           "description": "The text the field shows while nothing is chosen."
         },
         {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the choice but won't open or change, and stays focusable so the value can still be read."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "required": false,
@@ -142,6 +149,12 @@
           "description": "Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open."
         },
         {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the list is open, to control it. Pair it with `onOpenChange`."
+        },
+        {
           "name": "options",
           "type": "readonly (SelectOption | SelectOptionGroup)[]",
           "required": true,
@@ -151,7 +164,34 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`."
+          "description": "Called with an option's `value` when the reader chooses a different one, with `\"\"` when the field is cleared, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the list starts open, when you don't pass `open`."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with `true` when the list opens and `false` when it closes, whether or not you pass `open`."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that clears the choice while something is chosen, for an optional field such as a filter."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Clear selection\"",
+          "description": "The clear button's accessible name."
         },
         {
           "name": "maxHeight",
@@ -241,6 +281,16 @@
       "name": "SubmitsBothWithAForm",
       "kind": "behavior",
       "description": "A form submits the input's value and the select's, each under its own name."
+    },
+    {
+      "name": "DisabledWithoutALabelDims",
+      "kind": "behavior",
+      "description": "A disabled group with no label still dims its frame, so the whole field reads as off."
+    },
+    {
+      "name": "InvalidFromTheAttribute",
+      "kind": "behavior",
+      "description": "The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it."
     },
     {
       "name": "RightToLeft",

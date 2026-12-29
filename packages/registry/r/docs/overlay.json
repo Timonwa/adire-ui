@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Overlay",
-      "description": "A scrim that covers the viewport and dims the page, for a panel you build without a `<dialog>`. It has no role, focus or keys of its own; the panel above it owns them. It sits at the theme's `--z-overlay` level, so it stacks the same way everywhere.",
+      "description": "A scrim that covers the viewport, or one area with `contained`, and dims what's behind it, for a panel you build without a `<dialog>`. It has no role, focus or keys of its own; the panel above it owns them. It sits at the theme's `--z-overlay` level.",
       "props": [
         {
           "name": "open",
@@ -29,6 +29,13 @@
           "required": false,
           "default": "\"medium\"",
           "description": "How strongly the scrim dims the page; medium shows the theme's --overlay color as it is"
+        },
+        {
+          "name": "contained",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Covers its nearest positioned parent in place of the whole viewport"
         }
       ],
       "passesThrough": [
@@ -56,6 +63,12 @@
       "code": "{\n  args: { open: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
     },
     {
+      "name": "Contained",
+      "kind": "example",
+      "description": "A scrim over one card while it saves, in place of the whole page.",
+      "code": "{\n  args: { contained: true },\n  render: (args) => (\n    <div\n      style={{\n        position: \"relative\",\n        width: \"16rem\",\n        padding: \"1rem\",\n        border: \"1px solid var(--color-border)\",\n      }}\n    >\n      <p>Saving the indigo pattern…</p>\n      <Overlay {...args} data-testid=\"scrim\" />\n    </div>\n  ),\n}"
+    },
+    {
       "name": "NotAnnounced",
       "kind": "behavior",
       "description": "The scrim is presentational: it dims the page without becoming a thing a screen reader has to walk past. Whatever it covers is made unreachable by the dialog or drawer above it, not by the overlay."
@@ -64,6 +77,11 @@
       "name": "ClickToDismiss",
       "kind": "behavior",
       "description": "A click on the scrim closes it, through the app's own onClick and state."
+    },
+    {
+      "name": "ContainedCoversItsParent",
+      "kind": "behavior",
+      "description": "A contained scrim covers only its parent, not the viewport."
     },
     {
       "name": "RightToLeft",

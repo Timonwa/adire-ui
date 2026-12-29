@@ -51,6 +51,36 @@
           "description": "Shows the mixed state, for a Select all box when only some items are ticked"
         },
         {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description; marks the checkbox invalid"
+        },
+        {
+          "name": "labelPlacement",
+          "type": "CheckboxLabelPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "The side of the box the label sits on"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the checkbox focusable and readable but stops the reader changing it"
+        },
+        {
+          "name": "uncheckedValue",
+          "type": "string",
+          "required": false,
+          "description": "The value a form submits under `name` while the box is clear"
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -79,13 +109,13 @@
       "name": "Default",
       "kind": "example",
       "description": "The label is tied to the box, so the words are part of the target.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Clicking the LABEL toggles the box — proves the pairing is real. */\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Email me when a palette is published\",\n    });\n    await userEvent.click(\n      canvas.getByText(\"Email me when a palette is published\"),\n    );\n    await expect(box).toBeChecked();\n    await expect(args.onChange).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Clicking the LABEL toggles the box, which proves the pairing is real. */\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Email me when a palette is published\",\n    });\n    await userEvent.click(\n      canvas.getByText(\"Email me when a palette is published\"),\n    );\n    await expect(box).toBeChecked();\n    await expect(args.onChange).toHaveBeenCalledOnce();\n  },\n}"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
-      "code": "{\n  args: {\n    label: \"Notify me about new workshops\",\n    description: \"We only send one digest per week — no marketing.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Notify me about new workshops\",\n    });\n    /* The helper line is announced with the control, not just visually near it. */\n    await expect(box).toHaveAccessibleDescription(\n      \"We only send one digest per week — no marketing.\",\n    );\n  },\n}"
+      "code": "{\n  args: {\n    label: \"Notify me about new workshops\",\n    description: \"We only send one digest per week, and no marketing.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", {\n      name: \"Notify me about new workshops\",\n    });\n    /* The helper line is announced with the control, not just visually near it. */\n    await expect(box).toHaveAccessibleDescription(\n      \"We only send one digest per week, and no marketing.\",\n    );\n  },\n}"
     },
     {
       "name": "Indeterminate",
@@ -130,6 +160,24 @@
       "code": "{\n  args: {\n    label: undefined,\n    description: \"Ignored without a visible label.\",\n    \"aria-label\": \"Standalone\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const box = canvas.getByRole(\"checkbox\", { name: \"Standalone\" });\n    await expect(box).not.toHaveAttribute(\"aria-describedby\");\n  },\n}"
     },
     {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the label, for a box the reader has to tick before going on.",
+      "code": "{\n  args: {\n    label: \"I accept the terms\",\n    required: true,\n    error: \"Tick the box to accept the terms.\",\n  },\n}"
+    },
+    {
+      "name": "LabelAtStart",
+      "kind": "example",
+      "description": "The label before the box, as in a settings row.",
+      "code": "{\n  args: { labelPlacement: \"start\" },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
+      "code": "{\n  args: { readOnly: true, defaultChecked: true },\n}"
+    },
+    {
       "name": "KeyboardToggles",
       "kind": "behavior",
       "description": "Space toggles, because it is a real checkbox and not a styled div."
@@ -143,6 +191,21 @@
       "name": "HitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A box with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the box still ticks it."
+    },
+    {
+      "name": "ReadOnlyKeepsItsState",
+      "kind": "behavior",
+      "description": "A read-only checkbox stays focusable and keeps its state when clicked or pressed with Space, and screen readers hear it's read-only."
+    },
+    {
+      "name": "ErrorIsDescribed",
+      "kind": "behavior",
+      "description": "The error reaches the checkbox as its description and marks it invalid, without a live alert."
+    },
+    {
+      "name": "UncheckedValueSubmits",
+      "kind": "behavior",
+      "description": "With `uncheckedValue`, a form submits that value while the box is clear and the box's own value once it's ticked, never both."
     },
     {
       "name": "RightToLeft",

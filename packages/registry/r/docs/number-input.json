@@ -1,0 +1,216 @@
+{
+  "name": "number-input",
+  "components": [
+    {
+      "name": "NumberInput",
+      "description": "A field for one number, with buttons that step it down and up. It shows the number in the reader's locale, reads what they type in it, keeps it between `min` and `max`, and submits the plain number through a hidden input. The arrow keys step it, as the ARIA spinbutton pattern asks.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": false,
+          "description": "The number, to control the field"
+        },
+        {
+          "name": "defaultValue",
+          "type": "number | null",
+          "required": false,
+          "default": "null",
+          "description": "The number shown at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number | null) => void",
+          "required": false,
+          "description": "Called with the new number, or null when emptied"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "The lowest number allowed"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The highest number allowed"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "How much the buttons and arrows change the number"
+        },
+        {
+          "name": "largeStep",
+          "type": "number",
+          "required": false,
+          "default": "10 steps",
+          "description": "How much Page Up and Page Down change the number"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "The locale to show and read the number in"
+        },
+        {
+          "name": "formatOptions",
+          "type": "Intl.NumberFormatOptions",
+          "required": false,
+          "description": "How to show the number, through Intl.NumberFormat"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the field"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "size",
+          "type": "NumberInputSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The field's and the buttons' size"
+        },
+        {
+          "name": "hideStepButtons",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the step buttons"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<NumberInputLabels>",
+          "required": false,
+          "description": "The step buttons' names"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the field off"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the plain number submits under"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the number but stops it changing"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the field"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The field's accessible name when it has no visible label."
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A number between 1 and 40, with buttons that step it down and up.",
+      "code": "{}"
+    },
+    {
+      "name": "Currency",
+      "kind": "example",
+      "description": "A price in naira, shown with its currency sign and grouped digits.",
+      "code": "{\n  args: {\n    label: \"Price per yard\",\n    defaultValue: 12500,\n    min: 0,\n    max: undefined,\n    step: 500,\n    formatOptions: { style: \"currency\", currency: \"NGN\" },\n  },\n}"
+    },
+    {
+      "name": "InAnotherLocale",
+      "kind": "example",
+      "description": "A number in German, where the comma is the decimal mark and the dot groups thousands.",
+      "code": "{\n  args: {\n    label: \"Länge in Metern\",\n    locale: \"de-DE\",\n    defaultValue: 1500.5,\n    min: undefined,\n    max: undefined,\n    step: 0.5,\n  },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "A hint and an error under the field.",
+      "code": "{\n  args: {\n    description: \"Up to 40 yards per order.\",\n    error: \"Order at least one yard.\",\n  },\n}"
+    },
+    {
+      "name": "WithoutStepButtons",
+      "kind": "example",
+      "description": "The field alone, changed by typing and the arrow keys.",
+      "code": "{\n  args: { hideStepButtons: true },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <NumberInput\n          key={size}\n          {...args}\n          label={`Yards of cloth, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A field the reader can't change.",
+      "code": "{\n  args: { disabled: true },\n}"
+    },
+    {
+      "name": "KeysStepTheNumber",
+      "kind": "behavior",
+      "description": "The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them."
+    },
+    {
+      "name": "ButtonsStepAndStopAtTheBounds",
+      "kind": "behavior",
+      "description": "The buttons step the number, keep focus in the field, and the one at a bound turns off."
+    },
+    {
+      "name": "TypingCommitsOnBlur",
+      "kind": "behavior",
+      "description": "Typing reports nothing until blur, then keeps the number inside the bounds."
+    },
+    {
+      "name": "ReadsTheLocale",
+      "kind": "behavior",
+      "description": "In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half."
+    },
+    {
+      "name": "SubmitsThePlainNumber",
+      "kind": "behavior",
+      "description": "The form gets the plain number under `name`, even when it submits before the typing is committed."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the decrease button sits at the right and the increase button at the left."
+    }
+  ]
+}

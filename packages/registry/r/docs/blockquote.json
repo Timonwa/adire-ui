@@ -1,0 +1,79 @@
+{
+  "name": "blockquote",
+  "components": [
+    {
+      "name": "Blockquote",
+      "description": "A quotation set apart from the text around it, with a line at its start and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.",
+      "props": [
+        {
+          "name": "attribution",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Who said it, or where it's from, shown under the quote"
+        },
+        {
+          "name": "tone",
+          "type": "BlockquoteTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral"
+          ],
+          "required": false,
+          "default": "\"neutral\"",
+          "description": "The color of the line at the quote's start"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the `<figure>` that holds the quote and its attribution"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The quotation"
+        }
+      ],
+      "passesThrough": [
+        "blockquote"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A quotation set apart from the text around it.",
+      "code": "{}"
+    },
+    {
+      "name": "WithAttribution",
+      "kind": "example",
+      "description": "With `attribution`, who said it shows under the quote, in a figure.",
+      "code": "{\n  args: { attribution: \"Ada Lovelace, dyer at the night market\" },\n}"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone of the line at the quote's start.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {BLOCKQUOTE_TONES.map((tone) => (\n        <Blockquote {...args} key={tone} tone={tone} />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "AttributionCaptionsTheQuote",
+      "kind": "behavior",
+      "description": "The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote."
+    },
+    {
+      "name": "NoFigureWithoutAttribution",
+      "kind": "behavior",
+      "description": "Without an attribution there's no figure, only the quote."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the line moves to the quote's right edge, where the text starts."
+    }
+  ]
+}

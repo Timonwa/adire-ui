@@ -1,0 +1,16 @@
+{
+  "name": "accordion-trigger",
+  "type": "registry:ui",
+  "title": "Accordion trigger",
+  "description": "The summary of a disabled AccordionItem, which cancels every press so the panel can't open. Accordion installs it; it's a client file of its own so accordions with no disabled panel stay free of client JavaScript.",
+  "files": [
+    {
+      "path": "src/composites/accordion-trigger.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\n\n/** AccordionTrigger's props: a `<summary>`'s attributes. */\nexport type AccordionTriggerProps = ComponentProps<\"summary\">;\n\n/**\n * The `<summary>` of a disabled AccordionItem. It cancels every press, including a screen\n * reader's, so the panel can't open. It's its own client file, so an accordion with no\n * disabled panel stays free of client JavaScript.\n */\nexport function AccordionTrigger(props: AccordionTriggerProps) {\n  return (\n    <summary\n      /* The `<summary>` the reader presses to open and close the panel. */\n      data-slot=\"accordion-trigger\"\n      aria-disabled=\"true\"\n      tabIndex={-1}\n      {...props}\n      onClick={(event) => event.preventDefault()}\n    />\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "support": true
+  }
+}

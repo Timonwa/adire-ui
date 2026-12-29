@@ -24,6 +24,7 @@ const NO_SLOT: Record<string, string> = {
   DataTableFilterMenu: "renders ListFilterMenu",
   DataTableFilter: "renders ListFilterMenu",
   DataTableSortMenu: "renders ListFilterMenu",
+  DataTableColumnsMenu: "renders Menu, which keeps its own slot",
   DataTableAnnouncer: "a visually hidden live region",
   LiveText: "text inside its host's live region",
   InputGroupSelect: "renders Select, which keeps its own slot",
@@ -34,6 +35,9 @@ const NO_SLOT: Record<string, string> = {
   BusyWrap: "takes its host's slot as `data-slot`",
   PageBar: "takes its host's slots through `slots`",
   TabBadge: "takes its host's slot as `data-slot`",
+  ListOption: "takes its host's slots through `slots`",
+  MenuList: "renders the `menu` panel its host places",
+  Menu: "renders MenuList, whose panel carries the `menu` slot",
 };
 
 const toKebab = (name: string) =>

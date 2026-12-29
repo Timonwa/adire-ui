@@ -1,0 +1,87 @@
+{
+  "name": "listbox-shared",
+  "components": [
+    {
+      "name": "ListOption",
+      "description": "One option: `role=\"option\"` with its label, description, icon and a check while chosen. Focus stays on the host's field or list, which points here through `aria-activedescendant`, so the option takes no tab stop.",
+      "props": [
+        {
+          "name": "option",
+          "type": "SelectOption",
+          "required": true,
+          "description": "The option to draw."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "description": "Its place among every option, for its id and the active one."
+        },
+        {
+          "name": "listId",
+          "type": "string",
+          "required": true,
+          "description": "The listbox's id; the option's id is `${listId}-${index}`."
+        },
+        {
+          "name": "isActive",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether it's the option the keys are on."
+        },
+        {
+          "name": "isSelected",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether it's chosen."
+        },
+        {
+          "name": "size",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": true,
+          "description": "The list's size step."
+        },
+        {
+          "name": "slots",
+          "type": "ListOptionSlots",
+          "required": true,
+          "description": "The slots this option's parts take, written by its host, such as `select-option`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What the option shows in place of its label, such as the label with the typed text marked."
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Something at the option's end, before the check, such as a keyboard shortcut. It's hidden from screen readers, so keep it a repeat of what the label says or does."
+        },
+        {
+          "name": "onChoose",
+          "type": "() => void",
+          "required": true,
+          "description": "Called on a click."
+        },
+        {
+          "name": "onHover",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the pointer moves onto it."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

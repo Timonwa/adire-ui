@@ -1,0 +1,100 @@
+{
+  "name": "description-list",
+  "components": [
+    {
+      "name": "DescriptionList",
+      "description": "Pairs of terms and descriptions, such as an order's details, on a native `<dl>`. Pass `items`, or `DescriptionListItem`s as children.",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly DescriptionListEntry[]",
+          "required": false,
+          "description": "The terms and their descriptions, for a list built from data"
+        },
+        {
+          "name": "orientation",
+          "type": "DescriptionListOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "Whether each term sits above its description or beside it"
+        },
+        {
+          "name": "divided",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws a line between the entries"
+        }
+      ],
+      "passesThrough": [
+        "dl"
+      ]
+    },
+    {
+      "name": "DescriptionListItem",
+      "description": "One term and its description, inside a DescriptionList.",
+      "props": [
+        {
+          "name": "term",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The term, shown in a `<dt>`, such as \"Dyer\"."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What the term holds, shown in a `<dd>`."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "An order's details, each term above its description.",
+      "code": "{}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "Terms beside their descriptions, lined up in one column.",
+      "code": "{\n  args: { orientation: \"horizontal\" },\n}"
+    },
+    {
+      "name": "Divided",
+      "kind": "example",
+      "description": "A line between the entries.",
+      "code": "{\n  args: { divided: true },\n}"
+    },
+    {
+      "name": "FromParts",
+      "kind": "example",
+      "description": "Built from `DescriptionListItem`s, for a description that holds more than text.",
+      "code": "{\n  args: { items: undefined },\n  render: (args) => (\n    <DescriptionList {...args}>\n      <DescriptionListItem term=\"Dyer\">Ada Lovelace</DescriptionListItem>\n      <DescriptionListItem term=\"Colors\">\n        <span>Indigo</span>, <span>kola nut</span>\n      </DescriptionListItem>\n    </DescriptionList>\n  ),\n}"
+    },
+    {
+      "name": "TermsAndDescriptionsPair",
+      "kind": "behavior",
+      "description": "It's a native `<dl>`, so screen readers read each term with its description."
+    },
+    {
+      "name": "DescriptionsLineUp",
+      "kind": "behavior",
+      "description": "Horizontal lines every description up in one column, whatever each term's length."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, a horizontal list puts each term at the right and its description to its left."
+    }
+  ]
+}

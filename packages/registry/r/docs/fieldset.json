@@ -59,6 +59,24 @@
           "description": "The narrowest a column gets in the `columns` layout before one drops"
         },
         {
+          "name": "variant",
+          "type": "FieldsetVariant",
+          "values": [
+            "outline",
+            "plain"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "No frame, or a border with the legend set into it"
+        },
+        {
+          "name": "hideLegend",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the legend from view but keeps it for screen readers"
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true,
@@ -76,6 +94,18 @@
       "kind": "example",
       "description": "A fieldset and legend, which is how a screen reader learns that several controls are one question.",
       "code": "{}"
+    },
+    {
+      "name": "Outline",
+      "kind": "example",
+      "description": "A border around the group, with the legend set into its top edge.",
+      "code": "{\n  args: { variant: \"outline\" },\n  play: async ({ canvasElement }) => {\n    const group = within(canvasElement).getByRole(\"group\");\n    /* A frame in every pass but forced colors, where borders keep the system color. */\n    await expect(getComputedStyle(group).borderTopStyle).toBe(\"solid\");\n  },\n}"
+    },
+    {
+      "name": "HiddenLegend",
+      "kind": "example",
+      "description": "The legend hidden from view, for a group a heading nearby already names.",
+      "code": "{\n  args: { hideLegend: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Still the group's name, though it takes no room on screen. */\n    await expect(\n      canvas.getByRole(\"group\", { name: /Delivery address/ }),\n    ).toBeInTheDocument();\n    const legend = canvasElement.querySelector(\"legend\");\n    await expect(\n      legend?.getBoundingClientRect().height ?? 0,\n    ).toBeLessThanOrEqual(1);\n  },\n}"
     },
     {
       "name": "WithDescription",
@@ -129,6 +159,11 @@
       "name": "LegendNamesTheGroup",
       "kind": "behavior",
       "description": "A real fieldset and legend, which is the only way several controls share one name: the legend is announced with each control inside the group. A heading or a bold paragraph cannot do that, however much it looks the same."
+    },
+    {
+      "name": "ErrorWithoutAMessage",
+      "kind": "behavior",
+      "description": "`error={true}` marks the group invalid with no empty message to point at."
     },
     {
       "name": "RightToLeft",

@@ -1,0 +1,108 @@
+{
+  "name": "tour",
+  "components": [
+    {
+      "name": "Tour",
+      "description": "A guided tour: one step at a time, each a panel beside the element it explains, with Back, Next and Done. Each panel is a non-modal dialog, so the page stays usable; focus moves into it at each step and returns where it was when the tour ends.",
+      "props": [
+        {
+          "name": "steps",
+          "type": "readonly TourStep[]",
+          "required": true,
+          "description": "The steps, in order"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the tour is showing"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "description": "Called with false when the tour closes"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "description": "The step shown, to control it"
+        },
+        {
+          "name": "defaultStep",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The step shown at first"
+        },
+        {
+          "name": "onStepChange",
+          "type": "(step: number) => void",
+          "required": false,
+          "description": "Called with the new step"
+        },
+        {
+          "name": "onFinish",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the reader presses Done"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<TourLabels>",
+          "required": false,
+          "description": "The words the tour shows and reads"
+        },
+        {
+          "name": "headingLevel",
+          "type": "TourHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of each step's title"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the panel"
+        }
+      ],
+      "passesThrough": []
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A button that starts a three-step tour of a pattern editor.",
+      "code": "{}"
+    },
+    {
+      "name": "Open",
+      "kind": "example",
+      "description": "The tour open on its first step.",
+      "code": "{\n  args: { open: true },\n}"
+    },
+    {
+      "name": "StepsThroughAndFinishes",
+      "kind": "behavior",
+      "description": "Each step is a dialog named by its title, with focus on it; Next and Back move, Done finishes."
+    },
+    {
+      "name": "PointsAtEachTarget",
+      "kind": "behavior",
+      "description": "Each panel sits beside its own element."
+    },
+    {
+      "name": "EscapeCloses",
+      "kind": "behavior",
+      "description": "Escape and the close button end the tour without finishing it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the panel's text starts at the right and Next sits at the left."
+    }
+  ]
+}

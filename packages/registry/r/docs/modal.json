@@ -13,9 +13,23 @@
         },
         {
           "name": "onOpenChange",
-          "type": "(open: boolean) => void",
+          "type": "(open: boolean, reason?: ModalCloseReason) => void",
           "required": true,
           "description": "Called when the reader closes the modal with the close button, a backdrop click or Escape"
+        },
+        {
+          "name": "headingLevel",
+          "type": "ModalHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of the title's heading. Match it to your page outline"
+        },
+        {
+          "name": "fullScreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fills the whole window, with no corners or border"
         },
         {
           "name": "padded",
@@ -138,16 +152,28 @@
           "description": "False stops a click on the backdrop closing the modal"
         },
         {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel opens"
+        },
+        {
+          "name": "finalFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "A ref to the control to focus when the panel closes"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the `<dialog>` element, merged with the panel's own."
+          "description": "Classes for the `<dialog>` element"
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDialogElement>",
           "required": false,
-          "description": "A ref to the `<dialog>` element."
+          "description": "A ref to the `<dialog>` element"
         },
         {
           "name": "label",
@@ -160,6 +186,12 @@
           "type": "string",
           "required": false,
           "description": "The id of a heading inside the modal that names it"
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A title at the top that also names the modal"
         }
       ],
       "passesThrough": []
@@ -290,6 +322,16 @@
       "name": "BodyKeyResetsTheBody",
       "kind": "behavior",
       "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
+    },
+    {
+      "name": "TitleNamesTheModal",
+      "kind": "behavior",
+      "description": "`title` names the modal, so a screen reader announces it on opening."
+    },
+    {
+      "name": "FinalFocusWins",
+      "kind": "behavior",
+      "description": "`finalFocus` decides where focus goes when the modal closes, in place of the button that opened it."
     },
     {
       "name": "RightToLeft",

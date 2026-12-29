@@ -1,0 +1,182 @@
+{
+  "name": "date-input",
+  "components": [
+    {
+      "name": "DateInput",
+      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, hint and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen date, to control the field"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The date shown at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new date as YYYY-MM-DD"
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The earliest date allowed"
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The latest date allowed"
+        },
+        {
+          "name": "size",
+          "type": "DateInputSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "The field's height, padding and text size"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description."
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the field off"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks the field required"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A hint under the field"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the hint"
+        },
+        {
+          "name": "loadingPlacement",
+          "type": "InputLoadingPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the field"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The field's accessible name when it has no visible label."
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A date field with its label, empty at first.",
+      "code": "{}"
+    },
+    {
+      "name": "WithARange",
+      "kind": "example",
+      "description": "A date chosen at first, inside the dates the market is open.",
+      "code": "{\n  args: {\n    label: \"Market day\",\n    defaultValue: \"2026-12-29\",\n    min: \"2026-12-01\",\n    max: \"2026-12-31\",\n    description: \"Any day in December.\",\n  },\n}"
+    },
+    {
+      "name": "WithAnError",
+      "kind": "example",
+      "description": "An error under the field, which marks it invalid.",
+      "code": "{\n  args: { error: \"Choose a day after the cloth is waxed.\" },\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Every size, from `xs` to `3xl`.",
+      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <DateInput\n          key={size}\n          {...args}\n          label={`Dyeing day, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A field the reader can't change.",
+      "code": "{\n  args: { disabled: true, defaultValue: \"2026-12-29\" },\n}"
+    },
+    {
+      "name": "ReportsTheDate",
+      "kind": "behavior",
+      "description": "The field is a native date input named by its label, and reports the date as `YYYY-MM-DD`."
+    },
+    {
+      "name": "KeepsToTheRange",
+      "kind": "behavior",
+      "description": "A date before `min` fails the browser's own check, and one inside the range passes."
+    },
+    {
+      "name": "SubmitsTheDate",
+      "kind": "behavior",
+      "description": "The date submits under its `name` as `YYYY-MM-DD`."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label's text starts at the right edge of the field."
+    }
+  ]
+}

@@ -261,10 +261,20 @@ export const TakesTheContainerTone: Story = {
 export const Pressed: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
-      <IconButton size={args.size} radius={args.radius} label="Show the grid" pressed>
+      <IconButton
+        size={args.size}
+        radius={args.radius}
+        label="Show the grid"
+        pressed
+      >
         {args.children}
       </IconButton>
-      <IconButton size={args.size} radius={args.radius} label="Show the rulers" pressed={false}>
+      <IconButton
+        size={args.size}
+        radius={args.radius}
+        label="Show the rulers"
+        pressed={false}
+      >
         {args.children}
       </IconButton>
     </div>

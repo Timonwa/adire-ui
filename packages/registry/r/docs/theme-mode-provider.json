@@ -46,6 +46,31 @@
           "type": "(mode: ThemeMode) => void",
           "required": false,
           "description": "Called with every new choice, stored or not."
+        },
+        {
+          "name": "storage",
+          "type": "ThemeModeStorage",
+          "required": false,
+          "default": "localStorage",
+          "description": "Where the choice is saved, such as `sessionStorage` or an adapter over a cookie.\n`ThemeModeScript` reads only `localStorage`, so with any other storage, pass the\nchoice to the script's `mode` from the server."
+        },
+        {
+          "name": "forcedMode",
+          "type": "ThemeMode",
+          "values": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "required": false,
+          "description": "Shows this mode whatever the reader chose, such as on a page that's always dark. The saved choice stays as it is, and returns once `forcedMode` is removed."
+        },
+        {
+          "name": "suppressTransitions",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every CSS transition for the moment the mode changes, so all colors switch at once in place of fading at different speeds."
         }
       ],
       "passesThrough": []

@@ -1,0 +1,224 @@
+---
+title: "NavigationMenu"
+description: "A site's header navigation: links in a bar, and groups whose buttons show a panel of links, with the current page marked."
+---
+
+```tsx preview
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
+
+export default function Header() {
+  return (
+    <NavigationMenu
+      currentHref="#kola"
+      items={[
+        { id: "home", label: "Home", href: "#" },
+        {
+          id: "cloth",
+          label: "Cloth",
+          links: [
+            {
+              label: "Indigo cloth",
+              href: "#indigo",
+              description: "Dyed in Abeokuta",
+            },
+            { label: "Kola cloth", href: "#kola" },
+          ],
+        },
+        { id: "journal", label: "Journal", href: "#journal" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="navigation-menu" />
+
+## Usage
+
+Import NavigationMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
+```
+
+Pass the bar's `items`. An item with `href` is a link of its own, and an item with `links` is a group whose button shows a panel of those links. Pass the current page's address as `currentHref`:
+
+```tsx
+<NavigationMenu
+  currentHref={pathname}
+  items={[
+    { id: "home", label: "Home", href: "/" },
+    {
+      id: "cloth",
+      label: "Cloth",
+      links: [{ label: "Indigo cloth", href: "/cloth/indigo" }],
+    },
+  ]}
+/>
+```
+
+NavigationMenu renders a `<nav>` named "Main" unless you pass `label`. A group's button opens its panel under it, one panel at a time. <kbd>Escape</kbd>, a press outside or focus leaving the nav closes it, and choosing a link closes it too. Every link goes through your router's link component once you set one, as [Connect your router](/docs/guides/connect-your-router) shows.
+
+## When to use it
+
+Use NavigationMenu for a site's main navigation in its header, where some sections hold several pages. These do nearby jobs:
+
+- **[TabsNav](/docs/composites/tabs-nav)** links between pages that share a layout, such as a dyer's profile and orders.
+- **[Breadcrumbs](/docs/composites/breadcrumbs)** shows where a page sits among the site's pages.
+- **[Menubar](/docs/composites/menubar)** lists an app's commands, not its pages.
+
+## Examples
+
+### Describe the links in a panel
+
+A link's `description` adds a second line under its label, saying what the page holds. A group holding the current page is underlined in the bar, so the reader sees which section they're in:
+
+```tsx preview
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
+
+export default function Described() {
+  return (
+    <NavigationMenu
+      currentHref="#visit"
+      items={[
+        {
+          id: "dyers",
+          label: "Dyers",
+          links: [
+            {
+              label: "Meet the dyers",
+              href: "#meet",
+              description: "The families behind the cloth",
+            },
+            {
+              label: "Visit a workshop",
+              href: "#visit",
+              description: "Tours on Saturdays",
+            },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first item sits rightmost, and a panel opens from its button's right edge.
+
+This example's Arabic text names the sections, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <NavigationMenu
+        label="الرئيسية"
+        items={[
+          { id: "home", label: "الرئيسية", href: "#" },
+          {
+            id: "cloth",
+            label: "القماش",
+            links: [{ label: "قماش النيلة", href: "#indigo" }],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <NavigationMenu
+      items={[
+        { id: "home", label: "Home", href: "#" },
+        {
+          id: "cloth",
+          label: "Cloth",
+          links: [{ label: "Indigo cloth", href: "#indigo" }],
+        },
+      ]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+NavigationMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It follows the ARIA disclosure navigation pattern, not the menu pattern: every item is a real link or button in the Tab order, so the keys work as they do across the rest of the page.
+- A group's button has `aria-expanded` and `aria-controls`, and its panel follows it in the Tab order.
+- <kbd>Escape</kbd> closes the panel and returns focus to its button.
+- The current page's link carries `aria-current="page"`, which screen readers read as "current page", and is underlined as well as colored.
+- It's a `<nav>` landmark named by `label`, so readers can jump to it.
+
+Your part:
+
+- Give each `<nav>` on the page its own `label`, such as "Main" and "Footer".
+- Keep a group's own pages reachable from its section too, since a reader may never open the panel.
+
+### Keyboard
+
+| Key                                | What it does                                                     |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves through the links and buttons, into an open panel's links. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens or closes a group's panel, or follows a link.              |
+| <kbd>Escape</kbd>                  | Closes the open panel and returns to its button.                 |
+
+## Styling
+
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every nav, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to widen the panels:
+
+```css
+[data-slot="navigation-menu-panel"] {
+  min-width: 18rem;
+}
+```
+
+NavigationMenu is your own file in `ui/composites/navigation-menu.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="navigation-menu" />
+
+### Slots
+
+<SlotsTable item="navigation-menu" />
+
+### Tokens
+
+NavigationMenu reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                            | Used for                                 |
+| -------------------------------- | ---------------------------------------- |
+| `--nav-item`, `--nav-item-hover` | A bar item's text, and its text on hover |
+| `--text`                         | The current page and an open group       |
+| `--surface-raised`, `--border`   | A panel's fill and border                |
+| `--neutral-soft`                 | A panel link's hover fill                |
+| `--accent-text`                  | The current page's link in a panel       |
+| `--muted`                        | A link's description                     |
+| `--border-focus`                 | The focus ring                           |
+| `--type-root`, `--type-ratio`    | The text sizes at each `size`            |
+
+### Types and exports
+
+<TypesAndExports item="navigation-menu" />
+
+## Related
+
+<Cards>
+  <Card title="TabsNav" href="/docs/composites/tabs-nav">
+    Links between pages that share a layout.
+  </Card>
+  <Card title="Breadcrumbs" href="/docs/composites/breadcrumbs">
+    Where a page sits among the site's pages.
+  </Card>
+</Cards>

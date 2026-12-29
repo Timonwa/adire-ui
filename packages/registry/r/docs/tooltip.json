@@ -72,6 +72,53 @@
           "description": "Milliseconds of hover before the tip shows; keyboard focus shows it at once"
         },
         {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "default": "150",
+          "description": "Milliseconds the tip stays after the pointer leaves"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the tip shows, for a tip you control"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the tip shows at first, when `open` isn't passed"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with the new state when the tip opens or closes"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stops the tip showing"
+        },
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws a small arrow on the tip's edge, pointing at the control"
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "The space between the control and the tip, in pixels"
+        },
+        {
           "name": "asLabel",
           "type": "boolean",
           "required": false,
@@ -132,6 +179,18 @@
       "code": "{\n  args: {\n    asLabel: true,\n    content: \"Archive palette\",\n    children: (\n      <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n          <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n          <path d=\"M10 12h4\" />\n        </svg>\n      </IconButton>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const trigger = canvas.getByRole(\"button\", { name: \"Archive palette\" });\n    trigger.focus();\n    /* Asserted through the wiring rather than by role: once the tip IS the\n\t\t   control's name, it stops being exposed as a node of its own. */\n    await waitFor(() => expect(trigger).toHaveAttribute(\"aria-labelledby\"));\n    const tip = document.getElementById(\n      trigger.getAttribute(\"aria-labelledby\") as string,\n    );\n    await expect(tip).toHaveTextContent(\"Archive palette\");\n  },\n}"
     },
     {
+      "name": "WithArrow",
+      "kind": "example",
+      "description": "An arrow on the tip's edge, pointing at the control.",
+      "code": "{\n  args: { arrow: true, defaultOpen: true },\n}"
+    },
+    {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "Shown from the start, such as to point out a new control once.",
+      "code": "{\n  args: { defaultOpen: true },\n}"
+    },
+    {
       "name": "FocusShowsItImmediately",
       "kind": "behavior",
       "description": "Focus shows it at once: a reader who tabbed here has already asked for it."
@@ -165,6 +224,21 @@
       "name": "KeepsItsEdgeInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drop the tip's fill, so a border keeps its edge there."
+    },
+    {
+      "name": "DisabledNeverShows",
+      "kind": "behavior",
+      "description": "A disabled tip never shows, even on focus; an enabled one does."
+    },
+    {
+      "name": "TouchShowsNoTip",
+      "kind": "behavior",
+      "description": "A tap focuses the control but shows no tip, since touch has no hover to end it."
+    },
+    {
+      "name": "ReportsOpenAndClose",
+      "kind": "behavior",
+      "description": "`onOpenChange` reports the tip opening on focus and closing on blur."
     },
     {
       "name": "RightToLeft",

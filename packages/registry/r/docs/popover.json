@@ -14,14 +14,69 @@
         {
           "name": "open",
           "type": "boolean",
-          "required": true,
+          "required": false,
           "description": "Whether the panel is open, kept in your state"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the panel is open at first, when `open` isn't passed"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
-          "required": true,
+          "required": false,
           "description": "Called with the new open state on a trigger click, or `false` on Escape, an outside press or the close button"
+        },
+        {
+          "name": "openOnHover",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Opens the panel while the pointer rests on the trigger, too"
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "With `openOnHover`, milliseconds of hover before it opens"
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "default": "150",
+          "description": "With `openOnHover`, milliseconds it stays after the pointer leaves"
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "The space between the trigger and the panel, in pixels"
+        },
+        {
+          "name": "matchAnchorWidth",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Makes the panel at least as wide as the trigger"
+        },
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws a small arrow on the panel's edge, pointing at the trigger"
+        },
+        {
+          "name": "initialFocus",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "The element to focus when the panel opens, in place of its first control"
         },
         {
           "name": "label",
@@ -112,7 +167,9 @@
           "description": "What the panel holds: text, a form or other controls"
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     }
   ],
   "stories": [
@@ -120,13 +177,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A panel anchored to its trigger, holding content the reader interacts with, while the page behind stays usable.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter palettes\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter patterns\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
     },
     {
       "name": "WithoutVisibleLabel",
       "kind": "example",
       "description": "Without the heading the panel is bare, and the close button goes with it, since they share a row. Escape and a click outside are then the only ways out, which is enough for a panel holding one control, and not enough for one holding a form.",
-      "code": "{\n  args: { showLabel: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    const panel = canvas.getByRole(\"group\", { name: \"Filter palettes\" });\n    /* Named for assistive tech even with nothing on screen saying so. */\n    await waitFor(() => expect(panel).toBeVisible());\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n  },\n}"
+      "code": "{\n  args: { showLabel: false },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    const panel = canvas.getByRole(\"group\", { name: \"Filter patterns\" });\n    /* Named for assistive tech even with nothing on screen saying so. */\n    await waitFor(() => expect(panel).toBeVisible());\n    await expect(canvas.queryByRole(\"button\", { name: \"Close\" })).toBeNull();\n  },\n}"
     },
     {
       "name": "Sides",
@@ -157,6 +214,24 @@
       "kind": "example",
       "description": "Non-modal: the page behind stays scrollable and clickable while the panel is open. A dialog does the opposite: everything behind it is inert until it closes.",
       "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    const [count, setCount] = useState(0);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n        <Popover {...args} open={open} onOpenChange={setOpen}>\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n        <Button\n          variant=\"ghost\"\n          tone=\"neutral\"\n          onClick={() => setCount(count + 1)}\n        >\n          {`Clicked ${count} times`}\n        </Button>\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    /* The button behind the open panel still works. */\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Clicked/ }));\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"button\", { name: \"Clicked 1 times\" }),\n      ).toBeVisible(),\n    );\n  },\n}"
+    },
+    {
+      "name": "Uncontrolled",
+      "kind": "example",
+      "description": "With no state of your own: `defaultOpen` opens it at first, and it keeps its own state after.",
+      "code": "{\n  render: () => (\n    <Popover\n      label=\"Dyer\"\n      defaultOpen\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Ada Lovelace\n        </Button>\n      }\n    >\n      Dyes indigo cloth at the night market, stall 12.\n    </Popover>\n  ),\n}"
+    },
+    {
+      "name": "OpenOnHover",
+      "kind": "example",
+      "description": "Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too.",
+      "code": "{\n  render: () => (\n    <Popover\n      label=\"Dyer\"\n      openOnHover\n      arrow\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Ada Lovelace\n        </Button>\n      }\n    >\n      Dyes indigo cloth at the night market, stall 12.\n    </Popover>\n  ),\n}"
+    },
+    {
+      "name": "MatchesTheTriggerWidth",
+      "kind": "example",
+      "description": "A panel at least as wide as its trigger, such as under a wide field.",
+      "code": "{\n  render: () => (\n    <Popover\n      label=\"Recent searches\"\n      matchAnchorWidth\n      size=\"xs\"\n      defaultOpen\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\" className=\"w-80\">\n          Search patterns\n        </Button>\n      }\n    >\n      Indigo wax, kola nut.\n    </Popover>\n  ),\n}"
     },
     {
       "name": "FocusMovesIntoThePanel",
@@ -202,6 +277,26 @@
       "name": "FitsANarrowScreen",
       "kind": "behavior",
       "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
+    },
+    {
+      "name": "HoverOpensAndCloses",
+      "kind": "behavior",
+      "description": "Resting the pointer on the trigger opens the panel after the delay, and leaving closes it."
+    },
+    {
+      "name": "HoverAloneOpensNothing",
+      "kind": "behavior",
+      "description": "Without `openOnHover`, resting the pointer opens nothing."
+    },
+    {
+      "name": "UncontrolledTogglesItself",
+      "kind": "behavior",
+      "description": "With no state of your own, the trigger opens and closes the panel itself."
+    },
+    {
+      "name": "InitialFocusWins",
+      "kind": "behavior",
+      "description": "`initialFocus` decides where focus lands when the panel opens, in place of its first control."
     },
     {
       "name": "RightToLeft",

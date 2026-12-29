@@ -37,6 +37,30 @@
           "description": "Adds an asterisk to the label and sets `aria-required` on the control"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns the control off and dims the label"
+        },
+        {
+          "name": "optionalLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A note beside the label of a field that isn't required"
+        },
+        {
+          "name": "orientation",
+          "type": "FieldOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"vertical\"",
+          "description": "Whether the label sits above the control or beside it"
+        },
+        {
           "name": "size",
           "type": "FieldSize",
           "values": [
@@ -99,7 +123,25 @@
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Both lines show when both are given: the hint states the rule, and that rule is what a reader needs most while fixing the error it broke. `aria-describedby` points at the two of them, in reading order.",
-      "code": "{\n  args: {\n    description: \"Applies to every list of palettes.\",\n    error: \"Choose a page size.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(/Applies to every list of palettes/),\n    ).toBeVisible();\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Choose a page size.\",\n    );\n    const described = canvas\n      .getByRole(\"combobox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+      "code": "{\n  args: {\n    description: \"Applies to every list of palettes.\",\n    error: \"Choose a page size.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(/Applies to every list of palettes/),\n    ).toBeVisible();\n    /* Described, not live: the app moves focus to the field on submit (#142). */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    await expect(canvas.getByText(\"Choose a page size.\")).toBeVisible();\n    const described = canvas\n      .getByRole(\"combobox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+    },
+    {
+      "name": "Optional",
+      "kind": "example",
+      "description": "Marks a field that isn't required, beside the label and outside its name.",
+      "code": "{\n  args: { optionalLabel: \"Optional\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Optional\")).toBeVisible();\n    /* Outside the label, so it never joins the control's name. */\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n    ).toBeInTheDocument();\n  },\n}"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "The label beside the control, for a settings page laid out in two columns.",
+      "code": "{\n  args: {\n    orientation: \"horizontal\",\n    description: \"Applies to every list of palettes.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const label = canvas.getByText(\"Rows per page\", { selector: \"label\" });\n    const control = canvas.getByRole(\"combobox\");\n    const isRightToLeft = document.documentElement.dir === \"rtl\";\n    const labelBox = label.getBoundingClientRect();\n    const controlBox = control.getBoundingClientRect();\n    /* Beside, not above: the control starts past the label's far edge. */\n    await expect(\n      isRightToLeft\n        ? controlBox.right <= labelBox.left\n        : controlBox.left >= labelBox.right,\n    ).toBe(true);\n  },\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Turned off: the control is disabled and the label dims with it.",
+      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"combobox\")).toBeDisabled();\n    await expect(\n      canvasElement.querySelector('[data-slot=\"field\"]'),\n    ).toHaveAttribute(\"data-disabled\");\n  },\n}"
     },
     {
       "name": "Sizes",
@@ -116,6 +158,11 @@
       "name": "ValidatedWithAPlainForm",
       "kind": "behavior",
       "description": "Submitting shows each error and focuses the first invalid field; fixing a field clears its error. Any form library builds on the same props: name, value, a change callback, ref and error."
+    },
+    {
+      "name": "ErrorWithoutAMessage",
+      "kind": "behavior",
+      "description": "`error={true}` marks the control invalid with no empty message to point at."
     },
     {
       "name": "RightToLeft",

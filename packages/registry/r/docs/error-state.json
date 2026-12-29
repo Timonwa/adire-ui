@@ -19,6 +19,13 @@
           "description": "Shows a retry button and runs when it's pressed"
         },
         {
+          "name": "retrying",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the retry button's spinner and ignores presses while the retry runs"
+        },
+        {
           "name": "details",
           "type": "ReactNode",
           "required": false,
@@ -189,6 +196,18 @@
       "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n      }}\n    >\n      {RADIUS_STEPS.map((radius) => (\n        <ErrorState\n          {...args}\n          key={radius}\n          radius={radius}\n          variant=\"outline\"\n          live=\"off\"\n          title={`radius=${radius}`}\n          description={undefined}\n        />\n      ))}\n    </div>\n  ),\n}"
     },
     {
+      "name": "Retrying",
+      "kind": "example",
+      "description": "While the retry runs, the retry button shows its spinner and stays focusable.",
+      "code": "{\n  args: { onRetry: fn(), retrying: true },\n}"
+    },
+    {
+      "name": "WithOwnContent",
+      "kind": "example",
+      "description": "Your own content under the words, such as a link to the help page, alongside the details.",
+      "code": "{\n  args: {\n    details: \"Request id: 7f3c-indigo\",\n    children: <a href=\"/help\">Read the help page</a>,\n  },\n}"
+    },
+    {
       "name": "KeyboardRetries",
       "kind": "behavior",
       "description": "Retry is reachable by Tab and fires on Enter, so a failed page is recoverable without a mouse."
@@ -207,6 +226,16 @@
       "name": "DetailsScrollByKeyboard",
       "kind": "behavior",
       "description": "The details box is a named stop in the tab order, so a long stack scrolls by keyboard as well as by pointer, with a visible focus ring."
+    },
+    {
+      "name": "RetryingIgnoresPresses",
+      "kind": "behavior",
+      "description": "A retrying button ignores presses and says it's busy, and a ready one runs the retry."
+    },
+    {
+      "name": "KeepsYourContent",
+      "kind": "behavior",
+      "description": "Content you pass as children renders, beside the details, rather than being replaced by them."
     },
     {
       "name": "RightToLeft",

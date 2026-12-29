@@ -1,0 +1,88 @@
+{
+  "name": "collapsible",
+  "components": [
+    {
+      "name": "Collapsible",
+      "description": "One section that shows and hides its content, such as a \"Show more\" under a summary. It's a native `<details>` with no box of its own, so it opens and closes with no JavaScript and a server component can render it. For a set of panels, use Accordion.",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the reader presses to show or hide the content"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the content shows, when you keep it in state"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the content shows at first"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the content opens or closes"
+        },
+        {
+          "name": "hideChevron",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the chevron after the trigger"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The content that shows and hides"
+        }
+      ],
+      "passesThrough": [
+        "details"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "One section that shows and hides its content, closed at first.",
+      "code": "{}"
+    },
+    {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "Open at first, for content most readers want but some will hide.",
+      "code": "{\n  args: { defaultOpen: true },\n}"
+    },
+    {
+      "name": "WithoutTheChevron",
+      "kind": "example",
+      "description": "No chevron, for a trigger whose words already say it opens.",
+      "code": "{\n  args: { trigger: \"Show more\", hideChevron: true },\n}"
+    },
+    {
+      "name": "Controlled",
+      "kind": "example",
+      "description": "Kept in your state, such as to open it from a link elsewhere on the page.",
+      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n        <button type=\"button\" onClick={() => setOpen(true)}>\n          Open the steps\n        </button>\n        <Collapsible\n          {...args}\n          open={open}\n          onOpenChange={(next) => {\n            args.onOpenChange?.(next);\n            setOpen(next);\n          }}\n        />\n      </div>\n    );\n  },\n}"
+    },
+    {
+      "name": "OpensAndReports",
+      "kind": "behavior",
+      "description": "A press on the trigger opens the content and reports it, and a second press closes it. Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses with the pointer, and the keys are checked by hand."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the chevron sits at the trigger's left, after its words."
+    }
+  ]
+}

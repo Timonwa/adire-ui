@@ -201,3 +201,15 @@ export function useAnchoredPanel<
 
   return placement;
 }
+
+/**
+ * Classes that place a panel's arrow on the edge facing its anchor, for each side the panel
+ * opened on. Pass the side `useAnchoredPanel` returns, since the panel may have flipped, and
+ * give the arrow the panel's background. The arrow is a small square turned 45 degrees.
+ */
+export const ANCHOR_ARROW_CLASSES: Record<AnchorSide, string> = {
+  top: "-bottom-1 left-1/2 -translate-x-1/2",
+  bottom: "-top-1 left-1/2 -translate-x-1/2",
+  start: "-end-1 top-1/2 -translate-y-1/2",
+  end: "-start-1 top-1/2 -translate-y-1/2",
+};

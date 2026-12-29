@@ -172,6 +172,13 @@ export const FOCUS_RING_PEER =
   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus";
 
 /**
+ * A bar under a pressed toggle button's label, read from `aria-pressed`, so its state
+ * shows as a shape and never rests on color alone (1.4.1). Needs `relative` on the button.
+ */
+export const PRESSED_MARK =
+  "after:pointer-events-none after:absolute after:inset-x-1.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-current after:opacity-0 aria-pressed:after:opacity-100";
+
+/**
  * How an unavailable control looks and behaves: dimmed, and ignoring the pointer. It
  * stays in the accessibility tree, so a screen reader still finds it and reports it as
  * unavailable.
@@ -323,12 +330,16 @@ export interface SelectOption {
   value: string;
   /** What the option shows, in the list and in the field once chosen. Typing a letter matches its text. */
   label: ReactNode;
+  /** The option's text, for typing to find it and for the hidden native option, when `label` holds more than text, such as a flag beside a country. */
+  textValue?: string;
   /** A second line under the label, saying what choosing this option means. */
   description?: ReactNode;
   /** Keeps the option in the list but stops it being chosen; the keyboard steps over it. */
   disabled?: boolean;
   /** An icon before the label in the list. Size it in `em` so it follows the text, and give it `aria-hidden`. */
   icon?: ReactNode;
+  /** How many results choosing this option would show, beside its label in a filter menu. */
+  count?: number;
 }
 
 /** Options under a heading, as `optgroup` groups them in a native select. */

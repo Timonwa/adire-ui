@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Select",
-      "description": "Choose one value from a list drawn from the theme, as a form field: label, description, error, `required` and the field height ladder, like NativeSelect, with a list that looks the same on every system. The ARIA select-only combobox pattern: the field keeps focus and points at the active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End open the list on the chosen option; typing opens it on the first match. Inside, the arrows move, Home and End jump, Enter and Space choose, Escape closes and Tab closes and moves on. A hidden native select carries `name`, `required`, autofill and form reset, so it works in any form.",
+      "description": "Choose one value from a list drawn from the theme, as a form field: label, description, error, `required` and the field height ladder, like NativeSelect, with a list that looks the same on every system. The ARIA select-only combobox pattern: the field keeps focus and points at the active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End open the list on the chosen option; typing opens it on the first match. Inside, the arrows move, Page Up and Page Down jump ten, Home and End jump to the ends, Enter, Space and Alt+Up choose, Escape closes, and Tab chooses and moves on. A hidden native select carries `name`, `required`, autofill and form reset, so it works in any form.",
       "props": [
         {
           "name": "options",
@@ -28,6 +28,46 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the list is open, to control it"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the list starts open"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the list opens or closes"
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that clears the choice"
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Clear selection\"",
+          "description": "The clear button's accessible name"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the choice but won't open or change"
         },
         {
           "name": "placeholder",
@@ -126,6 +166,18 @@
       "kind": "example",
       "description": "A form field with a list drawn from the theme: the chosen value shows in the field.",
       "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await expect(field).toHaveTextContent(\"Indigo\");\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n  },\n}"
+    },
+    {
+      "name": "Clearable",
+      "kind": "example",
+      "description": "A button beside the chevron clears the choice, for an optional field such as a filter.",
+      "code": "{\n  args: { clearable: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Clear selection\" }),\n    );\n    await expect(args.onValueChange).toHaveBeenLastCalledWith(\"\");\n    await expect(field).toHaveFocus();\n    /* Nothing left to clear, so the button goes. */\n    await expect(\n      canvas.queryByRole(\"button\", { name: \"Clear selection\" }),\n    ).toBeNull();\n  },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "Read-only: the choice shows and can be read, but the list won't open.",
+      "code": "{\n  args: { readOnly: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Dye\" });\n    await expect(field).toHaveAttribute(\"aria-readonly\", \"true\");\n    await userEvent.click(field);\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n    field.focus();\n    await userEvent.keyboard(\"{ArrowDown}\");\n    await expect(field).toHaveAttribute(\"aria-expanded\", \"false\");\n    await expect(args.onOpenChange).not.toHaveBeenCalled();\n  },\n}"
     },
     {
       "name": "Placeholder",
@@ -311,6 +363,46 @@
       "name": "OptionsAreAtLeast24Pixels",
       "kind": "behavior",
       "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
+    },
+    {
+      "name": "TabChoosesAndMovesOn",
+      "kind": "behavior",
+      "description": "Tab chooses the active option, then moves on, as the select-only combobox pattern does."
+    },
+    {
+      "name": "AltArrowsOpenAndChoose",
+      "kind": "behavior",
+      "description": "Alt+Down opens the list; Alt+Up chooses the active option and closes it."
+    },
+    {
+      "name": "PageKeysJumpTen",
+      "kind": "behavior",
+      "description": "Page Down and Page Up jump ten options at a time, stopping at the ends."
+    },
+    {
+      "name": "OpenCanBeControlled",
+      "kind": "behavior",
+      "description": "The list's open state can be controlled, and every open and close is reported."
+    },
+    {
+      "name": "ResetToNothingReports",
+      "kind": "behavior",
+      "description": "A reset back to nothing chosen reports `\"\"`, so a controlled owner follows."
+    },
+    {
+      "name": "DisabledWithoutALabelDims",
+      "kind": "behavior",
+      "description": "A disabled field with no label still dims, through the forms layer, so it reads as off."
+    },
+    {
+      "name": "ErrorWithoutAMessage",
+      "kind": "behavior",
+      "description": "`error={true}` marks the field invalid with no empty message to point at."
+    },
+    {
+      "name": "TypingMatchesTextValue",
+      "kind": "behavior",
+      "description": "`textValue` is what typing matches when an option's label holds more than text."
     },
     {
       "name": "RightToLeft",

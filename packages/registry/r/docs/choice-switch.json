@@ -21,14 +21,20 @@
           "name": "value",
           "type": "string",
           "required": false,
+          "description": "The chosen option's value, to control the choice"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
           "default": "The first option's `value`",
-          "description": "The chosen option's `value`. ChoiceSwitch keeps no state of its own, so pass back what `onValueChange` reports."
+          "description": "The option chosen at first, when you don't control the choice"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
-          "required": true,
-          "description": "Called with an option's `value` when it's chosen from its label, the track or the arrow keys."
+          "required": false,
+          "description": "Called with an option's value when it's chosen"
         },
         {
           "name": "name",
@@ -74,7 +80,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Stops both options from being chosen, and takes them out of the Tab order."
+          "description": "Stops both options from being chosen, and takes them out of the Tab order"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps both options focusable and readable but stops the reader changing the choice"
         }
       ],
       "passesThrough": [
@@ -108,6 +121,24 @@
       "code": "{\n  args: { disabled: true, value: \"list\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeDisabled();\n    }\n  },\n}"
     },
     {
+      "name": "Uncontrolled",
+      "kind": "example",
+      "description": "No state of your own: the switch keeps its choice, starting from `defaultValue`.",
+      "code": "{\n  args: { defaultValue: \"list\" },\n}"
+    },
+    {
+      "name": "OneOptionDisabled",
+      "kind": "example",
+      "description": "One option unavailable while the other stays open, such as a view a plan doesn't include.",
+      "code": "{\n  args: {\n    options: [\n      { value: \"grid\", label: \"Grid\" },\n      { value: \"list\", label: \"List\", disabled: true },\n    ],\n  },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A choice the reader can see but not change.",
+      "code": "{\n  args: { readOnly: true, defaultValue: \"list\" },\n}"
+    },
+    {
       "name": "AnnouncedAsARadioGroup",
       "kind": "behavior",
       "description": "It is a choice, not a switch: a named radiogroup with two radios."
@@ -126,6 +157,21 @@
       "name": "ThumbStandsOutFromTheTrack",
       "kind": "behavior",
       "description": "The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on the neutral track and on every tone's fill, in each mode the pass renders."
+    },
+    {
+      "name": "UncontrolledChooses",
+      "kind": "behavior",
+      "description": "Uncontrolled, choosing an option moves the selection and reports it, with no `value` held by the app."
+    },
+    {
+      "name": "ReadOnlyKeepsTheChoice",
+      "kind": "behavior",
+      "description": "A read-only switch keeps its choice when the other label or the track is clicked."
+    },
+    {
+      "name": "ValuesWithSpaces",
+      "kind": "behavior",
+      "description": "Option values with spaces still tie each label to its radio, since ids come from `useId`."
     },
     {
       "name": "RightToLeft",

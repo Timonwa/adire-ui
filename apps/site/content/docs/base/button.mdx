@@ -289,7 +289,12 @@ export default function Toggle() {
   const [bold, setBold] = useState(true);
 
   return (
-    <Button variant="ghost" tone="neutral" pressed={bold} onClick={() => setBold(!bold)}>
+    <Button
+      variant="ghost"
+      tone="neutral"
+      pressed={bold}
+      onClick={() => setBold(!bold)}
+    >
       Bold
     </Button>
   );

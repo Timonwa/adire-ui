@@ -53,6 +53,30 @@
           "description": "The height, padding and text size together, matching Button's heights"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a spinner inside the field while something it depends on loads"
+        },
+        {
+          "name": "loadingPlacement",
+          "type": "InputLoadingPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "The side of the field the spinner shows on"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the outer box holding the label, the input and the hints"
+        },
+        {
           "name": "type",
           "type": "HTMLInputTypeAttribute",
           "required": false,
@@ -111,7 +135,7 @@
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Both lines, when both are given: an error says what went wrong, the hint still says what the rule is. `aria-describedby` points at both.",
-      "code": "{\n  args: {\n    description: \"We never share your email.\",\n    error: \"Enter a valid email address.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/never share/)).toBeVisible();\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Enter a valid email address.\",\n    );\n    const described = canvas\n      .getByRole(\"textbox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+      "code": "{\n  args: {\n    description: \"We never share your email.\",\n    error: \"Enter a valid email address.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/never share/)).toBeVisible();\n    await expect(\n      canvas.getByText(\"Enter a valid email address.\"),\n    ).toBeVisible();\n    /* Described, not live: the app moves focus to the field on submit. */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    const described = canvas\n      .getByRole(\"textbox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
     },
     {
       "name": "Required",
@@ -150,6 +174,18 @@
       "code": "{\n  args: { label: undefined, \"aria-label\": \"Search\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Search\" })).toBeVisible();\n  },\n}"
     },
     {
+      "name": "Loading",
+      "kind": "example",
+      "description": "A spinner at the field's end while the address is checked, as the reader types.",
+      "code": "{\n  args: { loading: true, defaultValue: \"ada@example.com\" },\n}"
+    },
+    {
+      "name": "LoadingAtStart",
+      "kind": "example",
+      "description": "The spinner at the start, in place of an icon there.",
+      "code": "{\n  args: { loading: true, loadingPlacement: \"start\", start: <MailIcon /> },\n}"
+    },
+    {
       "name": "KeyboardReaches",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it."
@@ -168,6 +204,11 @@
       "name": "RefReachesTheInput",
       "kind": "behavior",
       "description": "A ref reaches the input itself, so an app can focus the field after a failed submit."
+    },
+    {
+      "name": "LoadingStaysUsable",
+      "kind": "behavior",
+      "description": "A loading field stays usable: the reader can keep typing, and `aria-busy` says it's busy."
     },
     {
       "name": "RightToLeft",

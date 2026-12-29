@@ -52,7 +52,26 @@
           ],
           "required": false,
           "default": "\"end\"",
-          "description": "The side of the switch the label sits on."
+          "description": "The side of the switch the label sits on"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description; marks the switch invalid"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the switch focusable and readable but stops the reader flipping it"
+        },
+        {
+          "name": "thumbIcon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon inside the thumb, such as a check when on"
         },
         {
           "name": "disabled",
@@ -134,6 +153,24 @@
       "code": "{\n  args: {\n    label: undefined,\n    description: \"Ignored without a visible label.\",\n    \"aria-label\": \"Standalone\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const toggle = canvas.getByRole(\"switch\", { name: \"Standalone\" });\n    await expect(toggle).not.toHaveAttribute(\"aria-describedby\");\n  },\n}"
     },
     {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the label, for a setting that has to be on before the reader goes on.",
+      "code": "{\n  args: {\n    label: \"Share my dye works with buyers\",\n    error: \"Turn this on to list your cloth at the market.\",\n  },\n}"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
+      "code": "{\n  args: { readOnly: true, defaultChecked: true },\n}"
+    },
+    {
+      "name": "ThumbIcon",
+      "kind": "example",
+      "description": "A check inside the thumb, drawn while the switch is on.",
+      "code": "{\n  args: {\n    defaultChecked: true,\n    thumbIcon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"3\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M20 6 9 17l-5-5\" />\n      </svg>\n    ),\n  },\n}"
+    },
+    {
       "name": "KeyboardToggles",
       "kind": "behavior",
       "description": "Space toggles: the switch is a checkbox underneath, so the platform handles it."
@@ -152,6 +189,16 @@
       "name": "HitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A switch with no visible label is under 24px tall at the small sizes, so a label around the track grows the hit area: a press just above or below it still flips it."
+    },
+    {
+      "name": "ReadOnlyKeepsItsState",
+      "kind": "behavior",
+      "description": "A read-only switch stays focusable and keeps its state when clicked, its label clicked or Space pressed, reports no change, and screen readers hear it's read-only."
+    },
+    {
+      "name": "ErrorIsDescribed",
+      "kind": "behavior",
+      "description": "The error reaches the switch as its description and marks it invalid, without a live alert."
     },
     {
       "name": "RightToLeft",

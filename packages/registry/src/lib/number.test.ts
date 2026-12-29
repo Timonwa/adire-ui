@@ -3,7 +3,11 @@ import {
   addDecimals,
   calculateNumberPercentage,
   clampNumber,
+  formatCountWithNoun,
+  formatNumberAsPercent,
   formatNumberWithLocale,
+  parseStringToNumber,
+  roundNumberToDecimal,
   roundNumberToNearest,
 } from "@/lib/utils/number";
 
@@ -79,5 +83,79 @@ describe("matches @timonwa/app-utilities", () => {
   it("gives 0% of a zero total instead of NaN", () => {
     expect(calculateNumberPercentage(0, 0)).toBe(0);
     expect(calculateNumberPercentage(1, 3, { decimals: 1 })).toBe(33.3);
+  });
+});
+
+describe("roundNumberToDecimal", () => {
+  it("rounds half away from zero on the printed decimal", () => {
+    expect(roundNumberToDecimal(1.005, 2)).toBe(1.01);
+    expect(roundNumberToDecimal(-2.345, 2)).toBe(-2.35);
+    expect(roundNumberToDecimal(2.5, 0)).toBe(3);
+  });
+
+  it("is NaN for decimals it can't use", () => {
+    expect(roundNumberToDecimal(1.5, Number.NaN)).toBeNaN();
+  });
+});
+
+describe("formatNumberAsPercent", () => {
+  it("puts the sign where the locale puts it (#175)", () => {
+    expect(formatNumberAsPercent(42)).toBe("42%");
+    expect(formatNumberAsPercent(42, { locale: "tr-TR" })).toBe("%42");
+  });
+
+  it("shows decimals only when asked", () => {
+    expect(formatNumberAsPercent(33.333)).toBe("33%");
+    expect(formatNumberAsPercent(33.333, { maximumFractionDigits: 1 })).toBe(
+      "33.3%",
+    );
+  });
+});
+
+describe("formatCountWithNoun", () => {
+  it("picks the noun by the language's plural rule", () => {
+    const nouns = { one: "result", other: "results" };
+    expect(formatCountWithNoun(1, nouns)).toBe("1 result");
+    expect(formatCountWithNoun(1200, nouns)).toBe("1,200 results");
+  });
+
+  it("uses a language's own forms, falling back to other", () => {
+    const nouns = { one: "wynik", few: "wyniki", other: "wyników" };
+    expect(formatCountWithNoun(3, nouns, "pl-PL")).toBe("3 wyniki");
+    expect(formatCountWithNoun(5, nouns, "pl-PL")).toBe("5 wyników");
+  });
+});
+
+describe("parseStringToNumber", () => {
+  it("reads either decimal mark, a typographic minus and an exponent", () => {
+    expect(parseStringToNumber("1.234,5")).toBe(1234.5);
+    expect(parseStringToNumber("1,234.5")).toBe(1234.5);
+    expect(parseStringToNumber("−5")).toBe(-5);
+    expect(parseStringToNumber("1e3")).toBe(1000);
+  });
+
+  it("reads the marks of a locale when given one", () => {
+    expect(parseStringToNumber("1.500", { locale: "de-DE" })).toBe(1500);
+    expect(parseStringToNumber("1.500")).toBe(1.5);
+    expect(parseStringToNumber("1.234,5", { locale: "de-DE" })).toBe(1234.5);
+    expect(parseStringToNumber("1,5", { locale: "en-US" })).toBe(15);
+    expect(parseStringToNumber("1\u202F234,5", { locale: "fr-FR" })).toBe(
+      1234.5,
+    );
+    expect(parseStringToNumber("1 234,5", { locale: "fr-FR" })).toBe(1234.5);
+  });
+
+  it("is null for text that isn't a number yet", () => {
+    expect(parseStringToNumber("")).toBeNull();
+    expect(parseStringToNumber("-")).toBeNull();
+    expect(parseStringToNumber("1.2.3")).toBeNull();
+  });
+});
+
+describe("formatNumberWithLocale cache", () => {
+  it("gives the same text whether or not the formatter is cached", () => {
+    const first = formatNumberWithLocale(1234.5, { locale: "de-DE" });
+    expect(formatNumberWithLocale(1234.5, { locale: "de-DE" })).toBe(first);
+    expect(first).toBe("1.234,5");
   });
 });

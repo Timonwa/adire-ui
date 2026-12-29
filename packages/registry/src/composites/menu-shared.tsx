@@ -243,7 +243,10 @@ export interface MenuListProps {
   /** Reaches the panel. */
   panelRef?: Ref<HTMLDivElement>;
   /** Attributes for the panel's `<div>`. */
-  panelProps?: Omit<ComponentProps<"div">, "children" | "title" | "onSelect" | "onToggle">;
+  panelProps?: Omit<
+    ComponentProps<"div">,
+    "children" | "title" | "onSelect" | "onToggle"
+  >;
   /** Classes for the panel. */
   className?: string;
 }
@@ -282,14 +285,22 @@ export function MenuList({
   const typed = useRef({ query: "", at: 0 });
   const [activeIndex, setActiveIndex] = useState(0);
   /* The item whose submenu is open, and whether it opened from the keyboard. */
-  const [openSub, setOpenSub] = useState<{ index: number; focus: boolean } | null>(null);
+  const [openSub, setOpenSub] = useState<{
+    index: number;
+    focus: boolean;
+  } | null>(null);
   const sizes = SIZES[size];
 
   /* Read before the anchored panel measures, so a submenu finds its item. */
   useLayoutEffect(() => {
     anchorRef.current = getAnchor();
   });
-  useAnchoredPanel(anchorRef, panelRef, { open, side, align, gap: isSubmenu ? 2 : 6 });
+  useAnchoredPanel(anchorRef, panelRef, {
+    open,
+    side,
+    align,
+    gap: isSubmenu ? 2 : 6,
+  });
 
   const lastIndex = items.length - 1;
   const firstEnabled = Math.max(
@@ -650,4 +661,3 @@ export function MenuList({
     </>
   );
 }
-
