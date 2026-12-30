@@ -1,0 +1,17 @@
+{
+  "name": "astro-sample",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "build": "astro check && astro build"
+  },
+  "dependencies": {
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "5.9.3"
+  }
+}

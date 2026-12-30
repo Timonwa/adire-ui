@@ -59,7 +59,7 @@ The tests run in Node.js with Vitest, from `packages/cli/vitest.config.ts`. They
 - **Installs** go through the `install` option on `init`, `add` and `update`, which records the command instead of running it. `update` takes `releaseRegistry` to serve the merge base.
 - **Back every behavior with a negative check**, such as an edited file that stays unchanged, so a broken plan can't pass (AGENTS.md, Stories and tests).
 
-- **Sample apps:** the built CLI runs automatically against sample apps committed in the repo, one per supported setup, on every pull request.
+- **Sample apps:** `pnpm test:samples` runs the built CLI on a copy of each app in `packages/cli/sample-apps/`: `init`, `add --all`, `theme`, `theme check` and `update`, then the app's own type check and build. Name apps to run only those (`pnpm test:samples vite`). CI runs one job per app on every pull request that affects the CLI or the registry. It installs packages, so it needs the network.
 
 Run them from the repo root:
 

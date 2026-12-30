@@ -28,6 +28,7 @@ jobs:
       everything: ${{ steps.affected.outputs.everything }}
       storybook: ${{ steps.affected.outputs.storybook }}
       cli: ${{ steps.affected.outputs.cli }}
+      samples: ${{ steps.affected.outputs.samples }}
     steps:
       # Checkout must precede the LOCAL composite action — the runner reads it
       # from the workspace, so it does not exist until this step has run.
@@ -158,6 +159,26 @@ jobs:
       - run: pnpm --filter adire-ui test
       - name: The CLI runs
         run: node packages/cli/dist/index.js --version
+
+  # The built CLI and registry in a real app of each kind (packages/cli/sample-apps), one job
+  # each: setup, every component, a theme, then the app's own type check and build.
+  samples:
+    needs: changes
+    if: needs.changes.outputs.samples == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [astro, monorepo, nextjs, react-router, tanstack-start, vite]
+    name: sample app (${{ matrix.app }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec turbo run build --filter=adire-ui-registry
+      - run: pnpm --filter adire-ui test:samples ${{ matrix.app }}
 
   # A reminder: a PR that changes what ships needs a release note.
   changeset:

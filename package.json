@@ -20,6 +20,7 @@
     "check:theme": "turbo run check:theme",
     "test": "turbo run test --concurrency=2",
     "test:passes": "pnpm --filter @adire-ui/storybook test:passes",
+    "test:samples": "turbo run build --filter=adire-ui-registry && pnpm --filter adire-ui test:samples",
     "test:coverage": "turbo run test:coverage",
     "check:quick": "pnpm check:format && turbo run lint typecheck",
     "check:docs": "node scripts/check-docs.mjs",

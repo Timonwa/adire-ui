@@ -1,0 +1,28 @@
+{
+  "name": "react-router-sample",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "build": "react-router typegen && tsc && react-router build"
+  },
+  "dependencies": {
+    "@react-router/node": "8.5.5",
+    "@react-router/serve": "8.5.5",
+    "isbot": "5.1.36",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.5"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.5",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  }
+}
