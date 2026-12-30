@@ -29,9 +29,8 @@ export function ThemePreviewModeScope({ children }: { children: ReactNode }) {
           label="Previews"
           showGroupLabel
           size="xs"
-          tone="neutral"
           /* A floated legend lays out as a box, so "Previews" sits beside the switch and keeps the bar short. */
-          className="[&>legend]:float-start [&>legend]:me-3 [&>legend]:mb-0 [&>legend]:leading-8"
+          className="[&>legend]:float-start [&>legend]:me-3 [&>legend]:mb-0 [&>legend]:leading-8 [&_:checked+label]:text-heading"
         />
       </div>
       {children}

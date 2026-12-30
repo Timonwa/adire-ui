@@ -129,7 +129,7 @@ export function HeroPlayground() {
           label="Variant"
           name="hero-variant"
           size="xs"
-          tone="neutral"
+          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.variant}
           onValueChange={(value) => {
@@ -142,7 +142,7 @@ export function HeroPlayground() {
           label="Tone"
           name="hero-tone"
           size="xs"
-          tone="neutral"
+          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.tone}
           onValueChange={(value) => {
@@ -155,7 +155,7 @@ export function HeroPlayground() {
           label="Size"
           name="hero-size"
           size="xs"
-          tone="neutral"
+          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.size}
           onValueChange={(value) => {

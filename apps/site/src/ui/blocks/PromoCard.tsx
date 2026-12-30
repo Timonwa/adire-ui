@@ -11,7 +11,6 @@ export function PromoCard({ title, children }: PromoCardProps) {
   return (
     <Card
       variant="outline"
-      tone="neutral"
       size="sm"
       radius="xl"
       /* Raised, so it stands out beside the page outline rather than sinking into the page. */
