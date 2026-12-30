@@ -205,7 +205,8 @@ describe("output piped to a command that stops reading", () => {
     const bare = await runClosed("");
     expect(bare.stderr).toMatch(/EPIPE|EOF|ENOTCONN/);
     expect(bare.code).not.toBe(0);
-  });
+    /* Two Node.js processes start here, which passes 5 seconds on a busy computer. */
+  }, 30_000);
 
   it("still reports any other failure", () => {
     let handler: (error: NodeJS.ErrnoException) => void = () => {};
