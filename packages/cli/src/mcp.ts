@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { readConfig, type AdireUiConfig } from "./config.js";
 import { parseScopes } from "./contrast.js";
@@ -12,7 +13,6 @@ import {
   fetchIndex,
   fetchItem,
   NotFoundError,
-  RegistryError,
   recordedName,
   toItemId,
   type RegistryIndexItem,
@@ -142,7 +142,7 @@ const TOOLS = [
   },
 ];
 
-class ToolError extends Error {}
+class ToolError extends UserError {}
 
 interface Context {
   registry: string;
@@ -461,7 +461,7 @@ export async function handleMessage(
       } catch (error) {
         /* A tool's failure goes back to the model as a result it can read and recover from. */
         const text =
-          error instanceof ToolError || error instanceof RegistryError
+          error instanceof UserError
             ? error.message
             : `Adire UI's MCP server failed: ${error instanceof Error ? error.message : String(error)}`;
         return reply({ content: [{ type: "text", text }], isError: true });

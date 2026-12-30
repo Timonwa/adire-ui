@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { readConfig } from "./config.js";
 import {
@@ -22,7 +23,7 @@ export interface TokensOptions {
   dryRun?: boolean;
 }
 
-class TokensError extends Error {}
+class TokensError extends UserError {}
 
 export const DEFAULT_TOKENS_FOLDER = "figma-tokens";
 
@@ -34,7 +35,7 @@ export async function runTokens(
   try {
     return await tokens(options, io);
   } catch (error) {
-    if (error instanceof TokensError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

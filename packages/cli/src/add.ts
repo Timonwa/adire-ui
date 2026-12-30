@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { UserError } from "./errors.js";
 import { type AdireUiConfig, CONFIG_FILE, readConfig } from "./config.js";
 import { detectProject } from "./detect.js";
 import {
@@ -27,7 +28,6 @@ import {
   listComponents,
   recordedName,
   type RegistryIndex,
-  RegistryError,
   resolveItems,
 } from "./registry.js";
 
@@ -43,7 +43,7 @@ export interface AddOptions {
   install?: (command: InstallCommand) => boolean;
 }
 
-class AddError extends Error {}
+class AddError extends UserError {}
 
 /**
  * The folder holding adire-ui.json: the project itself, or — run from an app or the root
@@ -70,7 +70,7 @@ export async function runAdd(options: AddOptions, io: Io): Promise<number> {
   try {
     return await add(options, io);
   } catch (error) {
-    if (error instanceof AddError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

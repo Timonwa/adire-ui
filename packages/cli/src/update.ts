@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot, installDependencies } from "./add.js";
 import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import {
@@ -37,7 +38,7 @@ export interface UpdateOptions {
   releaseRegistry?: (version: string) => string | null;
 }
 
-class UpdateError extends Error {}
+class UpdateError extends UserError {}
 
 /** Runs update; returns the exit code. Everything it says goes through `io`. */
 export async function runUpdate(
@@ -47,7 +48,7 @@ export async function runUpdate(
   try {
     return await update(options, io);
   } catch (error) {
-    if (error instanceof UpdateError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

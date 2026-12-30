@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, readConfig } from "./config.js";
 import {
@@ -12,7 +13,7 @@ import {
 } from "./contrast.js";
 import { listNames } from "./css-clashes.js";
 import type { Io } from "./prompt.js";
-import { RegistryError, chooseRegistry, fetchItem } from "./registry.js";
+import { chooseRegistry, fetchItem } from "./registry.js";
 import { localThemes, themeTarget } from "./theme-file.js";
 
 export interface CheckOptions {
@@ -22,7 +23,7 @@ export interface CheckOptions {
   registry?: string;
 }
 
-class CheckError extends Error {}
+class CheckError extends UserError {}
 
 export { PAIRS, parseScopes, type Pair } from "./contrast.js";
 
@@ -438,7 +439,7 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
     for (const override of overrides) io.log(override);
     return isMissing || isLowContrast ? 1 : 0;
   } catch (error) {
-    if (error instanceof CheckError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

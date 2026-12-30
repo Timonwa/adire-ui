@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { warnContrast } from "./check.js";
 import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
@@ -7,12 +8,7 @@ import { applyWrites, configChange, describePlan } from "./init.js";
 import type { FileChange } from "./install.js";
 import { rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
-import {
-  chooseRegistry,
-  RegistryError,
-  fetchIndex,
-  fetchItem,
-} from "./registry.js";
+import { chooseRegistry, fetchIndex, fetchItem } from "./registry.js";
 import { setActiveTheme } from "./stylesheet.js";
 import {
   PRESET_THEME,
@@ -48,7 +44,7 @@ export async function runTheme(options: ThemeOptions, io: Io): Promise<number> {
   try {
     return await switchTheme(options, io);
   } catch (error) {
-    if (error instanceof ThemeError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

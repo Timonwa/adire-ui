@@ -6,6 +6,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { UserError } from "./errors.js";
 import {
   type AdireUiConfig,
   CONFIG_FILE,
@@ -42,7 +43,6 @@ import {
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
-  RegistryError,
   fetchIndex,
   resolveItems,
   isUrl,
@@ -51,7 +51,6 @@ import {
 import {
   DEFAULT_THEME,
   PRESET_THEME,
-  ThemeError,
   checkThemeName,
   localThemes,
   planPresetTheme,
@@ -93,7 +92,7 @@ export interface Layout {
   lib: AdireUiConfig["lib"];
 }
 
-export class InitError extends Error {}
+export class InitError extends UserError {}
 
 const toPosix = (path: string) => path.split(sep).join("/");
 
@@ -102,11 +101,7 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
   try {
     return await init(options, io);
   } catch (error) {
-    if (
-      error instanceof InitError ||
-      error instanceof ThemeError ||
-      error instanceof RegistryError
-    ) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

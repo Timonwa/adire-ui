@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, readConfig } from "./config.js";
 import { contentFor, targetsFor } from "./install.js";
@@ -7,7 +8,6 @@ import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
   type FetchedItem,
-  RegistryError,
   describeUnknown,
   fetchIndex,
   fetchItems,
@@ -22,7 +22,7 @@ export interface StatusOptions {
   registry?: string;
 }
 
-class StatusError extends Error {}
+class StatusError extends UserError {}
 
 export interface FileStatus {
   /** Relative to adire-ui.json. */
@@ -72,7 +72,7 @@ async function guard(io: Io, run: () => Promise<number>): Promise<number> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof StatusError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

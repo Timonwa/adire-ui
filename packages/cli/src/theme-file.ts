@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
+import { UserError } from "./errors.js";
 import type { AdireUiConfig } from "./config.js";
 import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
 import type { FileChange } from "./install.js";
@@ -11,7 +12,7 @@ export const DEFAULT_THEME = "default";
 export const PRESET_THEME = "custom";
 
 /** A theme problem the user can fix; `init` and `theme` print its message. */
-export class ThemeError extends Error {}
+export class ThemeError extends UserError {}
 
 const THEMES_FOLDER = "src/css/themes/";
 

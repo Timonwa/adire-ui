@@ -1,16 +1,12 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange } from "./init.js";
 import { findImporters, MODE_ITEM } from "./install.js";
 import type { Io } from "./prompt.js";
-import {
-  chooseRegistry,
-  RegistryError,
-  fetchItems,
-  recordedName,
-} from "./registry.js";
+import { chooseRegistry, fetchItems, recordedName } from "./registry.js";
 import { compareItem } from "./status.js";
 
 export interface RemoveOptions {
@@ -23,7 +19,7 @@ export interface RemoveOptions {
   deleteEdited?: boolean;
 }
 
-class RemoveError extends Error {}
+class RemoveError extends UserError {}
 
 /* The item init puts in a server-rendered app's root layout. */
 const MODE_SCRIPT = "theme-mode-script";
@@ -52,7 +48,7 @@ export async function runRemove(
   try {
     return await remove(options, io);
   } catch (error) {
-    if (error instanceof RemoveError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }

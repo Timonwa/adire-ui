@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { UserError } from "./errors.js";
 
 const REPOSITORY = "Timonwa/adire-ui";
 const TAG_PREFIX = "adire-ui-registry@";
@@ -143,7 +144,7 @@ export interface RegistryIndex {
   items: RegistryIndexItem[];
 }
 
-export class RegistryError extends Error {}
+export class RegistryError extends UserError {}
 
 /** The registry answered, and has no such item; any other failure says nothing about the item. */
 export class NotFoundError extends RegistryError {}
