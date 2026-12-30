@@ -1,23 +1,23 @@
 ---
 title: "Start a new React Router app with Adire UI"
 sidebarTitle: "React Router"
-description: "Create a React Router app, set Adire UI up with `init`, add a button and a light and dark toggle, and connect React Router's Link."
+description: "Create a React Router app, set Adire UI up with `init`, then add a button, a light and dark toggle and React Router's Link."
 ---
 
-This page takes you from an empty folder to a React Router app in framework mode that renders Adire UI's components. The app switches between light and dark mode and navigates through React Router's `Link`. You need Node.js 22 or later.
+Go from an empty folder to a React Router app, in framework mode, with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
 
 <Steps>
 <Step>
 
 ### Create the app
 
-Create the app with React Router's own scaffolder. Its default template renders on the server and sets up Tailwind CSS and the `~/*` import alias:
+React Router's default template comes with Tailwind CSS and the `~/*` import alias:
 
 ```bash
 npx create-react-router@latest my-app --yes --install --package-manager npm
 ```
 
-Then move into its folder:
+Move into its folder:
 
 ```bash
 cd my-app
@@ -28,102 +28,84 @@ cd my-app
 
 ### Set Adire UI up
 
-Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
 
 ```bash
 npx adire-ui init
 ```
 
-`init` writes Adire UI's stylesheets and the default theme to `app/adire-ui/`, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the app's folder. Components install to `app/ui/` and helpers to `app/lib/`, imported through the template's `~/` alias. It adds one line to `app/app.css`, after Tailwind CSS's:
-
-```css title="app/app.css"
-@import "tailwindcss";
-@import "./adire-ui/index.css";
-```
-
-It also installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `app/root.tsx`, so the page has its light or dark mode before it paints. It adds `suppressHydrationWarning` to `<html>`, because the script sets an attribute there before React hydrates.
+It writes Adire UI's stylesheets and the default theme to `app/adire-ui/`, and imports them in `app/app.css`. In `app/root.tsx`, it renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints.
 
 </Step>
 <Step>
 
-### Remove the starter's page colors
+### Clear the starter's styles
 
-The template's `app/app.css` has an `html, body` rule with `@apply bg-white dark:bg-gray-950` and a `@media (prefers-color-scheme: dark)` block that sets `color-scheme: dark`. It sits outside any CSS layer, so it wins over Adire UI's page background. Its media query also makes native controls dark whenever the system is dark, even in Adire UI's light mode.
+`init` ends with `Left for you to do`: the template's page background and `color-scheme` replace your theme's. Replace `app/app.css` with this, which keeps the template's Inter font:
 
-Delete that `html, body` rule from `app/app.css`. The template's `@theme` block with its `--font-sans` can stay: it sets your app's font.
+```css title="app/app.css"
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+```
 
 </Step>
 <Step>
 
 ### Add components
 
-Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
+Add a button and a light and dark toggle:
 
 ```bash
 npx adire-ui add button theme-mode-toggle
 ```
 
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `app/ui/` and `app/lib/`, and they're yours to edit.
+
 </Step>
 <Step>
 
-### Wire the providers
+### Add the providers
 
-Add the providers to the `Layout` in `app/root.tsx`, which wraps every route and the error boundary. `ThemeModeProvider` keeps the mode in step for the toggle. `LinkProvider` makes every Adire UI link navigate through React Router's `Link`.
+`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through React Router's `Link`, so following one doesn't reload the page. That `Link` takes `to` where Adire UI passes `href`, so `AppLink` turns one into the other.
 
-Adire UI's `Link` passes `href`, and React Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
+In `app/root.tsx`, add these imports and `AppLink`:
 
 ```tsx title="app/root.tsx"
 import type { ComponentProps } from "react";
-import {
-  Link as RouterLink,
-  Links,
-  Meta,
-  Scripts,
-  ScrollRestoration,
-} from "react-router";
-import "./app.css";
+import { Link as RouterLink } from "react-router";
 import { LinkProvider } from "~/ui/base/link";
 import { ThemeModeProvider } from "~/ui/base/theme-mode-provider";
-import { ThemeModeScript } from "~/ui/base/theme-mode-script";
 
-// Adire UI's Link passes `href`; React Router's Link takes `to`.
 function AppLink({
   href,
   ...props
 }: Omit<ComponentProps<typeof RouterLink>, "to"> & { href: string }) {
   return <RouterLink to={href} {...props} />;
 }
-
-export function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <html suppressHydrationWarning lang="en">
-      <head>
-        <ThemeModeScript />
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <Meta />
-        <Links />
-      </head>
-      <body>
-        <ThemeModeProvider>
-          <LinkProvider component={AppLink}>{children}</LinkProvider>
-        </ThemeModeProvider>
-        <ScrollRestoration />
-        <Scripts />
-      </body>
-    </html>
-  );
-}
 ```
 
-Keep the rest of the file, such as `links`, the default `App` and `ErrorBoundary`, as the template wrote it. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
+Then wrap `children` in `Layout`:
+
+```tsx title="app/root.tsx"
+<body>
+  <ThemeModeProvider>
+    <LinkProvider component={AppLink}>{children}</LinkProvider>
+  </ThemeModeProvider>
+  <ScrollRestoration />
+  <Scripts />
+</body>
+```
 
 </Step>
 <Step>
 
 ### Use the components
 
-Replace the home route's component in `app/routes/home.tsx` with one that uses them:
+Replace the template's home page:
 
 ```tsx title="app/routes/home.tsx"
 import { Button } from "~/ui/base/button";
@@ -131,7 +113,7 @@ import { ThemeModeToggle } from "~/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
-    <main className="flex flex-col gap-4 p-8">
+    <main className="flex flex-col items-start gap-4 p-8">
       <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
@@ -139,26 +121,25 @@ export default function Home() {
 }
 ```
 
-Keep the route's `meta` export if you want its page title.
+`/patterns` stands for a page of your own, so change `href` to one you have. You can delete the `app/welcome/` folder, which nothing imports now.
 
 </Step>
 <Step>
 
 ### Run the app
 
-Start React Router's dev server:
-
 ```bash
 npm run dev
 ```
 
-Open the address it prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light. The button is a link rendered by React Router's `Link`.
+Open the address it prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
 
 </Step>
 </Steps>
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
-- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [init](/docs/cli/init): every option it takes and every message it can stop with.

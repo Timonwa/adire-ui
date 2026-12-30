@@ -4,51 +4,52 @@ sidebarTitle: "Vite"
 description: "Create a Vite React app, let `init` set up Tailwind CSS and the import alias, then add a button and a light and dark toggle."
 ---
 
-This page takes you from an empty folder to a Vite React app that renders Adire UI's components and switches between light and dark mode. A Vite app renders in the browser only, so Adire UI sets the mode with a small script file instead of a component. You need Node.js 22 or later.
+Go from an empty folder to a Vite React app with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
 
 <Steps>
 <Step>
 
 ### Create the app
 
-Create the app with Vite's own scaffolder, from its React and TypeScript template:
+Use Vite's React and TypeScript template:
 
 ```bash
 npm create vite@latest my-app -- --template react-ts --no-interactive
 ```
 
-Then move into its folder and install its dependencies:
+Move into its folder and install its packages:
 
 ```bash
 cd my-app
-```
-
-```bash
 npm install
 ```
-
-The template has no Tailwind CSS and no import alias. `init` adds both in the next step.
 
 </Step>
 <Step>
 
 ### Set Adire UI up
 
-Run [`init`](/docs/cli/init). It lists every file it plans to create or change and the packages it installs, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
 
 ```bash
 npx adire-ui init
 ```
 
-`init` makes these changes:
+The template has no Tailwind CSS and no import alias, so `init` adds both:
 
-- **Tailwind CSS:** it installs `tailwindcss` and `@tailwindcss/vite`, and adds `tailwindcss()` to the plugins in `vite.config.ts`.
-- **The import alias:** it adds `"@/*": ["./src/*"]` to `paths` in `tsconfig.app.json`, and `resolve: { tsconfigPaths: true }` to `vite.config.ts`, so Vite reads the same alias.
-- **Adire UI's stylesheets:** it writes them and the default theme to `src/adire-ui/`, and puts two lines at the top of `src/index.css`.
-- **Modes:** it copies `adire-ui-mode.js` into `public/` and loads it first in the `<head>` of `index.html`. The script sets the light or dark mode before the page paints.
-- **adire-ui.json:** it records your folders, aliases and theme in [`adire-ui.json`](/docs/cli/adire-ui-json).
+- **Tailwind CSS:** installs it with its Vite plugin, and adds the plugin to `vite.config.ts`.
+- **The `@/*` alias:** adds it to `tsconfig.app.json`, and tells Vite to read it from there.
+- **Adire UI's stylesheets:** writes them and the default theme to `src/adire-ui/`, and imports them in `src/index.css`.
+- **Light and dark mode:** adds `public/adire-ui-mode.js` and loads it in `index.html`. It sets the mode before the page paints.
 
-The top of `src/index.css` then reads:
+</Step>
+<Step>
+
+### Clear the starter's styles
+
+The template's `src/index.css` styles its demo page. It also sets `--bg`, `--text`, `--border` and `--accent`, which your theme uses too. The template's values come later, so they'd replace your theme's in every component. That's what `init` lists under `Left for you to do`.
+
+Replace the whole file with the two imports:
 
 ```css title="src/index.css"
 @import "tailwindcss";
@@ -58,31 +59,22 @@ The top of `src/index.css` then reads:
 </Step>
 <Step>
 
-### Remove the starter's color variables
-
-The template's `src/index.css` declares a `:root` block with `--text`, `--bg`, `--border` and `--accent`, and a copy inside `@media (prefers-color-scheme: dark)`. Adire UI's theme uses the same variable names, and the template's rules come later in the stylesheet, so their values win. Every Adire UI component would show the template's colors instead of your theme's, in light and dark mode.
-
-Delete the `:root` block and its `prefers-color-scheme: dark` copy from `src/index.css`. Keep the two `@import` lines at the top.
-
-</Step>
-<Step>
-
 ### Add components
 
-Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
+Add a button and a light and dark toggle:
 
 ```bash
 npx adire-ui add button theme-mode-toggle
 ```
 
-The files go to `src/ui/base/`, `src/ui/composites/` and `src/lib/utils/`.
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
 
 </Step>
 <Step>
 
-### Wrap the app in ThemeModeProvider
+### Add the provider
 
-`adire-ui-mode.js` sets the mode before the first paint, and `ThemeModeProvider` keeps it in step when the reader changes it. Wrap the app in `src/main.tsx`:
+`ThemeModeProvider` lets the toggle change the mode. Wrap the app in it:
 
 ```tsx title="src/main.tsx"
 import { StrictMode } from "react";
@@ -105,45 +97,41 @@ createRoot(document.getElementById("root")!).render(
 
 ### Use the components
 
-Replace `src/App.tsx` with a page that uses them:
+Replace the template's demo page:
 
 ```tsx title="src/App.tsx"
 import { Button } from "@/ui/base/button";
 import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
-function App() {
+export default function App() {
   return (
-    <main className="flex flex-col gap-4 p-8">
+    <main className="flex flex-col items-start gap-4 p-8">
       <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
   );
 }
-
-export default App;
 ```
 
-Any stylesheet the template kept for its demo page, such as `src/App.css`, styles only that page. Delete it once nothing imports it.
+`/patterns` stands for a page of your own, so change `href` to one you have. You can delete `src/App.css`, which nothing imports now.
 
 </Step>
 <Step>
 
 ### Run the app
 
-Start Vite's dev server:
-
 ```bash
 npm run dev
 ```
 
-Open the address Vite prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light.
+Open the address Vite prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
 
 </Step>
 </Steps>
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
-- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and how `adire-ui-mode.js` keeps the reader's choice.
-- [Images](/docs/guides/images) covers Adire UI's `Image`, with your own image component or without one.
-- [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Connect your router](/docs/guides/connect-your-router): if you add a router, send Adire UI's links through it.
+- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
