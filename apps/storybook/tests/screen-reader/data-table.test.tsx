@@ -48,10 +48,10 @@ it("reads the table by its caption, then its column headers and each row's heade
     "end of row, Palette Author Installs Status",
     "end of rowgroup",
     "rowgroup",
-    "row, Indigo Wax Ada Lovelace 24,000 published",
+    "row, Indigo Wax Adeola Lawal 24,000 published",
   ]);
   await expect(phrases).toContain("rowheader, Indigo Wax");
-  await expect(phrases).toContain("cell, Ada Lovelace");
+  await expect(phrases).toContain("cell, Adeola Lawal");
 });
 
 it("reads the range, then the pages by name", async () => {

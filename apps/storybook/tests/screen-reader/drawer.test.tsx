@@ -40,7 +40,7 @@ it("reads the drawer named by its heading and described, then its body as a regi
         description="Twelve swatches, published in March."
         onOpenChange={() => {}}
       >
-        <p>Ada Lovelace dyed this set.</p>
+        <p>Adeola Lawal dyed this set.</p>
       </Drawer>,
     ),
   ).resolves.toEqual([
@@ -52,7 +52,7 @@ it("reads the drawer named by its heading and described, then its body as a regi
     "button, Close",
     "region, Indigo Wax",
     "paragraph",
-    "Ada Lovelace dyed this set.",
+    "Adeola Lawal dyed this set.",
     "end of paragraph",
     "end of region, Indigo Wax",
     "paragraph",

@@ -56,7 +56,7 @@
       ]
     }
   ],
-  "setup": "import {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\n\nconst ORDER = [\n  { term: \"Dyer\", description: \"Ada Lovelace\" },\n  { term: \"Cloth\", description: \"Indigo wax, 4 yards\" },\n  { term: \"Market\", description: \"Night market, stall 12\" },\n];",
+  "setup": "import {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\n\nconst ORDER = [\n  { term: \"Dyer\", description: \"Adeola Lawal\" },\n  { term: \"Cloth\", description: \"Indigo wax, 4 yards\" },\n  { term: \"Market\", description: \"Night market, stall 12\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -80,7 +80,7 @@
       "name": "FromParts",
       "kind": "example",
       "description": "Built from `DescriptionListItem`s, for a description that holds more than text.",
-      "code": "<DescriptionList>\n  <DescriptionListItem term=\"Dyer\">Ada Lovelace</DescriptionListItem>\n  <DescriptionListItem term=\"Colors\">\n    <span>Indigo</span>, <span>kola nut</span>\n  </DescriptionListItem>\n</DescriptionList>"
+      "code": "<DescriptionList>\n  <DescriptionListItem term=\"Dyer\">Adeola Lawal</DescriptionListItem>\n  <DescriptionListItem term=\"Colors\">\n    <span>Indigo</span>, <span>kola nut</span>\n  </DescriptionListItem>\n</DescriptionList>"
     },
     {
       "name": "TermsAndDescriptionsPair",

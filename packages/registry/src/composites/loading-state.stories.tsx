@@ -216,7 +216,7 @@ export const OverContent: Story = {
     <LoadingState {...args}>
       <div className="grid gap-4 rounded-lg border border-border p-6">
         <Input label="Pattern name" defaultValue="Night market" />
-        <Input label="Dyer" defaultValue="Ada Lovelace" />
+        <Input label="Dyer" defaultValue="Adeola Lawal" />
         <Button>Save pattern</Button>
       </div>
     </LoadingState>

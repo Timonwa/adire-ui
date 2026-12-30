@@ -150,7 +150,7 @@ export const Removable: Story = {
 /** Leading icon or avatar. */
 export const WithStartContent: Story = {
   args: {
-    children: "Ada Lovelace",
+    children: "Adeola Lawal",
     tone: "neutral",
     start: (
       <svg viewBox="0 0 24 24" fill="currentColor">

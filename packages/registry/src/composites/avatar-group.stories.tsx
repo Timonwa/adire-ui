@@ -16,12 +16,12 @@ const portrait = (from: string, to: string) =>
   );
 
 const PEOPLE: AvatarGroupPerson[] = [
-  { name: "Ada Lovelace", src: portrait("#c9b3d1", "#7c5b83") },
-  { name: "Grace Hopper", src: portrait("#b3c6d1", "#2f5f7c") },
-  { name: "Katherine Johnson" },
-  { name: "Annie Easley", src: portrait("#d1c2b3", "#7c5f2f") },
-  { name: "Mary Jackson" },
-  { name: "Dorothy Vaughan" },
+  { name: "Adeola Lawal", src: portrait("#c9b3d1", "#7c5b83") },
+  { name: "Gbemi Haruna", src: portrait("#b3c6d1", "#2f5f7c") },
+  { name: "Kemi Jimoh" },
+  { name: "Amaka Eze", src: portrait("#d1c2b3", "#7c5f2f") },
+  { name: "Musa Jibril" },
+  { name: "Dumisani Vilakazi" },
 ];
 
 const meta = {
@@ -216,9 +216,9 @@ export const NamesAreAnnounced: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Ada Lovelace")).toBeVisible();
-    /* Katherine has no image, so her initials carry the name instead. */
-    await expect(canvas.getByLabelText("Katherine Johnson")).toBeVisible();
+    await expect(canvas.getByAltText("Adeola Lawal")).toBeVisible();
+    /* Kemi has no image, so the initials carry the name instead. */
+    await expect(canvas.getByLabelText("Kemi Jimoh")).toBeVisible();
   },
 };
 
@@ -253,14 +253,14 @@ export const CountNamesTheHidden: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText("2 more: Mary Jackson, Dorothy Vaughan"),
+      canvas.getByText("2 more: Musa Jibril, Dumisani Vilakazi"),
     ).toBeInTheDocument();
     const count = canvasElement.querySelector(
       '[data-slot="avatar-group-count"]',
     );
     await expect(count).toHaveAttribute(
       "title",
-      "Mary Jackson, Dorothy Vaughan",
+      "Musa Jibril, Dumisani Vilakazi",
     );
   },
 };
@@ -272,7 +272,7 @@ export const NegativeMaxShowsNone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("6 more")).toBeInTheDocument();
-    await expect(canvas.queryByAltText("Ada Lovelace")).toBeNull();
+    await expect(canvas.queryByAltText("Adeola Lawal")).toBeNull();
   },
 };
 

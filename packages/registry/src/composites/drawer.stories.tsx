@@ -27,7 +27,7 @@ function Details() {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
       {[
-        ["Author", "Ada Lovelace"],
+        ["Author", "Adeola Lawal"],
         ["Installs", "24,000"],
         ["Swatches", "12"],
         ["Published", "4 March 2026"],
@@ -48,7 +48,7 @@ function Details() {
 function Fields() {
   return (
     <div className="flex flex-col gap-3">
-      <Input label="Author" placeholder="Ada Lovelace" />
+      <Input label="Author" placeholder="Adeola Lawal" />
       <Input label="Minimum installs" placeholder="1,000" />
       <Input label="Published after" placeholder="2026-01-01" />
       <Input label="Swatches" placeholder="12" />

@@ -7,7 +7,7 @@ import {
 } from "@/ui/base/description-list";
 
 const ORDER = [
-  { term: "Dyer", description: "Ada Lovelace" },
+  { term: "Dyer", description: "Adeola Lawal" },
   { term: "Cloth", description: "Indigo wax, 4 yards" },
   { term: "Market", description: "Night market, stall 12" },
 ];
@@ -55,7 +55,7 @@ export const FromParts: Story = {
   args: { items: undefined },
   render: (args) => (
     <DescriptionList {...args}>
-      <DescriptionListItem term="Dyer">Ada Lovelace</DescriptionListItem>
+      <DescriptionListItem term="Dyer">Adeola Lawal</DescriptionListItem>
       <DescriptionListItem term="Colors">
         <span>Indigo</span>, <span>kola nut</span>
       </DescriptionListItem>
@@ -73,7 +73,7 @@ export const TermsAndDescriptionsPair: Story = {
     await expect(terms).toHaveLength(3);
     await expect(details).toHaveLength(3);
     await expect(terms[0]).toHaveTextContent("Dyer");
-    await expect(details[0]).toHaveTextContent("Ada Lovelace");
+    await expect(details[0]).toHaveTextContent("Adeola Lawal");
   },
 };
 

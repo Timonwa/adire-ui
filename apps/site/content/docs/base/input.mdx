@@ -80,9 +80,9 @@ export default function ErrorMessage() {
       <Input
         label="Email"
         type="email"
-        defaultValue="ada.lovelace"
+        defaultValue="adeola.lawal"
         description="We send the dye works' price list here."
-        error="Enter an email address with an @, such as ada@example.com."
+        error="Enter an email address with an @, such as adeola@example.com."
       />
     </div>
   );
@@ -122,7 +122,7 @@ export default function StartAndEnd() {
     <div className="grid w-full max-w-sm gap-4">
       <Input label="Email" type="email" start={<Mail />} />
       <Input label="Price" type="number" placeholder="0.00" start="$" />
-      <Input label="Shop address" placeholder="ada-dye-works" end=".com" />
+      <Input label="Shop address" placeholder="adeola-dye-works" end=".com" />
     </div>
   );
 }
@@ -140,7 +140,7 @@ import { Input } from "@/ui/base/input";
 export default function CheckingName() {
   return (
     <div className="w-full max-w-sm">
-      <Input label="Shop name" defaultValue="ada-dye-works" loading />
+      <Input label="Shop name" defaultValue="adeola-dye-works" loading />
     </div>
   );
 }

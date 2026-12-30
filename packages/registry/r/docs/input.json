@@ -154,7 +154,7 @@
       "name": "ReadOnly",
       "kind": "example",
       "description": "Read-only, not disabled: the value still reaches the form and stays reachable by Tab and selectable for copying. Reach for it when a field is derived rather than locked.",
-      "code": "<Input label=\"Email\" readOnly defaultValue=\"ada@example.com\" />"
+      "code": "<Input label=\"Email\" readOnly defaultValue=\"adeola@example.com\" />"
     },
     {
       "name": "WithStartAndEndContent",
@@ -184,7 +184,7 @@
       "name": "Loading",
       "kind": "example",
       "description": "A spinner at the field's end while the address is checked, as the reader types.",
-      "code": "<Input label=\"Email\" loading defaultValue=\"ada@example.com\" />"
+      "code": "<Input label=\"Email\" loading defaultValue=\"adeola@example.com\" />"
     },
     {
       "name": "LoadingAtStart",

@@ -64,7 +64,7 @@
       "name": "Dots",
       "kind": "example",
       "description": "Dated events with a small dot each, such as a dye works' year.",
-      "code": "<Timeline aria-label=\"Ada's dye works\" marker=\"dot\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03\">\n      March 2026\n    </time>\n    <p className=\"font-semibold text-heading\">Opened at the night market</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-07\">\n      July 2026\n    </time>\n    <p className=\"font-semibold text-heading\">First indigo harvest</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-11\">\n      November 2026\n    </time>\n    <p className=\"font-semibold text-heading\">A second stall</p>\n  </TimelineItem>\n</Timeline>"
+      "code": "<Timeline aria-label=\"Adeola's dye works\" marker=\"dot\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03\">\n      March 2026\n    </time>\n    <p className=\"font-semibold text-heading\">Opened at the night market</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-07\">\n      July 2026\n    </time>\n    <p className=\"font-semibold text-heading\">First indigo harvest</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-11\">\n      November 2026\n    </time>\n    <p className=\"font-semibold text-heading\">A second stall</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "name": "WithIcons",

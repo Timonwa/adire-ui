@@ -26,7 +26,7 @@ const FONTS = [
   ["font-mono", "Codes, ids, amounts that must line up"],
 ] as const;
 
-const SAMPLE = "Indigo Wax, twelve swatches by Ada Lovelace";
+const SAMPLE = "Indigo Wax, twelve swatches by Adeola Lawal";
 
 function TypeStep({ step }: { step: (typeof TYPE_STEPS)[number] }) {
   const [ref, size] = useResolvedStyle<HTMLParagraphElement>("font-size");

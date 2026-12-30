@@ -33,7 +33,7 @@ const DEEP: BreadcrumbEntry[] = [
   { label: "Markets", href: "/markets" },
   { label: "Abeokuta", href: "/markets/abeokuta" },
   { label: "Dyers", href: "/markets/abeokuta/dyers" },
-  { label: "Ada Lovelace", href: "/markets/abeokuta/dyers/ada-lovelace" },
+  { label: "Adeola Lawal", href: "/markets/abeokuta/dyers/adeola-lawal" },
   { label: "Moon and stars" },
 ];
 

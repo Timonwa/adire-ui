@@ -120,7 +120,7 @@ const meta = {
     return (
       <Popover {...args} open={open} onOpenChange={setOpen}>
         <div className="flex flex-col gap-2">
-          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           <Button size="sm" onClick={() => setOpen(false)}>
             Apply
           </Button>
@@ -139,7 +139,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   render: (args) => (
-    <Popover {...args}>Patterns by Ada Lovelace, newest first.</Popover>
+    <Popover {...args}>Patterns by Adeola Lawal, newest first.</Popover>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -198,7 +198,7 @@ export const Sides: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -236,7 +236,7 @@ export const Aligns: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -266,7 +266,7 @@ export const Radii: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -297,7 +297,7 @@ export const Sizes: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -316,7 +316,7 @@ export const PageBehindStaysUsable: Story = {
     return (
       <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
         <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
         </Popover>
         <Button
           variant="ghost"
@@ -349,7 +349,7 @@ export const Uncontrolled: Story = {
       defaultOpen
       trigger={
         <Button variant="outline" tone="neutral">
-          Ada Lovelace
+          Adeola Lawal
         </Button>
       }
     >
@@ -367,7 +367,7 @@ export const OpenOnHover: Story = {
       arrow
       trigger={
         <Button variant="outline" tone="neutral">
-          Ada Lovelace
+          Adeola Lawal
         </Button>
       }
     >
@@ -435,7 +435,7 @@ export const TabbingOutCloses: Story = {
     return (
       <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
         <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
         </Popover>
         <Button variant="ghost" tone="neutral">
           Next on the page
@@ -587,7 +587,7 @@ export const FitsANarrowScreen: Story = {
     const [open, setOpen] = useState(false);
     return (
       <Popover {...args} size="3xl" open={open} onOpenChange={setOpen}>
-        <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+        <Input label="Author" placeholder="Adeola Lawal" size="sm" />
       </Popover>
     );
   },
@@ -617,7 +617,7 @@ export const HoverOpensAndCloses: Story = {
       closeDelay={50}
       trigger={
         <Button variant="outline" tone="neutral">
-          Ada Lovelace
+          Adeola Lawal
         </Button>
       }
     >
@@ -626,7 +626,7 @@ export const HoverOpensAndCloses: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Ada Lovelace" });
+    const trigger = canvas.getByRole("button", { name: "Adeola Lawal" });
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.hover(trigger);
     await waitFor(() =>
@@ -647,7 +647,7 @@ export const HoverAloneOpensNothing: Story = {
       label="Dyer"
       trigger={
         <Button variant="outline" tone="neutral">
-          Ada Lovelace
+          Adeola Lawal
         </Button>
       }
     >
@@ -656,7 +656,7 @@ export const HoverAloneOpensNothing: Story = {
   ),
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole("button", {
-      name: "Ada Lovelace",
+      name: "Adeola Lawal",
     });
     await userEvent.hover(trigger);
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -672,7 +672,7 @@ export const UncontrolledTogglesItself: Story = {
       label="Dyer"
       trigger={
         <Button variant="outline" tone="neutral">
-          Ada Lovelace
+          Adeola Lawal
         </Button>
       }
     >
@@ -681,7 +681,7 @@ export const UncontrolledTogglesItself: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Ada Lovelace" });
+    const trigger = canvas.getByRole("button", { name: "Adeola Lawal" });
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(trigger);
@@ -770,7 +770,7 @@ export const RightToLeft: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Ada Lovelace" size="sm" />
+            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>

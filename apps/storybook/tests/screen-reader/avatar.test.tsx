@@ -36,15 +36,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads an initials avatar as an image named by the person", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "image, Ada Lovelace",
+    "image, Adeola Lawal",
     "AL",
-    "end of image, Ada Lovelace",
+    "end of image, Adeola Lawal",
   ]);
 });
 
 it("reads a photo by its alt, which defaults to the name", async () => {
   await expect(readStory(<WithImage />)).resolves.toEqual([
-    "image, Ada Lovelace",
+    "image, Adeola Lawal",
   ]);
 });
 
@@ -56,7 +56,7 @@ it("names a silhouette with no name by its fallback label", async () => {
 
 it("keeps the name when the photo fails", async () => {
   await expect(readStory(<BrokenImageFallsBack />)).resolves.toEqual([
-    "image, Grace Hopper",
+    "image, Gbemi Haruna",
   ]);
 });
 

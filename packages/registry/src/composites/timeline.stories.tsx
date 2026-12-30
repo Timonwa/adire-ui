@@ -73,7 +73,7 @@ export const Default: Story = {};
 
 /** Dated events with a small dot each, such as a dye works' year. */
 export const Dots: Story = {
-  args: { marker: "dot", "aria-label": "Ada's dye works" },
+  args: { marker: "dot", "aria-label": "Adeola's dye works" },
   render: (args) => (
     <Timeline {...args}>
       <TimelineItem>

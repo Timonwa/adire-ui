@@ -11,12 +11,12 @@ export default function Dyers() {
     <AvatarGroup
       label="Dyers at the workshop"
       people={[
-        { name: "Ada Lovelace" },
-        { name: "Grace Hopper" },
-        { name: "Katherine Johnson" },
-        { name: "Mary Jackson" },
-        { name: "Dorothy Vaughan" },
-        { name: "Annie Easley" },
+        { name: "Adeola Lawal" },
+        { name: "Gbemi Haruna" },
+        { name: "Kemi Jimoh" },
+        { name: "Musa Jibril" },
+        { name: "Dumisani Vilakazi" },
+        { name: "Amaka Eze" },
       ]}
     />
   );
@@ -40,7 +40,7 @@ Pass the people, each with a `name`. `label` names the list for screen readers, 
 ```tsx
 <AvatarGroup
   label="Dyers at the workshop"
-  people={[{ name: "Ada Lovelace" }, { name: "Grace Hopper" }]}
+  people={[{ name: "Adeola Lawal" }, { name: "Gbemi Haruna" }]}
 />
 ```
 
@@ -63,10 +63,10 @@ Use AvatarGroup to show who's part of something in a small space, such as the pe
 import { AvatarGroup } from "@/ui/composites/avatar-group";
 
 const people = [
-  { name: "Ada Lovelace" },
-  { name: "Grace Hopper" },
-  { name: "Katherine Johnson" },
-  { name: "Mary Jackson" },
+  { name: "Adeola Lawal" },
+  { name: "Gbemi Haruna" },
+  { name: "Kemi Jimoh" },
+  { name: "Musa Jibril" },
 ];
 
 export default function TwoFaces() {
@@ -87,10 +87,10 @@ export default function SignUps() {
       label="Signed up for the workshop"
       total={48}
       people={[
-        { name: "Ada Lovelace" },
-        { name: "Grace Hopper" },
-        { name: "Katherine Johnson" },
-        { name: "Mary Jackson" },
+        { name: "Adeola Lawal" },
+        { name: "Gbemi Haruna" },
+        { name: "Kemi Jimoh" },
+        { name: "Musa Jibril" },
       ]}
     />
   );
@@ -99,7 +99,7 @@ export default function SignUps() {
 
 ### Name the people in the count
 
-`showRemainingNames` adds the hidden people's names to the count. They show as a tooltip on hover, and screen readers hear them after the number, such as "2 more: Mary Jackson, Dorothy Vaughan". Only names you passed in `people` can be listed:
+`showRemainingNames` adds the hidden people's names to the count. They show as a tooltip on hover, and screen readers hear them after the number, such as "2 more: Musa Jibril, Dumisani Vilakazi". Only names you passed in `people` can be listed:
 
 ```tsx preview
 import { AvatarGroup } from "@/ui/composites/avatar-group";
@@ -111,10 +111,10 @@ export default function NamedCount() {
       maxVisible={2}
       showRemainingNames
       people={[
-        { name: "Ada Lovelace" },
-        { name: "Grace Hopper" },
-        { name: "Mary Jackson" },
-        { name: "Dorothy Vaughan" },
+        { name: "Adeola Lawal" },
+        { name: "Gbemi Haruna" },
+        { name: "Musa Jibril" },
+        { name: "Dumisani Vilakazi" },
       ]}
     />
   );
@@ -141,9 +141,9 @@ export default function NamedCount() {
 import { AvatarGroup } from "@/ui/composites/avatar-group";
 
 const people = [
-  { name: "Ada Lovelace" },
-  { name: "Grace Hopper" },
-  { name: "Katherine Johnson" },
+  { name: "Adeola Lawal" },
+  { name: "Gbemi Haruna" },
+  { name: "Kemi Jimoh" },
 ];
 
 export default function Looks() {

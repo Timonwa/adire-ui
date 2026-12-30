@@ -126,12 +126,12 @@ export const Grouped: Story = {
     children: (
       <>
         <optgroup label="Dyers">
-          <option value="ada">Ada</option>
-          <option value="grace">Grace</option>
+          <option value="adeola">Adeola</option>
+          <option value="gbemi">Gbemi</option>
         </optgroup>
         <optgroup label="Curators">
-          <option value="alan">Alan</option>
-          <option value="kat">Katherine</option>
+          <option value="amina">Amina</option>
+          <option value="kemi">Kemi</option>
         </optgroup>
       </>
     ),
