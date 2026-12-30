@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Rating } from "@/ui/composites/rating";
 import { SIZES } from "@/lib/utils/scales";
@@ -189,6 +189,41 @@ export const FormsSendTheRating: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^4$/,
     );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Rating {...args} name="choice" defaultValue={2} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const star = (name: string) => canvas.getByRole("radio", { name });
+    /* The stars are drawn from the rating, so they have to follow the radios back. */
+    const filled = () =>
+      canvasElement.querySelectorAll(
+        '[data-slot="rating-star"] .text-warning-text',
+      ).length;
+    await userEvent.click(star("4 stars"));
+    await userEvent.unhover(star("4 stars"));
+    await expect(sent()).toEqual(["4"]);
+    await expect(star("4 stars")).toBeChecked();
+    await expect(filled()).toBe(4);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["2"]));
+    await waitFor(() => expect(star("2 stars")).toBeChecked());
+    await waitFor(() => expect(filled()).toBe(2));
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(2));
   },
 };
 

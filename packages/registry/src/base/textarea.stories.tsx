@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { TEXTAREA_RESIZES, Textarea } from "@/ui/base/textarea";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -286,6 +286,39 @@ export const StatesCountFollowsTheAppsValue: Story = {
       canvas.getByRole("button", { name: "Use a template" }),
     );
     await expect(canvas.getByText("12/40")).toBeVisible();
+  },
+};
+
+/** A form reset puts the text back to where it started, and the count and the height with it. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Textarea
+        {...args}
+        showCount
+        autoGrow
+        maxLength={400}
+        defaultValue="Indigo"
+      />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    const count = canvasElement.querySelector('[data-slot="textarea-count"]');
+    const height = field.offsetHeight;
+    await userEvent.type(field, "{Enter}{Enter}{Enter}{Enter}{Enter}wax");
+    await expect(count).toHaveTextContent("14");
+    await expect(field.offsetHeight).toBeGreaterThan(height);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(count).toHaveTextContent(/^6\D/));
+    await waitFor(() => expect(field).toHaveValue("Indigo"));
+    await waitFor(() => expect(field.offsetHeight).toBe(height));
   },
 };
 

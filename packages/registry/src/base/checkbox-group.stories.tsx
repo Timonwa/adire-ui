@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
   CHECKBOX_GROUP_ORIENTATIONS,
@@ -213,6 +213,42 @@ export const FormsSendEveryTickedValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       "indigo,kola",
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <CheckboxGroup
+        {...args}
+        name="choice"
+        selectAllLabel="Every dye"
+        defaultValue={["indigo"]}
+      />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const box = (name: string) => canvas.getByRole("checkbox", { name });
+    await userEvent.click(box("Every dye"));
+    await expect(sent()).toEqual(["indigo", "camwood", "kola"]);
+    await expect(box("Kola nut")).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["indigo"]));
+    await waitFor(() => expect(box("Indigo")).toBeChecked());
+    await waitFor(() => expect(box("Kola nut")).not.toBeChecked());
+    await waitFor(() => expect(box("Every dye")).toBePartiallyChecked());
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(["indigo"]),
     );
   },
 };

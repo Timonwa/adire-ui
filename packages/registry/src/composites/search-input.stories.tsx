@@ -1,6 +1,6 @@
 import { createRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   SearchInput,
   type SearchInputProps,
@@ -245,11 +245,10 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field. */
 export const CustomClasses: Story = {
   args: {
     className: "rounded-full",
-    wrapperClassName: "rounded-md bg-bg-subtle p-3",
   },
 };
 
@@ -383,6 +382,33 @@ export const FocusStaysWhenLoadingStarts: Story = {
     await expect(
       canvas.getByRole("button", { name: "Clear search" }),
     ).toHaveFocus();
+  },
+};
+
+/** A form reset empties the text, and the clear button goes with it. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <SearchInput {...args} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox", { name: "Search" });
+    await userEvent.type(field, "indigo");
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("button", { name: "Clear search" })).toBeNull(),
+    );
+    await waitFor(() => expect(field).toHaveValue(""));
   },
 };
 

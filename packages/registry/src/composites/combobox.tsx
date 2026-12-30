@@ -20,13 +20,15 @@ import {
   type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import {
   ListOption,
   OPTION_PADDING,
   flattenOptions,
   getOptionText,
   isOptionGroup,
+  firstEnabledOption,
+  lastEnabledOption,
   moveActiveOption,
   scrollOptionIntoView,
   type ListOptionSlots,
@@ -272,6 +274,7 @@ export function Combobox(props: ComboboxProps) {
         if (props.multiple === true) props.onValueChange?.(next);
         else props.onValueChange?.(next[0] ?? "");
       },
+      resetWith: inputRef,
     },
   );
   const [text, setText] = useControllableState(inputValueProp, {
@@ -292,10 +295,11 @@ export function Combobox(props: ComboboxProps) {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const query = narrowing ? text.trim() : "";
-  const shown =
-    filter === false || query === ""
+  const narrow = (typed: string) =>
+    filter === false || typed === ""
       ? [...options]
-      : filterOptions(options, (option) => filter(option, query));
+      : filterOptions(options, (option) => filter(option, typed));
+  const shown = narrow(query);
   const hasExact = all.some(
     (item) =>
       getOptionText(item).toLocaleLowerCase() === query.toLocaleLowerCase(),
@@ -340,6 +344,16 @@ export function Combobox(props: ComboboxProps) {
     if (settled !== text) setText(settled);
   };
 
+  const [firstChosen] = useState(chosen);
+  useFormReset(inputRef, () => {
+    close();
+    settleText(
+      props.value === undefined
+        ? (toList(props.defaultValue) ?? [])
+        : firstChosen,
+    );
+  });
+
   const choose = (index: number) => {
     const item = items[index];
     if (!item || item.disabled) return;
@@ -375,7 +389,11 @@ export function Combobox(props: ComboboxProps) {
         if (!event.altKey) {
           const at = items.findIndex((item) => chosen.includes(item.value));
           setActiveIndex(
-            at !== -1 ? at : event.key === "ArrowUp" ? items.length - 1 : 0,
+            at !== -1
+              ? at
+              : event.key === "ArrowUp"
+                ? lastEnabledOption(items)
+                : firstEnabledOption(items),
           );
         }
         return;
@@ -544,7 +562,13 @@ export function Combobox(props: ComboboxProps) {
             setText(event.target.value);
             setNarrowing(true);
             openList();
-            setActiveIndex(event.target.value.trim() === "" ? -1 : 0);
+            const typed = event.target.value.trim();
+            const matches = flattenOptions(narrow(typed));
+            const first = firstEnabledOption(matches);
+            /* With no match to choose, the "Add" option is next, if there is one. */
+            setActiveIndex(
+              typed === "" ? -1 : first !== -1 ? first : matches.length,
+            );
           }}
           onFocus={onFocus}
           onClick={() => {

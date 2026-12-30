@@ -285,7 +285,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way.",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -348,7 +348,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "Shows a person's photo, their initials or a silhouette. The initials take a color picked from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials. With href, it's a link, such as to a profile.",
+      "description": "Shows a person's photo, their initials or a silhouette. The initials take a color made from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials. With href, it's a link, such as to a profile.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/image",
@@ -415,7 +415,8 @@
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -514,8 +515,10 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -649,6 +652,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -704,7 +708,8 @@
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1520,6 +1525,7 @@
         "@adire-ui/icon-button",
         "@adire-ui/input-group",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ]
@@ -2234,6 +2240,7 @@
         "@adire-ui/cn",
         "@adire-ui/label",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2269,7 +2276,8 @@
         "@adire-ui/icon-button",
         "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {

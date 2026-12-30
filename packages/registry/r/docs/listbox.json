@@ -112,7 +112,7 @@
       ]
     }
   ],
-  "setup": "import { Listbox } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { Listbox, type ListboxProps } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ListboxProps, { multiple?: false }>;",
   "stories": [
     {
       "name": "Default",
@@ -124,13 +124,13 @@
       "name": "Variants",
       "kind": "example",
       "description": "Each look: an outline, or a tint with a line along the bottom.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Listbox\n      options={MARKETS}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {FIELD_VARIANTS.map((variant) => (\n        <Listbox\n          {...(args as ChooseOne)}\n          key={variant}\n          variant={variant}\n          label={variant}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the options' padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Listbox options={MARKETS} key={size} size={size} label={size} />\n  ))}\n</div>"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {SIZES.map((size) => (\n        <Listbox {...(args as ChooseOne)} key={size} size={size} label={size} />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "WithGroups",
@@ -174,6 +174,11 @@
       "description": "With `multiple`, each option toggles, and the list is reported in the options' order."
     },
     {
+      "name": "ActionsReportOnlyAChange",
+      "kind": "behavior",
+      "description": "Choosing the same option again reports nothing new, and a disabled one can't be chosen."
+    },
+    {
       "name": "KeyboardMovesAndChooses",
       "kind": "behavior",
       "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
@@ -184,9 +189,19 @@
       "description": "Typing a letter moves to the first option that starts with it."
     },
     {
+      "name": "StatesDisabledChoosesNothing",
+      "kind": "behavior",
+      "description": "Turned off, the list leaves the Tab order and neither a press nor a key chooses."
+    },
+    {
       "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

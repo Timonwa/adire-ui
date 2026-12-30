@@ -185,9 +185,24 @@
       "description": "A drop adds files, and the zone marks itself while a file is dragged over it."
     },
     {
+      "name": "StatesDisabledTakesNoDrop",
+      "kind": "behavior",
+      "description": "A turned-off field takes no drop, and doesn't mark itself while a file is over it."
+    },
+    {
       "name": "FormsSendTheFiles",
       "kind": "behavior",
       "description": "A form submits the chosen files from the native input, dropped ones included."
+    },
+    {
+      "name": "FormsLeaveOutARefusedFile",
+      "kind": "behavior",
+      "description": "A file that was turned away isn't sent, and the files already chosen still are."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

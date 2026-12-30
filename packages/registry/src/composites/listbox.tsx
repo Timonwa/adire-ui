@@ -180,6 +180,7 @@ export function Listbox(props: ListboxProps) {
         if (props.multiple === true) props.onValueChange?.(next);
         else props.onValueChange?.(next[0] ?? "");
       },
+      resetWith: listRef,
     },
   );
   const [activeIndex, setActiveIndex] = useState(-1);

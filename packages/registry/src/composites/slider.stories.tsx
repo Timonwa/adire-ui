@@ -1,6 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import {
   SLIDER_ORIENTATIONS,
   Slider,
@@ -128,6 +135,7 @@ export const Default: Story = {};
 
 /** Each tone the filled part can take. */
 export const Tones: Story = {
+  args: { defaultValue: 60 },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {BRAND_TONES.map((tone) => (
@@ -139,6 +147,7 @@ export const Tones: Story = {
 
 /** Each size sets the track, the handle and the label together. */
 export const Sizes: Story = {
+  args: { defaultValue: 60 },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {SIZES.map((size) => (
@@ -366,6 +375,35 @@ export const FormsSendTheValue: Story = {
   play: async ({ canvasElement }) => {
     const form = within(canvasElement).getByRole("form");
     await expect(new FormData(form as HTMLFormElement).get("depth")).toBe("4");
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Slider {...args} name="choice" defaultValue={40} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const slider = canvas.getByRole("slider");
+    fireEvent.change(slider, { target: { value: "80" } });
+    await expect(sent()).toEqual(["80"]);
+    await expect(slider).toHaveAttribute("aria-valuetext", "80");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["40"]));
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "40"));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(40),
+    );
   },
 };
 

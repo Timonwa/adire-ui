@@ -1,6 +1,14 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import {
   RangeSlider,
   type RangeSliderProps,
@@ -416,6 +424,55 @@ export const ActionsReportWhenLetGo: Story = {
   },
 };
 
+/** Each thumb drags on its own, stops at the other one, and reports once when let go. */
+export const ActionsDraggingAThumb: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { hideFields: true },
+  /* Firefox refuses to capture a pointer the browser didn't make, as a test's isn't. */
+  beforeEach: () => {
+    const capture = spyOn(
+      Element.prototype,
+      "setPointerCapture",
+    ).mockImplementation(() => {});
+    return () => capture.mockRestore();
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvasElement
+      .querySelector('[data-slot="range-slider-track"]')!
+      .getBoundingClientRect();
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    const at = (fraction: number) => ({
+      pointerId: 1,
+      clientY: box.top + box.height / 2,
+      clientX: isRightToLeft
+        ? box.right - box.width * fraction
+        : box.left + box.width * fraction,
+    });
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    /* A pointer passing over a thumb nobody pressed moves nothing. */
+    fireEvent.pointerMove(minimum, at(0.5));
+    fireEvent.pointerUp(minimum, at(0.5));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(args.onValueCommit).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(minimum, at(0.2));
+    fireEvent.pointerMove(minimum, at(0.4));
+    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
+    fireEvent.pointerMove(minimum, at(0.9));
+    await expect(minimum).toHaveAttribute("aria-valuenow", "60");
+    await expect(maximum).toHaveAttribute("aria-valuenow", "60");
+    fireEvent.pointerUp(minimum, at(0.9));
+    await expect(args.onValueCommit).toHaveBeenCalledOnce();
+
+    fireEvent.pointerDown(maximum, at(0.6));
+    fireEvent.pointerMove(maximum, at(0.8));
+    fireEvent.pointerUp(maximum, at(0.8));
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith([60, 80]);
+  },
+};
+
 /** Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other. */
 export const KeyboardMovesBothEnds: Story = {
   tags: ["behavior", "!autodocs"],
@@ -436,6 +493,46 @@ export const KeyboardMovesBothEnds: Story = {
     await userEvent.keyboard("{Home}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "0");
     await expect(args.onValueChange).toHaveBeenCalled();
+  },
+};
+
+/** On the maximum thumb, Home stops at the minimum thumb and End reaches the end; a letter does nothing. */
+export const KeyboardMovesTheMaximum: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const maximum = within(canvasElement).getByRole("slider", {
+      name: "Swatches maximum",
+    });
+    maximum.focus();
+    await userEvent.keyboard("a");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Home}");
+    await expect(maximum).toHaveAttribute("aria-valuenow", "20");
+    await userEvent.keyboard("{End}");
+    await expect(maximum).toHaveAttribute("aria-valuenow", "100");
+  },
+};
+
+/** Turned off, neither the keys, a drag nor a press on the track moves a thumb. */
+export const StatesDisabledStaysPut: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { disabled: true, hideFields: true },
+  play: async ({ args, canvasElement }) => {
+    const minimum = within(canvasElement).getByRole("slider", {
+      name: "Swatches minimum",
+    });
+    const track = canvasElement.querySelector(
+      '[data-slot="range-slider-track"]',
+    )!;
+    const box = track.getBoundingClientRect();
+    const middle = { pointerId: 1, clientX: box.left + box.width / 2 };
+    await expect(minimum).toHaveAttribute("tabindex", "-1");
+    fireEvent.keyDown(minimum, { key: "End" });
+    fireEvent.pointerDown(minimum, middle);
+    fireEvent.pointerMove(minimum, middle);
+    fireEvent.pointerDown(track, middle);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(minimum).toHaveAttribute("aria-valuenow", "20");
   },
 };
 
@@ -479,6 +576,40 @@ export const FormsSendBothNumbers: Story = {
     await expect(
       new FormData(form as HTMLFormElement).getAll("swatches"),
     ).toEqual(["20", "60"]);
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <RangeSlider {...args} name="choice" defaultValue={[20, 60]} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const field = canvas.getByRole("textbox", { name: "Maximum" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "75");
+    await expect(sent()).toEqual(["20", "75"]);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["20", "60"]));
+    await waitFor(() => expect(field).toHaveValue("60"));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("slider", { name: "Swatches maximum" }),
+      ).toHaveAttribute("aria-valuenow", "60"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith([20, 60]),
+    );
   },
 };
 

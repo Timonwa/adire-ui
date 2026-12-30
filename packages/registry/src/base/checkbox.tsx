@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
@@ -126,14 +127,14 @@ export function Checkbox({
     if (inputRef.current) inputRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
-  /* A form reset puts the box back to `defaultChecked`, so the hidden value follows it. */
-  useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form || uncheckedValue === undefined) return;
-    const reset = () => setOwnChecked(Boolean(defaultChecked));
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [defaultChecked, uncheckedValue]);
+  /* A form reset puts the box back to how it first rendered: the hidden value follows it,
+     and a box your app controls goes on showing `checked`. */
+  useFormReset(inputRef, () => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (checked === undefined) setOwnChecked(input.checked);
+    else input.checked = checked;
+  });
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(

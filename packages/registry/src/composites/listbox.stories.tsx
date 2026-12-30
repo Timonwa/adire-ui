@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType, type ReactNode } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Listbox, type ListboxBaseProps } from "@/ui/composites/listbox";
+import {
+  Listbox,
+  type ListboxBaseProps,
+  type ListboxProps,
+} from "@/ui/composites/listbox";
 import type { SelectOption, SelectOptionGroup } from "@/lib/utils/scales";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -40,6 +44,10 @@ type ListboxStoryArgs = ListboxBaseProps & {
   defaultValue?: string | string[];
   onValueChange?: (value: string | string[]) => void;
 };
+
+/* The props type splits on `multiple`, but Storybook's args carry both halves, so a story
+   that spreads them picks one first. */
+type ChooseOne = Extract<ListboxProps, { multiple?: false }>;
 
 const meta = {
   title: "Composites/Forms/Listbox",
@@ -102,7 +110,12 @@ export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {FIELD_VARIANTS.map((variant) => (
-        <Listbox {...args} key={variant} variant={variant} label={variant} />
+        <Listbox
+          {...(args as ChooseOne)}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
       ))}
     </div>
   ),
@@ -113,7 +126,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {SIZES.map((size) => (
-        <Listbox {...args} key={size} size={size} label={size} />
+        <Listbox {...(args as ChooseOne)} key={size} size={size} label={size} />
       ))}
     </div>
   ),
@@ -175,6 +188,21 @@ export const ActionsMultipleTogglesInOrder: Story = {
   },
 };
 
+/** Choosing the same option again reports nothing new, and a disabled one can't be chosen. */
+export const ActionsReportOnlyAChange: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: "oje" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("option", { name: "Itoku" }));
+    await expect(args.onValueChange).toHaveBeenCalledOnce();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("itoku");
+  },
+};
+
 /** One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses. */
 export const KeyboardMovesAndChooses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -219,6 +247,27 @@ export const KeyboardTypingFindsAnOption: Story = {
   },
 };
 
+/** Turned off, the list leaves the Tab order and neither a press nor a key chooses. */
+export const StatesDisabledChoosesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...Disabled.args },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("listbox", { name: "Market" });
+    await expect(list).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(list).not.toHaveFocus();
+    list.focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await userEvent.click(canvas.getByRole("option", { name: "Itoku" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("option", { name: "Oje" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  },
+};
+
 /** Each chosen value submits under `name`. */
 export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
@@ -254,6 +303,40 @@ export const FormsSendTheChoice: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^oje$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Listbox {...(args as ChooseOne)} name="choice" defaultValue="oje" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const option = (name: string) => canvas.getByRole("option", { name });
+    await userEvent.click(option("Itoku"));
+    await expect(sent()).toEqual(["itoku"]);
+    await expect(option("Itoku")).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["oje"]));
+    await waitFor(() =>
+      expect(option("Oje")).toHaveAttribute("aria-selected", "true"),
+    );
+    await waitFor(() =>
+      expect(option("Itoku")).toHaveAttribute("aria-selected", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("oje"),
     );
   },
 };

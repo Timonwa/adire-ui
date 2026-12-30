@@ -209,8 +209,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
-      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  className=\"tabular-nums\"\n  wrapperClassName=\"max-w-xs\"\n/>"
+      "description": "`className` styles the field.",
+      "code": "<NumberInput label=\"Yards of cloth\" className=\"tabular-nums\" />"
     },
     {
       "name": "ActionsStepAndStopAtTheBounds",
@@ -236,6 +236,11 @@
       "name": "FormsSendThePlainNumber",
       "kind": "behavior",
       "description": "The form gets the plain number under `name`, even when it submits before the typing is committed."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

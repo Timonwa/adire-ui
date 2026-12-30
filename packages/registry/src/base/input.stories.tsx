@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { INPUT_LOADING_PLACEMENTS, Input } from "@/ui/base/input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -346,6 +346,30 @@ export const StatesLoadingStaysUsable: Story = {
     await expect(field).not.toBeDisabled();
     await userEvent.type(field, "adeola");
     await expect(field).toHaveValue("adeola");
+  },
+};
+
+/** A form reset puts the text back to where it started, and the count with it. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Input {...args} showCount maxLength={40} defaultValue="amaka" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Email" });
+    const count = canvasElement.querySelector('[data-slot="input-count"]');
+    await userEvent.type(field, "@dye.ng");
+    await expect(count).toHaveTextContent("12");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(count).toHaveTextContent(/^5\D/));
+    await waitFor(() => expect(field).toHaveValue("amaka"));
   },
 };
 

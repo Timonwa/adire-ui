@@ -147,6 +147,7 @@ export function CodeInput({
   const [codeRaw, setCode] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: boxesRef,
   });
   const allowed = ALLOWED[type];
   const keep = (text: string) =>

@@ -351,6 +351,36 @@ export const StatesThumbStandsOutFromTheTrack: Story = {
   },
 };
 
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ChoiceSwitch {...args} name="choice" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const [start, end] = canvas.getAllByRole("radio");
+    await userEvent.click(end!);
+    await expect(sent()).toEqual([BILLING[1].value]);
+    await expect(end).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual([BILLING[0].value]));
+    await waitFor(() => expect(start).toBeChecked());
+    await waitFor(() => expect(args.onValueChange).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(BILLING[0].value),
+    );
+  },
+};
+
 /** In right to left the first option sits at the right, and the thumb moves left for the second. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],

@@ -205,6 +205,11 @@
       "description": "With `uncheckedValue`, a form submits that value while the box is clear and the box's own value once it's ticked, never both."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the box back to where it started, and what it sends goes with it."
+    },
+    {
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A box with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the box still ticks it."

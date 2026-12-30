@@ -96,7 +96,7 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size of the swatches. A larger one is easier to hit on a touch screen.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <SwatchPicker key={size} size={size} label={size} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <SwatchPicker size={size} label={`Color, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Grid",
@@ -180,6 +180,11 @@
       "name": "FormsLeaveOutADisabledPicker",
       "kind": "behavior",
       "description": "A disabled picker leaves its value out of the form, as a disabled native control does."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

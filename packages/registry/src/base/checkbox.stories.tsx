@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CHECKBOX_LABEL_PLACEMENTS, Checkbox } from "@/ui/base/checkbox";
 import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
@@ -309,6 +309,37 @@ export const FormsSendAnUncheckedValue: Story = {
     await expect(new FormData(form).getAll("digest")).toEqual(["never"]);
     await userEvent.click(within(canvasElement).getByRole("checkbox"));
     await expect(new FormData(form).getAll("digest")).toEqual(["weekly"]);
+  },
+};
+
+/** A form reset puts the box back to where it started, and what it sends goes with it. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Checkbox
+        {...args}
+        name="choice"
+        value="yes"
+        uncheckedValue="no"
+        defaultChecked
+      />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const box = canvas.getByRole("checkbox");
+    await userEvent.click(box);
+    await expect(sent()).toEqual(["no"]);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["yes"]));
+    await waitFor(() => expect(box).toBeChecked());
   },
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type {
   ComponentProps,
   FocusEvent,
@@ -8,6 +8,7 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { IconButton } from "@/ui/base/icon-button";
 import { InputGroup } from "@/ui/composites/input-group";
 import {
@@ -17,7 +18,7 @@ import {
   parseStringToNumber,
 } from "@/lib/utils/number";
 import type { FieldVariant, Size } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, and the step buttons' with them. */
 export type NumberInputSize = Size;
@@ -152,15 +153,20 @@ export function NumberInput({
   readOnly,
   onBlur,
   onKeyDown,
+  ref,
   ...props
 }: NumberInputProps) {
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(fieldRef, ref);
   const words = { ...DEFAULT_NUMBER_INPUT_LABELS, ...labels };
   const [number, setNumber] = useControllableState<number | null>(value, {
     defaultValue,
     onValueChange,
+    resetWith: fieldRef,
   });
   /* What the reader is typing, until blur or Enter commits it; null shows the number. */
   const [draft, setDraft] = useState<string | null>(null);
+  useFormReset(fieldRef, () => setDraft(null));
 
   const bounds = { min, max };
   const format = (n: number | null) =>
@@ -243,6 +249,7 @@ export function NumberInput({
     <>
       <InputGroup
         {...props}
+        ref={mergedRef}
         /* The number field itself, renamed from InputGroup's slot. */
         data-slot="number-input"
         type="text"

@@ -1,9 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import { FOCUS_RING_PEER, type Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
@@ -120,6 +120,7 @@ export function ChoiceSwitch({
   className,
   ...props
 }: ChoiceSwitchProps) {
+  const itemRef = useRef<HTMLSpanElement>(null);
   const autoName = useId();
   const idBase = useId();
   const groupName = name ?? autoName;
@@ -127,8 +128,18 @@ export function ChoiceSwitch({
   const [chosen, setChosen] = useControllableState(value, {
     defaultValue: defaultValue ?? start.value,
     onValueChange,
+    resetWith: itemRef,
   });
   const selected = chosen ?? start.value;
+  /* The browser puts the radios back to how they first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(itemRef, () => {
+    const radios =
+      itemRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
+        "input",
+      );
+    for (const radio of radios ?? []) radio.checked = radio.value === selected;
+  });
   const choose = (item: ChoiceSwitchOption) => {
     if (readOnly || disabled || item.disabled) return;
     setChosen(item.value);
@@ -147,6 +158,7 @@ export function ChoiceSwitch({
 		   would light up BOTH labels when either radio takes focus. */
     return (
       <span
+        ref={index === 0 ? itemRef : undefined}
         /* One option: its hidden radio and its label. */
         data-slot="choice-switch-item"
         className="inline-flex"

@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
@@ -137,8 +139,11 @@ export function Input({
   required,
   onChange,
   "aria-describedby": consumerDescribedBy,
+  ref,
   ...props
 }: InputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
@@ -162,6 +167,10 @@ export function Input({
   /* A controlled value is counted as given, so a reset from outside moves the count. */
   const length =
     props.value !== undefined ? String(props.value).length : typedLength;
+
+  useFormReset(inputRef, () =>
+    setTypedLength(inputRef.current?.value.length ?? 0),
+  );
 
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
   const isAtLimit = Boolean(props.maxLength && length >= props.maxLength);
@@ -201,6 +210,7 @@ export function Input({
         </span>
       )}
       <input
+        ref={mergedRef}
         /* The input itself. */
         data-slot="input"
         id={inputId}

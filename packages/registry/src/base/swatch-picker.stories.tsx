@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SwatchPicker } from "@/ui/base/swatch-picker";
 import {
   SIZES,
@@ -128,7 +128,10 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {SIZES.map((size) => (
-        <SwatchPicker {...args} key={size} size={size} label={size} />
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <SwatchPicker {...args} size={size} label={`Color, ${size}`} />
+        </div>
       ))}
     </div>
   ),
@@ -415,6 +418,40 @@ export const FormsLeaveOutADisabledPicker: Story = {
   play: async ({ canvasElement }) => {
     const form = within(canvasElement).getByRole("form");
     await expect(new FormData(form as HTMLFormElement).get("color")).toBeNull();
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <SwatchPicker {...args} name="choice" defaultValue="teal" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const swatch = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.click(swatch("Gray"));
+    await expect(sent()).toEqual(["gray"]);
+    await expect(swatch("Gray")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["teal"]));
+    await waitFor(() =>
+      expect(swatch("Teal")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await waitFor(() =>
+      expect(swatch("Gray")).toHaveAttribute("aria-pressed", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("teal"),
+    );
   },
 };
 

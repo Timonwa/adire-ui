@@ -318,6 +318,11 @@
       "description": "Home and End jump to the ends of the list."
     },
     {
+      "name": "KeyboardHomeAndEndOpenIt",
+      "kind": "behavior",
+      "description": "Home and End open a closed field on its first and last option, as on a native select."
+    },
+    {
       "name": "KeyboardChooses",
       "kind": "behavior",
       "description": "Enter chooses the active option; so does Space."
@@ -396,6 +401,11 @@
       "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Given a `name`, the chosen value is submitted with the form, and follows each choice."
+    },
+    {
+      "name": "FormsTakeAnAutofilledValue",
+      "kind": "behavior",
+      "description": "A value the browser fills in is taken as a choice, and shows in the field."
     },
     {
       "name": "FormsSendNothingWhileDisabled",

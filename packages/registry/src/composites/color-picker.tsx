@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { ColorInput } from "@/ui/base/color-input";
 import { Input } from "@/ui/base/input";
@@ -13,7 +13,7 @@ import {
   type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the fields' height and text, and the swatches', from `xs` to `3xl`. */
 export type ColorPickerSize = Size;
@@ -101,6 +101,7 @@ export function ColorPicker({
   ...props
 }: ColorPickerProps) {
   const words = { ...DEFAULT_COLOR_PICKER_LABELS, ...labels };
+  const labelRef = useRef<HTMLLegendElement>(null);
   const id = useId();
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
@@ -109,9 +110,11 @@ export function ColorPicker({
   const [color, setColor] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* What's typed in the hex field, until blur or Enter commits it; null shows the color. */
   const [draft, setDraft] = useState<string | null>(null);
+  useFormReset(labelRef, () => setDraft(null));
   const draftInvalid =
     draft !== null && draft.trim() !== "" && normalizeHexColor(draft) === null;
 
@@ -150,6 +153,7 @@ export function ColorPicker({
       className={cn("min-w-0", disabled && "opacity-70", className)}
     >
       <legend
+        ref={labelRef}
         /* What the color is for. */
         data-slot="color-picker-label"
         className={cn(

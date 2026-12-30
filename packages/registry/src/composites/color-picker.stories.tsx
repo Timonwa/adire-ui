@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { ColorPicker } from "@/ui/composites/color-picker";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -187,6 +194,36 @@ export const FormsSendTheColor: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^#1e3a8a$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ColorPicker {...args} name="choice" defaultValue="#1f3a93" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const hex = canvas.getByRole("textbox");
+    await userEvent.clear(hex);
+    await userEvent.type(hex, "#aa3322");
+    await userEvent.tab();
+    await expect(sent()).toEqual(["#aa3322"]);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["#1f3a93"]));
+    await waitFor(() => expect(hex).toHaveValue("#1f3a93"));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("#1f3a93"),
     );
   },
 };

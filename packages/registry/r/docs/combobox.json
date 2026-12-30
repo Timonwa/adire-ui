@@ -168,7 +168,7 @@
       ]
     }
   ],
-  "setup": "import { Combobox } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { Combobox, type ComboboxProps } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ComboboxProps, { multiple?: false }>;",
   "stories": [
     {
       "name": "Default",
@@ -180,13 +180,13 @@
       "name": "Variants",
       "kind": "example",
       "description": "Each look: an outline, or a tint with a line along the bottom.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Combobox\n      options={PATTERNS}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Combobox> = {\n    label: \"Pattern\",\n    options: PATTERNS,\n    onValueChange: () => {},\n    onInputValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {FIELD_VARIANTS.map((variant) => (\n        <Combobox\n          {...(args as ChooseOne)}\n          key={variant}\n          variant={variant}\n          label={variant}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Combobox options={PATTERNS} key={size} size={size} label={size} />\n  ))}\n</div>"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Combobox> = {\n    label: \"Pattern\",\n    options: PATTERNS,\n    onValueChange: () => {},\n    onInputValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {SIZES.map((size) => (\n        <Combobox\n          {...(args as ChooseOne)}\n          key={size}\n          size={size}\n          label={size}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "WithGroups",
@@ -251,6 +251,36 @@
       "description": "With `filter={false}`, the list shows the options as given, for results filtered elsewhere."
     },
     {
+      "name": "ActionsLeavingSettlesTheText",
+      "kind": "behavior",
+      "description": "Leaving with a half-typed word puts the choice back, and leaving the field empty clears it."
+    },
+    {
+      "name": "ActionsChoosingAgainTakesItOff",
+      "kind": "behavior",
+      "description": "Pressing a chosen option again takes it off, and a disabled one can't be chosen."
+    },
+    {
+      "name": "ActionsPressingTheFrameFocusesTheText",
+      "kind": "behavior",
+      "description": "A press on the space around the tags puts the caret in the text, as on a native field."
+    },
+    {
+      "name": "KeyboardOpensAtEitherEnd",
+      "kind": "behavior",
+      "description": "Down opens on the first option and Up on the last one the reader can choose; the Page keys jump between them."
+    },
+    {
+      "name": "KeyboardAltArrowsOpenAndChoose",
+      "kind": "behavior",
+      "description": "Alt with Down opens without moving; Alt with Up chooses the active option, or closes with none."
+    },
+    {
+      "name": "KeyboardEnterPassesADisabledMatch",
+      "kind": "behavior",
+      "description": "When the first match is disabled, Enter chooses the first one that isn't."
+    },
+    {
       "name": "KeyboardArrowsSkipADisabledOption",
       "kind": "behavior",
       "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
@@ -261,6 +291,11 @@
       "description": "Escape closes the list and puts the text back; a second Escape clears the field."
     },
     {
+      "name": "KeyboardReopensOnTheChoice",
+      "kind": "behavior",
+      "description": "Typing opens the list again after a choice, on the option already chosen."
+    },
+    {
       "name": "AnnouncementsSayWhenNothingMatches",
       "kind": "behavior",
       "description": "With nothing matching, the list says so."
@@ -269,6 +304,11 @@
       "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

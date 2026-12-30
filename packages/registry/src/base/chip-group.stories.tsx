@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHIP_VARIANTS } from "@/ui/base/chip";
 import { ChipGroup, type ChipGroupOption } from "@/ui/base/chip-group";
@@ -228,6 +228,40 @@ export const FormsSendEveryPressedValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^eleko$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ChipGroup {...args} name="choice" defaultValue={["eleko"]} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const chip = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.click(chip("Oniko"));
+    await expect(sent()).toEqual(["oniko"]);
+    await expect(chip("Oniko")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["eleko"]));
+    await waitFor(() =>
+      expect(chip("Eleko")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await waitFor(() =>
+      expect(chip("Oniko")).toHaveAttribute("aria-pressed", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(["eleko"]),
     );
   },
 };

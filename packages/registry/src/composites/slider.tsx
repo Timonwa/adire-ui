@@ -1,8 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Label } from "@/ui/base/label";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
@@ -165,12 +166,15 @@ export function Slider({
 }: SliderProps) {
   const formatValue =
     formatValueProp ?? ((value: number) => formatCount(value, locale));
+  const rangeRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(rangeRef, ref);
   const id = useId();
   const inputId = `${id}-input`;
   /* Uncontrolled, it keeps its own value: the fill has to follow the thumb either way. */
   const [rawValue, setValue] = useControllableState(value, {
     defaultValue: defaultValue ?? min,
     onValueChange,
+    resetWith: rangeRef,
   });
   const current = clampNumber(rawValue, { min, max });
   const span = max - min;
@@ -234,7 +238,7 @@ export function Slider({
         )}
       >
         <input
-          ref={ref}
+          ref={mergedRef}
           id={inputId}
           /* The native range input: the track, fill and thumb. */
           data-slot="slider-input"

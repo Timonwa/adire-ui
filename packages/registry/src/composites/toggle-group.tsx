@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
@@ -147,10 +147,12 @@ export function ToggleGroup({
   className,
   ...props
 }: ToggleGroupProps) {
+  const labelRef = useRef<HTMLSpanElement>(null);
   const labelId = `${useId()}-label`;
   const [pressedRaw, setPressed] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* Without `multiple`, only one value can be pressed, whatever was passed in. */
   const pressed = multiple ? pressedRaw : pressedRaw.slice(0, 1);
@@ -217,6 +219,7 @@ export function ToggleGroup({
       {...props}
     >
       <span
+        ref={labelRef}
         id={labelId}
         /* The group's name, hidden unless `showLabel`. */
         data-slot="toggle-group-label"

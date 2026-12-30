@@ -7,6 +7,7 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from "react";
+import { useFormReset } from "@/lib/utils/state";
 import { IconButton } from "@/ui/base/icon-button";
 import { Spinner } from "@/ui/base/spinner";
 import { Field } from "@/ui/composites/field";
@@ -140,6 +141,7 @@ function SearchControl({
   const showClear = text.length > 0 && !disabled && !readOnly;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
+  useFormReset(inputRef, () => setOwnText(inputRef.current?.value ?? ""));
 
   /* Empties the input the way typing would: React's setter is bypassed and an input
      event fired, so a controlled parent's onChange gets the empty value too. */

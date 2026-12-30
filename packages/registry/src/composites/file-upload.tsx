@@ -13,7 +13,7 @@ import {
   TEXT_CLASSES,
   type Size,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the text and spacing, from `xs` to `3xl`. */
 export type FileUploadSize = Size;
@@ -96,6 +96,14 @@ function isAccepted(file: File, accept: string | undefined): boolean {
     );
 }
 
+/* Puts a list of files in the native input. */
+function holdFiles(input: HTMLInputElement, files: readonly File[]) {
+  if (typeof DataTransfer === "undefined") return;
+  const transfer = new DataTransfer();
+  for (const file of files) transfer.items.add(file);
+  input.files = transfer.files;
+}
+
 /** FileUpload's props, plus every `<input>` attribute it doesn't replace, which reach the native file input. */
 export interface FileUploadProps extends Omit<
   ComponentProps<"input">,
@@ -175,6 +183,7 @@ export function FileUpload({
   const [files, setFiles] = useControllableState(filesProp, {
     defaultValue: defaultFiles,
     onValueChange: onFilesChange,
+    resetWith: inputRef,
   });
   const [rejections, setRejections] = useState<FileRejection[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -186,12 +195,13 @@ export function FileUpload({
 
   /* The native input holds the chosen files too, so a form submits them as it would its own. */
   useEffect(() => {
-    const input = inputRef.current;
-    if (!input || typeof DataTransfer === "undefined") return;
-    const transfer = new DataTransfer();
-    for (const file of files) transfer.items.add(file);
-    input.files = transfer.files;
+    if (inputRef.current) holdFiles(inputRef.current, files);
   }, [files]);
+  /* A reset empties the native input, even when the files are already the ones it started with. */
+  useFormReset(inputRef, () => {
+    setRejections([]);
+    if (inputRef.current) holdFiles(inputRef.current, files);
+  });
 
   const add = (incoming: File[]) => {
     const turnedAway: FileRejection[] = [];
@@ -287,7 +297,11 @@ export function FileUpload({
           )}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
-            add(Array.from(event.target.files ?? []));
+            const picked = Array.from(event.target.files ?? []);
+            /* The browser has put what was picked in the input, so a file turned away
+               would submit unless the list comes back first. */
+            holdFiles(event.target, files);
+            add(picked);
           }}
           className="peer sr-only"
         />
@@ -304,9 +318,12 @@ export function FileUpload({
         >
           {words.choose}
         </label>
-        <span aria-hidden="true" className="text-muted">
-          {words.drop}
-        </span>
+        {/* Left out while disabled, when nothing can be dropped here. */}
+        {!disabled && (
+          <span aria-hidden="true" className="text-muted">
+            {words.drop}
+          </span>
+        )}
       </div>
       {description && (
         <span

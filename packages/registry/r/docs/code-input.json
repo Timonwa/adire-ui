@@ -206,9 +206,24 @@
       "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
     },
     {
+      "name": "ActionsTypingReplacesACharacter",
+      "kind": "behavior",
+      "description": "Typing in a filled box replaces its character, and a paste with nothing usable changes nothing."
+    },
+    {
       "name": "KeyboardBackspaceWalksBack",
       "kind": "behavior",
       "description": "Backspace in an empty box clears the one before and moves back to it."
+    },
+    {
+      "name": "KeyboardMovesBetweenBoxes",
+      "kind": "behavior",
+      "description": "The arrows step between boxes, Home goes to the first and End to the first empty one."
+    },
+    {
+      "name": "KeyboardDeleteClosesTheGap",
+      "kind": "behavior",
+      "description": "Delete takes out the box's character and the rest move up; Backspace at the very start does nothing."
     },
     {
       "name": "FocusGoesToTheFirstEmptyBox",
@@ -219,6 +234,11 @@
       "name": "FormsSendTheCode",
       "kind": "behavior",
       "description": "The whole code submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

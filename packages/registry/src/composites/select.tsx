@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { CloseButton } from "@/ui/base/close-button";
 import { Spinner } from "@/ui/base/spinner";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
@@ -238,6 +238,7 @@ export function Select({
   const [current, setValue] = useControllableState<string | undefined>(value, {
     defaultValue,
     onValueChange: (next) => onValueChange?.(next ?? ""),
+    resetWith: triggerRef,
   });
   /* The browser's own message when `required` stops a submit, shown as the field's error. */
   const [invalidMessage, setInvalidMessage] = useState("");
@@ -289,19 +290,7 @@ export function Select({
     onDismiss: () => setOpen(false),
   });
 
-  /* A form reset puts the field back to where it started, as a native select does. */
-  /* It reports the change too, so a controlled owner follows the reset. */
-  const onFormReset = useEffectEvent(() => {
-    setValue(defaultValue ?? "");
-    setInvalidMessage("");
-  });
-  useEffect(() => {
-    const owner = nativeRef.current?.form;
-    if (!owner) return;
-    const reset = () => onFormReset();
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, []);
+  useFormReset(triggerRef, () => setInvalidMessage(""));
 
   const hidePanel = () => {
     const panel = panelRef.current;
@@ -466,6 +455,7 @@ export function Select({
       <button
         ref={mergedTriggerRef}
         type="button"
+        form={form}
         /* The field, a button with the combobox role. */
         data-slot="select"
         id={triggerId}

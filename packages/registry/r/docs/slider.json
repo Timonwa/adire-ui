@@ -179,13 +179,13 @@
       "name": "Tones",
       "kind": "example",
       "description": "Each tone the filled part can take.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <Slider key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <Slider defaultValue={60} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the track, the handle and the label together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider key={size} size={size} label={size} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider defaultValue={60} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithARange",
@@ -276,6 +276,11 @@
       "name": "FormsSendTheValue",
       "kind": "behavior",
       "description": "Given a `name`, the value is submitted with the form."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

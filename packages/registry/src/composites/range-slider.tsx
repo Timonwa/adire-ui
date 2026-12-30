@@ -256,6 +256,7 @@ export function RangeSlider({
   const [value, setValue] = useControllableState<RangeSliderValue>(valueProp, {
     defaultValue: defaultValue ?? [min, max],
     onValueChange,
+    resetWith: trackRef,
   });
   const [low, high] = value;
   /* The real span: a track from 0 to 0.5 places its thumbs by halves, not by ones. */

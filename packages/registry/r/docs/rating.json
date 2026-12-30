@@ -168,6 +168,11 @@
       "description": "The chosen rating submits under `name` from its radio."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the first star sits rightmost, and a half star fills from the right."

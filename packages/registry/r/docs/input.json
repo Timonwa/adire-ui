@@ -242,6 +242,11 @@
       "description": "A loading field stays usable: the reader can keep typing, and `aria-busy` says it's busy."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the text back to where it started, and the count with it."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the start adornment sits at the right edge and the end one at the left."

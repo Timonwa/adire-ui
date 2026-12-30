@@ -158,8 +158,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full\"\n  wrapperClassName=\"rounded-md bg-bg-subtle p-3\"\n/>"
+      "description": "`className` styles the field.",
+      "code": "<ControlledSearch label=\"Search\" className=\"rounded-full\" />"
     },
     {
       "name": "NamesTheErrorWithoutAVisibleLabel",
@@ -195,6 +195,11 @@
       "name": "FocusStaysWhenLoadingStarts",
       "kind": "behavior",
       "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset empties the text, and the clear button goes with it."
     },
     {
       "name": "RightToLeft",

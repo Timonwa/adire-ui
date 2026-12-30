@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
   TOGGLE_GROUP_ORIENTATIONS,
@@ -315,6 +315,40 @@ export const FormsSendEveryPressedValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^bold$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ToggleGroup {...args} name="choice" defaultValue={["bold"]} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const toggle = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.click(toggle("Italic"));
+    await expect(sent()).toEqual(["italic"]);
+    await expect(toggle("Italic")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["bold"]));
+    await waitFor(() =>
+      expect(toggle("Bold")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await waitFor(() =>
+      expect(toggle("Italic")).toHaveAttribute("aria-pressed", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(["bold"]),
     );
   },
 };

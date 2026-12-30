@@ -189,6 +189,11 @@
       "description": "Each pressed chip submits its value under the group's `name`, and a lifted one doesn't."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the chips run from the right, so the first sits right of the second."

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import {
   Chip,
@@ -100,10 +100,12 @@ export function ChipGroup({
   className,
   ...props
 }: ChipGroupProps) {
+  const labelRef = useRef<HTMLSpanElement>(null);
   const labelId = `${useId()}-label`;
   const [pressedRaw, setPressed] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* Without `multiple`, only one value can be pressed, whatever was passed in. */
   const pressed = multiple ? pressedRaw : pressedRaw.slice(0, 1);
@@ -132,6 +134,7 @@ export function ChipGroup({
       {...props}
     >
       <span
+        ref={labelRef}
         id={labelId}
         /* The group's name above the chips. */
         data-slot="chip-group-label"

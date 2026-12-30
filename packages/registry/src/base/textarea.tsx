@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
@@ -168,6 +169,11 @@ export function Textarea({
 
   /* Resize on mount and whenever a controlled value changes from outside. */
   useEffect(() => resizeOnChange(), [value, autoGrow, maxRows]);
+
+  useFormReset(ref, () => {
+    setLength(ref.current?.value.length ?? 0);
+    resize();
+  });
 
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
   const isAtLimit = Boolean(maxLength && length >= maxLength);

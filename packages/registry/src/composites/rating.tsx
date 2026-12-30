@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -8,7 +8,7 @@ import {
   FOCUS_RING_PEER,
   type Size,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: each star's size, from `xs` to `3xl`. */
 export type RatingSize = Size;
@@ -117,14 +117,26 @@ export function Rating({
   ...props
 }: RatingProps) {
   const words = { ...DEFAULT_RATING_LABELS, ...labels };
+  const labelRef = useRef<HTMLLegendElement>(null);
   const autoName = useId();
   const name = nameProp ?? autoName;
   const [rating, setRating] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* The star under the pointer, previewing the rating it would set. */
   const [hovered, setHovered] = useState<number | null>(null);
+  /* The browser puts the radios back to how they first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(labelRef, () => {
+    const radios =
+      labelRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
+        "input",
+      );
+    for (const radio of radios ?? [])
+      radio.checked = radio.value === `${rating}`;
+  });
   const stars = Array.from({ length: max }, (_, index) => index + 1);
   const labelClasses = cn(
     showLabel
@@ -180,7 +192,7 @@ export function Rating({
       className={cn("min-w-0", disabled && "opacity-60", className)}
       {...props}
     >
-      <legend data-slot="rating-label" className={labelClasses}>
+      <legend ref={labelRef} data-slot="rating-label" className={labelClasses}>
         {label}
       </legend>
       {readOnly ? (

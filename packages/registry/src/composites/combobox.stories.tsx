@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Combobox, type ComboboxBaseProps } from "@/ui/composites/combobox";
+import {
+  Combobox,
+  type ComboboxBaseProps,
+  type ComboboxProps,
+} from "@/ui/composites/combobox";
 import type { SelectOption, SelectOptionGroup } from "@/lib/utils/scales";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -41,6 +45,10 @@ type ComboboxStoryArgs = ComboboxBaseProps & {
   defaultValue?: string | string[];
   onValueChange?: (value: string | string[]) => void;
 };
+
+/* The props type splits on `multiple`, but Storybook's args carry both halves, so a story
+   that spreads them picks one first. */
+type ChooseOne = Extract<ComboboxProps, { multiple?: false }>;
 
 const meta = {
   title: "Composites/Forms/Combobox",
@@ -144,7 +152,12 @@ export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {FIELD_VARIANTS.map((variant) => (
-        <Combobox {...args} key={variant} variant={variant} label={variant} />
+        <Combobox
+          {...(args as ChooseOne)}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
       ))}
     </div>
   ),
@@ -155,7 +168,12 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {SIZES.map((size) => (
-        <Combobox {...args} key={size} size={size} label={size} />
+        <Combobox
+          {...(args as ChooseOne)}
+          key={size}
+          size={size}
+          label={size}
+        />
       ))}
     </div>
   ),
@@ -288,6 +306,118 @@ export const ActionsFilterOffShowsEveryOption: Story = {
   },
 };
 
+/** Leaving with a half-typed word puts the choice back, and leaving the field empty clears it. */
+export const ActionsLeavingSettlesTheText: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: "oniko" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    await userEvent.type(field, "zz");
+    await userEvent.tab();
+    await expect(field).toHaveValue("Oniko");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.clear(field);
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    await expect(field).toHaveValue("");
+  },
+};
+
+/** Pressing a chosen option again takes it off, and a disabled one can't be chosen. */
+export const ActionsChoosingAgainTakesItOff: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true, defaultValue: ["oniko"] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(field);
+    await userEvent.click(body.getByRole("option", { name: "Batik" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(body.getByRole("option", { name: "Oniko" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([]);
+  },
+};
+
+/** A press on the space around the tags puts the caret in the text, as on a native field. */
+export const ActionsPressingTheFrameFocusesTheText: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true, defaultValue: ["oniko"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    await expect(field).not.toHaveFocus();
+    await userEvent.click(
+      canvasElement.querySelector('[data-slot="combobox-frame"]')!,
+    );
+    await expect(field).toHaveFocus();
+  },
+};
+
+/** Down opens on the first option and Up on the last one the reader can choose; the Page keys jump between them. */
+export const KeyboardOpensAtEitherEnd: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    const body = within(canvasElement.ownerDocument.body);
+    const pointsAt = (name: string) =>
+      expect(field).toHaveAttribute(
+        "aria-activedescendant",
+        body.getByRole("option", { name }).id,
+      );
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await pointsAt("Eleko");
+    await userEvent.keyboard("{PageDown}");
+    await pointsAt("Ibadandun");
+    await userEvent.keyboard("{PageUp}");
+    await pointsAt("Eleko");
+    await userEvent.keyboard("{Escape}{ArrowUp}");
+    /* Batik is last but disabled. */
+    await pointsAt("Ibadandun");
+  },
+};
+
+/** Alt with Down opens without moving; Alt with Up chooses the active option, or closes with none. */
+export const KeyboardAltArrowsOpenAndChoose: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    field.focus();
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await expect(field).not.toHaveAttribute("aria-activedescendant");
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowDown}{Alt>}{ArrowUp}{/Alt}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("eleko");
+  },
+};
+
+/** When the first match is disabled, Enter chooses the first one that isn't. */
+export const KeyboardEnterPassesADisabledMatch: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    options: [
+      { value: "batik", label: "Batik", disabled: true },
+      { value: "bata", label: "Bata" },
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    await userEvent.type(field, "bat{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("bata");
+    await expect(field).toHaveValue("Bata");
+  },
+};
+
 /** The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over. */
 export const KeyboardArrowsSkipADisabledOption: Story = {
   tags: ["behavior", "!autodocs"],
@@ -324,6 +454,27 @@ export const KeyboardEscapeClosesThenClears: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(field).toHaveValue("");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+  },
+};
+
+/** Typing opens the list again after a choice, on the option already chosen. */
+export const KeyboardReopensOnTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: "alabere" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    const body = within(canvasElement.ownerDocument.body);
+    const pointsAt = (name: string) =>
+      expect(field).toHaveAttribute(
+        "aria-activedescendant",
+        body.getByRole("option", { name }).id,
+      );
+    field.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    /* Every option shows, not only the ones the filled text matches. */
+    await expect(body.getAllByRole("option")).toHaveLength(PATTERNS.length);
+    await pointsAt("Alabere");
   },
 };
 
@@ -377,6 +528,36 @@ export const FormsSendTheChoice: Story = {
       expect(canvasElement.querySelector("output")).toHaveTextContent(
         /^oniko$/,
       ),
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Combobox {...(args as ChooseOne)} name="choice" defaultValue="oniko" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "alab{Enter}");
+    await expect(sent()).toEqual(["alabere"]);
+    await expect(field).toHaveValue("Alabere");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["oniko"]));
+    await waitFor(() => expect(field).toHaveValue("Oniko"));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("oniko"),
     );
   },
 };

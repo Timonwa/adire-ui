@@ -643,6 +643,26 @@ export const KeyboardJumpsToEnds: Story = {
   },
 };
 
+/** Home and End open a closed field on its first and last option, as on a native select. */
+export const KeyboardHomeAndEndOpenIt: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    field.focus();
+    await userEvent.keyboard("{End}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Turmeric" }).id,
+    );
+    await userEvent.keyboard("{Escape}{Home}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Indigo" }).id,
+    );
+  },
+};
+
 /** Enter chooses the active option; so does Space. */
 export const KeyboardChooses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -773,7 +793,8 @@ export const KeyboardTypingMatchesTextValue: Story = {
         label: (
           <>
             <Icon>
-              <circle cx="12" cy="12" r="9" />
+              <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" />
+              <circle cx="12" cy="9.5" r="2.5" />
             </Icon>{" "}
             Abeokuta market
           </>
@@ -930,6 +951,20 @@ export const FormsSendTheChoice: Story = {
     await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
     await userEvent.click(canvas.getByRole("option", { name: "Camwood" }));
     await expect(new FormData(form).get("dye")).toBe("camwood");
+  },
+};
+
+/** A value the browser fills in is taken as a choice, and shows in the field. */
+export const FormsTakeAnAutofilledValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: FormsSendTheChoice.render,
+  play: async ({ args, canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
+    fireEvent.change(canvasElement.querySelector("select")!, {
+      target: { value: "kola" },
+    });
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("kola");
+    await expect(field).toHaveTextContent("Kola nut");
   },
 };
 

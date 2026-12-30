@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { NumberInput } from "@/ui/composites/number-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -151,9 +151,9 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field. */
 export const CustomClasses: Story = {
-  args: { className: "tabular-nums", wrapperClassName: "max-w-xs" },
+  args: { className: "tabular-nums" },
 };
 
 /** The buttons step the number, keep focus in the field, and the one at a bound turns off. */
@@ -277,6 +277,35 @@ export const FormsSendThePlainNumber: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^9000$/,
     );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <NumberInput {...args} name="choice" defaultValue={5} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const field = canvas.getByRole("spinbutton");
+    await userEvent.clear(field);
+    /* Entered but not committed, so what is still being typed has to go too. */
+    await userEvent.type(field, "12{Enter}3");
+    await expect(sent()).toEqual(["123"]);
+    await expect(field).toHaveValue("123");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["5"]));
+    await waitFor(() => expect(field).toHaveValue("5"));
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(5));
   },
 };
 

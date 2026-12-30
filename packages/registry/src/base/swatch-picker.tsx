@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+} from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
 import {
@@ -98,13 +104,17 @@ export function SwatchPicker<Key extends string = SwatchKey>({
   name,
   className,
   style,
+  ref,
   ...props
 }: SwatchPickerProps<Key>) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(groupRef, ref);
   /* Without `swatches`, Key stays SwatchKey, so the default palette matches it. */
   const items = swatches ?? (SWATCHES as unknown as readonly Swatch<Key>[]);
   const [value, setValue] = useControllableState<Key | "">(valueProp, {
     defaultValue,
     onValueChange,
+    resetWith: groupRef,
   });
   /* The swatch focused last, so Tab returns to it; until one is, the chosen one. */
   const [focusedKey, setFocusedKey] = useState<Key | null>(null);
@@ -177,6 +187,7 @@ export function SwatchPicker<Key extends string = SwatchKey>({
 
   return (
     <div
+      ref={mergedRef}
       /* The group holding every swatch. */
       data-slot="swatch-picker"
       role="group"

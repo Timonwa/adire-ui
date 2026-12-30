@@ -40,6 +40,8 @@ function makeFile(name: string, bytes: number, type: string) {
   return new File([new Uint8Array(bytes)], name, { type });
 }
 
+const STARTING_FILES = [makeFile("eleko.jpg", 1000, "image/jpeg")];
+
 const meta = {
   title: "Composites/Forms/FileUpload",
   component: FileUpload,
@@ -139,6 +141,10 @@ export const WithError: Story = {
 /** A box that takes no files. */
 export const Disabled: Story = {
   args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    /* Nothing can be dropped here, so the zone doesn't ask for it. */
+    await expect(within(canvasElement).queryByText(/drop/)).toBeNull();
+  },
 };
 
 /**
@@ -225,6 +231,22 @@ export const ActionsDropAddsFiles: Story = {
   },
 };
 
+/** A turned-off field takes no drop, and doesn't mark itself while a file is over it. */
+export const StatesDisabledTakesNoDrop: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { disabled: true },
+  play: async ({ args, canvasElement }) => {
+    const zone = canvasElement.querySelector(
+      '[data-slot="file-upload"]',
+    ) as HTMLElement;
+    const olokun = makeFile("olokun.jpg", 1000, "image/jpeg");
+    dropFiles(zone, [olokun], "dragenter");
+    dropFiles(zone, [olokun]);
+    await expect(zone).not.toHaveAttribute("data-dragging");
+    await expect(args.onFilesChange).not.toHaveBeenCalled();
+  },
+};
+
 /** A form submits the chosen files from the native input, dropped ones included. */
 export const FormsSendTheFiles: Story = {
   tags: ["behavior", "!autodocs"],
@@ -260,6 +282,68 @@ export const FormsSendTheFiles: Story = {
       expect(canvasElement.querySelector("output")).toHaveTextContent(
         /^alabere\.jpg$/,
       ),
+    );
+  },
+};
+
+/** A file that was turned away isn't sent, and the files already chosen still are. */
+export const FormsLeaveOutARefusedFile: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { accept: "image/*" },
+  render: FormsSendTheFiles.render,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input =
+      canvas.getByLabelText<HTMLInputElement>(/Photos of the cloth/);
+    const names = () => Array.from(input.files ?? []).map((file) => file.name);
+    const notes = makeFile("notes.pdf", 1000, "application/pdf");
+    chooseFiles(input, [notes]);
+    await expect(args.onReject).toHaveBeenCalledOnce();
+    await expect(names()).toEqual([]);
+    chooseFiles(input, [makeFile("eleko.jpg", 1000, "image/jpeg")]);
+    await waitFor(() => expect(names()).toEqual(["eleko.jpg"]));
+    chooseFiles(input, [notes]);
+    await expect(names()).toEqual(["eleko.jpg"]);
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    await expect(canvasElement.querySelector("output")).toHaveTextContent(
+      /^eleko\.jpg$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <FileUpload {...args} name="choice" defaultFiles={STARTING_FILES} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input =
+      canvas.getByLabelText<HTMLInputElement>(/Photos of the cloth/);
+    const names = () =>
+      [
+        Array.from(input.files ?? []).map((file) => file.name),
+        canvas.getAllByRole("listitem").map((item) => item.textContent),
+      ].join();
+    const start = names();
+    await expect(start).toContain("eleko.jpg");
+    /* Reset with nothing changed: the browser empties the input, so it's filled again. */
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(names()).toBe(start));
+    await expect(args.onFilesChange).not.toHaveBeenCalled();
+    chooseFiles(input, [makeFile("olokun.jpg", 1000, "image/jpeg")]);
+    await waitFor(() => expect(names()).toContain("olokun.jpg"));
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(names()).toBe(start));
+    await waitFor(() =>
+      expect(args.onFilesChange).toHaveBeenLastCalledWith(STARTING_FILES),
     );
   },
 };

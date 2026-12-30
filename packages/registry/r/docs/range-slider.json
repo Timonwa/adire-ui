@@ -304,9 +304,24 @@
       "description": "Commits on letting go of a key that moved a thumb; Tab alone commits nothing."
     },
     {
+      "name": "ActionsDraggingAThumb",
+      "kind": "behavior",
+      "description": "Each thumb drags on its own, stops at the other one, and reports once when let go."
+    },
+    {
       "name": "KeyboardMovesBothEnds",
       "kind": "behavior",
       "description": "Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other."
+    },
+    {
+      "name": "KeyboardMovesTheMaximum",
+      "kind": "behavior",
+      "description": "On the maximum thumb, Home stops at the minimum thumb and End reaches the end; a letter does nothing."
+    },
+    {
+      "name": "StatesDisabledStaysPut",
+      "kind": "behavior",
+      "description": "Turned off, neither the keys, a drag nor a press on the track moves a thumb."
     },
     {
       "name": "StatesRangeShowsInForcedColors",
@@ -317,6 +332,11 @@
       "name": "FormsSendBothNumbers",
       "kind": "behavior",
       "description": "Given a `name`, both bounds are submitted with the form, low then high."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

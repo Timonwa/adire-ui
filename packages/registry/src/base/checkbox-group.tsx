@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { Checkbox } from "@/ui/base/checkbox";
 import { cn } from "@/lib/utils/cn";
@@ -104,6 +104,7 @@ export function CheckboxGroup({
   "aria-describedby": consumerDescribedBy,
   ...props
 }: CheckboxGroupProps) {
+  const labelRef = useRef<HTMLLegendElement>(null);
   const id = useId();
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
@@ -112,6 +113,7 @@ export function CheckboxGroup({
   const [ticked, setTicked] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   const text = TEXT[size];
 
@@ -157,6 +159,7 @@ export function CheckboxGroup({
       {...props}
     >
       <legend
+        ref={labelRef}
         /* The group's label, its legend. */
         data-slot="checkbox-group-label"
         className={cn("mb-2 font-medium text-text", text.label)}

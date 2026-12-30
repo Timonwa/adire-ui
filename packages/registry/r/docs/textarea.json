@@ -210,6 +210,11 @@
       "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the text back to where it started, and the count and the height with it."
+    },
+    {
       "name": "LayoutResizeFollowsTheProp",
       "kind": "behavior",
       "description": "`resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says."

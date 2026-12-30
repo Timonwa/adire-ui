@@ -177,6 +177,11 @@
       "description": "Every ticked box submits its value under the group's `name`."
     },
     {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left each box sits at the right of its label."
