@@ -100,48 +100,49 @@
       ]
     }
   ],
+  "setup": "import {\n  SPINNER_THICKNESSES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The bare spinner. On its own it is decoration: pass a label, or put it in a region that announces the wait.",
-      "code": "{}"
+      "code": "<Spinner tone=\"primary\" />"
     },
     {
       "name": "Labeled",
       "kind": "example",
       "description": "On its own with a label, announced as a status region.",
-      "code": "{\n  args: { label: \"Loading results\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A live region announces its CONTENT, not a name — the sr-only text is\n\t\t   what assistive tech reads when the spinner appears. */\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Loading results\",\n    );\n  },\n}"
+      "code": "<Spinner tone=\"primary\" label=\"Loading results\" />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone, plus `auto` taking its color from a colored parent.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      {TONES.map((tone) => (\n        <Spinner {...args} key={tone} tone={tone} />\n      ))}\n      <span style={{ color: \"var(--color-accent-strong)\" }}>\n        <Spinner {...args} tone=\"auto\" />\n      </span>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {TONES.map((tone) => (\n    <Spinner key={tone} tone={tone} />\n  ))}\n  <span style={{ color: \"var(--color-accent-strong)\" }}>\n    <Spinner tone=\"auto\" />\n  </span>\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Diameter and stroke together, so the circle stays even at every step.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Spinner {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Spinner tone=\"primary\" key={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Every shape: a ring, dots and bars.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {SPINNER_VARIANTS.map((variant) => (\n        <Spinner {...args} key={variant} variant={variant} size=\"xl\" />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  {SPINNER_VARIANTS.map((variant) => (\n    <Spinner tone=\"primary\" key={variant} variant={variant} size=\"xl\" />\n  ))}\n</div>"
     },
     {
       "name": "Thicknesses",
       "kind": "example",
       "description": "The ring at every thickness.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {SPINNER_THICKNESSES.map((thickness) => (\n        <Spinner {...args} key={thickness} thickness={thickness} size=\"xl\" />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  {SPINNER_THICKNESSES.map((thickness) => (\n    <Spinner tone=\"primary\" key={thickness} thickness={thickness} size=\"xl\" />\n  ))}\n</div>"
     },
     {
       "name": "FollowsTheText",
       "kind": "example",
       "description": "Sized to the text around it, inside a line.",
-      "code": "{\n  render: (args) => (\n    <p style={{ fontSize: \"1.5rem\" }}>\n      Dyeing the cloth <Spinner {...args} size=\"text\" />\n    </p>\n  ),\n}"
+      "code": "<p style={{ fontSize: \"1.5rem\" }}>\n  Dyeing the cloth <Spinner tone=\"primary\" size=\"text\" />\n</p>"
     },
     {
       "name": "Decorative",

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Table of contents — Storybook story",
   "description": "Optional: the TableOfContents story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/scales",
     "@adire-ui/table-of-contents"

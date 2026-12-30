@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Spinner — Storybook story",
   "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/button",
     "@adire-ui/scales",

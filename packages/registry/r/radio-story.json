@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Radio — Storybook story",
   "description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/radio",
     "@adire-ui/scales"

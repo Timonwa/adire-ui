@@ -134,78 +134,79 @@
       ]
     }
   ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ErrorState } from \"@/ui/composites/error-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "What the component ships: an icon and wording, with nothing of your own.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Polite by default: a failure that replaces content is worth announcing. */\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Something went wrong\",\n    );\n  },\n}"
+      "code": "<ErrorState live=\"polite\" />"
     },
     {
       "name": "CustomMessageAndIcon",
       "kind": "example",
       "description": "Say what failed and match the icon to it when you know, since the shipped wording and warning triangle can't. Any Lucide path works.",
-      "code": "{\n  args: {\n    title: \"You're offline\",\n    description: \"We couldn't reach the server. Check your connection.\",\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M12 20h.01\" />\n        <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n        <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n        <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n        <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n        <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n        <path d=\"m2 2 20 20\" />\n      </svg>\n    ),\n  },\n}"
+      "code": "<ErrorState\n  title=\"You're offline\"\n  description=\"We couldn't reach the server. Check your connection.\"\n  live=\"polite\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 20h.01\" />\n      <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n      <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n      <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n      <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n      <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n      <path d=\"m2 2 20 20\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithRetry",
       "kind": "example",
       "description": "Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives.",
-      "code": "{\n  args: { onRetry: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Try again\" }));\n    await expect(args.onRetry).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<ErrorState live=\"polite\" onRetry={() => {}} />"
     },
     {
       "name": "WithRetryAndOtherActions",
       "kind": "example",
       "description": "Retry sits first; anything else you pass follows it.",
-      "code": "{\n  args: {\n    onRetry: fn(),\n    actions: (\n      <Button variant=\"ghost\" tone=\"neutral\" href=\"/support\">\n        Contact support\n      </Button>\n    ),\n  },\n}"
+      "code": "<ErrorState\n  live=\"polite\"\n  onRetry={() => {}}\n  actions={\n    <Button variant=\"ghost\" tone=\"neutral\" href=\"/support\">\n      Contact support\n    </Button>\n  }\n/>"
     },
     {
       "name": "WithDetails",
       "kind": "example",
       "description": "The stack stays closed, so it helps a bug report without shouting at everyone.",
-      "code": "{\n  args: {\n    details:\n      \"TypeError: Cannot read properties of undefined (reading 'total')\\n  at ItemList (items.tsx:42:19)\",\n    onRetry: fn(),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(/TypeError/)).not.toBeVisible();\n    await userEvent.click(canvas.getByText(\"Error details\"));\n    await expect(canvas.getByText(/TypeError/)).toBeVisible();\n    // The stack is written to be passed on, so it is reachable to copy.\n    await expect(canvas.getByRole(\"button\", { name: \"Copy\" })).toBeVisible();\n  },\n}"
+      "code": "<ErrorState\n  live=\"polite\"\n  details={\n    \"TypeError: Cannot read properties of undefined (reading 'total')\\n  at ItemList (items.tsx:42:19)\"\n  }\n  onRetry={() => {}}\n/>"
     },
     {
       "name": "WithDetailsAsNodes",
       "kind": "example",
       "description": "Nodes rather than text: there is nothing to put on the clipboard, so no button.",
-      "code": "{\n  args: {\n    details: (\n      <ul>\n        <li>Request 8f21c0</li>\n        <li>Region eu-west-1</li>\n      </ul>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Error details\"));\n    await expect(canvas.getByText(\"Request 8f21c0\")).toBeVisible();\n    await expect(\n      canvas.queryByRole(\"button\", { name: \"Copy\" }),\n    ).not.toBeInTheDocument();\n  },\n}"
+      "code": "<ErrorState\n  live=\"polite\"\n  details={\n    <ul>\n      <li>Request 8f21c0</li>\n      <li>Region eu-west-1</li>\n    </ul>\n  }\n/>"
     },
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
       "description": "Assertive interrupts, so reserve it for a failure that stops the task at hand.",
-      "code": "{\n  args: { live: \"assertive\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"alert\")).toHaveTextContent(\n      \"Something went wrong\",\n    );\n  },\n}"
+      "code": "<ErrorState live=\"assertive\" />"
     },
     {
       "name": "Outlined",
       "kind": "example",
       "description": "A bordered box, for a failure inside a region that keeps its shape.",
-      "code": "{\n  args: { variant: \"outline\", onRetry: fn() },\n}"
+      "code": "<ErrorState variant=\"outline\" live=\"polite\" onRetry={() => {}} />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Icon, text and padding together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <ErrorState {...args} size={size} variant=\"outline\" live=\"off\" />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">size={size}</p>\n      <ErrorState size={size} variant=\"outline\" live=\"off\" />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of the box, so a panel matches the card or table it stands in for.",
-      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n      }}\n    >\n      {RADIUS_STEPS.map((radius) => (\n        <ErrorState\n          {...args}\n          key={radius}\n          radius={radius}\n          variant=\"outline\"\n          live=\"off\"\n          title={`radius=${radius}`}\n          description={undefined}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"1rem\",\n    gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n  }}\n>\n  {RADIUS_STEPS.map((radius) => (\n    <ErrorState\n      key={radius}\n      radius={radius}\n      variant=\"outline\"\n      live=\"off\"\n      title={`radius=${radius}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Retrying",
       "kind": "example",
       "description": "While the retry runs, the retry button shows its spinner and stays focusable.",
-      "code": "{\n  args: { onRetry: fn(), retrying: true },\n}"
+      "code": "<ErrorState live=\"polite\" onRetry={() => {}} retrying />"
     },
     {
       "name": "WithOwnContent",
       "kind": "example",
       "description": "Your own content under the words, such as a link to the help page, alongside the details.",
-      "code": "{\n  args: {\n    details: \"Request id: 7f3c-indigo\",\n    children: <a href=\"/help\">Read the help page</a>,\n  },\n}"
+      "code": "<ErrorState live=\"polite\" details=\"Request id: 7f3c-indigo\">\n  <a href=\"/help\">Read the help page</a>\n</ErrorState>"
     },
     {
       "name": "KeyboardRetries",

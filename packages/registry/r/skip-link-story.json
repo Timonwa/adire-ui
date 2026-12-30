@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Skip link — Storybook story",
   "description": "Optional: the SkipLink story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/skip-link"
   ],

@@ -43,30 +43,31 @@
       ]
     }
   ],
+  "setup": "import { Overlay } from \"@/ui/base/overlay\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A scrim over the page: dims, blurs, and carries no semantics of its own.",
-      "code": "{}"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open />\n</div>"
     },
     {
       "name": "Opacities",
       "kind": "example",
       "description": "All three scrim strengths.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n      {([\"light\", \"medium\", \"dark\"] as const).map((opacity) => (\n        <div\n          key={opacity}\n          style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n        >\n          <div style={{ padding: \"1rem\" }}>\n            <strong>{opacity}</strong>\n            <p>Content behind the scrim.</p>\n          </div>\n          {/* Contained for the demo — real overlays are viewport-fixed. */}\n          <Overlay {...args} opacity={opacity} className=\"absolute\" />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n  {([\"light\", \"medium\", \"dark\"] as const).map((opacity) => (\n    <div\n      key={opacity}\n      style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n    >\n      <div style={{ padding: \"1rem\" }}>\n        <strong>{opacity}</strong>\n        <p>Content behind the scrim.</p>\n      </div>\n\n      <Overlay open opacity={opacity} className=\"absolute\" />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Hidden",
       "kind": "example",
       "description": "With `open` false, Overlay renders nothing at all.",
-      "code": "{\n  args: { open: false },\n  play: async ({ canvasElement }) => {\n    await expect(\n      canvasElement.querySelector('[role=\"presentation\"]'),\n    ).toBeNull();\n  },\n}"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open={false} />\n</div>"
     },
     {
       "name": "Contained",
       "kind": "example",
       "description": "A scrim over one card while it saves, in place of the whole page.",
-      "code": "{\n  args: { contained: true },\n  render: (args) => (\n    <div\n      style={{\n        position: \"relative\",\n        width: \"16rem\",\n        padding: \"1rem\",\n        border: \"1px solid var(--color-border)\",\n      }}\n    >\n      <p>Saving the indigo pattern…</p>\n      <Overlay {...args} data-testid=\"scrim\" />\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    position: \"relative\",\n    width: \"16rem\",\n    padding: \"1rem\",\n    border: \"1px solid var(--color-border)\",\n  }}\n>\n  <p>Saving the indigo pattern…</p>\n  <Overlay open contained data-testid=\"scrim\" />\n</div>"
     },
     {
       "name": "NotAnnounced",

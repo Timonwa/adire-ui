@@ -66,36 +66,37 @@
       ]
     }
   ],
+  "setup": "import { Skeleton } from \"@/ui/base/skeleton\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A single placeholder bone. Compose several to trace the shape of what is coming.",
-      "code": "{}"
+      "code": "<Skeleton className=\"h-24 w-64\" />"
     },
     {
       "name": "Shapes",
       "kind": "example",
       "description": "All three bone shapes.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n      <Skeleton {...args} shape=\"circle\" className=\"size-12\" />\n      <Skeleton {...args} shape=\"rect\" className=\"h-16 w-28\" />\n      <div style={{ width: \"10rem\" }}>\n        <Skeleton {...args} shape=\"text\" lines={3} />\n      </div>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  <Skeleton shape=\"circle\" className=\"size-12\" />\n  <Skeleton shape=\"rect\" className=\"h-16 w-28\" />\n  <div style={{ width: \"10rem\" }}>\n    <Skeleton shape=\"text\" lines={3} />\n  </div>\n</div>"
     },
     {
       "name": "CardPlaceholder",
       "kind": "example",
       "description": "A loading card built from several placeholders, inside a region marked `aria-busy`.",
-      "code": "{\n  render: () => (\n    <div\n      aria-busy=\"true\"\n      style={{\n        display: \"flex\",\n        gap: \"0.75rem\",\n        width: \"20rem\",\n        alignItems: \"flex-start\",\n      }}\n    >\n      <Skeleton shape=\"circle\" className=\"size-10 shrink-0\" />\n      <div style={{ flex: 1, display: \"grid\", gap: \"0.5rem\" }}>\n        <Skeleton shape=\"text\" className=\"w-2/5\" />\n        <Skeleton shape=\"text\" lines={2} />\n      </div>\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    /* Bones are invisible to AT — the region announces busy instead. */\n    await expect(\n      canvasElement.querySelectorAll('[aria-hidden=\"true\"]').length,\n    ).toBeGreaterThan(0);\n    await expect(\n      canvasElement.querySelector('[aria-busy=\"true\"]'),\n    ).toBeTruthy();\n  },\n}"
+      "code": "<div\n  aria-busy=\"true\"\n  style={{\n    display: \"flex\",\n    gap: \"0.75rem\",\n    width: \"20rem\",\n    alignItems: \"flex-start\",\n  }}\n>\n  <Skeleton shape=\"circle\" className=\"size-10 shrink-0\" />\n  <div style={{ flex: 1, display: \"grid\", gap: \"0.5rem\" }}>\n    <Skeleton shape=\"text\" className=\"w-2/5\" />\n    <Skeleton shape=\"text\" lines={2} />\n  </div>\n</div>"
     },
     {
       "name": "WrapsContent",
       "kind": "example",
       "description": "Wrapped around the real content: the placeholder takes its exact shape while loading.",
-      "code": "{\n  args: { loading: true },\n  render: (args) => (\n    <Skeleton {...args} className=\"w-fit\">\n      <p style={{ padding: \"0.5rem 1rem\" }}>Indigo cloth, 4 yards</p>\n    </Skeleton>\n  ),\n}"
+      "code": "<Skeleton className=\"w-fit\">\n  <p style={{ padding: \"0.5rem 1rem\" }}>Indigo cloth, 4 yards</p>\n</Skeleton>"
     },
     {
       "name": "Still",
       "kind": "example",
       "description": "A still placeholder, with the shimmer turned off.",
-      "code": "{\n  args: { animated: false, className: \"h-16 w-40\" },\n}"
+      "code": "<Skeleton animated={false} className=\"h-24 w-64\" />"
     },
     {
       "name": "NothingIsRead",

@@ -119,72 +119,73 @@
       ]
     }
   ],
+  "setup": "import {\n  Button,\n  ButtonToneContext,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction CloseIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M6 6l12 12M18 6L6 18\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "An icon-only control. The label prop is the accessible name and is required, since there are no words to read.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The label IS the accessible name. */\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Close\" }));\n    await expect(args.onClick).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<IconButton label=\"Close\" tone=\"neutral\" onClick={() => {}}>\n  <CloseIcon />\n</IconButton>"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconButton {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <IconButton\n          label=\"Close\"\n          onClick={() => {}}\n          key={tone}\n          variant={variant}\n          tone={tone}\n        >\n          <CloseIcon />\n        </IconButton>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Square at every step, and matched to Button's heights so the two sit in one row.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <IconButton {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <IconButton\n      label=\"Close\"\n      tone=\"neutral\"\n      onClick={() => {}}\n      key={size}\n      size={size}\n    >\n      <CloseIcon />\n    </IconButton>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Corner rounding; full makes the round icon button that toolbars and dialogs use.",
-      "code": "{\n  args: { variant: \"soft\", tone: \"primary\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <IconButton {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <IconButton\n      label=\"Close\"\n      variant=\"soft\"\n      tone=\"primary\"\n      onClick={() => {}}\n      key={radius}\n      radius={radius}\n    >\n      <CloseIcon />\n    </IconButton>\n  ))}\n</div>"
     },
     {
       "name": "MatchesButtonHeights",
       "kind": "example",
       "description": "Flush beside Button at every size, because the two height ladders match step for step.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <div\n          key={size}\n          style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}\n        >\n          <Button size={size}>Save changes</Button>\n          <IconButton\n            {...args}\n            size={size}\n            label=\"Delete\"\n            variant=\"soft\"\n            tone=\"danger\"\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}\n    >\n      <Button size={size}>Save changes</Button>\n      <IconButton\n        onClick={() => {}}\n        size={size}\n        label=\"Delete\"\n        variant=\"soft\"\n        tone=\"danger\"\n      >\n        <CloseIcon />\n      </IconButton>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "The icon gives way to a spinner while the action runs, and the button stops responding to clicks.",
-      "code": "{\n  args: {\n    loading: true,\n    variant: \"soft\",\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(button).not.toBeDisabled();\n    await expect(button).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(button).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.click(button);\n    await expect(args.onClick).not.toHaveBeenCalled();\n  },\n}"
+      "code": "<IconButton\n  label=\"Close\"\n  variant=\"soft\"\n  tone=\"neutral\"\n  loading\n  onClick={() => {}}\n>\n  <CloseIcon />\n</IconButton>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct from loading, which keeps focus so the busy state can be announced.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeDisabled();\n  },\n}"
+      "code": "<IconButton label=\"Close\" tone=\"neutral\" onClick={() => {}} disabled>\n  <CloseIcon />\n</IconButton>"
     },
     {
       "name": "AsLink",
       "kind": "example",
       "description": "With href it renders an anchor, so an icon-only control can still be opened in a new tab.",
-      "code": "{\n  args: { href: \"https://example.com\", label: \"Open settings\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Open settings\" }),\n    ).toHaveAttribute(\"href\", \"https://example.com\");\n  },\n}"
+      "code": "<IconButton\n  label=\"Open settings\"\n  tone=\"neutral\"\n  onClick={() => {}}\n  href=\"https://example.com\"\n>\n  <CloseIcon />\n</IconButton>"
     },
     {
       "name": "Edge",
       "kind": "example",
       "description": "`edge=\"end\"` at the end of a heading row: the close icon's edge lines up with the end of the text below, rather than sitting in from it.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.25rem\", maxWidth: \"20rem\" }}>\n      <div\n        style={{\n          display: \"flex\",\n          alignItems: \"center\",\n          justifyContent: \"space-between\",\n        }}\n      >\n        <strong>Pattern notes</strong>\n        <IconButton {...args} edge=\"end\" />\n      </div>\n      <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.25rem\", maxWidth: \"20rem\" }}>\n  <div\n    style={{\n      display: \"flex\",\n      alignItems: \"center\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Pattern notes</strong>\n    <IconButton label=\"Close\" tone=\"neutral\" onClick={() => {}} edge=\"end\">\n      <CloseIcon />\n    </IconButton>\n  </div>\n  <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>\n</div>"
     },
     {
       "name": "TakesTheContainerTone",
       "kind": "example",
       "description": "Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the container's tone, as Button does, and its own `tone` still wins.",
-      "code": "{\n  render: (args) => (\n    <ButtonToneContext value=\"danger\">\n      <IconButton {...args} tone={undefined} label=\"Close the warning\" />\n      <IconButton {...args} label=\"Close as neutral\" tone=\"neutral\" />\n    </ButtonToneContext>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const fromContainer = canvas.getByRole(\"button\", {\n      name: \"Close the warning\",\n    });\n    const own = canvas.getByRole(\"button\", { name: \"Close as neutral\" });\n    await expect(fromContainer.className).toContain(\"text-danger-text\");\n    await expect(own.className).not.toContain(\"text-danger-text\");\n  },\n}"
+      "code": "<ButtonToneContext value=\"danger\">\n  <IconButton onClick={() => {}} label=\"Close the warning\">\n    <CloseIcon />\n  </IconButton>\n  <IconButton onClick={() => {}} label=\"Close as neutral\" tone=\"neutral\">\n    <CloseIcon />\n  </IconButton>\n</ButtonToneContext>"
     },
     {
       "name": "Pressed",
       "kind": "example",
       "description": "A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <IconButton\n        size={args.size}\n        radius={args.radius}\n        label=\"Show the grid\"\n        pressed\n      >\n        {args.children}\n      </IconButton>\n      <IconButton\n        size={args.size}\n        radius={args.radius}\n        label=\"Show the rulers\"\n        pressed={false}\n      >\n        {args.children}\n      </IconButton>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <IconButton size={\"md\"} radius={\"md\"} label=\"Show the grid\" pressed>\n    {<CloseIcon />}\n  </IconButton>\n  <IconButton size={\"md\"} radius={\"md\"} label=\"Show the rulers\" pressed={false}>\n    {<CloseIcon />}\n  </IconButton>\n</div>"
     },
     {
       "name": "KeyboardActivates",

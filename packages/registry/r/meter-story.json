@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Meter — Storybook story",
   "description": "Optional: the Meter story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/meter",
     "@adire-ui/scales"

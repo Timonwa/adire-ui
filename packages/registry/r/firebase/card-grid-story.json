@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Card grid (Firebase) — Storybook story",
   "description": "Optional: the CardGrid story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui-firebase/card-grid",
     "@adire-ui-firebase/pagination",

@@ -103,6 +103,10 @@
       "type": "registry:item",
       "title": "Data table (Firebase) — Storybook story",
       "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui-firebase/data-table",
         "@adire-ui-firebase/pagination",
@@ -123,6 +127,10 @@
       "type": "registry:item",
       "title": "Card grid (Firebase) — Storybook story",
       "description": "Optional: the CardGrid story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui-firebase/card-grid",
         "@adire-ui-firebase/pagination",
@@ -145,6 +153,10 @@
       "type": "registry:item",
       "title": "Pagination (Firebase) — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui/scales"

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Data table — Storybook story",
   "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/badge",
     "@adire-ui/button",

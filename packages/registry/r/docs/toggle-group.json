@@ -137,54 +137,55 @@
       ]
     }
   ],
+  "setup": "import {\n  ToggleGroup,\n  type ToggleGroupOption,\n} from \"@/ui/composites/toggle-group\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nconst ALIGNMENTS: ToggleGroupOption[] = [\n  {\n    value: \"start\",\n    label: \"Align start\",\n    icon: <Icon d=\"M4 6h16M4 12h10M4 18h14\" />,\n  },\n  {\n    value: \"center\",\n    label: \"Align center\",\n    icon: <Icon d=\"M4 6h16M7 12h10M5 18h14\" />,\n  },\n  {\n    value: \"end\",\n    label: \"Align end\",\n    icon: <Icon d=\"M4 6h16M10 12h10M6 18h14\" />,\n  },\n];\n\nconst STYLES: ToggleGroupOption[] = [\n  { value: \"bold\", label: \"Bold\" },\n  { value: \"italic\", label: \"Italic\" },\n  { value: \"underline\", label: \"Underline\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A row of toggle buttons where pressing one lifts the one before, with one pressed at first.",
-      "code": "{}"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several buttons pressed at once, such as bold and italic together.",
-      "code": "{\n  args: { multiple: true, defaultValue: [\"bold\", \"italic\"] },\n}"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\", \"italic\"]}\n  multiple\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
       "description": "Buttons shown as their icons alone, each named by its label and titled with it.",
-      "code": "{\n  args: {\n    label: \"Alignment\",\n    options: ALIGNMENTS,\n    defaultValue: [\"start\"],\n    hideOptionLabels: true,\n  },\n}"
+      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"start\"]}\n  onValueChange={() => {}}\n  hideOptionLabels\n/>"
     },
     {
       "name": "WithLabel",
       "kind": "example",
       "description": "The label shown above the buttons.",
-      "code": "{\n  args: { showLabel: true },\n}"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n  showLabel\n/>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A column, where the up and down arrows move focus.",
-      "code": "{\n  args: {\n    label: \"Alignment\",\n    options: ALIGNMENTS,\n    defaultValue: [\"center\"],\n    orientation: \"vertical\",\n  },\n}"
+      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"center\"]}\n  orientation=\"vertical\"\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {SIZES.map((size) => (\n        <ToggleGroup\n          key={size}\n          {...args}\n          label={`Text style, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ToggleGroup\n      key={size}\n      options={STYLES}\n      defaultValue={[\"bold\"]}\n      onValueChange={() => {}}\n      label={`Text style, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone on the pressed button.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {TONES.map((tone) => (\n        <ToggleGroup\n          key={tone}\n          {...args}\n          label={`Text style, ${tone}`}\n          tone={tone}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ToggleGroup\n      key={tone}\n      options={STYLES}\n      defaultValue={[\"bold\"]}\n      onValueChange={() => {}}\n      label={`Text style, ${tone}`}\n      tone={tone}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithADisabledButton",
       "kind": "example",
       "description": "One button the reader can't press.",
-      "code": "{\n  args: {\n    options: [\n      ...STYLES,\n      { value: \"strike\", label: \"Strikethrough\", disabled: true },\n    ],\n  },\n}"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={[\n    ...STYLES,\n    { value: \"strike\", label: \"Strikethrough\", disabled: true },\n  ]}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "PressingOneLiftsTheOther",

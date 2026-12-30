@@ -49,30 +49,31 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Collapsible } from \"@/ui/base/collapsible\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "One section that shows and hides its content, closed at first.",
-      "code": "{}"
+      "code": "<Collapsible trigger=\"Show the dyeing steps\" onOpenChange={() => {}}>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "OpenAtFirst",
       "kind": "example",
       "description": "Open at first, for content most readers want but some will hide.",
-      "code": "{\n  args: { defaultOpen: true },\n}"
+      "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  defaultOpen\n  onOpenChange={() => {}}\n>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "WithoutTheChevron",
       "kind": "example",
       "description": "No chevron, for a trigger whose words already say it opens.",
-      "code": "{\n  args: { trigger: \"Show more\", hideChevron: true },\n}"
+      "code": "<Collapsible trigger=\"Show more\" hideChevron onOpenChange={() => {}}>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "Controlled",
       "kind": "example",
       "description": "Kept in your state, such as to open it from a link elsewhere on the page.",
-      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState(false);\n    return (\n      <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n        <button type=\"button\" onClick={() => setOpen(true)}>\n          Open the steps\n        </button>\n        <Collapsible\n          {...args}\n          open={open}\n          onOpenChange={(next) => {\n            args.onOpenChange?.(next);\n            setOpen(next);\n          }}\n        />\n      </div>\n    );\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <button type=\"button\" onClick={() => setOpen(true)}>\n        Open the steps\n      </button>\n      <Collapsible\n        trigger=\"Show the dyeing steps\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n      >\n        <ol className=\"list-decimal space-y-1 ps-5\">\n          <li>Draw the pattern in cassava paste.</li>\n          <li>Dip the cloth in indigo four times.</li>\n          <li>Wash the paste out and dry the cloth in the sun.</li>\n        </ol>\n      </Collapsible>\n    </div>\n  );\n}"
     },
     {
       "name": "OpensAndReports",

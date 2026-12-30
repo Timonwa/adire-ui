@@ -97,66 +97,67 @@
       "passesThrough": []
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport {\n  ListFilterMenu,\n  type ListFilterGroup,\n} from \"@/ui/composites/list-filter-menu\";\nimport { SortDirection } from \"@/lib/utils/scales\";\n\nconst STATUSES = [\n  { value: \"\", label: \"Any status\" },\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nconst AUTHORS = [\n  { value: \"\", label: \"Any author\" },\n  { value: \"ada\", label: \"Ada Lovelace\" },\n  { value: \"grace\", label: \"Grace Hopper\" },\n];\n\nconst SORTS = [\n  { value: \"name\", label: \"Name\" },\n  { value: \"installs\", label: \"Installs\" },\n  { value: \"updatedAt\", label: \"Last updated\" },\n];\n\nconst FILTERS: ListFilterGroup[] = [\n  {\n    key: \"status\",\n    label: \"Status\",\n    options: STATUSES,\n    value: \"\",\n    onValueChange: () => {},\n  },\n  {\n    key: \"author\",\n    label: \"Author\",\n    options: AUTHORS,\n    value: \"\",\n    onValueChange: () => {},\n  },\n];\n\nconst DYES = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"kola\", label: \"Kola\" },\n  { value: \"camwood\", label: \"Camwood\" },\n];\n\nfunction MultiChoiceMenu({\n  fetchingMs,\n  ...args\n}: Parameters<typeof ListFilterMenu>[0] & { fetchingMs?: number }) {\n  const [dyes, setDyes] = useState<string[]>([]);\n  const [isFetching, setIsFetching] = useState(false);\n  const onDyesChange = (next: string[]) => {\n    setDyes(next);\n    if (fetchingMs === undefined) return;\n    setIsFetching(true);\n    setTimeout(() => setIsFetching(false), fetchingMs);\n  };\n  return (\n    <ListFilterMenu\n      {...args}\n      busy={args.busy || isFetching}\n      dirty={dyes.length > 0}\n      onClear={() => {\n        args.onClear?.();\n        setDyes([]);\n      }}\n      filters={[\n        ...FILTERS.slice(0, 1),\n        {\n          key: \"dye\",\n          label: \"Dye\",\n          multiple: true,\n          options: DYES,\n          values: dyes,\n          onValueChange: onDyesChange,\n        },\n      ]}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Every control behind one button, so a toolbar stays one button wide.",
-      "code": "{}"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
     },
     {
       "name": "Filtered",
       "kind": "example",
       "description": "Applied filters are out of sight inside the panel, so the trigger carries a dot and says so in its name, and Clear turns on.",
-      "code": "{\n  args: { dirty: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: /filters applied/i }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
     },
     {
       "name": "OneFilter",
       "kind": "example",
       "description": "Any number of filters: a list with one passes one, a list with four passes four.",
-      "code": "{\n  args: { filters: FILTERS.slice(0, 1) },\n}"
+      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
     },
     {
       "name": "WithAMultiChoiceFilter",
       "kind": "example",
       "description": "A filter can take several values at once: none checked means all of them.",
-      "code": "{\n  render: (args) => <MultiChoiceMenu {...args} />,\n}"
+      "code": "<MultiChoiceMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty={false}\n  busy={false}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
     },
     {
       "name": "WithCounts",
       "kind": "example",
       "description": "An option's `count` shows beside its label, and is part of its name.",
-      "code": "{\n  args: {\n    filters: [\n      {\n        key: \"dye\",\n        label: \"Dye\",\n        multiple: true,\n        options: [\n          { value: \"indigo\", label: \"Indigo\", count: 24 },\n          { value: \"kola\", label: \"Kola\", count: 9 },\n          { value: \"camwood\", label: \"Camwood\", count: 0 },\n        ],\n        values: [],\n        onValueChange: fn(),\n      },\n    ],\n    defaultOpen: true,\n  },\n  play: async () => {\n    await expect(\n      await within(document.body).findByRole(\"checkbox\", {\n        name: \"Indigo (24)\",\n      }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "<ListFilterMenu\n  filters={[\n    {\n      key: \"dye\",\n      label: \"Dye\",\n      multiple: true,\n      options: [\n        { value: \"indigo\", label: \"Indigo\", count: 24 },\n        { value: \"kola\", label: \"Kola\", count: 9 },\n        { value: \"camwood\", label: \"Camwood\", count: 0 },\n      ],\n      values: [],\n      onValueChange: () => {},\n    },\n  ]}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  defaultOpen\n/>"
     },
     {
       "name": "WithoutSort",
       "kind": "example",
       "description": "A list with one fixed order passes no sort: the panel holds only its filters.",
-      "code": "{\n  args: { sort: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Filter\" }));\n    const panel = await canvas.findByRole(\"group\", { name: \"Filter\" });\n    await expect(\n      within(panel).queryByRole(\"combobox\", { name: \"Sort by\" }),\n    ).toBeNull();\n    await expect(within(panel).queryByRole(\"radiogroup\")).toBeNull();\n  },\n}"
+      "code": "<ListFilterMenu filters={FILTERS} onClear={() => {}} onOpenChange={() => {}} />"
     },
     {
       "name": "Clearing",
       "kind": "example",
       "description": "Clear works once there is something to clear.",
-      "code": "{\n  args: { dirty: true, onClear: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: /filter and sort/i }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filter and sort\" }),\n      ).toBeVisible(),\n    );\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Clear filters\" }),\n    );\n    await expect(args.onClear).toHaveBeenCalled();\n  },\n}"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "Nothing inside can be touched while the list is fetching the next set.",
-      "code": "{\n  args: { busy: true, dirty: true },\n  render: function Render(args) {\n    const [order, setOrder] = useState<SortDirection>(\"asc\");\n    return (\n      <ListFilterMenu\n        {...args}\n        sort={{\n          options: SORTS,\n          value: { columnId: \"name\", direction: order },\n          onValueChange: (next) => setOrder(next.direction),\n        }}\n      />\n    );\n  },\n}"
+      "code": "function Example() {\n  const [order, setOrder] = useState<SortDirection>(\"asc\");\n  return (\n    <ListFilterMenu\n      filters={FILTERS}\n      dirty\n      busy\n      onClear={() => {}}\n      onOpenChange={() => {}}\n      sort={{\n        options: SORTS,\n        value: { columnId: \"name\", direction: order },\n        onValueChange: (next) => setOrder(next.direction),\n      }}\n    />\n  );\n}"
     },
     {
       "name": "CustomWording",
       "kind": "example",
       "description": "Every word it shows can be replaced, for a UI that isn't in English.",
-      "code": "{\n  args: {\n    dirty: true,\n    label: \"Filtrer et trier\",\n    labels: {\n      applied: \"filtres appliqués\",\n      sortBy: \"Trier par\",\n      order: \"Ordre\",\n      ascending: \"Croissant\",\n      descending: \"Décroissant\",\n      clear: \"Effacer les filtres\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", {\n        name: \"Filtrer et trier, filtres appliqués\",\n      }),\n    );\n    await waitFor(() =>\n      expect(\n        canvas.getByRole(\"group\", { name: \"Filtrer et trier\" }),\n      ).toBeVisible(),\n    );\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Effacer les filtres\" }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Décroissant\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  label=\"Filtrer et trier\"\n  labels={{\n    applied: \"filtres appliqués\",\n    sortBy: \"Trier par\",\n    order: \"Ordre\",\n    ascending: \"Croissant\",\n    descending: \"Décroissant\",\n    clear: \"Effacer les filtres\",\n  }}\n/>"
     },
     {
       "name": "WithATextTrigger",
       "kind": "example",
       "description": "A text trigger names what the panel holds, for a toolbar that shows each filter on its own: one menu per filter, and one for the sort. Leave out `onClear` where there is nothing to clear, as with the sort alone.",
-      "code": "{\n  args: {\n    triggerVariant: \"text\",\n    label: \"Status\",\n    filters: FILTERS.slice(0, 1),\n    sort: undefined,\n  },\n}"
+      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  triggerVariant=\"text\"\n  label=\"Status\"\n/>"
     },
     {
       "name": "PanelIsNamed",

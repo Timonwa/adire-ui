@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Range slider — Storybook story",
   "description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/range-slider",
     "@adire-ui/scales"

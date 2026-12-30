@@ -84,54 +84,55 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { SwatchPicker } from \"@/ui/base/swatch-picker\";\nimport {\n  SIZES,\n  SWATCHES,\n  SWATCH_COLORS,\n  type SwatchKey,\n} from \"@/lib/utils/scales\";\n\nfunction PickerDemo({\n  size,\n}: {\n  size?: Parameters<typeof SwatchPicker>[0][\"size\"];\n}) {\n  const [color, setColor] = useState<SwatchKey | \"\">(\"\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <SwatchPicker\n        label=\"Label color\"\n        value={color}\n        onValueChange={setColor}\n        size={size}\n      />\n      <output>\n        {color ? (\n          <span\n            style={{\n              background: SWATCH_COLORS[color],\n              color: \"white\",\n              padding: \"0.125rem 0.5rem\",\n              borderRadius: \"1rem\",\n              fontSize: \"0.875rem\",\n            }}\n          >\n            {color}\n          </span>\n        ) : (\n          \"none\"\n        )}\n      </output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Pick, see the key it hands back painted with its token, toggle off by clicking again.",
-      "code": "{\n  render: () => <PickerDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const teal = canvas.getByRole(\"button\", { name: \"Teal\" });\n    await userEvent.click(teal);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal\", pressed: true }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"teal\")).toBeVisible();\n    /* Clicking the selected swatch clears the choice. */\n    await userEvent.click(teal);\n    await expect(canvas.getByText(\"none\")).toBeVisible();\n  },\n}"
+      "code": "<PickerDemo />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Swatch diameter. Larger steps are easier to hit on a touch screen.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <SwatchPicker\n          {...args}\n          key={size}\n          size={size}\n          label={`Swatches ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <SwatchPicker\n      value=\"\"\n      onValueChange={() => {}}\n      key={size}\n      size={size}\n      label={`Swatches ${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "CustomSwatchLabels",
       "kind": "example",
       "description": "`getSwatchLabel` rewrites each swatch's accessible name, for a picker whose colors mean something in your app or an interface that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
-      "code": "{\n  args: { getSwatchLabel: (label: string) => `${label} label` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal label\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  getSwatchLabel={(label: string) => `${label} label`}\n/>"
     },
     {
       "name": "OwnColors",
       "kind": "example",
       "description": "`swatches` takes any colors, each with its own key, color and name.",
-      "code": "{\n  args: {\n    value: undefined,\n    swatches: [\n      { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n      { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n      { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n      { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n    ],\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"button\")).toHaveLength(4);\n    /* The default palette is gone, not added to. */\n    await expect(canvas.queryByRole(\"button\", { name: \"Teal\" })).toBeNull();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Kola nut\" }));\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"kola\");\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  onValueChange={() => {}}\n  swatches={[\n    { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n    { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n    { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n    { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n  ]}\n/>"
     },
     {
       "name": "Grid",
       "kind": "example",
       "description": "`columns` lays the swatches out in a grid of that many columns.",
-      "code": "{\n  args: { columns: 4 },\n  play: async ({ canvasElement }) => {\n    const [first, , , , fifth] = within(canvasElement).getAllByRole(\"button\");\n    /* The fifth swatch starts the second row, under the first. */\n    await expect(fifth!.getBoundingClientRect().top).toBeGreaterThan(\n      first!.getBoundingClientRect().bottom,\n    );\n    await expect(\n      Math.abs(\n        fifth!.getBoundingClientRect().left -\n          first!.getBoundingClientRect().left,\n      ),\n    ).toBeLessThan(1);\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  columns={4}\n/>"
     },
     {
       "name": "Uncontrolled",
       "kind": "example",
       "description": "Without `value`, the picker keeps its own state, starting at `defaultValue`.",
-      "code": "{\n  args: { value: undefined, defaultValue: \"green\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Green\", pressed: true }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Blue\" }));\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Blue\", pressed: true }),\n    ).toBeVisible();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Green\", pressed: false }),\n    ).toBeVisible();\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"blue\");\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  onValueChange={() => {}}\n  defaultValue=\"green\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "`disabled` stops every swatch being picked.",
-      "code": "{\n  args: { disabled: true, value: \"teal\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const button of canvas.getAllByRole(\"button\")) {\n      await expect(button).toBeDisabled();\n    }\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Blue\" }), {\n      pointerEventsCheck: 0,\n    });\n    await expect(args.onValueChange).not.toHaveBeenCalled();\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"teal\"\n  onValueChange={() => {}}\n  disabled\n/>"
     },
     {
       "name": "DisabledSwatch",
       "kind": "example",
       "description": "A swatch with `disabled` stays in the set but can't be picked.",
-      "code": "{\n  args: {\n    swatches: SWATCHES.map((swatch) =>\n      swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\", { name: \"Amber\" })).toBeDisabled();\n    await expect(canvas.getByRole(\"button\", { name: \"Green\" })).toBeEnabled();\n  },\n}"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  swatches={SWATCHES.map((swatch) =>\n    swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n  )}\n/>"
     },
     {
       "name": "EverySwatchIsNamed",

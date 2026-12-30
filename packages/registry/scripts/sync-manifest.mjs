@@ -76,6 +76,18 @@ function exportNameOf(path) {
 
 const stories = storyFiles("src");
 
+/* The npm packages a story imports that a React app doesn't already have: Storybook's. */
+function storyPackages(path) {
+  const packages = new Set();
+  for (const [, from] of readFileSync(path, "utf8").matchAll(
+    /from "([^".][^"]*)"/g,
+  )) {
+    const name = from.match(/^(@[^/]+\/[^/]+|[^/@]+)/)?.[0];
+    if (name && !["react", "react-dom"].includes(name)) packages.add(name);
+  }
+  return [...packages].sort();
+}
+
 /* Every field is written here, so a story item is never edited by hand. */
 function storyItemFor(component, path, namespace) {
   const item = {
@@ -91,6 +103,7 @@ function storyItemFor(component, path, namespace) {
     type: item.type,
     title: item.title,
     description: item.description,
+    devDependencies: storyPackages(path),
     registryDependencies: dependenciesOf(item, namespace),
     files: item.files,
   };

@@ -135,60 +135,61 @@
       "passesThrough": []
     }
   ],
+  "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tooltip } from \"@/ui/composites/tooltip\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport { ANCHOR_ALIGNS, ANCHOR_SIDES } from \"@/lib/utils/anchor\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A short description of the control it is attached to, on hover and on focus.",
-      "code": "{}"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\">\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
     },
     {
       "name": "FillingAFlexRow",
       "kind": "example",
       "description": "In a flex row the anchor hugs its child, so a `w-full` child collapses to its content. `className=\"flex-1\"` lets the anchor take its share, as the plain wrapper beside it does. A grid track needs none of this, since it stretches the anchor already.",
-      "code": "{\n  render: (args) => (\n    <div className=\"flex w-full max-w-2xl gap-4\">\n      <Tooltip {...args} className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Tooltipped\n        </button>\n      </Tooltip>\n      <div className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Untooltipped\n        </button>\n      </div>\n    </div>\n  ),\n  parameters: { layout: \"padded\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const width = (name: string) =>\n      canvas.getByRole(\"button\", { name }).getBoundingClientRect().width;\n    await expect(width(\"Tooltipped\")).toBeCloseTo(width(\"Untooltipped\"), 0);\n  },\n}"
+      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Tooltipped\n    </button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Untooltipped\n    </button>\n  </div>\n</div>"
     },
     {
       "name": "Sides",
       "kind": "example",
       "description": "Which edge it prefers. It still flips to the opposite side when there is no room, so a tip near the viewport edge stays on screen.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"2rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Tooltip {...args} key={side} side={side} content={`Shown at ${side}`}>\n          <Button variant=\"outline\" tone=\"neutral\">\n            {side}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"2rem\" }}>\n  {ANCHOR_SIDES.map((side) => (\n    <Tooltip key={side} side={side} content={`Shown at ${side}`}>\n      <Button variant=\"outline\" tone=\"neutral\">\n        {side}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
     },
     {
       "name": "Aligns",
       "kind": "example",
       "description": "Where it sits along its edge. Spread across the row, since against one centered trigger the three alignments land in nearly the same place.",
-      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"28rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Tooltip\n          {...args}\n          key={align}\n          align={align}\n          content={`Aligned ${align}`}\n        >\n          <Button variant=\"outline\" tone=\"neutral\">\n            {align}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    justifyContent: \"space-between\",\n    gap: \"1rem\",\n    width: \"28rem\",\n  }}\n>\n  {ANCHOR_ALIGNS.map((align) => (\n    <Tooltip key={align} align={align} content={`Aligned ${align}`}>\n      <Button variant=\"outline\" tone=\"neutral\">\n        {align}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The tip's text and padding. Match the control it describes rather than the page.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Tooltip {...args} key={size} size={size} content={`Size ${size}`}>\n          <Button variant=\"outline\" tone=\"neutral\" size={size}>\n            {size}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Tooltip key={size} size={size} content={`Size ${size}`}>\n      <Button variant=\"outline\" tone=\"neutral\" size={size}>\n        {size}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
     },
     {
       "name": "NoDelay",
       "kind": "example",
       "description": "No delay, for a control whose meaning is not obvious at a glance.",
-      "code": "{\n  args: { delay: 0 },\n}"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" delay={0}>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
     },
     {
       "name": "AsTheControlsName",
       "kind": "example",
       "description": "`asLabel` names an icon-only control rather than describing it, for the case where the tip is the only name there is.",
-      "code": "{\n  args: {\n    asLabel: true,\n    content: \"Archive palette\",\n    children: (\n      <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n          <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n          <path d=\"M10 12h4\" />\n        </svg>\n      </IconButton>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const trigger = canvas.getByRole(\"button\", { name: \"Archive palette\" });\n    trigger.focus();\n    /* Asserted through the wiring rather than by role: once the tip IS the\n\t\t   control's name, it stops being exposed as a node of its own. */\n    await waitFor(() => expect(trigger).toHaveAttribute(\"aria-labelledby\"));\n    const tip = document.getElementById(\n      trigger.getAttribute(\"aria-labelledby\") as string,\n    );\n    await expect(tip).toHaveTextContent(\"Archive palette\");\n  },\n}"
+      "code": "<Tooltip content=\"Archive palette\" asLabel>\n  <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n      <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n      <path d=\"M10 12h4\" />\n    </svg>\n  </IconButton>\n</Tooltip>"
     },
     {
       "name": "WithArrow",
       "kind": "example",
       "description": "An arrow on the tip's edge, pointing at the control.",
-      "code": "{\n  args: { arrow: true, defaultOpen: true },\n}"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" arrow defaultOpen>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
     },
     {
       "name": "OpenAtFirst",
       "kind": "example",
       "description": "Shown from the start, such as to point out a new control once.",
-      "code": "{\n  args: { defaultOpen: true },\n}"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
     },
     {
       "name": "FocusShowsItImmediately",

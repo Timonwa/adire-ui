@@ -113,48 +113,49 @@
       ]
     }
   ],
+  "setup": "import { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7c5b83\"/><stop offset=\"1\" stop-color=\"#93556a\"/></linearGradient></defs><rect width=\"400\" height=\"300\" fill=\"url(#g)\"/><circle cx=\"290\" cy=\"90\" r=\"50\" fill=\"#f7f3f8\" opacity=\"0.8\"/><path d=\"M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z\" fill=\"#2e1d33\" opacity=\"0.7\"/></svg>',\n)}`;",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Lazy by default, in a frame that holds its aspect so the page does not jump when the file arrives.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const img = canvas.getByAltText(\"Abstract landscape\");\n    await expect(img).toHaveAttribute(\"loading\", \"lazy\");\n  },\n}"
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n/>"
     },
     {
       "name": "Eager",
       "kind": "example",
       "description": "Eager, for the one image above the fold. Lazy is right for everything else, but lazy-loading the hero delays the largest paint the page is measured on.",
-      "code": "{\n  args: { loading: \"eager\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByAltText(\"Abstract landscape\")).toHaveAttribute(\n      \"loading\",\n      \"eager\",\n    );\n  },\n}"
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n  loading=\"eager\"\n/>"
     },
     {
       "name": "Aspects",
       "kind": "example",
       "description": "Every frame shape.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"1rem\",\n        alignItems: \"flex-start\",\n        flexWrap: \"wrap\",\n      }}\n    >\n      {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-48\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <figure key={aspect} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {aspect}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
     },
     {
       "name": "CustomAspect",
       "kind": "example",
       "description": "Custom ratios: any `\"<width>/<height>\"` string, checked by TypeScript.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-40\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <figure key={aspect} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {aspect}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
     },
     {
       "name": "Fits",
       "kind": "example",
       "description": "Every object-fit behavior in the same frame.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map(\n        (fit) => (\n          <figure key={fit} style={{ margin: 0 }}>\n            <Image\n              {...args}\n              fit={fit}\n              aspect=\"square\"\n              wrapperClassName=\"w-40 bg-bg-subtle\"\n            />\n            <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n              {fit}\n            </figcaption>\n          </figure>\n        ),\n      )}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <figure key={fit} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {fit}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding is clipped on the frame, not the file, so the image can be swapped without re-cutting it.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Image\n          {...args}\n          key={radius}\n          radius={radius}\n          aspect=\"square\"\n          wrapperClassName=\"w-24\"\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Image\n      src={DEMO_SRC}\n      alt=\"Abstract landscape\"\n      key={radius}\n      radius={radius}\n      aspect=\"square\"\n      wrapperClassName=\"w-24\"\n    />\n  ))}\n</div>"
     },
     {
       "name": "CustomFallback",
       "kind": "example",
       "description": "Custom fallback content.",
-      "code": "{\n  args: {\n    src: \"\",\n    fallback: (\n      <span\n        style={{\n          display: \"flex\",\n          width: \"100%\",\n          height: \"100%\",\n          alignItems: \"center\",\n          justifyContent: \"center\",\n          background: \"var(--color-accent-soft)\",\n          color: \"var(--color-accent-strong)\",\n          fontWeight: 600,\n        }}\n      >\n        No cover yet\n      </span>\n    ),\n  },\n}"
+      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n  fallback={\n    <span\n      style={{\n        display: \"flex\",\n        width: \"100%\",\n        height: \"100%\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        background: \"var(--color-accent-soft)\",\n        color: \"var(--color-accent-strong)\",\n        fontWeight: 600,\n      }}\n    >\n      No cover yet\n    </span>\n  }\n/>"
     },
     {
       "name": "BrokenImageFallsBack",

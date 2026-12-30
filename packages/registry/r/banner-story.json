@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Banner — Storybook story",
   "description": "Optional: the Banner story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/banner",
     "@adire-ui/card",

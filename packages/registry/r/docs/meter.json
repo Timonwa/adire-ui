@@ -128,84 +128,85 @@
       ]
     }
   ],
+  "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst gb = (amount: number) => `${amount} GB`;",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Usage against a limit, as a meter rather than a progress bar: nothing here is progressing.",
-      "code": "{}"
+      "code": "<Meter label=\"Gallery storage\" value={4.2} limit={10} formatValue={gb} />"
     },
     {
       "name": "NearingTheLimit",
       "kind": "example",
       "description": "Past 80% it turns amber: a quota filling up is news, unlike progress.",
-      "code": "{\n  args: { value: 8.4 },\n}"
+      "code": "<Meter label=\"Gallery storage\" value={8.4} limit={10} formatValue={gb} />"
     },
     {
       "name": "AlmostFull",
       "kind": "example",
       "description": "Past 95% it turns red.",
-      "code": "{\n  args: { value: 9.8, description: \"Uploads stop at 10 GB.\" },\n}"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.8}\n  limit={10}\n  formatValue={gb}\n  description=\"Uploads stop at 10 GB.\"\n/>"
     },
     {
       "name": "OverTheLimit",
       "kind": "example",
       "description": "Over the limit is said in words: a full bar cannot show by how much.",
-      "code": "{\n  args: { value: 11.5 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Over by 1.5 GB\")).toBeVisible();\n  },\n}"
+      "code": "<Meter label=\"Gallery storage\" value={11.5} limit={10} formatValue={gb} />"
     },
     {
       "name": "Empty",
       "kind": "example",
       "description": "Nothing used yet, which still draws the track so the limit is visible.",
-      "code": "{\n  args: { value: 0 },\n}"
+      "code": "<Meter label=\"Gallery storage\" value={0} limit={10} formatValue={gb} />"
     },
     {
       "name": "WithoutThresholds",
       "kind": "example",
       "description": "With thresholds off the bar keeps its tone however full it gets.",
-      "code": "{\n  args: { value: 9.5, thresholds: false },\n}"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.5}\n  limit={10}\n  formatValue={gb}\n  thresholds={false}\n/>"
     },
     {
       "name": "SeatCount",
       "kind": "example",
       "description": "Counts rather than sizes: the formatter decides how both numbers read.",
-      "code": "{\n  args: {\n    label: \"Seats\",\n    value: 18,\n    limit: 20,\n    formatValue: (amount: number) => `${amount}`,\n    description: \"Add more galleries on a larger plan.\",\n  },\n}"
+      "code": "<Meter\n  label=\"Seats\"\n  value={18}\n  limit={20}\n  formatValue={(amount: number) => `${amount}`}\n  description=\"Add more galleries on a larger plan.\"\n/>"
     },
     {
       "name": "CustomSummary",
       "kind": "example",
       "description": "Replace the numbers line when the quota is better said another way.",
-      "code": "{\n  args: {\n    label: \"Installs\",\n    value: 742_000,\n    limit: 1_000_000,\n    /* The meter still reads its numbers through `formatValue`, so they match the summary. */\n    formatValue: (amount: number) =>\n      new Intl.NumberFormat(\"en-US\", { notation: \"compact\" }).format(amount),\n    summary: \"742K of 1M this month\",\n  },\n}"
+      "code": "<Meter\n  label=\"Installs\"\n  value={742_000}\n  limit={1_000_000}\n  formatValue={(amount: number) =>\n    new Intl.NumberFormat(\"en-US\", { notation: \"compact\" }).format(amount)\n  }\n  summary=\"742K of 1M this month\"\n/>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The tones a resting meter takes. Success, warning and danger are left out because the meter reaches for those itself as usage crosses a threshold.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n      {METER_TONES.map((tone) => (\n        <Meter {...args} key={tone} tone={tone} label={`Tone ${tone}`} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n  {METER_TONES.map((tone) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={tone}\n      tone={tone}\n      label={`Tone ${tone}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Bar thickness and the text around it.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n      {SIZES.map((size) => (\n        <Meter {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sections",
       "kind": "example",
       "description": "The parts of a storage quota, each in its own tone, named with its amount under the bar.",
-      "code": "{\n  args: {\n    sections: [\n      { label: \"Photos\", value: 4.1 },\n      { label: \"Patterns\", value: 2.3 },\n      { label: \"Orders\", value: 0.8 },\n    ],\n  },\n}"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  sections={[\n    { label: \"Photos\", value: 4.1 },\n    { label: \"Patterns\", value: 2.3 },\n    { label: \"Orders\", value: 0.8 },\n  ]}\n/>"
     },
     {
       "name": "SquareCorners",
       "kind": "example",
       "description": "Square corners on the bar.",
-      "code": "{\n  args: { radius: \"none\" },\n}"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  radius=\"none\"\n/>"
     },
     {
       "name": "OtherLocale",
       "kind": "example",
       "description": "Numbers written in another locale by the default formatter, such as German's \"1.234\".",
-      "code": "{\n  args: {\n    formatValue: undefined,\n    label: \"API-Aufrufe\",\n    value: 742000,\n    limit: 1000000,\n    locale: \"de-DE\",\n    amountLabel: (used: string, limit: string) => `${used} von ${limit}`,\n  },\n}"
+      "code": "<Meter\n  label=\"API-Aufrufe\"\n  value={742000}\n  limit={1000000}\n  locale=\"de-DE\"\n  amountLabel={(used: string, limit: string) => `${used} von ${limit}`}\n/>"
     },
     {
       "name": "AnnouncedAsAMeter",

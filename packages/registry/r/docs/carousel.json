@@ -61,18 +61,19 @@
       ]
     }
   ],
+  "setup": "import { Carousel } from \"@/ui/composites/carousel\";\n\nconst CLOTHS = [\n  { id: \"eleko\", name: \"Eleko\", note: \"Starch resist, drawn by hand\" },\n  { id: \"oniko\", name: \"Oniko\", note: \"Tied with raffia before dyeing\" },\n  { id: \"alabere\", name: \"Alabere\", note: \"Stitched in rows, then dyed\" },\n];\n\nfunction Slide({ name, note }: { name: string; note: string }) {\n  return (\n    <figure\n      style={{\n        display: \"grid\",\n        placeItems: \"center\",\n        minHeight: \"10rem\",\n        background: \"var(--neutral-soft)\",\n        borderRadius: \"0.75rem\",\n        padding: \"1rem\",\n      }}\n    >\n      <figcaption>\n        <strong>{name}</strong> · {note}\n      </figcaption>\n      <a href=\"#\">See the {name} cloth</a>\n    </figure>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Three cloths, one at a time, with Previous, Next and a button for each.",
-      "code": "{}"
+      "code": "<Carousel label=\"New cloths\" onIndexChange={() => {}}>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "AutoPlay",
       "kind": "example",
       "description": "Slides that can turn on their own every four seconds, once the reader presses Play.",
-      "code": "{\n  args: { autoPlayInterval: 4000, loop: true },\n}"
+      "code": "<Carousel\n  label=\"New cloths\"\n  onIndexChange={() => {}}\n  autoPlayInterval={4000}\n  loop\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "ButtonsMoveAndStopAtTheEnds",

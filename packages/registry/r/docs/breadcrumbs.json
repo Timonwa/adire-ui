@@ -113,66 +113,67 @@
       ]
     }
   ],
+  "setup": "import { Breadcrumbs, type BreadcrumbEntry } from \"@/ui/composites/breadcrumbs\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst HomeIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n    <path d=\"M9 22V12h6v10\" />\n  </svg>\n);\n\nconst ITEMS: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Patterns\", href: \"/patterns\" },\n  { label: \"Indigo wax\" },\n];\n\nconst DEEP: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Markets\", href: \"/markets\" },\n  { label: \"Abeokuta\", href: \"/markets/abeokuta\" },\n  { label: \"Dyers\", href: \"/markets/abeokuta/dyers\" },\n  { label: \"Ada Lovelace\", href: \"/markets/abeokuta/dyers/ada-lovelace\" },\n  { label: \"Moon and stars\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The trail to here, with the current page as plain text rather than a link to itself.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A nav landmark with a real list inside — the structure screen readers use. */\n    const nav = canvas.getByRole(\"navigation\", { name: \"Breadcrumb\" });\n    await expect(nav).toBeVisible();\n    await expect(within(nav).getByRole(\"list\")).toBeVisible();\n    await expect(within(nav).getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+      "code": "<Breadcrumbs items={ITEMS} />"
     },
     {
       "name": "WithIcon",
       "kind": "example",
       "description": "An icon on the first crumb, which is almost always home.",
-      "code": "{\n  args: {\n    items: [\n      { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n      { label: \"Settings\", href: \"/settings\" },\n      { label: \"Billing\" },\n    ],\n  },\n}"
+      "code": "<Breadcrumbs\n  items={[\n    { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n    { label: \"Settings\", href: \"/settings\" },\n    { label: \"Billing\" },\n  ]}\n/>"
     },
     {
       "name": "CustomSeparator",
       "kind": "example",
       "description": "Any node works as a separator. Keep it direction-neutral, as a slash is.",
-      "code": "{\n  args: { separator: \"/\" },\n}"
+      "code": "<Breadcrumbs items={ITEMS} separator=\"/\" />"
     },
     {
       "name": "Wrapping",
       "kind": "example",
       "description": "Wrapping is the default: a narrow container gets more lines, never a cut-off path.",
-      "code": "{\n  args: { items: DEEP },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
+      "code": "<div style={{ maxWidth: \"22rem\" }}>\n  <Breadcrumbs items={DEEP} />\n</div>"
     },
     {
       "name": "Scrolling",
       "kind": "example",
       "description": "The alternative: one line that scrolls sideways, opening at the current page, with its edges faded.",
-      "code": "{\n  args: { items: DEEP, overflow: \"scroll\" },\n  render: (args) => (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Breadcrumbs {...args} />\n    </div>\n  ),\n}"
+      "code": "<div style={{ maxWidth: \"22rem\" }}>\n  <Breadcrumbs items={DEEP} overflow=\"scroll\" />\n</div>"
     },
     {
       "name": "Collapsed",
       "kind": "example",
       "description": "Past `maxItems` the middle collapses behind a … button that says how many levels it hides. Clicking it restores the full trail in place.",
-      "code": "{\n  args: { items: DEEP, maxItems: 3, keepStart: 1, keepEnd: 1 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(3);\n    const expand = canvas.getByRole(\"button\", {\n      name: \"Show 4 hidden levels\",\n    });\n    await userEvent.click(expand);\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(6);\n    await expect(\n      canvas.queryByRole(\"button\", { name: /hidden levels/ }),\n    ).toBeNull();\n  },\n}"
+      "code": "<Breadcrumbs items={DEEP} maxItems={3} />"
     },
     {
       "name": "CollapsedKeepingMore",
       "kind": "example",
       "description": "Keep two levels of parent context instead of one.",
-      "code": "{\n  args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },\n}"
+      "code": "<Breadcrumbs items={DEEP} maxItems={4} keepEnd={2} />"
     },
     {
       "name": "SingleItem",
       "kind": "example",
       "description": "One crumb, for a page with nothing above it. The trail renders rather than disappearing.",
-      "code": "{\n  args: { items: [{ label: \"Dashboard\" }] },\n}"
+      "code": "<Breadcrumbs items={[{ label: \"Dashboard\" }]} />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The current page's color. The links keep the navigation text color in every tone.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Breadcrumbs\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`Breadcrumb ${tone}`}\n          items={[\n            { label: tone, href: \"/\" },\n            { label: \"Section\", href: \"/section\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Breadcrumbs\n      key={tone}\n      tone={tone}\n      label={`Breadcrumb ${tone}`}\n      items={[\n        { label: tone, href: \"/\" },\n        { label: \"Section\", href: \"/section\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Text and separator together, on the dense ladder: a trail sits above content and should not compete with it.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Breadcrumbs\n          {...args}\n          key={size}\n          size={size}\n          label={`Breadcrumb ${size}`}\n          items={[\n            { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n            { label: size, href: \"/size\" },\n            { label: \"Current\" },\n          ]}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Breadcrumbs\n      key={size}\n      size={size}\n      label={`Breadcrumb ${size}`}\n      items={[\n        { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n        { label: size, href: \"/size\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
     },
     {
       "name": "CurrentPageIsNotALink",

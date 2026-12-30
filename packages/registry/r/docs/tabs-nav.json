@@ -97,54 +97,55 @@
       ]
     }
   ],
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport { TabsNav, type TabsNavItem } from \"@/ui/composites/tabs-nav\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/palettes/indigo-wax\" },\n  {\n    value: \"swatches\",\n    label: \"Swatches\",\n    href: \"/palettes/indigo-wax/swatches\",\n  },\n  {\n    value: \"reviewers\",\n    label: \"Reviewers\",\n    href: \"/palettes/indigo-wax/reviewers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/palettes/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"reviewers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Links in a nav landmark, not the ARIA tabs pattern: selecting one changes the route, so there is no panel for role=\"tab\" to promise.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\", { name: \"Palette sections\" });\n    await expect(within(nav).getAllByRole(\"link\")).toHaveLength(4);\n    await expect(canvas.queryByRole(\"tablist\")).toBeNull();\n    await expect(canvas.queryAllByRole(\"tab\")).toHaveLength(0);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Swatches\" }),\n    ).toHaveAttribute(\"aria-current\", \"page\");\n  },\n}"
+      "code": "<TabsNav items={ITEMS} label=\"Palette sections\" current=\"swatches\" />"
     },
     {
       "name": "WithDisabledItem",
       "kind": "example",
       "description": "A disabled entry is read as a disabled link, so a screen reader still learns it exists, but it has no address, takes no tab stop and does nothing when pressed.",
-      "code": "{\n  args: {\n    items: ITEMS.slice(0, 4).map((item, index) =>\n      index === 3 ? { ...item, disabled: true } : item,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(4);\n    const disabled = canvas.getByRole(\"link\", { name: \"Settings\" });\n    await expect(disabled).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(disabled).not.toHaveAttribute(\"href\");\n    await expect(disabled).not.toHaveAttribute(\"tabindex\");\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Reviewers\" }),\n    ).not.toHaveAttribute(\"aria-disabled\");\n\n    /* No hover fill, which would make it look clickable. Checked on the classes:\n\t\t   a synthetic hover never matches :hover, so the painted color proves nothing. */\n    await expect(disabled?.className).not.toMatch(\n      /(^|\\s)hover:(?!not-disabled:not-aria-disabled:)/,\n    );\n  },\n}"
+      "code": "<TabsNav\n  items={ITEMS.slice(0, 4).map((item, index) =>\n    index === 3 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n  current=\"swatches\"\n/>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A column of links, for a settings sidebar.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Palette sections\"\n  current=\"swatches\"\n  orientation=\"vertical\"\n/>"
     },
     {
       "name": "FullWidth",
       "kind": "example",
       "description": "The links share the container's width evenly.",
-      "code": "{\n  args: { fullWidth: true },\n}"
+      "code": "<TabsNav items={ITEMS} label=\"Palette sections\" current=\"swatches\" fullWidth />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The color family of the current link and its indicator.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <TabsNav\n      items={ITEMS}\n      current=\"swatches\"\n      key={tone}\n      tone={tone}\n      label={`${tone} nav`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Link padding and text together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <TabsNav {...args} key={size} size={size} label={`${size} nav`} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <TabsNav\n      items={ITEMS}\n      current=\"swatches\"\n      key={size}\n      size={size}\n      label={`${size} nav`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithBadges",
       "kind": "example",
       "description": "A count or status after a link's label, read as part of the link's name.",
-      "code": "{\n  args: { items: BADGED_ITEMS },\n}"
+      "code": "<TabsNav items={BADGED_ITEMS} label=\"Palette sections\" current=\"swatches\" />"
     },
     {
       "name": "Pills",
       "kind": "example",
       "description": "The `pills` look: the current page raised in a tinted tray.",
-      "code": "{\n  args: { variant: \"pills\" },\n}"
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Palette sections\"\n  current=\"swatches\"\n  variant=\"pills\"\n/>"
     },
     {
       "name": "CurrentIsMarkedOnce",

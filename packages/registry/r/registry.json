@@ -422,6 +422,10 @@
       "type": "registry:item",
       "title": "List — Storybook story",
       "description": "Optional: the List story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/list",
         "@adire-ui/scales"
@@ -776,6 +780,10 @@
       "type": "registry:item",
       "title": "Kbd — Storybook story",
       "description": "Optional: the Kbd story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/kbd"
       ],
@@ -806,6 +814,10 @@
       "type": "registry:item",
       "title": "Code — Storybook story",
       "description": "Optional: the Code story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/code"
       ],
@@ -837,6 +849,10 @@
       "type": "registry:item",
       "title": "Mark — Storybook story",
       "description": "Optional: the Mark story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/mark"
       ],
@@ -867,6 +883,10 @@
       "type": "registry:item",
       "title": "Visually hidden — Storybook story",
       "description": "Optional: the VisuallyHidden story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/visually-hidden"
       ],
@@ -897,6 +917,10 @@
       "type": "registry:item",
       "title": "Close button — Storybook story",
       "description": "Optional: the CloseButton story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/close-button",
         "@adire-ui/scales"
@@ -948,6 +972,10 @@
       "type": "registry:item",
       "title": "Checkbox group — Storybook story",
       "description": "Optional: the CheckboxGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/checkbox-group",
@@ -999,6 +1027,10 @@
       "type": "registry:item",
       "title": "Choice card — Storybook story",
       "description": "Optional: the ChoiceCard story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/choice-card",
@@ -1031,6 +1063,10 @@
       "type": "registry:item",
       "title": "Date input — Storybook story",
       "description": "Optional: the DateInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/date-input",
@@ -1063,6 +1099,10 @@
       "type": "registry:item",
       "title": "Time input — Storybook story",
       "description": "Optional: the TimeInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales",
@@ -1080,6 +1120,10 @@
       "type": "registry:item",
       "title": "Chip group — Storybook story",
       "description": "Optional: the ChipGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/chip",
@@ -1114,6 +1158,10 @@
       "type": "registry:item",
       "title": "Collapsible — Storybook story",
       "description": "Optional: the Collapsible story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/collapsible"
       ],
@@ -1129,6 +1177,10 @@
       "type": "registry:item",
       "title": "Skip link — Storybook story",
       "description": "Optional: the SkipLink story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/skip-link"
       ],
@@ -1159,6 +1211,10 @@
       "type": "registry:item",
       "title": "Blockquote — Storybook story",
       "description": "Optional: the Blockquote story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/blockquote"
       ],
@@ -1189,6 +1245,10 @@
       "type": "registry:item",
       "title": "Description list — Storybook story",
       "description": "Optional: the DescriptionList story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/description-list"
       ],
@@ -1219,6 +1279,10 @@
       "type": "registry:item",
       "title": "Table — Storybook story",
       "description": "Optional: the Table story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/table"
       ],
@@ -1251,6 +1315,10 @@
       "type": "registry:item",
       "title": "Progress circle — Storybook story",
       "description": "Optional: the ProgressCircle story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/progress-circle",
         "@adire-ui/scales"
@@ -1282,6 +1350,10 @@
       "type": "registry:item",
       "title": "Copy button — Storybook story",
       "description": "Optional: the CopyButton story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/copy-button"
       ],
@@ -1313,6 +1385,10 @@
       "type": "registry:item",
       "title": "Indicator — Storybook story",
       "description": "Optional: the Indicator story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/indicator"
       ],
@@ -1343,6 +1419,10 @@
       "type": "registry:item",
       "title": "Button group — Storybook story",
       "description": "Optional: the ButtonGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/button-group"
@@ -1375,6 +1455,10 @@
       "type": "registry:item",
       "title": "Scroll area — Storybook story",
       "description": "Optional: the ScrollArea story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scroll-area"
       ],
@@ -1556,6 +1640,10 @@
       "type": "registry:item",
       "title": "Toolbar — Storybook story",
       "description": "Optional: the Toolbar story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/icon-button",
@@ -1593,6 +1681,10 @@
       "type": "registry:item",
       "title": "Number input — Storybook story",
       "description": "Optional: the NumberInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/number-input",
@@ -1647,6 +1739,10 @@
       "type": "registry:item",
       "title": "Color picker — Storybook story",
       "description": "Optional: the ColorPicker story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/color-picker",
@@ -1684,6 +1780,10 @@
       "type": "registry:item",
       "title": "File upload — Storybook story",
       "description": "Optional: the FileUpload story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/file-upload",
@@ -1718,6 +1818,10 @@
       "type": "registry:item",
       "title": "Action bar — Storybook story",
       "description": "Optional: the ActionBar story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/action-bar",
         "@adire-ui/button",
@@ -1776,6 +1880,10 @@
       "type": "registry:item",
       "title": "Tree — Storybook story",
       "description": "Optional: the Tree story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/tree"
@@ -1811,6 +1919,10 @@
       "type": "registry:item",
       "title": "Carousel — Storybook story",
       "description": "Optional: the Carousel story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/carousel"
       ],
@@ -1845,6 +1957,10 @@
       "type": "registry:item",
       "title": "Splitter — Storybook story",
       "description": "Optional: the Splitter story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/splitter"
       ],
@@ -1860,6 +1976,10 @@
       "type": "registry:item",
       "title": "Tour — Storybook story",
       "description": "Optional: the Tour story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/tour"
@@ -1893,6 +2013,10 @@
       "type": "registry:item",
       "title": "Rating — Storybook story",
       "description": "Optional: the Rating story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/rating",
@@ -1926,6 +2050,10 @@
       "type": "registry:item",
       "title": "Stat — Storybook story",
       "description": "Optional: the Stat story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/stat"
@@ -1959,6 +2087,10 @@
       "type": "registry:item",
       "title": "Table of contents — Storybook story",
       "description": "Optional: the TableOfContents story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/table-of-contents"
@@ -1975,6 +2107,10 @@
       "type": "registry:item",
       "title": "Code input — Storybook story",
       "description": "Optional: the CodeInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/code-input",
@@ -1992,6 +2128,10 @@
       "type": "registry:item",
       "title": "Toggle group — Storybook story",
       "description": "Optional: the ToggleGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales",
@@ -2216,6 +2356,10 @@
       "type": "registry:item",
       "title": "Input group — Storybook story",
       "description": "Optional: the InputGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/input-group",
@@ -2253,6 +2397,10 @@
       "type": "registry:item",
       "title": "Password input — Storybook story",
       "description": "Optional: the PasswordInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/password-input",
         "@adire-ui/scales"
@@ -2290,6 +2438,10 @@
       "type": "registry:item",
       "title": "Range slider — Storybook story",
       "description": "Optional: the RangeSlider story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/range-slider",
         "@adire-ui/scales"
@@ -2325,6 +2477,10 @@
       "type": "registry:item",
       "title": "Slider — Storybook story",
       "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/slider"
@@ -2361,6 +2517,10 @@
       "type": "registry:item",
       "title": "Search input — Storybook story",
       "description": "Optional: the SearchInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/search-input"
@@ -2398,6 +2558,10 @@
       "type": "registry:item",
       "title": "Theme mode toggle — Storybook story",
       "description": "Optional: the ThemeModeToggle story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/theme-mode-provider",
@@ -2636,6 +2800,10 @@
       "type": "registry:item",
       "title": "Listbox — Storybook story",
       "description": "Optional: the Listbox story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/listbox",
@@ -2677,6 +2845,10 @@
       "type": "registry:item",
       "title": "Combobox — Storybook story",
       "description": "Optional: the Combobox story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/combobox",
@@ -2713,6 +2885,10 @@
       "type": "registry:item",
       "title": "Command menu — Storybook story",
       "description": "Optional: the CommandMenu story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/command-menu",
@@ -2949,6 +3125,10 @@
       "type": "registry:item",
       "title": "Context menu — Storybook story",
       "description": "Optional: the ContextMenu story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/context-menu",
         "@adire-ui/menu",
@@ -2985,6 +3165,10 @@
       "type": "registry:item",
       "title": "Menubar — Storybook story",
       "description": "Optional: the Menubar story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/menu",
         "@adire-ui/menubar",
@@ -3021,6 +3205,10 @@
       "type": "registry:item",
       "title": "Navigation menu — Storybook story",
       "description": "Optional: the NavigationMenu story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/navigation-menu",
         "@adire-ui/scales"
@@ -3217,6 +3405,10 @@
       "type": "registry:item",
       "title": "Timeline — Storybook story",
       "description": "Optional: the Timeline story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/timeline"
       ],
@@ -3232,6 +3424,10 @@
       "type": "registry:item",
       "title": "Button — Storybook story",
       "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales"
@@ -3248,6 +3444,10 @@
       "type": "registry:item",
       "title": "Avatar — Storybook story",
       "description": "Optional: the Avatar story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/avatar",
         "@adire-ui/image",
@@ -3265,6 +3465,10 @@
       "type": "registry:item",
       "title": "Badge — Storybook story",
       "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/scales"
@@ -3281,6 +3485,10 @@
       "type": "registry:item",
       "title": "Checkbox — Storybook story",
       "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/checkbox",
         "@adire-ui/scales"
@@ -3297,6 +3505,10 @@
       "type": "registry:item",
       "title": "Chip — Storybook story",
       "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/chip",
         "@adire-ui/scales"
@@ -3313,6 +3525,10 @@
       "type": "registry:item",
       "title": "Icon tile — Storybook story",
       "description": "Optional: the IconTile story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/icon-tile",
         "@adire-ui/scales"
@@ -3329,6 +3545,10 @@
       "type": "registry:item",
       "title": "Icon button — Storybook story",
       "description": "Optional: the IconButton story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/icon-button",
@@ -3346,6 +3566,10 @@
       "type": "registry:item",
       "title": "Image — Storybook story",
       "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/image",
         "@adire-ui/scales"
@@ -3362,6 +3586,10 @@
       "type": "registry:item",
       "title": "Input — Storybook story",
       "description": "Optional: the Input story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/input",
@@ -3379,6 +3607,10 @@
       "type": "registry:item",
       "title": "Label — Storybook story",
       "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/label",
         "@adire-ui/scales"
@@ -3395,6 +3627,10 @@
       "type": "registry:item",
       "title": "Overlay — Storybook story",
       "description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/overlay"
       ],
@@ -3410,6 +3646,10 @@
       "type": "registry:item",
       "title": "Progress bar — Storybook story",
       "description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/progress-bar",
         "@adire-ui/scales"
@@ -3426,6 +3666,10 @@
       "type": "registry:item",
       "title": "Radio — Storybook story",
       "description": "Optional: the Radio story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/radio",
         "@adire-ui/scales"
@@ -3442,6 +3686,10 @@
       "type": "registry:item",
       "title": "Native select — Storybook story",
       "description": "Optional: the NativeSelect story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/native-select",
         "@adire-ui/scales"
@@ -3458,6 +3706,10 @@
       "type": "registry:item",
       "title": "Separator — Storybook story",
       "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/separator"
       ],
@@ -3473,6 +3725,10 @@
       "type": "registry:item",
       "title": "Skeleton — Storybook story",
       "description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/skeleton"
@@ -3489,6 +3745,10 @@
       "type": "registry:item",
       "title": "Spinner — Storybook story",
       "description": "Optional: the Spinner story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales",
@@ -3506,6 +3766,10 @@
       "type": "registry:item",
       "title": "Swatch picker — Storybook story",
       "description": "Optional: the SwatchPicker story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/swatch-picker"
@@ -3522,6 +3786,10 @@
       "type": "registry:item",
       "title": "Switch — Storybook story",
       "description": "Optional: the Switch story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/switch"
@@ -3538,6 +3806,10 @@
       "type": "registry:item",
       "title": "Choice switch — Storybook story",
       "description": "Optional: the ChoiceSwitch story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/choice-switch",
         "@adire-ui/scales"
@@ -3554,6 +3826,10 @@
       "type": "registry:item",
       "title": "Tag — Storybook story",
       "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/tag"
@@ -3570,6 +3846,10 @@
       "type": "registry:item",
       "title": "Textarea — Storybook story",
       "description": "Optional: the Textarea story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales",
@@ -3587,6 +3867,10 @@
       "type": "registry:item",
       "title": "Accordion — Storybook story",
       "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/accordion",
         "@adire-ui/scales"
@@ -3603,6 +3887,10 @@
       "type": "registry:item",
       "title": "Alert — Storybook story",
       "description": "Optional: the Alert story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/alert",
         "@adire-ui/button",
@@ -3620,6 +3908,10 @@
       "type": "registry:item",
       "title": "Breadcrumbs — Storybook story",
       "description": "Optional: the Breadcrumbs story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/breadcrumbs",
         "@adire-ui/scales"
@@ -3636,6 +3928,10 @@
       "type": "registry:item",
       "title": "Segmented control — Storybook story",
       "description": "Optional: the SegmentedControl story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/scales",
         "@adire-ui/segmented-control"
@@ -3652,6 +3948,10 @@
       "type": "registry:item",
       "title": "Tabs — Storybook story",
       "description": "Optional: the Tabs story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/button",
@@ -3670,6 +3970,10 @@
       "type": "registry:item",
       "title": "Tabs navigation — Storybook story",
       "description": "Optional: the TabsNav story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/scales",
@@ -3687,6 +3991,10 @@
       "type": "registry:item",
       "title": "Card — Storybook story",
       "description": "Optional: the Card story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/button",
@@ -3706,6 +4014,10 @@
       "type": "registry:item",
       "title": "Link — Storybook story",
       "description": "Optional: the Link story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/link",
         "@adire-ui/scales"
@@ -3722,6 +4034,10 @@
       "type": "registry:item",
       "title": "Banner — Storybook story",
       "description": "Optional: the Banner story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/banner",
         "@adire-ui/card",
@@ -3740,6 +4056,10 @@
       "type": "registry:item",
       "title": "Card grid — Storybook story",
       "description": "Optional: the CardGrid story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/button",
@@ -3762,6 +4082,10 @@
       "type": "registry:item",
       "title": "Avatar group — Storybook story",
       "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/avatar",
         "@adire-ui/avatar-group",
@@ -3780,6 +4104,10 @@
       "type": "registry:item",
       "title": "List filter menu — Storybook story",
       "description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/list-filter-menu",
         "@adire-ui/scales"
@@ -3796,6 +4124,10 @@
       "type": "registry:item",
       "title": "Data table — Storybook story",
       "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/badge",
         "@adire-ui/button",
@@ -3816,6 +4148,10 @@
       "type": "registry:item",
       "title": "Empty state — Storybook story",
       "description": "Optional: the EmptyState story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/empty-state",
@@ -3834,6 +4170,10 @@
       "type": "registry:item",
       "title": "Loading state — Storybook story",
       "description": "Optional: the LoadingState story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/loading-state",
@@ -3852,6 +4192,10 @@
       "type": "registry:item",
       "title": "Error state — Storybook story",
       "description": "Optional: the ErrorState story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/error-state",
@@ -3870,6 +4214,10 @@
       "type": "registry:item",
       "title": "Pagination — Storybook story",
       "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/pagination",
         "@adire-ui/scales"
@@ -3886,6 +4234,10 @@
       "type": "registry:item",
       "title": "Stepper — Storybook story",
       "description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/scales",
@@ -3903,6 +4255,10 @@
       "type": "registry:item",
       "title": "Select — Storybook story",
       "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/native-select",
         "@adire-ui/scales",
@@ -3920,6 +4276,10 @@
       "type": "registry:item",
       "title": "Photo grid — Storybook story",
       "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/empty-state",
@@ -3939,6 +4299,10 @@
       "type": "registry:item",
       "title": "Meter — Storybook story",
       "description": "Optional: the Meter story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/meter",
         "@adire-ui/scales"
@@ -3955,6 +4319,10 @@
       "type": "registry:item",
       "title": "Toast — Storybook story",
       "description": "Optional: the Toast story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/toast"
@@ -3971,6 +4339,10 @@
       "type": "registry:item",
       "title": "Field — Storybook story",
       "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/field",
@@ -3990,6 +4362,10 @@
       "type": "registry:item",
       "title": "Fieldset — Storybook story",
       "description": "Optional: the Fieldset story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/fieldset",
         "@adire-ui/input",
@@ -4008,6 +4384,10 @@
       "type": "registry:item",
       "title": "Popover — Storybook story",
       "description": "Optional: the Popover story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/button",
@@ -4028,6 +4408,10 @@
       "type": "registry:item",
       "title": "Tooltip — Storybook story",
       "description": "Optional: the Tooltip story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/button",
@@ -4047,6 +4431,10 @@
       "type": "registry:item",
       "title": "Menu — Storybook story",
       "description": "Optional: the Menu story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/button",
@@ -4065,6 +4453,10 @@
       "type": "registry:item",
       "title": "Alert dialog — Storybook story",
       "description": "Optional: the AlertDialog story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/alert-dialog",
         "@adire-ui/button",
@@ -4082,6 +4474,10 @@
       "type": "registry:item",
       "title": "Modal — Storybook story",
       "description": "Optional: the Modal story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/input",
@@ -4100,6 +4496,10 @@
       "type": "registry:item",
       "title": "Drawer — Storybook story",
       "description": "Optional: the Drawer story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/drawer",
@@ -4119,6 +4519,10 @@
       "type": "registry:item",
       "title": "Lightbox — Storybook story",
       "description": "Optional: the Lightbox story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
       "registryDependencies": [
         "@adire-ui/lightbox",
         "@adire-ui/photo-grid"

@@ -165,30 +165,6 @@ const meta = {
   parameters: { layout: "padded" },
   /* Text, not a viewer: the grid ships none, and a story implying otherwise would
 	   teach the wrong thing. */
-  render: function Render(args) {
-    const [opened, setOpened] = useState<number>();
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        {args.onPhotoClick && (
-          <p className="text-muted text-sm">
-            {opened === undefined
-              ? "Click a photo"
-              : `Clicked ${args.photos[opened]?.alt}`}
-          </p>
-        )}
-        <PhotoGrid
-          {...args}
-          onPhotoClick={
-            args.onPhotoClick &&
-            ((index) => {
-              setOpened(index);
-              args.onPhotoClick?.(index);
-            })
-          }
-        />
-      </div>
-    );
-  },
 } satisfies Meta<typeof PhotoGrid>;
 
 export default meta;
@@ -218,6 +194,25 @@ export const WithCaptions: Story = {
 /** Each tile is a button reporting its index; what that means is the caller's. */
 export const ClickingReportsTheIndex: Story = {
   args: { onPhotoClick: fn() },
+  render: function Render(args) {
+    const [opened, setOpened] = useState<number>();
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <p className="text-muted text-sm">
+          {opened === undefined
+            ? "Click a photo"
+            : `Clicked ${args.photos[opened]?.alt}`}
+        </p>
+        <PhotoGrid
+          {...args}
+          onPhotoClick={(index) => {
+            setOpened(index);
+            args.onPhotoClick?.(index);
+          }}
+        />
+      </div>
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

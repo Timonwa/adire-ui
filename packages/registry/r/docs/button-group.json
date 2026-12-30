@@ -35,24 +35,25 @@
       ]
     }
   ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Related buttons, spaced apart in a row.",
-      "code": "{}"
+      "code": "<ButtonGroup label=\"Pattern view\">\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
       "name": "Attached",
       "kind": "example",
       "description": "Joined into one shape, sharing their edges.",
-      "code": "{\n  args: { attached: true },\n}"
+      "code": "<ButtonGroup label=\"Pattern view\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "In a column.",
-      "code": "{\n  args: { orientation: \"vertical\", attached: true },\n}"
+      "code": "<ButtonGroup label=\"Pattern view\" orientation=\"vertical\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
       "name": "NamedGroupOfTabStops",

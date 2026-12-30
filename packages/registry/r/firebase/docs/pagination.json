@@ -122,84 +122,85 @@
       ]
     }
   ],
+  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport {\n  PAGINATION_VARIANTS,\n  Pagination,\n  type CursorDirection,\n  type PaginationProps,\n} from \"@/ui/composites/pagination-firebase\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onNavigate: (direction: CursorDirection) => void }\n>;\n\nconst PALETTES = Array.from(\n  { length: 47 },\n  (_, index) => `Palette ${index + 1}`,\n);\n\nconst PAGE_SIZE = 10;\n\nfunction CursorList() {\n  const [page, setPage] = useState(0);\n  const lastPage = Math.ceil(PALETTES.length / PAGE_SIZE) - 1;\n  const targets: Record<CursorDirection, number> = {\n    first: 0,\n    previous: Math.max(0, page - 1),\n    next: Math.min(lastPage, page + 1),\n    last: lastPage,\n  };\n  const visible = PALETTES.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);\n  return (\n    <div className=\"flex w-96 max-w-full flex-col gap-3\">\n      <ul className=\"grid gap-1 text-sm text-text\">\n        {visible.map((palette) => (\n          <li key={palette}>{palette}</li>\n        ))}\n      </ul>\n      <Pagination\n        variant=\"edges\"\n        hasPreviousPage={page > 0}\n        hasNextPage={page < lastPage}\n        summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PALETTES.length}`}\n        onNavigate={(direction) => setPage(targets[direction])}\n      />\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The default: worded steps around the summary, in a nav landmark, reporting a direction.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"navigation\", { name: \"Pagination\" }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Next page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"next\");\n  },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n/>"
     },
     {
       "name": "FirstPage",
       "kind": "example",
       "description": "On the first page nothing lies behind, so previous is a dead end that still reports itself.",
-      "code": "{\n  args: { hasPreviousPage: false, summary: \"Page 1\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const previous = canvas.getByRole(\"button\", { name: \"Previous page\" });\n    await expect(previous).toHaveAttribute(\"aria-disabled\", \"true\");\n    await userEvent.click(previous);\n    await expect(args.onNavigate).not.toHaveBeenCalled();\n  },\n}"
+      "code": "<Pagination\n  hasPreviousPage={false}\n  hasNextPage\n  summary=\"Page 1\"\n  onNavigate={() => {}}\n/>"
     },
     {
       "name": "LastPage",
       "kind": "example",
       "description": "At the end, next is disabled.",
-      "code": "{\n  args: { hasNextPage: false, summary: \"Page 62\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Previous page\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage={false}\n  summary=\"Page 62\"\n  onNavigate={() => {}}\n/>"
     },
     {
       "name": "RealLinks",
       "kind": "example",
       "description": "Real links: with the cursor in the URL, a direction is an address, so the steps can be bookmarked and cmd-clicked.",
-      "code": "{\n  args: {\n    href: (direction: CursorDirection) => `?page=${direction}`,\n    onNavigate: undefined,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"href\", \"?page=next\");\n  },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  href={(direction: CursorDirection) => `?page=${direction}`}\n/>"
     },
     {
       "name": "DrivenByState",
       "kind": "example",
       "description": "The list-page configuration: the host holds the cursor, the control only asks for a direction.",
-      "code": "{\n  render: () => <CursorList />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"1–10 of 47\")).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(canvas.getByText(\"41–47 of 47\")).toBeVisible();\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Next page\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n  },\n}"
+      "code": "<CursorList />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every step of the ladder.",
-      "code": "{\n  render: (args) => (\n    <div className=\"grid gap-4\">\n      {SIZES.map((size) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={size}\n          size={size}\n          label={`Pagination ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"worded\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {SIZES.map((size) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={size}\n          size={size}\n          label={`Pagination ${size}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of each control; `full` suits a bar, `none` suits a control flush in a table.",
-      "code": "{\n  args: { variant: \"summary\" },\n  render: (args) => (\n    <div className=\"grid gap-4\">\n      {RADIUS_STEPS.map((radius) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={radius}\n          radius={radius}\n          label={`Pagination ${radius}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"summary\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {RADIUS_STEPS.map((radius) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={radius}\n          radius={radius}\n          label={`Pagination ${radius}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "WithoutSummary",
       "kind": "example",
       "description": "No summary, for a bar that already says where the reader is.",
-      "code": "{\n  args: { summary: undefined },\n}"
+      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} />"
     },
     {
       "name": "Shapes",
       "kind": "example",
       "description": "Every shape together, at one width, so the choice is a comparison.",
-      "code": "{\n  render: (args) => (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"worded\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "SummaryShape",
       "kind": "example",
       "description": "Chevrons around the summary: the same idea as worded, in less room.",
-      "code": "{\n  args: { variant: \"summary\" },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  variant=\"summary\"\n  onNavigate={() => {}}\n/>"
     },
     {
       "name": "EdgesShape",
       "kind": "example",
       "description": "First and last as double chevrons outside the steps.",
-      "code": "{\n  args: { variant: \"edges\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"First page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"first\");\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Last page\" }));\n    await expect(args.onNavigate).toHaveBeenCalledWith(\"last\");\n  },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  variant=\"edges\"\n  onNavigate={() => {}}\n/>"
     },
     {
       "name": "WithEdges",
       "kind": "example",
       "description": "First and last controls in the worded shape.",
-      "code": "{\n  args: { showEdges: true },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n  showEdges\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Every control turned off, such as while the next page loads.",
-      "code": "{\n  args: { disabled: true },\n}"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n  disabled\n/>"
     },
     {
       "name": "KeyboardNavigates",

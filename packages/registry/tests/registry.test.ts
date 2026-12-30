@@ -209,9 +209,9 @@ describe("the built output is current", () => {
   });
 });
 
-describe("the MCP server's docs", () => {
-  const { output, unmatchedArgs } = buildDocs();
+const { output, unmatchedArgs } = await buildDocs();
 
+describe("the MCP server's docs", () => {
   it("are current, with none missing or left over", () => {
     /* The MCP server answers from these, so a stale file tells an AI tool about props that changed. */
     const problems: string[] = [];

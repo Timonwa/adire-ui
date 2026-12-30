@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Visually hidden — Storybook story",
   "description": "Optional: the VisuallyHidden story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/visually-hidden"
   ],

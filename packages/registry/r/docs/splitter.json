@@ -74,18 +74,19 @@
       ]
     }
   ],
+  "setup": "import { Splitter } from \"@/ui/composites/splitter\";\n\nfunction Panel({ children }: { children: string }) {\n  return <div style={{ padding: \"1rem\", height: \"100%\" }}>{children}</div>;\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A pattern list beside the pattern it opens, the list taking 40% at first.",
-      "code": "{}"
+      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "One panel above the other.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  orientation=\"vertical\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "KeysResize",

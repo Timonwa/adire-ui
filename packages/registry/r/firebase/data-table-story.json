@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Data table (Firebase) — Storybook story",
   "description": "Optional: the DataTable story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui-firebase/data-table",
     "@adire-ui-firebase/pagination",

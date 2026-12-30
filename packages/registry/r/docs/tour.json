@@ -71,18 +71,19 @@
       "passesThrough": []
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tour, type TourProps, type TourStep } from \"@/ui/composites/tour\";\n\nconst STEPS: TourStep[] = [\n  {\n    target: \"#tour-new\",\n    title: \"Start a pattern\",\n    content: \"Every cloth starts here, from a blank sheet or a photo.\",\n  },\n  {\n    target: \"#tour-dye\",\n    title: \"Choose the dye\",\n    content: \"Indigo is the default; camwood and kola are here too.\",\n    side: \"end\",\n  },\n  {\n    target: \"#tour-share\",\n    title: \"Share with the dyers\",\n    content: \"Send the pattern to the workshop when it's ready.\",\n  },\n];\n\nfunction Demo(args: TourProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", justifyItems: \"start\" }}>\n      <Button onClick={() => setOpen(true)}>Take the tour</Button>\n      <div style={{ display: \"flex\", gap: \"1rem\" }}>\n        <Button id=\"tour-new\" variant=\"outline\" tone=\"neutral\">\n          New pattern\n        </Button>\n        <Button id=\"tour-dye\" variant=\"outline\" tone=\"neutral\">\n          Dye\n        </Button>\n        <Button id=\"tour-share\" variant=\"outline\" tone=\"neutral\">\n          Share\n        </Button>\n      </div>\n      <Tour\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A button that starts a three-step tour of a pattern editor.",
-      "code": "{}"
+      "code": "<Demo\n  steps={STEPS}\n  open={false}\n  onOpenChange={() => {}}\n  onStepChange={() => {}}\n  onFinish={() => {}}\n/>"
     },
     {
       "name": "Open",
       "kind": "example",
       "description": "The tour open on its first step.",
-      "code": "{\n  args: { open: true },\n}"
+      "code": "<Demo\n  steps={STEPS}\n  open\n  onOpenChange={() => {}}\n  onStepChange={() => {}}\n  onFinish={() => {}}\n/>"
     },
     {
       "name": "StepsThroughAndFinishes",

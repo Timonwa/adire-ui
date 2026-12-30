@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Navigation menu — Storybook story",
   "description": "Optional: the NavigationMenu story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/navigation-menu",
     "@adire-ui/scales"

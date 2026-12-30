@@ -190,72 +190,73 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledDemo() {\n  const [plan, setPlan] = useState(\"morning\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <RadioGroup label=\"Workshop session\" value={plan} onValueChange={setPlan}>\n        <Radio value=\"morning\" label=\"Morning\" />\n        <Radio value=\"afternoon\" label=\"Afternoon\" />\n      </RadioGroup>\n      <output>Selected: {plan}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A named group, so a screen reader announces the question before the options.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Fieldset semantics — the group is named, the options are radios in it. */\n    await expect(\n      canvas.getByRole(\"group\", { name: \"Workshop session\" }),\n    ).toBeVisible();\n    const afternoon = canvas.getByRole(\"radio\", { name: \"Afternoon\" });\n    await userEvent.click(canvas.getByText(\"Afternoon\"));\n    await expect(afternoon).toBeChecked();\n    await expect(\n      canvas.getByRole(\"radio\", { name: \"Morning\" }),\n    ).not.toBeChecked();\n    await expect(afternoon).toHaveAccessibleDescription(\n      \"Two indigo dips instead of one.\",\n    );\n  },\n}"
+      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "Controlled",
       "kind": "example",
       "description": "`value` and `onValueChange` on the group, so one piece of state holds the whole set.",
-      "code": "{\n  render: () => <ControlledDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Afternoon\"));\n    await expect(canvas.getByText(\"Selected: afternoon\")).toBeVisible();\n  },\n}"
+      "code": "<ControlledDemo />"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "For two or three short options that read as one line, such as sizes or a billing cycle.",
-      "code": "{\n  args: { orientation: \"horizontal\", label: \"Size\" },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"s\" label=\"S\" />\n      <Radio value=\"m\" label=\"M\" defaultChecked />\n      <Radio value=\"l\" label=\"L\" />\n    </RadioGroup>\n  ),\n}"
+      "code": "<RadioGroup label=\"Size\" orientation=\"horizontal\">\n  <Radio value=\"s\" label=\"S\" />\n  <Radio value=\"m\" label=\"M\" defaultChecked />\n  <Radio value=\"l\" label=\"L\" />\n</RadioGroup>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "HTML has no required fieldset, so the group marks every radio in it: one required radio is what makes the whole group required. The asterisk sits on the legend.",
-      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeRequired();\n    }\n  },\n}"
+      "code": "<RadioGroup label=\"Workshop session\" required>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone (each group pre-selected to show the dot color).",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <RadioGroup {...args} key={tone} tone={tone} label={tone}>\n          <Radio value=\"a\" label=\"Selected\" defaultChecked />\n          <Radio value=\"b\" label=\"Unselected\" />\n        </RadioGroup>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <RadioGroup key={tone} tone={tone} label={tone}>\n      <Radio value=\"a\" label=\"Selected\" defaultChecked />\n      <Radio value=\"b\" label=\"Unselected\" />\n    </RadioGroup>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Control and label together, matched to the other form controls at the same step.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <RadioGroup {...args} key={size} size={size} label={`Size ${size}`}>\n          <Radio value=\"a\" label=\"Option\" defaultChecked />\n        </RadioGroup>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <RadioGroup key={size} size={size} label={`Size ${size}`}>\n      <Radio value=\"a\" label=\"Option\" defaultChecked />\n    </RadioGroup>\n  ))}\n</div>"
     },
     {
       "name": "DisabledGroup",
       "kind": "example",
       "description": "Disabling the group disables every option, as a native fieldset does.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeDisabled();\n    }\n  },\n}"
+      "code": "<RadioGroup label=\"Workshop session\" disabled>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "The group carries the rule and the error, read when a screen reader enters it; the error marks the group invalid.",
-      "code": "{\n  args: {\n    description: \"Each session dyes one length of cloth.\",\n    error: \"Choose a session to book your place.\",\n  },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const group = canvas.getByRole(\"group\", { name: \"Workshop session\" });\n    await expect(group).toHaveAccessibleDescription(\n      \"Each session dyes one length of cloth. Choose a session to book your place.\",\n    );\n    await expect(group).toHaveAttribute(\"aria-invalid\", \"true\");\n    /* A field error is described, not live: a live region can be read twice, and the\n       app announces errors on submit by moving focus. */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n  },\n}"
+      "code": "<RadioGroup\n  label=\"Workshop session\"\n  description=\"Each session dyes one length of cloth.\"\n  error=\"Choose a session to book your place.\"\n>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "DefaultValue",
       "kind": "example",
       "description": "The group picks its first selection with `defaultValue`, so no radio needs `defaultChecked`.",
-      "code": "{\n  args: { defaultValue: \"afternoon\" },\n  render: (args) => (\n    <RadioGroup {...args}>\n      <Radio value=\"morning\" label=\"Morning\" />\n      <Radio value=\"afternoon\" label=\"Afternoon\" />\n    </RadioGroup>\n  ),\n}"
+      "code": "<RadioGroup label=\"Workshop session\" defaultValue=\"afternoon\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "LabelAtStart",
       "kind": "example",
       "description": "Labels before their radios, as in a settings list.",
-      "code": "{\n  args: { labelPlacement: \"start\" },\n}"
+      "code": "<RadioGroup label=\"Workshop session\" labelPlacement=\"start\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A booking the reader can see but not change.",
-      "code": "{\n  args: { readOnly: true },\n}"
+      "code": "<RadioGroup label=\"Workshop session\" readOnly>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "KeyboardMovesWithinTheGroup",

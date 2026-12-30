@@ -77,18 +77,19 @@
       ]
     }
   ],
+  "setup": "import { Tree, type TreeNode } from \"@/ui/composites/tree\";\n\nconst FILES: TreeNode[] = [\n  {\n    id: \"patterns\",\n    label: \"Patterns\",\n    children: [\n      { id: \"eleko\", label: \"Eleko\" },\n      {\n        id: \"tied\",\n        label: \"Tied and stitched\",\n        children: [\n          { id: \"oniko\", label: \"Oniko\" },\n          { id: \"alabere\", label: \"Alabere\" },\n        ],\n      },\n    ],\n  },\n  { id: \"dyes\", label: \"Dyes\", children: [{ id: \"indigo\", label: \"Indigo\" }] },\n  { id: \"notes\", label: \"Notes\" },\n  { id: \"archive\", label: \"Archive\", disabled: true },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Folders of pattern files, with the first open.",
-      "code": "{}"
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n/>"
     },
     {
       "name": "WithASelection",
       "kind": "example",
       "description": "An item selected and its folder open.",
-      "code": "{\n  args: { defaultExpanded: [\"patterns\", \"tied\"], defaultSelected: \"oniko\" },\n}"
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\", \"tied\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n  defaultSelected=\"oniko\"\n/>"
     },
     {
       "name": "ArrowsMoveOpenAndClose",
