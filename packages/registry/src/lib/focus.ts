@@ -123,7 +123,11 @@ export function useFocusHeldWhileInert(
     holder.focus({ preventScroll: true });
     return () => {
       const isStillHeld = owner.activeElement === holder;
-      if (isStillHeld && last.isConnected) last.focus();
+      if (isStillHeld && last.isConnected) {
+        last.focus();
+        /* React ignores events while it commits, so `onFocus` misses this one. */
+        lastFocusedRef.current = last;
+      }
       if (addedTabIndexRef.current) holder.removeAttribute("tabindex");
       addedTabIndexRef.current = false;
     };

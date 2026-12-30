@@ -632,7 +632,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, in the surrounding text color by default. Give it a label to announce the wait in a status region, or wrap content to show it once loading ends.",
+      "description": "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, in the surrounding text color by default. Give it a label to announce the wait in a status region, show the label under it or beside it with showLabel, or wrap content to show it once loading ends.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
@@ -3013,8 +3013,16 @@
       "name": "loading-state",
       "type": "registry:ui",
       "title": "Loading state",
-      "description": "Takes the place of content that's still loading, with a spinner and a label it announces politely. It renders nothing for its first 250 milliseconds, so a quick load never flashes a spinner, and with `children` and `loading` it swaps to the content, after `minDuration` on screen. For placeholders shaped like the content, use Skeleton.",
-      "registryDependencies": ["@adire-ui/spinner", "@adire-ui/state-shared"],
+      "description": "Takes the place of content that's still loading, with a spinner and a label it announces politely. It renders nothing for its first 250 milliseconds, so a quick load never flashes a spinner, and with `children` and `loading` it swaps to the content, after `minDuration` on screen. With `overlay`, it covers content being saved or refreshed instead, dimmed and out of reach, and focus returns to the same control. For placeholders shaped like the content, use Skeleton.",
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/focus",
+        "@adire-ui/overlay",
+        "@adire-ui/refs",
+        "@adire-ui/scales",
+        "@adire-ui/spinner",
+        "@adire-ui/state-shared"
+      ],
       "files": [
         {
           "path": "src/composites/loading-state.tsx",
@@ -3692,6 +3700,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/input",
         "@adire-ui/loading-state",
         "@adire-ui/scales",
         "@adire-ui/state-shared"

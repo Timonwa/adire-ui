@@ -82,6 +82,24 @@
           "description": "Words a screen reader announces for the wait, in a `role=\"status\"` region; leave it out inside a component that already announces"
         },
         {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the label on screen, or “Loading…” with no label"
+        },
+        {
+          "name": "labelPlacement",
+          "type": "SpinnerLabelPlacement",
+          "values": [
+            "bottom",
+            "end"
+          ],
+          "required": false,
+          "default": "\"bottom\"",
+          "description": "Where a visible label sits: under the spinner or after it"
+        },
+        {
           "name": "loading",
           "type": "boolean",
           "required": false,
@@ -100,7 +118,7 @@
       ]
     }
   ],
-  "setup": "import {\n  SPINNER_THICKNESSES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_THICKNESSES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -109,9 +127,21 @@
       "code": "<Spinner tone=\"primary\" />"
     },
     {
+      "name": "WithVisibleLabel",
+      "kind": "example",
+      "description": "The label on screen, under the spinner. With no words of your own, it reads “Loading…”.",
+      "code": "<Spinner tone=\"primary\" showLabel />"
+    },
+    {
+      "name": "LabelPlacements",
+      "kind": "example",
+      "description": "Your own words, under the spinner or after it on one line.",
+      "code": "<div style={{ display: \"flex\", gap: \"3rem\", alignItems: \"center\" }}>\n  {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (\n    <Spinner\n      tone=\"primary\"\n      label=\"Loading swatches…\"\n      showLabel\n      key={labelPlacement}\n      labelPlacement={labelPlacement}\n    />\n  ))}\n</div>"
+    },
+    {
       "name": "Labeled",
       "kind": "example",
-      "description": "On its own with a label, announced as a status region.",
+      "description": "A label for screen readers only, announced as a status region.",
       "code": "<Spinner tone=\"primary\" label=\"Loading results\" />"
     },
     {
@@ -123,8 +153,8 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Diameter and stroke together, so the circle stays even at every step.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Spinner tone=\"primary\" key={size} size={size} />\n  ))}\n</div>"
+      "description": "Diameter and stroke together, so the circle stays even at every step, and a visible label grows with it.",
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Spinner tone=\"primary\" key={size} size={size} />\n  ))}\n  {SIZES.map((size) => (\n    <Spinner tone=\"primary\" key={size} size={size} showLabel label={size} />\n  ))}\n</div>"
     },
     {
       "name": "Variants",
@@ -158,6 +188,11 @@
       "name": "StandsInForContent",
       "kind": "behavior",
       "description": "With children, the spinner stands in until `loading` turns false, then the children show."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left, a label placed at the end sits left of the spinner."
     }
   ]
 }

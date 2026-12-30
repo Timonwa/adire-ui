@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "LoadingState",
-      "description": "Stands in for content still loading, with a spinner and a label it announces politely. It waits `delay` before showing, and with `children` and `loading`, it swaps to the content when it arrives, after at least `minDuration` on screen. For placeholders shaped like the content that's coming, use Skeleton instead.",
+      "description": "Stands in for content still loading, with a spinner and a label it announces politely. It waits `delay` before showing, and with `children` and `loading`, it swaps to the content when it arrives, after at least `minDuration` on screen. With `overlay`, the content stays in place, dimmed under the panel. For placeholders shaped like the content that's coming, use Skeleton instead.",
       "props": [
         {
           "name": "label",
@@ -20,6 +20,13 @@
           "description": "Hides the label on screen and still announces it"
         },
         {
+          "name": "overlay",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the children on screen and covers them while loading, for content being saved or refreshed"
+        },
+        {
           "name": "delay",
           "type": "number",
           "required": false,
@@ -31,20 +38,20 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Whether the content is still loading; with children, the panel stands in for them while it's true"
+          "description": "Whether the content is still loading; with children, the panel stands in for them, or covers them with overlay, while it's true"
         },
         {
           "name": "minDuration",
           "type": "number",
           "required": false,
           "default": "0",
-          "description": "Once shown, the least time in milliseconds the panel stays before the children replace it"
+          "description": "Once shown, the least time in milliseconds the panel stays before it makes way for the children"
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": false,
-          "description": "The content the panel stands in for, shown once `loading` is `false`."
+          "description": "The content the panel stands in for, shown once `loading` is `false`, or covers with `overlay`."
         },
         {
           "name": "size",
@@ -104,7 +111,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { LoadingState } from \"@/ui/composites/loading-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction DelayDropsToZero() {\n  const [delay, setDelay] = useState(60_000);\n  return (\n    <div className=\"flex flex-col items-start gap-4\">\n      <button type=\"button\" onClick={() => setDelay(0)}>\n        Show it now\n      </button>\n      <LoadingState delay={delay} />\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { LoadingState } from \"@/ui/composites/loading-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction DelayDropsToZero() {\n  const [delay, setDelay] = useState(60_000);\n  return (\n    <div className=\"flex flex-col items-start gap-4\">\n      <button type=\"button\" onClick={() => setDelay(0)}>\n        Show it now\n      </button>\n      <LoadingState delay={delay} />\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -167,6 +174,12 @@
       "code": "function Example() {\n  const [loading, setLoading] = useState(true);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <button type=\"button\" onClick={() => setLoading(!loading)}>\n        {loading ? \"Finish loading\" : \"Load again\"}\n      </button>\n      <LoadingState delay={0} loading={loading} minDuration={400}>\n        <p>Twelve dyers have stalls open tonight.</p>\n      </LoadingState>\n    </div>\n  );\n}"
     },
     {
+      "name": "OverContent",
+      "kind": "example",
+      "description": "With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or refreshed. The label sits over it in its own box.",
+      "code": "<LoadingState label=\"Saving the pattern…\" delay={0} size=\"sm\" overlay>\n  <div className=\"grid gap-4 rounded-lg border border-border p-6\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Ada Lovelace\" />\n    <Button>Save pattern</Button>\n  </div>\n</LoadingState>"
+    },
+    {
       "name": "AnnouncedAfterTheDelay",
       "kind": "behavior",
       "description": "The panel's status region mounts empty when the delay ends and the label arrives one commit later, so screen readers announce it; the spinner is not part of it."
@@ -175,6 +188,16 @@
       "name": "HoldsForTheMinimum",
       "kind": "behavior",
       "description": "A panel that just appeared stays for `minDuration` before the content replaces it, so a wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once."
+    },
+    {
+      "name": "OverlayKeepsTheFormAndFocus",
+      "kind": "behavior",
+      "description": "Saving covers the form without taking it off the page: what was typed stays, focus goes back to the button that started it, and the next save covers it again."
+    },
+    {
+      "name": "DelaysEveryWait",
+      "kind": "behavior",
+      "description": "Each wait gets its own delay: a second load doesn't show the panel at once either."
     },
     {
       "name": "RightToLeft",

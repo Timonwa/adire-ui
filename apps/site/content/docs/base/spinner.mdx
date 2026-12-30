@@ -1,13 +1,13 @@
 ---
 title: "Spinner"
-description: "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, and announces the wait to screen readers when you give it a label."
+description: "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, with a label you can show under it or beside it."
 ---
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
 export default function Loading() {
-  return <Spinner tone="primary" label="Loading swatches" />;
+  return <Spinner tone="primary" label="Loading swatches…" showLabel />;
 }
 ```
 
@@ -27,26 +27,46 @@ Render it while something loads, with a `label` that says what's loading:
 
 ```tsx
 {
-  isLoading && <Spinner label="Loading swatches" />;
+  isLoading && <Spinner label="Loading swatches…" showLabel />;
 }
 ```
 
-Spinner renders an `<svg>` hidden from screen readers. With `label`, it wraps the drawing in a `role="status"` region that holds the label as text for screen readers only.
+On its own, `<Spinner />` is only the drawing, an `<svg>` hidden from screen readers. `label` announces the wait to screen readers, and `showLabel` puts the words on screen too.
 
 ## When to use it
 
-Use Spinner for a short wait in a small space, such as beside a line of text or inside a control. These do nearby jobs:
+Use Spinner for a short wait in a small space, such as part of a card or inside a control. These do nearby jobs:
 
-- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while it loads, waits before it shows and announces the wait.
+- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while it loads, or covers the content you already have, and waits before it shows.
 - **[Skeleton](/docs/base/skeleton)** shows placeholders in the shape of the content that's coming.
 - **[ProgressBar](/docs/base/progress-bar)** shows how far along a task is, when you know.
 - **[Button](/docs/base/button)** shows its own Spinner when you set `loading`, so don't add one to it.
 
 ## Examples
 
-### Announce the wait
+### Show the words
 
-`label` takes the words a screen reader announces for the wait, such as "Loading swatches". Spinner puts them in a `role="status"` region, and the reader hears them without moving focus. Without `label`, the spinner is decoration, and a screen reader reads nothing.
+`showLabel` shows the label on screen. It reads "Loading…" until you pass your own `label`. `labelPlacement` sets where it sits: `bottom`, the default, puts it under the spinner, and `end` puts it after the spinner on one line:
+
+```tsx preview
+import { Spinner } from "@/ui/base/spinner";
+
+export default function VisibleLabels() {
+  return (
+    <div className="flex flex-wrap items-center gap-10">
+      <Spinner showLabel />
+      <Spinner showLabel label="Loading swatches…" />
+      <Spinner showLabel label="Loading swatches…" labelPlacement="end" />
+    </div>
+  );
+}
+```
+
+The text grows with `size` and takes the color of the text around it, whatever the spinner's `tone`.
+
+### Announce the wait without showing it
+
+With `label` alone, a screen reader announces the words and nothing shows on screen but the spinner. Use it where the spinner is clear to someone who can see what it sits beside. With no `label` and no `showLabel`, the spinner is decoration, and a screen reader reads nothing.
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
@@ -169,47 +189,36 @@ export default function Sizes() {
 }
 ```
 
-### Show it beside text
-
-With the default `auto` tone, the spinner takes the color of the text it sits in. When the text beside it already says what's loading, leave out `label`, so a screen reader doesn't read the same words twice:
-
-```tsx preview
-import { Spinner } from "@/ui/base/spinner";
-
-export default function BesideText() {
-  return (
-    <p className="flex items-center gap-2 text-accent-text">
-      <Spinner size="sm" />
-      Fetching the indigo swatches
-    </p>
-  );
-}
-```
-
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, a spinner at the start of a line of text sits to the right of the text. The drawing doesn't change, and the dots and bars still pulse in the same order.
+In a right-to-left (RTL) layout, a label placed at the `end` sits to the left of the spinner. The drawing doesn't change, and the dots and bars still pulse in the same order.
 
-This example's Arabic text and `label` say "Fetching the indigo swatches" and "Loading swatches", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+This example's Arabic label says "Loading swatches…", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
 export default function RightToLeft() {
   return (
-    <p dir="rtl" lang="ar" className="flex items-center gap-2">
-      <Spinner tone="primary" label="جارٍ تحميل العينات" />
-      <span>جارٍ جلب عينات النيلي</span>
-    </p>
+    <div dir="rtl" lang="ar">
+      <Spinner
+        tone="primary"
+        showLabel
+        label="جارٍ تحميل العينات…"
+        labelPlacement="end"
+      />
+    </div>
   );
 }
 
 export function English() {
   return (
-    <p className="flex items-center gap-2">
-      <Spinner tone="primary" label="Loading swatches" />
-      <span>Fetching the indigo swatches</span>
-    </p>
+    <Spinner
+      tone="primary"
+      showLabel
+      label="Loading swatches…"
+      labelPlacement="end"
+    />
   );
 }
 ```
@@ -218,16 +227,16 @@ export function English() {
 
 Spinner handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The drawing has `aria-hidden="true"`, so a spinner without `label` is silent.
-- With `label`, the spinner renders a `role="status"` region, and a screen reader announces the label politely, without moving focus.
+- The drawing has `aria-hidden="true"`, so a spinner with no label is silent.
+- With `label` or `showLabel`, the spinner renders a `role="status"` region, and a screen reader announces the label politely, without moving focus.
 - The region renders empty and gets its label one render later. Screen readers often skip a region that appears with its text already in it.
-- The label is text in the region, not an `aria-label`, because screen readers announce text more reliably.
+- The label is text in the region, not an `aria-label`, because screen readers announce text more reliably. A visible label is hidden from screen readers, so the words are read once.
 - With reduced motion turned on, the ring stops spinning and the dots and bars stop pulsing.
 
 Your part:
 
 - Give a spinner on its own a `label` that says what's loading, such as "Loading swatches", not "Loading".
-- Leave out `label` inside a component that already announces the wait, such as a loading [Button](/docs/base/button), and when text beside the spinner says it.
+- Leave out `label` inside a component that already announces the wait, such as a loading [Button](/docs/base/button), and when other text beside the spinner says it.
 - Remove the spinner when the wait ends, and show the result or an error in its place.
 
 Spinner takes no keyboard input, so it has no keys of its own.

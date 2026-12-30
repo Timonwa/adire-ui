@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils/cn";
-import { SIZES as SIZE_STEPS } from "@/lib/utils/scales";
+import { SIZES as SIZE_STEPS, TEXT_CLASSES } from "@/lib/utils/scales";
 
 /** The values of `tone`: the spinner's color, or `auto` to take the surrounding text color. */
 export const SPINNER_TONES = [
@@ -43,6 +43,11 @@ export const SPINNER_SPEEDS = ["slow", "normal", "fast"] as const;
 /** A value of `speed`: `slow`, `normal` or `fast`. */
 export type SpinnerSpeed = (typeof SPINNER_SPEEDS)[number];
 
+/** The values of `labelPlacement`: where a visible label sits. */
+export const SPINNER_LABEL_PLACEMENTS = ["bottom", "end"] as const;
+/** A value of `labelPlacement`: `bottom`, the label under the spinner, or `end`, after it on one line. */
+export type SpinnerLabelPlacement = (typeof SPINNER_LABEL_PLACEMENTS)[number];
+
 /* Local: a spinner is a stroke, so its tone is a text color, and it adds `auto`
    for the embedded case where the parent already knows the color. */
 const TONES: Record<SpinnerTone, string> = {
@@ -65,6 +70,16 @@ const SIZES: Record<SpinnerSize, string> = {
   "2xl": "size-10",
   "3xl": "size-12",
   text: "size-[1em]",
+};
+
+const LABEL_SIZES: Record<SpinnerSize, string> = {
+  ...TEXT_CLASSES,
+  text: "",
+};
+
+const LABEL_PLACEMENTS: Record<SpinnerLabelPlacement, string> = {
+  bottom: "flex-col text-center",
+  end: "",
 };
 
 const STROKE_WIDTHS: Record<SpinnerThickness, number> = {
@@ -105,9 +120,17 @@ export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
   speed?: SpinnerSpeed;
   /**
    * Words a screen reader announces for the wait, such as "Loading results", in a
-   * `role="status"` region. Leave it out inside a component that already announces, such as a loading Button.
+   * `role="status"` region. Set `showLabel` to show them too. Leave it out inside a component that
+   * already announces, such as a loading Button.
    */
   label?: string;
+  /** Shows the label on screen. With no `label`, it shows and announces "Loading…". */
+  showLabel?: boolean;
+  /**
+   * Where the label sits with `showLabel`: under the spinner, or after it on one line.
+   * @default "bottom"
+   */
+  labelPlacement?: SpinnerLabelPlacement;
   /**
    * With `children`, shows the spinner while `true` and the children once it's `false`.
    * @default true
@@ -129,6 +152,8 @@ export function Spinner({
   thickness = "medium",
   speed = "normal",
   label,
+  showLabel = false,
+  labelPlacement = "bottom",
   loading = true,
   children,
   className,
@@ -208,14 +233,34 @@ export function Spinner({
     </svg>
   );
 
-  if (!label) return graphic;
+  const words = label || (showLabel ? "Loading…" : "");
+  if (!words) return graphic;
 
   /* A live region needs a real text node — an aria-label-only SVG region is
 	   announced inconsistently (NVDA often skips it). */
   return (
-    <span role="status" className="inline-flex">
-      <span className="sr-only">{isMounted ? label : ""}</span>
+    <span
+      role="status"
+      className={cn(
+        "inline-flex",
+        showLabel && "items-center gap-2",
+        showLabel && LABEL_PLACEMENTS[labelPlacement],
+      )}
+    >
+      <span className="sr-only">{isMounted ? words : ""}</span>
       {graphic}
+      {/* Drawn apart from the announced copy, which arrives late: the words are there on
+          the first paint, and nothing moves when the region fills. */}
+      {showLabel && (
+        <span
+          /* The visible label, with `showLabel`. */
+          data-slot="spinner-label"
+          aria-hidden="true"
+          className={LABEL_SIZES[size]}
+        >
+          {words}
+        </span>
+      )}
     </span>
   );
 }

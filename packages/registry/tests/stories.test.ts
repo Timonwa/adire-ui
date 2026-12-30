@@ -170,7 +170,6 @@ const NOTHING_MIRRORS = new Set([
   "mark",
   "overlay",
   "separator",
-  "spinner",
   "stat",
   "time-input",
   "visually-hidden",

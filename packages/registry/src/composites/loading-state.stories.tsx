@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { STATE_VARIANTS } from "@/ui/composites/state-shared";
@@ -26,15 +27,20 @@ const meta = {
       control: "boolean",
       description: "Hides the label on screen and still announces it",
     },
+    overlay: {
+      control: "boolean",
+      description:
+        "Keeps the children on screen and covers them while loading, for content being saved or refreshed",
+    },
     loading: {
       control: "boolean",
       description:
-        "Whether the content is still loading; with children, the panel stands in for them while it's true",
+        "Whether the content is still loading; with children, the panel stands in for them, or covers them with overlay, while it's true",
     },
     minDuration: {
       control: "number",
       description:
-        "Once shown, the least time in milliseconds the panel stays before the children replace it",
+        "Once shown, the least time in milliseconds the panel stays before it makes way for the children",
     },
     delay: {
       control: "number",
@@ -208,6 +214,41 @@ export const StandsInForContent: Story = {
   },
 };
 
+/**
+ * With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or
+ * refreshed. The label sits over it in its own box.
+ */
+export const OverContent: Story = {
+  args: { overlay: true, delay: 0, size: "sm", label: "Saving the pattern…" },
+  render: (args) => (
+    <LoadingState {...args}>
+      <div className="grid gap-4 rounded-lg border border-border p-6">
+        <Input label="Pattern name" defaultValue="Night market" />
+        <Input label="Dyer" defaultValue="Ada Lovelace" />
+        <Button>Save pattern</Button>
+      </div>
+    </LoadingState>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        "Saving the pattern…",
+      ),
+    );
+    const input = canvas.getByLabelText("Pattern name");
+    await expect(input).toBeVisible();
+    await expect(input.closest("[inert]")).not.toBeNull();
+    /* The scrim covers the content's whole box. */
+    const area = canvasElement.querySelector('[data-slot="loading-state"]')!;
+    const scrim = canvasElement.querySelector('[data-slot="overlay"]')!;
+    await expect(scrim.getBoundingClientRect().height).toBeCloseTo(
+      area.getBoundingClientRect().height,
+      0,
+    );
+  },
+};
+
 /* Records every change under `root` from now on. A region whose text changed after it
    was inserted got its words late, as screen readers need; one inserted already full
    shows no change inside it. */
@@ -285,6 +326,79 @@ export const HoldsForTheMinimum: Story = {
     await expect(
       await canvas.findByText("Held content", {}, { timeout: 2000 }),
     ).toBeVisible();
+  },
+};
+
+/**
+ * Saving covers the form without taking it off the page: what was typed stays, focus goes
+ * back to the button that started it, and the next save covers it again.
+ */
+export const OverlayKeepsTheFormAndFocus: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [saving, setSaving] = useState(false);
+    return (
+      <LoadingState
+        {...args}
+        overlay
+        delay={0}
+        loading={saving}
+        label="Saving…"
+        actions={<Button onClick={() => setSaving(false)}>Cancel</Button>}
+      >
+        <Input label="Pattern name" />
+        <Button onClick={() => setSaving(true)}>Save pattern</Button>
+      </LoadingState>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Pattern name");
+    const save = canvas.getByRole("button", { name: "Save pattern" });
+    const area = canvasElement.querySelector('[data-slot="loading-state"]');
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await userEvent.type(input, "Moonlit");
+    for (let round = 0; round < 2; round++) {
+      await userEvent.click(save);
+      /* Focus waits on the area, not on the page, and Tab reaches Cancel. */
+      await expect(area).toHaveFocus();
+      const cancel = canvas.getByRole("button", { name: "Cancel" });
+      cancel.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect(canvas.queryByRole("status")).toBeNull();
+      await expect(save).toHaveFocus();
+    }
+    await expect(canvas.getByLabelText("Pattern name")).toBe(input);
+    await expect(input).toHaveValue("Moonlit");
+  },
+};
+
+/** Each wait gets its own delay: a second load doesn't show the panel at once either. */
+export const DelaysEveryWait: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [loading, setLoading] = useState(false);
+    return (
+      <div>
+        <button type="button" onClick={() => setLoading(!loading)}>
+          {loading ? "Finish" : "Load"}
+        </button>
+        <LoadingState {...args} delay={400} minDuration={100} loading={loading}>
+          <p>Three patterns found</p>
+        </LoadingState>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (let round = 0; round < 2; round++) {
+      await expect(canvas.getByText("Three patterns found")).toBeVisible();
+      await userEvent.click(canvas.getByRole("button", { name: "Load" }));
+      await expect(canvas.queryByRole("status")).toBeNull();
+      await canvas.findByRole("status", {}, { timeout: 2000 });
+      await userEvent.click(canvas.getByRole("button", { name: "Finish" }));
+      await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+    }
   },
 };
 
