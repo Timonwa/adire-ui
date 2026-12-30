@@ -42,7 +42,8 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "The option chosen at first, when you don't keep the value"
+          "default": "The first option that isn't disabled",
+          "description": "The option chosen at first, when you don't keep the value; the first that isn't disabled when you leave it out"
         },
         {
           "name": "value",
@@ -149,92 +150,108 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Uncontrolled: real radios in a fieldset, working with no JavaScript.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  name=\"sort\"\n  defaultValue=\"newest\"\n/>"
+      "description": "One option is always chosen, the first unless you say otherwise. Real radios in a fieldset, working with no JavaScript.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} />"
+    },
+    {
+      "name": "ChosenAtFirst",
+      "kind": "example",
+      "description": "Starts on another option, when you don't keep the value yourself.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} defaultValue=\"popular\" />"
     },
     {
       "name": "Controlled",
       "kind": "example",
       "description": "The caller owns the value, for a choice that has to survive a route change or drive a fetch.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"popular\");\n  return (\n    <SegmentedControl\n      label=\"Sort by\"\n      options={SORTS}\n      name=\"sort\"\n      defaultValue=\"newest\"\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
+      "code": "function Example() {\n  const [value, setValue] = useState(\"popular\");\n  return (\n    <SegmentedControl\n      label=\"Sort by\"\n      options={SORTS}\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
     },
     {
       "name": "HiddenLabel",
       "kind": "example",
       "description": "The legend can be hidden from view, but never removed.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  name=\"sort\"\n  defaultValue=\"newest\"\n  hideLabel\n/>"
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} hideLabel />"
     },
     {
       "name": "WithIcons",
       "kind": "example",
       "description": "Icons beside the words. The words stay, because an icon alone rarely names a view.",
-      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n  name=\"view\"\n  defaultValue=\"grid\"\n/>"
+      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n/>"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
       "description": "Icons alone, for a toolbar with no room for words. Each label stays on as the option's accessible name and its hover tooltip.",
-      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n  name=\"icons-only\"\n  defaultValue=\"grid\"\n  hideLabel\n  hideOptionLabels\n/>"
+      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n  hideLabel\n  hideOptionLabels\n/>"
     },
     {
       "name": "IconsOnlyMissingIcon",
       "kind": "example",
       "description": "An option given no icon keeps its text, rather than drawing a blank segment.",
-      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"table\", label: \"Table\" },\n  ]}\n  name=\"icons-only-missing\"\n  defaultValue=\"grid\"\n  hideLabel\n  hideOptionLabels\n/>"
+      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"table\", label: \"Table\" },\n  ]}\n  hideLabel\n  hideOptionLabels\n/>"
     },
     {
       "name": "FullWidth",
       "kind": "example",
       "description": "Fills its container and shares the width between the options, as a filter bar on a phone does.",
-      "code": "<div style={{ maxWidth: \"24rem\" }}>\n  <SegmentedControl\n    label=\"Sort by\"\n    options={SORTS}\n    name=\"sort\"\n    defaultValue=\"newest\"\n    fullWidth\n  />\n</div>"
+      "code": "<div style={{ maxWidth: \"24rem\" }}>\n  <SegmentedControl label=\"Sort by\" options={SORTS} fullWidth />\n</div>"
     },
     {
       "name": "SingleOptionDisabled",
       "kind": "example",
       "description": "One option unavailable while the rest stay pickable.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={[\n    { value: \"newest\", label: \"Newest\" },\n    { value: \"popular\", label: \"Popular\", disabled: true },\n    { value: \"price\", label: \"Price\" },\n  ]}\n  name=\"sort\"\n  defaultValue=\"newest\"\n/>"
+      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={[\n    { value: \"newest\", label: \"Newest\" },\n    { value: \"popular\", label: \"Popular\", disabled: true },\n    { value: \"price\", label: \"Price\" },\n  ]}\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "The whole control is locked, with the current choice still readable.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  name=\"sort\"\n  defaultValue=\"newest\"\n  disabled\n/>"
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} disabled />"
     },
     {
       "name": "ManyOptions",
       "kind": "example",
       "description": "A longer set, as a picker for a date range uses.",
-      "code": "<SegmentedControl\n  label=\"Period\"\n  options={[\"1d\", \"1w\", \"1m\", \"3m\", \"1y\", \"All\"].map((v) => ({\n    value: v.toLowerCase(),\n    label: v,\n  }))}\n  name=\"period\"\n  defaultValue=\"1m\"\n/>"
+      "code": "<SegmentedControl\n  label=\"Period\"\n  options={[\"1d\", \"1w\", \"1m\", \"3m\", \"1y\", \"All\"].map((v) => ({\n    value: v.toLowerCase(),\n    label: v,\n  }))}\n  defaultValue=\"1m\"\n/>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The color of the selected segment's text.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <SegmentedControl\n      options={SORTS}\n      defaultValue=\"newest\"\n      key={tone}\n      tone={tone}\n      name={`tone-${tone}`}\n      label={tone}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <SegmentedControl options={SORTS} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Segment padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <SegmentedControl\n      options={SORTS}\n      defaultValue=\"newest\"\n      key={size}\n      size={size}\n      name={`size-${size}`}\n      label={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <SegmentedControl options={SORTS} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of the track and the selected segment inside it.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <SegmentedControl\n      options={SORTS}\n      defaultValue=\"newest\"\n      key={radius}\n      radius={radius}\n      name={`radius-${radius}`}\n      label={radius}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <SegmentedControl\n      options={SORTS}\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "The options in a column, such as in a narrow sidebar.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  name=\"sort\"\n  defaultValue=\"newest\"\n  orientation=\"vertical\"\n/>"
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} orientation=\"vertical\" />"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "The choice shown but locked, such as on a page the reader can't edit.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  name=\"sort\"\n  defaultValue=\"newest\"\n  readOnly\n/>"
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} readOnly />"
+    },
+    {
+      "name": "StartsOnTheFirstAvailableOption",
+      "kind": "behavior",
+      "description": "With nothing passed, an option the reader can't use is never the one chosen."
+    },
+    {
+      "name": "EachControlKeepsItsOwnChoice",
+      "kind": "behavior",
+      "description": "Two controls with no `name` of their own don't share one choice."
     },
     {
       "name": "KeyboardSelection",

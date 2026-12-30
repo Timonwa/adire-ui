@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/checkbox-group.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescriptionAndError } = composeStories(stories);
+const { TickedAtFirst, WithDescriptionAndError } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group by its legend, then each checkbox in it", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<TickedAtFirst />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Dyes");
   const phrases: string[] = [];
   for (let step = 0; step < 6; step++) {

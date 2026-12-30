@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/splitter.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithLimits } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the separator by its name, with its value", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<WithLimits />) });
   for (let step = 0; step < 6; step++) await virtual.next();
   const log = (await virtual.spokenPhraseLog()).join(" | ");
   await expect(log).toMatch(/separator, Resize the pattern list/);

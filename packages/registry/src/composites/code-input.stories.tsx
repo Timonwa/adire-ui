@@ -10,9 +10,6 @@ const meta = {
   component: CodeInput,
   args: {
     label: "Verification code",
-    length: 6,
-    type: "numeric",
-    size: "md",
     onValueChange: fn(),
     onComplete: fn(),
   },

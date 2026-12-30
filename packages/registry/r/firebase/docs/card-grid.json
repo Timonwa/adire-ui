@@ -333,7 +333,7 @@
       "name": "WithAList",
       "kind": "example",
       "description": "With `list`, the grid takes DataTable's toolbar: a search box, applied-filter chips and a way back when nothing matches.",
-      "code": "function Example() {\n  const list = useListControls({\n    paging: \"cursor\",\n    search: { label: \"Search palettes\", mode: \"submit\" },\n    pageSize: 4,\n  });\n  const matched = PALETTES.filter((palette) =>\n    palette.name.toLowerCase().includes(list.params.search.toLowerCase()),\n  );\n  return (\n    <CardGrid\n      itemKey={(palette: Palette) => palette.id}\n      renderItem={PaletteCard}\n      label=\"Orders\"\n      list={list}\n      title=\"Palettes\"\n      items={matched.slice(0, 4)}\n      totalCount={matched.length}\n    />\n  );\n}"
+      "code": "function Example() {\n  const list = useListControls({\n    paging: \"cursor\",\n    search: { label: \"Search palettes\", mode: \"submit\" },\n    pageSize: 4,\n  });\n  const matched = PALETTES.filter((palette) =>\n    palette.name.toLowerCase().includes(list.params.search.toLowerCase()),\n  );\n  const start = (list.params.page - 1) * list.params.pageSize;\n  return (\n    <CardGrid\n      itemKey={(palette: Palette) => palette.id}\n      renderItem={PaletteCard}\n      label=\"Orders\"\n      list={list}\n      title=\"Palettes\"\n      items={matched.slice(start, start + list.params.pageSize)}\n      totalCount={matched.length}\n    />\n  );\n}"
     },
     {
       "name": "LoadMore",

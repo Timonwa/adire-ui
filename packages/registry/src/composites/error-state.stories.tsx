@@ -9,14 +9,6 @@ import { STATE_VARIANTS } from "@/ui/composites/state-shared";
 const meta = {
   title: "Composites/Feedback/ErrorState",
   component: ErrorState,
-  args: {
-    /* The component's own defaults, spelled out so the controls show them. */
-    title: "Something went wrong",
-    description: "We couldn't load this. Try again in a moment.",
-    size: "md",
-    variant: "plain",
-    live: "polite",
-  },
   argTypes: {
     title: {
       control: "text",

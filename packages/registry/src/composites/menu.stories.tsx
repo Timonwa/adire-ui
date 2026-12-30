@@ -38,17 +38,8 @@ const meta = {
   args: {
     items: ITEMS,
     label: "Palette actions",
-    side: "bottom",
-    align: "start",
-    size: "md",
-    radius: "md",
-    open: false,
     onOpenChange: fn(),
-    trigger: (
-      <Button variant="outline" tone="neutral">
-        Actions
-      </Button>
-    ),
+    trigger: <Button>Actions</Button>,
   },
   argTypes: {
     trigger: {
@@ -114,10 +105,6 @@ const meta = {
     },
   },
   parameters: { layout: "centered" },
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return <Menu {...args} open={open} onOpenChange={setOpen} />;
-  },
 } satisfies Meta<typeof Menu>;
 
 export default meta;

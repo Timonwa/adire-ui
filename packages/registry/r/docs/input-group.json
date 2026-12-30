@@ -211,67 +211,73 @@
       "name": "Default",
       "kind": "example",
       "description": "An amount and its currency in one frame: two real controls that read as one field.",
-      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n/>"
+      "code": "<InputGroup label=\"Price\" start=\"₦\" />"
+    },
+    {
+      "name": "SelectAtEnd",
+      "kind": "example",
+      "description": "A list to choose from after the field, such as the currency.",
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n/>"
     },
     {
       "name": "TextAddons",
       "kind": "example",
       "description": "Text before and after the input, such as a scheme and a domain around a shop name.",
-      "code": "<InputGroup\n  label=\"Shop address\"\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  onChange={() => {}}\n  end={<InputGroupText>.example.com</InputGroupText>}\n  start={<InputGroupText>https://</InputGroupText>}\n/>"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n/>"
     },
     {
       "name": "Attached",
       "kind": "example",
       "description": "`attached` fills each addon, so it reads as a box joined to the input.",
-      "code": "<InputGroup\n  label=\"Shop address\"\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  attached\n  onChange={() => {}}\n  end={<InputGroupText>.example.com</InputGroupText>}\n  start={<InputGroupText>https://</InputGroupText>}\n/>"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n  attached\n/>"
     },
     {
       "name": "WithButton",
       "kind": "example",
       "description": "A button after the input, such as one that copies its value.",
-      "code": "<InputGroup\n  label=\"Share link\"\n  placeholder=\"0.00\"\n  inputMode=\"url\"\n  name=\"link\"\n  onChange={() => {}}\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n/>"
+      "code": "<InputGroup\n  label=\"Share link\"\n  start=\"₦\"\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n  inputMode=\"url\"\n  name=\"link\"\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n/>"
     },
     {
       "name": "SelectAtStart",
       "kind": "example",
       "description": "The select at the reading start, for a phone number's dial code.",
-      "code": "<InputGroup\n  label=\"Phone number\"\n  placeholder=\"555 0100\"\n  inputMode=\"tel\"\n  name=\"phone\"\n  onChange={() => {}}\n  start={\n    <InputGroupSelect\n      aria-label=\"Dial code\"\n      name=\"dial\"\n      options={DIAL_CODES}\n      defaultValue=\"+234\"\n    />\n  }\n/>"
+      "code": "<InputGroup\n  label=\"Phone number\"\n  start={\n    <InputGroupSelect\n      aria-label=\"Dial code\"\n      name=\"dial\"\n      options={DIAL_CODES}\n      defaultValue=\"+234\"\n    />\n  }\n  placeholder=\"555 0100\"\n  inputMode=\"tel\"\n  name=\"phone\"\n/>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the frame, read with the input and with the select.",
-      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  description=\"Before delivery to the market.\"\n/>"
+      "code": "<InputGroup\n  label=\"Price\"\n  start=\"₦\"\n  description=\"Before delivery to the market.\"\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error marks the input and the select invalid and draws the frame in danger.",
-      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  error=\"Enter a price above zero.\"\n/>"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  error=\"Enter a price above zero.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Disabled: the input and the select inside both stop taking input.",
-      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  disabled\n/>"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  disabled\n/>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required: an asterisk after the label, and the browser's own check on the input.",
-      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  required\n/>"
+      "code": "<InputGroup label=\"Price\" start=\"₦\" required />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, each lined up with an Input or Button of the same size.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      placeholder=\"0.00\"\n      inputMode=\"decimal\"\n      onChange={() => {}}\n      end={\n        <InputGroupSelect\n          aria-label=\"Currency\"\n          name=\"currency\"\n          options={CURRENCIES}\n          defaultValue=\"NGN\"\n        />\n      }\n      key={size}\n      size={size}\n      label={`Price, ${size}`}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      start=\"₦\"\n      key={size}\n      size={size}\n      label={`Price, ${size}`}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "Named by `aria-label` when the row has no room for a visible label.",
-      "code": "<InputGroup\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  aria-label=\"Price\"\n/>"
+      "code": "<InputGroup start=\"₦\" aria-label=\"Price\" />"
     },
     {
       "name": "KeyboardReachesEachPart",

@@ -14,8 +14,6 @@ const meta = {
   component: SwatchPicker,
   args: {
     label: "Label color",
-    size: "md",
-    value: "",
     onValueChange: fn(),
   },
   argTypes: {
@@ -114,6 +112,19 @@ function PickerDemo({
 
 /** Pick, see the key it hands back painted with its token, toggle off by clicking again. */
 export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const teal = canvas.getByRole("button", { name: "Teal" });
+    await userEvent.click(teal);
+    await expect(teal).toHaveAttribute("aria-pressed", "true");
+    /* Clicking the selected swatch clears the choice. */
+    await userEvent.click(teal);
+    await expect(teal).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** The app keeps the color, such as to show it on a label. */
+export const KeptByTheApp: Story = {
   render: () => <PickerDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

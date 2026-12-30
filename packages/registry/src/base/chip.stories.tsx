@@ -9,9 +9,6 @@ const meta = {
   component: Chip,
   args: {
     children: "Filter",
-    selected: false,
-    tone: "primary",
-    size: "md",
     onClick: fn(),
   },
   argTypes: {

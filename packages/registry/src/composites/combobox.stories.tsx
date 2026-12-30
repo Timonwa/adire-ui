@@ -48,8 +48,6 @@ const meta = {
   args: {
     label: "Pattern",
     options: PATTERNS,
-    placeholder: "Search patterns",
-    size: "md",
     onValueChange: fn(),
     onInputValueChange: fn(),
   },

@@ -71,13 +71,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A row of formatting toggles and actions, with a separator between the groups.",
-      "code": "<Toolbar label=\"Text formatting\" onKeyDown={() => {}}>\n  <Formatting />\n</Toolbar>"
+      "code": "<Toolbar label=\"Text formatting\">\n  <Formatting />\n</Toolbar>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A column, where the up and down arrows move focus.",
-      "code": "<Toolbar label=\"Text formatting\" orientation=\"vertical\" onKeyDown={() => {}}>\n  <Formatting />\n</Toolbar>"
+      "code": "<Toolbar label=\"Text formatting\" orientation=\"vertical\">\n  <Formatting />\n</Toolbar>"
     },
     {
       "name": "ArrowsMoveWithinOneTabStop",

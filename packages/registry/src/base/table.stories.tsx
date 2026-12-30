@@ -22,7 +22,6 @@ const PRICES = [
 const meta = {
   title: "Base/Display/Table",
   component: Table,
-  args: { size: "md" },
   argTypes: {
     size: {
       control: "inline-radio",
@@ -58,6 +57,37 @@ const meta = {
           </TableRow>
         ))}
       </TableBody>
+    </Table>
+  ),
+} satisfies Meta<typeof Table>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A price list with a caption, a header, rows and a total. */
+export const Default: Story = {};
+
+/** A last row that sums the ones above it. */
+export const WithFooter: Story = {
+  render: (args) => (
+    <Table {...args}>
+      <TableCaption>Price list, night market</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Dyer</TableHead>
+          <TableHead className="text-end">Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {PRICES.map((row) => (
+          <TableRow key={row.cloth}>
+            <TableCell>{row.cloth}</TableCell>
+            <TableCell>{row.dyer}</TableCell>
+            <TableCell className="text-end">{row.price}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
       <TableFooter>
         <TableRow>
           <TableHead scope="row" colSpan={2}>
@@ -68,13 +98,12 @@ const meta = {
       </TableFooter>
     </Table>
   ),
-} satisfies Meta<typeof Table>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-/** A price list with a caption, a header, rows and a total. */
-export const Default: Story = {};
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("rowheader", { name: "Total" }),
+    ).toBeVisible();
+  },
+};
 
 /** Every other body row shaded. */
 export const Striped: Story = {
@@ -122,9 +151,6 @@ export const CaptionNamesTheTable: Story = {
       canvas.getByRole("table", { name: "Price list, night market" }),
     ).toBeVisible();
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(3);
-    await expect(
-      canvas.getByRole("rowheader", { name: "Total" }),
-    ).toBeVisible();
   },
 };
 

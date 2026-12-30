@@ -35,19 +35,16 @@ Import AvatarGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { AvatarGroup } from "@/ui/composites/avatar-group";
 ```
 
-Pass the people, each with a `name` and, when you have one, a photo's URL as `src`. `label` names the list for screen readers, such as who the people are:
+Pass the people, each with a `name`. `label` names the list for screen readers, such as who the people are:
 
 ```tsx
 <AvatarGroup
   label="Dyers at the workshop"
-  people={[
-    { name: "Ada Lovelace", src: ada.photoUrl },
-    { name: "Grace Hopper" },
-  ]}
+  people={[{ name: "Ada Lovelace" }, { name: "Grace Hopper" }]}
 />
 ```
 
-AvatarGroup renders a list with one [Avatar](/docs/base/avatar) per person, each overlapping the one before it. It shows the first four, and a circle after them counts the rest, such as "+2". Each face shows the photo, or the person's initials when there's no photo or it fails to load.
+AvatarGroup renders a list with one [Avatar](/docs/base/avatar) per person, each overlapping the one before it. It shows the first four, and a circle after them counts the rest, such as "+2". Each face shows the person's initials, or their photo when you add its URL to the person as `src`.
 
 ## When to use it
 

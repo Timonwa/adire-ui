@@ -128,25 +128,31 @@
       "name": "Default",
       "kind": "example",
       "description": "The default: worded steps around the summary, in a nav landmark, reporting a direction.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n/>"
+      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} />"
+    },
+    {
+      "name": "WithSummary",
+      "kind": "example",
+      "description": "Words between the buttons, such as the page the reader is on.",
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  summary=\"Page 4\"\n/>"
     },
     {
       "name": "FirstPage",
       "kind": "example",
       "description": "On the first page nothing lies behind, so previous is a dead end that still reports itself.",
-      "code": "<Pagination\n  hasPreviousPage={false}\n  hasNextPage\n  summary=\"Page 1\"\n  onNavigate={() => {}}\n/>"
+      "code": "<Pagination\n  hasPreviousPage={false}\n  hasNextPage\n  onNavigate={() => {}}\n  summary=\"Page 1\"\n/>"
     },
     {
       "name": "LastPage",
       "kind": "example",
       "description": "At the end, next is disabled.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage={false}\n  summary=\"Page 62\"\n  onNavigate={() => {}}\n/>"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage={false}\n  onNavigate={() => {}}\n  summary=\"Page 62\"\n/>"
     },
     {
       "name": "RealLinks",
       "kind": "example",
       "description": "Real links: with the cursor in the URL, a direction is an address, so the steps can be bookmarked and cmd-clicked.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  href={(direction: CursorDirection) => `?page=${direction}`}\n/>"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  href={(direction: CursorDirection) => `?page=${direction}`}\n/>"
     },
     {
       "name": "DrivenByState",
@@ -158,49 +164,43 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Every step of the ladder.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"worded\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {SIZES.map((size) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={size}\n          size={size}\n          label={`Pagination ${size}`}\n        />\n      ))}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    onNavigate: () => {},\n    summary: \"Page 4\",\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {SIZES.map((size) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={size}\n          size={size}\n          label={`Pagination ${size}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of each control; `full` suits a bar, `none` suits a control flush in a table.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"summary\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {RADIUS_STEPS.map((radius) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={radius}\n          radius={radius}\n          label={`Pagination ${radius}`}\n        />\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "WithoutSummary",
-      "kind": "example",
-      "description": "No summary, for a bar that already says where the reader is.",
-      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} />"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    onNavigate: () => {},\n    summary: \"Page 4\",\n    variant: \"summary\",\n  };\n  return (\n    <div className=\"grid gap-4\">\n      {RADIUS_STEPS.map((radius) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={radius}\n          radius={radius}\n          label={`Pagination ${radius}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Shapes",
       "kind": "example",
       "description": "Every shape together, at one width, so the choice is a comparison.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    summary: \"Page 4\",\n    size: \"md\",\n    radius: \"md\",\n    variant: \"worded\",\n    onNavigate: () => {},\n  };\n  return (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    onNavigate: () => {},\n    summary: \"Page 4\",\n  };\n  return (\n    <div className=\"grid w-96 max-w-full gap-4\">\n      {PAGINATION_VARIANTS.map((variant) => (\n        <Pagination\n          {...(args as ButtonMode)}\n          key={variant}\n          variant={variant}\n          label={`Pagination ${variant}`}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "SummaryShape",
       "kind": "example",
       "description": "Chevrons around the summary: the same idea as worded, in less room.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  variant=\"summary\"\n  onNavigate={() => {}}\n/>"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  summary=\"Page 4\"\n  variant=\"summary\"\n/>"
     },
     {
       "name": "EdgesShape",
       "kind": "example",
       "description": "First and last as double chevrons outside the steps.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  variant=\"edges\"\n  onNavigate={() => {}}\n/>"
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  summary=\"Page 4\"\n  variant=\"edges\"\n/>"
     },
     {
       "name": "WithEdges",
       "kind": "example",
       "description": "First and last controls in the worded shape.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n  showEdges\n/>"
+      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} showEdges />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Every control turned off, such as while the next page loads.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  summary=\"Page 4\"\n  onNavigate={() => {}}\n  disabled\n/>"
+      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} disabled />"
     },
     {
       "name": "KeyboardNavigates",

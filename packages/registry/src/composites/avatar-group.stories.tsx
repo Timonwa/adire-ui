@@ -30,10 +30,6 @@ const meta = {
   args: {
     people: PEOPLE,
     label: "Attendees",
-    maxVisible: 4,
-    size: "md",
-    radius: "full",
-    tone: "auto",
   },
   argTypes: {
     people: {

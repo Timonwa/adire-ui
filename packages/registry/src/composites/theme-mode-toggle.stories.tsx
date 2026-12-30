@@ -28,15 +28,6 @@ const meta = {
       },
     },
   },
-  args: {
-    variant: "segmented",
-    showModeLabel: false,
-    showNextMode: false,
-    label: "Theme",
-    showGroupLabel: false,
-    size: "sm",
-    tone: "primary",
-  },
   argTypes: {
     modes: {
       control: "check",

@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/color-picker.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithSwatches } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group by its legend, then the picker, the hex field and the swatches", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<WithSwatches />) });
   const phrases: string[] = [];
   for (let step = 0; step < 8; step++) {
     await virtual.next();

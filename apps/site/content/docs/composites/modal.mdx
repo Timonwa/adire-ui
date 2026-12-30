@@ -14,16 +14,7 @@ export default function PatternNotes() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Read the notes</Button>
-      <Modal
-        open={open}
-        onOpenChange={setOpen}
-        title="Notes on Olokun"
-        footer={
-          <div className="flex justify-end">
-            <Button onClick={() => setOpen(false)}>Done</Button>
-          </div>
-        }
-      >
+      <Modal open={open} onOpenChange={setOpen} title="Notes on Olokun">
         <p>
           Ada draws the pattern in cassava paste, then dips the cloth in the
           indigo four times.

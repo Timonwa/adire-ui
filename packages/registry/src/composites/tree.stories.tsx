@@ -30,8 +30,6 @@ const meta = {
   args: {
     items: FILES,
     label: "Pattern files",
-    defaultExpanded: ["patterns"],
-    size: "md",
     onExpandedChange: fn(),
     onSelectedChange: fn(),
   },
@@ -75,6 +73,11 @@ type Story = StoryObj<typeof meta>;
 /** Folders of pattern files, with the first open. */
 export const Default: Story = {};
 
+/** A folder open at first. */
+export const OpenAtFirst: Story = {
+  args: { defaultExpanded: ["patterns"] },
+};
+
 /** An item selected and its folder open. */
 export const WithASelection: Story = {
   args: { defaultExpanded: ["patterns", "tied"], defaultSelected: "oniko" },
@@ -83,6 +86,7 @@ export const WithASelection: Story = {
 /** Up and Down move through the open items; Right opens then goes in, Left closes then goes up. */
 export const ArrowsMoveOpenAndClose: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...OpenAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -141,6 +145,7 @@ export const HomeEndAndTyping: Story = {
 /** Enter selects an item and a click does too; a disabled item can't be selected. */
 export const SelectsWithEnterAndClick: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...OpenAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -169,6 +174,7 @@ export const OneTabStop: Story = {
 /** In right to left the items indent from the right, and the left arrow opens a folder. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...OpenAtFirst.args },
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -140,37 +140,37 @@
       "name": "Default",
       "kind": "example",
       "description": "What the component ships: an icon and wording, with nothing of your own.",
-      "code": "<ErrorState live=\"polite\" />"
+      "code": "<ErrorState />"
     },
     {
       "name": "CustomMessageAndIcon",
       "kind": "example",
       "description": "Say what failed and match the icon to it when you know, since the shipped wording and warning triangle can't. Any Lucide path works.",
-      "code": "<ErrorState\n  title=\"You're offline\"\n  description=\"We couldn't reach the server. Check your connection.\"\n  live=\"polite\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 20h.01\" />\n      <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n      <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n      <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n      <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n      <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n      <path d=\"m2 2 20 20\" />\n    </svg>\n  }\n/>"
+      "code": "<ErrorState\n  title=\"You're offline\"\n  description=\"We couldn't reach the server. Check your connection.\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 20h.01\" />\n      <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />\n      <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" />\n      <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" />\n      <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" />\n      <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" />\n      <path d=\"m2 2 20 20\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithRetry",
       "kind": "example",
       "description": "Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives.",
-      "code": "<ErrorState live=\"polite\" onRetry={() => {}} />"
+      "code": "<ErrorState onRetry={() => {}} />"
     },
     {
       "name": "WithRetryAndOtherActions",
       "kind": "example",
       "description": "Retry sits first; anything else you pass follows it.",
-      "code": "<ErrorState\n  live=\"polite\"\n  onRetry={() => {}}\n  actions={\n    <Button variant=\"ghost\" tone=\"neutral\" href=\"/support\">\n      Contact support\n    </Button>\n  }\n/>"
+      "code": "<ErrorState\n  onRetry={() => {}}\n  actions={\n    <Button variant=\"ghost\" tone=\"neutral\" href=\"/support\">\n      Contact support\n    </Button>\n  }\n/>"
     },
     {
       "name": "WithDetails",
       "kind": "example",
       "description": "The stack stays closed, so it helps a bug report without shouting at everyone.",
-      "code": "<ErrorState\n  live=\"polite\"\n  details={\n    \"TypeError: Cannot read properties of undefined (reading 'total')\\n  at ItemList (items.tsx:42:19)\"\n  }\n  onRetry={() => {}}\n/>"
+      "code": "<ErrorState\n  details={\n    \"TypeError: Cannot read properties of undefined (reading 'total')\\n  at ItemList (items.tsx:42:19)\"\n  }\n  onRetry={() => {}}\n/>"
     },
     {
       "name": "WithDetailsAsNodes",
       "kind": "example",
       "description": "Nodes rather than text: there is nothing to put on the clipboard, so no button.",
-      "code": "<ErrorState\n  live=\"polite\"\n  details={\n    <ul>\n      <li>Request 8f21c0</li>\n      <li>Region eu-west-1</li>\n    </ul>\n  }\n/>"
+      "code": "<ErrorState\n  details={\n    <ul>\n      <li>Request 8f21c0</li>\n      <li>Region eu-west-1</li>\n    </ul>\n  }\n/>"
     },
     {
       "name": "AnnouncedAssertively",
@@ -182,7 +182,7 @@
       "name": "Outlined",
       "kind": "example",
       "description": "A bordered box, for a failure inside a region that keeps its shape.",
-      "code": "<ErrorState variant=\"outline\" live=\"polite\" onRetry={() => {}} />"
+      "code": "<ErrorState variant=\"outline\" onRetry={() => {}} />"
     },
     {
       "name": "Sizes",
@@ -200,13 +200,13 @@
       "name": "Retrying",
       "kind": "example",
       "description": "While the retry runs, the retry button shows its spinner and stays focusable.",
-      "code": "<ErrorState live=\"polite\" onRetry={() => {}} retrying />"
+      "code": "<ErrorState onRetry={() => {}} retrying />"
     },
     {
       "name": "WithOwnContent",
       "kind": "example",
       "description": "Your own content under the words, such as a link to the help page, alongside the details.",
-      "code": "<ErrorState live=\"polite\" details=\"Request id: 7f3c-indigo\">\n  <a href=\"/help\">Read the help page</a>\n</ErrorState>"
+      "code": "<ErrorState details=\"Request id: 7f3c-indigo\">\n  <a href=\"/help\">Read the help page</a>\n</ErrorState>"
     },
     {
       "name": "KeyboardRetries",

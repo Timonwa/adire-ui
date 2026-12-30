@@ -9,10 +9,10 @@ import { ButtonGroup } from "@/ui/base/button-group";
 
 export default function PatternView() {
   return (
-    <ButtonGroup label="Pattern view" attached>
-      <Button variant="outline">Grid</Button>
-      <Button variant="outline">List</Button>
-      <Button variant="outline">Map</Button>
+    <ButtonGroup label="Pattern view">
+      <Button>Grid</Button>
+      <Button>List</Button>
+      <Button>Map</Button>
     </ButtonGroup>
   );
 }
@@ -35,7 +35,7 @@ Put the related buttons inside, and name the group with `label`:
 ```tsx
 <ButtonGroup label="Order actions">
   <Button>Save</Button>
-  <Button variant="outline">Preview</Button>
+  <Button>Preview</Button>
 </ButtonGroup>
 ```
 
@@ -48,7 +48,7 @@ Use ButtonGroup for actions that belong together, such as a form's buttons or th
 - **[SegmentedControl](/docs/composites/segmented-control)** chooses one option of a few, such as a view, with one Tab stop and arrow keys.
 - **[Tabs](/docs/composites/tabs)** switch between panels of content.
 
-The preview shows the attached look, but its buttons don't keep a choice. When the buttons choose a view, a SegmentedControl says which one is chosen.
+The buttons in the preview don't keep a choice. When the buttons choose a view, a SegmentedControl says which one is chosen.
 
 ## Examples
 

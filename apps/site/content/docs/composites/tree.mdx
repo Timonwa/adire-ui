@@ -11,7 +11,6 @@ export default function Files() {
     <div className="max-w-xs">
       <Tree
         label="Pattern files"
-        defaultExpanded={["patterns"]}
         items={[
           {
             id: "patterns",
@@ -46,17 +45,13 @@ Import Tree from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-js
 import { Tree } from "@/ui/composites/tree";
 ```
 
-Pass a `label` and the `items`, each with an `id`, a `label` and, for a branch, its `children`. Read the selected item from `onSelectedChange`:
+Pass a `label` and the `items`, each with an `id`, a `label` and, for a branch, its `children`:
 
 ```tsx
-<Tree
-  label="Pattern files"
-  items={files}
-  onSelectedChange={(id) => openFile(id)}
-/>
+<Tree label="Pattern files" items={files} />
 ```
 
-The tree is one Tab stop. Up and Down move through the items you can see, Right opens a branch and then moves into it, and Left closes a branch or moves up to its parent. <kbd>Enter</kbd>, <kbd>Space</kbd> or a click selects an item, and a click on a branch opens or closes it too. To keep the open items or the selection in your own state, pass `expanded` with `onExpandedChange`, or `selected` with `onSelectedChange`.
+The tree is one Tab stop. Up and Down move through the items you can see, Right opens a branch and then moves into it, and Left closes a branch or moves up to its parent. <kbd>Enter</kbd>, <kbd>Space</kbd> or a click selects an item, and a click on a branch opens or closes it too. `onSelectedChange` reports the selected item's `id`. To keep the open items or the selection in your own state, pass `expanded` with `onExpandedChange`, or `selected` with `onSelectedChange`.
 
 ## When to use it
 

@@ -12,9 +12,6 @@ const meta = {
     label: "Gallery storage",
     value: 4.2,
     limit: 10,
-    formatValue: gb,
-    tone: "primary",
-    size: "md",
   },
   argTypes: {
     sections: {
@@ -86,6 +83,11 @@ type Story = StoryObj<typeof meta>;
 /** Usage against a limit, as a meter rather than a progress bar: nothing here is progressing. */
 export const Default: Story = {};
 
+/** The amount in its unit, written by your own function. */
+export const WithAUnit: Story = {
+  args: { formatValue: gb },
+};
+
 /** Past 80% it turns amber: a quota filling up is news, unlike progress. */
 export const NearingTheLimit: Story = {
   args: { value: 8.4 },
@@ -98,7 +100,7 @@ export const AlmostFull: Story = {
 
 /** Over the limit is said in words: a full bar cannot show by how much. */
 export const OverTheLimit: Story = {
-  args: { value: 11.5 },
+  args: { ...WithAUnit.args, value: 11.5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Over by 1.5 GB")).toBeVisible();
@@ -199,6 +201,7 @@ export const OtherLocale: Story = {
  */
 export const AnnouncedAsAMeter: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithAUnit.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const meter = canvas.getByRole("meter", { name: "Gallery storage" });
@@ -211,6 +214,7 @@ export const AnnouncedAsAMeter: Story = {
 /** The numbers are always on screen, so the tone is never the only warning. */
 export const NotToneAlone: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithAUnit.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("4.2 GB of 10 GB")).toBeVisible();
@@ -224,6 +228,7 @@ export const NotToneAlone: Story = {
 export const NamedByARichLabel: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
+    ...WithAUnit.args,
     label: (
       <>
         <strong>Gallery</strong> storage
@@ -244,7 +249,7 @@ export const NamedByARichLabel: Story = {
  */
 export const OverTheLimitStaysInRange: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { value: 11.5 },
+  args: { ...WithAUnit.args, value: 11.5 },
   play: async ({ canvasElement }) => {
     const meter = within(canvasElement).getByRole("meter", {
       name: "Gallery storage",
@@ -298,6 +303,7 @@ const FILLS = [
 export const LabelsCanBeTranslated: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
+    ...WithAUnit.args,
     label: "Stockage de la galerie",
     value: 11.5,
     amountLabel: (used: string, limit: string) => `${used} sur ${limit}`,

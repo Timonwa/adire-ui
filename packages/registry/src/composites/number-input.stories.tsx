@@ -10,12 +10,6 @@ const meta = {
   component: NumberInput,
   args: {
     label: "Yards of cloth",
-    defaultValue: 4,
-    min: 1,
-    max: 40,
-    step: 1,
-    size: "md",
-    locale: "en-US",
     onValueChange: fn(),
   },
   argTypes: {
@@ -81,6 +75,11 @@ type Story = StoryObj<typeof meta>;
 /** A number between 1 and 40, with buttons that step it down and up. */
 export const Default: Story = {};
 
+/** Starts on a number and stays within a lowest and a highest. */
+export const WithARange: Story = {
+  args: { defaultValue: 4, min: 1, max: 40 },
+};
+
 /** A price in naira, shown with its currency sign and grouped digits. */
 export const Currency: Story = {
   args: {
@@ -142,6 +141,7 @@ export const Disabled: Story = {
 /** The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them. */
 export const KeysStepTheNumber: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByRole("spinbutton", {
       name: "Yards of cloth",
@@ -165,7 +165,7 @@ export const KeysStepTheNumber: Story = {
 /** The buttons step the number, keep focus in the field, and the one at a bound turns off. */
 export const ButtonsStepAndStopAtTheBounds: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { defaultValue: 39 },
+  args: { ...WithARange.args, defaultValue: 39 },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("spinbutton", { name: "Yards of cloth" });
@@ -185,6 +185,7 @@ export const ButtonsStepAndStopAtTheBounds: Story = {
 /** Typing reports nothing until blur, then keeps the number inside the bounds. */
 export const TypingCommitsOnBlur: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByRole("spinbutton", {
       name: "Yards of cloth",

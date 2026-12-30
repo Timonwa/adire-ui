@@ -109,25 +109,25 @@
       "name": "Default",
       "kind": "example",
       "description": "A filter that is not currently applied.",
-      "code": "<Chip selected={false} onClick={() => {}}>\n  Filter\n</Chip>"
+      "code": "<Chip>Filter</Chip>"
     },
     {
       "name": "Selected",
       "kind": "example",
       "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
-      "code": "<Chip selected onClick={() => {}}>\n  Filter\n</Chip>"
+      "code": "<Chip selected>Filter</Chip>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone in its selected state, next to one quiet unselected chip.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  <Chip onClick={() => {}} selected={false}>\n    unselected\n  </Chip>\n  {TONES.map((tone) => (\n    <Chip onClick={() => {}} key={tone} tone={tone} selected>\n      {tone}\n    </Chip>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  <Chip selected={false}>unselected</Chip>\n  {TONES.map((tone) => (\n    <Chip key={tone} tone={tone} selected>\n      {tone}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Height and text together. Chips usually sit in a row above a list, so pick the step that matches that row.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip onClick={() => {}} key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Toggling",
@@ -139,19 +139,19 @@
       "name": "Disabled",
       "kind": "example",
       "description": "A filter that cannot be changed right now: a facet with no matches, or one your plan does not include.",
-      "code": "<Chip selected onClick={() => {}} disabled>\n  Filter\n</Chip>"
+      "code": "<Chip disabled selected>\n  Filter\n</Chip>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Both variants side by side, each unselected and selected.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip onClick={() => {}} key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip\n      onClick={() => {}}\n      key={`${variant}-on`}\n      variant={variant}\n      defaultSelected\n    >\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "WithStartIcon",
       "kind": "example",
       "description": "An icon before the text, such as a dye color.",
-      "code": "<Chip\n  onClick={() => {}}\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
+      "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
     },
     {
       "name": "KeyboardToggles",

@@ -65,7 +65,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A bar of menus, as at the top of a pattern editor, with one turned off.",
-      "code": "<Menubar menus={MENUS} label=\"Pattern editor\" onSelect={() => {}} />"
+      "code": "<Menubar menus={MENUS} label=\"Pattern editor\" />"
     },
     {
       "name": "ArrowsMoveAlongTheBar",

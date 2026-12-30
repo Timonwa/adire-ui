@@ -37,11 +37,6 @@ const meta = {
   component: Badge,
   args: {
     children: "Badge",
-    variant: "soft",
-    tone: "neutral",
-    size: "md",
-    radius: "full",
-    dot: false,
   },
   argTypes: {
     variant: {

@@ -93,10 +93,6 @@ const meta = {
     itemKey: (palette: Palette) => palette.id,
     renderItem: PaletteCard,
     label: "Orders",
-    minItemWidth: "16rem",
-    gap: "md",
-    loading: false,
-    loadingCount: 6,
   },
   argTypes: {
     locale: {
@@ -441,18 +437,27 @@ export const WithAList: Story = {
     const matched = PALETTES.filter((palette) =>
       palette.name.toLowerCase().includes(list.params.search.toLowerCase()),
     );
+    const start = (list.params.page - 1) * list.params.pageSize;
     return (
       <CardGrid
         {...args}
         list={list}
         title="Palettes"
-        items={matched.slice(0, 4)}
+        items={matched.slice(start, start + list.params.pageSize)}
         totalCount={matched.length}
       />
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    /* Five palettes, four to a page: the last page holds the one left over. */
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await waitFor(() =>
+      expect(canvas.getAllByRole("heading", { level: 3 })).toHaveLength(1),
+    );
+    await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
+      "5–5 of 5",
+    );
     const search = canvas.getByRole("searchbox", { name: "Search palettes" });
     await userEvent.type(search, "zzz{Enter}");
     await waitFor(() =>

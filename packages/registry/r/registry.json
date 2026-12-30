@@ -1899,7 +1899,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
-      "description": "Slides shown one at a time with Previous and Next buttons and a button for each slide, following the ARIA carousel pattern. Slides not showing are inert, changes are read aloud, and it only turns on its own after the reader presses Play, pausing on hover and focus.",
+      "description": "Slides shown one at a time with Previous and Next buttons and a button for each slide, following the ARIA carousel pattern. Slides not showing are inert, changes are read aloud, and it can turn on its own, with a button to pause it, holding still on hover and keyboard focus.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
@@ -4530,6 +4530,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/lightbox",
         "@adire-ui/photo-grid"
       ],

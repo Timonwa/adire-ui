@@ -88,20 +88,26 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "The controlled shape: pass the list, handle dismissal. No timers run here.",
+      "description": "One Toaster in your app shows every toast that `toast()` sends, here when the button is pressed.",
+      "code": "<>\n  <Button onClick={() => toast.success({ title: \"Pattern saved\" })}>\n    Save the pattern\n  </Button>\n  <Toaster />\n</>"
+    },
+    {
+      "name": "FromYourOwnState",
+      "kind": "example",
+      "description": "Your own state in place of toast(), here two toasts that stay until they're closed.",
       "code": "<Toaster toasts={SAMPLE} duration={0} onDismiss={() => {}} />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "One of each kind of outcome. Brand tones are left out: a toast reports what happened, and \"primary\" is not an outcome.",
-      "code": "<Toaster\n  toasts={[\n    { id: \"n\", title: \"Draft saved\" },\n    { id: \"s\", tone: \"success\", title: \"Pattern published\" },\n    { id: \"i\", tone: \"info\", title: \"New version available\" },\n    { id: \"w\", tone: \"warning\", title: \"Stall almost full\" },\n    { id: \"d\", tone: \"danger\", title: \"Publish failed\" },\n  ]}\n  duration={0}\n  onDismiss={() => {}}\n/>"
+      "code": "<Toaster\n  duration={0}\n  toasts={[\n    { id: \"n\", title: \"Draft saved\" },\n    { id: \"s\", tone: \"success\", title: \"Pattern published\" },\n    { id: \"i\", tone: \"info\", title: \"New version available\" },\n    { id: \"w\", tone: \"warning\", title: \"Stall almost full\" },\n    { id: \"d\", tone: \"danger\", title: \"Publish failed\" },\n  ]}\n/>"
     },
     {
       "name": "WithAnAction",
       "kind": "example",
       "description": "A toast with an action has no timer by default, so the action stays reachable.",
-      "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Palette archived\",\n      description: \"Indigo Wax moved out of the registry.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n  onDismiss={() => {}}\n/>"
+      "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Palette archived\",\n      description: \"Indigo Wax moved out of the registry.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n/>"
     },
     {
       "name": "Dismissing",
@@ -113,13 +119,13 @@
       "name": "CappedStack",
       "kind": "example",
       "description": "Past `max` the oldest stop being drawn, so a burst cannot bury the page.",
-      "code": "<Toaster\n  toasts={Array.from({ length: 5 }, (_, index) => ({\n    id: String(index),\n    title: `Message ${index + 1}`,\n  }))}\n  max={2}\n  duration={0}\n  onDismiss={() => {}}\n/>"
+      "code": "<Toaster\n  duration={0}\n  max={2}\n  toasts={Array.from({ length: 5 }, (_, index) => ({\n    id: String(index),\n    title: `Message ${index + 1}`,\n  }))}\n/>"
     },
     {
       "name": "TopCenter",
       "kind": "example",
       "description": "Top center, for an app whose important controls sit at the bottom of the screen.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  position=\"top-center\"\n  duration={0}\n  onDismiss={() => {}}\n/>"
+      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  position=\"top-center\"\n/>"
     },
     {
       "name": "StacksOverTime",

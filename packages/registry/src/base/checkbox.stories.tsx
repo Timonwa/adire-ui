@@ -9,9 +9,6 @@ const meta = {
   component: Checkbox,
   args: {
     label: "Email me when a palette is published",
-    tone: "primary",
-    size: "md",
-    indeterminate: false,
     onChange: fn(),
   },
   argTypes: {

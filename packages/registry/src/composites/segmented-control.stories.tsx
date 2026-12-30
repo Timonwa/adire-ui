@@ -53,14 +53,6 @@ const meta = {
   args: {
     label: "Sort by",
     options: SORTS,
-    name: "sort",
-    defaultValue: "newest",
-    tone: "primary",
-    size: "md",
-    radius: "md",
-    hideLabel: false,
-    fullWidth: false,
-    disabled: false,
   },
   argTypes: {
     label: {
@@ -98,7 +90,8 @@ const meta = {
     },
     defaultValue: {
       control: "text",
-      description: "The option chosen at first, when you don't keep the value",
+      description:
+        "The option chosen at first, when you don't keep the value; the first that isn't disabled when you leave it out",
     },
     value: {
       control: false,
@@ -142,7 +135,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Uncontrolled: real radios in a fieldset, working with no JavaScript. */
+/**
+ * One option is always chosen, the first unless you say otherwise. Real radios in a
+ * fieldset, working with no JavaScript.
+ */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -154,6 +150,18 @@ export const Default: Story = {
 
     await userEvent.click(canvas.getByText("Price"));
     await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
+  },
+};
+
+/** Starts on another option, when you don't keep the value yourself. */
+export const ChosenAtFirst: Story = {
+  args: { defaultValue: "popular" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
     await expect(
       canvas.getByRole("radio", { name: "Newest" }),
     ).not.toBeChecked();
@@ -200,8 +208,6 @@ export const HiddenLabel: Story = {
 export const WithIcons: Story = {
   args: {
     label: "View",
-    name: "view",
-    defaultValue: "grid",
     options: [
       { value: "grid", label: "Grid", icon: <GridIcon /> },
       { value: "list", label: "List", icon: <ListIcon /> },
@@ -218,8 +224,6 @@ export const IconsOnly: Story = {
     label: "View",
     hideLabel: true,
     hideOptionLabels: true,
-    name: "icons-only",
-    defaultValue: "grid",
     options: [
       { value: "grid", label: "Grid", icon: <GridIcon /> },
       { value: "list", label: "List", icon: <ListIcon /> },
@@ -243,8 +247,6 @@ export const IconsOnlyMissingIcon: Story = {
     label: "View",
     hideLabel: true,
     hideOptionLabels: true,
-    name: "icons-only-missing",
-    defaultValue: "grid",
     options: [
       { value: "grid", label: "Grid", icon: <GridIcon /> },
       { value: "table", label: "Table" },
@@ -291,7 +293,6 @@ export const Disabled: Story = {
 export const ManyOptions: Story = {
   args: {
     label: "Period",
-    name: "period",
     defaultValue: "1m",
     options: ["1d", "1w", "1m", "3m", "1y", "All"].map((v) => ({
       value: v.toLowerCase(),
@@ -305,13 +306,7 @@ export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {TONES.map((tone) => (
-        <SegmentedControl
-          {...args}
-          key={tone}
-          tone={tone}
-          name={`tone-${tone}`}
-          label={tone}
-        />
+        <SegmentedControl {...args} key={tone} tone={tone} label={tone} />
       ))}
     </div>
   ),
@@ -322,13 +317,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <SegmentedControl
-          {...args}
-          key={size}
-          size={size}
-          name={`size-${size}`}
-          label={size}
-        />
+        <SegmentedControl {...args} key={size} size={size} label={size} />
       ))}
     </div>
   ),
@@ -343,7 +332,6 @@ export const Radii: Story = {
           {...args}
           key={radius}
           radius={radius}
-          name={`radius-${radius}`}
           label={radius}
         />
       ))}
@@ -359,6 +347,47 @@ export const Vertical: Story = {
 /** The choice shown but locked, such as on a page the reader can't edit. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
+};
+
+/** With nothing passed, an option the reader can't use is never the one chosen. */
+export const StartsOnTheFirstAvailableOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    options: [
+      { value: "newest", label: "Newest", disabled: true },
+      { value: "popular", label: "Popular" },
+      { value: "price", label: "Price" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
+  },
+};
+
+/** Two controls with no `name` of their own don't share one choice. */
+export const EachControlKeepsItsOwnChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <SegmentedControl {...args} label="Patterns" />
+      <SegmentedControl {...args} label="Dyers" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const group = (name: string) =>
+      within(within(canvasElement).getByRole("group", { name }));
+    await userEvent.click(group("Dyers").getByText("Price"));
+    await expect(
+      group("Dyers").getByRole("radio", { name: "Price" }),
+    ).toBeChecked();
+    await expect(
+      group("Patterns").getByRole("radio", { name: "Newest" }),
+    ).toBeChecked();
+  },
 };
 
 /** Arrow keys move the selection, because a radio group already does that. */

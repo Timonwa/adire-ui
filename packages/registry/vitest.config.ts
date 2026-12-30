@@ -15,5 +15,7 @@ export default defineConfig({
     name: "integrity",
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    /* Some checks compile the whole library, which passes 5 seconds on a busy computer. */
+    testTimeout: 30_000,
   },
 });

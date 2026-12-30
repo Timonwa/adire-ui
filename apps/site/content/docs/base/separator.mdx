@@ -8,9 +8,9 @@ import { Separator } from "@/ui/base/separator";
 
 export default function BetweenSections() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="grid w-full max-w-sm gap-4">
       <p>Ada's dye works sells indigo cloth by the yard.</p>
-      <Separator className="my-4" />
+      <Separator />
       <p>Orders ship from the Abeokuta market.</p>
     </div>
   );
@@ -29,13 +29,13 @@ Import Separator from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { Separator } from "@/ui/base/separator";
 ```
 
-Place it between the content it divides, with margin from `className`:
+Place it between the content it divides:
 
 ```tsx
-<Separator className="my-4" />
+<Separator />
 ```
 
-Separator renders a `<div>` with a one-pixel line, across the full width of its container. It adds no space around itself, so set the margin where you place it. Screen readers skip it unless you set `semantic` or give it a `label`.
+Separator renders a `<div>` with a one-pixel line, across the full width of its container. It adds no space around itself, so set the margin where you place it, such as with `className="my-4"`, or put it in a container with a `gap`. Screen readers skip it unless you set `semantic` or give it a `label`.
 
 ## When to use it
 

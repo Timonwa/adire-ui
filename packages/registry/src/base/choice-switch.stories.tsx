@@ -18,8 +18,6 @@ const meta = {
   args: {
     label: "View",
     options: BILLING,
-    tone: "primary",
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {
@@ -86,7 +84,19 @@ function BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {
 
 /** Click either label or the track: all three choose an option. */
 export const Default: Story = {
-  render: (args) => <BillingDemo tone={args.tone} size={args.size} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Grid"));
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+  },
+};
+
+/** The app keeps the value, such as to switch what the page shows. */
+export const KeptByTheApp: Story = {
+  render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText("List"));

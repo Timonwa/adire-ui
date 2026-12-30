@@ -7,7 +7,7 @@ description: "Picks one decorative color from a set of swatches, and reports it 
 import { SwatchPicker } from "@/ui/base/swatch-picker";
 
 export default function PatternColor() {
-  return <SwatchPicker label="Pattern color" defaultValue="teal" />;
+  return <SwatchPicker label="Pattern color" />;
 }
 ```
 
@@ -76,7 +76,7 @@ export default function CollectionColor() {
 }
 ```
 
-`defaultValue` sets the first choice when you don't pass `value`, as the first example on this page does.
+`defaultValue` sets the first choice when you don't pass `value`. Without either, no swatch is chosen at first.
 
 ### Use your own colors
 

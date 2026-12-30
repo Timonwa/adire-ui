@@ -16,11 +16,7 @@ const PATTERNS = [
 export default function ChoosePattern() {
   return (
     <div className="max-w-xs">
-      <Combobox
-        label="Pattern"
-        options={PATTERNS}
-        placeholder="Search patterns"
-      />
+      <Combobox label="Pattern" options={PATTERNS} />
     </div>
   );
 }
@@ -38,17 +34,13 @@ Import Combobox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Combobox } from "@/ui/composites/combobox";
 ```
 
-Pass a `label` and the `options`, the same shape [Select](/docs/composites/select) takes, and read the choice from `onValueChange`:
+Pass a `label` and the `options`, the same shape [Select](/docs/composites/select) takes:
 
 ```tsx
-<Combobox
-  label="Pattern"
-  options={patterns}
-  onValueChange={(pattern) => setPattern(pattern)}
-/>
+<Combobox label="Pattern" options={patterns} />
 ```
 
-Typing opens the list and narrows it to the options whose text contains what's typed. <kbd>Enter</kbd> or a click chooses one, and the field then shows its text. `onValueChange` reports the option's `value`, and `""` when the reader empties the field and leaves it. To keep the value in your own state, pass `value` with `onValueChange`.
+Typing opens the list and narrows it to the options whose text contains what's typed. <kbd>Enter</kbd> or a click chooses one, and the field then shows its text. `placeholder` hints at what to type while the field is empty. `onValueChange` reports the chosen option's `value`, and `""` when the reader empties the field and leaves it. To keep the value in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

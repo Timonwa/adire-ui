@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within, spyOn } from "storybook/test";
 import { Carousel } from "@/ui/composites/carousel";
 
 const CLOTHS = [
@@ -56,7 +56,8 @@ const meta = {
     },
     autoPlayInterval: {
       control: "number",
-      description: "Lets the slides turn on their own, after Play",
+      description:
+        "Turns the slides on their own, every this many milliseconds",
     },
     labels: {
       control: false,
@@ -73,7 +74,7 @@ type Story = StoryObj<typeof meta>;
 /** Three cloths, one at a time, with Previous, Next and a button for each. */
 export const Default: Story = {};
 
-/** Slides that can turn on their own every four seconds, once the reader presses Play. */
+/** Slides that turn on their own every four seconds, with a button to pause them. */
 export const AutoPlay: Story = {
   args: { autoPlayInterval: 4000, loop: true },
 };
@@ -124,23 +125,12 @@ export const PickerShowsASlide: Story = {
   },
 };
 
-/** Auto-play waits for Play, turns while playing, and stops with Pause. */
-export const PlayIsTheReadersChoice: Story = {
+/** Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button. */
+export const PlaysUntilPaused: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Longer than the interval: nothing has moved, since it starts paused. */
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await expect(args.onIndexChange).not.toHaveBeenCalled();
-    const play = canvas.getByRole("button", { name: "Play" });
-    await userEvent.click(play);
-    /* The pointer has gone, but focus is still inside, which holds it still. */
-    await userEvent.unhover(play);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await expect(args.onIndexChange).not.toHaveBeenCalled();
-    /* With focus gone too, it turns. */
-    play.blur();
     await waitFor(() => expect(args.onIndexChange).toHaveBeenCalled(), {
       timeout: 2000,
     });
@@ -148,9 +138,70 @@ export const PlayIsTheReadersChoice: Story = {
       canvasElement.querySelector('[data-slot="carousel-track"]'),
     ).toHaveAttribute("aria-live", "off");
     await userEvent.click(canvas.getByRole("button", { name: "Pause" }));
-    await expect(
-      canvas.getByRole("button", { name: "Play" }),
-    ).toBeInTheDocument();
+    const moves = args.onIndexChange as ReturnType<typeof fn>;
+    moves.mockClear();
+    /* Longer than the interval: paused, nothing moves. */
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(moves).not.toHaveBeenCalled();
+    const play = canvas.getByRole("button", { name: "Play" });
+    await userEvent.click(play);
+    await expect(play).toHaveFocus();
+    await waitFor(() => expect(moves).toHaveBeenCalled(), { timeout: 2000 });
+  },
+};
+
+/** The slides hold still while the reader points at them or tabs into the carousel, and go on after. */
+export const HoldsStillForTheReader: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { autoPlayInterval: 300, loop: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const moves = args.onIndexChange as ReturnType<typeof fn>;
+    const track = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="carousel-track"]',
+    )!;
+    const staysStill = async () => {
+      await waitFor(() => expect(track).toHaveAttribute("aria-live", "polite"));
+      moves.mockClear();
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      await expect(moves).not.toHaveBeenCalled();
+    };
+    const goesOn = () =>
+      waitFor(() => expect(moves).toHaveBeenCalled(), { timeout: 2000 });
+
+    await userEvent.hover(track);
+    await staysStill();
+    await userEvent.unhover(track);
+    await goesOn();
+
+    /* A simulated Tab stops at the inert slides, which a browser passes over. */
+    const previous = canvas.getByRole("button", { name: "Previous slide" });
+    previous.focus();
+    await staysStill();
+    previous.blur();
+    await goesOn();
+  },
+};
+
+/** With reduced motion asked for, the slides wait for Play. */
+export const ReducedMotionWaitsForPlay: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { autoPlayInterval: 300, loop: true },
+  beforeEach: () => {
+    const matchMedia = window.matchMedia.bind(window);
+    const spy = spyOn(window, "matchMedia").mockImplementation((query) =>
+      matchMedia(query.includes("prefers-reduced-motion") ? "all" : query),
+    );
+    return () => spy.mockRestore();
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(args.onIndexChange).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Play" }));
+    await waitFor(() => expect(args.onIndexChange).toHaveBeenCalled(), {
+      timeout: 2000,
+    });
   },
 };
 

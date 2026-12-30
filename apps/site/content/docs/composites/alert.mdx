@@ -8,7 +8,7 @@ import { Alert } from "@/ui/composites/alert";
 
 export default function SavedPalette() {
   return (
-    <Alert tone="success" title="Palette saved" className="w-full">
+    <Alert className="w-full">
       The indigo palette is ready to use in your patterns.
     </Alert>
   );
@@ -27,12 +27,10 @@ Import Alert from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Alert } from "@/ui/composites/alert";
 ```
 
-Pass the message as children, and a `tone` for its status:
+Pass the message as children:
 
 ```tsx
-<Alert tone="warning">
-  Two cloths are still drying, so the order ships tomorrow.
-</Alert>
+<Alert>Two cloths are still drying, so the order ships tomorrow.</Alert>
 ```
 
 Alert renders a `<div>` with an icon, the message and, when you ask for them, a title, actions and a close button. It defaults to the `info` tone and the `soft` variant, a tint. The words render on the server too, so the message is on the page before JavaScript loads.

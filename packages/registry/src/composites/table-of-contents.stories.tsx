@@ -45,9 +45,6 @@ const meta = {
   component: TableOfContents,
   args: {
     items: ITEMS,
-    label: "On this page",
-    offset: 80,
-    size: "md",
     onActiveChange: fn(),
   },
   argTypes: {

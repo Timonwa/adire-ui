@@ -19,11 +19,6 @@ const meta = {
   args: {
     label: "Pattern",
     options: PATTERNS,
-    defaultValue: ["eleko"],
-    multiple: false,
-    size: "md",
-    tone: "primary",
-    variant: "outline",
     onValueChange: fn(),
   },
   argTypes: {
@@ -84,6 +79,11 @@ type Story = StoryObj<typeof meta>;
 /** A row of chips where pressing one lifts the one pressed before, with one pressed at first. */
 export const Default: Story = {};
 
+/** A chip pressed at first, when you don't keep the value yourself. */
+export const PressedAtFirst: Story = {
+  args: { defaultValue: ["eleko"] },
+};
+
 /** Several chips pressed at once, such as filters over a list of cloths. */
 export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["eleko", "batik"] },
@@ -112,6 +112,7 @@ export const WithADisabledChip: Story = {
 /** Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it. */
 export const PressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...PressedAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

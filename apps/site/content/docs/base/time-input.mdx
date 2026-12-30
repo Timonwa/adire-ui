@@ -23,10 +23,10 @@ Import TimeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { TimeInput } from "@/ui/base/time-input";
 ```
 
-Pass a `label`, and read the time from `onValueChange`:
+Pass a `label`:
 
 ```tsx
-<TimeInput label="Rinse time" onValueChange={(time) => saveTime(time)} />
+<TimeInput label="Rinse time" />
 ```
 
 TimeInput renders an [Input](/docs/base/input) with `type="time"`, so it takes Input's `label`, `description`, `error`, `size` and every `<input>` attribute. The browser shows the time on the reader's own clock, such as 2:05 PM or 14:05. `onValueChange` reports it as 24-hour `HH:mm` either way, and an empty string when the reader clears it. To keep the time in your own state, pass `value` with `onValueChange`.

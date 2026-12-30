@@ -24,7 +24,7 @@ function CheckIcon() {
 const meta = {
   title: "Composites/Display/Timeline",
   component: Timeline,
-  args: { marker: "number", "aria-label": "Dye a cloth" },
+  args: { "aria-label": "Dye a cloth" },
   argTypes: {
     marker: {
       control: "inline-radio",

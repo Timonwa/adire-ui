@@ -104,7 +104,7 @@
       "name": "Default",
       "kind": "example",
       "description": "An area that opens a menu of actions where the reader right-clicks or long-presses.",
-      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n>\n  <Area />\n</ContextMenu>"
+      "code": "<ContextMenu items={ITEMS} label=\"Pattern actions\">\n  <Area />\n</ContextMenu>"
     },
     {
       "name": "RightClickOpensAtThePointer",

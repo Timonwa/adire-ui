@@ -25,15 +25,6 @@ const meta = {
   component: AlertDialog,
   args: {
     title: "Publish the “Indigo Wax” palette?",
-    description:
-      "Anyone installing from your registry gets it as the default theme.",
-    confirmLabel: "Publish palette",
-    cancelLabel: "Cancel",
-    tone: "primary",
-    size: "md",
-    width: "md",
-    radius: "lg",
-    dismissible: true,
     open: false,
     onOpenChange: fn(),
     onConfirm: fn(),
@@ -196,6 +187,15 @@ export const Default: Story = {
       name: "Publish the “Indigo Wax” palette?",
     });
     await waitFor(() => expect(dialog).toBeVisible());
+  },
+};
+
+/** A line under the title that says what happens next, and a button named for the action. */
+export const WithDescription: Story = {
+  args: {
+    description:
+      "Anyone installing from your registry gets it as the default theme.",
+    confirmLabel: "Publish palette",
   },
 };
 
@@ -538,7 +538,7 @@ export const Confirming: Story = {
  * cancel stays live: waiting is not the same as running.
  */
 export const ConfirmWaits: Story = {
-  args: { confirmDisabled: true },
+  args: { ...WithDescription.args, confirmDisabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -576,6 +576,7 @@ export const FocusStartsOnTheSafeAnswer: Story = {
  */
 export const NamedForAssistiveTech: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
@@ -729,6 +730,7 @@ export const CancelReportsItsReason: Story = {
 /** In right-to-left the close button sits at the panel's left, and the answers at its left end. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

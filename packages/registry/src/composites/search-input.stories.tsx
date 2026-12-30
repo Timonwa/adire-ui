@@ -34,8 +34,6 @@ const meta = {
   component: SearchInput,
   args: {
     label: "Search",
-    placeholder: "Search…",
-    size: "md",
     onChange: fn(),
     onClear: fn(),
     onSubmit: fn(),
@@ -98,6 +96,11 @@ type Story = StoryObj<typeof meta>;
 
 /** A search box: type, and the clear button appears. */
 export const Default: Story = {
+  render: (args) => (
+    <div style={{ width: "20rem" }}>
+      <SearchInput {...args} />
+    </div>
+  ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("searchbox", { name: "Search" });

@@ -8,8 +8,6 @@ const meta = {
   component: NativeSelect,
   args: {
     label: "Workshop city",
-    placeholder: "Choose a city…",
-    size: "md",
     onChange: fn(),
     children: (
       <>
@@ -93,6 +91,11 @@ export const Default: Story = {
   },
 };
 
+/** A first option that says what to choose, and that can't be chosen itself. */
+export const WithPlaceholder: Story = {
+  args: { placeholder: "Choose a city…" },
+};
+
 /** Guidance that is not an error, wired as a description so the name stays the label. */
 export const WithDescription: Story = {
   args: { description: "Where you'll attend the workshop." },
@@ -106,7 +109,7 @@ export const WithDescription: Story = {
 
 /** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
-  args: { error: "Pick a city to continue." },
+  args: { ...WithPlaceholder.args, error: "Pick a city to continue." },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Workshop city" });
@@ -140,7 +143,7 @@ export const Grouped: Story = {
  * placeholder option that has an empty value, or the first real option counts as chosen.
  */
 export const Required: Story = {
-  args: { required: true },
+  args: { ...WithPlaceholder.args, required: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

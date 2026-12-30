@@ -24,8 +24,6 @@ export default function PatternGrid() {
       items={patterns}
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="12rem"
-      defaultPageSize={6}
     />
   );
 }

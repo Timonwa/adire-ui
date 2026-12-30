@@ -23,15 +23,15 @@ Import Avatar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Avatar } from "@/ui/base/avatar";
 ```
 
-Pass the person's `name`, and their photo's URL as `src` when you have one:
+Pass the person's `name`:
 
 ```tsx
-<Avatar name="Ada Lovelace" src={user.photoUrl} />
+<Avatar name="Ada Lovelace" />
 ```
 
 Avatar renders a `<span>`. What it shows depends on what you pass:
 
-- With `src`, it shows the photo.
+- With a photo's URL as `src`, it shows the photo.
 - With no `src`, or when the photo fails to load, it shows the initials of `name`: the first letters of the first and last words, such as "AL".
 - With no `name` either, it shows a silhouette.
 

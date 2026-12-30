@@ -204,13 +204,6 @@ const meta = {
     rows: PALETTES,
     rowKey: (palette: Palette) => palette.id,
     caption: "Recent palettes",
-    showCaption: false,
-    size: "md",
-    striped: false,
-    borders: "rows",
-    radius: "lg",
-    loading: false,
-    stickyHeader: false,
   },
   argTypes: {
     locale: {

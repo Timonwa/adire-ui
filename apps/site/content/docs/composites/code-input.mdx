@@ -23,13 +23,13 @@ Import CodeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { CodeInput } from "@/ui/composites/code-input";
 ```
 
-Pass a `label`, and check the code in `onComplete`, which runs once when the last box fills:
+Pass a `label`:
 
 ```tsx
-<CodeInput label="Verification code" onComplete={(code) => verify(code)} />
+<CodeInput label="Verification code" />
 ```
 
-CodeInput renders `length` boxes, six unless you set it. Typing a character moves to the next box, and <kbd>Backspace</kbd> in an empty box clears the one before. A code the reader pastes, or one the browser fills from a text message, spreads across every box. `onValueChange` reports the code so far after each change. To keep it in your own state, pass `value` with `onValueChange`.
+CodeInput renders `length` boxes, six unless you set it. Typing a character moves to the next box, and <kbd>Backspace</kbd> in an empty box clears the one before. A code the reader pastes, or one the browser fills from a text message, spreads across every box. `onComplete` reports the code once, when the last box fills, so check it there. `onValueChange` reports the code so far after each change. To keep it in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

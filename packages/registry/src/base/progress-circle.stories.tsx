@@ -10,7 +10,7 @@ import { SIZES } from "@/lib/utils/scales";
 const meta = {
   title: "Base/Feedback/ProgressCircle",
   component: ProgressCircle,
-  args: { value: 62, label: "Uploading photos", size: "md", tone: "primary" },
+  args: { value: 62, label: "Uploading photos" },
   argTypes: {
     locale: {
       control: "text",

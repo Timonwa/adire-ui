@@ -104,13 +104,19 @@
       "name": "Default",
       "kind": "example",
       "description": "A price list with a caption, a header, rows and a total.",
+      "code": "<Table>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
+    },
+    {
+      "name": "WithFooter",
+      "kind": "example",
+      "description": "A last row that sums the ones above it.",
       "code": "<Table>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
     },
     {
       "name": "Striped",
       "kind": "example",
       "description": "Every other body row shaded.",
-      "code": "<Table striped>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+      "code": "<Table striped>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
     },
     {
       "name": "Sizes",
@@ -122,7 +128,7 @@
       "name": "Scrolls",
       "kind": "example",
       "description": "A table wider than its container scrolls, in a named box keyboard users can reach.",
-      "code": "<Table regionLabel=\"Price list\" wrapperClassName=\"max-w-48\">\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+      "code": "<Table regionLabel=\"Price list\" wrapperClassName=\"max-w-48\">\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
     },
     {
       "name": "CaptionNamesTheTable",

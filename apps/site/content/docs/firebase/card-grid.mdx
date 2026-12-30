@@ -39,8 +39,6 @@ export default function PatternGrid() {
       items={page.items}
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="10rem"
-      pageSize={PAGE_SIZE}
       hasPreviousPage={page.hasPreviousPage}
       hasNextPage={page.hasNextPage}
       onNavigate={(direction) =>

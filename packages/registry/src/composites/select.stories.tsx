@@ -44,8 +44,6 @@ const meta = {
   args: {
     options: DYES,
     label: "Dye",
-    defaultValue: "indigo",
-    size: "md",
     onValueChange: fn(),
     onOpenChange: fn(),
   },
@@ -150,14 +148,18 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
-    await expect(field).toHaveTextContent("Indigo");
     await expect(field).toHaveAttribute("aria-expanded", "false");
   },
 };
 
+/** An option chosen at first, when you don't keep the value yourself. */
+export const ChosenAtFirst: Story = {
+  args: { defaultValue: "indigo" },
+};
+
 /** A button beside the chevron clears the choice, for an optional field such as a filter. */
 export const Clearable: Story = {
-  args: { clearable: true },
+  args: { ...ChosenAtFirst.args, clearable: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
@@ -191,7 +193,7 @@ export const ReadOnly: Story = {
 
 /** Nothing chosen yet: the placeholder stands in, and reads as muted. */
 export const Placeholder: Story = {
-  args: { defaultValue: undefined, placeholder: "Choose a dye…" },
+  args: { placeholder: "Choose a dye…" },
 };
 
 /** A helper line under the field, read with it by screen readers. */
@@ -725,6 +727,7 @@ export const RefReachesTheField: Story = {
 /** Given a `name`, the chosen value is submitted with the form, and follows each choice. */
 export const SubmitsWithAForm: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...ChosenAtFirst.args },
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />
@@ -805,6 +808,7 @@ export const RequiredStopsTheSubmit: Story = {
  */
 export const FormResetRestoresTheDefault: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...ChosenAtFirst.args },
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />
@@ -1022,7 +1026,7 @@ export const OpenCanBeControlled: Story = {
 /** A reset back to nothing chosen reports `""`, so a controlled owner follows. */
 export const ResetToNothingReports: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { defaultValue: undefined, placeholder: "Choose a dye…" },
+  args: { placeholder: "Choose a dye…" },
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />

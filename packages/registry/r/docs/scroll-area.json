@@ -52,7 +52,7 @@
       "name": "Horizontal",
       "kind": "example",
       "description": "A row wider than its box, scrolling sideways.",
-      "code": "<ScrollArea label=\"Order history\" orientation=\"horizontal\" className=\"w-72\">\n  <div\n    style={{\n      display: \"flex\",\n      gap: \"0.5rem\",\n      padding: \"0.5rem\",\n      width: \"max-content\",\n    }}\n  >\n    {ORDERS.slice(0, 8).map((order) => (\n      <span key={order}>{order}</span>\n    ))}\n  </div>\n</ScrollArea>"
+      "code": "<ScrollArea label=\"Order history\" className=\"w-72\" orientation=\"horizontal\">\n  <div\n    style={{\n      display: \"flex\",\n      gap: \"0.5rem\",\n      padding: \"0.5rem\",\n      width: \"max-content\",\n    }}\n  >\n    {ORDERS.slice(0, 8).map((order) => (\n      <span key={order}>{order}</span>\n    ))}\n  </div>\n</ScrollArea>"
     },
     {
       "name": "RegionIsReachable",

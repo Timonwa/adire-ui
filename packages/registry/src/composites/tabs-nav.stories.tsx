@@ -48,10 +48,6 @@ const meta = {
     items: ITEMS,
     label: "Palette sections",
     current: "swatches",
-    tone: "primary",
-    size: "md",
-    orientation: "horizontal",
-    fullWidth: false,
   },
   argTypes: {
     variant: {

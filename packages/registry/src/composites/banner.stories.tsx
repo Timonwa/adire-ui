@@ -30,13 +30,6 @@ const meta = {
   component: Banner,
   args: {
     children: "Workshops are now running in Abuja, every other Saturday.",
-    open: true,
-    label: "Announcement",
-    variant: "soft",
-    tone: "primary",
-    size: "md",
-    radius: "none",
-    elevation: "none",
   },
   argTypes: {
     children: { control: "text", description: "The message" },

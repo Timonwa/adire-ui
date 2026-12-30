@@ -85,31 +85,31 @@
       "name": "Default",
       "kind": "example",
       "description": "A count of unread messages on a bell button.",
-      "code": "<Indicator count={3} label=\"3 unread messages\">\n  <BellButton />\n</Indicator>"
+      "code": "<Indicator label=\"New messages\">\n  <BellButton />\n</Indicator>"
     },
     {
-      "name": "Dot",
+      "name": "WithCount",
       "kind": "example",
-      "description": "Without `count`, a dot that says something new is there.",
-      "code": "<Indicator label=\"New messages\">\n  <BellButton />\n</Indicator>"
+      "description": "A count in the badge, with a label that says it in words.",
+      "code": "<Indicator label=\"3 unread messages\" count={3}>\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "OverMax",
       "kind": "example",
       "description": "Above `max`, the count shows `max` and a plus.",
-      "code": "<Indicator count={140} label=\"140 unread messages\">\n  <BellButton />\n</Indicator>"
+      "code": "<Indicator label=\"140 unread messages\" count={140}>\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "Placements",
       "kind": "example",
       "description": "Each corner.",
-      "code": "<div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <Indicator count={3} key={placement} placement={placement}>\n      <BellButton label={`Messages, ${placement}`} />\n    </Indicator>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <Indicator key={placement} count={3} placement={placement}>\n      <BellButton label={`Messages, ${placement}`} />\n    </Indicator>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone.",
-      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <Indicator count={3} key={tone} tone={tone}>\n      <BellButton label={`Messages, ${tone}`} />\n    </Indicator>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <Indicator key={tone} count={3} tone={tone}>\n      <BellButton label={`Messages, ${tone}`} />\n    </Indicator>\n  ))}\n</div>"
     },
     {
       "name": "LabelIsRead",

@@ -10,10 +10,6 @@ const meta = {
   component: Rating,
   args: {
     label: "Rate the cloth",
-    max: 5,
-    defaultValue: 3,
-    tone: "warning",
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {
@@ -62,6 +58,11 @@ type Story = StoryObj<typeof meta>;
 
 /** Five stars with three chosen. */
 export const Default: Story = {};
+
+/** Stars filled at first, when you don't keep the value yourself. */
+export const RatedAtFirst: Story = {
+  args: { defaultValue: 3 },
+};
 
 /** The label shown above the stars. */
 export const WithLabel: Story = {
@@ -113,6 +114,7 @@ export const Disabled: Story = {
 /** Each star is a radio named by its count in a group named by the label, and a click chooses it. */
 export const ClickingAStarRates: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...RatedAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -131,6 +133,7 @@ export const ClickingAStarRates: Story = {
 /** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
 export const ArrowsMoveTheRating: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...RatedAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -147,6 +150,7 @@ export const ArrowsMoveTheRating: Story = {
 /** With `clearable`, choosing the chosen star clears the rating; without it, nothing changes. */
 export const ChoosingAgainClears: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...RatedAtFirst.args },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <Rating {...args} label="Clearable" clearable />

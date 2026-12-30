@@ -175,7 +175,7 @@
       "name": "LabelAndValueText",
       "kind": "example",
       "description": "The label shown above the bar, and the value in words: \"8 of 12 photos\".",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Uploading photos\"\n    showValue\n    max={12}\n    showLabel\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`\n    }\n  />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Uploading photos\"\n    max={12}\n    showLabel\n    showValue\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`\n    }\n  />\n</div>"
     },
     {
       "name": "Striped",
@@ -187,7 +187,7 @@
       "name": "Vertical",
       "kind": "example",
       "description": "Upright, filling from the bottom, as in a column of stock levels.",
-      "code": "<div style={{ height: \"10rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    showValue\n    orientation=\"vertical\"\n  />\n</div>"
+      "code": "<div style={{ height: \"10rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    orientation=\"vertical\"\n    showValue\n  />\n</div>"
     },
     {
       "name": "Clamped",

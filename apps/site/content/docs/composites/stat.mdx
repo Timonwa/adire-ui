@@ -7,15 +7,7 @@ description: "One figure on a dashboard with its label and how much it moved, th
 import { Stat } from "@/ui/composites/stat";
 
 export default function ClothsSold() {
-  return (
-    <Stat
-      label="Cloths sold"
-      value="1,284"
-      change="12%"
-      trend="up"
-      description="since last month"
-    />
-  );
+  return <Stat label="Cloths sold" value="1,284" />;
 }
 ```
 
@@ -31,13 +23,13 @@ Import Stat from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-js
 import { Stat } from "@/ui/composites/stat";
 ```
 
-Pass what the figure counts as `label` and the figure as `value`, formatted the way you want it read. Add how much it moved as `change`, and which way as `trend`:
+Pass what the figure counts as `label` and the figure as `value`, formatted the way you want it read:
 
 ```tsx
-<Stat label="Cloths sold" value="1,284" change="12%" trend="up" />
+<Stat label="Cloths sold" value="1,284" />
 ```
 
-Stat renders a `<dl>`, with the label as its term and the figure and the change as its details. A screen reader reads the change with its direction first, such as "Up 12%", so the direction never rests on the arrow or the color. Stat holds no state and renders on the server.
+Stat renders a `<dl>`, with the label as its term and the figure as its details. Stat holds no state and renders on the server.
 
 ## When to use it
 
@@ -51,7 +43,7 @@ Use Stat for a headline figure on a dashboard or a report, such as sales this mo
 
 ### Show a rise, a fall or no change
 
-`trend` sets the arrow, the word read before the change and its color: a rise in the success color, a fall in the danger color, and no change muted. `description` adds a line after the change, such as the period it covers:
+`change` adds how much the figure moved, and `trend` which way. `trend` sets the arrow, the word a screen reader reads before the change, such as "Up 12%", and its color: a rise in the success color, a fall in the danger color, and no change muted. `description` adds a line after the change, such as the period it covers:
 
 ```tsx preview
 import { Stat } from "@/ui/composites/stat";

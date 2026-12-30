@@ -7,15 +7,7 @@ description: "Shows how much of a quota is used, as a labeled bar with the amoun
 import { Meter } from "@/ui/composites/meter";
 
 export default function Storage() {
-  return (
-    <Meter
-      className="w-80"
-      label="Gallery storage"
-      value={4.2}
-      limit={10}
-      formatValue={(amount) => `${amount} GB`}
-    />
-  );
+  return <Meter className="w-80" label="Seats" value={4} limit={10} />;
 }
 ```
 
@@ -37,7 +29,7 @@ Pass what the quota is as `label`, how much is used as `value`, and the most tha
 <Meter label="Seats" value={seatsTaken} limit={seatLimit} />
 ```
 
-Meter renders the label with the amounts beside it, such as "4.2 of 10", and a bar under them with `role="meter"`. The bar turns amber at 80% of the limit and red at 95%, and the amounts change color with it.
+Meter renders the label with the amounts beside it, such as "4 of 10", and a bar under them with `role="meter"`. The bar turns amber at 80% of the limit and red at 95%, and the amounts change color with it.
 
 ## When to use it
 

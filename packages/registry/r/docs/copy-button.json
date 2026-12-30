@@ -115,13 +115,13 @@
       "name": "Default",
       "kind": "example",
       "description": "Copies a command, beside it.",
-      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <code>{\"npx adire-ui add tag\"}</code>\n  <CopyButton value=\"npx adire-ui add tag\" onCopy={() => {}} />\n</p>"
+      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <code>{\"npx adire-ui add tag\"}</code>\n  <CopyButton value=\"npx adire-ui add tag\" />\n</p>"
     },
     {
       "name": "OwnLabels",
       "kind": "example",
       "description": "Words that say what's copied, such as \"Copy the command\".",
-      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  onCopy={() => {}}\n  labels={{ copy: \"Copy the command\", copied: \"Command copied\" }}\n/>"
+      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  labels={{ copy: \"Copy the command\", copied: \"Command copied\" }}\n/>"
     },
     {
       "name": "CopiesAndAnnounces",

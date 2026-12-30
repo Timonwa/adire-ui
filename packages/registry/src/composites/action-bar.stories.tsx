@@ -13,20 +13,7 @@ const meta = {
   component: ActionBar,
   args: {
     count: 2,
-    total: 4,
-    placement: "inline",
-    size: "md",
-    onClear: fn(),
-    children: (
-      <>
-        <Button size="sm" variant="outline" tone="neutral">
-          Move to collection
-        </Button>
-        <Button size="sm" variant="soft" tone="danger">
-          Delete
-        </Button>
-      </>
-    ),
+    children: <Button>Move to collection</Button>,
   },
   argTypes: {
     count: { control: "number", description: "How many things are selected" },
@@ -58,16 +45,39 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Two of four patterns selected, with their actions and a clear button. */
-export const Default: Story = {};
+export const Default: Story = {
+  /* Fixed to the bottom of the page, so the docs page gives it a frame of its own. */
+  parameters: { docs: { story: { inline: false, height: "8rem" } } },
+};
 
-/** Floating at the bottom of the window, over the page. */
-export const Floating: Story = {
-  args: { placement: "floating" },
+/** In the page's flow, such as above the list it acts on. */
+export const Inline: Story = {
+  args: { placement: "inline" },
+};
+
+/** The total beside the count, a button that clears the selection, and more than one action. */
+export const WithATotalAndClear: Story = {
+  args: {
+    placement: "inline",
+    total: 4,
+    onClear: fn(),
+    children: (
+      <>
+        <Button size="sm" variant="outline" tone="neutral">
+          Move to collection
+        </Button>
+        <Button size="sm" variant="soft" tone="danger">
+          Delete
+        </Button>
+      </>
+    ),
+  },
 };
 
 /** The bar shows only while something is selected, and the status says the count as it changes. */
 export const ShowsWithASelection: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithATotalAndClear.args },
   render: function Render(args) {
     const [picked, setPicked] = useState<string[]>([]);
     return (

@@ -83,13 +83,19 @@
       "name": "Default",
       "kind": "example",
       "description": "Folders of pattern files, with the first open.",
-      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n/>"
+      "code": "<Tree items={FILES} label=\"Pattern files\" />"
+    },
+    {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "A folder open at first.",
+      "code": "<Tree items={FILES} label=\"Pattern files\" defaultExpanded={[\"patterns\"]} />"
     },
     {
       "name": "WithASelection",
       "kind": "example",
       "description": "An item selected and its folder open.",
-      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\", \"tied\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n  defaultSelected=\"oniko\"\n/>"
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\", \"tied\"]}\n  defaultSelected=\"oniko\"\n/>"
     },
     {
       "name": "ArrowsMoveOpenAndClose",

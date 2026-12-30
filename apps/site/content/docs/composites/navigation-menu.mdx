@@ -9,18 +9,13 @@ import { NavigationMenu } from "@/ui/composites/navigation-menu";
 export default function Header() {
   return (
     <NavigationMenu
-      currentHref="#kola"
       items={[
         { id: "home", label: "Home", href: "#" },
         {
           id: "cloth",
           label: "Cloth",
           links: [
-            {
-              label: "Indigo cloth",
-              href: "#indigo",
-              description: "Dyed in Abeokuta",
-            },
+            { label: "Indigo cloth", href: "#indigo" },
             { label: "Kola cloth", href: "#kola" },
           ],
         },
@@ -43,11 +38,10 @@ Import NavigationMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/a
 import { NavigationMenu } from "@/ui/composites/navigation-menu";
 ```
 
-Pass the bar's `items`. An item with `href` is a link of its own, and an item with `links` is a group whose button shows a panel of those links. Pass the current page's address as `currentHref`:
+Pass the bar's `items`. An item with `href` is a link of its own, and an item with `links` is a group whose button shows a panel of those links:
 
 ```tsx
 <NavigationMenu
-  currentHref={pathname}
   items={[
     { id: "home", label: "Home", href: "/" },
     {
@@ -71,9 +65,36 @@ Use NavigationMenu for a site's main navigation in its header, where some sectio
 
 ## Examples
 
+### Mark the current page
+
+Pass the current page's address as `currentHref`, from your router. The link with that `href` is underlined and carries `aria-current="page"`, and a group holding it is underlined in the bar, so the reader sees which section they're in:
+
+```tsx preview
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
+
+export default function CurrentPage() {
+  return (
+    <NavigationMenu
+      currentHref="#kola"
+      items={[
+        { id: "home", label: "Home", href: "#" },
+        {
+          id: "cloth",
+          label: "Cloth",
+          links: [
+            { label: "Indigo cloth", href: "#indigo" },
+            { label: "Kola cloth", href: "#kola" },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
 ### Describe the links in a panel
 
-A link's `description` adds a second line under its label, saying what the page holds. A group holding the current page is underlined in the bar, so the reader sees which section they're in:
+A link's `description` adds a second line under its label, saying what the page holds:
 
 ```tsx preview
 import { NavigationMenu } from "@/ui/composites/navigation-menu";
@@ -81,7 +102,6 @@ import { NavigationMenu } from "@/ui/composites/navigation-menu";
 export default function Described() {
   return (
     <NavigationMenu
-      currentHref="#visit"
       items={[
         {
           id: "dyers",

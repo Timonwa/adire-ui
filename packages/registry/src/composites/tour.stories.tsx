@@ -95,7 +95,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A button that starts a three-step tour of a pattern editor. */
-export const Default: Story = {};
+export const Default: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "1.5rem", justifyItems: "start" }}>
+        <Button onClick={() => setOpen(true)}>Take the tour</Button>
+        <div style={{ display: "flex", gap: "1rem" }}>
+          <Button id="tour-new">New pattern</Button>
+          <Button id="tour-dye">Dye</Button>
+          <Button id="tour-share">Share</Button>
+        </div>
+        <Tour {...args} open={open} onOpenChange={setOpen} />
+      </div>
+    );
+  },
+};
 
 /** The tour open on its first step. */
 export const Open: Story = {

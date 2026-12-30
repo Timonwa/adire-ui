@@ -107,31 +107,37 @@
       "name": "Default",
       "kind": "example",
       "description": "A list of markets shown in place, where the reader chooses one.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  defaultValue=\"itoku\"\n/>"
+      "code": "<Listbox label=\"Market\" options={MARKETS} />"
+    },
+    {
+      "name": "ChosenAtFirst",
+      "kind": "example",
+      "description": "An option chosen at first, when you don't keep the value yourself.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several markets chosen at once.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
     },
     {
       "name": "Groups",
       "kind": "example",
       "description": "Options under group headings.",
-      "code": "<Listbox label=\"Market\" options={GROUPED} onValueChange={() => {}} />"
+      "code": "<Listbox label=\"Market\" options={GROUPED} />"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the list.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A list the reader can't change.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  disabled\n  defaultValue=\"oje\"\n/>"
+      "code": "<Listbox label=\"Market\" options={MARKETS} disabled defaultValue=\"oje\" />"
     },
     {
       "name": "KeysMoveAndChoose",

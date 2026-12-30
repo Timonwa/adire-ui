@@ -38,9 +38,6 @@ const meta = {
   component: NavigationMenu,
   args: {
     items: ITEMS,
-    label: "Main",
-    currentHref: "#kola",
-    size: "md",
   },
   argTypes: {
     items: { control: false, description: "The bar's items, in order" },
@@ -123,7 +120,6 @@ export const LeavingClosesThePanel: Story = {
 
 /** The current page's link carries `aria-current="page"`, and no other does. */
 export const MarksTheCurrentPage: Story = {
-  tags: ["behavior", "!autodocs"],
   args: { currentHref: "#journal" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

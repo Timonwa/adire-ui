@@ -1,6 +1,6 @@
 ---
 title: "Carousel"
-description: "Slides shown one at a time with Previous and Next buttons and a button for each slide, which never turn on their own unless the reader presses Play."
+description: "Slides shown one at a time with Previous and Next buttons and a button for each slide, which can also turn on their own, with a button to pause them."
 ---
 
 ```tsx preview
@@ -87,7 +87,7 @@ export default function Looping() {
 
 ### Let the slides turn on their own
 
-`autoPlayInterval` adds a Play button that turns the slides every that many milliseconds. They start paused, so nothing moves until the reader presses Play, and they hold still while the pointer or focus is on the carousel. Pause stops them, as WCAG 2.2.2 asks:
+`autoPlayInterval` turns the slides on their own, every that many milliseconds, and adds a Pause button. The slides hold still while the reader points at the carousel or tabs into it, and go on afterward. If the reader's device asks for reduced motion, they wait for the reader to press Play:
 
 ```tsx preview
 import { Carousel } from "@/ui/composites/carousel";
@@ -154,7 +154,8 @@ Carousel handles these, on top of what [Accessibility](/docs/guides/accessibilit
 - It follows the ARIA carousel pattern: a region named by `label` with `aria-roledescription="carousel"`, and each slide a group named by its place, such as "2 of 3", with `aria-roledescription="slide"`.
 - The slides not showing are `inert`, so they take no focus and aren't read.
 - A slide change is read aloud through a polite live region, which goes quiet while the slides turn on their own, so it never talks over the reader.
-- The slides never move unless the reader presses Play, and they hold still while the pointer or focus is on the carousel (WCAG 2.2.2). The slide's own movement is skipped when the reader asks for reduced motion.
+- Slides that turn on their own always come with a Pause button (WCAG 2.2.2), and they hold still while the reader points at the carousel or tabs into it.
+- When the reader's device asks for reduced motion, the slides wait for Play, and a change of slide skips the sliding movement.
 - Each slide's button has a name and a 24px target, and the current one is marked with `aria-current` and a wider dot, so it never rests on color alone.
 
 Your part:
@@ -165,10 +166,10 @@ Your part:
 
 ### Keyboard
 
-| Key                                | What it does                                      |
-| ---------------------------------- | ------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves through the shown slide, then the controls. |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses Previous, Next, Play or a slide's button. |
+| Key                                | What it does                                             |
+| ---------------------------------- | -------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves through the shown slide, then the controls.        |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses Previous, Next, Pause, Play or a slide's button. |
 
 ## Styling
 

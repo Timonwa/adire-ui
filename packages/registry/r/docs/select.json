@@ -166,109 +166,115 @@
       "name": "Default",
       "kind": "example",
       "description": "A form field with a list drawn from the theme: the chosen value shows in the field.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" />"
+    },
+    {
+      "name": "ChosenAtFirst",
+      "kind": "example",
+      "description": "An option chosen at first, when you don't keep the value yourself.",
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" />"
     },
     {
       "name": "Clearable",
       "kind": "example",
       "description": "A button beside the chevron clears the choice, for an optional field such as a filter.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  clearable\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" clearable />"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "Read-only: the choice shows and can be read, but the list won't open.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  readOnly\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" readOnly />"
     },
     {
       "name": "Placeholder",
       "kind": "example",
       "description": "Nothing chosen yet: the placeholder stands in, and reads as muted.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  placeholder=\"Choose a dye…\"\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" placeholder=\"Choose a dye…\" />"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A helper line under the field, read with it by screen readers.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  description=\"The dye the cloth goes into first.\"\n/>"
+      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  description=\"The dye the cloth goes into first.\"\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error marks the field invalid and reads after the description.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  error=\"Choose the dye before you start the batch.\"\n/>"
+      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  error=\"Choose the dye before you start the batch.\"\n/>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required: the asterisk is for the eye, `aria-required` is what is announced.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  required\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" required />"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "Options still arriving: the field stays focusable and busy, and won't open.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  loading\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" loading />"
     },
     {
       "name": "Choosing",
       "kind": "example",
       "description": "Choosing reports the value, shows it in the field and closes the list.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" onValueChange={() => {}} />"
     },
     {
       "name": "KeptByTheApp",
       "kind": "example",
       "description": "Kept by the app: with `value`, the field shows the app's state.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"camwood\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <Select\n        options={DYES}\n        label=\"Dye\"\n        onOpenChange={() => {}}\n        value={value}\n        onValueChange={setValue}\n      />\n      <p className=\"text-muted text-sm\">{`Dyeing in ${value}`}</p>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [value, setValue] = useState(\"camwood\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <Select\n        options={DYES}\n        label=\"Dye\"\n        value={value}\n        onValueChange={setValue}\n      />\n      <p className=\"text-muted text-sm\">{`Dyeing in ${value}`}</p>\n    </div>\n  );\n}"
     },
     {
       "name": "SelectedIsMarked",
       "kind": "example",
       "description": "The chosen option is ticked and marked `aria-selected`, not by color alone.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"kola\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"kola\" />"
     },
     {
       "name": "WithGroups",
       "kind": "example",
       "description": "Options under headings, as `optgroup` groups them in a native select.",
-      "code": "<Select\n  options={[\n    {\n      label: \"Starch resist\",\n      options: [\n        { value: \"eleko\", label: \"Eleko\" },\n        { value: \"stencil\", label: \"Stencilled eleko\" },\n      ],\n    },\n    {\n      label: \"Tied and stitched\",\n      options: [\n        { value: \"oniko\", label: \"Oniko\" },\n        { value: \"alabere\", label: \"Alabere\" },\n      ],\n    },\n  ]}\n  label=\"Cloth\"\n  defaultValue=\"eleko\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select\n  options={[\n    {\n      label: \"Starch resist\",\n      options: [\n        { value: \"eleko\", label: \"Eleko\" },\n        { value: \"stencil\", label: \"Stencilled eleko\" },\n      ],\n    },\n    {\n      label: \"Tied and stitched\",\n      options: [\n        { value: \"oniko\", label: \"Oniko\" },\n        { value: \"alabere\", label: \"Alabere\" },\n      ],\n    },\n  ]}\n  label=\"Cloth\"\n  defaultValue=\"eleko\"\n/>"
     },
     {
       "name": "WithIconsAndDescriptions",
       "kind": "example",
       "description": "Descriptions and icons ride along when a label alone is too thin. Shown open: both live inside the options, so a closed field shows neither.",
-      "code": "<Select\n  options={[\n    {\n      value: \"private\",\n      label: \"Only me\",\n      description: \"Kept in your workshop\",\n      icon: (\n        <Icon>\n          <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"market\",\n      label: \"The market\",\n      description: \"Every dyer in the cooperative\",\n      icon: (\n        <Icon>\n          <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n          <circle cx=\"9\" cy=\"7\" r=\"4\" />\n          <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"public\",\n      label: \"Anyone\",\n      description: \"Anyone with the link\",\n      icon: (\n        <Icon>\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n          <path d=\"M2 12h20\" />\n        </Icon>\n      ),\n    },\n  ]}\n  label=\"Who sees the pattern\"\n  defaultValue=\"market\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select\n  options={[\n    {\n      value: \"private\",\n      label: \"Only me\",\n      description: \"Kept in your workshop\",\n      icon: (\n        <Icon>\n          <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"market\",\n      label: \"The market\",\n      description: \"Every dyer in the cooperative\",\n      icon: (\n        <Icon>\n          <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n          <circle cx=\"9\" cy=\"7\" r=\"4\" />\n          <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"public\",\n      label: \"Anyone\",\n      description: \"Anyone with the link\",\n      icon: (\n        <Icon>\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n          <path d=\"M2 12h20\" />\n        </Icon>\n      ),\n    },\n  ]}\n  label=\"Who sees the pattern\"\n  defaultValue=\"market\"\n/>"
     },
     {
       "name": "WithDisabledOption",
       "kind": "example",
       "description": "A disabled option is announced as disabled and refuses selection.",
-      "code": "<Select\n  options={[\n    ...DYES.slice(0, 2),\n    { value: \"kola\", label: \"Kola nut\", disabled: true },\n  ]}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<Select\n  options={[\n    ...DYES.slice(0, 2),\n    { value: \"kola\", label: \"Kola nut\", disabled: true },\n  ]}\n  label=\"Dye\"\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "Named by `aria-label` where the surrounding text already says what it is.",
-      "code": "<Select\n  options={DYES}\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  aria-label=\"Rows per page\"\n/>"
+      "code": "<Select options={DYES} aria-label=\"Rows per page\" />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size step, on the same ladder as NativeSelect and Input.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Select\n      options={DYES}\n      defaultValue=\"indigo\"\n      onValueChange={() => {}}\n      onOpenChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Select options={DYES} key={size} size={size} label={`Size ${size}`} />\n  ))}\n</div>"
     },
     {
       "name": "CappedHeight",
       "kind": "example",
       "description": "The list's scroll cap. A long list stops at this height and scrolls inside itself, rather than running past the bottom of the window.",
-      "code": "<Select\n  options={Array.from({ length: 20 }, (_, index) => ({\n    value: `bolt-${index + 1}`,\n    label: `Bolt ${index + 1}`,\n  }))}\n  label=\"Dye\"\n  defaultValue=\"bolt-1\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  maxHeight=\"10rem\"\n/>"
+      "code": "<Select\n  options={Array.from({ length: 20 }, (_, index) => ({\n    value: `bolt-${index + 1}`,\n    label: `Bolt ${index + 1}`,\n  }))}\n  label=\"Dye\"\n  maxHeight=\"10rem\"\n  defaultValue=\"bolt-1\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not openable, with the current choice still readable.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  defaultValue=\"indigo\"\n  onValueChange={() => {}}\n  onOpenChange={() => {}}\n  disabled\n/>"
+      "code": "<Select options={DYES} label=\"Dye\" disabled />"
     },
     {
       "name": "KeyboardOpensAndMoves",

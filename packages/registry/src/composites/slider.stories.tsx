@@ -13,16 +13,8 @@ const meta = {
   component: Slider,
   args: {
     label: "Dye depth",
-    min: 0,
-    max: 12,
-    step: 1,
-    defaultValue: 4,
     onValueChange: fn(),
     onValueCommit: fn(),
-    size: "md",
-    tone: "primary",
-    disabled: false,
-    hideValue: false,
   },
   argTypes: {
     locale: {
@@ -117,6 +109,11 @@ type Story = StoryObj<typeof meta>;
 
 /** One value on a track that fills up to the thumb. */
 export const Default: Story = {};
+
+/** Your own highest value, and a value set at first. */
+export const WithARange: Story = {
+  args: { max: 12, defaultValue: 4 },
+};
 
 function ControlledSlider(props: Partial<SliderProps>) {
   const [opacity, setOpacity] = useState(0.6);
@@ -262,6 +259,7 @@ export const Disabled: Story = {
  */
 export const FillFollowsTheValue: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
   play: async ({ args, canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider", {
       name: "Dye depth",
@@ -296,6 +294,7 @@ export const ReadsTheFormattedValue: Story = {
 /** Given a `name`, the value is submitted with the form. */
 export const SubmitsWithAForm: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
   render: (args) => (
     <form aria-label="Dye bath">
       <Slider {...args} name="depth" />

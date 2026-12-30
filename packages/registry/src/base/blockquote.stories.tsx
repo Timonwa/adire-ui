@@ -7,7 +7,6 @@ const meta = {
   component: Blockquote,
   args: {
     children: "Every cloth carries the hand of the dyer who made it.",
-    tone: "neutral",
   },
   argTypes: {
     children: { control: "text", description: "The quotation" },

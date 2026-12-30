@@ -60,8 +60,6 @@ const meta = {
   args: {
     open: false,
     items: COMMANDS,
-    shortcut: "k",
-    size: "md",
     onOpenChange: fn(),
     onSelect: fn(),
   },
@@ -103,7 +101,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A button that opens the menu, which Cmd+K or Ctrl+K also opens. */
-export const Default: Story = {};
+export const Default: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+        <CommandMenu {...args} open={open} onOpenChange={setOpen} />
+      </>
+    );
+  },
+};
+
+/** Opens from anywhere on the page with Ctrl and the key, or ⌘ and the key on a Mac. */
+export const WithShortcut: Story = {
+  args: { shortcut: "k" },
+};
 
 /** The menu open, with its commands in groups. */
 export const Open: Story = {
@@ -113,6 +126,7 @@ export const Open: Story = {
 /** The shortcut opens a named dialog with focus in the search field. */
 export const ShortcutOpensWithFocusInSearch: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithShortcut.args },
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(body.queryByRole("dialog")).toBeNull();

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/meter.stories";
 import { cleanup, render } from "./render";
 
-const { Default, NamedByARichLabel, OverTheLimit, SeatCount } =
+const { WithAUnit, NamedByARichLabel, OverTheLimit, SeatCount } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -30,7 +30,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads a meter with its name, range and the numbers on screen", async () => {
-  await expect(readStory(<Default />)).resolves.toContain(
+  await expect(readStory(<WithAUnit />)).resolves.toContain(
     "meter, Gallery storage, min value 0, max value 10, current value 4.2 GB of 10 GB",
   );
 });

@@ -11,9 +11,6 @@ import {
 const meta = {
   title: "Base/Display/Separator",
   component: Separator,
-  args: {
-    orientation: "horizontal",
-  },
   argTypes: {
     variant: {
       control: "inline-radio",
@@ -52,9 +49,9 @@ const meta = {
     },
   },
   render: (args) => (
-    <div style={{ width: "18rem" }}>
+    <div style={{ display: "grid", gap: "1rem", width: "18rem" }}>
       <p>Sign in with your email and password.</p>
-      <Separator {...args} className="my-4" />
+      <Separator {...args} />
       <p>Or continue with a provider.</p>
     </div>
   ),

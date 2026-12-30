@@ -14,20 +14,8 @@ export default function PatternDetails() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Show the details</Button>
-      <Drawer
-        open={open}
-        onOpenChange={setOpen}
-        title="Olokun"
-        description="Drawn in cassava paste, dipped four times."
-      >
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          <dt className="text-muted">Dyer</dt>
-          <dd>Ada Lovelace</dd>
-          <dt className="text-muted">Market</dt>
-          <dd>Oje</dd>
-          <dt className="text-muted">Price</dt>
-          <dd>₦18,000 a yard</dd>
-        </dl>
+      <Drawer open={open} onOpenChange={setOpen} title="Olokun">
+        <p>Drawn in cassava paste, dipped four times.</p>
       </Drawer>
     </>
   );
@@ -56,7 +44,7 @@ const [open, setOpen] = useState(false);
 </Drawer>;
 ```
 
-Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen, the right in a left-to-right page. The title sits in a header row beside the close button, and the body scrolls on its own under it. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`.
+Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen, the right in a left-to-right page. The title sits in a header row beside the close button, with a line under it when you pass `description`, and the body scrolls on its own under it. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`.
 
 ## When to use it
 

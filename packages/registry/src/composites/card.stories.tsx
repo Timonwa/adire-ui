@@ -34,11 +34,6 @@ const meta = {
   title: "Composites/Display/Card",
   component: Card,
   args: {
-    variant: "soft",
-    tone: "neutral",
-    size: "md",
-    radius: "lg",
-    elevation: "none",
     children: "A plain card, holding whatever you put in it.",
   },
   argTypes: {

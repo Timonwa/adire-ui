@@ -10,9 +10,6 @@ const meta = {
   component: Textarea,
   args: {
     label: "Release notes",
-    placeholder: "What changed in this version?",
-    size: "md",
-    rows: 3,
     onChange: fn(),
   },
   argTypes: {

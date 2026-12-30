@@ -1,4 +1,4 @@
-import type { Decorator, Preview } from "@storybook/react-vite";
+import type { Decorator, Preview, StoryContext } from "@storybook/react-vite";
 import { PASSES, isPassName, type Pass } from "./passes";
 import "./app.css";
 import "./preview-themes.css";
@@ -42,6 +42,18 @@ const checkPassMedia = () => {
       );
     }
   }
+};
+
+/* The app's own code while the controls are untouched. Once one changes, Storybook's live
+   version, without the callbacks it writes for the Actions panel. */
+const showAppCode = (code: string, context: StoryContext) => {
+  const appCode: unknown = context.parameters.appCode;
+  const isUntouched = Object.entries(context.args).every(
+    ([name, value]) => value === context.initialArgs[name],
+  );
+  return typeof appCode === "string" && isUntouched
+    ? appCode
+    : code.replace(/\n\s*\w+=\{(?:function \w*\(\)\s*|\(\) => )\{\}\}/g, "");
 };
 
 const preview: Preview = {
@@ -129,6 +141,7 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
+    docs: { source: { transform: showAppCode } },
     /* Accessibility violations fail the test run. WCAG 2.2 is listed in full because
        axe runs `target-size` only when `wcag22aa` is asked for. */
     a11y: {

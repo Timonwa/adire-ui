@@ -21,10 +21,6 @@ const meta = {
   args: {
     label: "Dyes",
     options: DYES,
-    defaultValue: ["indigo"],
-    size: "md",
-    tone: "primary",
-    orientation: "vertical",
     onValueChange: fn(),
   },
   argTypes: {
@@ -76,6 +72,11 @@ type Story = StoryObj<typeof meta>;
 
 /** A fieldset of checkboxes that answer one question, with one ticked at first. */
 export const Default: Story = {};
+
+/** Options ticked at first, when you don't keep the values yourself. */
+export const TickedAtFirst: Story = {
+  args: { defaultValue: ["indigo"] },
+};
 
 /** A box above the options ticks or clears them all, and shows mixed while some are ticked. */
 export const WithSelectAll: Story = {

@@ -55,19 +55,19 @@
       "name": "Default",
       "kind": "example",
       "description": "One section that shows and hides its content, closed at first.",
-      "code": "<Collapsible trigger=\"Show the dyeing steps\" onOpenChange={() => {}}>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+      "code": "<Collapsible trigger=\"Show the dyeing steps\">\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "OpenAtFirst",
       "kind": "example",
       "description": "Open at first, for content most readers want but some will hide.",
-      "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  defaultOpen\n  onOpenChange={() => {}}\n>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+      "code": "<Collapsible trigger=\"Show the dyeing steps\" defaultOpen>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "WithoutTheChevron",
       "kind": "example",
       "description": "No chevron, for a trigger whose words already say it opens.",
-      "code": "<Collapsible trigger=\"Show more\" hideChevron onOpenChange={() => {}}>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+      "code": "<Collapsible trigger=\"Show more\" hideChevron>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "Controlled",

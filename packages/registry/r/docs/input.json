@@ -118,73 +118,79 @@
       "name": "Default",
       "kind": "example",
       "description": "Label, control and message in one field, wired together, with nothing to connect by hand.",
-      "code": "<Input label=\"Email\" placeholder=\"you@example.com\" onChange={() => {}} />"
+      "code": "<Input label=\"Email\" />"
+    },
+    {
+      "name": "WithPlaceholder",
+      "kind": "example",
+      "description": "An example of what to type. It disappears as the reader types, so it never stands in for the label.",
+      "code": "<Input label=\"Email\" placeholder=\"you@example.com\" />"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance that is not an error. It reaches the control as a description, so the name stays the label.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  description=\"We never share your email.\"\n/>"
+      "code": "<Input label=\"Email\" description=\"We never share your email.\" />"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced and the control is marked invalid, so the failure is not color alone.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  error=\"That email address is already in use.\"\n  defaultValue=\"taken@example.com\"\n/>"
+      "code": "<Input\n  label=\"Email\"\n  error=\"That email address is already in use.\"\n  defaultValue=\"taken@example.com\"\n/>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Both lines, when both are given: an error says what went wrong, the hint still says what the rule is. `aria-describedby` points at both.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  description=\"We never share your email.\"\n  error=\"Enter a valid email address.\"\n/>"
+      "code": "<Input\n  label=\"Email\"\n  description=\"We never share your email.\"\n  error=\"Enter a valid email address.\"\n/>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, which is what assistive tech reports; the asterisk is only the visual echo.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  required\n/>"
+      "code": "<Input label=\"Email\" required />"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "Read-only, not disabled: the value still reaches the form and stays reachable by Tab and selectable for copying. Reach for it when a field is derived rather than locked.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  readOnly\n  defaultValue=\"ada@example.com\"\n/>"
+      "code": "<Input label=\"Email\" readOnly defaultValue=\"ada@example.com\" />"
     },
     {
       "name": "WithStartAndEndContent",
       "kind": "example",
       "description": "Start and end adornments, placed by logical position so they mirror in right to left.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  <Input\n    placeholder=\"you@example.com\"\n    onChange={() => {}}\n    label=\"Email\"\n    start={<MailIcon />}\n  />\n  <Input\n    onChange={() => {}}\n    label=\"Price\"\n    type=\"number\"\n    placeholder=\"0.00\"\n    start={<span>$</span>}\n  />\n  <Input\n    onChange={() => {}}\n    label=\"Domain\"\n    placeholder=\"acme\"\n    end={<span>.com</span>}\n  />\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  <Input label=\"Email\" start={<MailIcon />} />\n  <Input\n    label=\"Price\"\n    type=\"number\"\n    placeholder=\"0.00\"\n    start={<span>$</span>}\n  />\n  <Input label=\"Domain\" placeholder=\"acme\" end={<span>.com</span>} />\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Field heights come from the shared ladder, so an input, a select and a button at the same step line up.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Input\n      placeholder=\"you@example.com\"\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Input key={size} size={size} label={`Size ${size}`} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not editable and skipped by Tab, with the value still readable.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  disabled\n  defaultValue=\"Locked value\"\n/>"
+      "code": "<Input label=\"Email\" disabled defaultValue=\"Locked value\" />"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "A bare field with no visible label, named through `aria-label`.",
-      "code": "<Input placeholder=\"you@example.com\" onChange={() => {}} aria-label=\"Search\" />"
+      "code": "<Input aria-label=\"Search\" />"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "A spinner at the field's end while the address is checked, as the reader types.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  loading\n  defaultValue=\"ada@example.com\"\n/>"
+      "code": "<Input label=\"Email\" loading defaultValue=\"ada@example.com\" />"
     },
     {
       "name": "LoadingAtStart",
       "kind": "example",
       "description": "The spinner at the start, in place of an icon there.",
-      "code": "<Input\n  label=\"Email\"\n  placeholder=\"you@example.com\"\n  onChange={() => {}}\n  loading\n  loadingPlacement=\"start\"\n  start={<MailIcon />}\n/>"
+      "code": "<Input label=\"Email\" loading loadingPlacement=\"start\" start={<MailIcon />} />"
     },
     {
       "name": "KeyboardReaches",

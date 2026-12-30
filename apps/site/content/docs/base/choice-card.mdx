@@ -7,12 +7,7 @@ description: "A card the reader chooses as a whole, with a title, a line under i
 import { ChoiceCard } from "@/ui/base/choice-card";
 
 export default function GiftWrap() {
-  return (
-    <ChoiceCard
-      label="Gift wrap the cloth"
-      description="Folded in kraft paper with a printed tag"
-    />
-  );
+  return <ChoiceCard label="Gift wrap the cloth" />;
 }
 ```
 
@@ -28,18 +23,13 @@ Import ChoiceCard from your `ui` folder, the one [adire-ui.json](/docs/cli/adire
 import { ChoiceCard } from "@/ui/base/choice-card";
 ```
 
-Pass the card's title as `label` and a line under it as `description`. Every other prop reaches the native input inside, so `name`, `value`, `checked`, `defaultChecked` and `onChange` work as they do on a checkbox:
+Pass the card's title as `label`:
 
 ```tsx
-<ChoiceCard
-  label="Gift wrap the cloth"
-  description="Folded in kraft paper with a printed tag"
-  name="giftWrap"
-  onChange={(event) => setGiftWrap(event.target.checked)}
-/>
+<ChoiceCard label="Gift wrap the cloth" />
 ```
 
-ChoiceCard is a `<label>` around a native checkbox, so clicking anywhere on the card ticks it. It holds no state of its own and renders on the server.
+ChoiceCard is a `<label>` around a native checkbox, so clicking anywhere on the card ticks it. `description` adds a line under the title. Every prop the card doesn't use itself reaches the checkbox, so `name`, `value`, `checked`, `defaultChecked` and `onChange` work as they do on one. ChoiceCard holds no state of its own and renders on the server.
 
 ## When to use it
 

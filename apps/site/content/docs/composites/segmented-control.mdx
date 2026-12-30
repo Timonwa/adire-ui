@@ -10,7 +10,6 @@ export default function SortBy() {
   return (
     <SegmentedControl
       label="Sort by"
-      defaultValue="newest"
       options={[
         { value: "newest", label: "Newest" },
         { value: "popular", label: "Popular" },
@@ -33,12 +32,11 @@ Import SegmentedControl from your `ui` folder, the one [adire-ui.json](/docs/cli
 import { SegmentedControl } from "@/ui/composites/segmented-control";
 ```
 
-Pass a `label` that says what the reader is choosing, the `options`, each with a `value` and a `label`, and the option chosen at first as `defaultValue`:
+Pass a `label` that says what the reader is choosing, and the `options`, each with a `value` and a `label`:
 
 ```tsx
 <SegmentedControl
   label="Sort by"
-  defaultValue="newest"
   options={[
     { value: "newest", label: "Newest" },
     { value: "price", label: "Price" },
@@ -46,7 +44,7 @@ Pass a `label` that says what the reader is choosing, the `options`, each with a
 />
 ```
 
-SegmentedControl renders a `<fieldset>` with the label as its `<legend>`, around one native radio per option, drawn as a track with the chosen option raised. Uncontrolled, it needs no client JavaScript, so a server component can render it.
+SegmentedControl renders a `<fieldset>` with the label as its `<legend>`, around one native radio per option, drawn as a track with the chosen option raised. One option is always chosen, and it starts on the first that isn't disabled. Uncontrolled, it needs no client JavaScript, so a server component can render it.
 
 ## When to use it
 
@@ -58,6 +56,28 @@ Use SegmentedControl to pick one of two to five short options that change what's
 - **[ToggleGroup](/docs/composites/toggle-group)** holds toolbar settings that stay on until pressed again, with one, several or none on.
 
 ## Examples
+
+### Start on another option
+
+`defaultValue` takes the `value` of the option chosen at first, in place of the first one:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function StartOnPopular() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      defaultValue="popular"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "popular", label: "Popular" },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
 
 ### Keep the value yourself
 
@@ -92,12 +112,7 @@ The radios are native, so a form submits the chosen value under `name`. Without 
 
 ```tsx
 <form action={applyFilters}>
-  <SegmentedControl
-    name="sort"
-    label="Sort by"
-    defaultValue="newest"
-    options={sorts}
-  />
+  <SegmentedControl name="sort" label="Sort by" options={sorts} />
 </form>
 ```
 
@@ -113,7 +128,6 @@ export default function Locked() {
     <SegmentedControl
       label="Plan"
       readOnly
-      defaultValue="stall"
       options={[
         { value: "stall", label: "Stall" },
         { value: "shop", label: "Shop" },
@@ -138,7 +152,6 @@ export default function Icons() {
     <SegmentedControl
       label="View"
       hideOptionLabels
-      defaultValue="grid"
       options={[
         { value: "grid", label: "Grid", icon: <LayoutGrid aria-hidden /> },
         { value: "list", label: "List", icon: <List aria-hidden /> },
@@ -169,15 +182,9 @@ export default function Layouts() {
       <SegmentedControl
         label="Column"
         orientation="vertical"
-        defaultValue="week"
         options={options}
       />
-      <SegmentedControl
-        label="Full width"
-        fullWidth
-        defaultValue="week"
-        options={options}
-      />
+      <SegmentedControl label="Full width" fullWidth options={options} />
     </div>
   );
 }
@@ -211,7 +218,6 @@ export default function RightToLeft() {
     <div dir="rtl" lang="ar">
       <SegmentedControl
         label="الترتيب"
-        defaultValue="newest"
         options={[
           { value: "newest", label: "الأحدث" },
           { value: "price", label: "السعر" },
@@ -225,7 +231,6 @@ export function English() {
   return (
     <SegmentedControl
       label="Sort by"
-      defaultValue="newest"
       options={[
         { value: "newest", label: "Newest" },
         { value: "price", label: "Price" },

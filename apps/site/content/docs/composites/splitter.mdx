@@ -9,7 +9,7 @@ import { Splitter } from "@/ui/composites/splitter";
 export default function ListAndPattern() {
   return (
     <div className="h-56 overflow-hidden rounded-xl border border-border">
-      <Splitter label="Resize the pattern list" defaultSize={40}>
+      <Splitter label="Resize the pattern list">
         <div className="p-4">Patterns: Eleko, Oniko, Alabere</div>
         <div className="p-4">The Eleko pattern, opened</div>
       </Splitter>
@@ -33,7 +33,7 @@ import { Splitter } from "@/ui/composites/splitter";
 Pass a `label` for the separator and exactly two children, the two panels. Give the Splitter a height through its container:
 
 ```tsx
-<Splitter label="Resize the pattern list" defaultSize={40}>
+<Splitter label="Resize the pattern list">
   <PatternList />
   <PatternView />
 </Splitter>

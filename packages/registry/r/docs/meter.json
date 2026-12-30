@@ -134,19 +134,25 @@
       "name": "Default",
       "kind": "example",
       "description": "Usage against a limit, as a meter rather than a progress bar: nothing here is progressing.",
+      "code": "<Meter label=\"Gallery storage\" value={4.2} limit={10} />"
+    },
+    {
+      "name": "WithAUnit",
+      "kind": "example",
+      "description": "The amount in its unit, written by your own function.",
       "code": "<Meter label=\"Gallery storage\" value={4.2} limit={10} formatValue={gb} />"
     },
     {
       "name": "NearingTheLimit",
       "kind": "example",
       "description": "Past 80% it turns amber: a quota filling up is news, unlike progress.",
-      "code": "<Meter label=\"Gallery storage\" value={8.4} limit={10} formatValue={gb} />"
+      "code": "<Meter label=\"Gallery storage\" value={8.4} limit={10} />"
     },
     {
       "name": "AlmostFull",
       "kind": "example",
       "description": "Past 95% it turns red.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.8}\n  limit={10}\n  formatValue={gb}\n  description=\"Uploads stop at 10 GB.\"\n/>"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.8}\n  limit={10}\n  description=\"Uploads stop at 10 GB.\"\n/>"
     },
     {
       "name": "OverTheLimit",
@@ -158,13 +164,13 @@
       "name": "Empty",
       "kind": "example",
       "description": "Nothing used yet, which still draws the track so the limit is visible.",
-      "code": "<Meter label=\"Gallery storage\" value={0} limit={10} formatValue={gb} />"
+      "code": "<Meter label=\"Gallery storage\" value={0} limit={10} />"
     },
     {
       "name": "WithoutThresholds",
       "kind": "example",
       "description": "With thresholds off the bar keeps its tone however full it gets.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.5}\n  limit={10}\n  formatValue={gb}\n  thresholds={false}\n/>"
+      "code": "<Meter label=\"Gallery storage\" value={9.5} limit={10} thresholds={false} />"
     },
     {
       "name": "SeatCount",
@@ -182,25 +188,25 @@
       "name": "Tones",
       "kind": "example",
       "description": "The tones a resting meter takes. Success, warning and danger are left out because the meter reaches for those itself as usage crosses a threshold.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n  {METER_TONES.map((tone) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={tone}\n      tone={tone}\n      label={`Tone ${tone}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n  {METER_TONES.map((tone) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      key={tone}\n      tone={tone}\n      label={`Tone ${tone}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Bar thickness and the text around it.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sections",
       "kind": "example",
       "description": "The parts of a storage quota, each in its own tone, named with its amount under the bar.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  sections={[\n    { label: \"Photos\", value: 4.1 },\n    { label: \"Patterns\", value: 2.3 },\n    { label: \"Orders\", value: 0.8 },\n  ]}\n/>"
+      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  sections={[\n    { label: \"Photos\", value: 4.1 },\n    { label: \"Patterns\", value: 2.3 },\n    { label: \"Orders\", value: 0.8 },\n  ]}\n/>"
     },
     {
       "name": "SquareCorners",
       "kind": "example",
       "description": "Square corners on the bar.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  radius=\"none\"\n/>"
+      "code": "<Meter label=\"Gallery storage\" value={4.2} limit={10} radius=\"none\" />"
     },
     {
       "name": "OtherLocale",

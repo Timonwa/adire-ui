@@ -143,49 +143,55 @@
       "name": "Default",
       "kind": "example",
       "description": "A row of toggle buttons where pressing one lifts the one before, with one pressed at first.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n/>"
+      "code": "<ToggleGroup label=\"Text style\" options={STYLES} />"
+    },
+    {
+      "name": "PressedAtFirst",
+      "kind": "example",
+      "description": "A button pressed at first, when you don't keep the value yourself.",
+      "code": "<ToggleGroup label=\"Text style\" options={STYLES} defaultValue={[\"bold\"]} />"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several buttons pressed at once, such as bold and italic together.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\", \"italic\"]}\n  multiple\n  onValueChange={() => {}}\n/>"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  multiple\n  defaultValue={[\"bold\", \"italic\"]}\n/>"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
       "description": "Buttons shown as their icons alone, each named by its label and titled with it.",
-      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"start\"]}\n  onValueChange={() => {}}\n  hideOptionLabels\n/>"
+      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"start\"]}\n  hideOptionLabels\n/>"
     },
     {
       "name": "WithLabel",
       "kind": "example",
       "description": "The label shown above the buttons.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n  showLabel\n/>"
+      "code": "<ToggleGroup label=\"Text style\" options={STYLES} showLabel />"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A column, where the up and down arrows move focus.",
-      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"center\"]}\n  orientation=\"vertical\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ToggleGroup\n  label=\"Alignment\"\n  options={ALIGNMENTS}\n  defaultValue={[\"center\"]}\n  orientation=\"vertical\"\n/>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ToggleGroup\n      key={size}\n      options={STYLES}\n      defaultValue={[\"bold\"]}\n      onValueChange={() => {}}\n      label={`Text style, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ToggleGroup\n      key={size}\n      options={STYLES}\n      label={`Text style, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone on the pressed button.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ToggleGroup\n      key={tone}\n      options={STYLES}\n      defaultValue={[\"bold\"]}\n      onValueChange={() => {}}\n      label={`Text style, ${tone}`}\n      tone={tone}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ToggleGroup\n      key={tone}\n      options={STYLES}\n      label={`Text style, ${tone}`}\n      tone={tone}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithADisabledButton",
       "kind": "example",
       "description": "One button the reader can't press.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={[\n    ...STYLES,\n    { value: \"strike\", label: \"Strikethrough\", disabled: true },\n  ]}\n  defaultValue={[\"bold\"]}\n  onValueChange={() => {}}\n/>"
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={[\n    ...STYLES,\n    { value: \"strike\", label: \"Strikethrough\", disabled: true },\n  ]}\n/>"
     },
     {
       "name": "PressingOneLiftsTheOther",

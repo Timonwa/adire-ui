@@ -110,73 +110,73 @@
       "name": "Default",
       "kind": "example",
       "description": "The label is tied to the box, so the words are part of the target.",
-      "code": "<Checkbox label=\"Email me when a palette is published\" onChange={() => {}} />"
+      "code": "<Checkbox label=\"Email me when a palette is published\" />"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
-      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  onChange={() => {}}\n  description=\"We only send one digest per week, and no marketing.\"\n/>"
+      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  description=\"We only send one digest per week, and no marketing.\"\n/>"
     },
     {
       "name": "Indeterminate",
       "kind": "example",
       "description": "The parent of a partly-selected set: neither on nor off, and it reports that rather than guessing.",
-      "code": "<Checkbox label=\"Select all\" indeterminate onChange={() => {}} />"
+      "code": "<Checkbox label=\"Select all\" indeterminate />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Locked by something outside this form, with its current value still readable.",
-      "code": "<Checkbox\n  label=\"Locked by the registry owner\"\n  onChange={() => {}}\n  disabled\n  defaultChecked\n/>"
+      "code": "<Checkbox label=\"Locked by the registry owner\" disabled defaultChecked />"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
-      "code": "<Checkbox label=\"I accept the terms\" onChange={() => {}} required />"
+      "code": "<Checkbox label=\"I accept the terms\" required />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the check can take (pre-checked to show the color).",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Checkbox\n      onChange={() => {}}\n      key={tone}\n      tone={tone}\n      label={tone}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Checkbox key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Box and label scale together, so a column of options stays aligned.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Checkbox\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Checkbox key={size} size={size} label={`Size ${size}`} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "A box on its own with no visible label, named through `aria-label` instead.",
-      "code": "<Checkbox onChange={() => {}} aria-label=\"Select row\" />"
+      "code": "<Checkbox aria-label=\"Select row\" />"
     },
     {
       "name": "DescriptionWithAriaLabel",
       "kind": "example",
       "description": "description without label: the id must not dangle (nothing renders it).",
-      "code": "<Checkbox\n  onChange={() => {}}\n  description=\"Ignored without a visible label.\"\n  aria-label=\"Standalone\"\n/>"
+      "code": "<Checkbox\n  description=\"Ignored without a visible label.\"\n  aria-label=\"Standalone\"\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error under the label, for a box the reader has to tick before going on.",
-      "code": "<Checkbox\n  label=\"I accept the terms\"\n  onChange={() => {}}\n  required\n  error=\"Tick the box to accept the terms.\"\n/>"
+      "code": "<Checkbox\n  label=\"I accept the terms\"\n  required\n  error=\"Tick the box to accept the terms.\"\n/>"
     },
     {
       "name": "LabelAtStart",
       "kind": "example",
       "description": "The label before the box, as in a settings row.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  onChange={() => {}}\n  labelPlacement=\"start\"\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  labelPlacement=\"start\"\n/>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  onChange={() => {}}\n  readOnly\n  defaultChecked\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  readOnly\n  defaultChecked\n/>"
     },
     {
       "name": "KeyboardToggles",

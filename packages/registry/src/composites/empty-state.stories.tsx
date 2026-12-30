@@ -9,14 +9,6 @@ import { STATE_VARIANTS } from "@/ui/composites/state-shared";
 const meta = {
   title: "Composites/Feedback/EmptyState",
   component: EmptyState,
-  args: {
-    /* The component's own defaults, spelled out so the controls show them. */
-    title: "Nothing to show yet",
-    description: "Anything added will appear here.",
-    size: "md",
-    variant: "plain",
-    live: "off",
-  },
   argTypes: {
     title: { control: "text", description: "The panel's lead line" },
     description: {

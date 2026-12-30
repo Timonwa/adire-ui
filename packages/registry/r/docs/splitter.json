@@ -80,13 +80,19 @@
       "name": "Default",
       "kind": "example",
       "description": "A pattern list beside the pattern it opens, the list taking 40% at first.",
-      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+      "code": "<Splitter label=\"Resize the pattern list\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "WithLimits",
+      "kind": "example",
+      "description": "Your own first size, and how small and large the first pane can go, in percent.",
+      "code": "<Splitter label=\"Resize the pattern list\" defaultSize={40} min={20} max={80}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "One panel above the other.",
-      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  orientation=\"vertical\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+      "code": "<Splitter label=\"Resize the pattern list\" orientation=\"vertical\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "KeysResize",

@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/action-bar.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithATotalAndClear } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the count once, then the region and its actions", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<WithATotalAndClear />) });
   const phrases: string[] = [];
   for (let step = 0; step < 8; step++) {
     await virtual.next();

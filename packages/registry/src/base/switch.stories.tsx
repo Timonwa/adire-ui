@@ -8,8 +8,6 @@ const meta = {
   component: Switch,
   args: {
     label: "New palette alerts",
-    tone: "primary",
-    size: "md",
     onChange: fn(),
   },
   argTypes: {

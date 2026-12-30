@@ -76,7 +76,7 @@
       "name": "Required",
       "kind": "example",
       "description": "The asterisk marks it visually. Set required on the control too, or only sighted users learn it.",
-      "code": "<Label required htmlFor=\"demo-field\">\n  Display name\n</Label>"
+      "code": "<Label htmlFor=\"demo-field\" required>\n  Display name\n</Label>"
     },
     {
       "name": "WithHint",

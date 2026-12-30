@@ -6,7 +6,7 @@ import * as stories from "@/ui/composites/select.stories";
 import { cleanup, render } from "./render";
 
 const {
-  Default,
+  ChosenAtFirst,
   Placeholder,
   WithDescription,
   WithError,
@@ -36,7 +36,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the label, then a collapsed combobox showing the chosen value", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<ChosenAtFirst />)).resolves.toEqual([
     "Dye",
     "combobox, Dye, has popup listbox, not expanded, 1 control",
     "Indigo",
@@ -82,7 +82,7 @@ it("reads required, busy and disabled from the field", async () => {
 it("reads an aria-label as the name of a field with no visible label", async () => {
   await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
     "combobox, Rows per page, has popup listbox, not expanded, 1 control",
-    "Indigo",
+    "Select…",
     "end of combobox, Rows per page, has popup listbox, not expanded, 1 control",
   ]);
 });

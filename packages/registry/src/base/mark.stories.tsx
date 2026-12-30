@@ -5,7 +5,7 @@ import { MARK_TONES, Mark } from "@/ui/base/mark";
 const meta = {
   title: "Base/Display/Mark",
   component: Mark,
-  args: { children: "indigo", tone: "primary" },
+  args: { children: "indigo" },
   argTypes: {
     children: { control: "text", description: "The highlighted text" },
     tone: {

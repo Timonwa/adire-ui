@@ -9,10 +9,6 @@ const meta = {
   args: {
     label: "Cloths sold",
     value: "1,284",
-    change: "12%",
-    trend: "up",
-    description: "since last month",
-    size: "md",
   },
   argTypes: {
     label: { control: "text", description: "What the figure counts" },
@@ -45,6 +41,11 @@ type Story = StoryObj<typeof meta>;
 /** A figure that rose since last month. */
 export const Default: Story = {};
 
+/** How it changed, which way, and over what time. */
+export const WithAChange: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+};
+
 /** A rise, a fall and no change side by side. */
 export const Trends: Story = {
   render: (args) => (
@@ -73,18 +74,9 @@ export const Inverted: Story = {
   },
 };
 
-/** A figure on its own, with no change. */
-export const ValueOnly: Story = {
-  args: {
-    label: "Patterns in stock",
-    value: "46",
-    change: undefined,
-    description: undefined,
-  },
-};
-
 /** Every size, from `xs` to `3xl`. */
 export const Sizes: Story = {
+  args: { ...WithAChange.args },
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {SIZES.map((size) => (
@@ -97,6 +89,7 @@ export const Sizes: Story = {
 /** The change reads with its direction in words, and the label is the term for the value. */
 export const DirectionIsWritten: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithAChange.args },
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>
       <Stat {...args} label="Cloths sold" trend="up" />

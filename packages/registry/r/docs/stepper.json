@@ -148,7 +148,7 @@
       "name": "StepsAheadReachable",
       "kind": "example",
       "description": "`allowAhead` opens the steps not yet reached, for a flow that validates nothing.",
-      "code": "<Stepper steps={STEPS} current={1} allowAhead onStepChange={() => {}} />"
+      "code": "<Stepper steps={STEPS} current={1} onStepChange={() => {}} allowAhead />"
     },
     {
       "name": "RealLinks",

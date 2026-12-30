@@ -9,7 +9,7 @@ import { Input } from "@/ui/base/input";
 export default function PatternName() {
   return (
     <div className="w-full max-w-sm">
-      <Input label="Pattern name" placeholder="Olokun" />
+      <Input label="Pattern name" />
     </div>
   );
 }
@@ -27,13 +27,13 @@ Import Input from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Input } from "@/ui/base/input";
 ```
 
-Pass the text above the field as `label`, and any `<input>` attribute, such as `name`, `type` or `autoComplete`, as you would on the element:
+Pass the text above the field as `label`:
 
 ```tsx
-<Input label="Email" name="email" type="email" autoComplete="email" />
+<Input label="Email" />
 ```
 
-Input renders a native `<input>` with a `<label>` tied to it, and the form submits its value under `name` with no extra code. `ref` and every `<input>` attribute you pass reach the `<input>`.
+Input renders a native `<input>` with a `<label>` tied to it. `ref` and every `<input>` attribute you pass, such as `name`, `type`, `placeholder` or `autoComplete`, reach the `<input>`. With a `name`, the form submits its value with no extra code.
 
 ## When to use it
 

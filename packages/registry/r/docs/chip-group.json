@@ -133,31 +133,37 @@
       "name": "Default",
       "kind": "example",
       "description": "A row of chips where pressing one lifts the one pressed before, with one pressed at first.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} />"
+    },
+    {
+      "name": "PressedAtFirst",
+      "kind": "example",
+      "description": "A chip pressed at first, when you don't keep the value yourself.",
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} defaultValue={[\"eleko\"]} />"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several chips pressed at once, such as filters over a list of cloths.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\", \"batik\"]}\n  multiple\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"batik\"]}\n/>"
     },
     {
       "name": "Soft",
       "kind": "example",
       "description": "The soft look, tinted while not pressed.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"soft\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} variant=\"soft\" />"
     },
     {
       "name": "HiddenLabel",
       "kind": "example",
       "description": "A label hidden from view, for chips a heading nearby already names.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n  hideLabel\n/>"
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} hideLabel />"
     },
     {
       "name": "WithADisabledChip",
       "kind": "example",
       "description": "One chip the reader can't press, here a pattern that's sold out.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={[\n    ...PATTERNS,\n    { value: \"adire-oko\", label: \"Adire oko (sold out)\", disabled: true },\n  ]}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={[\n    ...PATTERNS,\n    { value: \"adire-oko\", label: \"Adire oko (sold out)\", disabled: true },\n  ]}\n/>"
     },
     {
       "name": "PressingOneLiftsTheOther",

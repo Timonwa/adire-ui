@@ -95,9 +95,6 @@ const meta = {
   args: {
     photos: PHOTOS,
     label: "Adire workshop",
-    rowHeight: 180,
-    gap: "sm",
-    radius: "md",
   },
   argTypes: {
     photos: { control: false, description: "The photos, in order" },

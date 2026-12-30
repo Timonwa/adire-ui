@@ -29,7 +29,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads the label, then the field as a searchbox, with no clear button while empty", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "Search",
-    "searchbox, Search, placeholder Search…",
+    "searchbox, Search",
   ]);
 });
 

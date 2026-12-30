@@ -100,61 +100,67 @@
       "name": "Default",
       "kind": "example",
       "description": "The native select: the platform's own menu, which on a phone means the system picker.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Workshop city\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "WithPlaceholder",
+      "kind": "example",
+      "description": "A first option that says what to choose, and that can't be chosen itself.",
+      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance that is not an error, wired as a description so the name stays the label.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  description=\"Where you'll attend the workshop.\"\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  description=\"Where you'll attend the workshop.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced and the control is marked invalid.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  error=\"Pick a city to continue.\"\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  error=\"Pick a city to continue.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "Grouped",
       "kind": "example",
       "description": "Grouped options, through the native `<optgroup>`.",
-      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\" onChange={() => {}}>\n  <>\n    <optgroup label=\"Dyers\">\n      <option value=\"ada\">Ada</option>\n      <option value=\"grace\">Grace</option>\n    </optgroup>\n    <optgroup label=\"Curators\">\n      <option value=\"alan\">Alan</option>\n      <option value=\"kat\">Katherine</option>\n    </optgroup>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"ada\">Ada</option>\n    <option value=\"grace\">Grace</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"alan\">Alan</option>\n    <option value=\"kat\">Katherine</option>\n  </optgroup>\n</NativeSelect>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk as the visual echo. Pair it with a placeholder option that has an empty value, or the first real option counts as chosen.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  required\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\" required>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Heights from the shared field ladder, so a select and an input at the same step match.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect\n      placeholder=\"Choose a city…\"\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    >\n      <>\n        <option value=\"lagos\">Lagos</option>\n        <option value=\"abuja\">Abuja</option>\n        <option value=\"ibadan\">Ibadan</option>\n      </>\n    </NativeSelect>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect key={size} size={size} label={`Size ${size}`}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "Options still arriving: a spinner in place of the chevron, and the field stays in the tab order but opens on no press or key and keeps its value.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Loading cities…\"\n  onChange={() => {}}\n  loading\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  onChange={() => {}}\n  loading\n  placeholder=\"Loading cities…\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not changeable and skipped by Tab, with the current choice still readable.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  disabled\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Workshop city\" disabled>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "OptionsAsData",
       "kind": "example",
       "description": "The options as data, with a group under a heading and an option that can't be chosen.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
     },
     {
       "name": "WithStartIcon",
       "kind": "example",
       "description": "An icon at the field's start, such as a pin for a place.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "KeyboardReaches",

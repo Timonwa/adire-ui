@@ -22,13 +22,7 @@ const SAMPLE: Toast[] = [
 const meta = {
   title: "Composites/Feedback/Toast",
   component: Toaster,
-  args: {
-    toasts: SAMPLE,
-    position: "bottom-end",
-    max: 4,
-    duration: 5000,
-    onDismiss: fn(),
-  },
+  args: {},
   argTypes: {
     hotkey: {
       control: "text",
@@ -82,9 +76,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The controlled shape: pass the list, handle dismissal. No timers run here. */
+/** One Toaster in your app shows every toast that `toast()` sends, here when the button is pressed. */
 export const Default: Story = {
-  args: { duration: 0 },
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <>
+      <Button onClick={() => toast.success({ title: "Pattern saved" })}>
+        Save the pattern
+      </Button>
+      <Toaster {...args} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Save the pattern" }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByText("Pattern saved")).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
+  },
+};
+
+/** Your own state in place of toast(), here two toasts that stay until they're closed. */
+export const FromYourOwnState: Story = {
+  args: { toasts: SAMPLE, duration: 0, onDismiss: fn() },
 };
 
 /**
@@ -131,7 +149,7 @@ export const WithAnAction: Story = {
 
 /** Dismissing is reported; removing it from the list is the caller's. */
 export const Dismissing: Story = {
-  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
+  args: { ...FromYourOwnState.args, duration: 0, toasts: SAMPLE.slice(0, 1) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
@@ -160,7 +178,7 @@ export const CappedStack: Story = {
 
 /** Top center, for an app whose important controls sit at the bottom of the screen. */
 export const TopCenter: Story = {
-  args: { duration: 0, position: "top-center" },
+  args: { ...FromYourOwnState.args, duration: 0, position: "top-center" },
   play: async ({ canvasElement }) => {
     /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
 		   edges without auto margins over-constrains the box and CSS parks it against
@@ -334,7 +352,7 @@ export const NextLeavesAfterTheLastIsClosed: Story = {
  */
 export const AnnouncedPolitely: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { duration: 0 },
+  args: { ...FromYourOwnState.args, duration: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "Notifications" });
@@ -367,7 +385,7 @@ export const TimersPauseWhileFocused: Story = {
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardDismisses: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
+  args: { ...FromYourOwnState.args, duration: 0, toasts: SAMPLE.slice(0, 1) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: "Close" });

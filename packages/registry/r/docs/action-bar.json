@@ -74,13 +74,19 @@
       "name": "Default",
       "kind": "example",
       "description": "Two of four patterns selected, with their actions and a clear button.",
-      "code": "<ActionBar count={2} total={4} placement=\"inline\" onClear={() => {}}>\n  <>\n    <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n      Move to collection\n    </Button>\n    <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n      Delete\n    </Button>\n  </>\n</ActionBar>"
+      "code": "<ActionBar count={2}>\n  <Button>Move to collection</Button>\n</ActionBar>"
     },
     {
-      "name": "Floating",
+      "name": "Inline",
       "kind": "example",
-      "description": "Floating at the bottom of the window, over the page.",
-      "code": "<ActionBar count={2} total={4} onClear={() => {}}>\n  <>\n    <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n      Move to collection\n    </Button>\n    <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n      Delete\n    </Button>\n  </>\n</ActionBar>"
+      "description": "In the page's flow, such as above the list it acts on.",
+      "code": "<ActionBar count={2} placement=\"inline\">\n  <Button>Move to collection</Button>\n</ActionBar>"
+    },
+    {
+      "name": "WithATotalAndClear",
+      "kind": "example",
+      "description": "The total beside the count, a button that clears the selection, and more than one action.",
+      "code": "<ActionBar count={2} placement=\"inline\" total={4} onClear={() => {}}>\n  <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n    Move to collection\n  </Button>\n  <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n    Delete\n  </Button>\n</ActionBar>"
     },
     {
       "name": "ShowsWithASelection",

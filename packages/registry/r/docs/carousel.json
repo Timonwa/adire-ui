@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Carousel",
-      "description": "Slides shown one at a time, such as new cloths at the top of a shop, with Previous and Next buttons and a button for each slide. It's the ARIA carousel pattern: a named region of slides named by their place. It never turns on its own unless `autoPlayInterval` is set and the reader presses Play (WCAG 2.2.2).",
+      "description": "Slides shown one at a time, such as new cloths at the top of a shop, with Previous and Next buttons and a button for each slide. It's the ARIA carousel pattern: a named region of slides named by their place. It turns on its own only with `autoPlayInterval`, which adds a button to pause it (WCAG 2.2.2).",
       "props": [
         {
           "name": "children",
@@ -47,7 +47,7 @@
           "name": "autoPlayInterval",
           "type": "number",
           "required": false,
-          "description": "Lets the slides turn on their own, after Play"
+          "description": "Turns the slides on their own, every this many milliseconds"
         },
         {
           "name": "labels",
@@ -67,13 +67,13 @@
       "name": "Default",
       "kind": "example",
       "description": "Three cloths, one at a time, with Previous, Next and a button for each.",
-      "code": "<Carousel label=\"New cloths\" onIndexChange={() => {}}>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "code": "<Carousel label=\"New cloths\">\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "AutoPlay",
       "kind": "example",
-      "description": "Slides that can turn on their own every four seconds, once the reader presses Play.",
-      "code": "<Carousel\n  label=\"New cloths\"\n  onIndexChange={() => {}}\n  autoPlayInterval={4000}\n  loop\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "description": "Slides that turn on their own every four seconds, with a button to pause them.",
+      "code": "<Carousel label=\"New cloths\" autoPlayInterval={4000} loop>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "ButtonsMoveAndStopAtTheEnds",
@@ -86,9 +86,19 @@
       "description": "A slide's button shows it, and the slides read aloud as they change."
     },
     {
-      "name": "PlayIsTheReadersChoice",
+      "name": "PlaysUntilPaused",
       "kind": "behavior",
-      "description": "Auto-play waits for Play, turns while playing, and stops with Pause."
+      "description": "Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button."
+    },
+    {
+      "name": "HoldsStillForTheReader",
+      "kind": "behavior",
+      "description": "The slides hold still while the reader points at them or tabs into the carousel, and go on after."
+    },
+    {
+      "name": "ReducedMotionWaitsForPlay",
+      "kind": "behavior",
+      "description": "With reduced motion asked for, the slides wait for Play."
     },
     {
       "name": "RightToLeft",

@@ -22,10 +22,6 @@ const meta = {
   args: {
     hasPreviousPage: true,
     hasNextPage: true,
-    summary: "Page 4",
-    size: "md",
-    radius: "md",
-    variant: "worded",
     onNavigate: fn(),
   },
   argTypes: {
@@ -110,6 +106,11 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await expect(args.onNavigate).toHaveBeenCalledWith("next");
   },
+};
+
+/** Words between the buttons, such as the page the reader is on. */
+export const WithSummary: Story = {
+  args: { summary: "Page 4" },
 };
 
 /** On the first page nothing lies behind, so previous is a dead end that still reports itself. */
@@ -203,6 +204,7 @@ export const DrivenByState: Story = {
 
 /** Every step of the ladder. */
 export const Sizes: Story = {
+  args: { ...WithSummary.args },
   render: (args) => (
     <div className="grid gap-4">
       {SIZES.map((size) => (
@@ -219,7 +221,7 @@ export const Sizes: Story = {
 
 /** Rounding of each control; `full` suits a bar, `none` suits a control flush in a table. */
 export const Radii: Story = {
-  args: { variant: "summary" },
+  args: { ...WithSummary.args, variant: "summary" },
   render: (args) => (
     <div className="grid gap-4">
       {RADIUS_STEPS.map((radius) => (
@@ -234,13 +236,9 @@ export const Radii: Story = {
   ),
 };
 
-/** No summary, for a bar that already says where the reader is. */
-export const WithoutSummary: Story = {
-  args: { summary: undefined },
-};
-
 /** Every shape together, at one width, so the choice is a comparison. */
 export const Shapes: Story = {
+  args: { ...WithSummary.args },
   render: (args) => (
     <div className="grid w-96 max-w-full gap-4">
       {PAGINATION_VARIANTS.map((variant) => (
@@ -257,12 +255,12 @@ export const Shapes: Story = {
 
 /** Chevrons around the summary: the same idea as worded, in less room. */
 export const SummaryShape: Story = {
-  args: { variant: "summary" },
+  args: { ...WithSummary.args, variant: "summary" },
 };
 
 /** First and last as double chevrons outside the steps. */
 export const EdgesShape: Story = {
-  args: { variant: "edges" },
+  args: { ...WithSummary.args, variant: "edges" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "First page" }));

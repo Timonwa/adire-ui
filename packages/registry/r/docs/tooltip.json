@@ -141,7 +141,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A short description of the control it is attached to, on hover and on focus.",
-      "code": "<Tooltip content=\"Orders you have not shipped yet\">\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\">\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "FillingAFlexRow",
@@ -171,7 +171,7 @@
       "name": "NoDelay",
       "kind": "example",
       "description": "No delay, for a control whose meaning is not obvious at a glance.",
-      "code": "<Tooltip content=\"Orders you have not shipped yet\" delay={0}>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" delay={0}>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "AsTheControlsName",
@@ -183,13 +183,13 @@
       "name": "WithArrow",
       "kind": "example",
       "description": "An arrow on the tip's edge, pointing at the control.",
-      "code": "<Tooltip content=\"Orders you have not shipped yet\" arrow defaultOpen>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" arrow defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "OpenAtFirst",
       "kind": "example",
       "description": "Shown from the start, such as to point out a new control once.",
-      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button variant=\"outline\" tone=\"neutral\">\n    Pending\n  </Button>\n</Tooltip>"
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "FocusShowsItImmediately",

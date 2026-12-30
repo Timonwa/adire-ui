@@ -116,19 +116,19 @@
       "name": "Default",
       "kind": "example",
       "description": "The ✕ button that closes a panel, named \"Close\".",
-      "code": "<CloseButton onClick={() => {}} />"
+      "code": "<CloseButton />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, matching IconButton's steps.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <CloseButton\n      onClick={() => {}}\n      key={size}\n      size={size}\n      label={`Close, ${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <CloseButton key={size} size={size} label={`Close, ${size}`} />\n  ))}\n</div>"
     },
     {
       "name": "SpecificLabel",
       "kind": "example",
       "description": "A label that says what closes, for a page with more than one panel open.",
-      "code": "<CloseButton onClick={() => {}} label=\"Close the price list\" />"
+      "code": "<CloseButton label=\"Close the price list\" />"
     },
     {
       "name": "KeyboardCloses",

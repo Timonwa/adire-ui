@@ -260,7 +260,7 @@
       "name": "AsLink",
       "kind": "example",
       "description": "One link for the whole card, so a title, image and metadata share one tab stop.",
-      "code": "<Card href=\"/posts/typography\">\n  <>\n    <CardTitle>Type at small sizes</CardTitle>\n    <CardDescription>\n      What changes below 14px, and which of the usual rules stop applying.\n    </CardDescription>\n  </>\n</Card>"
+      "code": "<Card href=\"/posts/typography\">\n  <CardTitle>Type at small sizes</CardTitle>\n  <CardDescription>\n    What changes below 14px, and which of the usual rules stop applying.\n  </CardDescription>\n</Card>"
     },
     {
       "name": "VariantsAndTones",
@@ -290,19 +290,19 @@
       "name": "Composed",
       "kind": "example",
       "description": "The composable shape: media that reaches the card's edge, a header with an action slot, a body, and a footer with a full-width rule.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {\n    variant: \"soft\",\n    tone: \"neutral\",\n    size: \"md\",\n    radius: \"lg\",\n    elevation: \"none\",\n  };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn to dye a cloth from start to finish: folding, tying and two\n          rounds of indigo. Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = { size: \"md\" };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn to dye a cloth from start to finish: folding, tying and two\n          rounds of indigo. Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  );\n}"
     },
     {
       "name": "ComposedAsLink",
       "kind": "example",
       "description": "The whole composed card as one link, still a single Tab stop.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {\n    variant: \"soft\",\n    tone: \"neutral\",\n    size: \"md\",\n    radius: \"lg\",\n    elevation: \"none\",\n    href: \"/workshops/adire\",\n  };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = { href: \"/workshops/adire\" };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  );\n}"
     },
     {
       "name": "ComposedSizes",
       "kind": "example",
       "description": "Sections keep their spacing at every size, because they bleed against a token.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {\n    variant: \"soft\",\n    tone: \"neutral\",\n    size: \"md\",\n    radius: \"lg\",\n    elevation: \"none\",\n  };\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "RaisedAndGhost",
@@ -314,7 +314,7 @@
       "name": "Horizontal",
       "kind": "example",
       "description": "With `orientation=\"horizontal\"`, the image sits at the start, reaching the card's edges, beside the rest.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {\n    variant: \"soft\",\n    tone: \"neutral\",\n    size: \"md\",\n    radius: \"lg\",\n    elevation: \"none\",\n  };\n  return (\n    <div style={{ maxWidth: \"32rem\" }}>\n      <Card {...axes(args)} orientation=\"horizontal\" as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo cloth drying on a line\"\n            aspect=\"square\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardBody>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos, Saturday at 10am</CardDescription>\n        </CardBody>\n      </Card>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div style={{ maxWidth: \"32rem\" }}>\n      <Card {...axes(args)} orientation=\"horizontal\" as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo cloth drying on a line\"\n            aspect=\"square\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardBody>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos, Saturday at 10am</CardDescription>\n        </CardBody>\n      </Card>\n    </div>\n  );\n}"
     },
     {
       "name": "KeyboardFollowsALinkedCard",

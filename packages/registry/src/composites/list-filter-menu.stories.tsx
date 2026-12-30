@@ -49,14 +49,6 @@ const meta = {
   component: ListFilterMenu,
   args: {
     filters: FILTERS,
-    sort: {
-      options: SORTS,
-      value: { columnId: "name", direction: "asc" },
-      onValueChange: fn(),
-    },
-    dirty: false,
-    busy: false,
-    onClear: fn(),
     onOpenChange: fn(),
   },
   argTypes: {
@@ -120,12 +112,24 @@ type Story = StoryObj<typeof meta>;
 /** Every control behind one button, so a toolbar stays one button wide. */
 export const Default: Story = {};
 
+/** A sort beside the filters: what to sort by, and which way. */
+export const WithSort: Story = {
+  args: {
+    sort: {
+      options: SORTS,
+      value: { columnId: "name", direction: "asc" },
+      onValueChange: fn(),
+    },
+    onClear: fn(),
+  },
+};
+
 /**
  * Applied filters are out of sight inside the panel, so the trigger carries a dot
  * and says so in its name, and Clear turns on.
  */
 export const Filtered: Story = {
-  args: { dirty: true },
+  args: { ...WithSort.args, dirty: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -215,23 +219,9 @@ export const WithCounts: Story = {
   },
 };
 
-/** A list with one fixed order passes no sort: the panel holds only its filters. */
-export const WithoutSort: Story = {
-  args: { sort: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = await canvas.findByRole("group", { name: "Filter" });
-    await expect(
-      within(panel).queryByRole("combobox", { name: "Sort by" }),
-    ).toBeNull();
-    await expect(within(panel).queryByRole("radiogroup")).toBeNull();
-  },
-};
-
 /** Clear works once there is something to clear. */
 export const Clearing: Story = {
-  args: { dirty: true, onClear: fn() },
+  args: { ...WithSort.args, dirty: true, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -270,6 +260,7 @@ export const Busy: Story = {
 /** Every word it shows can be replaced, for a UI that isn't in English. */
 export const CustomWording: Story = {
   args: {
+    ...WithSort.args,
     dirty: true,
     label: "Filtrer et trier",
     labels: {
@@ -322,6 +313,7 @@ export const WithATextTrigger: Story = {
  */
 export const PanelIsNamed: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -349,6 +341,7 @@ export const PanelIsNamed: Story = {
 /** The tip is the button's name, so a screen reader reads it once, not twice. */
 export const TriggerNameIsReadOnce: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole("button", { name: "Filter and sort" });
@@ -365,7 +358,7 @@ export const TriggerNameIsReadOnce: Story = {
  */
 export const ClearStaysInPlace: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { dirty: false, onClear: fn() },
+  args: { ...WithSort.args, dirty: false, onClear: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -381,6 +374,7 @@ export const ClearStaysInPlace: Story = {
 /** Clearing turns Clear off under the reader's focus, and focus stays on it (2.4.3). */
 export const ClearingKeepsFocus: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -406,6 +400,7 @@ export const ClearingKeepsFocus: Story = {
  */
 export const FocusStaysWhileBusy: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   render: (args) => <MultiChoiceMenu {...args} fetchingMs={600} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -434,6 +429,7 @@ export const FocusStaysWhileBusy: Story = {
  */
 export const MultiChoiceKeepsEveryValue: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -482,6 +478,7 @@ export const TextTriggerSaysWhatItHolds: Story = {
 /** The panel's open state can be controlled, and every open and close is reported. */
 export const OpenCanBeControlled: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -524,6 +521,7 @@ export const OpenCanBeControlled: Story = {
  */
 export const KeyboardReachesEveryControl: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   render: (args) => <MultiChoiceMenu {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -577,6 +575,7 @@ export const KeyboardReachesEveryControl: Story = {
 /** In right-to-left the panel, aligned to the end, meets its trigger's left edge. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSort.args },
   globals: { dir: "rtl" },
   /* Room on both sides, so the panel sits where it's placed rather than shifted. */
   decorators: [

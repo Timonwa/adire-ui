@@ -17,9 +17,6 @@ const meta = {
   component: ColorPicker,
   args: {
     label: "Thread color",
-    defaultValue: "#1e3a8a",
-    swatches: DYES,
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {
@@ -51,9 +48,9 @@ type Story = StoryObj<typeof meta>;
 /** The browser's picker, a hex field and swatches of the dyes, all on indigo. */
 export const Default: Story = {};
 
-/** The picker and hex field alone, with no swatches. */
-export const WithoutSwatches: Story = {
-  args: { swatches: undefined },
+/** Colors to choose from in one press, and the one chosen at first. */
+export const WithSwatches: Story = {
+  args: { defaultValue: "#1e3a8a", swatches: DYES },
 };
 
 /** A hint and an error under the fields. */
@@ -85,6 +82,7 @@ export const TypingAHexCommits: Story = {
 /** Text that isn't a color is marked invalid, and leaving puts the color back. */
 export const InvalidTextGoesBack: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSwatches.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const hex = canvas.getByRole("textbox", { name: "Hex code" });
@@ -101,6 +99,7 @@ export const InvalidTextGoesBack: Story = {
 /** A swatch sets the color, and the picker's own change moves the swatch off. */
 export const SwatchesAndPickerAgree: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSwatches.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /Camwood/ }));
@@ -124,6 +123,7 @@ export const SwatchesAndPickerAgree: Story = {
 /** The color submits under `name` as #rrggbb. */
 export const SubmitsTheColor: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithSwatches.args },
   render: function Render(args) {
     const [sent, setSent] = useState("");
     return (

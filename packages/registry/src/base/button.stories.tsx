@@ -59,15 +59,6 @@ const meta = {
   component: Button,
   args: {
     children: "Dye the cloth",
-    variant: "solid",
-    tone: "primary",
-    size: "md",
-    radius: "md",
-    loading: false,
-    disabled: false,
-    start: false,
-    end: false,
-    fullWidth: false,
     onClick: fn(),
   },
   argTypes: {

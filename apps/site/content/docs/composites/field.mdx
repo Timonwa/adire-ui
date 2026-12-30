@@ -8,12 +8,8 @@ import { Field } from "@/ui/composites/field";
 
 export default function MarketDay() {
   return (
-    <Field
-      label="Market day"
-      description="The day the cloth goes on sale."
-      className="w-full max-w-xs"
-    >
-      <input type="date" name="marketDay" />
+    <Field label="Market day" className="w-full max-w-xs">
+      <input type="date" />
     </Field>
   );
 }
@@ -34,12 +30,12 @@ import { Field } from "@/ui/composites/field";
 Pass a `label` and put one control inside as `children`:
 
 ```tsx
-<Field label="Market day" description="The day the cloth goes on sale.">
-  <input type="date" name="marketDay" />
+<Field label="Market day">
+  <input type="date" />
 </Field>
 ```
 
-Field doesn't wrap the control in a `<label>`. It clones the control and gives it an `id`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`, then points its own `<label>` at that `id`. A component you pass as the control has to put those props on its focusable element. Field renders only the first element in `children`, and needs no client JavaScript, so a server component can render it.
+Field doesn't wrap the control in a `<label>`. It clones the control and gives it an `id`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`, then points its own `<label>` at that `id`. A component you pass as the control has to put those props on its focusable element. `description` adds a hint, which a screen reader reads with the control. Field renders only the first element in `children`, and needs no client JavaScript, so a server component can render it.
 
 ## When to use it
 

@@ -10,14 +10,6 @@ import { STATE_VARIANTS } from "@/ui/composites/state-shared";
 const meta = {
   title: "Composites/Feedback/LoadingState",
   component: LoadingState,
-  args: {
-    /* The component's own default, spelled out so the control shows it. */
-    label: "Loading…",
-    hideLabel: false,
-    delay: 250,
-    size: "md",
-    variant: "plain",
-  },
   argTypes: {
     label: {
       control: "text",

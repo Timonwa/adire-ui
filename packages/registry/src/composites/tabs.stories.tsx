@@ -55,11 +55,6 @@ const meta = {
   args: {
     items: ITEMS,
     label: "Palette sections",
-    tone: "primary",
-    size: "md",
-    orientation: "horizontal",
-    activation: "automatic",
-    fullWidth: false,
   },
   argTypes: {
     items: {
