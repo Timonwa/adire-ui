@@ -96,7 +96,7 @@ export function TableOfContents({
     const atBottom =
       window.innerHeight + window.scrollY >=
       document.documentElement.scrollHeight - 2;
-    const next = atBottom ? (items.at(-1)?.id ?? reached) : reached;
+    const next = atBottom ? (items[items.length - 1]?.id ?? reached) : reached;
     if (next !== undefined && next !== tracked) {
       setTracked(next);
       onActiveChange?.(next);

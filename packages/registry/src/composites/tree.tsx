@@ -173,7 +173,7 @@ export function Tree({
         break;
       case "End":
         event.preventDefault();
-        focusItem(visible.at(-1)?.node.id);
+        focusItem(visible[visible.length - 1]?.node.id);
         break;
       case inward:
         event.preventDefault();

@@ -162,7 +162,7 @@ export interface MenuItem {
 function getItemRuns(items: MenuItem[]) {
   const runs: { groupLabel?: string; start: number; items: MenuItem[] }[] = [];
   items.forEach((item, index) => {
-    const last = runs.at(-1);
+    const last = runs[runs.length - 1];
     if (
       last &&
       item.groupLabel !== undefined &&

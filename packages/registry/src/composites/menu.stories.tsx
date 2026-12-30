@@ -925,9 +925,12 @@ export const ChoosingInASubmenuClosesAll: Story = {
     );
     await userEvent.keyboard("{Escape}");
     await expect(share).toHaveFocus();
-    await expect(
-      canvas.getByRole("menu", { name: "Palette actions" }),
-    ).toBeVisible();
+    /* The menu may still be fading in, when its opacity is 0. */
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menu", { name: "Palette actions" }),
+      ).toBeVisible(),
+    );
     await userEvent.keyboard("{Enter}");
     await userEvent.click(
       await within(submenu).findByRole("menuitem", { name: "Email" }),

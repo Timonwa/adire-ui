@@ -1,7 +1,9 @@
 {
-  // Compiled as a new Vite app compiles it, whose settings are the strictest a starter ships: no Node.js types, and nothing unused.
+  // Compiled as a new Vite app compiles it, whose settings are the strictest a starter ships: no Node.js types, and nothing unused. ES2020 is the oldest library a starter sets.
   "extends": "@adire-ui/typescript-config/registry.json",
   "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "types": [],
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
