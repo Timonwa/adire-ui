@@ -182,7 +182,7 @@
       "name": "WithExternalAction",
       "kind": "example",
       "description": "An offsite announcement uses an external Link, which warns about the new tab.",
-      "code": "<Banner\n  open\n  tone=\"info\"\n  action={\n    <Link external variant=\"primary\" href=\"https://example.com\">\n      Full story\n    </Link>\n  }\n>\n  Read how the indigo is made.\n</Banner>"
+      "code": "<Banner\n  open\n  tone=\"info\"\n  action={\n    <Link external variant=\"underline\" href=\"https://example.com\">\n      Full story\n    </Link>\n  }\n>\n  Read how the indigo is made.\n</Banner>"
     },
     {
       "name": "Dismissible",

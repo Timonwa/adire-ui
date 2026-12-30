@@ -9,19 +9,8 @@ import {
   type LinkVariant,
 } from "@/lib/utils/scales";
 
-/** A value of `variant`: `none` adds no classes, `primary` and `secondary` color and underline the link. */
+/** A value of `variant`: `plain` adds no classes, `underline` colors and underlines the link. */
 export type { LinkVariant };
-
-/** The values of `underline`: `always`, `hover` for an underline only under the pointer, or `none`. */
-export const LINK_UNDERLINES = ["always", "hover", "none"] as const;
-/** A value of `underline`: when the link shows an underline. */
-export type LinkUnderline = (typeof LINK_UNDERLINES)[number];
-
-const UNDERLINE_CLASSES: Record<LinkUnderline, string> = {
-  always: "underline",
-  hover: "no-underline hover:underline",
-  none: "no-underline hover:no-underline",
-};
 
 /* Every internal link in the library routes through this, so one router set at the root reaches all of them. */
 const LinkComponentContext = createContext<ElementType>("a");
@@ -49,14 +38,8 @@ export function LinkProvider({ component, children }: LinkProviderProps) {
 export interface LinkProps extends ComponentProps<"a"> {
   /** The address to go to, passed to your router's link as `href`. */
   href: string;
-  /** How the link looks. `none` adds no classes; use `primary` for a link in running text, so it's underlined. */
+  /** How the link looks. `plain` takes the look of the text around it; use `underline` for a link in running text, so it isn't told apart by color alone. */
   variant?: LinkVariant;
-  /**
-   * When the link shows an underline, in place of its variant's. Keep the underline on a link in
-   * running text, where it's what tells the link from the words around it.
-   * @default The variant's: always for `primary` and `secondary`
-   */
-  underline?: LinkUnderline;
   /**
    * Shows the link but stops it going anywhere: it renders a `<span>` with the link role and
    * `aria-disabled`, which a screen reader announces as a dimmed link, and drops `href` and `onClick`.
@@ -109,8 +92,7 @@ const EXTERNAL_ARROW = (
  */
 export function Link({
   as,
-  variant = "none",
-  underline,
+  variant = "plain",
   disabled = false,
   external = false,
   newTabLabel = DEFAULT_NEW_TAB_LABEL,
@@ -120,11 +102,7 @@ export function Link({
   ...props
 }: LinkProps) {
   const routerLink = use(LinkComponentContext);
-  const classes = cn(
-    LINK_VARIANT_CLASSES[variant],
-    underline && UNDERLINE_CLASSES[underline],
-    className,
-  );
+  const classes = cn(LINK_VARIANT_CLASSES[variant], className);
   if (disabled) {
     /* A link with no href is not a link, so the role and state say what it is (4.1.2). */
     const { href: _href, onClick: _onClick, ...rest } = props;

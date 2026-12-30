@@ -59,7 +59,7 @@ export function ShowcasePageContent() {
         <Link
           external
           href={`${GITHUB_URL}/tree/main/apps/site/content/showcase`}
-          variant="none"
+          variant="plain"
           className={LINK}
         >
           Add your project

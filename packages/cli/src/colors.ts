@@ -815,8 +815,8 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     ...accent
   } = toneRoles("accent", "primary", c.primarySteps);
   const {
-    link: secondaryLink,
-    hover: secondaryHover,
+    link: _link,
+    hover: _hover,
     ...secondary
   } = toneRoles("secondary", "secondary", c.secondarySteps);
   const glassAlpha = contrasting ? (dark ? 0.28 : 0.12) : dark ? 0.3 : 0.14;
@@ -841,8 +841,6 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     "--disabled": ref("base", dark ? 700 : 400),
     "--link": accentLink,
     "--link-hover": accentHover,
-    "--link-secondary": secondaryLink,
-    "--link-secondary-hover": secondaryHover,
     "--nav-item": "var(--muted)",
     "--nav-item-hover": "var(--text)",
     "--nav-item-current": accentHover,
@@ -871,8 +869,6 @@ const CONTRAST_ROLES = [
   "--glass-bg",
   "--link",
   "--link-hover",
-  "--link-secondary",
-  "--link-secondary-hover",
   "--muted",
   "--nav-item",
   "--nav-item-current",

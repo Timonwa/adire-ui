@@ -49,8 +49,6 @@ const COLORS = [
   "--subtle",
   "--link",
   "--link-hover",
-  "--link-secondary",
-  "--link-secondary-hover",
   "--nav-item",
   "--nav-item-hover",
   "--nav-item-current",

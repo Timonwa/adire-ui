@@ -5,13 +5,13 @@ import { Link } from "@/ui/base/link";
 export function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   if (/^https?:\/\//.test(href)) {
     return (
-      <Link external href={href} variant="primary" {...props}>
+      <Link external href={href} variant="underline" {...props}>
         {children}
       </Link>
     );
   }
   return (
-    <Link href={href} variant="primary" {...props}>
+    <Link href={href} variant="underline" {...props}>
       {children}
     </Link>
   );

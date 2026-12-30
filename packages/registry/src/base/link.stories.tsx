@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AnchorHTMLAttributes } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { LINK_UNDERLINES, Link, LinkProvider } from "@/ui/base/link";
+import { Link, LinkProvider } from "@/ui/base/link";
 import { LINK_VARIANTS } from "@/lib/utils/scales";
 
 const meta = {
@@ -17,13 +17,7 @@ const meta = {
       control: "inline-radio",
       options: [...LINK_VARIANTS],
       description:
-        "How the link looks: none adds no classes, primary and secondary color and underline it",
-    },
-    underline: {
-      control: "inline-radio",
-      options: [...LINK_UNDERLINES],
-      description:
-        "When the link shows an underline, in place of its variant's; keep it on links in running text",
+        "How the link looks: plain takes the look of the text around it, underline colors and underlines it",
     },
     disabled: {
       control: "boolean",
@@ -87,7 +81,7 @@ export const External: Story = {
     href: "https://example.com/patterns",
     children: "Pattern archive",
     external: true,
-    variant: "primary",
+    variant: "underline",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -156,50 +150,40 @@ export const TranslatedNewTabNote: Story = {
   },
 };
 
-/**
- * The look for a link in running text: the link color with an underline. The default
- * variant, none, adds no classes, because Button and Card pass their own className and a
- * styled default would underline every Button with an href.
- */
-export const Primary: Story = {
-  args: { variant: "primary" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
-    await expect(link).toHaveClass("underline", "text-link");
-  },
-};
-
-/** The alternative, for a link that is an action rather than prose. */
-export const Secondary: Story = {
-  args: { variant: "secondary" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
-    await expect(link).toHaveClass("underline", "text-link-secondary");
-  },
-};
-
-/** The two side by side: the primary link in the primary color, the secondary in the secondary color. */
-export const PrimaryAndSecondary: Story = {
+/** The default: no classes of its own, so it takes the look of the text or the component around it. */
+export const Plain: Story = {
+  args: { variant: "plain" },
   render: (args) => (
-    <p className="flex gap-4">
-      <Link {...args} variant="primary">
-        Pricing
-      </Link>
-      <Link {...args} variant="secondary">
-        Contact the dyers
-      </Link>
+    <p>
+      Market days are on the <Link {...args}>events page</Link>.
     </p>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const color = (name: string) =>
-      getComputedStyle(canvas.getByRole("link", { name })).color;
-    /* Forced colors paints every link in the system's link color, so the variants
-       differ only outside it. */
+    const link = within(canvasElement).getByRole("link");
+    const style = getComputedStyle(link);
+    await expect(style.textDecorationLine).toBe("none");
+    /* Forced colors paints every link in the system's link color. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(color("Pricing")).not.toBe(color("Contact the dyers"));
+    await expect(style.color).toBe(getComputedStyle(link.parentElement!).color);
+  },
+};
+
+/** For a link in running text: your theme's link color with an underline, so it isn't told apart by color alone. */
+export const Underline: Story = {
+  args: { variant: "underline" },
+  render: (args) => (
+    <p>
+      Market days are on the <Link {...args}>events page</Link>.
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link");
+    const style = getComputedStyle(link);
+    await expect(style.textDecorationLine).toBe("underline");
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(style.color).not.toBe(
+      getComputedStyle(link.parentElement!).color,
+    );
   },
 };
 
@@ -230,40 +214,21 @@ export const WithRouterComponent: Story = {
   },
 };
 
-/** Each `underline` on a `primary` link: always, only under the pointer, or never. */
-export const Underlines: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1.5rem" }}>
-      {LINK_UNDERLINES.map((underline) => (
-        <Link
-          {...args}
-          key={underline}
-          variant="primary"
-          underline={underline}
-          href={`/patterns/${underline}`}
-        >
-          {`Underline ${underline}`}
-        </Link>
-      ))}
-    </div>
-  ),
-};
-
 /** A link to a page that isn't ready: shown, dimmed, and going nowhere. */
 export const Disabled: Story = {
-  args: { disabled: true, variant: "primary", children: "Night market" },
+  args: { disabled: true, variant: "underline", children: "Night market" },
 };
 
 /** The link to the page you're on, marked with `aria-current="page"`, reads as where you are. */
 export const CurrentPage: Story = {
   render: (args) => (
     <nav aria-label="Markets" style={{ display: "flex", gap: "1.5rem" }}>
-      <Link {...args} variant="primary" href="/markets/abeokuta">
+      <Link {...args} variant="underline" href="/markets/abeokuta">
         Abeokuta
       </Link>
       <Link
         {...args}
-        variant="primary"
+        variant="underline"
         href="/markets/lagos"
         aria-current="page"
       >
@@ -356,7 +321,7 @@ export const RightToLeft: Story = {
   render: (args) => (
     <>
       <p style={{ inlineSize: "20rem" }}>
-        <Link {...args} variant="primary" />
+        <Link {...args} variant="underline" />
       </p>
       {/* Its own line: two English runs in one paragraph join into one left-to-right run. */}
       <p>

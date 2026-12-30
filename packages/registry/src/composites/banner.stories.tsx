@@ -148,7 +148,7 @@ export const WithExternalAction: Story = {
     tone: "info",
     children: "Read how the indigo is made.",
     action: (
-      <Link external variant="primary" href="https://example.com">
+      <Link external variant="underline" href="https://example.com">
         Full story
       </Link>
     ),

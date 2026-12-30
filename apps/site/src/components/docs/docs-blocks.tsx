@@ -84,7 +84,7 @@ function Releases() {
       <p className="mt-8 text-xs text-subtle">
         <Link
           external
-          variant="none"
+          variant="plain"
           href={`${GITHUB_URL}/releases`}
           externalIcon={null}
           className="underline-offset-4 transition-colors hover:text-heading hover:underline"

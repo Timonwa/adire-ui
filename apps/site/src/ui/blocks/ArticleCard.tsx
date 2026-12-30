@@ -49,7 +49,7 @@ export function ArticleCard({
           {/* The whole card is the link's target, through this overlay. */}
           <Link
             href={href}
-            variant="none"
+            variant="plain"
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {title}

@@ -45,7 +45,7 @@ export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
         <p className="mt-2 text-sm">
           <Link
             external
-            variant="primary"
+            variant="underline"
             href={getThemePreviewUrl(theme.name)}
           >
             Open full preview

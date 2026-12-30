@@ -69,7 +69,7 @@ export function Footer() {
                   {link.external ? (
                     <Link
                       external
-                      variant="none"
+                      variant="plain"
                       href={link.href}
                       externalIcon={null}
                       className={FOOTER_LINK}
@@ -92,7 +92,7 @@ export function Footer() {
           © {new Date().getFullYear()} {SITE_NAME}. Released under the{" "}
           <Link
             external
-            variant="none"
+            variant="plain"
             href={LICENSE_URL}
             externalIcon={null}
             className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
@@ -110,7 +110,7 @@ export function Footer() {
             by{" "}
             <Link
               external
-              variant="none"
+              variant="plain"
               href={AUTHOR_URL}
               externalIcon={null}
               className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"

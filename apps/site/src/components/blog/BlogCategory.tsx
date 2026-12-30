@@ -16,7 +16,7 @@ export function CategoryBadge({
 }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <Link href={`/blog/category/${category}`} variant="none">
+      <Link href={`/blog/category/${category}`} variant="plain">
         <Badge tone={BLOG_CATEGORY_TONES[category]} variant="soft" size="sm">
           {category}
         </Badge>

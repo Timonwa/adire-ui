@@ -10,7 +10,7 @@ export default function PricingLink() {
   return (
     <p>
       Indigo cloth is sold by the length. See the{" "}
-      <Link href="#" variant="primary">
+      <Link href="#" variant="underline">
         price list
       </Link>{" "}
       for each pattern.
@@ -34,7 +34,7 @@ import { Link } from "@/ui/base/link";
 Pass the address as `href` and the link text as `children`:
 
 ```tsx
-<Link href="/patterns" variant="primary">
+<Link href="/patterns" variant="underline">
   See the patterns
 </Link>
 ```
@@ -57,9 +57,8 @@ Use Link to go to another page: inside a sentence, in a menu you style yourself,
 
 `variant` sets how the link looks:
 
-- `primary` colors the link and underlines it.
-- `secondary` does the same in your theme's secondary color.
-- `none`, the default, adds no classes, so the link looks like the text around it.
+- `plain`, the default, adds no classes, so the link looks like the text around it.
+- `underline` gives it your theme's link color and an underline.
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
@@ -67,13 +66,10 @@ import { Link } from "@/ui/base/link";
 export default function Variants() {
   return (
     <div className="flex gap-6">
-      <Link href="#" variant="primary">
+      <Link href="#" variant="underline">
         Primary
       </Link>
-      <Link href="#" variant="secondary">
-        Secondary
-      </Link>
-      <Link href="#" variant="none">
+      <Link href="#" variant="plain">
         None
       </Link>
     </div>
@@ -81,17 +77,11 @@ export default function Variants() {
 }
 ```
 
-Use `primary` or `secondary` for a link inside a paragraph. The underline shows where the link is, so the reader doesn't have to tell it apart by color. On hover, the color deepens and the underline thickens.
+Use `underline` for a link inside a paragraph. The underline shows where the link is, so the reader doesn't have to tell it apart by color. On hover, the color deepens and the underline thickens.
 
-### Change the underline
+### Underline a link on hover
 
-`underline` decides when the link is underlined:
-
-- `always` keeps the underline on.
-- `hover` shows it only while the pointer is over the link.
-- `none` removes it.
-
-Without `underline`, a `primary` or `secondary` link is always underlined. Keep it that way for links inside a paragraph. Use `hover` or `none` only for a group of links that's clearly a set, such as a footer menu:
+In a group that's clearly a set of links, such as a footer menu, the reader doesn't need an underline to find each one. Use a `plain` link and add the underline on hover with `className`:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
@@ -101,12 +91,12 @@ export default function FooterLinks() {
     <nav aria-label="Footer">
       <ul className="flex gap-6">
         <li>
-          <Link href="#" variant="primary" underline="hover">
+          <Link href="#" className="hover:underline">
             Dyers
           </Link>
         </li>
         <li>
-          <Link href="#" variant="primary" underline="hover">
+          <Link href="#" className="hover:underline">
             Market days
           </Link>
         </li>
@@ -118,7 +108,7 @@ export default function FooterLinks() {
 
 ### Style a link yourself
 
-For a link with a look of its own, such as an item in your app's main menu, leave `variant` as `none` and pass your classes as `className`:
+For a link with a look of its own, such as an item in your app's main menu, leave `variant` as `plain` and pass your classes as `className`:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
@@ -150,7 +140,7 @@ export default function NavigationLinks() {
 
 ### Mark the current page
 
-In a menu, mark the link to the page the reader is on with `aria-current="page"`. Screen readers then say "current page" after its name. On screen, a `primary` or `secondary` link drops its underline and takes your theme's heading color in a heavier weight.
+In a menu, mark the link to the page the reader is on with `aria-current="page"`. Screen readers then say "current page" after its name. On screen, an `underline` link drops its underline and takes your theme's heading color in a heavier weight.
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
@@ -160,12 +150,12 @@ export default function MarketLinks() {
     <nav aria-label="Markets">
       <ul className="flex gap-6">
         <li>
-          <Link href="#" variant="primary">
+          <Link href="#" variant="underline">
             Abeokuta
           </Link>
         </li>
         <li>
-          <Link href="#" variant="primary" aria-current="page">
+          <Link href="#" variant="underline" aria-current="page">
             Lagos
           </Link>
         </li>
@@ -175,7 +165,7 @@ export default function MarketLinks() {
 }
 ```
 
-A `none` link with your own classes doesn't change its look. Give it one with Tailwind CSS's `aria-current` variant, such as `aria-[current=page]:font-semibold`.
+A `plain` link with your own classes doesn't change its look. Give it one with Tailwind CSS's `aria-current` variant, such as `aria-[current=page]:font-semibold`.
 
 ### Disable a link
 
@@ -186,7 +176,7 @@ import { Link } from "@/ui/base/link";
 
 export default function ComingSoon() {
   return (
-    <Link href="#" variant="primary" disabled>
+    <Link href="#" variant="underline" disabled>
       Night market
     </Link>
   );
@@ -206,7 +196,7 @@ export default function SupplierLink() {
   return (
     <p>
       We buy our indigo from{" "}
-      <Link href="https://example.com/indigo" external variant="primary">
+      <Link href="https://example.com/indigo" external variant="underline">
         the growers&apos; cooperative
       </Link>
       .
@@ -242,12 +232,12 @@ export default function SupplierList() {
       </h3>
       <ul className="mt-2 grid gap-1">
         <li>
-          <Link href="#" external externalIcon={null} variant="primary">
+          <Link href="#" external externalIcon={null} variant="underline">
             Indigo growers
           </Link>
         </li>
         <li>
-          <Link href="#" external externalIcon={null} variant="primary">
+          <Link href="#" external externalIcon={null} variant="underline">
             Cotton weavers
           </Link>
         </li>
@@ -280,7 +270,7 @@ import { Link } from "@/ui/base/link";
 
 export default function DownloadLink() {
   return (
-    <Link href="#" as="a" download variant="primary">
+    <Link href="#" as="a" download variant="underline">
       Download the pattern book
     </Link>
   );
@@ -303,7 +293,7 @@ export default function RightToLeft() {
     <div dir="rtl" lang="ar" className="grid max-w-prose gap-2">
       <p>
         يُباع قماش النيلي بالطول. راجع{" "}
-        <Link href="#" variant="primary">
+        <Link href="#" variant="underline">
           قائمة الأسعار
         </Link>{" "}
         لكل نقش.
@@ -313,7 +303,7 @@ export default function RightToLeft() {
           href="#"
           external
           newTabLabel="(يفتح في علامة تبويب جديدة)"
-          variant="primary"
+          variant="underline"
         >
           اقرأ دليل صبغ النيلة
         </Link>
@@ -327,13 +317,13 @@ export function English() {
     <div className="grid max-w-prose gap-2">
       <p>
         Indigo cloth is sold by the length. See the{" "}
-        <Link href="#" variant="primary">
+        <Link href="#" variant="underline">
           price list
         </Link>{" "}
         for each pattern.
       </p>
       <p>
-        <Link href="#" external variant="primary">
+        <Link href="#" external variant="underline">
           Read the indigo dye guide
         </Link>
       </p>
@@ -348,15 +338,15 @@ Link handles these, on top of what [Accessibility](/docs/guides/accessibility) c
 
 - It renders an `<a>` with an `href`, or your router's link, which renders one. The browser gives it its role, focus and keys, and the reader can open it in a new tab.
 - `href` is required, so Link is never an anchor without an address, which the keyboard would skip.
-- `primary` and `secondary` underline the link, so it isn't shown by color alone. On the current page's link, a heavier weight does the same job.
+- `underline` underlines the link, so it isn't shown by color alone. On the current page's link, a heavier weight does the same job.
 - With `external`, the new-tab note is part of the link's name, and the arrow is hidden from screen readers. `rel="noopener noreferrer"` stops the other site from reaching your page through `window.opener`.
 - With `disabled`, the `<span>` has the link role and `aria-disabled`.
 - The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
-- [`adire-ui theme check`](/docs/cli/theme#check-your-themes) checks the `--link` and `--link-secondary` colors and their hovers against the page background, in light and dark.
+- [`adire-ui theme check`](/docs/cli/theme#check-your-themes) checks the `--link` color and its hover against the page background, in light and dark.
 
 Your part:
 
-- Use `primary` or `secondary` for a link inside a paragraph, and keep its underline.
+- Use `underline` for a link inside a paragraph.
 - Write link text that says where the link goes, such as "See the price list", not "Click here".
 - Set `external` on a link to another site. The reader then knows it opens a new tab.
 - Set `aria-current="page"` on the link to the page the reader is on.
@@ -373,10 +363,10 @@ These keys come from the browser:
 
 ## Styling
 
-`className` adds your classes after the variant's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes a `primary` link bold:
+`className` adds your classes after the variant's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes an `underline` link bold:
 
 ```tsx
-<Link href="/patterns" variant="primary" className="font-semibold">
+<Link href="/patterns" variant="underline" className="font-semibold">
   See the patterns
 </Link>
 ```
@@ -403,16 +393,14 @@ Link is your own file in `ui/base/link.tsx`, so you can also edit it directly. T
 
 ### Tokens
 
-Link reads these tokens from your [theme](/docs/theming/themes) when `variant` is `primary` or `secondary`. A `none` link reads only `--border-focus`. The [Token reference](/docs/theming/tokens) lists every token.
+Link reads these tokens from your [theme](/docs/theming/themes) when `variant` is `underline`. A `plain` link reads only `--border-focus`. The [Token reference](/docs/theming/tokens) lists every token.
 
-| Token                    | Used for                                        |
-| ------------------------ | ----------------------------------------------- |
-| `--link`                 | The `primary` text and its underline            |
-| `--link-hover`           | The `primary` text and its underline on hover   |
-| `--link-secondary`       | The `secondary` text and its underline          |
-| `--link-secondary-hover` | The `secondary` text and its underline on hover |
-| `--heading`              | The current page's link, with `aria-current`    |
-| `--border-focus`         | The focus ring                                  |
+| Token            | Used for                                     |
+| ---------------- | -------------------------------------------- |
+| `--link`         | The `underline` text and its line            |
+| `--link-hover`   | The `underline` text and its line on hover   |
+| `--heading`      | The current page's link, with `aria-current` |
+| `--border-focus` | The focus ring                               |
 
 ### Types and exports
 

@@ -163,14 +163,12 @@
       "outline"
     ],
     "LINK_VARIANTS": [
-      "none",
-      "primary",
-      "secondary"
+      "plain",
+      "underline"
     ],
     "LinkVariant": [
-      "primary",
-      "secondary",
-      "none"
+      "plain",
+      "underline"
     ]
   }
 }

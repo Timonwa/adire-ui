@@ -1715,14 +1715,6 @@
       },
       "hover": {
         "$value": "{light.accent.strong}"
-      },
-      "secondary": {
-        "base": {
-          "$value": "{light.color.secondary.700}"
-        },
-        "hover": {
-          "$value": "{light.secondary.strong}"
-        }
       }
     },
     "nav": {
@@ -4212,14 +4204,6 @@
       },
       "hover": {
         "$value": "{dark.accent.strong}"
-      },
-      "secondary": {
-        "base": {
-          "$value": "{dark.secondary.base}"
-        },
-        "hover": {
-          "$value": "{dark.secondary.strong}"
-        }
       }
     },
     "nav": {
@@ -6679,14 +6663,6 @@
       },
       "hover": {
         "$value": "{light-high-contrast.accent.strong}"
-      },
-      "secondary": {
-        "base": {
-          "$value": "{light-high-contrast.secondary.base}"
-        },
-        "hover": {
-          "$value": "{light-high-contrast.secondary.strong}"
-        }
       }
     },
     "nav": {
@@ -9176,14 +9152,6 @@
       },
       "hover": {
         "$value": "{dark-high-contrast.accent.strong}"
-      },
-      "secondary": {
-        "base": {
-          "$value": "{dark-high-contrast.secondary.base}"
-        },
-        "hover": {
-          "$value": "{dark-high-contrast.secondary.strong}"
-        }
       }
     },
     "nav": {

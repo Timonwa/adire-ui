@@ -6,11 +6,11 @@ export function AiTip() {
   return (
     <PageTip label="AI tip">
       Building with an AI tool? Connect the{" "}
-      <Link href="/docs/get-started/mcp-server" variant="none">
+      <Link href="/docs/get-started/mcp-server" variant="plain">
         MCP server
       </Link>{" "}
       or add the{" "}
-      <Link href="/docs/get-started/ai-tools" variant="none">
+      <Link href="/docs/get-started/ai-tools" variant="plain">
         agent skill
       </Link>
       .

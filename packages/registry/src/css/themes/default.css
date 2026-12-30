@@ -299,8 +299,6 @@
   --disabled: var(--color-base-400);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--color-secondary-800);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -463,8 +461,6 @@
   --disabled: var(--color-base-700);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--secondary);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -576,8 +572,6 @@
     --disabled: var(--color-base-700);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
 
     /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 			   two components can never drift to different grays. */
@@ -697,8 +691,6 @@
     --info-text: var(--color-info-950);
     --link: var(--color-primary-900);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -731,8 +723,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -770,8 +760,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -815,8 +803,6 @@
   --color-on-danger: var(--on-danger);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
-  --color-link-secondary: var(--link-secondary);
-  --color-link-secondary-hover: var(--link-secondary-hover);
   --color-nav-item: var(--nav-item);
   --color-nav-item-hover: var(--nav-item-hover);
   --color-nav-item-current: var(--nav-item-current);
