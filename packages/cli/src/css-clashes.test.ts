@@ -47,6 +47,21 @@ body { margin: 0; --icon: url(data:image/png;color:red); }`),
     ]);
   });
 
+  it("names the theme's utility variables set again in @theme, and leaves the app's own", () => {
+    const css = `@theme inline { --color-accent: var(--brand); --color-stall: red; }`;
+    expect(findCssClashes(css, "app.css", new Set(["--color-accent"]))).toEqual(
+      ["Remove --color-accent from app.css; it replaces your theme's."],
+    );
+  });
+
+  it("names the page's colors in @layer base, and no other element there", () => {
+    const css = `@layer base { * { margin: 0; } a { color: red; } body { @apply bg-background text-foreground; } }
+@layer components { body { color: red; } }`;
+    expect(findCssClashes(css, "app.css", VARIABLES)).toEqual([
+      "Remove the page's background and color from app.css; they replace your theme's.",
+    ]);
+  });
+
   it("asks to move element rules into a layer, where a component's classes win", () => {
     expect(find(`a { color: blue; }\na:hover { color: red; }`)).toEqual([
       "Move the a and a:hover rules in src/index.css into @layer base { }; outside a layer, they override Adire UI's classes.",

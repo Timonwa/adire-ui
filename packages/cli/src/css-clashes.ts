@@ -5,6 +5,8 @@ import { stripComments } from "./contrast.js";
 
 interface Rule {
   selectors: string[];
+  /** In `@layer base`, where only a rule for the same element as Adire UI's own beats it. */
+  isBase: boolean;
   declarations: { property: string; value: string }[];
 }
 
@@ -12,10 +14,10 @@ interface Rule {
 const SKIPPED_AT_RULES =
   /^@(layer|theme|utility|custom-variant|plugin|config|source|keyframes|font-face|property|counter-style|page)\b/;
 
-/** The style rules outside any layer, each with what it declares, media queries inside or around it included. */
-function readUnlayeredRules(css: string): Rule[] {
+/** The style rules that can beat Adire UI's, each with what it declares, media queries inside or around it included. */
+function readRules(css: string): Rule[] {
   const rules: Rule[] = [];
-  const stack: { skip: boolean; rule: Rule | null }[] = [];
+  const stack: { skip: boolean; isBase: boolean; rule: Rule | null }[] = [];
   let text = "";
   let quote: string | null = null;
   let parens = 0;
@@ -43,20 +45,29 @@ function readUnlayeredRules(css: string): Rule[] {
     } else if (char === "{") {
       const opener = text.trim();
       const parent = top();
-      if (parent?.skip || SKIPPED_AT_RULES.test(opener)) {
-        stack.push({ skip: true, rule: null });
+      const isBase = parent?.isBase ?? false;
+      if (!parent && /^@layer\s+base$/.test(opener)) {
+        stack.push({ skip: false, isBase: true, rule: null });
+      } else if (!parent && /^@theme\b/.test(opener)) {
+        /* Tailwind CSS keeps the last value of each name, whichever @theme block sets it. */
+        const rule = { selectors: ["@theme"], isBase, declarations: [] };
+        rules.push(rule);
+        stack.push({ skip: false, isBase, rule });
+      } else if (parent?.skip || SKIPPED_AT_RULES.test(opener)) {
+        stack.push({ skip: true, isBase, rule: null });
       } else if (opener.startsWith("@")) {
-        stack.push({ skip: false, rule: parent?.rule ?? null });
+        stack.push({ skip: false, isBase, rule: parent?.rule ?? null });
       } else if (parent?.rule) {
         /* A nested selector styles something else, so it isn't the outer rule's. */
-        stack.push({ skip: true, rule: null });
+        stack.push({ skip: true, isBase, rule: null });
       } else {
         const rule = {
           selectors: opener.split(",").map((selector) => selector.trim()),
+          isBase,
           declarations: [],
         };
         rules.push(rule);
-        stack.push({ skip: false, rule });
+        stack.push({ skip: false, isBase, rule });
       }
       text = "";
     } else if (char === "}") {
@@ -74,6 +85,10 @@ function readUnlayeredRules(css: string): Rule[] {
 const ROOT = /^(:root|html|\.dark|\.light|\[data-[\w-]+(=[^\]]+)?\])+$/;
 const PAGE = /^(:root|html|body)$/;
 const ELEMENT = /^[a-z][a-z0-9]*(:{1,2}[a-z-]+)*$/;
+
+/* The names Adire UI's theme sets in its own @theme, which the app's beats; it sets the rest on :root,
+   which beats @theme. Fonts are left out, because @theme is where an app sets its own. */
+const THEME_UTILITY = /^--(color|radius|text|shadow)-/;
 
 const PAGE_PROPERTIES = new Map([
   ["background", "background"],
@@ -118,10 +133,18 @@ export function findCssClashes(
   const variables = new Set<string>();
   const page = new Set<string>();
   const elements = new Set<string>();
-  for (const { selectors, declarations } of readUnlayeredRules(css)) {
-    if (selectors.some((selector) => ROOT.test(selector)))
+  for (const { selectors, isBase, declarations } of readRules(css)) {
+    const isTheme = selectors.includes("@theme");
+    if (
+      isTheme ||
+      (!isBase && selectors.some((selector) => ROOT.test(selector)))
+    )
       for (const { property } of declarations)
-        if (themeVariables.has(property)) variables.add(property);
+        if (
+          themeVariables.has(property) &&
+          (!isTheme || THEME_UTILITY.test(property))
+        )
+          variables.add(property);
     if (selectors.some((selector) => PAGE.test(selector)))
       for (const { property, value } of declarations) {
         /* Read from a theme variable, it follows the theme. */
@@ -133,6 +156,7 @@ export function findCssClashes(
             : [PAGE_PROPERTIES.get(property)];
         for (const name of set) if (name) page.add(name);
       }
+    if (isBase) continue;
     for (const selector of selectors) {
       const isReset =
         selector === "*" &&
