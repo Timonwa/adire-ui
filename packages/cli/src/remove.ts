@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange } from "./init.js";
+import { MODE_ITEM } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
@@ -19,12 +20,14 @@ export interface RemoveOptions {
   registry?: string;
   yes?: boolean;
   dryRun?: boolean;
+  /** With `yes`: delete the files you edited too. */
+  deleteEdited?: boolean;
 }
 
 class RemoveError extends Error {}
 
 /* Styles and themes are Adire UI's setup, not components; removing them would break every component. */
-const SETUP = new Set(["css"]);
+const SETUP = new Set(["css", MODE_ITEM]);
 
 /**
  * Removes items and the files adire-ui.json records for them, so an item the registry has
@@ -61,9 +64,10 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: config.registry, root },
   );
 
   const removing = new Set(options.items.map(recordedName));
@@ -140,6 +144,11 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     `Delete:\n${deletable.map((file) => `  ${file.path}${file.edited ? " (edited by you)" : ""}`).join("\n") || "  nothing: every file is still needed"}`,
   );
   if (options.dryRun) return 0;
+  if (options.yes && edited.length > 0 && !options.deleteEdited) {
+    throw new RemoveError(
+      "Nothing was deleted, because some of these files have your edits. To delete them too, add --delete-edited.",
+    );
+  }
   if (!options.yes) {
     if (!io.interactive)
       throw new RemoveError(

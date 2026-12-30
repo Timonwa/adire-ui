@@ -224,6 +224,44 @@ describe("runUpdate", () => {
     expect(read(root, BUTTON)).toBe(BUTTON_2);
   });
 
+  it("replaces only the named items with --overwrite, not the ones they depend on", async () => {
+    const root = await app();
+    const CN = "src/lib/utils/cn.ts";
+    writeFileSync(join(root, BUTTON), "mine\n");
+    writeFileSync(join(root, CN), "my cn\n");
+    await runUpdate(
+      {
+        cwd: root,
+        registry: v2,
+        items: ["button"],
+        yes: true,
+        overwrite: true,
+        install: () => true,
+        releaseRegistry: () => null,
+      },
+      io().io,
+    );
+    expect(read(root, BUTTON)).toBe(BUTTON_2);
+    expect(read(root, CN)).toBe("my cn\n");
+  });
+
+  it("asks before recording new versions when no file changes", async () => {
+    const root = await app();
+    const out = io();
+    const run = (value: Io) =>
+      runUpdate(
+        { cwd: root, registry: v2, items: ["cn"], install: () => true },
+        value,
+      );
+    expect(await run({ ...out.io, confirm: async () => false })).toBe(1);
+    expect(out.logs.join("\n")).toContain("adire-ui.json");
+    expect(readConfig(root)?.installed.cn?.version).toBe("0.1.0");
+    expect(await run({ ...out.io, interactive: false })).toBe(1);
+    expect(readConfig(root)?.installed.cn?.version).toBe("0.1.0");
+    expect(await run(out.io)).toBe(0);
+    expect(readConfig(root)?.installed.cn?.version).toBe("0.2.0");
+  });
+
   it("says when everything is up to date", async () => {
     const root = await app();
     await update(root);
@@ -262,7 +300,7 @@ describe("dropped and moved items", () => {
     expect(existsSync(join(root, "src/lib/utils/cn.ts"))).toBe(true);
   });
 
-  const addMoved = (root: string, overwrite = false) => {
+  const addMoved = (root: string) => {
     const out = io();
     return runAdd(
       {
@@ -271,7 +309,6 @@ describe("dropped and moved items", () => {
         items: ["button"],
         yes: true,
         install: () => true,
-        ...(overwrite ? { overwrite: true } : {}),
       },
       out.io,
     ).then(() => out.logs.join("\n"));
@@ -346,7 +383,9 @@ describe("dropped and moved items", () => {
     writeFileSync(join(root, BUTTON), "mine\n");
     const logs = await updateMoved(root);
     expect(read(root, BUTTON)).toBe("mine\n");
-    expect(logs).toContain(`${BUTTON}: has your edits; --overwrite deletes it`);
+    expect(logs).toContain(
+      `${BUTTON}: has your edits; npx adire-ui update button --overwrite deletes it`,
+    );
     await updateMoved(root, true);
     expect(existsSync(join(root, BUTTON))).toBe(false);
   });

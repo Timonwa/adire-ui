@@ -34,6 +34,7 @@ import {
   fetchIndex,
   fetchItem,
   resolveItems,
+  isUrl,
 } from "./registry.js";
 import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
 import { PresetError, decodePreset, type Preset } from "./preset.js";
@@ -105,11 +106,17 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const layout = await chooseLayout(project, io);
   const existing = readConfig(layout.root);
   const stylesheet = await chooseStylesheet(project, layout, existing, io);
-  const givenRegistry =
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing?.registry;
-  const registry = await chooseRegistry(givenRegistry, options.cwd, (message) =>
-    io.log(message),
+  const registry = await chooseRegistry(
+    options.registry,
+    options.cwd,
+    (message) => io.log(message),
+    { registry: existing?.registry, root: layout.root },
   );
+  /* ADIRE_UI_REGISTRY is for one run, so only --registry is saved; a folder by its path from adire-ui.json, so it holds on a teammate's machine. */
+  const savedRegistry =
+    options.registry === undefined || isUrl(registry)
+      ? (options.registry ?? existing?.registry)
+      : toPosix(relative(layout.root, registry)) || ".";
 
   const index = await fetchIndex(registry);
   const themes = index.items
@@ -133,7 +140,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire-ui"))),
     ui: layout.ui,
     lib: layout.lib,
-    ...(givenRegistry === undefined ? {} : { registry }),
+    ...(savedRegistry === undefined ? {} : { registry: savedRegistry }),
     installed: { ...existing?.installed },
   };
   /* Dark mode is set up in the app the command runs in; from the UI package or the root there's no app to edit. */
@@ -152,6 +159,9 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const plan = planInstall(items, layout.root, config, {
     version: index.version ?? "unreleased",
     overwrite: options.overwrite,
+    ...(appDir && modeItem === "adire-ui-mode"
+      ? { publicDir: toPosix(relative(layout.root, join(appDir, "public"))) }
+      : {}),
   });
   Object.assign(config.installed, plan.installed);
   planProjectEdits(layout, config, stylesheet, pending);
@@ -169,8 +179,6 @@ async function init(options: InitOptions, io: Io): Promise<number> {
         appDir,
         project.framework,
         `${config.ui.import}/base/theme-mode-script`,
-        items.find((item) => item.name === "adire-ui-mode")?.files[0]
-          ?.content ?? null,
         (path) => pending.read(path),
       )
     : {
@@ -564,7 +572,7 @@ export function describePlan(plan: InstallPlan, root: string, io: Io): void {
   );
   list("Delete (no longer part of Adire UI)", plan.deletes.map(show));
   list(
-    "Keep (yours differs from Adire UI's; --overwrite replaces it)",
+    "Keep (yours differs from Adire UI's)",
     plan.conflicts.map((c) => show(c.path)),
   );
   list(

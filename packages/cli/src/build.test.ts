@@ -89,13 +89,52 @@ describe("buildRegistry", () => {
   it("removes items deleted since the last build, but leaves other builds' folders", () => {
     const root = makeRegistry({
       ...sources,
-      "registry.json": manifest([item("button")]),
-      "r/removed.json": "{}",
+      "registry.json": manifest([
+        item("button"),
+        item("removed", {
+          files: [{ path: "src/base/button.tsx", type: "registry:ui" }],
+        }),
+      ]),
       "r/firebase/table.json": "{}",
+      "r/notes.json": "mine",
     });
     buildRegistry({ root, manifest: "registry.json", output: "r" });
+    expect(existsSync(join(root, "r/removed.json"))).toBe(true);
+    writeFileSync(join(root, "registry.json"), manifest([item("button")]));
+    buildRegistry({ root, manifest: "registry.json", output: "r" });
     expect(existsSync(join(root, "r/removed.json"))).toBe(false);
+    expect(existsSync(join(root, "r/button.json"))).toBe(true);
     expect(existsSync(join(root, "r/firebase/table.json"))).toBe(true);
+    /* A file no build wrote stays. */
+    expect(readFileSync(join(root, "r/notes.json"), "utf8")).toBe("mine");
+  });
+
+  it("refuses a folder that holds the manifest or a package.json, and leaves it alone", () => {
+    const files = {
+      ...sources,
+      "registry.json": manifest([item("button")]),
+      "package.json": "{}",
+      "tsconfig.json": "{}",
+      "app/package.json": "{}",
+    };
+    const root = makeRegistry(files);
+    for (const output of [".", "./", "app"]) {
+      expect(() =>
+        buildRegistry({ root, manifest: "registry.json", output }),
+      ).toThrow("holds your project's own files");
+    }
+    for (const [path, content] of Object.entries(files))
+      expect(readFileSync(join(root, path), "utf8")).toBe(content);
+    expect(existsSync(join(root, "button.json"))).toBe(false);
+
+    /* The manifest's folder is refused even with no package.json beside it. */
+    const bare = makeRegistry({
+      ...sources,
+      "registry.json": manifest([item("button")]),
+    });
+    expect(() =>
+      buildRegistry({ root: bare, manifest: "registry.json", output: "." }),
+    ).toThrow("holds your project's own files");
   });
 
   it("records the version of the package.json nearest the manifest", () => {

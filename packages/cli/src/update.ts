@@ -8,7 +8,7 @@ import {
   configChange,
   describePlan,
 } from "./init.js";
-import { contentFor, planInstall, targetFor } from "./install.js";
+import { contentFor, planInstall, targetsFor } from "./install.js";
 import type { InstallCommand } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
@@ -62,9 +62,10 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: existing.registry, root },
   );
   const version = (await fetchIndex(registry)).version ?? "unreleased";
   const names =
@@ -104,7 +105,8 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
 
   const plan = planInstall(items, root, existing, {
     version,
-    overwrite: options.overwrite,
+    /* Only the items asked for: one they depend on keeps your edits. */
+    overwrite: options.overwrite === true && new Set(names),
     upgrade: true,
     bases,
   });
@@ -113,20 +115,16 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     installed: { ...existing.installed, ...plan.installed },
   };
   const configWrite = configChange(root, config);
-  const nothingToDo =
+  if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
+  if (
     plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
-    plan.dependencies.length === 0;
-  if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
-
-  if (nothingToDo) {
-    if (plan.conflicts.length > 0 || plan.leftovers.length > 0) {
-      describePlan(plan, options.cwd, io);
-      io.log(KEPT_NOTE);
-    } else io.log(`Everything is up to date with Adire UI ${version}.`);
-    if (configWrite.content !== configWrite.before && !options.dryRun) {
-      applyWrites([configWrite]);
-    }
+    plan.dependencies.length === 0
+  ) {
+    describePlan(plan, options.cwd, io);
+    if (plan.conflicts.length > 0) io.log(KEPT_NOTE);
+    else if (plan.leftovers.length === 0)
+      io.log(`Everything is up to date with Adire UI ${version}.`);
     return 0;
   }
 
@@ -179,17 +177,17 @@ async function findBases(
     const name = recordedName(item.id);
     const record = config.installed[name];
     if (!record) continue;
-    const edited = item.files.some((file) => {
-      const target = targetFor(file.path, config);
-      if (target === null) return false;
-      const path = join(root, target);
-      if (!existsSync(path)) return false;
-      const local = readFileSync(path, "utf8");
-      return (
-        local !== contentFor(file, config) &&
-        hashContent(local) !== record.files[target]
-      );
-    });
+    const edited = item.files.some((file) =>
+      targetsFor(file.path, config).some((target) => {
+        const path = join(root, target);
+        if (!existsSync(path)) return false;
+        const local = readFileSync(path, "utf8");
+        return (
+          local !== contentFor(file, config) &&
+          hashContent(local) !== record.files[target]
+        );
+      }),
+    );
     if (!edited) continue;
     /* A release never changes, so an item already at this release is its own base. */
     let base: FetchedItem | null =
@@ -209,12 +207,12 @@ async function findBases(
     }
     const files: Record<string, string> = {};
     for (const file of base.files) {
-      const target = targetFor(file.path, config);
-      if (target === null) continue;
       const content = contentFor(file, config);
-      const recorded = record.files[target];
-      if (recorded === undefined || recorded === hashContent(content))
-        files[target] = content;
+      for (const target of targetsFor(file.path, config)) {
+        const recorded = record.files[target];
+        if (recorded === undefined || recorded === hashContent(content))
+          files[target] = content;
+      }
     }
     bases[name] = files;
   }

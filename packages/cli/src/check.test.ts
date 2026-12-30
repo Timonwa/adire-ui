@@ -363,7 +363,9 @@ describe("runCheck", () => {
       },
       io,
     );
-    const named = /npx adire-ui add (\S+) --overwrite/.exec(logs[0] ?? "")?.[1];
+    const named = /npx adire-ui update (\S+) --overwrite/.exec(
+      logs[0] ?? "",
+    )?.[1];
     expect(named).toBeDefined();
     expect(ships(named)).toBe(true);
     // A name the manifest lacks fails the same check.

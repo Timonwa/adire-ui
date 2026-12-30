@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { type AdireUiConfig, CONFIG_FILE, readConfig } from "./config.js";
 import { detectProject } from "./detect.js";
 import {
@@ -8,7 +8,7 @@ import {
   configChange,
   describePlan,
 } from "./init.js";
-import { planInstall } from "./install.js";
+import { type KeptFile, planInstall } from "./install.js";
 import {
   getInstallCommand,
   type InstallCommand,
@@ -19,6 +19,7 @@ import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
   RegistryError,
+  recordedName,
   fetchIndex,
   resolveItems,
   toItemId,
@@ -30,7 +31,6 @@ export interface AddOptions {
   registry?: string;
   yes?: boolean;
   dryRun?: boolean;
-  overwrite?: boolean;
   /** Runs the package manager; tests pass their own so nothing is installed. */
   install?: (command: InstallCommand) => boolean;
 }
@@ -84,16 +84,16 @@ async function add(options: AddOptions, io: Io): Promise<number> {
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? existing.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: existing.registry, root },
   );
   const index = await fetchIndex(registry);
   const items = await resolveItems(registry, options.items);
 
   const plan = planInstall(items, root, existing, {
     version: index.version ?? "unreleased",
-    overwrite: options.overwrite,
   });
   const config: AdireUiConfig = {
     ...existing,
@@ -104,24 +104,21 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   if (plan.unplaced.length > 0) {
     io.log(`Skipped (add doesn't install these): ${plan.unplaced.join(", ")}`);
   }
-  const fileWrites = plan.writes.filter((write) => write !== configWrite);
+  const notes = keptNotes(plan.conflicts, root);
   if (
-    fileWrites.length === 0 &&
+    plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
     plan.dependencies.length === 0
   ) {
-    if (plan.conflicts.length > 0 || plan.leftovers.length > 0) {
-      describePlan(plan, options.cwd, io);
-      io.log(UPDATE_NOTE);
-    } else io.log(`Already installed: ${options.items.join(", ")}.`);
-    if (configWrite.content !== configWrite.before && !options.dryRun) {
-      applyWrites([configWrite]);
-    }
+    describePlan(plan, options.cwd, io);
+    for (const note of notes) io.log(note);
+    if (plan.conflicts.length === 0 && plan.leftovers.length === 0)
+      io.log(`Already installed: ${options.items.join(", ")}.`);
     return 0;
   }
 
   describePlan(plan, options.cwd, io);
-  if (plan.conflicts.length > 0) io.log(UPDATE_NOTE);
+  for (const note of notes) io.log(note);
   if (options.dryRun) return 0;
   if (!options.yes) {
     if (!io.interactive) {
@@ -137,18 +134,36 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   if (!installDependencies(root, plan.dependencies, options.install, io))
     return 1;
   const requested = new Set(options.items.map(toItemId));
-  const named = items
+  /* An item whose place your own file holds wasn't added; its note says so. */
+  const blocked = new Set(
+    plan.conflicts.filter((file) => file.isOwn).map((file) => file.item),
+  );
+  const added = items.filter((item) => !blocked.has(recordedName(item.id)));
+  const named = added
     .filter((item) => requested.has(item.id))
     .map((item) => item.name);
-  const extra = items.length - named.length;
+  if (named.length === 0) return 0;
+  const extra = added.length - named.length;
   io.log(
     `Added ${named.join(", ")}${extra > 0 ? `, with ${extra} item${extra === 1 ? "" : "s"} ${named.length === 1 ? "it needs" : "they need"}` : ""}.`,
   );
   return 0;
 }
 
-const UPDATE_NOTE =
-  "Kept the files you already have. To update them and keep your edits: npx adire-ui update";
+/* What add left alone, and the command that changes it. */
+function keptNotes(conflicts: KeptFile[], root: string): string[] {
+  const notes = conflicts
+    .filter((file) => file.isOwn)
+    .map(
+      (file) =>
+        `Kept your own ${relative(root, file.path).split(sep).join("/")}, so Adire UI's ${file.item} wasn't installed. To replace yours: npx adire-ui update ${file.item} --overwrite`,
+    );
+  if (conflicts.some((file) => !file.isOwn))
+    notes.push(
+      "Kept the files you already have. To update them and keep your edits: npx adire-ui update",
+    );
+  return notes;
+}
 
 /** Installs the npm packages the items need, saying how to finish by hand when it fails. */
 export function installDependencies(

@@ -71,16 +71,23 @@ export async function latestRelease(): Promise<{
 let latest: ReturnType<typeof latestRelease> | undefined;
 
 /**
- * The registry a command reads: the one it was given (--registry, ADIRE_UI_REGISTRY or
- * adire-ui.json), else the newest release's tag, looked up once per run.
+ * The registry a command reads: the one it was given (--registry, then ADIRE_UI_REGISTRY,
+ * then adire-ui.json), else the newest release's tag, looked up once per run.
  */
 export async function chooseRegistry(
-  given: string | undefined,
+  flag: string | undefined,
   cwd: string,
   notify?: (message: string) => void,
+  saved?: { registry: string | undefined; root: string },
 ): Promise<string> {
-  /* A folder is made absolute, so adire-ui.json means the same from any directory. */
-  if (given !== undefined) return isUrl(given) ? given : resolve(cwd, given);
+  /* A folder is relative to where the command runs, or to adire-ui.json when it's saved there. */
+  const given = flag ?? process.env.ADIRE_UI_REGISTRY;
+  if (given) return isUrl(given) ? given : resolve(cwd, given);
+  if (saved?.registry) {
+    return isUrl(saved.registry)
+      ? saved.registry
+      : resolve(saved.root, saved.registry);
+  }
   latest ??= latestRelease();
   const release = await latest.catch((error: unknown) => {
     latest = undefined;
@@ -167,7 +174,7 @@ function locate(base: string, id: string): string {
     .join("/");
 }
 
-const isUrl = (base: string) => /^https?:\/\//.test(base);
+export const isUrl = (base: string) => /^https?:\/\//.test(base);
 
 /* A registry is a URL, or a folder on disk (a local build, and the tests). */
 async function readJson(location: string): Promise<unknown> {

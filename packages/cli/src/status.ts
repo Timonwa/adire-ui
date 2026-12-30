@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, readConfig } from "./config.js";
-import { contentFor, targetFor } from "./install.js";
+import { contentFor, targetsFor } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
@@ -40,14 +40,14 @@ export function compareItem(
 ): FileStatus[] {
   const files: FileStatus[] = [];
   for (const file of item.files) {
-    const target = targetFor(file.path, config);
-    if (target === null) continue;
-    const path = join(root, target);
-    files.push({
-      path: target.split(sep).join("/"),
-      local: existsSync(path) ? readFileSync(path, "utf8") : null,
-      latest: contentFor(file, config),
-    });
+    for (const target of targetsFor(file.path, config)) {
+      const path = join(root, target);
+      files.push({
+        path: target.split(sep).join("/"),
+        local: existsSync(path) ? readFileSync(path, "utf8") : null,
+        latest: contentFor(file, config),
+      });
+    }
   }
   return files;
 }
@@ -60,9 +60,10 @@ async function load(options: StatusOptions, io: Io) {
       "Adire UI isn't set up here yet. Run npx adire-ui init first.",
     );
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: config.registry, root },
   );
   return { root, config, registry };
 }

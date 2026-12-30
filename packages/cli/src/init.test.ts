@@ -6,8 +6,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, sep } from "node:path";
-import { describe, expect, it } from "vitest";
+import { dirname, isAbsolute, join, relative, sep } from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { buildRegistry } from "./build.js";
 import { readConfig } from "./config.js";
 import { runAdd } from "./add.js";
@@ -15,6 +15,7 @@ import { runInit } from "./init.js";
 import { runRemove } from "./remove.js";
 import { runDiff, runList, unifiedDiff } from "./status.js";
 import { runTheme } from "./theme.js";
+import { runUpdate } from "./update.js";
 import type { InstallCommand } from "./package-manager.js";
 import { planInstall, rewriteImports, targetFor } from "./install.js";
 import type { Io } from "./prompt.js";
@@ -48,6 +49,7 @@ function makeRegistry(): string {
     "src/lib/cn.ts": "export const cn = () => '';\n",
     "src/base/theme-mode-script.tsx":
       "export const ThemeModeScript = () => null;\n",
+    "src/public/adire-ui-mode.js": "/* mode */\n",
     "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
       name: "adire-ui",
@@ -82,6 +84,15 @@ function makeRegistry(): string {
           description: "Sets the mode before paint.",
           files: [
             { path: "src/base/theme-mode-script.tsx", type: "registry:ui" },
+          ],
+        },
+        {
+          name: "adire-ui-mode",
+          type: "registry:item",
+          title: "Mode script file",
+          description: "Sets the mode before paint.",
+          files: [
+            { path: "src/public/adire-ui-mode.js", type: "registry:file" },
           ],
         },
         {
@@ -168,13 +179,85 @@ describe("runInit", () => {
       css: "src/app/adire-ui",
       ui: { dir: "src/ui", import: "@/ui" },
       lib: { dir: "src/lib", import: "@/lib" },
-      registry,
+      registry: relative(app, registry).split(sep).join("/"),
       installed: {
         css: at("0.3.0"),
         "theme-river": at("0.3.0"),
         "theme-mode-script": at("0.3.0"),
       },
     });
+  });
+
+  it("saves --registry so later commands read it from any folder, and never ADIRE_UI_REGISTRY", async () => {
+    const app = nextApp();
+    await runInit({ cwd: app, registry, yes: true }, makeIo().io);
+    expect(isAbsolute(readConfig(app)?.registry ?? "/")).toBe(
+      isAbsolute(relative(app, registry)),
+    );
+    const list = makeIo();
+    expect(await runList({ cwd: join(app, "src/app") }, list.io)).toBe(1);
+    expect(await runList({ cwd: app }, list.io)).toBe(0);
+    expect(list.logs.at(-1)).toContain("up to date");
+
+    vi.stubEnv("ADIRE_UI_REGISTRY", registry);
+    try {
+      const once = nextApp();
+      expect(await runInit({ cwd: once, yes: true }, makeIo().io)).toBe(0);
+      expect(readConfig(once)).not.toBeNull();
+      expect(readConfig(once)).not.toHaveProperty("registry");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("tracks a browser-only app's mode script, and keeps your edits to it", async () => {
+    const MODE = "public/adire-ui-mode.js";
+    const app = nextApp({
+      "package.json": JSON.stringify({
+        dependencies: {
+          vite: "7",
+          react: "19",
+          tailwindcss: "^4",
+          "@tailwindcss/vite": "^4",
+        },
+      }),
+      "index.html": "<html>\n  <head>\n  </head>\n</html>\n",
+    });
+    const init = () => runInit({ cwd: app, registry, yes: true }, makeIo().io);
+    await init();
+    expect(read(app, MODE)).toBe("/* mode */\n");
+    expect(read(app, "index.html")).toContain(
+      `<script src="/adire-ui-mode.js">`,
+    );
+    expect(
+      Object.keys(readConfig(app)?.installed["adire-ui-mode"]?.files ?? {}),
+    ).toEqual([MODE]);
+
+    writeFileSync(join(app, MODE), "/* mine */\n");
+    await init();
+    expect(read(app, MODE)).toBe("/* mine */\n");
+    const list = makeIo();
+    await runList({ cwd: app }, list.io);
+    expect(list.logs[0]).toMatch(/adire-ui-mode\s+0\.3\.0\s+differs/);
+
+    const update = (overwrite: boolean) =>
+      runUpdate(
+        { cwd: app, items: ["adire-ui-mode"], yes: true, overwrite },
+        makeIo().io,
+      );
+    await update(false);
+    expect(read(app, MODE)).toBe("/* mine */\n");
+    await update(true);
+    expect(read(app, MODE)).toBe("/* mode */\n");
+
+    const remove = makeIo();
+    expect(
+      await runRemove(
+        { cwd: app, items: ["adire-ui-mode"], yes: true },
+        remove.io,
+      ),
+    ).toBe(1);
+    expect(existsSync(join(app, MODE))).toBe(true);
   });
 
   it("changes nothing on a second run, and nothing at all on a dry run", async () => {
@@ -443,7 +526,7 @@ describe("runAdd", () => {
     expect(logs.at(-1)).toBe("Added button, with 1 item it needs.");
   });
 
-  it("says so when everything is already installed, and keeps edited files unless overwriting", async () => {
+  it("says so when everything is already installed, and keeps edited files", async () => {
     const app = await setUp();
     const { install } = recordInstalls();
     await runAdd(
@@ -473,8 +556,24 @@ describe("runAdd", () => {
     );
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
     expect(kept.logs.join("\n")).toContain("Kept the files you already have");
+  });
 
+  it("keeps a file of your own in an item's place, and says the item wasn't installed", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    write(app, { "src/ui/base/button.tsx": "my own\n" });
+    const { io, logs } = makeIo();
     await runAdd(
+      { cwd: app, registry, items: ["button"], yes: true, install },
+      io,
+    );
+    expect(read(app, "src/ui/base/button.tsx")).toBe("my own\n");
+    expect(logs.join("\n")).toContain(
+      "Kept your own src/ui/base/button.tsx, so Adire UI's button wasn't installed. To replace yours: npx adire-ui update button --overwrite",
+    );
+    expect(logs.join("\n")).not.toContain("Added button");
+
+    await runUpdate(
       {
         cwd: app,
         registry,
@@ -486,6 +585,23 @@ describe("runAdd", () => {
       makeIo().io,
     );
     expect(read(app, "src/ui/base/button.tsx")).toContain("/* kept */");
+  });
+
+  it("asks before recording an item whose file is already there", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    const add = (io: Io) =>
+      runAdd({ cwd: app, registry, items: ["cn"], install }, io);
+    write(app, { "src/lib/utils/cn.ts": "export const cn = () => '';\n" });
+    write(app, {
+      "package.json": JSON.stringify({
+        dependencies: { next: "16", react: "19", tailwindcss: "^4", clsx: "2" },
+      }),
+    });
+    expect(await add(makeIo({ confirm: false }).io)).toBe(1);
+    expect(readConfig(app)?.installed).not.toHaveProperty("cn");
+    expect(await add(makeIo().io)).toBe(0);
+    expect(readConfig(app)?.installed).toHaveProperty("cn");
   });
 
   it("adds a theme as an exact copy of its file, leaving the active theme alone", async () => {
@@ -748,6 +864,35 @@ describe("runRemove", () => {
     );
     expect(logs[0]).toContain("src/ui/base/button.tsx (edited by you)");
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
+  });
+
+  it("deletes nothing with --yes when a file has your edits, until --delete-edited", async () => {
+    const app = await setUp();
+    writeFileSync(join(app, "src/ui/base/button.tsx"), "mine\n");
+    const remove = (deleteEdited: boolean) => {
+      const { io, logs } = makeIo();
+      return runRemove(
+        {
+          cwd: app,
+          registry,
+          items: ["button", "cn"],
+          yes: true,
+          deleteEdited,
+        },
+        io,
+      ).then((code) => ({ code, logs }));
+    };
+    const stopped = await remove(false);
+    expect(stopped.code).toBe(1);
+    expect(stopped.logs[0]).toContain("button.tsx (edited by you)");
+    expect(stopped.logs[1]).toContain("--delete-edited");
+    expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
+    /* The unedited file named beside it stays too. */
+    expect(existsSync(join(app, "src/lib/utils/cn.ts"))).toBe(true);
+    expect(readConfig(app)?.installed).toHaveProperty("button");
+
+    expect((await remove(true)).code).toBe(0);
+    expect(existsSync(join(app, "src/ui/base/button.tsx"))).toBe(false);
   });
 });
 

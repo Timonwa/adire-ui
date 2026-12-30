@@ -45,7 +45,6 @@ export function planDarkMode(
   appDir: string,
   framework: Framework,
   themeScriptImport: string,
-  modeScript: string | null,
   readFile: (path: string) => string | null = read,
 ): DarkModePlan {
   if (usesModeScriptFile(framework)) {
@@ -54,25 +53,19 @@ export function planDarkMode(
     const tag = `<script src="/${MODE_SCRIPT_FILE}"></script>`;
     const edited =
       html === null ? null : addToHead(html, tag, MODE_SCRIPT_FILE);
-    const scriptPath = join(appDir, "public", MODE_SCRIPT_FILE);
-    const writes: FileChange[] = [];
-    /* The file is written even when the page can't be edited, so the manual step only has to load it. */
-    if (modeScript !== null && readFile(scriptPath) !== modeScript) {
-      writes.push({
-        path: scriptPath,
-        content: modeScript,
-        before: readFile(scriptPath),
-      });
-    }
     if (edited === null || html === null) {
       return {
-        writes,
+        writes: [],
         manual: `Load the mode script first thing in your page's <head>, before your app's own scripts: ${tag}`,
       };
     }
-    if (edited !== html)
-      writes.push({ path: htmlPath, content: edited, before: html });
-    return { writes, manual: null };
+    return {
+      writes:
+        edited === html
+          ? []
+          : [{ path: htmlPath, content: edited, before: html }],
+      manual: null,
+    };
   }
 
   if (framework === "astro")

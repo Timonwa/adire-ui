@@ -155,8 +155,10 @@ async function context(options: McpOptions): Promise<Context> {
   const root = findConfigRoot(options.cwd);
   const config = root ? readConfig(root) : null;
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config?.registry,
-    root ?? options.cwd,
+    options.registry,
+    options.cwd,
+    undefined,
+    { registry: config?.registry, root: root ?? options.cwd },
   );
   return { registry, root, config };
 }

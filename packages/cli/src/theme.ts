@@ -50,9 +50,10 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: config.registry, root },
   );
   const index = await fetchIndex(registry);
   const themes = index.items

@@ -51,7 +51,7 @@ function readRequired(themePath: string): string[] {
   const path = join(dirname(themePath), "..", "theme-variables.json");
   if (!existsSync(path)) {
     throw new CheckError(
-      `${path} is missing. Reinstall Adire UI's css with: npx adire-ui add css --overwrite`,
+      `${path} is missing. Reinstall Adire UI's css with: npx adire-ui update css --overwrite`,
     );
   }
   const value: unknown = JSON.parse(readFileSync(path, "utf8"));
