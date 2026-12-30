@@ -70,10 +70,11 @@ export interface LinkProps extends ComponentProps<"a"> {
   /**
    * Opens the address on another site in a new tab, with `rel="noopener noreferrer"`, an
    * arrow after the text and a note for screen readers. It renders a plain `<a>`, never your router's link.
+   * Pass your own `target` or `rel` to replace either one.
    */
   external?: boolean;
   /**
-   * The note screen readers hear after an external link's text. Pass `""` only when the link text already says it opens a new tab.
+   * The note screen readers hear after an external link's text, left out when your `target` keeps it in the same tab. Pass `""` only when the link text already says it opens a new tab.
    * @default "(opens in new tab)"
    */
   newTabLabel?: string;
@@ -140,6 +141,9 @@ export function Link({
       </span>
     );
   }
+  const { target = external ? "_blank" : undefined } = props;
+  /* Any other name, such as "help", opens a tab of its own too. */
+  const isNewTab = !["_self", "_parent", "_top"].includes(target ?? "_self");
   /* createElement, not JSX: the router comes from context and never changes identity,
 	   but the React Compiler's lint reads `<Component>` here as a component made in render. */
   return createElement(
@@ -148,11 +152,14 @@ export function Link({
       /* The link. */
       "data-slot": "link",
       className: classes,
-      ...(external && { target: "_blank", rel: "noopener noreferrer" }),
+      ...(external && { rel: "noopener noreferrer" }),
       ...props,
+      target,
     },
     children,
-    external && newTabLabel && <span className="sr-only"> {newTabLabel}</span>,
+    external && isNewTab && newTabLabel && (
+      <span className="sr-only"> {newTabLabel}</span>
+    ),
     external && externalIcon && (
       <span
         /* The mark after an external link's text. */

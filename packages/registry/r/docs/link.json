@@ -110,6 +110,12 @@
       "code": "<Link href=\"https://example.com/patterns\" external variant=\"primary\">\n  Pattern archive\n</Link>"
     },
     {
+      "name": "ExternalInTheSameTab",
+      "kind": "example",
+      "description": "Your own `target` and `rel` replace the defaults. A link kept in the same tab drops the new-tab note, since it would no longer be true, and keeps the arrow.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"primary\"\n  target=\"_self\"\n  rel=\"nofollow\"\n>\n  Pattern archive\n</Link>"
+    },
+    {
       "name": "ExternalWithoutIcon",
       "kind": "example",
       "description": "Without the arrow, for a row where every link is external and repeating it turns the mark into noise. The accessible name still says it opens a new tab.",

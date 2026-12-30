@@ -91,6 +91,21 @@ export const External: Story = {
 };
 
 /**
+ * Your own `target` and `rel` replace the defaults. A link kept in the same tab drops the
+ * new-tab note, since it would no longer be true, and keeps the arrow.
+ */
+export const ExternalInTheSameTab: Story = {
+  args: { ...External.args, target: "_self", rel: "nofollow" },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link");
+    await expect(link).toHaveAttribute("target", "_self");
+    await expect(link).toHaveAttribute("rel", "nofollow");
+    await expect(link).not.toHaveAccessibleName(/new tab/);
+    await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
+  },
+};
+
+/**
  * Without the arrow, for a row where every link is external and repeating it turns the
  * mark into noise. The accessible name still says it opens a new tab.
  */

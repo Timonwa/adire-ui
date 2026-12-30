@@ -215,6 +215,18 @@ export default function SupplierLink() {
 }
 ```
 
+### Choose the tab and the referrer
+
+An external link sets `target="_blank"` and `rel="noopener noreferrer"`. Pass your own `target` or `rel` to replace either one. With `target="_self"`, the link opens in the same tab, and screen readers no longer hear the new-tab note:
+
+```tsx
+<Link href="https://example.com/indigo" external target="_self" rel="nofollow">
+  The history of indigo
+</Link>
+```
+
+Your `rel` replaces the whole value. To let the other site see where the reader came from, pass `rel="noopener"`.
+
 ### Hide the arrow in a list of external links
 
 In a list where every link goes to another site, the same arrow after each one adds nothing. `externalIcon={null}` removes it. Screen readers still hear the new-tab note, so say on screen that the links leave your app, such as in the list's heading:
