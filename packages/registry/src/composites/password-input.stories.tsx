@@ -246,10 +246,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field. */
+/** `className` styles the field, here with a line under the text in place of the box. */
 export const CustomClasses: Story = {
   args: {
-    className: "font-mono",
+    className:
+      "rounded-none border-0 border-b-2 border-violet-500 bg-transparent px-0",
   },
 };
 

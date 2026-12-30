@@ -237,9 +237,9 @@ export const WithYourOwnWords: Story = {
   },
 };
 
-/** `className` styles the viewer. Press a photo to see it. */
+/** `className` styles the viewer, here with a violet frame. Press a photo to see it. */
 export const CustomClasses: Story = {
-  args: { className: "font-semibold" },
+  args: { className: "border-8 border-violet-600" },
 };
 
 /** Opening reports the index it opened on, so the caller stays the source of truth. */

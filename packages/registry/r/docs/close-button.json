@@ -133,8 +133,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the button, here with a border.",
-      "code": "<CloseButton className=\"border border-border\" />"
+      "description": "`className` styles the button, here with a filled circle.",
+      "code": "<CloseButton className=\"rounded-full bg-violet-700 text-white hover:bg-violet-800 hover:text-white\" />"
     },
     {
       "name": "KeyboardPresses",

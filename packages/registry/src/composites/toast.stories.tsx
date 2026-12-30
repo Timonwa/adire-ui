@@ -227,9 +227,13 @@ export const TopCenter: Story = {
   },
 };
 
-/** `className` styles the box that holds the toasts, here a wider one. */
+/** `className` styles the box that holds the toasts, here with rounder, tinted toasts. */
 export const CustomClasses: Story = {
-  args: { ...KeptByTheApp.args, className: "max-w-md" },
+  args: {
+    ...KeptByTheApp.args,
+    className:
+      "max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-violet-50 dark:*:data-[slot=toast]:bg-violet-950",
+  },
 };
 
 /** Closing a toast tells the app, which takes it off its list. */

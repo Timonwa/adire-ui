@@ -97,8 +97,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the bar.",
-      "code": "<ActionBar count={2} placement=\"inline\" className=\"max-w-md rounded-full\">\n  <Button>Move to collection</Button>\n</ActionBar>"
+      "description": "`className` styles the bar, here with a floating pill.",
+      "code": "<ActionBar\n  count={2}\n  placement=\"inline\"\n  className=\"max-w-md rounded-full border-2 border-violet-500 ps-6\"\n>\n  <Button>Move to collection</Button>\n</ActionBar>"
     },
     {
       "name": "ActionsClearNeedsOnClear",

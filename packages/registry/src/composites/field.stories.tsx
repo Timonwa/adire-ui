@@ -251,9 +251,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the box around the label, the control and the hints. */
+/** `className` styles the box around the label, the control and the hints, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "max-w-xs rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /**

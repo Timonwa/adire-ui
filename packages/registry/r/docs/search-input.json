@@ -158,8 +158,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field.",
-      "code": "<ControlledSearch label=\"Search\" className=\"rounded-full\" />"
+      "description": "`className` styles the field, here with a tinted pill.",
+      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full border-2 border-violet-500 bg-violet-500/15\"\n/>"
     },
     {
       "name": "NamesTheErrorWithoutAVisibleLabel",

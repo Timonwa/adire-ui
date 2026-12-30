@@ -303,9 +303,11 @@ export const Clearing: Story = {
   },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with your brand's tint and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
-  args: { className: "border-2 border-accent" },
+  args: {
+    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+  },
 };
 
 /**

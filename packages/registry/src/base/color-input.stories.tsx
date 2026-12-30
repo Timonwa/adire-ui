@@ -132,11 +132,13 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "#1f2a6b" },
 };
 
-/** `className` styles the square, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the square, here with a large circle, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full",
-    wrapperClassName: "rounded-md bg-bg-subtle p-3",
+    className:
+      "size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full",
+    wrapperClassName:
+      "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-5",
   },
 };
 

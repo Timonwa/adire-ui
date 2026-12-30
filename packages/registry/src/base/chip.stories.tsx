@@ -205,9 +205,11 @@ export const Toggling: Story = {
   },
 };
 
-/** `className` styles the chip, here with a shadow. */
+/** `className` styles the chip, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2" },
+  args: {
+    className: "border-violet-700 bg-violet-700 px-4 text-white",
+  },
 };
 
 /**

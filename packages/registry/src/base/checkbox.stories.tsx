@@ -210,9 +210,11 @@ export const WithoutAVisibleLabel: Story = {
   },
 };
 
-/** `className` styles the checkbox, here with a line around the box. */
+/** `className` styles the checkbox, here with a tinted panel around it. */
 export const CustomClasses: Story = {
-  args: { className: "ring-2 ring-border" },
+  args: {
+    className: "w-fit rounded-2xl bg-violet-500/15 px-4 py-3",
+  },
 };
 
 /** Without a visible label the description isn't shown, so the box doesn't point at one. */

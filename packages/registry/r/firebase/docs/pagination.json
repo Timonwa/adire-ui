@@ -193,8 +193,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole bar.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the whole bar, here with a rounded tray.",
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  className=\"rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
     },
     {
       "name": "ActionsJumpToTheEnds",

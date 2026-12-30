@@ -191,9 +191,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group. */
+/** `className` styles the group, here with a colored line down its side. */
 export const CustomClasses: Story = {
-  args: { className: "max-w-sm rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "max-w-sm border-s-4 border-violet-500 ps-5",
+  },
 };
 
 /**

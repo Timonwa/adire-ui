@@ -326,9 +326,12 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the bar. */
+/** `className` styles the bar, here with a gradient. */
 export const CustomClasses: Story = {
-  args: { className: "font-semibold tracking-wide" },
+  args: {
+    className:
+      "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white",
+  },
 };
 
 /** An uncontrolled bar hides itself when closed, and reports the close if asked. */

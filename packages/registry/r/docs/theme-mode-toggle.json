@@ -231,8 +231,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the control.",
-      "code": "<ThemeModeToggle className=\"border-2 border-accent\" />"
+      "description": "`className` styles the control, here with a rounded tray.",
+      "code": "<ThemeModeToggle className=\"w-fit rounded-full bg-violet-500/25 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent\" />"
     },
     {
       "name": "NamesAndIdsReachTheControl",

@@ -194,8 +194,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the control, not the tip.",
-      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  className=\"rounded-md bg-bg-subtle p-4\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
+      "description": "`className` styles the box around the control, not the tip, here with a tinted circle around it.",
+      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  className=\"rounded-full bg-violet-500/15 p-3\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "NamesReadTheTipAfterTheControl",

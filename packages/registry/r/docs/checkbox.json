@@ -171,8 +171,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the checkbox, here with a line around the box.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  className=\"ring-2 ring-border\"\n/>"
+      "description": "`className` styles the checkbox, here with a tinted panel around it.",
+      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  className=\"w-fit rounded-2xl bg-violet-500/15 px-4 py-3\"\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",

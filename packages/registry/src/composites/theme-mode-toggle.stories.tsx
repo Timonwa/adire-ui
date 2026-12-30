@@ -286,9 +286,12 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the control. */
+/** `className` styles the control, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "border-2 border-accent" },
+  args: {
+    className:
+      "w-fit rounded-full bg-violet-500/25 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent",
+  },
 };
 
 /** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */

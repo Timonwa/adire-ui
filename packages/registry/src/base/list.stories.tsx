@@ -205,9 +205,12 @@ export const Nested: Story = {
   ),
 };
 
-/** `className` styles the list, here with more space between the items. */
+/** `className` styles the list, here with check marks in place of the dots. */
 export const CustomClasses: Story = {
-  args: { className: "space-y-4" },
+  args: {
+    className:
+      "list-['✓__'] space-y-4 font-medium marker:font-bold marker:text-green-600",
+  },
 };
 
 /**

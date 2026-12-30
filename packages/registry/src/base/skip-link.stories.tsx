@@ -41,9 +41,12 @@ export const WithYourOwnText: Story = {
   args: { children: "Skip to the price list" },
 };
 
-/** `className` styles the link. Press Tab to see it. */
+/** `className` styles the link, here with a colored pill. Press Tab to see it. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-full px-6" },
+  args: {
+    className:
+      "focus:rounded-full focus:bg-violet-700 focus:px-6 focus:text-white",
+  },
 };
 
 /**

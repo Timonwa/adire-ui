@@ -63,9 +63,12 @@ export const FromParts: Story = {
   ),
 };
 
-/** `className` styles the list, here as a box. */
+/** `className` styles the list, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md border border-border p-4" },
+  args: {
+    className:
+      "max-w-md rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /** It's a native `<dl>`, so screen readers read each term with its description. */

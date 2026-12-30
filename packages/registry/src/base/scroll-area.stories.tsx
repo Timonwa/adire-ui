@@ -16,7 +16,7 @@ const meta = {
   component: ScrollArea,
   args: {
     label: "Order history",
-    className: "h-48 w-72",
+    className: "h-48 w-72 rounded-md border border-border",
   },
   argTypes: {
     label: {
@@ -31,7 +31,8 @@ const meta = {
     scrollbar: {
       control: "inline-radio",
       options: [...SCROLL_AREA_SCROLLBARS],
-      description: "How wide the scrollbar is",
+      description:
+        "How wide the scrollbar is: `thin`, or `auto` for the device's usual width",
     },
   },
   render: (args) => (
@@ -51,12 +52,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A list taller than its box, scrolling inside it. */
+/** The box, with a border here to show its edges, and a list taller than it scrolling inside. */
 export const Default: Story = {};
 
 /** A row wider than its box, scrolling sideways. */
 export const Horizontal: Story = {
-  args: { orientation: "horizontal", className: "w-72" },
+  args: {
+    orientation: "horizontal",
+    className: "w-72 rounded-md border border-border",
+  },
   render: (args) => (
     <ScrollArea {...args}>
       <div
@@ -75,7 +79,10 @@ export const Horizontal: Story = {
   ),
 };
 
-/** Each scrollbar: a thin one, or the device's usual one. */
+/**
+ * The two scrollbars differ only in width: `thin`, or `auto` for the device's usual one. A Mac
+ * may hide both until you scroll. The color is your theme's.
+ */
 export const Scrollbars: Story = {
   render: (args) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
@@ -87,7 +94,10 @@ export const Scrollbars: Story = {
             scrollbar={scrollbar}
             label={`Order history, ${scrollbar}`}
           >
-            <ul role="list" style={{ display: "grid", gap: "0.5rem" }}>
+            <ul
+              role="list"
+              style={{ display: "grid", gap: "0.5rem", padding: "0.5rem" }}
+            >
               {ORDERS.map((order) => (
                 <li key={order}>{order}</li>
               ))}
@@ -99,9 +109,12 @@ export const Scrollbars: Story = {
   ),
 };
 
-/** `className` sets the box's size, and styles it. */
+/** `className` sets the box's size, and styles it, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "h-32 w-80 rounded-md border border-border" },
+  args: {
+    className:
+      "h-40 w-80 rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /** It's a named region in the Tab order, and its content scrolls inside it. */

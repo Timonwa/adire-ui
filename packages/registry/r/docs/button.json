@@ -317,7 +317,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
-      "code": "<Button className=\"px-8 tracking-wide uppercase\">Start dyeing</Button>"
+      "code": "<Button className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-8 text-white\">\n  Start dyeing\n</Button>"
     },
     {
       "name": "NamesStayWhileLoading",

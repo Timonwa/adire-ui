@@ -295,9 +295,12 @@ export const TakesTheContainerTone: Story = {
   },
 };
 
-/** `className` styles the button, here with a shadow. */
+/** `className` styles the button, here with a round gradient button. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2" },
+  args: {
+    className:
+      "rounded-full border-0 bg-linear-to-br from-violet-700 to-fuchsia-700 text-white",
+  },
 };
 
 /** An icon-only control is still a button: focusable, and fired by Enter and Space. */

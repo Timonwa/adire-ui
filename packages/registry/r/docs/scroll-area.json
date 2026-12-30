@@ -32,7 +32,7 @@
           ],
           "required": false,
           "default": "\"thin\"",
-          "description": "How wide the scrollbar is"
+          "description": "How wide the scrollbar is: `thin`, or `auto` for the device's usual width"
         }
       ],
       "passesThrough": [
@@ -45,26 +45,26 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A list taller than its box, scrolling inside it.",
-      "code": "<ScrollArea label=\"Order history\" className=\"h-48 w-72\">\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
+      "description": "The box, with a border here to show its edges, and a list taller than it scrolling inside.",
+      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-48 w-72 rounded-md border border-border\"\n>\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "A row wider than its box, scrolling sideways.",
-      "code": "<ScrollArea label=\"Order history\" className=\"w-72\" orientation=\"horizontal\">\n  <div\n    style={{\n      display: \"flex\",\n      gap: \"0.5rem\",\n      padding: \"0.5rem\",\n      width: \"max-content\",\n    }}\n  >\n    {ORDERS.slice(0, 8).map((order) => (\n      <span key={order}>{order}</span>\n    ))}\n  </div>\n</ScrollArea>"
+      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"w-72 rounded-md border border-border\"\n  orientation=\"horizontal\"\n>\n  <div\n    style={{\n      display: \"flex\",\n      gap: \"0.5rem\",\n      padding: \"0.5rem\",\n      width: \"max-content\",\n    }}\n  >\n    {ORDERS.slice(0, 8).map((order) => (\n      <span key={order}>{order}</span>\n    ))}\n  </div>\n</ScrollArea>"
     },
     {
       "name": "Scrollbars",
       "kind": "example",
-      "description": "Each scrollbar: a thin one, or the device's usual one.",
-      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {SCROLL_AREA_SCROLLBARS.map((scrollbar) => (\n    <div key={scrollbar} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{scrollbar}</p>\n      <ScrollArea\n        className=\"h-48 w-72\"\n        scrollbar={scrollbar}\n        label={`Order history, ${scrollbar}`}\n      >\n        <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {ORDERS.map((order) => (\n            <li key={order}>{order}</li>\n          ))}\n        </ul>\n      </ScrollArea>\n    </div>\n  ))}\n</div>"
+      "description": "The two scrollbars differ only in width: `thin`, or `auto` for the device's usual one. A Mac may hide both until you scroll. The color is your theme's.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {SCROLL_AREA_SCROLLBARS.map((scrollbar) => (\n    <div key={scrollbar} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{scrollbar}</p>\n      <ScrollArea\n        className=\"h-48 w-72 rounded-md border border-border\"\n        scrollbar={scrollbar}\n        label={`Order history, ${scrollbar}`}\n      >\n        <ul\n          role=\"list\"\n          style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}\n        >\n          {ORDERS.map((order) => (\n            <li key={order}>{order}</li>\n          ))}\n        </ul>\n      </ScrollArea>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` sets the box's size, and styles it.",
-      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-32 w-80 rounded-md border border-border\"\n>\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
+      "description": "`className` sets the box's size, and styles it, here with a tinted panel.",
+      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-40 w-80 rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n>\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
     },
     {
       "name": "KeyboardReachesTheRegion",

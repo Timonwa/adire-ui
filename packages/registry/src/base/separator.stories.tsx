@@ -159,9 +159,12 @@ export const AnnouncedAsSeparator: Story = {
   },
 };
 
-/** `className` styles the line, here in the theme's main color. */
+/** `className` styles the line, here with a line that fades at both ends. */
 export const CustomClasses: Story = {
-  args: { className: "border-accent" },
+  args: {
+    className:
+      "h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent",
+  },
 };
 
 /** A decorative rule, the default, is hidden from assistive tech. */

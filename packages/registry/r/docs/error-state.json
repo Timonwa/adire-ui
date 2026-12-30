@@ -211,8 +211,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "<ErrorState className=\"mx-auto max-w-md bg-bg-subtle\" />"
+      "description": "`className` styles the panel, here with a red tint.",
+      "code": "<ErrorState className=\"mx-auto max-w-md rounded-3xl bg-red-500/15 py-12\" />"
     },
     {
       "name": "KeyboardRetries",

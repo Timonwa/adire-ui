@@ -213,9 +213,12 @@ export const AsLink: Story = {
   args: { href: "/patterns/indigo", children: "Indigo" },
 };
 
-/** `className` styles the badge, here with capitals and wider letters. */
+/** `className` styles the badge, here with a gradient pill for a new arrival. */
 export const CustomClasses: Story = {
-  args: { className: "tracking-wide uppercase" },
+  args: {
+    className: "bg-linear-to-r from-violet-700 to-fuchsia-700 px-3 text-white",
+    children: "New arrival",
+  },
 };
 
 /**

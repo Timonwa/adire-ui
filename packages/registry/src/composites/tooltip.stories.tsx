@@ -237,9 +237,11 @@ export const OpenAtFirst: Story = {
   args: { defaultOpen: true },
 };
 
-/** `className` styles the box around the control, not the tip. */
+/** `className` styles the box around the control, not the tip, here with a tinted circle around it. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "rounded-full bg-violet-500/15 p-3",
+  },
 };
 
 /** It describes the control, so a screen reader reads the name and then the tip. */

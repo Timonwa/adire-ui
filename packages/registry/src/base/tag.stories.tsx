@@ -217,9 +217,11 @@ export const RemovingOneFromASet: Story = {
   },
 };
 
-/** `className` styles the tag, here with capitals and wider letters. */
+/** `className` styles the tag, here with the shape of a price tag. */
 export const CustomClasses: Story = {
-  args: { className: "tracking-wide uppercase" },
+  args: {
+    className: "rounded-s-sm rounded-e-full bg-violet-700 ps-3 pe-4 text-white",
+  },
 };
 
 /** The remove control is its own button, so a tag is dismissible without a mouse. */

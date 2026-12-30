@@ -112,9 +112,11 @@ export const Radii: Story = {
   ),
 };
 
-/** `className` styles the bar. */
+/** `className` styles the bar, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit bg-bg-subtle shadow-2" },
+  args: {
+    className: "w-fit rounded-full border-0 bg-violet-500/15 px-3",
+  },
 };
 
 /** With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens. */

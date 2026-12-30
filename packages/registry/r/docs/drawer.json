@@ -269,8 +269,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-2 border-accent\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's tint and a line at its edge. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-s-8 border-violet-600 bg-violet-50 dark:bg-violet-950\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "NamesItByItsHeading",

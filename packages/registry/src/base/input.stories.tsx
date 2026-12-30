@@ -281,9 +281,13 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field, here with a line under the text in place of the box, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+  args: {
+    className:
+      "rounded-none border-0 border-b-2 border-violet-500 bg-transparent px-0",
+    wrapperClassName: "max-w-xs",
+  },
 };
 
 /** Reachable by Tab, and typing lands in it. */

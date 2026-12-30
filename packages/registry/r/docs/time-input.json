@@ -191,8 +191,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
-      "code": "<TimeInput\n  label=\"Rinse time\"\n  className=\"shadow-2\"\n  wrapperClassName=\"max-w-xs\"\n/>"
+      "description": "`className` styles the field, here with large numbers, like a clock, and `wrapperClassName` the box around it and its label.",
+      "code": "<TimeInput\n  label=\"Rinse time\"\n  className=\"h-20 rounded-3xl border-0 bg-violet-500/15 px-6 text-4xl font-semibold\"\n  wrapperClassName=\"max-w-xs\"\n/>"
     },
     {
       "name": "ActionsReportTheTime",

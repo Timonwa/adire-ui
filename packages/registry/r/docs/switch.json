@@ -165,8 +165,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the row, here as a tinted box.",
-      "code": "<Switch label=\"New palette alerts\" className=\"rounded-md bg-bg-subtle p-3\" />"
+      "description": "`className` styles the row, here with a tinted panel around it.",
+      "code": "<Switch\n  label=\"New palette alerts\"\n  className=\"w-fit rounded-2xl bg-violet-500/15 px-4 py-3\"\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",

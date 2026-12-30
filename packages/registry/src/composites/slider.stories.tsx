@@ -264,9 +264,13 @@ export const KeptByTheApp: Story = {
   render: () => <ControlledSlider />,
 };
 
-/** `className` styles the box around the label and the track. */
+/** `className` styles the box around the label and the track, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    defaultValue: 60,
+    className:
+      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--color-accent:var(--color-violet-600)] dark:[--color-accent:var(--color-violet-400)]",
+  },
 };
 
 /** The value a screen reader hears is the formatted one, the same as the one shown. */

@@ -153,8 +153,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group.",
-      "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm rounded-md bg-bg-subtle p-4\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+      "description": "`className` styles the group, here with a colored line down its side.",
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm border-s-4 border-violet-500 ps-5\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "NamesTheGroup",

@@ -226,9 +226,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+  args: {
+    className: "rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg",
+    wrapperClassName: "max-w-xs",
+  },
 };
 
 /** Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes. */

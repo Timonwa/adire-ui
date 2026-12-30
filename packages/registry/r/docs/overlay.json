@@ -72,8 +72,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the layer, here without the blur.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open className=\"backdrop-blur-none\" />\n</div>"
+      "description": "`className` styles the layer, here with a violet tint.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open className=\"bg-violet-900/70\" />\n</div>"
     },
     {
       "name": "NamesNothingToAScreenReader",

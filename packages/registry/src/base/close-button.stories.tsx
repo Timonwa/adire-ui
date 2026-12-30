@@ -54,9 +54,12 @@ export const WithYourOwnLabel: Story = {
   args: { label: "Close the price list" },
 };
 
-/** `className` styles the button, here with a border. */
+/** `className` styles the button, here with a filled circle. */
 export const CustomClasses: Story = {
-  args: { className: "border border-border" },
+  args: {
+    className:
+      "rounded-full bg-violet-700 text-white hover:bg-violet-800 hover:text-white",
+  },
 };
 
 /** Tab reaches it, it's named "Close", and Enter presses it. */

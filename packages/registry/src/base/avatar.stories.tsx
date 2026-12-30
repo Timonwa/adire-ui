@@ -265,9 +265,11 @@ export const AsLink: Story = {
   },
 };
 
-/** `className` styles the avatar, here with a shadow and a ring. */
+/** `className` styles the avatar, here with a bright ring for someone with a new post. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2 ring-2 ring-border" },
+  args: {
+    className: "ring-3 ring-fuchsia-600 ring-offset-3 ring-offset-(--bg)",
+  },
 };
 
 /** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */

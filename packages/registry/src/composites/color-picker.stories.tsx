@@ -105,9 +105,11 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "#1e3a8a" },
 };
 
-/** `className` styles the group, here as a tinted box. */
+/** `className` styles the group, here with a colored line down its side. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "border-s-4 border-violet-500 ps-5",
+  },
 };
 
 /** A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows. */

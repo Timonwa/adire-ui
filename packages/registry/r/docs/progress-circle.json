@@ -143,8 +143,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the ring's box.",
-      "code": "<ProgressCircle\n  value={62}\n  label=\"Uploading photos\"\n  className=\"rounded-full bg-bg-subtle\"\n  size=\"xl\"\n/>"
+      "description": "`className` styles the ring's box, here with your brand's color.",
+      "code": "<ProgressCircle\n  value={62}\n  label=\"Uploading photos\"\n  className=\"[--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n  size=\"xl\"\n/>"
     },
     {
       "name": "NamesReadTheProgress",

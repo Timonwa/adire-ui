@@ -69,8 +69,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the navigation.",
-      "code": "<NavigationMenu items={ITEMS} className=\"w-fit rounded-lg bg-bg-subtle p-2\" />"
+      "description": "`className` styles the navigation, here with a rounded tray.",
+      "code": "<NavigationMenu\n  items={ITEMS}\n  className=\"w-fit rounded-full bg-violet-500/15 px-3 py-1.5\"\n/>"
     },
     {
       "name": "ActionsOpenOnePanelAtATime",

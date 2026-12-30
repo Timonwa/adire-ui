@@ -299,8 +299,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the input inside the frame.",
-      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  className=\"text-end tabular-nums\"\n/>"
+      "description": "`className` styles the input inside the frame, here with a large price at the end.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums\"\n/>"
     },
     {
       "name": "KeyboardReachesEachPart",

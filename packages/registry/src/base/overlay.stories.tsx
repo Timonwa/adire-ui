@@ -112,9 +112,11 @@ export const Hidden: Story = {
   },
 };
 
-/** `className` styles the layer, here without the blur. */
+/** `className` styles the layer, here with a violet tint. */
 export const CustomClasses: Story = {
-  args: { className: "backdrop-blur-none" },
+  args: {
+    className: "bg-violet-900/70",
+  },
 };
 
 /**

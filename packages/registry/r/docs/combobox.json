@@ -227,8 +227,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the text the reader types in.",
-      "code": "<Combobox label=\"Pattern\" options={PATTERNS} className=\"font-mono\" />"
+      "description": "`className` styles the text the reader types in, here with larger, bold text.",
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue=\"eleko\"\n  className=\"text-xl font-bold\"\n/>"
     },
     {
       "name": "ActionsTypingNarrowsAndEnterChooses",

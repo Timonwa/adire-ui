@@ -42,9 +42,11 @@ export const Variants: Story = {
   ),
 };
 
-/** `className` styles the code, here in bold. */
+/** `className` styles the code, here with the colors of a terminal. */
 export const CustomClasses: Story = {
-  args: { className: "font-bold" },
+  args: {
+    className: "rounded-lg border-0 bg-slate-800 px-3 py-1.5 text-emerald-300",
+  },
 };
 
 /** `plain` drops the box: no background and no border, unlike the default. */

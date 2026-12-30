@@ -148,11 +148,14 @@ export const Disabled: Story = {
 };
 
 /**
- * `className` styles the drop box, and `wrapperClassName` everything around it: the
+ * `className` styles the drop box, here with a tint and rounder corners, and `wrapperClassName` everything around it: the
  * label, the hints and the list.
  */
 export const CustomClasses: Story = {
-  args: { className: "bg-bg-subtle", wrapperClassName: "max-w-sm" },
+  args: {
+    className: "rounded-3xl border-violet-500 bg-violet-500/15 py-12",
+    wrapperClassName: "max-w-sm",
+  },
 };
 
 /** Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud. */

@@ -170,8 +170,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the list, here with more space between the items.",
-      "code": "<List className=\"space-y-4\">\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
+      "description": "`className` styles the list, here with check marks in place of the dots.",
+      "code": "<List className=\"list-['✓__'] space-y-4 font-medium marker:font-bold marker:text-green-600\">\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
     },
     {
       "name": "NamesKeepTheListRole",

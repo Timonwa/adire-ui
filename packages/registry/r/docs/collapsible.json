@@ -78,8 +78,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the trigger and its content.",
-      "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  className=\"rounded-md border border-border p-4\"\n>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+      "description": "`className` styles the box around the trigger and its content, here with a tinted panel.",
+      "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
       "name": "ActionsOpenAndReport",

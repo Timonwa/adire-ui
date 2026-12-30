@@ -245,10 +245,10 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field. */
+/** `className` styles the field, here with a tinted pill. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full",
+    className: "rounded-full border-2 border-violet-500 bg-violet-500/15",
   },
 };
 

@@ -246,9 +246,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the input inside the frame. */
+/** `className` styles the input inside the frame, here with a large price at the end. */
 export const CustomClasses: Story = {
-  args: { className: "text-end tabular-nums" },
+  args: {
+    defaultValue: "12,500",
+    className: "text-end text-2xl font-bold tabular-nums",
+  },
 };
 
 /** Tab reaches the input, then each part inside the frame, in reading order. */

@@ -267,9 +267,12 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the box around the steps. */
+/** `className` styles the box around the steps, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /**

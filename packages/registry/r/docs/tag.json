@@ -202,8 +202,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the tag, here with capitals and wider letters.",
-      "code": "<Tag className=\"tracking-wide uppercase\">indigo</Tag>"
+      "description": "`className` styles the tag, here with the shape of a price tag.",
+      "code": "<Tag className=\"rounded-s-sm rounded-e-full bg-violet-700 ps-3 pe-4 text-white\">\n  indigo\n</Tag>"
     },
     {
       "name": "KeyboardRemoves",

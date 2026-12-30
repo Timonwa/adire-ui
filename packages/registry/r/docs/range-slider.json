@@ -285,8 +285,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here as a tinted box.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the group, here with your brand's color.",
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  className=\"max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n/>"
     },
     {
       "name": "ActionsTypingANumberMovesItsEnd",

@@ -182,9 +182,11 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the whole switch, here as a box. */
+/** `className` styles the whole switch, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md border border-border p-3" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 px-5 py-2.5",
+  },
 };
 
 /** It is a choice, not a switch: a named radiogroup with two radios. */

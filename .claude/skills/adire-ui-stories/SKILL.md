@@ -42,7 +42,7 @@ Every component's stories come in this order, using only the lines that apply to
 6. **Its other options**, such as `Borders`, `Elevations`, `Widths` or an optional part (`WithFooter`).
 7. **Its states, together:** disabled, error, loading, busy, empty.
 8. **What it can do**, such as sorting or selecting rows, where Controls can't show it.
-9. **`CustomClasses`:** what `className`, and any other class prop, styles.
+9. **`CustomClasses`:** what `className`, and any other class prop, styles. Show a realistic design someone could copy into their own site, chosen for what the component is, such as a pull quote, a price tag or a table with a colored header. It has to look clearly different from the default at a glance, in light and dark, and it has to look good. Use a brand color of its own (violet), since the theme already has props for its own colors.
 
 One story shows one option, with every value side by side and labeled. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
 

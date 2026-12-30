@@ -89,8 +89,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the links.",
-      "code": "<Page>\n  <TableOfContents items={ITEMS} className=\"rounded-md bg-bg-subtle p-4\" />\n</Page>"
+      "description": "`className` styles the box around the links, here with a tinted panel.",
+      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n  />\n</Page>"
     },
     {
       "name": "NamesTheLinksAndTheCurrentOne",

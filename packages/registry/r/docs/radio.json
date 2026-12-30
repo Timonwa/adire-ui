@@ -259,8 +259,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here as a tinted box.",
-      "code": "<RadioGroup label=\"Workshop session\" className=\"rounded-md bg-bg-subtle p-4\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+      "description": "`className` styles the group, here with a colored line down its side.",
+      "code": "<RadioGroup\n  label=\"Workshop session\"\n  className=\"border-s-4 border-violet-500 ps-5\"\n>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "KeyboardMovesWithinTheGroup",

@@ -93,8 +93,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the label's own words, not the line around the label and its hint.",
-      "code": "<Label htmlFor=\"demo-field\" className=\"uppercase\">\n  Display name\n</Label>"
+      "description": "`className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals.",
+      "code": "<Label\n  htmlFor=\"demo-field\"\n  className=\"text-xs font-bold tracking-widest text-violet-700 uppercase dark:text-violet-300\"\n>\n  Display name\n</Label>"
     },
     {
       "name": "NamesLeaveOutTheRequiredMarker",

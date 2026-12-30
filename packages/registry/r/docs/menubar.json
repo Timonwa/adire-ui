@@ -82,8 +82,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the bar.",
-      "code": "<Menubar\n  menus={MENUS}\n  label=\"Pattern editor\"\n  className=\"w-fit bg-bg-subtle shadow-2\"\n/>"
+      "description": "`className` styles the bar, here with a rounded tray.",
+      "code": "<Menubar\n  menus={MENUS}\n  label=\"Pattern editor\"\n  className=\"w-fit rounded-full border-0 bg-violet-500/15 px-3\"\n/>"
     },
     {
       "name": "ActionsHoverMovesTheOpenMenu",

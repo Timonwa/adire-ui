@@ -490,9 +490,11 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the field. */
+/** `className` styles the field, here with a rounded pill. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-full" },
+  args: {
+    className: "rounded-full border-2 border-violet-500 px-5",
+  },
 };
 
 /** Choosing an option tells the app, shows it in the field and closes the list. */

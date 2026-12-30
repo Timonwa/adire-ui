@@ -130,9 +130,11 @@ export const TickedAtFirst: Story = {
   args: { defaultValue: ["indigo"] },
 };
 
-/** `className` styles the group, here as a box. */
+/** `className` styles the group, here with a colored line down its side. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md border border-border p-4" },
+  args: {
+    className: "border-s-4 border-violet-500 ps-5",
+  },
 };
 
 /** Ticking reports the full list in the options' order, whatever order the reader ticked in. */

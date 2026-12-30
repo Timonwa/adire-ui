@@ -144,9 +144,12 @@ export const Radii: Story = {
   ),
 };
 
-/** `className` styles the tile, here with a shadow. */
+/** `className` styles the tile, here with the look of an app icon. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2" },
+  args: {
+    className:
+      "rounded-lg bg-linear-to-br from-violet-600 to-fuchsia-700 text-white shadow-lg",
+  },
 };
 
 /** Screen readers skip an icon tile unless it has a `label`. */

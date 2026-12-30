@@ -160,9 +160,12 @@ export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["oje", "bodija"] },
 };
 
-/** `className` styles the list, here short enough to scroll. */
+/** `className` styles the list, here with a tint and rounder corners, short enough to scroll. */
 export const CustomClasses: Story = {
-  args: { className: "max-h-32" },
+  args: {
+    className:
+      "max-h-40 rounded-3xl border-violet-500 bg-violet-500/10 dark:bg-violet-500/20",
+  },
 };
 
 /** With `multiple`, each option toggles, and the list is reported in the options' order. */

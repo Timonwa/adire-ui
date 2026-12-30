@@ -190,8 +190,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the button, here with a shadow.",
-      "code": "<IconButton label=\"Close\" className=\"shadow-2\">\n  <CloseIcon />\n</IconButton>"
+      "description": "`className` styles the button, here with a round gradient button.",
+      "code": "<IconButton\n  label=\"Close\"\n  className=\"rounded-full border-0 bg-linear-to-br from-violet-700 to-fuchsia-700 text-white\"\n>\n  <CloseIcon />\n</IconButton>"
     },
     {
       "name": "KeyboardPresses",

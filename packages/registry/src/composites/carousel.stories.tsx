@@ -79,9 +79,12 @@ export const AutoPlay: Story = {
   args: { autoPlayInterval: 4000, loop: true },
 };
 
-/** `className` styles the box around the slides and their buttons. */
+/** `className` styles the box around the slides and their buttons, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-lg border border-border p-4" },
+  args: {
+    className:
+      "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /** Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus. */

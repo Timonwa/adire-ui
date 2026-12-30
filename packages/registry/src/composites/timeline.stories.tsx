@@ -159,9 +159,11 @@ export const OrderUpdates: Story = {
   },
 };
 
-/** `className` styles the list. */
+/** `className` styles the list, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /**

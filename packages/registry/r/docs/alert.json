@@ -225,8 +225,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the alert.",
-      "code": "<Alert className=\"max-w-md shadow-2\">Your changes were saved.</Alert>"
+      "description": "`className` styles the alert, here with a bar down its side.",
+      "code": "<Alert className=\"max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-violet-500/15\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "ActionsDangerScrollsOnlyWithReveal",

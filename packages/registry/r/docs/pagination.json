@@ -227,8 +227,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole bar.",
-      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the whole bar, here with a rounded tray.",
+      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className=\"rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
     },
     {
       "name": "NamesThePageBetweenTheArrows",

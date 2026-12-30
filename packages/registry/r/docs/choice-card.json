@@ -139,8 +139,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the card, here with a shadow.",
-      "code": "<ChoiceCard label=\"Gift wrap the cloth\" className=\"shadow-2\" />"
+      "description": "`className` styles the card, here with a stronger frame, for the choice you recommend.",
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  className=\"rounded-3xl border-2 border-violet-500 bg-violet-500/10 dark:bg-violet-500/20 p-5\"\n/>"
     },
     {
       "name": "ActionsTheWholeCardChooses",

@@ -338,9 +338,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here as a tinted box. */
+/** `className` styles the group, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /** Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected. */

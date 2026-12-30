@@ -186,8 +186,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the badge, here with capitals and wider letters.",
-      "code": "<Badge className=\"tracking-wide uppercase\">Badge</Badge>"
+      "description": "`className` styles the badge, here with a gradient pill for a new arrival.",
+      "code": "<Badge className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 px-3 text-white\">\n  New arrival\n</Badge>"
     },
     {
       "name": "NamesLeaveOutTheDot",

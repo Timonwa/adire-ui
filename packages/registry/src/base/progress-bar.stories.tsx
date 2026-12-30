@@ -202,9 +202,13 @@ export const Indeterminate: Story = {
   },
 };
 
-/** `className` styles the box around the bar, its label and its value. */
+/** `className` styles the box around the bar, its label and its value, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-3", showLabel: true },
+  args: {
+    className:
+      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+    showLabel: true,
+  },
 };
 
 /**

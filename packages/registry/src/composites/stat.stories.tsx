@@ -86,9 +86,11 @@ export const Inverted: Story = {
   },
 };
 
-/** `className` styles the box around the figure and its text. */
+/** `className` styles the box around the figure and its text, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "w-fit rounded-3xl bg-violet-500/15 px-8 py-6",
+  },
 };
 
 /** The change reads with its direction in words, and the label is the term for the value. */

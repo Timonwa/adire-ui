@@ -251,9 +251,12 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the box around every panel. An AccordionItem takes its own. */
+/** `className` styles the box around every panel, here with your brand's color. An AccordionItem takes its own. */
 export const CustomClasses: Story = {
-  args: { className: "mx-auto max-w-md" },
+  args: {
+    className:
+      "max-w-lg [--accent-soft:var(--color-violet-200)] [--accent-text:var(--color-violet-800)] dark:[--accent-soft:var(--color-violet-900)] dark:[--accent-text:var(--color-violet-200)]",
+  },
 };
 
 /** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */

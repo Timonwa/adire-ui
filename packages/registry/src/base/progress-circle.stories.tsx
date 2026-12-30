@@ -146,9 +146,13 @@ export const WithValueInWords: Story = {
   },
 };
 
-/** `className` styles the ring's box. */
+/** `className` styles the ring's box, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-full bg-bg-subtle", size: "xl" },
+  args: {
+    className:
+      "[--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+    size: "xl",
+  },
 };
 
 /** It's a progressbar with its value, range and value text, and the value is clamped. */

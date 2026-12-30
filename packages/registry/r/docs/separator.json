@@ -131,8 +131,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the line, here in the theme's main color.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator className=\"border-accent\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "description": "`className` styles the line, here with a line that fades at both ends.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator className=\"h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent\" />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "NamesNothingWhenDecorative",

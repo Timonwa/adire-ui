@@ -133,9 +133,11 @@ export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["eleko", "batik"] },
 };
 
-/** `className` styles the group, here as a box. */
+/** `className` styles the group, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md border border-border p-4" },
+  args: {
+    className: "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /** Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it. */

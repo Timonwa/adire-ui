@@ -139,8 +139,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here as a tinted box.",
-      "code": "<Rating label=\"Rate the cloth\" className=\"w-fit rounded-md bg-bg-subtle p-4\" />"
+      "description": "`className` styles the group, here with the stars on a rounded tray.",
+      "code": "<Rating\n  label=\"Rate the cloth\"\n  defaultValue={4}\n  className=\"*:data-[slot=rating-stars]:rounded-full *:data-[slot=rating-stars]:bg-violet-500/15 *:data-[slot=rating-stars]:px-5 *:data-[slot=rating-stars]:py-2\"\n/>"
     },
     {
       "name": "NamesReadOnlyStarsAsOnePicture",

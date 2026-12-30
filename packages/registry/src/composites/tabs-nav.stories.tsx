@@ -181,9 +181,12 @@ export const WithADisabledLink: Story = {
   },
 };
 
-/** `className` styles the box around the links. */
+/** `className` styles the box around the links, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "rounded-2xl bg-violet-500/15 px-4 pt-2 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /** Only the open route is marked; every other tab is an ordinary link. */

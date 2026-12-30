@@ -151,9 +151,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** `className` styles the field. */
+/** `className` styles the field, here with a large number in the middle. */
 export const CustomClasses: Story = {
-  args: { className: "tabular-nums" },
+  args: {
+    defaultValue: 4,
+    className: "bg-violet-500/15 text-center text-xl font-bold",
+  },
 };
 
 /** The buttons step the number, keep focus in the field, and the one at a bound turns off. */

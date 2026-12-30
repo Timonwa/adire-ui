@@ -192,9 +192,11 @@ export const WithADisabledButton: Story = {
   },
 };
 
-/** `className` styles the box around the buttons. */
+/** `className` styles the box around the buttons, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 px-3 py-1.5",
+  },
 };
 
 /** Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it. */

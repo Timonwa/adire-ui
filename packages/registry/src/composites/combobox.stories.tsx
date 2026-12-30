@@ -217,9 +217,12 @@ export const AllowCustomValue: Story = {
   },
 };
 
-/** `className` styles the text the reader types in. */
+/** `className` styles the text the reader types in, here with larger, bold text. */
 export const CustomClasses: Story = {
-  args: { className: "font-mono" },
+  args: {
+    defaultValue: "eleko",
+    className: "text-xl font-bold",
+  },
 };
 
 /** Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field. */

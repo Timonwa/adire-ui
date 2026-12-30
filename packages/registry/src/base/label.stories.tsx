@@ -99,9 +99,12 @@ export const Required: Story = {
   args: { required: true },
 };
 
-/** `className` styles the label's own words, not the line around the label and its hint. */
+/** `className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals. */
 export const CustomClasses: Story = {
-  args: { className: "uppercase" },
+  args: {
+    className:
+      "text-xs font-bold tracking-widest text-violet-700 uppercase dark:text-violet-300",
+  },
   play: async ({ canvasElement }) => {
     const label = canvasElement.querySelector('[data-slot="label"]');
     await expect(label?.tagName).toBe("LABEL");

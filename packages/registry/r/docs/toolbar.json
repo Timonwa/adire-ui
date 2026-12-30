@@ -88,8 +88,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the toolbar.",
-      "code": "<Toolbar\n  label=\"Text formatting\"\n  className=\"rounded-md border border-border p-2\"\n>\n  <Formatting />\n</Toolbar>"
+      "description": "`className` styles the toolbar, here with a rounded tray.",
+      "code": "<Toolbar\n  label=\"Text formatting\"\n  className=\"w-fit rounded-full bg-violet-500/15 px-4 py-2\"\n>\n  <Formatting />\n</Toolbar>"
     },
     {
       "name": "NamesTheSeparatorsDirection",

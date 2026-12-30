@@ -105,9 +105,12 @@ export const KeptByTheApp: Story = {
   args: { activeId: "toc-dyeing" },
 };
 
-/** `className` styles the box around the links. */
+/** `className` styles the box around the links, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
 };
 
 /** A named landmark of in-page links, with exactly one marked as the current location. */

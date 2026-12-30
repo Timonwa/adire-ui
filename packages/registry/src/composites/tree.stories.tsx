@@ -98,9 +98,12 @@ export const WithASelection: Story = {
   args: { defaultExpanded: ["patterns", "tied"], defaultSelected: "oniko" },
 };
 
-/** `className` styles the list. */
+/** `className` styles the list, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /** Enter selects an item and a click does too; a disabled item can't be selected. */

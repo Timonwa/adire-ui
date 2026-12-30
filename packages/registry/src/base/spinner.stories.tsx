@@ -279,9 +279,9 @@ export const FollowsTheText: Story = {
   ),
 };
 
-/** `className` styles the spinner, here with its own color. */
+/** `className` styles the spinner, here with your brand's color. */
 export const CustomClasses: Story = {
-  args: { className: "text-warning-text", tone: "auto", size: "xl" },
+  args: { className: "size-16 text-fuchsia-600", tone: "auto", size: "xl" },
 };
 
 /** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */

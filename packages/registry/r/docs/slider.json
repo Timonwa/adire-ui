@@ -244,8 +244,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the label and the track.",
-      "code": "<Slider label=\"Dye depth\" className=\"rounded-md bg-bg-subtle p-4\" />"
+      "description": "`className` styles the box around the label and the track, here with your brand's color.",
+      "code": "<Slider\n  label=\"Dye depth\"\n  defaultValue={60}\n  className=\"max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--color-accent:var(--color-violet-600)] dark:[--color-accent:var(--color-violet-400)]\"\n/>"
     },
     {
       "name": "NamesReadTheFormattedValue",

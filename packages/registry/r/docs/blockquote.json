@@ -63,8 +63,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the quote, and `wrapperClassName` the figure around it and its attribution.",
-      "code": "<Blockquote\n  attribution=\"Adeola Lawal, dyer at the night market\"\n  className=\"italic\"\n  wrapperClassName=\"max-w-sm\"\n>\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
+      "description": "`className` styles the quote, here with a large pull quote, and `wrapperClassName` the figure around it and its attribution.",
+      "code": "<Blockquote\n  attribution=\"Adeola Lawal, dyer at the night market\"\n  className=\"border-0 px-0 text-2xl leading-snug font-semibold text-balance\"\n  wrapperClassName=\"mx-auto max-w-md text-center\"\n>\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
     },
     {
       "name": "NamesTheQuoteWithItsAttribution",

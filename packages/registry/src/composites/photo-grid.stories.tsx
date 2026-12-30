@@ -458,9 +458,11 @@ export const WithALightbox: Story = {
   },
 };
 
-/** `className` styles the box around the photos. */
+/** `className` styles the box around the photos, here with a dark gallery wall. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "rounded-3xl bg-slate-800 p-6",
+  },
 };
 
 /**

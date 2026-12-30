@@ -285,8 +285,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        className=\"border-2 border-accent\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "NamesItByItsQuestion",

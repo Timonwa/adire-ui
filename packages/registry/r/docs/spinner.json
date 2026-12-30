@@ -178,8 +178,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the spinner, here with its own color.",
-      "code": "<Spinner className=\"text-warning-text\" size=\"xl\" />"
+      "description": "`className` styles the spinner, here with your brand's color.",
+      "code": "<Spinner className=\"size-16 text-fuchsia-600\" size=\"xl\" />"
     },
     {
       "name": "NamesNothingWithoutALabel",

@@ -209,9 +209,12 @@ export const CollapsedKeepingMore: Story = {
   args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },
 };
 
-/** `className` styles the trail. */
+/** `className` styles the trail, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle px-3 py-2" },
+  args: {
+    className:
+      "w-fit rounded-full bg-violet-500/15 px-5 py-2 [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
 };
 
 /** The page you are on is marked, and is not a link. */

@@ -291,8 +291,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the card. Each part takes its own.",
-      "code": "<Card className=\"max-w-sm text-center italic\">\n  A plain card, holding whatever you put in it.\n</Card>"
+      "description": "`className` styles the card, here with a gradient cover. Each part takes its own.",
+      "code": "<Card className=\"max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 p-8 text-white\">\n  A plain card, holding whatever you put in it.\n</Card>"
     },
     {
       "name": "KeyboardFollowsALinkedCard",

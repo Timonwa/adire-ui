@@ -55,9 +55,12 @@ export const Vertical: Story = {
   args: { orientation: "vertical", attached: true },
 };
 
-/** `className` styles the group, here with more space between the buttons. */
+/** `className` styles the group, here with a rounded tray behind the buttons. */
 export const CustomClasses: Story = {
-  args: { className: "gap-6" },
+  args: {
+    className:
+      "w-fit rounded-full bg-violet-500/15 p-1.5 *:rounded-full [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
 };
 
 /** It's a named group, and each button keeps its own Tab stop. */

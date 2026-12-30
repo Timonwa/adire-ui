@@ -110,8 +110,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  onOpenChange={() => {}}\n  className=\"border-2 border-accent\"\n/>"
+      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
+      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  onOpenChange={() => {}}\n  className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n/>"
     },
     {
       "name": "ActionsSearchNarrowsAndEnterRuns",

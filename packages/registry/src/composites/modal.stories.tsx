@@ -469,9 +469,11 @@ export const MustBeAnswered: Story = {
   },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with a colored band across its top. Open it to see. */
 export const CustomClasses: Story = {
-  args: { className: "border-2 border-accent" },
+  args: {
+    className: "rounded-3xl border-t-12 border-violet-600",
+  },
 };
 
 /** Named, so it is not announced as an anonymous "dialog". */

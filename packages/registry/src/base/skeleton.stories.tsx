@@ -123,9 +123,11 @@ export const WrapsContent: Story = {
   ),
 };
 
-/** `className` sets the size, and styles the placeholder. */
+/** `className` sets the size, and styles the placeholder, here with the shape of a large card. */
 export const CustomClasses: Story = {
-  args: { className: "h-8 w-80" },
+  args: {
+    className: "h-40 w-80 rounded-3xl",
+  },
   render: (args) => <Skeleton {...args} />,
 };
 

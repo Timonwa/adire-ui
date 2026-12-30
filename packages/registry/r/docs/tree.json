@@ -106,8 +106,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the list.",
-      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the list, here with a tinted panel.",
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  className=\"max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n/>"
     },
     {
       "name": "ActionsEnterAndAPressSelect",

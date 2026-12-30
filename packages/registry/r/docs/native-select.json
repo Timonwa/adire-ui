@@ -182,8 +182,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"shadow-2\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+      "description": "`className` styles the field, here with a rounded pill, and `wrapperClassName` the box around it and its label.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-2 border-violet-500 px-5\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "KeyboardReachesTheField",

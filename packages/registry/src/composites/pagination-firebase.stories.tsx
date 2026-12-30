@@ -271,9 +271,11 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the whole bar. */
+/** `className` styles the whole bar, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "rounded-full bg-violet-500/15 px-5 py-3",
+  },
 };
 
 /** In the `edges` look, the outer arrows ask for the first and last pages. */

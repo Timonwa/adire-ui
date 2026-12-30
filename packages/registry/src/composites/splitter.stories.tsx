@@ -86,9 +86,11 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/** `className` styles the box around both panels. */
+/** `className` styles the box around both panels, here with a tint and rounder corners. */
 export const CustomClasses: Story = {
-  args: { className: "bg-bg-subtle" },
+  args: {
+    className: "rounded-3xl border-violet-500 bg-violet-500/15",
+  },
 };
 
 /** Dragging the separator resizes the first panel to where the pointer is. */

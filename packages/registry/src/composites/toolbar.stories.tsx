@@ -117,9 +117,11 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/** `className` styles the toolbar. */
+/** `className` styles the toolbar, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md border border-border p-2" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 px-4 py-2",
+  },
 };
 
 /** A separator reports the direction across the toolbar: vertical in a row. */

@@ -121,8 +121,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the menu. Right-click the area to see it.",
-      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"border-2 border-accent\"\n>\n  <Area />\n</ContextMenu>"
+      "description": "`className` styles the area the menu opens over, not the menu, here with a tint and rounder corners.",
+      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"overflow-hidden rounded-3xl bg-violet-500/20\"\n>\n  <Area />\n</ContextMenu>"
     },
     {
       "name": "ActionsChoosingRunsAndCloses",

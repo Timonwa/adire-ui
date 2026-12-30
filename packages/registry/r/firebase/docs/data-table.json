@@ -698,8 +698,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the frame around the table and its paging bar, and `tableClassName` the `<table>` alone.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  className=\"shadow-md\"\n  tableClassName=\"tabular-nums\"\n/>"
+      "description": "`className` styles the frame around the table and its paging bar, here with a colored header, and `tableClassName` the `<table>` alone.",
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  className=\"rounded-2xl border border-violet-500\"\n  tableClassName={\"[&_thead_th]:bg-violet-700 [&_thead_th]:text-white\"}\n/>"
     },
     {
       "name": "NamesTheTable",

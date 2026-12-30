@@ -158,8 +158,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here as a box.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  className=\"rounded-md border border-border p-4\"\n/>"
+      "description": "`className` styles the group, here with a colored line down its side.",
+      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  className=\"border-s-4 border-violet-500 ps-5\"\n/>"
     },
     {
       "name": "ActionsReportTheListInOrder",

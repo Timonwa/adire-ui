@@ -130,8 +130,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box that holds the toasts, here a wider one.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  className=\"max-w-md\"\n/>"
+      "description": "`className` styles the box that holds the toasts, here with rounder, tinted toasts.",
+      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-violet-50 dark:*:data-[slot=toast]:bg-violet-950\"\n/>"
     },
     {
       "name": "ActionsReportAClosedToast",

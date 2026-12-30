@@ -233,9 +233,12 @@ export const OverTheLimit: Story = {
   },
 };
 
-/** `className` styles the box around the bar and its text. */
+/** `className` styles the box around the bar and its text, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "max-w-sm rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "max-w-md rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /**

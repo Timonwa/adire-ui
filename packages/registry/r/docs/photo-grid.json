@@ -319,8 +319,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the photos.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the box around the photos, here with a dark gallery wall.",
+      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"rounded-3xl bg-slate-800 p-6\"\n/>"
     },
     {
       "name": "NamesTheGallery",

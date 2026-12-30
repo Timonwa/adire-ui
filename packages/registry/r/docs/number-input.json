@@ -209,8 +209,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field.",
-      "code": "<NumberInput label=\"Yards of cloth\" className=\"tabular-nums\" />"
+      "description": "`className` styles the field, here with a large number in the middle.",
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  className=\"bg-violet-500/15 text-center text-xl font-bold\"\n/>"
     },
     {
       "name": "ActionsStepAndStopAtTheBounds",

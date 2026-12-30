@@ -344,8 +344,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole grid, its page controls included.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the whole grid, its page controls included, here with a tinted panel.",
+      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n/>"
     },
     {
       "name": "NamesTheList",

@@ -299,9 +299,11 @@ export const Retrying: Story = {
   args: { onRetry: fn(), retrying: true },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with a red tint. */
 export const CustomClasses: Story = {
-  args: { className: "mx-auto max-w-md bg-bg-subtle" },
+  args: {
+    className: "mx-auto max-w-md rounded-3xl bg-red-500/15 py-12",
+  },
 };
 
 /** Retry is reachable by Tab and fires on Enter, so a failed page is recoverable

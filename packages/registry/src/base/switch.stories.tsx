@@ -225,9 +225,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the row, here as a tinted box. */
+/** `className` styles the row, here with a tinted panel around it. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-3" },
+  args: {
+    className: "w-fit rounded-2xl bg-violet-500/15 px-4 py-3",
+  },
 };
 
 /** Without a visible label the description isn't shown, so the switch doesn't point at one. */

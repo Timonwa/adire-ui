@@ -180,8 +180,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the buttons.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  className=\"rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the box around the buttons, here with a rounded tray.",
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  className=\"w-fit rounded-full bg-violet-500/15 px-3 py-1.5\"\n/>"
     },
     {
       "name": "ActionsPressingOneLiftsTheOther",

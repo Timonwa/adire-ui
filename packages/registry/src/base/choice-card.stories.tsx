@@ -138,9 +138,12 @@ export const RadioSet: Story = {
   ),
 };
 
-/** `className` styles the card, here with a shadow. */
+/** `className` styles the card, here with a stronger frame, for the choice you recommend. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2" },
+  args: {
+    className:
+      "rounded-3xl border-2 border-violet-500 bg-violet-500/10 dark:bg-violet-500/20 p-5",
+  },
 };
 
 /** A click anywhere on the card ticks its box, named by the title and described by the line under it. */

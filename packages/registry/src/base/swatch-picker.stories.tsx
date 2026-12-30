@@ -255,9 +255,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here as a tinted box. */
+/** `className` styles the group, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-3" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 px-5 py-3",
+  },
 };
 
 /** The group is named; every swatch has a hue name. */

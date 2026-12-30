@@ -169,8 +169,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the list of faces.",
-      "code": "<AvatarGroup\n  people={PEOPLE}\n  label=\"Attendees\"\n  className=\"w-fit rounded-full bg-bg-subtle p-2\"\n/>"
+      "description": "`className` styles the list of faces, here with a rounded tray.",
+      "code": "<AvatarGroup\n  people={PEOPLE}\n  label=\"Attendees\"\n  className=\"w-fit rounded-full bg-violet-500/15 py-2 ps-2 pe-4\"\n/>"
     },
     {
       "name": "NamesReadEveryoneShown",

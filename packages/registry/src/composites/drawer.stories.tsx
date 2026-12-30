@@ -599,9 +599,11 @@ export const MustBeAnswered: Story = {
   },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with your brand's tint and a line at its edge. Open it to see. */
 export const CustomClasses: Story = {
-  args: { className: "border-2 border-accent" },
+  args: {
+    className: "border-s-8 border-violet-600 bg-violet-50 dark:bg-violet-950",
+  },
 };
 
 /** Named by its own heading, so the name and the visible title cannot drift apart. */

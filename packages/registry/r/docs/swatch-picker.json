@@ -143,8 +143,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here as a tinted box.",
-      "code": "<SwatchPicker label=\"Label color\" className=\"rounded-md bg-bg-subtle p-3\" />"
+      "description": "`className` styles the group, here with a rounded tray.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  className=\"w-fit rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
     },
     {
       "name": "NamesEverySwatch",

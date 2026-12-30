@@ -193,9 +193,11 @@ export const OnACard: Story = {
   ),
 };
 
-/** `className` styles the list of faces. */
+/** `className` styles the list of faces, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-full bg-bg-subtle p-2" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 py-2 ps-2 pe-4",
+  },
 };
 
 /** Every visible name is announced: the overlap is decoration, not a cost. */

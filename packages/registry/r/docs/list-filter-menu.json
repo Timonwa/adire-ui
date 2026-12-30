@@ -162,8 +162,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "<ListFilterMenu filters={FILTERS} className=\"border-2 border-accent\" />"
+      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n/>"
     },
     {
       "name": "NamesThePanel",

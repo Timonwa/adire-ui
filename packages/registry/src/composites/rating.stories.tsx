@@ -85,9 +85,13 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** `className` styles the group, here as a tinted box. */
+/** `className` styles the group, here with the stars on a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+  args: {
+    defaultValue: 4,
+    className:
+      "*:data-[slot=rating-stars]:rounded-full *:data-[slot=rating-stars]:bg-violet-500/15 *:data-[slot=rating-stars]:px-5 *:data-[slot=rating-stars]:py-2",
+  },
 };
 
 /** Read-only, the stars are one picture named by the value, with no radios to change. */

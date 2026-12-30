@@ -144,9 +144,11 @@ export const OverMax: Story = {
   args: { count: 140, label: "140 unread messages" },
 };
 
-/** `className` styles the box around the button and its badge. */
+/** `className` styles the box around the button and its badge, here with a tinted circle. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-lg bg-bg-subtle p-2" },
+  args: {
+    className: "rounded-full bg-violet-500/15 p-2",
+  },
 };
 
 /** The badge is hidden from screen readers, and `label` is read in its place. */

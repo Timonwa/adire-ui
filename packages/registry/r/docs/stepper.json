@@ -184,8 +184,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the steps.",
-      "code": "<Stepper steps={STEPS} current={1} className=\"rounded-md bg-bg-subtle p-4\" />"
+      "description": "`className` styles the box around the steps, here with a tinted panel.",
+      "code": "<Stepper\n  steps={STEPS}\n  current={1}\n  className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n/>"
     },
     {
       "name": "NamesEachStepsState",

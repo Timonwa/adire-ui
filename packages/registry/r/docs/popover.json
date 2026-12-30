@@ -231,8 +231,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"border-2 border-accent\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
     },
     {
       "name": "NamesThePanel",

@@ -314,9 +314,12 @@ export const ComposedAsLink: Story = {
   },
 };
 
-/** `className` styles the card. Each part takes its own. */
+/** `className` styles the card, here with a gradient cover. Each part takes its own. */
 export const CustomClasses: Story = {
-  args: { className: "max-w-sm text-center italic" },
+  args: {
+    className:
+      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 p-8 text-white",
+  },
 };
 
 /**

@@ -309,9 +309,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** `className` styles the group, here as a tinted box. */
+/** `className` styles the group, here with a fully round track. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-violet-500/25 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
 };
 
 /** Two controls with no `name` of their own don't share one choice. */

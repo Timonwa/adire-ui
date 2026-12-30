@@ -117,9 +117,12 @@ export const OpenAtFirst: Story = {
   args: { open: true },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with your brand's tint and rounder corners. */
 export const CustomClasses: Story = {
-  args: { open: true, className: "border-2 border-accent" },
+  args: {
+    open: true,
+    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+  },
 };
 
 /** Each step is a dialog named by its title, with focus on it; Next and Back move, Done finishes. */

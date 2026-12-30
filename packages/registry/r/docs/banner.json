@@ -251,8 +251,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the bar.",
-      "code": "<Banner className=\"font-semibold tracking-wide\">\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+      "description": "`className` styles the bar, here with a gradient.",
+      "code": "<Banner className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white\">\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
     },
     {
       "name": "ActionsClosingHidesItAndReportsIt",

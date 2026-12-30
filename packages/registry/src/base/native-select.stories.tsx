@@ -256,9 +256,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field, here with a rounded pill, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+  args: {
+    className: "rounded-full border-2 border-violet-500 px-5",
+    wrapperClassName: "max-w-xs",
+  },
 };
 
 /** A native select, so Tab reaches it and the platform's own list keys apply. */

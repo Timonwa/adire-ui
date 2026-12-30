@@ -121,9 +121,12 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "4821" },
 };
 
-/** `className` styles the box around the label, the boxes and the hints. */
+/** `className` styles the box around the label, the boxes and the hints, here with a tinted panel with everything centered. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+  args: {
+    className:
+      "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-8 text-center",
+  },
 };
 
 /** Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once. */

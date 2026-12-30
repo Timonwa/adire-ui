@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Fragment } from "react";
 import { expect, within } from "storybook/test";
 import { Kbd } from "@/ui/base/kbd";
 
@@ -25,27 +26,62 @@ type Story = StoryObj<typeof meta>;
 /** One key, drawn as a keycap. */
 export const Default: Story = {};
 
-/** A shortcut: keycaps inside an outer `<kbd>`, which is how HTML marks a key combination. */
-export const Shortcut: Story = {
+/**
+ * A list of shortcuts, as an app's help panel shows them. Each one is keycaps inside an
+ * outer `<kbd>`, which is how HTML marks a key combination.
+ */
+export const Shortcuts: Story = {
   render: () => (
-    <p>
-      Press{" "}
-      <kbd>
-        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
-      </kbd>{" "}
-      to search the patterns.
-    </p>
+    <dl className="grid w-80 gap-3">
+      {[
+        { action: "Search the patterns", keys: ["Ctrl", "K"] },
+        { action: "Save the pattern", keys: ["Ctrl", "S"] },
+        { action: "Undo the last change", keys: ["Ctrl", "Z"] },
+        { action: "Open the dye chart", keys: ["Ctrl", "Shift", "D"] },
+      ].map(({ action, keys }) => (
+        <div key={action} className="flex items-center justify-between gap-4">
+          <dt>{action}</dt>
+          <dd>
+            <kbd className="inline-flex gap-1">
+              {keys.map((key) => (
+                <Kbd key={key}>{key}</Kbd>
+              ))}
+            </kbd>
+          </dd>
+        </div>
+      ))}
+    </dl>
   ),
 };
 
-/** A symbol with `label`, so a screen reader says "Command" in place of the symbol. */
-export const KeySymbol: Story = {
-  args: { children: "⌘", label: "Command" },
+/** Symbols in place of names. `label` is what a screen reader says for each, shown here beside it. */
+export const KeySymbols: Story = {
+  render: () => (
+    <div className="grid w-fit grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3">
+      {[
+        { symbol: "⌘", label: "Command" },
+        { symbol: "⌥", label: "Option" },
+        { symbol: "⇧", label: "Shift" },
+        { symbol: "↵", label: "Return" },
+        { symbol: "⌫", label: "Delete" },
+      ].map(({ symbol, label }) => (
+        <Fragment key={label}>
+          <Kbd label={label}>{symbol}</Kbd>
+          <span aria-hidden="true" className="text-sm text-muted">
+            {label}
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  ),
 };
 
-/** `className` styles the key, here larger. */
+/** `className` styles the key, here with a dark keycap. */
 export const CustomClasses: Story = {
-  args: { className: "px-3 py-1 text-base" },
+  args: {
+    className:
+      "rounded-lg border border-b-4 border-slate-500 bg-slate-800 px-3 py-1.5 text-base text-white",
+  },
 };
 
 /** With `label`, the symbol is hidden from screen readers and the label is read in its place. */

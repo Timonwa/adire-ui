@@ -104,9 +104,13 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "09:30" },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field, here with large numbers, like a clock, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+  args: {
+    className:
+      "h-20 rounded-3xl border-0 bg-violet-500/15 px-6 text-4xl font-semibold",
+    wrapperClassName: "max-w-xs",
+  },
 };
 
 /** The field is a native time input named by its label, and reports the time as 24-hour `HH:mm`. */

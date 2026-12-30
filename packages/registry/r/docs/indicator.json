@@ -114,8 +114,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the button and its badge.",
-      "code": "<Indicator label=\"New messages\" className=\"rounded-lg bg-bg-subtle p-2\">\n  <BellButton />\n</Indicator>"
+      "description": "`className` styles the box around the button and its badge, here with a tinted circle.",
+      "code": "<Indicator label=\"New messages\" className=\"rounded-full bg-violet-500/15 p-2\">\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "NamesReadTheLabelNotTheBadge",

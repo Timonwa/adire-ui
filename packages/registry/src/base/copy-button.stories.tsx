@@ -72,9 +72,12 @@ export const WithYourOwnLabels: Story = {
   args: { labels: { copy: "Copy the command", copied: "Command copied" } },
 };
 
-/** `className` styles the button, here with a shadow. */
+/** `className` styles the button, here with a filled circle. */
 export const CustomClasses: Story = {
-  args: { className: "shadow-2" },
+  args: {
+    className:
+      "rounded-full border-0 bg-violet-700 text-white hover:bg-violet-800 hover:text-white",
+  },
 };
 
 /** A press copies the value, shows "Copied" with a check, announces it, then goes back. */

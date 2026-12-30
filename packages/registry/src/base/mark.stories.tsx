@@ -23,9 +23,11 @@ export const Default: Story = {
   ),
 };
 
-/** `className` styles the highlight. */
+/** `className` styles the highlight, here with the yellow of a highlighter pen. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-sm px-1 font-semibold" },
+  args: {
+    className: "bg-yellow-300 px-1 text-slate-950",
+  },
   render: (args) => (
     <p>
       Adire cloth dyed in <Mark {...args} /> with a cassava starch pattern.

@@ -353,11 +353,12 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** `className` styles the whole, and `listClassName` the row of tabs. */
+/** `className` styles the whole, here with a tinted panel, with the tabs in the middle, and `listClassName` the row of tabs. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-md bg-bg-subtle p-4",
-    listClassName: "border-accent",
+    className:
+      "max-w-lg rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+    listClassName: "justify-center",
   },
 };
 

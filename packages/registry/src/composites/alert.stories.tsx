@@ -310,9 +310,12 @@ export const Dismissible: Story = {
   },
 };
 
-/** `className` styles the alert. */
+/** `className` styles the alert, here with a bar down its side. */
 export const CustomClasses: Story = {
-  args: { className: "max-w-md shadow-2" },
+  args: {
+    className:
+      "max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-violet-500/15",
+  },
 };
 
 /**

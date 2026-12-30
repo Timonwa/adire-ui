@@ -456,9 +456,11 @@ export const WithYourOwnEmptyState: Story = {
   },
 };
 
-/** `className` styles the whole grid, its page controls included. */
+/** `className` styles the whole grid, its page controls included, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "rounded-md bg-bg-subtle p-4" },
+  args: {
+    className: "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  },
 };
 
 /**

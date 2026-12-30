@@ -178,9 +178,13 @@ export const Scrolls: Story = {
   args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
 };
 
-/** `className` styles the table, and `wrapperClassName` the box it scrolls in. */
+/** `className` styles the table, here with a colored header, and `wrapperClassName` the box it scrolls in. */
 export const CustomClasses: Story = {
-  args: { className: "tabular-nums", wrapperClassName: "rounded-md shadow-2" },
+  args: {
+    className:
+      "[&_thead_th]:bg-violet-700 [&_caption]:px-3 [&_caption]:pb-2 [&_thead_th]:text-white",
+    wrapperClassName: "rounded-2xl border border-violet-500",
+  },
 };
 
 /** The caption names the table, and header cells name their columns. */

@@ -236,9 +236,12 @@ export const CurrentPage: Story = {
   ),
 };
 
-/** `className` styles the link. */
+/** `className` styles the link, here with a thick underline. */
 export const CustomClasses: Story = {
-  args: { className: "font-semibold tracking-wide uppercase" },
+  args: {
+    className:
+      "font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8",
+  },
 };
 
 /** Set once in the app's layout, and every Link inside renders through your router. */

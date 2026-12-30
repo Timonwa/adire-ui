@@ -253,9 +253,12 @@ export const OverContent: Story = {
   },
 };
 
-/** `className` styles the panel. */
+/** `className` styles the panel, here with a tinted panel. */
 export const CustomClasses: Story = {
-  args: { className: "mx-auto max-w-md bg-bg-subtle" },
+  args: {
+    className:
+      "mx-auto max-w-md rounded-3xl bg-violet-500/15 py-12 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+  },
 };
 
 /**

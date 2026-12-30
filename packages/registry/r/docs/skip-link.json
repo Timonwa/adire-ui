@@ -42,8 +42,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the link. Press Tab to see it.",
-      "code": "<>\n  <SkipLink className=\"rounded-full px-6\" />\n  <nav aria-label=\"Market\">\n    <a href=\"#dyers\">Dyers</a> <a href=\"#cloths\">Cloths</a>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
+      "description": "`className` styles the link, here with a colored pill. Press Tab to see it.",
+      "code": "<>\n  <SkipLink className=\"focus:rounded-full focus:bg-violet-700 focus:px-6 focus:text-white\" />\n  <nav aria-label=\"Market\">\n    <a href=\"#dyers\">Dyers</a> <a href=\"#cloths\">Cloths</a>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
     },
     {
       "name": "KeyboardReachesItBeforeTheMenu",

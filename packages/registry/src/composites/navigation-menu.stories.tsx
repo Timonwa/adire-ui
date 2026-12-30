@@ -88,9 +88,11 @@ export const CurrentPage: Story = {
   },
 };
 
-/** `className` styles the navigation. */
+/** `className` styles the navigation, here with a rounded tray. */
 export const CustomClasses: Story = {
-  args: { className: "w-fit rounded-lg bg-bg-subtle p-2" },
+  args: {
+    className: "w-fit rounded-full bg-violet-500/15 px-3 py-1.5",
+  },
 };
 
 /** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */

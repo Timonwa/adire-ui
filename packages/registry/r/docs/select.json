@@ -284,8 +284,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field.",
-      "code": "<Select options={DYES} label=\"Dye\" className=\"rounded-full\" />"
+      "description": "`className` styles the field, here with a rounded pill.",
+      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-2 border-violet-500 px-5\"\n/>"
     },
     {
       "name": "ActionsChoosingReportsAndCloses",

@@ -504,7 +504,8 @@ export const ButtonClassesOnALabel: Story = {
  */
 export const CustomClasses: Story = {
   args: {
-    className: "px-8 tracking-wide uppercase",
+    className:
+      "rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-8 text-white",
     children: "Start dyeing",
   },
   play: async ({ canvasElement }) => {

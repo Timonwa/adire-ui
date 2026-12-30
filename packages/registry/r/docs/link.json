@@ -160,8 +160,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the link.",
-      "code": "<Link href=\"/pricing\" className=\"font-semibold tracking-wide uppercase\">\n  Pricing\n</Link>"
+      "description": "`className` styles the link, here with a thick underline.",
+      "code": "<Link\n  href=\"/pricing\"\n  className=\"font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8\"\n>\n  Pricing\n</Link>"
     },
     {
       "name": "ActionsFollowYourRouter",

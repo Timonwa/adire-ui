@@ -948,19 +948,22 @@ export const StickyColumns: Story = {
 };
 
 /**
- * `className` styles the frame around the table and its paging bar, and `tableClassName`
+ * `className` styles the frame around the table and its paging bar, here with a colored header, and `tableClassName`
  * the `<table>` alone.
  */
 export const CustomClasses: Story = {
-  args: { className: "shadow-md", tableClassName: "tabular-nums" },
+  args: {
+    className: "rounded-2xl border border-violet-500",
+    tableClassName: "[&_thead_th]:bg-violet-700 [&_thead_th]:text-white",
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const table = canvas.getByRole("table");
-    await expect(table).toHaveClass("tabular-nums");
-    await expect(table).not.toHaveClass("shadow-md");
+    await expect(table).toHaveClass("[&_thead_th]:text-white");
+    await expect(table).not.toHaveClass("rounded-2xl");
     await expect(
       canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("shadow-md");
+    ).toHaveClass("rounded-2xl");
   },
 };
 

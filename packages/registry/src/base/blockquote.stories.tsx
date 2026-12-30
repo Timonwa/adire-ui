@@ -53,12 +53,12 @@ export const WithAttribution: Story = {
   args: { attribution: "Adeola Lawal, dyer at the night market" },
 };
 
-/** `className` styles the quote, and `wrapperClassName` the figure around it and its attribution. */
+/** `className` styles the quote, here with a large pull quote, and `wrapperClassName` the figure around it and its attribution. */
 export const CustomClasses: Story = {
   args: {
     attribution: "Adeola Lawal, dyer at the night market",
-    className: "italic",
-    wrapperClassName: "max-w-sm",
+    className: "border-0 px-0 text-2xl leading-snug font-semibold text-balance",
+    wrapperClassName: "mx-auto max-w-md text-center",
   },
 };
 

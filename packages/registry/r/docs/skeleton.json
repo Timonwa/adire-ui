@@ -107,8 +107,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` sets the size, and styles the placeholder.",
-      "code": "<Skeleton className=\"h-8 w-80\" />"
+      "description": "`className` sets the size, and styles the placeholder, here with the shape of a large card.",
+      "code": "<Skeleton className=\"h-40 w-80 rounded-3xl\" />"
     },
     {
       "name": "NamesNothingToAScreenReader",

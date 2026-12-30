@@ -147,8 +147,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the label, the control and the hints.",
-      "code": "<Field label=\"Rows per page\" className=\"max-w-xs rounded-md bg-bg-subtle p-4\">\n  <RowsSelect />\n</Field>"
+      "description": "`className` styles the box around the label, the control and the hints, here with a tinted panel.",
+      "code": "<Field\n  label=\"Rows per page\"\n  className=\"max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "NamesTheControl",

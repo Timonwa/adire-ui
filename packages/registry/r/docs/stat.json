@@ -117,8 +117,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the figure and its text.",
-      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  className=\"w-fit rounded-md bg-bg-subtle p-4\"\n/>"
+      "description": "`className` styles the box around the figure and its text, here with a tinted panel.",
+      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  className=\"w-fit rounded-3xl bg-violet-500/15 px-8 py-6\"\n/>"
     },
     {
       "name": "NamesTheDirectionInWords",

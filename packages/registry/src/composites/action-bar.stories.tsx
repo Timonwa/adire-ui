@@ -93,9 +93,12 @@ export const WithATotalAndClear: Story = {
   },
 };
 
-/** `className` styles the bar. */
+/** `className` styles the bar, here with a floating pill. */
 export const CustomClasses: Story = {
-  args: { placement: "inline", className: "max-w-md rounded-full" },
+  args: {
+    placement: "inline",
+    className: "max-w-md rounded-full border-2 border-violet-500 ps-6",
+  },
 };
 
 /** Without `onClear`, there's no clear button. */

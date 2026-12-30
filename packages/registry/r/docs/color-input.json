@@ -146,8 +146,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the square, and `wrapperClassName` the box around it and its label.",
-      "code": "<ColorInput\n  label=\"Cloth color\"\n  className=\"rounded-full\"\n  wrapperClassName=\"rounded-md bg-bg-subtle p-3\"\n/>"
+      "description": "`className` styles the square, here with a large circle, and `wrapperClassName` the box around it and its label.",
+      "code": "<ColorInput\n  label=\"Cloth color\"\n  className={\n    \"size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full\"\n  }\n  wrapperClassName=\"w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-5\"\n/>"
     },
     {
       "name": "NamesTheError",
