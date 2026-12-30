@@ -227,7 +227,7 @@ describe("runInit", () => {
         },
       },
     });
-    expect(logs.at(-1)).toContain("MCP server is set up for VS Code");
+    expect(logs.at(-1)).toContain("MCP server is added to VS Code");
 
     const plain = nextApp();
     const quiet = makeIo();
@@ -472,7 +472,7 @@ describe("runAdd", () => {
       kept.io,
     );
     expect(read(app, "src/ui/base/button.tsx")).toBe("mine\n");
-    expect(kept.logs.join("\n")).toContain("npx adire-ui update brings them");
+    expect(kept.logs.join("\n")).toContain("Kept the files you already have");
 
     await runAdd(
       {
@@ -736,7 +736,7 @@ describe("runRemove", () => {
         setup.io,
       ),
     ).toBe(1);
-    expect(setup.logs[0]).toContain("part of Adire UI's setup");
+    expect(setup.logs[0]).toContain("css can't be removed");
   });
 
   it("asks before deleting a file you edited, and keeps it when you say no", async () => {

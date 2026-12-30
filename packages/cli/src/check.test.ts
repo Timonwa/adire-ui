@@ -242,8 +242,8 @@ describe("warnContrast", () => {
     const { io, logs } = makeIo();
     warnContrast(join(dir, "themes/weak.css"), io);
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toContain("Contrast warning");
-    expect(logs[0]).toContain("The theme is installed and works");
+    expect(logs[0]).toContain("color pairs in weak.css are below WCAG AA");
+    expect(logs[0]).toContain("npx adire-ui check contrast");
     expect(logs[0]).toContain("weak/light muted text: 1.92 < 4.5");
   });
 

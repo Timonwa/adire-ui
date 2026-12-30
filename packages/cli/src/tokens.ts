@@ -113,7 +113,7 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
   }
   applyWrites(writes);
   io.log(
-    `Wrote the ${theme} theme's Figma tokens. In Figma, open the Variables view, create a new, empty collection, and drag all four files into it together: each becomes a mode. (The Import button updates one mode, so it doesn't make modes.)`,
+    `Wrote the ${theme} theme's Figma tokens.\nIn Figma's Variables view, create an empty collection and drag all four files into it together. Each becomes a mode.`,
   );
   return 0;
 }

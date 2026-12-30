@@ -179,7 +179,7 @@ export function warnContrast(themePath: string, io: Io): void {
   }
   if (failures.length === 0) return;
   io.log(
-    `\nContrast warning: ${failures.length === 1 ? "one color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA. The theme is installed and works; change these colors in that file when you can, then run npx adire-ui check contrast.\n${failures.map((line) => `  - ${line}`).join("\n")}`,
+    `\n${failures.length === 1 ? "One color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA, so some text may be hard to read:\n${failures.map((line) => `  - ${line}`).join("\n")}\nCheck again after changing them: npx adire-ui check contrast`,
   );
 }
 
@@ -234,7 +234,8 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
     }
     if (paths.length === 0) throw new CheckError("No theme found to check.");
 
-    let failed = false;
+    let isMissing = false;
+    let isLowContrast = false;
     for (const path of paths) {
       if (!existsSync(path)) throw new CheckError(`${path} doesn't exist.`);
       const name = basename(path, ".css");
@@ -245,7 +246,7 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
           declaredElsewhere,
         );
         for (const problem of problems) io.log(`FAIL ${name}: ${problem}`);
-        if (problems.length > 0) failed = true;
+        if (problems.length > 0) isMissing = true;
         else io.log(`${name}: every variable declared`);
       }
       if (options.kind !== "theme") {
@@ -255,19 +256,20 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
         );
         for (const note of notes) io.log(note);
         for (const failure of failures) io.log(`FAIL ${failure}`);
-        if (failures.length > 0) failed = true;
+        if (failures.length > 0) isLowContrast = true;
         else
           io.log(
             `${name}: contrast passes WCAG AA, light and dark${measuredHighContrast ? ", and high contrast (7:1 text, 4.5:1 controls)" : ""}`,
           );
       }
     }
-    if (failed) {
+    if (isMissing)
+      io.log("\nCopy each missing variable's line from the default theme.");
+    if (isLowContrast)
       io.log(
-        "\nA missing variable renders as nothing rather than as an error; copy its line from themes/default.css. A pair below its ratio fails WCAG AA.",
+        "\nEach pair shows its ratio, then the one WCAG AA needs. Change its colors in the theme file.",
       );
-    }
-    return failed ? 1 : 0;
+    return isMissing || isLowContrast ? 1 : 0;
   } catch (error) {
     if (error instanceof CheckError) {
       io.log(error.message);

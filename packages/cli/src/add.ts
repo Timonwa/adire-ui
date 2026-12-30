@@ -51,7 +51,7 @@ export function findConfigRoot(cwd: string): string | null {
   const [only] = withConfig;
   if (withConfig.length > 1) {
     throw new AddError(
-      `Several packages here have an adire-ui.json (${withConfig.map((pkg) => pkg.name).join(", ")}); run adire-ui add inside the one to add to.`,
+      `Several packages here have an adire-ui.json (${withConfig.map((pkg) => pkg.name).join(", ")}); run the command inside the one you mean.`,
     );
   }
   return only?.dir ?? null;
@@ -148,7 +148,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
 }
 
 const UPDATE_NOTE =
-  "add doesn't change files you already have: npx adire-ui update brings them to Adire UI's current version, merging in your edits.";
+  "Kept the files you already have. To update them and keep your edits: npx adire-ui update";
 
 /** Installs the npm packages the items need, saying how to finish by hand when it fails. */
 export function installDependencies(

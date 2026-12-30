@@ -31,6 +31,7 @@ The registry is chosen in this order: `--registry`, then `ADIRE_UI_REGISTRY`, th
 - **Read the registry through `chooseRegistry`.** Pass it `options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry`, as every command that reads the registry does. Never hard-code a registry address in a command. The default must always be a published release, so a merge to `main` reaches users only when it's released.
 - **Write forward slashes into files and output.** Build paths for disk with `node:path`, then convert what you write or print with `toPosix`, `posix.join` or `toCssPath`. Compare file contents with line endings normalized, as `hashContent` does. Spawn package managers with `shell` on Windows, as `runInstall` does. CI runs the CLI's tests on Windows.
 - **Say and ask everything through `Io`.** Never call `console` or `process.stdout` in a command, so tests can read output and answer questions. In `mcp`, stdout carries only protocol messages; anything else written there breaks the AI tool's connection.
+- **Print enough context to understand and act, without padding.** Say what happened and, when it matters, what to do next. Give a reason or a tip where the reader needs it, and leave longer explanations to the docs pages (30 December 2026).
 - **Fail with a message that says what to do.** Throw the command's own error class (`AddError`, `InitError` and the rest) or `RegistryError`. `run<Command>` catches it, logs the message and returns 1. Write the message as the next step: "Adire UI isn't set up here yet. Run npx adire-ui init first."
 - **Keep the pure modules free of Node.js.** `preset.ts`, `colors.ts`, `custom-theme.ts`, `contrast.ts` and `design-tokens.ts` take no `node:` imports and no `Buffer`. The website's theme builder runs them in the browser, and the registry's token build imports `design-tokens.js`.
 - **Treat installed paths as the registry's.** A file installs by its registry folder (`targetFor`), and imports are rewritten from `@/ui/` and `@/lib/` to the app's aliases (`rewriteImports`). Change both, and the registry's paths, together (AGENTS.md, Structure).
@@ -38,8 +39,8 @@ The registry is chosen in this order: `--registry`, then `ADIRE_UI_REGISTRY`, th
 ## Change a command
 
 1. Make the change in the command's file, or in the shared step it belongs to (see Know how a command runs).
-2. For a new command, add `src/<command>.ts` exporting `run<Command>(options, io)` and its error class, wire it into `runCli` in `index.ts`, and add it to `HELP`.
-3. For a new flag, add it to `parseArgs` in `runCli`, pass it to each command that takes it, and add it to `HELP`.
+2. For a new command, add `src/<command>.ts` exporting `run<Command>(options, io)` and its error class, and add it to `COMMANDS` in `index.ts` with its summary, its options and its `run`. The help and the argument checks come from that entry.
+3. For a new flag, add it to `FLAGS` in `index.ts`, name it in the `flags` of each command that takes it, and pass it on in that command's `run`. A command stops on any option it doesn't list.
 4. Write the tests (see Test it automatically).
 5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt or written file changes. Every command has a page of its own there, listed in that folder's `meta.json` and on its `index.mdx`; a new command gets its page in the same change. Update `FEATURES.md` when it describes the behavior.
 6. Run `pnpm build` when the change affects the registry's build, and commit the rebuilt `r/`, `tokens/` and `src/css/themes/` in `packages/registry/` (AGENTS.md, Commands).

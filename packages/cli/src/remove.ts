@@ -72,7 +72,7 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
       throw new RemoveError(`${name} isn't installed.`);
     if (SETUP.has(name) || name.startsWith("theme-")) {
       throw new RemoveError(
-        `${name} is part of Adire UI's setup, not a component; switch themes with npx adire-ui theme instead.`,
+        `${name} can't be removed: it's part of Adire UI's setup.`,
       );
     }
   }

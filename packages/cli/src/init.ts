@@ -175,7 +175,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       )
     : {
         writes: [],
-        manual: "Run adire-ui init in your app to set up dark mode there.",
+        manual: "Run npx adire-ui init in your app, to set up dark mode there.",
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
@@ -227,10 +227,10 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   if (presetWrite) warnContrast(presetWrite.path, io);
   const tools =
     mcp.added.length > 0
-      ? `\n\nAdire's MCP server is set up for ${mcp.added.join(" and ")}, so it can look up components, props and tokens.`
-      : "\n\nUsing an AI coding tool? Add npx -y adire-ui mcp as an MCP server, so it can look up components, props and tokens.";
+      ? `\nAdire UI's MCP server is added to ${mcp.added.join(" and ")}, so your AI tool can look components up.`
+      : "\nUsing an AI coding tool? Add this MCP server, so it can look components up: npx -y adire-ui mcp";
   io.log(
-    `Adire UI is set up with the ${theme} theme. Add components with: npx adire-ui add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
   return 0;
 }

@@ -18,6 +18,16 @@ export interface Io {
   readonly interactive: boolean;
 }
 
+/** Lets a command finish when what it's piped to stops reading, as `head` does; any other error still throws. */
+export function ignoreClosedPipe(stream: {
+  on(event: "error", listener: (error: NodeJS.ErrnoException) => void): unknown;
+}): void {
+  stream.on("error", (error) => {
+    /* EOF is how Windows can report the same closed pipe. */
+    if (error.code !== "EPIPE" && error.code !== "EOF") throw error;
+  });
+}
+
 export function createTerminalIo(): Io {
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
   const ask = async (question: string) => {

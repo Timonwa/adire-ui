@@ -122,7 +122,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   if (nothingToDo) {
     if (plan.conflicts.length > 0 || plan.leftovers.length > 0) {
       describePlan(plan, options.cwd, io);
-      io.log(keptNote(version));
+      io.log(KEPT_NOTE);
     } else io.log(`Everything is up to date with Adire UI ${version}.`);
     if (configWrite.content !== configWrite.before && !options.dryRun) {
       applyWrites([configWrite]);
@@ -131,7 +131,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   }
 
   describePlan(plan, options.cwd, io);
-  if (plan.conflicts.length > 0) io.log(keptNote(version));
+  if (plan.conflicts.length > 0) io.log(KEPT_NOTE);
   if (options.dryRun) return 0;
   if (!options.yes) {
     if (!io.interactive) {
@@ -158,8 +158,8 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
 const show = (root: string, path: string) =>
   relative(root, path).split(sep).join("/");
 
-const keptNote = (version: string) =>
-  `Files you edited are kept when the version you installed can't be read to merge from. See the difference with npx adire-ui diff, or replace them with Adire UI ${version} with --overwrite.`;
+const KEPT_NOTE =
+  "Kept your edited files, because the version they came from can't be read to merge.\nCompare them: npx adire-ui diff. Replace them: npx adire-ui update --overwrite";
 
 /**
  * For each item with files you edited, those files as the version you installed wrote
