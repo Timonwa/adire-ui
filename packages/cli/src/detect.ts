@@ -547,7 +547,10 @@ export function detectWorkspace(dir: string): Workspace | null {
       const packages = [...dirs].map((packageDir) => {
         const name = readManifest(packageDir).name;
         return {
-          name: typeof name === "string" ? name : relative(current, packageDir),
+          name:
+            typeof name === "string"
+              ? name
+              : relative(current, packageDir).split(sep).join("/"),
           dir: packageDir,
         };
       });
