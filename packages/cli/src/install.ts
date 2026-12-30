@@ -40,6 +40,8 @@ export interface InstallPlan {
   leftovers: { path: string; reason: string }[];
   /** npm packages the items need that the package doesn't declare yet. */
   dependencies: string[];
+  /** The ones only the build uses, which init adds when it sets up Tailwind CSS. */
+  devDependencies?: string[];
   /** Files no command installs yet, by registry path. */
   unplaced: string[];
   /** What adire-ui.json records for each item after the install, by recorded name. */

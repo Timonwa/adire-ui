@@ -17,14 +17,23 @@ import {
   type WorkspacePackage,
   detectProject,
   detectSourceAlias,
+  findTailwindStylesheets,
+  importsTailwind,
+  isStylesheetLoaded,
 } from "./detect.js";
-import { planDarkMode, usesModeScriptFile } from "./dark-mode.js";
-import { planMcpConfig } from "./mcp-config.js";
-import { PendingFiles, planSetup } from "./setup.js";
+import {
+  MODE_SCRIPT_FILE,
+  findModeHost,
+  planDarkMode,
+  usesModeScriptFile,
+} from "./dark-mode.js";
+import { findCssClashes, hasModeScript } from "./css-clashes.js";
+import { PendingFiles, addToFrontmatter, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
   getInstallCommand,
   runInstall,
+  type InstallCommand,
   type InstallTarget,
 } from "./package-manager.js";
 import type { Io } from "./prompt.js";
@@ -34,6 +43,7 @@ import {
   fetchIndex,
   resolveItems,
   isUrl,
+  type FetchedItem,
 } from "./registry.js";
 import {
   DEFAULT_THEME,
@@ -61,8 +71,14 @@ export interface InitOptions {
   preset?: string;
   /** The name for the preset's theme file. */
   name?: string;
+  /** The app's main stylesheet, from the current folder; asked for when several import Tailwind CSS. */
+  stylesheet?: string;
+  /** The workspace package to install into, by name; asked for when several look like the shared UI. */
+  uiPackage?: string;
   yes?: boolean;
   dryRun?: boolean;
+  /** Runs the package manager; tests pass their own so nothing is installed. */
+  install?: (command: InstallCommand) => boolean;
 }
 
 /** Where Adire UI lives in this project: the folder holding adire-ui.json, and the package it belongs to. */
@@ -116,7 +132,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   };
   checkRequirements(project);
 
-  const layout = await chooseLayout(project, io);
+  const layout = await chooseLayout(project, io, options.uiPackage);
   const existing = readConfig(layout.root);
   if (
     existing &&
@@ -129,7 +145,14 @@ async function init(options: InitOptions, io: Io): Promise<number> {
           : options.theme
       }`,
     );
-  const stylesheet = await chooseStylesheet(project, layout, existing, io);
+  const stylesheet = await chooseStylesheet(
+    project,
+    layout,
+    existing,
+    pending,
+    options.stylesheet,
+    io,
+  );
   const registry = await chooseRegistry(
     options.registry,
     options.cwd,
@@ -186,6 +209,18 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       : {}),
   });
   Object.assign(config.installed, plan.installed);
+  const show = (path: string) => toPosix(relative(project.dir, path));
+  const clashes = [
+    /* Later on, the same CSS is the app's own choice, so only a first setup points it out. */
+    ...(existing
+      ? []
+      : findCssClashes(
+          pending.read(stylesheet) ?? "",
+          show(stylesheet),
+          readThemeVariables(items),
+        )),
+    ...(appDir ? findModeClashes(project, appDir, pending) : []),
+  ];
   planProjectEdits(layout, config, stylesheet, pending);
   const presetWrite = preset
     ? await planPresetTheme(registry, layout.root, config, {
@@ -209,28 +244,40 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
-  /* The tools' project files sit where the editor opens: the workspace root in a monorepo. */
-  const mcp = planMcpConfig(project.workspace?.root ?? project.dir, pending);
+  const imports =
+    appDir && !existing
+      ? planStylesheetImport(project, appDir, stylesheet, pending)
+      : [];
   plan.writes.push(...pending.changes());
   plan.dependencies.push(...setup.dependencies);
+  plan.devDependencies = setup.devDependencies;
   const manual = [
     ...setup.manual,
+    ...imports,
     ...(darkMode.manual ? [darkMode.manual] : []),
-    ...mcp.manual,
+    ...clashes,
   ];
+  const leftForYou =
+    manual.length > 0
+      ? `Left for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}`
+      : null;
   const configWrite = configChange(layout.root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
 
   if (
     plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
-    plan.dependencies.length === 0
+    plan.dependencies.length === 0 &&
+    plan.devDependencies.length === 0
   ) {
     io.log("Adire UI is already set up here; nothing to change.");
     return 0;
   }
   describePlan(plan, project.dir, io);
-  if (options.dryRun) return 0;
+  if (options.dryRun) {
+    if (leftForYou) io.log(leftForYou);
+    return 0;
+  }
   if (!options.yes) {
     if (!io.interactive) {
       throw new InitError(
@@ -242,33 +289,119 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (plan.dependencies.length > 0) {
-    const command = getInstallCommand(
-      installTarget(project, layout),
-      plan.dependencies,
-    );
-    if (!runInstall(command)) {
-      io.log(
-        `Installing ${plan.dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
-      );
-      return 1;
-    }
-  }
+  const target = installTarget(project, layout);
+  const commands = [
+    { packages: plan.dependencies, dev: false },
+    { packages: plan.devDependencies, dev: true },
+  ]
+    .filter(({ packages }) => packages.length > 0)
+    .map(({ packages, dev }) => getInstallCommand(target, packages, { dev }));
+  const failed = commands.findIndex(
+    (command) => !(options.install ?? runInstall)(command),
+  );
   if (presetWrite) warnContrast(presetWrite.path, io);
-  const tools =
-    mcp.added.length > 0
-      ? `\nAdire UI's MCP server is added to ${mcp.added.join(" and ")}, so your AI tool can look components up.`
-      : "\nUsing an AI coding tool? Add this MCP server, so it can look components up: npx -y adire-ui mcp";
+  if (failed !== -1) {
+    const [first] = commands;
+    io.log(
+      `Adire UI's files are in place, but installing its npm packages failed. Run in ${first?.cwd}:\n${commands
+        .slice(failed)
+        .map(({ command, args }) => `  ${command} ${args.join(" ")}`)
+        .join("\n")}${leftForYou ? `\n\n${leftForYou}` : ""}`,
+    );
+    return 1;
+  }
   io.log(
-    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button\nUsing an AI coding tool? Connect it: npx adire-ui mcp add${leftForYou ? `\n\n${leftForYou}` : ""}`,
   );
   return 0;
+}
+
+/* What already sets dark mode in an app that's about to get Adire UI's script, one step each for the user. */
+function findModeClashes(
+  project: ProjectInfo,
+  appDir: string,
+  pending: PendingFiles,
+): string[] {
+  const host = findModeHost(appDir, project.framework, (path) =>
+    pending.read(path),
+  );
+  const source = host ? (pending.read(host) ?? "") : "";
+  const script = usesModeScriptFile(project.framework)
+    ? MODE_SCRIPT_FILE
+    : "ThemeModeScript";
+  if (source.includes(script)) return [];
+  const steps: string[] = [];
+  if (host && hasModeScript(source))
+    steps.push(
+      `Remove the dark mode script in ${toPosix(relative(project.dir, host))}; ${script} replaces it.`,
+    );
+  const manifest = pending.read(join(appDir, "package.json")) ?? "";
+  if (manifest.includes('"next-themes"'))
+    steps.push(
+      `Remove next-themes, which sets the mode its own way; ${script} replaces it.`,
+    );
+  return steps;
+}
+
+/* Every variable a theme sets, from the list the css item installs. */
+function readThemeVariables(items: FetchedItem[]): Set<string> {
+  const file = items
+    .flatMap((item) => item.files)
+    .find(({ path }) => path.endsWith("/theme-variables.json"));
+  const { light = [], dark = [] } = file
+    ? (JSON.parse(file.content) as { light?: string[]; dark?: string[] })
+    : {};
+  return new Set([...light, ...dark]);
+}
+
+/* An app that never loads its stylesheet shows Adire UI with no CSS. Only where init knows how the app is built, since another setup may load it from a template. */
+function planStylesheetImport(
+  project: ProjectInfo,
+  appDir: string,
+  stylesheet: string,
+  pending: PendingFiles,
+): string[] {
+  const steps: string[] = [];
+  const path = toPosix(relative(project.dir, stylesheet));
+  const isAstro = project.framework === "astro";
+  const host = isAstro
+    ? findModeHost(appDir, "astro", (file) => pending.read(file))
+    : null;
+  if (
+    project.framework !== "unknown" &&
+    stylesheet.startsWith(appDir + sep) &&
+    !isStylesheetLoaded(stylesheet, appDir, (file) => pending.read(file))
+  ) {
+    if (host)
+      pending.write(
+        host,
+        addToFrontmatter(
+          pending.read(host) ?? "",
+          `import "${toCssPath(host, stylesheet)}";`,
+        ),
+      );
+    else
+      steps.push(
+        `Import ${path} in your ${isAstro ? "layout" : "app's entry file or root layout"}; nothing loads it.`,
+      );
+  }
+  if (host && toPosix(host).includes("/src/pages/"))
+    steps.push(
+      `Other pages need the stylesheet and ThemeModeScript lines from ${toPosix(relative(project.dir, host))} too; a shared layout holds them once.`,
+    );
+  return steps;
 }
 
 function checkRequirements(project: ProjectInfo): void {
   if (!project.hasReact) {
     throw new InitError(
       "Adire UI needs React, and this project doesn't use it yet.",
+    );
+  }
+  if (project.react && !project.react.isSupported) {
+    const add = project.packageManager === "npm" ? "install" : "add";
+    throw new InitError(
+      `Adire UI needs React 19.2 or later; this project has ${project.react.version}. Update it first: ${project.packageManager} ${add} react@latest react-dom@latest`,
     );
   }
   if (project.tailwind === null) {
@@ -287,21 +420,39 @@ function checkRequirements(project: ProjectInfo): void {
 export async function chooseLayout(
   project: ProjectInfo,
   io: Io,
+  uiPackageName?: string,
 ): Promise<Layout> {
   const workspace = project.workspace;
   let uiPackage: WorkspacePackage | null = null;
-  if (workspace?.role === "ui") {
+  if (uiPackageName !== undefined) {
+    if (!workspace)
+      throw new InitError(
+        "--ui-package names a package in a monorepo, and this project isn't in one.",
+      );
+    uiPackage =
+      workspace.packages.find((pkg) => pkg.name === uiPackageName) ?? null;
+    if (!uiPackage)
+      throw new InitError(
+        `There's no package called "${uiPackageName}" in this workspace. Packages: ${workspace.packages.map((pkg) => pkg.name).join(", ")}.`,
+      );
+  } else if (workspace?.role === "ui") {
     uiPackage =
       workspace.packages.find((pkg) => project.dir === pkg.dir) ?? null;
   } else if (workspace && workspace.uiCandidates.length > 0) {
-    const [only] = workspace.uiCandidates;
+    /* One an earlier init set up is the answer already given. */
+    const isSetUp = workspace.uiCandidates.filter((pkg) =>
+      existsSync(join(pkg.dir, CONFIG_FILE)),
+    );
+    const candidates = isSetUp.length === 1 ? isSetUp : workspace.uiCandidates;
+    const [only] = candidates;
     uiPackage =
-      workspace.uiCandidates.length === 1 && only
+      candidates.length === 1 && only
         ? only
         : await ask(
             io,
             "Which package holds your shared UI?",
-            workspace.uiCandidates.map((pkg) => ({
+            "--ui-package <name>",
+            candidates.map((pkg) => ({
               label: `${pkg.name} (${toPosix(relative(workspace.root, pkg.dir))})`,
               value: pkg,
             })),
@@ -347,16 +498,30 @@ async function chooseStylesheet(
   project: ProjectInfo,
   layout: Layout,
   existing: AdireUiConfig | null,
+  pending: PendingFiles,
+  named: string | undefined,
   io: Io,
 ): Promise<string> {
-  if (existing) {
-    const path = join(layout.root, existing.stylesheet);
-    if (existsSync(path)) return path;
+  const current = existing ? join(layout.root, existing.stylesheet) : null;
+  if (named !== undefined) {
+    const path = resolve(project.dir, named);
+    const css = pending.read(path);
+    if (css === null) throw new InitError(`There's no file at ${named}.`);
+    if (current && existsSync(current) && path !== current)
+      throw new InitError(
+        `Adire UI is already set up here with ${existing?.stylesheet}, named in ${CONFIG_FILE}.`,
+      );
+    if (!importsTailwind(css))
+      throw new InitError(
+        `${named} doesn't import Tailwind CSS. Add @import "tailwindcss"; at its top, or name the stylesheet that has it.`,
+      );
+    return path;
   }
+  if (current && existsSync(current)) return current;
   /* In a monorepo the shared package's stylesheet comes first: the apps import it. */
-  const inPackage = project.stylesheets.filter(
-    (path) => layout.uiPackage && path.startsWith(layout.uiPackage.dir + sep),
-  );
+  const inPackage = layout.uiPackage
+    ? findTailwindStylesheets(layout.uiPackage.dir)
+    : [];
   const candidates = inPackage.length > 0 ? inPackage : project.stylesheets;
   const [only] = candidates;
   if (!only) {
@@ -368,6 +533,7 @@ async function chooseStylesheet(
   return ask(
     io,
     "Which stylesheet is your app's main one?",
+    "--stylesheet <path>",
     candidates.map((path) => ({
       label: toPosix(relative(project.dir, path)),
       value: path,
@@ -378,11 +544,13 @@ async function chooseStylesheet(
 async function ask<T>(
   io: Io,
   question: string,
+  /* The option that answers it without a terminal. */
+  flag: string,
   choices: { label: string; value: T }[],
 ): Promise<T> {
   if (!io.interactive) {
     throw new InitError(
-      `${question} Several fit: ${choices.map((c) => c.label).join(", ")}. Run init in a terminal to choose.`,
+      `${question} Name one with ${flag}: ${choices.map((c) => c.label).join(", ")}`,
     );
   }
   return io.select(question, choices, 0);
@@ -499,6 +667,8 @@ export function describePlan(plan: InstallPlan, root: string, io: Io): void {
   );
   if (plan.dependencies.length > 0)
     io.log(`Install: ${plan.dependencies.join(", ")}`);
+  if (plan.devDependencies && plan.devDependencies.length > 0)
+    io.log(`Install for development: ${plan.devDependencies.join(", ")}`);
 }
 
 export function applyDeletes(paths: string[]): void {

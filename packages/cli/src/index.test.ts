@@ -138,6 +138,13 @@ describe("arguments a command doesn't take", () => {
     expect(commandHelp("theme")).toContain(
       "npx adire-ui theme check [themes...]",
     );
+    expect((await run("mcp", "add", "cursor", "vscode")).output).toContain(
+      `mcp add doesn't take "vscode"`,
+    );
+    expect((await run("mcp", "add", "nope")).logs[0]).toContain(
+      `doesn't know "nope"`,
+    );
+    expect(commandHelp("mcp")).toContain("npx adire-ui mcp add [tool]");
     expect(commandHelp("add")).not.toContain("More commands");
   });
 

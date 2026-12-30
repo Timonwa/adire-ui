@@ -12,6 +12,7 @@ import { runTheme } from "./theme.js";
 import { runTokens } from "./tokens.js";
 import { runUpdate } from "./update.js";
 import { runMcp } from "./mcp.js";
+import { runMcpAdd } from "./mcp-config.js";
 import { createTerminalIo, ignoreClosedPipe, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
@@ -43,6 +44,16 @@ const FLAGS = {
     type: "string",
     value: "<parts>",
     help: "take only these parts of the preset: style, colors, fonts",
+  },
+  stylesheet: {
+    type: "string",
+    value: "<path>",
+    help: "your app's main stylesheet, when several import Tailwind CSS",
+  },
+  "ui-package": {
+    type: "string",
+    value: "<name>",
+    help: "the monorepo package to install into, when several fit",
   },
   output: {
     type: "string",
@@ -100,20 +111,33 @@ interface Command {
 export const COMMANDS = {
   init: {
     summary: "set Adire UI up in this project",
-    flags: ["theme", "preset", "name", "yes", "dry-run", "registry"],
-    run: ({ cwd, yes, dryRun, text }, io) =>
-      runInit(
+    flags: [
+      "theme",
+      "preset",
+      "name",
+      "stylesheet",
+      "ui-package",
+      "yes",
+      "dry-run",
+      "registry",
+    ],
+    run: ({ cwd, yes, dryRun, text }, io) => {
+      const uiPackage = text("ui-package")["ui-package"];
+      return runInit(
         {
           cwd,
           ...text("registry"),
           ...text("theme"),
           ...text("preset"),
           ...text("name"),
+          ...text("stylesheet"),
+          ...(uiPackage === undefined ? {} : { uiPackage }),
           yes,
           dryRun,
         },
         io,
-      ),
+      );
+    },
   },
   add: {
     args: "<items...>",
@@ -211,6 +235,14 @@ export const COMMANDS = {
     flags: ["registry"],
     /* stdout carries the protocol, so the server prints nothing else there. */
     run: ({ cwd, text }) => runMcp({ cwd, ...text("registry") }),
+  },
+  "mcp add": {
+    args: "[tool]",
+    maxNames: 1,
+    summary: "connect an AI coding tool: claude-code, cursor or vscode",
+    flags: ["yes", "dry-run"],
+    run: ({ cwd, names: [tool], yes, dryRun }, io) =>
+      runMcpAdd({ cwd, ...(tool ? { tool } : {}), yes, dryRun }, io),
   },
   build: {
     args: "[manifest]",

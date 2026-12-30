@@ -47,6 +47,7 @@ function makeRegistry(): string {
   const root = write(fresh("adire-ui-registry-"), {
     "src/css/index.css": `/* The active theme */\n@import "./themes/sand.css";\n@import "./base.css";\n`,
     "src/css/base.css": "body {}\n",
+    "src/css/theme-variables.json": `{ "light": ["--accent"], "dark": ["--accent"] }\n`,
     "src/css/themes/default.css": ":root { --accent: cyan; }\n",
     "src/css/themes/sand.css": ":root { --accent: purple; }\n",
     "src/css/themes/river.css": ":root { --accent: teal; }\n",
@@ -64,10 +65,9 @@ function makeRegistry(): string {
           type: "registry:item",
           title: "CSS",
           description: "Stylesheets.",
-          files: ["index", "base"].map((name) => ({
-            path: `src/css/${name}.css`,
-            type: "registry:file",
-          })),
+          files: ["index.css", "base.css", "theme-variables.json"].map(
+            (name) => ({ path: `src/css/${name}`, type: "registry:file" }),
+          ),
         },
         ...["default", "sand", "river"].map((theme) => ({
           name: `theme-${theme}`,
@@ -176,7 +176,7 @@ describe("runInit", () => {
       "ThemeModeScript",
     );
     expect(read(app, "src/app/layout.tsx")).toBe(
-      `import "./globals.css";\nimport { ThemeModeScript } from "@/ui/base/theme-mode-script";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeModeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
+      `import { ThemeModeScript } from "@/ui/base/theme-mode-script";\nimport "./globals.css";\n\nexport default function RootLayout({ children }) {\n  return (\n    <html suppressHydrationWarning lang="en">\n      <head>\n        <ThemeModeScript />\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n`,
     );
     expect(readConfig(app)).toEqual({
       theme: "river",
@@ -302,26 +302,194 @@ describe("runInit", () => {
     );
   });
 
-  it("adds Adire UI's MCP server for the AI tools the project uses, and suggests it otherwise", async () => {
-    const app = nextApp({ ".vscode/settings.json": "{}" });
+  it("leaves AI tools' files alone, and names the command that connects one", async () => {
+    const app = nextApp({ ".vscode/settings.json": "{}", "CLAUDE.md": "" });
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
-    expect(JSON.parse(read(app, ".vscode/mcp.json"))).toEqual({
-      servers: {
-        "adire-ui": {
-          type: "stdio",
-          command: "npx",
-          args: ["-y", "adire-ui", "mcp"],
-        },
-      },
-    });
-    expect(logs.at(-1)).toContain("MCP server is added to VS Code");
+    expect(existsSync(join(app, ".vscode/mcp.json"))).toBe(false);
+    expect(existsSync(join(app, ".mcp.json"))).toBe(false);
+    expect(logs.at(-1)).toContain("npx adire-ui mcp add");
+  });
 
-    const plain = nextApp();
-    const quiet = makeIo();
-    await runInit({ cwd: plain, registry, yes: true }, quiet.io);
-    expect(existsSync(join(plain, ".mcp.json"))).toBe(false);
-    expect(quiet.logs.at(-1)).toContain("npx -y adire-ui mcp");
+  it("points out the app's CSS and scripts that beat Adire UI's, on a first setup only", async () => {
+    const css = `@import "tailwindcss";\n:root { --accent: red; }\nbody { color: black; }\na { color: blue; }\n`;
+    const layout = `const INIT = "document.documentElement.classList.toggle('dark', localStorage.theme === 'dark')";\nimport "./globals.css";\n<html lang="en">\n  <head>\n    <script>{INIT}</script>\n  </head>\n</html>\n`;
+    const app = nextApp({
+      "src/app/globals.css": css,
+      "src/app/layout.tsx": layout,
+      "package.json": JSON.stringify({
+        dependencies: {
+          next: "16",
+          react: "19",
+          tailwindcss: "^4",
+          "next-themes": "1",
+        },
+      }),
+    });
+    const steps = [
+      "Remove --accent from src/app/globals.css",
+      "Remove the page's color from src/app/globals.css",
+      "Move the a rule in src/app/globals.css into @layer base { }",
+      "Remove the dark mode script in src/app/layout.tsx; ThemeModeScript replaces it.",
+      "Remove next-themes",
+    ];
+    const dry = makeIo();
+    await runInit({ cwd: app, registry, dryRun: true }, dry.io);
+    const { io, logs } = makeIo();
+    expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
+    for (const step of steps) {
+      expect(dry.logs.at(-1)).toContain(step);
+      expect(logs.at(-1)).toContain(step);
+    }
+    expect(read(app, "src/app/globals.css")).toContain(
+      css.slice(css.indexOf(":root")),
+    );
+
+    writeFileSync(join(app, "src/app/adire-ui/base.css"), "");
+    rmSync(join(app, "src/ui/base/theme-mode-script.tsx"));
+    const again = makeIo();
+    expect(await runInit({ cwd: app, registry, yes: true }, again.io)).toBe(0);
+    expect(again.logs.at(-1)).not.toContain("Left for you");
+  });
+
+  it("says nothing is left to do in an app with nothing in the way", async () => {
+    const { io, logs } = makeIo();
+    await runInit({ cwd: nextApp(), registry, yes: true }, io);
+    expect(logs.at(-1)).not.toContain("Left for you");
+  });
+
+  it("imports a stylesheet an Astro app never loads, and says other pages need it", async () => {
+    const astro = (extra: Record<string, string> = {}) =>
+      write(fresh("adire-ui-astro-"), {
+        "package.json": JSON.stringify({
+          dependencies: {
+            astro: "7",
+            "@astrojs/react": "6",
+            react: "19",
+            tailwindcss: "^4",
+          },
+        }),
+        "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
+        "src/styles/global.css": `@import "tailwindcss";\n`,
+        "src/pages/index.astro": `---\n---\n<html>\n  <head>\n  </head>\n</html>\n`,
+        ...extra,
+      });
+    const init = async (cwd: string) => {
+      const { io, logs } = makeIo();
+      expect(await runInit({ cwd, registry, yes: true }, io)).toBe(0);
+      return logs.at(-1);
+    };
+    const page = astro();
+    expect(await init(page)).toContain("Other pages need the stylesheet");
+    expect(read(page, "src/pages/index.astro")).toContain(
+      `import "../styles/global.css";\n`,
+    );
+
+    const layout = astro({
+      "src/layouts/Layout.astro": `---\nimport '../styles/global.css'\n---\n<html>\n  <head>\n  </head>\n</html>\n`,
+    });
+    expect(await init(layout)).not.toContain("Left for you");
+    expect(
+      read(layout, "src/layouts/Layout.astro").match(/global\.css/g),
+    ).toHaveLength(1);
+    expect(read(layout, "src/pages/index.astro")).not.toContain("global.css");
+  });
+
+  it("says to import a stylesheet no other app loads, unless it can't know how the app is built", async () => {
+    const left = async (dependencies: Record<string, string>) => {
+      const app = nextApp({
+        "src/app/layout.tsx": "<html>\n  <body />\n</html>\n",
+        "package.json": JSON.stringify({
+          dependencies: { react: "19", tailwindcss: "^4", ...dependencies },
+        }),
+      });
+      const { io, logs } = makeIo();
+      await runInit({ cwd: app, registry, yes: true }, io);
+      return logs.at(-1);
+    };
+    expect(await left({ next: "16" })).toContain(
+      "Import src/app/globals.css in your app's entry file or root layout",
+    );
+    expect(await left({})).not.toContain("nothing loads it");
+  });
+
+  it("installs what only the build uses as development packages, and gives the commands when that fails", async () => {
+    const vite = () =>
+      write(fresh("adire-ui-vite-"), {
+        "package.json": JSON.stringify({
+          packageManager: "pnpm@11.0.0",
+          dependencies: { vite: "8", react: "19" },
+        }),
+        "vite.config.ts": `import { defineConfig } from "vite";\nexport default defineConfig({\n  plugins: [],\n});\n`,
+        "tsconfig.json": `{\n  "compilerOptions": {}\n}\n`,
+        "index.html": "<html>\n  <head>\n  </head>\n</html>\n",
+        "src/main.tsx": `import "./index.css";\n`,
+        "src/index.css": "",
+      });
+    const run = async (install: InitOptions["install"]) => {
+      const { io, logs } = makeIo();
+      const cwd = vite();
+      const code = await runInit(
+        { cwd, registry, yes: true, ...(install ? { install } : {}) },
+        io,
+      );
+      return { code, logs, cwd };
+    };
+    const commands: string[] = [];
+    const ok = await run(({ command, args }) => {
+      commands.push([command, ...args].join(" "));
+      return true;
+    });
+    expect(ok.code).toBe(0);
+    expect(commands).toEqual(["pnpm add -D tailwindcss @tailwindcss/vite"]);
+    expect(ok.logs).toContain(
+      "Install for development: tailwindcss, @tailwindcss/vite",
+    );
+
+    const failed = await run(() => false);
+    expect(failed.code).toBe(1);
+    expect(failed.logs.at(-1)).toContain(
+      `Run in ${failed.cwd}:\n  pnpm add -D tailwindcss @tailwindcss/vite`,
+    );
+  });
+
+  it("takes the stylesheet from --stylesheet when several import Tailwind CSS", async () => {
+    const app = () =>
+      nextApp({
+        "src/print.css": `@import "tailwindcss";\n`,
+        "src/plain.css": "a {}\n",
+      });
+    const init = async (cwd: string, stylesheet?: string) => {
+      const { io, logs } = makeIo();
+      const code = await runInit(
+        { cwd, registry, yes: true, ...(stylesheet ? { stylesheet } : {}) },
+        { ...io, interactive: false },
+      );
+      return { code, logs };
+    };
+    const unnamed = await init(app());
+    expect(unnamed.code).toBe(1);
+    expect(unnamed.logs[0]).toBe(
+      "Which stylesheet is your app's main one? Name one with --stylesheet <path>: src/print.css, src/app/globals.css",
+    );
+
+    const cwd = app();
+    expect((await init(cwd, "./src/app/globals.css")).code).toBe(0);
+    expect(readConfig(cwd)?.stylesheet).toBe("src/app/globals.css");
+    expect(read(cwd, "src/print.css")).not.toContain("adire-ui");
+    expect((await init(cwd, "src/app/globals.css")).code).toBe(0);
+
+    for (const [stylesheet, reason] of [
+      ["src/print.css", "already set up here with src/app/globals.css"],
+      ["src/none.css", "no file at src/none.css"],
+    ] as const) {
+      const { code, logs } = await init(cwd, stylesheet);
+      expect(code).toBe(1);
+      expect(logs[0]).toContain(reason);
+    }
+    expect((await init(app(), "src/plain.css")).logs[0]).toContain(
+      "src/plain.css doesn't import Tailwind CSS",
+    );
   });
 
   it("fills in what's missing when the active theme is one the app made", async () => {
@@ -389,6 +557,16 @@ describe("runInit", () => {
         },
         "uses v3",
       ],
+      [
+        {
+          "package.json": JSON.stringify({
+            packageManager: "pnpm@11.0.0",
+            dependencies: { react: "^19.0.0", tailwindcss: "^4" },
+          }),
+          "node_modules/react/package.json": `{ "version": "19.1.0" }`,
+        },
+        "needs React 19.2 or later; this project has 19.1.0. Update it first: pnpm add react@latest react-dom@latest",
+      ],
     ];
     for (const [files, reason] of cases) {
       const { io, logs } = makeIo();
@@ -444,6 +622,80 @@ describe("runInit", () => {
       "./composites/*": "./src/composites/*.tsx",
       "./lib/*": "./src/lib/*.ts",
     });
+  });
+});
+
+describe("--ui-package", () => {
+  const monorepo = () =>
+    write(fresh("adire-ui-mono-"), {
+      "package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
+      "apps/web/package.json": JSON.stringify({
+        name: "web",
+        dependencies: { next: "16", react: "19" },
+      }),
+      "apps/web/src/app/layout.tsx": "<html>\n  <body />\n</html>\n",
+      ...Object.fromEntries(
+        ["admin-ui", "ui", "kit"].flatMap((name) => [
+          [
+            `packages/${name}/package.json`,
+            JSON.stringify({
+              name: `@acme/${name}`,
+              dependencies: { react: "19", tailwindcss: "^4" },
+            }),
+          ],
+          [`packages/${name}/components.json`, name === "kit" ? "" : "{}"],
+          [`packages/${name}/src/app.css`, `@import "tailwindcss";\n`],
+        ]),
+      ),
+    });
+  const init = async (cwd: string, uiPackage?: string) => {
+    const { io, logs } = makeIo();
+    const code = await runInit(
+      { cwd, registry, yes: true, ...(uiPackage ? { uiPackage } : {}) },
+      { ...io, interactive: false },
+    );
+    return { code, logs };
+  };
+
+  it("installs into the package it names, which a later run remembers", async () => {
+    const root = monorepo();
+    const web = join(root, "apps/web");
+    const unnamed = await init(web);
+    expect(unnamed.code).toBe(1);
+    expect(unnamed.logs[0]).toContain("Name one with --ui-package <name>");
+
+    expect((await init(web, "@acme/admin-ui")).code).toBe(0);
+    expect(readConfig(join(root, "packages/admin-ui"))?.stylesheet).toBe(
+      "src/app.css",
+    );
+    expect(readConfig(join(root, "packages/ui"))).toBeNull();
+    expect((await init(web)).logs).toEqual([
+      "Adire UI is already set up here; nothing to change.",
+    ]);
+  });
+
+  it("takes one that doesn't look like shared UI from the root, and points out the app's mode script when the app is set up", async () => {
+    const root = monorepo();
+    expect((await init(root, "@acme/kit")).code).toBe(0);
+    expect(readConfig(join(root, "packages/kit"))?.css).toBe("src/adire-ui");
+
+    const web = join(root, "apps/web");
+    write(web, {
+      "package.json": JSON.stringify({
+        name: "web",
+        dependencies: { next: "16", react: "19", "next-themes": "1" },
+      }),
+    });
+    expect((await init(web, "@acme/kit")).logs.at(-1)).toContain(
+      "Remove next-themes",
+    );
+  });
+
+  it("says when there's no such package, or no monorepo", async () => {
+    expect((await init(monorepo(), "nope")).logs[0]).toContain(
+      `no package called "nope" in this workspace. Packages: web, @acme/`,
+    );
+    expect((await init(nextApp(), "ui")).logs[0]).toContain("isn't in one");
   });
 });
 

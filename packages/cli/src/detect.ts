@@ -1,5 +1,13 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 
 export type Framework =
   "next" | "vite" | "react-router" | "tanstack-start" | "astro" | "unknown";
@@ -29,11 +37,19 @@ export interface SourceAlias {
   dir: string;
 }
 
+export interface ReactVersion {
+  version: string;
+  /** Whether it's 19.2 or later, or a range an install can take there. */
+  isSupported: boolean;
+}
+
 export interface ProjectInfo {
   dir: string;
   framework: Framework;
   packageManager: PackageManager;
   hasReact: boolean;
+  /** The React version installed in the project or its workspace, else the range it declares; null without React. */
+  react: ReactVersion | null;
   /** Tailwind CSS's major version, or null when the project doesn't use it. */
   tailwind: number | null;
   sourceAlias: SourceAlias | null;
@@ -152,8 +168,12 @@ export function detectPackageManager(
   return toPackageManager(userAgent?.split("/")[0]) ?? "npm";
 }
 
-/* A package specifier such as "@workspace/typescript-config/nextjs.json", found in node_modules above `from`. */
-function resolvePackageFile(specifier: string, from: string): string | null {
+/* A package specifier such as "@workspace/typescript-config/nextjs.json", found in node_modules above `from`, up to `root` when given. */
+function resolvePackageFile(
+  specifier: string,
+  from: string,
+  root?: string,
+): string | null {
   for (let current = from; ; current = dirname(current)) {
     const base = join(current, "node_modules", specifier);
     for (const candidate of [
@@ -164,7 +184,7 @@ function resolvePackageFile(specifier: string, from: string): string | null {
       if (existsSync(candidate) && statSync(candidate).isFile())
         return candidate;
     }
-    if (dirname(current) === current) return null;
+    if (current === root || dirname(current) === current) return null;
   }
 }
 
@@ -227,7 +247,10 @@ function readTsPaths(file: string, seen = new Set<string>()): TsPaths | null {
 
 const PREFERRED_PREFIXES = ["@/", "~/", "#/"];
 
-/** The alias pointing at the project's own code, from tsconfig paths, else package.json imports. */
+/**
+ * The alias pointing at the project's own code, from tsconfig paths, else package.json imports.
+ * One declared in both comes first: it's the app's own, and TypeScript resolves it without extensions.
+ */
 export function detectSourceAlias(dir: string): SourceAlias | null {
   const project = resolve(dir);
   const found: SourceAlias[] = [];
@@ -267,7 +290,12 @@ export function detectSourceAlias(dir: string): SourceAlias | null {
       add(key, target, project);
   }
 
+  const declared = isRecord(imports) ? Object.keys(imports) : [];
+  const isInBoth = ({ prefix }: SourceAlias) =>
+    declared.includes(`${prefix}*`) &&
+    found.filter((alias) => alias.prefix === prefix).length > 1;
   const rank = (alias: SourceAlias) => {
+    if (isInBoth(alias)) return -1;
     const index = PREFERRED_PREFIXES.indexOf(alias.prefix);
     return index === -1 ? PREFERRED_PREFIXES.length : index;
   };
@@ -275,6 +303,37 @@ export function detectSourceAlias(dir: string): SourceAlias | null {
 }
 
 const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
+
+/** Whether a stylesheet imports Tailwind CSS; a comment that mentions the import isn't one. */
+export const importsTailwind = (css: string) =>
+  TAILWIND_IMPORT.test(css.replace(/\/\*[\s\S]*?\*\//g, ""));
+
+const LOADS_STYLESHEETS = /\.([cm]?[jt]sx?|astro|html|css|mdx?)$/;
+
+/** Whether any page, module or config under the app names the stylesheet by its file name. */
+export function isStylesheetLoaded(
+  stylesheet: string,
+  dir: string,
+  readFile: (path: string) => string | null,
+): boolean {
+  const name = basename(stylesheet).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const loads = new RegExp(
+    `["'\`(](?:[^"'\`()\\n]*/)?${name}(?:\\?[^"'\`)]*)?["'\`)]`,
+  );
+  const search = (current: string, depth: number): boolean =>
+    depth <= 6 &&
+    readdirSync(current, { withFileTypes: true }).some((entry) => {
+      const path = join(current, entry.name);
+      if (entry.isDirectory())
+        return !isSkipped(entry.name) && search(path, depth + 1);
+      return (
+        path !== stylesheet &&
+        LOADS_STYLESHEETS.test(entry.name) &&
+        loads.test(readFile(path) ?? "")
+      );
+    });
+  return search(dir, 0);
+}
 
 /** Every stylesheet under the folder that imports Tailwind CSS, nearest first, as absolute paths. */
 export function findTailwindStylesheets(dir: string): string[] {
@@ -286,9 +345,8 @@ export function findTailwindStylesheets(dir: string): string[] {
       if (entry.isDirectory()) {
         if (!isSkipped(entry.name)) walk(path, depth + 1);
       } else if (entry.name.endsWith(".css")) {
-        /* Comments stripped first: a header that mentions the import isn't one. */
-        const css = readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-        if (TAILWIND_IMPORT.test(css)) found.push({ path, depth });
+        if (importsTailwind(readFileSync(path, "utf8")))
+          found.push({ path, depth });
       }
     }
   };
@@ -298,25 +356,75 @@ export function findTailwindStylesheets(dir: string): string[] {
     .map(({ path }) => path);
 }
 
-/* Declared, then the installed version if any (exact), else the range. Never an undeclared copy found
+/* The version installed in the project or its workspace, else the declared range. Never a copy found
    further up, which may belong to an unrelated repo. */
-function readTailwindMajor(dir: string): number | null {
-  const range = getDependencies(dir).get("tailwindcss");
+function readVersion(
+  name: string,
+  dir: string,
+  root: string,
+): { version: string; isInstalled: boolean } | null {
+  const range = getDependencies(dir).get(name);
   if (range === undefined) return null;
-  const installed = resolvePackageFile("tailwindcss/package.json", dir);
-  const version = installed
-    ? readManifest(dirname(installed)).version
-    : undefined;
-  const major = (typeof version === "string" ? version : range).match(
-    /\d+/,
-  )?.[0];
-  return major === undefined ? null : Number(major);
+  const file = resolvePackageFile(`${name}/package.json`, dir, root);
+  const installed = file ? readManifest(dirname(file)).version : undefined;
+  return typeof installed === "string"
+    ? { version: installed, isInstalled: true }
+    : { version: range, isInstalled: false };
+}
+
+/* The versions a range names, or null for one that names none: `latest`, `*`, or `catalog:react19`. */
+function readRange(range: string): string | null {
+  const versions = range.replace(/^npm:.*@/, "");
+  return /^[a-z]+:/.test(versions) || !/\d/.test(versions) ? null : versions;
+}
+
+/** Whether a range allows some version from 19.2 up; one that names no version might, so it does. */
+export function allowsReact192(range: string): boolean {
+  const versions = readRange(range);
+  if (versions === null) return true;
+  return versions.split("||").some((alternative) =>
+    alternative
+      .trim()
+      .replace(/^(\S+)\s+-\s+(\S+)$/, ">=$1 <=$2")
+      .replace(/([<>=~^])\s+/g, "$1")
+      .split(/\s+/)
+      .every((comparator) => {
+        const [, operator = "", major, minor, patch] =
+          /^([<>=~^]*)v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(comparator) ?? [];
+        if (major === undefined || operator.startsWith(">")) return true;
+        const isAbove = Number(major) > 19;
+        if (operator === "^") return Number(major) >= 19;
+        if (operator === "<")
+          return (
+            isAbove ||
+            (Number(major) === 19 &&
+              (Number(minor ?? 0) > 2 ||
+                (Number(minor ?? 0) === 2 && Number(patch ?? 0) > 0)))
+          );
+        return (
+          isAbove ||
+          (Number(major) === 19 && (minor === undefined || Number(minor) >= 2))
+        );
+      }),
+  );
+}
+
+function readTailwindMajor(dir: string, root: string): number | null {
+  const found = readVersion("tailwindcss", dir, root);
+  if (!found) return null;
+  const version = found.isInstalled ? found.version : readRange(found.version);
+  /* A range with no version in it says only that Tailwind CSS is there; v4 is what it installs. */
+  return version === null ? 4 : Number(version.match(/\d+/)?.[0] ?? 4);
 }
 
 /** Tailwind CSS's major version across the folders that make up the project, or null without it. */
-export function detectTailwind(dirs: string[]): number | null {
+export function detectTailwind(
+  dirs: string[],
+  /** The workspace root; each folder looks no further than itself without one. */
+  root?: string,
+): number | null {
   for (const dir of dirs) {
-    const major = readTailwindMajor(dir);
+    const major = readTailwindMajor(dir, root ?? dir);
     if (major !== null) return major;
     const deps = getDependencies(dir);
     if (deps.has("@tailwindcss/vite") || deps.has("@tailwindcss/postcss"))
@@ -440,6 +548,18 @@ export function detectWorkspace(dir: string): Workspace | null {
   }
 }
 
+function detectReact(dirs: string[], root: string): ReactVersion | null {
+  for (const dir of dirs) {
+    const found = readVersion("react", dir, root);
+    if (found)
+      return {
+        version: found.version,
+        isSupported: allowsReact192(found.version),
+      };
+  }
+  return null;
+}
+
 /** Everything init can work out on its own, without asking. Reads only; changes nothing. */
 export function detectProject(dir: string): ProjectInfo {
   const project = resolve(dir);
@@ -457,12 +577,21 @@ export function detectProject(dir: string): ProjectInfo {
       ? [workspace.root, ...workspace.packages.map((pkg) => pkg.dir)]
       : []),
   ];
+  /* The root itself seldom declares React; its UI package does. */
+  const reactDirs = [
+    project,
+    ...(workspace?.role === "ui"
+      ? []
+      : (workspace?.uiCandidates ?? []).map((pkg) => pkg.dir)),
+  ];
+  const react = detectReact(reactDirs, workspace?.root ?? project);
   return {
     dir: project,
     framework: detectFramework(project),
     packageManager: detectPackageManager(project, workspace?.root ?? null),
-    hasReact: [project, ...uiDirs].some((d) => getDependencies(d).has("react")),
-    tailwind: detectTailwind(dirs),
+    hasReact: react !== null,
+    react,
+    tailwind: detectTailwind(dirs, workspace?.root),
     sourceAlias: detectSourceAlias(project),
     stylesheets: [project, ...uiDirs].flatMap(findTailwindStylesheets),
     workspace,

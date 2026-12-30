@@ -9,7 +9,7 @@ import { addThemeScript, addToHead, planDarkMode } from "./dark-mode.js";
 const IMPORT = "@/ui/base/theme-mode-script";
 
 describe("addThemeScript", () => {
-  it("adds a <head> with ThemeModeScript when the layout has none, and imports it after the last import", () => {
+  it("adds a <head> with ThemeModeScript when the layout has none, and imports it before the relative ones", () => {
     const layout = `import type { Metadata } from "next";
 import "./globals.css";
 
@@ -26,8 +26,8 @@ export default function RootLayout({ children }) {
 `;
     expect(addThemeScript(layout, IMPORT))
       .toBe(`import type { Metadata } from "next";
-import "./globals.css";
 import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import "./globals.css";
 
 export default function RootLayout({ children }) {
   return (

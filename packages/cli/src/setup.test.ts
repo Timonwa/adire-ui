@@ -115,6 +115,9 @@ describe("Astro edits", () => {
     expect(addToFrontmatter(`<html></html>\n`, `import "../a.css";`)).toBe(
       `---\nimport "../a.css";\n---\n<html></html>\n`,
     );
+    /* The app may quote the same import its own way. */
+    const quoted = "---\nimport { A } from '@/a'\n---\n<html />\n";
+    expect(addToFrontmatter(quoted, `import { A } from "@/a";`)).toBe(quoted);
   });
 });
 
@@ -136,7 +139,8 @@ describe("planSetup", () => {
       tailwind: 4,
       sourceAlias: { prefix: "@/", dir: "src" },
       stylesheets: [join(dir, "src/index.css")],
-      dependencies: ["tailwindcss", "@tailwindcss/vite"],
+      dependencies: [],
+      devDependencies: ["tailwindcss", "@tailwindcss/vite"],
       manual: [],
     });
     const changed = Object.fromEntries(
@@ -180,7 +184,8 @@ describe("planSetup", () => {
         c.content,
       ]),
     );
-    expect(result.dependencies).toEqual([
+    expect(result.dependencies).toEqual([]);
+    expect(result.devDependencies).toEqual([
       "tailwindcss",
       "@tailwindcss/postcss",
       "postcss",
@@ -207,6 +212,13 @@ describe("planSetup", () => {
       hasReact: true,
       tailwind: 4,
       sourceAlias: { prefix: "@/", dir: "src" },
+      dependencies: ["@astrojs/react", "react", "react-dom"],
+      devDependencies: [
+        "@types/react",
+        "@types/react-dom",
+        "tailwindcss",
+        "@tailwindcss/vite",
+      ],
     });
     expect(pending.read(join(dir, "src/pages/index.astro"))).toBe(
       `---\nimport "../styles/global.css";\n---\n\n<html lang="en">\n\t<head></head>\n</html>\n`,
@@ -262,7 +274,7 @@ describe("planSetup", () => {
     const changed = changedFiles(dir, pending);
     expect(changed["src/styles.css"]).toBe(`@import "tailwindcss";\n`);
     expect(changed["src/routes/__root.tsx"]).toContain(
-      `import "../styles.css";`,
+      `import '../styles.css'\n`,
     );
     expect(changed["src/routes/__root.tsx"]).not.toContain(
       `import "./styles.css";`,
@@ -280,7 +292,7 @@ describe("planSetup", () => {
     const vitePending = new PendingFiles();
     planSetup(detectProject(vite), vitePending);
     expect(changedFiles(vite, vitePending)["src/main.tsx"]).toBe(
-      `import App from './App.tsx'\nimport "./index.css";\n`,
+      `import App from './App.tsx'\nimport './index.css'\n`,
     );
   });
 

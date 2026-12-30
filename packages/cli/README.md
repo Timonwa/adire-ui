@@ -34,7 +34,7 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire-ui init`
 
-Sets Adire UI up in the project. It installs Adire UI's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire-ui.json`. When the project uses Claude Code, Cursor or VS Code, it adds Adire UI's MCP server to that tool's project file too, keeping the servers already there. Run it again and it adds only what's missing. `--theme` and `--preset` choose the first theme; once the app is set up, `adire-ui theme` changes it.
+Sets Adire UI up in the project. It installs Adire UI's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire-ui.json`. It ends with a list of what's left for you to do, such as CSS of your own that replaces the theme's. Run it again and it adds only what's missing. `--theme` and `--preset` choose the first theme; once the app is set up, `adire-ui theme` changes it.
 
 ### `adire-ui add <items...>`
 
@@ -84,13 +84,13 @@ Runs Adire UI's MCP server over stdio, for AI coding tools. The tool starts it; 
 - **`get_component`:** an item's props (type, allowed values, default and what each does), its examples, the behavior its tests guarantee, the install command and the import path in your app. Example code and the source come on request.
 - **`get_tokens`:** your theme's CSS variables with their values in light, dark or high contrast, read from your own theme file when it's installed, and the word sets props take, such as sizes and tones.
 
-It reads the same registry as `add`, so its answers match what installs. To add it by hand, use your tool's MCP settings with the command `npx -y adire-ui mcp`. In Claude Code:
+It reads the same registry as `add`, so its answers match what installs. `adire-ui mcp add` connects your tool to it.
 
-```bash
-claude mcp add adire-ui -- npx -y adire-ui mcp
-```
+### `adire-ui mcp add [tool]`
 
-In Cursor's `.cursor/mcp.json`, or `.mcp.json` for Claude Code:
+Adds Adire UI's MCP server to your AI coding tool's file in the project, at the workspace root in a monorepo: `claude-code` in `.mcp.json`, `cursor` in `.cursor/mcp.json` or `vscode` in `.vscode/mcp.json`. With no tool named, it asks which one you use. It keeps the servers already there. It leaves a file with comments as it is and prints what to add.
+
+To add it to another tool, use that tool's MCP settings with the command `npx -y adire-ui mcp`. In Cursor's `.cursor/mcp.json`, or `.mcp.json` for Claude Code:
 
 ```json
 {
@@ -125,10 +125,12 @@ For people working on Adire UI itself. Builds the registry files from a manifest
 | `--theme <name>`        | `init`                                                                           | The theme Adire UI ships to install, such as `ember`. Without it, `default`.                                                                                                                                                                                                                |
 | `--preset <code>`       | `init`, `theme`                                                                  | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                                                                                                |
 | `--name <name>`         | `init`                                                                           | The name for that theme's file, `adire-ui/themes/<name>.css`. Without it, `custom`.                                                                                                                                                                                                         |
+| `--stylesheet <path>`   | `init`                                                                           | Your app's main stylesheet, when several import Tailwind CSS.                                                                                                                                                                                                                               |
+| `--ui-package <name>`   | `init`                                                                           | The monorepo package to install into, by its name in `package.json`, when several could hold your shared UI.                                                                                                                                                                                |
 | `--only <parts>`        | `theme`                                                                          | With `--preset`, takes only its `style`, `colors` or `fonts`, onto your active theme or the one you name.                                                                                                                                                                                   |
 | `--no-switch`           | `theme`                                                                          | Installs or writes the theme and leaves the active one alone.                                                                                                                                                                                                                               |
-| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`                       | Applies the changes without asking.                                                                                                                                                                                                                                                         |
-| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`                       | Lists the changes and writes nothing.                                                                                                                                                                                                                                                       |
+| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`, `mcp add`            | Applies the changes without asking.                                                                                                                                                                                                                                                         |
+| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`, `mcp add`            | Lists the changes and writes nothing.                                                                                                                                                                                                                                                       |
 | `--overwrite`           | `update`, `theme`                                                                | On `update`, replaces files that differ from Adire UI's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. On `theme --preset`, replaces a theme file you already have. |
 | `--delete-edited`       | `remove`                                                                         | Deletes files you've edited too. Without it, `remove --yes` stops when a file has your edits.                                                                                                                                                                                               |
 | `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `theme check`, `list`, `diff`, `mcp` | Reads items from another copy of Adire UI's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                                                                                          |
@@ -157,9 +159,9 @@ When GitHub can't be reached or its rate limit is hit, the command stops and say
 
 - **Framework:** Next.js, Astro, TanStack Start, React Router or Vite, from `package.json`.
 - **Package manager:** the `packageManager` field, then the lock file, then whichever one ran the CLI, with npm as the fallback.
-- **Import alias:** from `paths` in `tsconfig.json` or `jsconfig.json`, or `imports` in `package.json`, preferring `@/`, then `~/`, then `#/`.
-- **Tailwind CSS version**, and the stylesheets that import it. When several do, `init` asks which is your app's main one.
-- **Workspace:** a `pnpm-workspace.yaml` or a `workspaces` field, and the package that holds your shared UI.
+- **Import alias:** from `paths` in `tsconfig.json` or `jsconfig.json`, or `imports` in `package.json`, preferring one declared in both, then `@/`, `~/` and `#/`.
+- **Tailwind CSS version**, and the stylesheets that import it. When several do, `init` asks which is your app's main one, or takes it from `--stylesheet`.
+- **Workspace:** a `pnpm-workspace.yaml` or a `workspaces` field, and the package that holds your shared UI. When several could, `init` asks, or takes it from `--ui-package`.
 
 In a single app, it fills in what a fresh starter lacks:
 
@@ -169,7 +171,11 @@ In a single app, it fills in what a fresh starter lacks:
 
 The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeModeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
 
-`init` stops when it can't find or add React, Tailwind CSS v4 or an import alias, and says which is missing.
+On a first setup, that list also names what your app already has that wins over Adire UI: theme variables, page colors or a font set outside a CSS layer, plain element rules such as `a { … }` outside one, a second `dark` variant, and a dark-mode script of your own. `init` never edits these. When nothing loads your stylesheet, `init` imports it in an Astro app and lists the step in another.
+
+npm packages only the build uses, such as Tailwind CSS and its plugin, go under `devDependencies`.
+
+`init` stops when it can't find or add React 19.2 or later, Tailwind CSS v4 or an import alias, and says which is missing.
 
 ## What it writes
 
@@ -180,7 +186,6 @@ In a single app with an `@/*` alias pointing at `src/`, `init` and `add` write:
 - **`src/ui/base/`** and **`src/ui/composites/`**: the components, imported as `@/ui/base/...` and `@/ui/composites/...`.
 - **`src/lib/utils/`**: helpers such as `cn`, imported as `@/lib/utils/...`.
 - **One line in your stylesheet**, after Tailwind CSS's import: `@import "./adire-ui/index.css";`.
-- **Adire UI's MCP server** in `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, for each of Claude Code, Cursor and VS Code the project already uses. A file with comments is left for you to edit, and `init` says what to add.
 
 This is the `adire-ui.json` that `init` and `add button` wrote in a Vite app, from the default registry:
 

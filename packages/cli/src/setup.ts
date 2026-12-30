@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Framework, ProjectInfo, SourceAlias } from "./detect.js";
 import type { FileChange } from "./install.js";
+import { addImport } from "./imports.js";
 import { toCssPath } from "./stylesheet.js";
 
 /** Files edited in memory before anything is written, so later steps see earlier ones. */
@@ -30,6 +31,8 @@ export class PendingFiles {
 export interface SetupResult {
   /** npm packages the setup needs in the app. */
   dependencies: string[];
+  /** The ones only the build uses: Tailwind CSS, its plugins and types. */
+  devDependencies: string[];
   /** Tailwind CSS's major version once set up. */
   tailwind: number | null;
   sourceAlias: SourceAlias | null;
@@ -76,6 +79,7 @@ export function planSetup(
 ): SetupResult {
   const result: SetupResult = {
     dependencies: [],
+    devDependencies: [],
     tailwind: project.tailwind,
     sourceAlias: project.sourceAlias,
     stylesheets: project.stylesheets,
@@ -104,7 +108,7 @@ export function planSetup(
         result.manual.push(
           `Add Tailwind CSS's Vite plugin to your Vite config: import tailwindcss from "@tailwindcss/vite", then tailwindcss() in plugins.`,
         );
-      result.dependencies.push("tailwindcss", "@tailwindcss/vite");
+      result.devDependencies.push("tailwindcss", "@tailwindcss/vite");
     } else {
       const config = join(dir, "postcss.config.mjs");
       if (pending.read(config) === null) {
@@ -117,7 +121,7 @@ export function planSetup(
           `Add "@tailwindcss/postcss": {} to the plugins in postcss.config.mjs.`,
         );
       }
-      result.dependencies.push(
+      result.devDependencies.push(
         "tailwindcss",
         "@tailwindcss/postcss",
         "postcss",
@@ -189,20 +193,9 @@ function addTailwindStylesheet(
     pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);
   if (file && source !== null) {
     const importLine = `import "${toCssPath(file, stylesheet)}";`;
-    pending.write(file, insertAfterImports(source, importLine));
+    pending.write(file, addImport(source, importLine));
   }
   return stylesheet;
-}
-
-/** Adds a line after a file's last import, or at the top when it has none. */
-export function insertAfterImports(source: string, line: string): string {
-  const imports = [
-    ...source.matchAll(/^import\s[\s\S]*?["'][^"']+["'];?[ \t]*$/gm),
-  ];
-  const last = imports.at(-1);
-  if (!last) return `${line}\n${source}`;
-  const end = last.index + last[0].length;
-  return `${source.slice(0, end)}\n${line}${source.slice(end)}`;
 }
 
 /* The index of the bracket that closes the one at `open`. */
@@ -241,12 +234,7 @@ export function addVitePlugin(source: string): string | null {
         : `${inner.replace(/,?\s*$/, "")}, tailwindcss()`;
   }
   const edited = `${source.slice(0, open + 1)}${list}${source.slice(close)}`;
-  const quote = /from\s+'/.test(source) ? "'" : '"';
-  const semi = /from\s+["'][^"']+["'];/.test(source) ? ";" : "";
-  return insertAfterImports(
-    edited,
-    `import tailwindcss from ${quote}@tailwindcss/vite${quote}${semi}`,
-  );
+  return addImport(edited, `import tailwindcss from "@tailwindcss/vite";`);
 }
 
 /** Adds resolve.tsconfigPaths after the plugins list; null without one to follow. */
@@ -301,14 +289,16 @@ export function addCompilerOption(
 
 /** Adds an import inside an .astro file's frontmatter, creating the frontmatter when there is none. */
 export function addToFrontmatter(source: string, line: string): string {
-  if (source.includes(line)) return source;
+  /* Matched by what it imports, since the file may quote it its own way. */
+  const specifier = /["']([^"']+)["']/.exec(line)?.[1] ?? line;
+  if (source.includes(`"${specifier}"`) || source.includes(`'${specifier}'`))
+    return source;
   const open = source.match(/^---\r?\n/);
   if (!open) return `---\n${line}\n---\n${source}`;
   const close = source.indexOf("\n---", open[0].length - 1);
   if (close === -1) return `---\n${line}\n---\n${source}`;
   const body = source.slice(open[0].length, close + 1);
-  const withLine =
-    body.trim() === "" ? `${line}\n` : insertAfterImports(body, line);
+  const withLine = body.trim() === "" ? `${line}\n` : addImport(body, line);
   return `${source.slice(0, open[0].length)}${withLine}${source.slice(close + 1)}`;
 }
 
@@ -340,18 +330,9 @@ export function addAstroConfig(
     .join("\n");
   const body = inner.trim() === "" ? `\n${block}\n` : `\n${block}${inner}`;
   let edited = `${source.slice(0, open + 1)}${body}${source.slice(close)}`;
-  const quote = /from\s+'/.test(source) ? "'" : '"';
-  const semi = /from\s+["'][^"']+["'];/.test(source) ? ";" : "";
-  if (react)
-    edited = insertAfterImports(
-      edited,
-      `import react from ${quote}@astrojs/react${quote}${semi}`,
-    );
+  if (react) edited = addImport(edited, `import react from "@astrojs/react";`);
   if (tailwind)
-    edited = insertAfterImports(
-      edited,
-      `import tailwindcss from ${quote}@tailwindcss/vite${quote}${semi}`,
-    );
+    edited = addImport(edited, `import tailwindcss from "@tailwindcss/vite";`);
   return edited;
 }
 
@@ -390,13 +371,8 @@ function setUpAstro(
   pending.write(configPath, edited);
 
   if (needsReact) {
-    result.dependencies.push(
-      "@astrojs/react",
-      "react",
-      "react-dom",
-      "@types/react",
-      "@types/react-dom",
-    );
+    result.dependencies.push("@astrojs/react", "react", "react-dom");
+    result.devDependencies.push("@types/react", "@types/react-dom");
     const tsconfig = join(dir, "tsconfig.json");
     let text = pending.read(tsconfig);
     if (text !== null) {
@@ -406,7 +382,7 @@ function setUpAstro(
     }
   }
   if (needsTailwind) {
-    result.dependencies.push("tailwindcss", "@tailwindcss/vite");
+    result.devDependencies.push("tailwindcss", "@tailwindcss/vite");
     const stylesheet = join(dir, "src/styles/global.css");
     if (pending.read(stylesheet) === null)
       pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);

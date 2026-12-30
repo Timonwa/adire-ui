@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Framework } from "./detect.js";
 import type { FileChange } from "./install.js";
+import { addImport } from "./imports.js";
 import { ASTRO_HOSTS, addToFrontmatter } from "./setup.js";
 
 export const MODE_SCRIPT_FILE = "adire-ui-mode.js";
@@ -35,6 +36,24 @@ export const usesModeScriptFile = (framework: Framework) =>
 const read = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
+/** The page or root layout the mode script goes in; null when there's none init knows. */
+export function findModeHost(
+  appDir: string,
+  framework: Framework,
+  readFile: (path: string) => string | null = read,
+): string | null {
+  const files = usesModeScriptFile(framework)
+    ? ["index.html"]
+    : framework === "astro"
+      ? ASTRO_HOSTS
+      : (ROOT_LAYOUTS[framework] ?? []);
+  return (
+    files
+      .map((path) => join(appDir, path))
+      .find((path) => readFile(path) !== null) ?? null
+  );
+}
+
 /**
  * Puts the mode script where it runs before the first paint: ThemeModeScript in the root
  * layout's <head> for a server-rendered app, a script file loaded from index.html for a
@@ -48,12 +67,12 @@ export function planDarkMode(
   readFile: (path: string) => string | null = read,
 ): DarkModePlan {
   if (usesModeScriptFile(framework)) {
-    const htmlPath = join(appDir, "index.html");
-    const html = readFile(htmlPath);
+    const htmlPath = findModeHost(appDir, framework, readFile);
+    const html = htmlPath ? readFile(htmlPath) : null;
     const tag = `<script src="/${MODE_SCRIPT_FILE}"></script>`;
     const edited =
       html === null ? null : addToHead(html, tag, MODE_SCRIPT_FILE);
-    if (edited === null || html === null) {
+    if (!htmlPath || edited === null || html === null) {
       return {
         writes: [],
         manual: `Load the mode script first thing in your page's <head>, before your app's own scripts: ${tag}`,
@@ -72,9 +91,7 @@ export function planDarkMode(
     return planAstroDarkMode(appDir, themeScriptImport, readFile);
 
   const manual = `Render <ThemeModeScript /> (from "${themeScriptImport}") inside <head> in your root layout, so dark mode is set before the page paints.`;
-  const layout = (ROOT_LAYOUTS[framework] ?? [])
-    .map((path) => join(appDir, path))
-    .find((path) => readFile(path) !== null);
+  const layout = findModeHost(appDir, framework, readFile);
   if (!layout) return { writes: [], manual };
   const source = readFile(layout) ?? "";
   const edited = addThemeScript(source, themeScriptImport);
@@ -166,14 +183,7 @@ export function addThemeScript(
     result = `${result.slice(0, end)}\n${child}<head>\n${child}${step}<ThemeModeScript />\n${child}</head>${result.slice(end)}`;
   }
 
-  const importLine = `import { ThemeModeScript } from "${importPath}";`;
-  const imports = [
-    ...result.matchAll(/^import\s[\s\S]*?["'][^"']+["'];?[ \t]*$/gm),
-  ];
-  const last = imports.at(-1);
-  if (!last) return `${importLine}\n${result}`;
-  const after = last.index + last[0].length;
-  return `${result.slice(0, after)}\n${importLine}${result.slice(after)}`;
+  return addImport(result, `import { ThemeModeScript } from "${importPath}";`);
 }
 
 /* In Astro, ThemeModeScript renders on the server like any React component without a client directive. */
@@ -182,9 +192,7 @@ function planAstroDarkMode(
   themeScriptImport: string,
   readFile: (path: string) => string | null,
 ): DarkModePlan {
-  const host = ASTRO_HOSTS.map((path) => join(appDir, path)).find(
-    (path) => readFile(path) !== null,
-  );
+  const host = findModeHost(appDir, "astro", readFile);
   const source = host ? readFile(host) : null;
   const withScript =
     source === null

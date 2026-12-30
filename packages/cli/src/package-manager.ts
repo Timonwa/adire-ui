@@ -21,21 +21,29 @@ export interface InstallTarget {
 export function getInstallCommand(
   target: InstallTarget,
   packages: string[],
+  { dev = false }: { dev?: boolean } = {},
 ): InstallCommand {
   const { packageManager, dir, workspace } = target;
+  const flags = dev ? [packageManager === "bun" ? "-d" : "-D"] : [];
   if (packageManager === "npm") {
     return workspace
       ? {
           command: "npm",
-          args: ["install", "--workspace", workspace.packageName, ...packages],
+          args: [
+            "install",
+            ...flags,
+            "--workspace",
+            workspace.packageName,
+            ...packages,
+          ],
           cwd: workspace.root,
         }
-      : { command: "npm", args: ["install", ...packages], cwd: dir };
+      : { command: "npm", args: ["install", ...flags, ...packages], cwd: dir };
   }
   if (packageManager === "yarn" && workspace) {
     return {
       command: "yarn",
-      args: ["workspace", workspace.packageName, "add", ...packages],
+      args: ["workspace", workspace.packageName, "add", ...flags, ...packages],
       cwd: workspace.root,
     };
   }
@@ -44,6 +52,7 @@ export function getInstallCommand(
     command: packageManager,
     args: [
       "add",
+      ...flags,
       ...(packageManager === "pnpm" ? useCatalogs(dir, packages) : packages),
     ],
     cwd: dir,
