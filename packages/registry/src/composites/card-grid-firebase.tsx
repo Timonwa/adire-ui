@@ -172,7 +172,7 @@ export function CardGrid<Row>({
   hasNextPage: hasNextPageProp,
   onNavigate: onNavigateProp,
   onPageSizeChange: onPageSizeChangeProp,
-  page,
+  page: pageProp,
   totalCount,
   paginationVariant,
   pageHref,
@@ -209,6 +209,7 @@ export function CardGrid<Row>({
     isLoading: loading,
   });
   const listPaging = controls?.pagination;
+  const page = listPaging ? listPaging.page : pageProp;
   const hasPreviousPage = listPaging
     ? listPaging.hasPreviousPage
     : hasPreviousPageProp;

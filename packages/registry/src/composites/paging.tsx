@@ -200,7 +200,10 @@ export function usePaging<Item>(
     : items.slice((current - 1) * pageSize, current * pageSize);
   /* A page with no items has no span: a server page past the end would read "11–10". */
   const from = pageItems.length > 0 ? (current - 1) * pageSize + 1 : 0;
-  const to = pageItems.length > 0 ? from + pageItems.length - 1 : 0;
+  /* The last page's number can arrive before its rows, with a full page still on screen. */
+  const last = from + pageItems.length - 1;
+  const to =
+    pageItems.length > 0 ? (isTotalKnown ? Math.min(last, total) : last) : 0;
   const range = (labels?.range ?? DEFAULT_PAGING_LABELS.range)(
     from,
     to,

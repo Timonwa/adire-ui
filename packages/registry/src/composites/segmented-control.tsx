@@ -136,7 +136,10 @@ export interface SegmentedControlProps extends Omit<
    * @default A name generated for this control
    */
   name?: string;
-  /** The option chosen at first, when you don't keep the value yourself. It works with no JavaScript. */
+  /**
+   * The option chosen at first, when you don't keep the value yourself. It works with no JavaScript.
+   * @default The first option that isn't disabled
+   */
   defaultValue?: string;
   /** The chosen option's value, when you keep it yourself. Pair it with `onValueChange`. */
   value?: string;
@@ -192,6 +195,9 @@ export function SegmentedControl({
   const sizes = SIZES[size];
   const radii = TRACK_RADII[radius];
   const controlled = value !== undefined;
+  /* One view is always showing, so one option is always chosen. */
+  const initialValue =
+    defaultValue ?? options.find((option) => !option.disabled)?.value;
 
   return (
     <fieldset
@@ -240,7 +246,7 @@ export function SegmentedControl({
           /* From the index, not the value: a value with a space would make an invalid id. */
           const id = `${baseId}-${index}`;
           const checked = controlled ? value === option.value : undefined;
-          const isChosen = (controlled ? value : defaultValue) === option.value;
+          const isChosen = (controlled ? value : initialValue) === option.value;
           /* Read-only with no handler, so it stays server-safe: only the chosen radio stays
              enabled, focusable and submitted; the others can't be picked. */
           const isLocked = readOnly && !isChosen;
@@ -272,7 +278,7 @@ export function SegmentedControl({
                 {...(controlled
                   ? { checked, onChange: () => onValueChange?.(option.value) }
                   : {
-                      defaultChecked: defaultValue === option.value,
+                      defaultChecked: initialValue === option.value,
                       onChange: onValueChange
                         ? () => onValueChange(option.value)
                         : undefined,
