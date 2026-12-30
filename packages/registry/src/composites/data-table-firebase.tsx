@@ -68,6 +68,11 @@ export {
   DataTableToolbar,
 } from "@/ui/composites/data-table-shared";
 
+/* Declared here because an app without Node.js's types, such as a Vite one, has none for it.
+   Read it with no `typeof process` check: bundlers replace only `process.env.NODE_ENV`, so in
+   the browser the check finds no `process` and would hide the warning. */
+declare const process: { env: { NODE_ENV?: string } };
+
 /* Lucide `table` — the empty state says which shape the missing data would take. */
 const EMPTY_ICON = (
   <svg

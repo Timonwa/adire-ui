@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/sync-manifest.mjs && node scripts/build-themes.mjs && node scripts/build-tokens.mjs && node scripts/build-token-types.mjs && node scripts/build-theme-variables.mjs && node ../cli/dist/index.js build && node ../cli/dist/index.js build firebase/registry.json --output r/firebase && node scripts/build-docs.mjs && node scripts/build-storybook-index.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json --noEmit",
     "check:css": "bash scripts/check-css.sh",
     "check:theme": "node ../cli/dist/index.js theme check src/css/themes/*.css",
     "test": "vitest run",

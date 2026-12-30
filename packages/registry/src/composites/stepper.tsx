@@ -1,11 +1,5 @@
 import { useId } from "react";
-import type {
-  ComponentProps,
-  ElementType,
-  HTMLAttributes,
-  ReactNode,
-  Ref,
-} from "react";
+import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { FOCUS_RING, TONES, type Size, type Tone } from "@/lib/utils/scales";

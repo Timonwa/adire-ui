@@ -31,6 +31,11 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
+/* Declared here because an app without Node.js's types, such as a Vite one, has none for it.
+   Read it with no `typeof process` check: bundlers replace only `process.env.NODE_ENV`, so in
+   the browser the check finds no `process` and would hide the warning. */
+declare const process: { env: { NODE_ENV?: string } };
+
 /** The corner steps a popover accepts: `none`, then `sm` to `2xl`. A floating panel stops short of round. */
 export const POPOVER_RADII = [
   "none",
@@ -166,8 +171,7 @@ export function Popover({
   const isTriggerElement = isValidElement(trigger);
   useEffect(() => {
     if (isTriggerElement) return;
-    if (typeof process === "undefined" || process.env.NODE_ENV === "production")
-      return;
+    if (process.env.NODE_ENV === "production") return;
     console.warn(
       "Popover: `trigger` must be an element, such as a Button, so it can open the panel.",
     );

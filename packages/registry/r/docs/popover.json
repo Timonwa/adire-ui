@@ -299,6 +299,11 @@
       "description": "`initialFocus` decides where focus lands when the panel opens, in place of its first control."
     },
     {
+      "name": "TextTriggerWarns",
+      "kind": "behavior",
+      "description": "A trigger that isn't an element can't open the panel, so the console says so while you develop."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right-to-left a start-aligned panel meets its trigger's right edge, and `side=\"start\"` opens to the trigger's right."

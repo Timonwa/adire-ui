@@ -304,6 +304,11 @@
       "description": "The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it."
     },
     {
+      "name": "TextTriggerWarns",
+      "kind": "behavior",
+      "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right-to-left a start-aligned menu meets its trigger's right edge, and `side=\"start\"` opens to the trigger's right. Up and Down don't change."

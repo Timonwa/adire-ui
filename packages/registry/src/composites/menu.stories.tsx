@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Menu, MENU_RADII, type MenuItem } from "@/ui/composites/menu";
 import { SIZES } from "@/lib/utils/scales";
@@ -958,6 +958,23 @@ export const HoverOpensASubmenu: Story = {
       canvas.getByRole("menuitem", { name: "Delete palette" }),
     );
     await expect(share).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** A trigger that isn't an element can't open the menu, so the console says so while you develop. */
+export const TextTriggerWarns: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { trigger: "Actions" },
+  beforeEach: () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mockRestore();
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("Menu: `trigger` must be an element"),
+      ),
+    );
   },
 };
 

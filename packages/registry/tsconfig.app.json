@@ -1,0 +1,15 @@
+{
+  // Compiled as a new Vite app compiles it, whose settings are the strictest a starter ships: no Node.js types, and nothing unused.
+  "extends": "@adire-ui/typescript-config/registry.json",
+  "compilerOptions": {
+    "types": [],
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx"]
+}

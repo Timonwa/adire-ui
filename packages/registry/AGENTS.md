@@ -8,7 +8,7 @@ Run these from the repo root:
 pnpm --filter adire-ui-registry build            # the manifests' dependencies and story items, themes, tokens, theme variables, then r/ and r/firebase/, then the MCP server's docs in r/docs/ (needs the CLI built)
 pnpm --filter adire-ui-registry test             # the integrity checks in tests/, in Node.js
 pnpm --filter adire-ui-registry check:css        # compile app.css (Tailwind CSS, then src/css/index.css) and every built theme
-pnpm --filter adire-ui-registry typecheck        # tsc over src/, tests/ and tokens/
+pnpm --filter adire-ui-registry typecheck        # tsc over src/, tests/ and tokens/, then src/ again as a new Vite app compiles it (tsconfig.app.json)
 pnpm serve:registry                     # serve r/ at http://127.0.0.1:8765/r
 ```
 
