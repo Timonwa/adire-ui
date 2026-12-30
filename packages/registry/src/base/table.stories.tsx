@@ -69,8 +69,67 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A price list with a caption, a header, rows and a total. */
+/** A price list with a caption, a header and rows. */
 export const Default: Story = {};
+
+/** Each look: a line between rows, a frame with a filled header, or a line around every cell. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {TABLE_VARIANTS.map((variant) => (
+        <Table {...args} key={variant} variant={variant}>
+          <TableCaption>{variant}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Cloth</TableHead>
+              <TableHead className="text-end">Price</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {PRICES.map((row) => (
+              <TableRow key={row.cloth}>
+                <TableCell>{row.cloth}</TableCell>
+                <TableCell className="text-end">{row.price}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size, from compact to roomy. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {SIZES.map((size) => (
+        <Table {...args} key={size} size={size}>
+          <TableCaption>{size}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Cloth</TableHead>
+              <TableHead className="text-end">Price</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {PRICES.map((row) => (
+              <TableRow key={row.cloth}>
+                <TableCell>{row.cloth}</TableCell>
+                <TableCell className="text-end">{row.price}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+    </div>
+  ),
+};
+
+/** Every other body row shaded. */
+export const Striped: Story = {
+  args: { striped: true },
+};
 
 /** A last row that sums the ones above it. */
 export const WithFooter: Story = {
@@ -110,45 +169,18 @@ export const WithFooter: Story = {
   },
 };
 
-/** Every other body row shaded. */
-export const Striped: Story = {
-  args: { striped: true },
-};
-
-/** Each size, from compact to roomy. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <Table {...args} key={size} size={size}>
-          <TableCaption>Size {size}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cloth</TableHead>
-              <TableHead className="text-end">Price</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {PRICES.map((row) => (
-              <TableRow key={row.cloth}>
-                <TableCell>{row.cloth}</TableCell>
-                <TableCell className="text-end">{row.price}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ))}
-    </div>
-  ),
-};
-
 /** A table wider than its container scrolls, in a named box keyboard users can reach. */
 export const Scrolls: Story = {
   args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
 };
 
+/** `className` styles the table, and `wrapperClassName` the box it scrolls in. */
+export const CustomClasses: Story = {
+  args: { className: "tabular-nums", wrapperClassName: "rounded-md shadow-2" },
+};
+
 /** The caption names the table, and header cells name their columns. */
-export const CaptionNamesTheTable: Story = {
+export const NamesTheTableWithItsCaption: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -159,8 +191,21 @@ export const CaptionNamesTheTable: Story = {
   },
 };
 
+/** With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't. */
+export const KeyboardReachesTheScrollingBox: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Price list" });
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+  },
+};
+
 /** Size changes the cells' padding: `sm` is tighter than `lg`. */
-export const SizeSetsThePadding: Story = {
+export const LayoutSizeSetsThePadding: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <>
@@ -189,19 +234,6 @@ export const SizeSetsThePadding: Story = {
       getComputedStyle(canvas.getByText("Large")).paddingTop,
     );
     await expect(small).toBeLessThan(large);
-  },
-};
-
-/** With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't. */
-export const ScrollingBoxIsReachable: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { regionLabel: "Price list", wrapperClassName: "max-w-48" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Price list" });
-    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
-    await userEvent.tab();
-    await expect(region).toHaveFocus();
   },
 };
 

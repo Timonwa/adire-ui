@@ -192,6 +192,7 @@ export function OrdersTableDemo() {
           rowKey={(order) => order.id}
           loading={loading}
           labels={labels}
+          variant="outline"
           size="md"
           radius="none"
           toolbar={

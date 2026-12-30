@@ -6,7 +6,7 @@ Each component's looks and colors now come from what the component is. Blockquot
 
 Every form field takes `variant`: `outline`, as before, or `soft`, a tint with a line along the bottom. It's on Input, Textarea, NativeSelect, DateInput, TimeInput, PasswordInput, SearchInput, NumberInput, CodeInput, InputGroup, Select, Combobox, Listbox and ColorPicker. ColorInput is new: the browser's own color input, with a label, hint and error, and ColorPicker is built from it. Combobox no longer shows a second border in forced colors.
 
-Table and DataTable share one `variant`: `borderless`, `plain`, `outline` or `bordered`. DataTable's `borders` is gone, so `borders="all"` becomes `variant="bordered"` and `borders="none"` becomes `variant="borderless"`. Table takes every size from `xs` to `3xl`, on DataTable's steps, and `TABLE_SIZES` is gone.
+Table and DataTable share one `variant`: `plain`, `outline` or `bordered`. Both start as `plain`, with horizontal lines only, so a DataTable that should keep its frame and filled header sets `variant="outline"`. DataTable's `borders` is gone: `borders="all"` becomes `variant="bordered"`, and there is no look without lines. Table takes every size from `xs` to `3xl`, on DataTable's steps, and `TABLE_SIZES` is gone. A DataTable column takes `sticky`, `start` or `end`, to stay in place while the rest scrolls sideways, and a sticky header keeps the line under it.
 
 Card has no `tone`, its `ghost` variant is now `plain`, and `solid` uses your theme's main color. Banner keeps `solid`, `soft` and `outline` in every tone. Accordion's `variant` is `plain`, `outline` or `separated`, the default and the look it had. It has no `tone`, and one look covers every panel, so an entry in `items` takes no look of its own.
 

@@ -106,13 +106,11 @@
       "none"
     ],
     "TABLE_VARIANTS": [
-      "borderless",
       "plain",
       "outline",
       "bordered"
     ],
     "TableVariant": [
-      "borderless",
       "plain",
       "outline",
       "bordered"

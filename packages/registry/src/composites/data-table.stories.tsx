@@ -114,6 +114,31 @@ const PaletteTable = (props: DataTableProps<Palette>) => (
   <DataTable {...props} />
 );
 
+/* Wide enough to scroll sideways, with the name and the status frozen. */
+const STICKY_COLUMNS: DataColumn<Palette>[] = [
+  ...COLUMNS.map((column): DataColumn<Palette> =>
+    column.id === "name"
+      ? { ...column, width: "10rem", sticky: "start" }
+      : column.id === "status"
+        ? { ...column, width: "8rem", sticky: "end" }
+        : { ...column, width: "14rem" },
+  ),
+  {
+    id: "earned",
+    header: "Earned",
+    cell: (p) => `$${installs(p.installs * 2)}`,
+    align: "end",
+    width: "14rem",
+  },
+];
+
+/* Scrolls the table toward its end, which is a negative scroll in right to left. */
+const scrollSideways = async (region: HTMLElement, distance: number) => {
+  const to = document.documentElement.dir === "rtl" ? -distance : distance;
+  region.scrollLeft = to;
+  await waitFor(() => expect(region.scrollLeft).toBeCloseTo(to, 0));
+};
+
 /* Four copies of the set, so the list has pages to move through. */
 const MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>
   PALETTES.map((palette) => ({
@@ -273,7 +298,7 @@ const meta = {
       control: "inline-radio",
       options: [...TABLE_VARIANTS],
       description:
-        "Which lines the table draws, from none to one around every cell",
+        "Which lines the table draws, from one between rows to one around every cell",
     },
     onRowAction: {
       control: false,
@@ -397,10 +422,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A real table with column headers, so a screen reader can read a cell and say which
- * column it is in.
- */
+/* A box narrow enough that the table scrolls in it. */
+const NARROW_BOX: Story["decorators"] = [
+  (Story) => (
+    <div style={{ maxWidth: "36rem" }}>
+      <Story />
+    </div>
+  ),
+];
+
+/** The live region under the busy layer, outside its inert part. */
+const pagingRegion = (canvasElement: HTMLElement) => {
+  const region = canvasElement.querySelector<HTMLElement>(
+    'p[aria-live="polite"]',
+  );
+  if (!region) throw new Error("No paging region");
+  return region;
+};
+
+/** Every row on one page, with a column's name read out for each cell. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -411,7 +451,205 @@ export const Default: Story = {
   },
 };
 
-/** Sorting is reported, never performed — the caller decides what that means. */
+/** The three looks, from a line between rows to one around every cell. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {TABLE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <PaletteTable
+            {...args}
+            variant={variant}
+            rows={PALETTES.slice(0, 3)}
+            caption={`Recent palettes as ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frames = [
+      ...canvasElement.querySelectorAll('[data-slot="data-table"]'),
+    ].map((frame) => getComputedStyle(frame).borderTopWidth);
+    /* Only outline and bordered draw a frame. */
+    await expect(frames).toEqual(["0px", "1px", "1px"]);
+  },
+};
+
+/**
+ * Each size sets the cell padding and the text together, so a smaller one fits more rows
+ * on screen.
+ */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <DataTable
+            {...args}
+            size={size}
+            rows={PALETTES.slice(0, 2)}
+            caption={`Recent palettes at ${size}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the frame, so they show on `outline` and `bordered`. Your theme decides what each step is worth. */
+export const Radii: Story = {
+  args: { variant: "outline" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {TABLE_RADII.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <PaletteTable
+            {...args}
+            radius={radius}
+            rows={PALETTES.slice(0, 2)}
+            caption={`Recent palettes at ${radius}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Every other row tinted, to help the eye across a wide table. The tint carries no meaning. */
+export const Striped: Story = {
+  args: { striped: true },
+};
+
+/** The header tinted in a look that has no frame. `outline` and `bordered` tint theirs already. */
+export const FilledHeader: Story = {
+  args: { headerFilled: true },
+};
+
+/**
+ * A column aligns to the `start`, `end` for numbers, or `center` for short marks such as
+ * a status.
+ */
+export const Alignments: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, align: "center" } : column,
+    ),
+  },
+};
+
+/** Text wraps by default. A column of codes, dates or amounts stays on one line with `nowrap`. */
+export const NowrapColumn: Story = {
+  args: {
+    columns: [
+      ...COLUMNS,
+      {
+        id: "note",
+        header: "Note",
+        cell: (p: Palette) =>
+          `Drawn by ${p.author} for the night market, in two shades of blue.`,
+      },
+      {
+        id: "code",
+        header: "Code",
+        cell: (p: Palette) =>
+          `ADR-${p.name.toUpperCase().replace(/\s+/g, "-")}`,
+        nowrap: true,
+      },
+    ],
+  },
+  render: (args) => (
+    <div style={{ maxWidth: "42rem" }}>
+      <PaletteTable {...args} />
+    </div>
+  ),
+};
+
+/** The caption shown above the table. It's the table's name, so it says what the rows are. */
+export const WithCaption: Story = {
+  args: { showCaption: true },
+};
+
+/** A footer row under the data, such as for totals. */
+export const WithFooter: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "name"
+        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
+        : column.id === "installs"
+          ? {
+              ...column,
+              footer: (rows: Palette[]) =>
+                installs(rows.reduce((sum, row) => sum + row.installs, 0)),
+            }
+          : column,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("50,700")).toBeVisible();
+    await expect(canvas.getByText("4 palettes")).toBeVisible();
+  },
+};
+
+/** The footer row tinted to match the header. */
+export const FilledFooter: Story = {
+  args: { ...WithFooter.args, footerFilled: true },
+};
+
+/** The first fetch, before there are any rows to keep. */
+export const Loading: Story = {
+  args: { loading: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** The table's own shape while its rows load, so nothing moves when they arrive. */
+export const Skeleton: Story = {
+  render: () => <DataTableSkeleton columns={COLUMNS} rowActions />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Bones only: nothing the real table says is spelled out here, so the
+		   wait never reads as a table that arrived with its data missing. */
+    await expect(canvas.queryByText("Palette")).toBeNull();
+    /* Decoration throughout: the whole thing is hidden from assistive tech,
+		   which hears the region's aria-busy instead. */
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** New data is on its way. The rows stay on screen, dimmed, and can't be used until it arrives. */
+export const Busy: Story = {
+  args: { busy: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The rows are still there — that is the whole point. */
+    await expect(
+      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Updating…")).toBeInTheDocument();
+    /* Inert, so the sort buttons cannot be reached while it is in flight. */
+    await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
+  },
+};
+
+/** No rows, and no empty table left behind for a screen reader to walk through. */
+export const Empty: Story = {
+  args: { rows: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No rows to show")).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** The table reports the sort the reader asks for, and the app sorts the rows. */
 export const Sorting: Story = {
   args: { onSortChange: fn() },
   render: function Render(args) {
@@ -464,12 +702,10 @@ export const Sorting: Story = {
 };
 
 /**
- * Selection needs a per-row label — the type will not accept it without one, since
- * "checkbox" alone names nothing.
+ * A checkbox on every row, and a bar with the count and your actions while any are
+ * selected.
  */
 export const Selection: Story = {
-  /* All three together: the type union will not accept selection without a
-	   per-row label, which is the point of it. */
   args: {
     selectedIds: ["2"],
     rowLabel: (palette: Palette) => `Select ${palette.name}`,
@@ -478,25 +714,20 @@ export const Selection: Story = {
   render: function Render(args) {
     const [ids, setIds] = useState<string[]>(["2"]);
     return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        {ids.length > 0 && (
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span className="text-muted text-sm">{ids.length} selected</span>
-            <Button size="sm" tone="danger" variant="soft">
-              Refund
-            </Button>
-          </div>
+      <PaletteTable
+        {...args}
+        selectedIds={ids}
+        onSelectionChange={(next) => {
+          setIds(next);
+          args.onSelectionChange?.(next);
+        }}
+        rowLabel={(palette) => `Select ${palette.name}`}
+        selectionActions={(selected) => (
+          <Button size="sm" variant="outline" onClick={() => setIds([])}>
+            Archive {selected.length}
+          </Button>
         )}
-        <PaletteTable
-          {...args}
-          selectedIds={ids}
-          rowLabel={(palette) => `Select ${palette.name}`}
-          onSelectionChange={(next) => {
-            setIds(next);
-            args.onSelectionChange?.(next);
-          }}
-        />
-      </div>
+      />
     );
   },
   play: async ({ canvasElement }) => {
@@ -518,41 +749,7 @@ export const Selection: Story = {
   },
 };
 
-/**
- * A row that cannot be taken keeps its checkbox — disabled, and named with the reason —
- * and select-all passes over it.
- */
-export const SomeRowsCannotBeSelected: Story = {
-  args: {
-    selectedIds: [],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
-    onSelectionChange: fn(),
-    getSelectionDisabledReason: (palette: Palette) =>
-      palette.status === "archived"
-        ? "Archived palettes cannot be refunded"
-        : undefined,
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const starch = canvas.getByRole("checkbox", {
-      name: "Select Starch — Archived palettes cannot be refunded",
-    });
-    await expect(starch).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(starch);
-    await expect(args.onSelectionChange).not.toHaveBeenCalled();
-
-    await userEvent.click(
-      canvas.getByRole("checkbox", { name: "Select all rows" }),
-    );
-    await expect(args.onSelectionChange).toHaveBeenCalledWith(["1", "2", "3"]);
-  },
-};
-
-/**
- * The table owns the actions column, its hidden header and its alignment; the
- * controls are yours. Each is named per row, so a screen reader does not hear
- * four buttons called "Edit".
- */
+/** Controls at the end of each row, each named after its row. */
 export const RowActions: Story = {
   args: {
     rowActions: (palette: Palette) => (
@@ -561,7 +758,7 @@ export const RowActions: Story = {
           {`Edit ${palette.name}`}
         </Button>
         <Button size="xs" variant="ghost" tone="danger">
-          {`Refund ${palette.name}`}
+          {`Delete ${palette.name}`}
         </Button>
       </>
     ),
@@ -578,288 +775,45 @@ export const RowActions: Story = {
   },
 };
 
-/**
- * The first fetch, when there is nothing to keep on screen. Busy is the one that
- * keeps the rows.
- */
-export const Loading: Story = {
-  args: { loading: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/**
- * The table's own shape while the rows load, for a Suspense fallback or a first
- * fetch: the same widths and density as the table it stands in for, so nothing
- * shifts when the rows arrive. Bones only — no header text, no rules — because a
- * skeleton that half-renders reads as a table that failed to load. `Loading` is
- * the other one: a spinner, for when the columns are not to hand.
- */
-export const Skeleton: Story = {
-  render: () => <DataTableSkeleton columns={COLUMNS} rowActions />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Bones only: nothing the real table says is spelled out here, so the
-		   wait never reads as a table that arrived with its data missing. */
-    await expect(canvas.queryByText("Palette")).toBeNull();
-    /* Decoration throughout: the whole thing is hidden from assistive tech,
-		   which hears the region's aria-busy instead. */
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/** `plain` draws only the rules between rows, for a table inside a card that already frames it. */
-export const Plain: Story = {
-  args: { variant: "plain" },
-  play: async ({ canvasElement }) => {
-    const frame = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="data-table"]',
-    );
-    await expect(frame).not.toBeNull();
-    await expect(getComputedStyle(frame as HTMLElement).borderTopWidth).toBe(
-      "0px",
-    );
-  },
-};
-
-/** Columns marked `hideable` show in a columns menu, where the reader shows or hides them. */
-export const HideableColumns: Story = {
-  args: {
-    columns: COLUMNS.map((column) =>
-      column.rowHeader ? column : { ...column, hideable: true },
-    ),
-    defaultHiddenColumns: ["author"],
-    onHiddenColumnsChange: fn(),
-  },
-};
-
-/** Columns marked `resizable` get a handle on their header's edge, which drags or takes the arrow keys. */
-export const ResizableColumns: Story = {
-  args: {
-    columns: COLUMNS.map((column) => ({ ...column, resizable: true })),
-    onColumnWidthsChange: fn(),
-  },
-};
-
-/** While rows are selected, a bar above them shows the count and the actions for them. */
-export const SelectionActions: Story = {
-  render: function Render(args) {
-    const [ids, setIds] = useState<string[]>(["1", "3"]);
-    return (
-      <PaletteTable
-        {...args}
-        selectedIds={ids}
-        onSelectionChange={setIds}
-        rowLabel={(palette) => `Select ${palette.name}`}
-        selectionActions={(selected) => (
-          <Button size="sm" variant="outline" onClick={() => setIds([])}>
-            Archive {selected.length}
-          </Button>
-        )}
-      />
-    );
-  },
-};
-
-/** `onRowAction` makes each row a button that covers the row, such as to open its details. */
-export const RowAction: Story = {
+/** The whole row is one button, such as to open its details. */
+export const RowPress: Story = {
   args: { onRowAction: fn() },
 };
 
-/** `center` for short marks, such as a status, beside `start` text and `end` numbers. */
-export const CenteredColumn: Story = {
+/** The whole row is one link to its page. */
+export const RowLinks: Story = {
   args: {
-    columns: COLUMNS.map((column) =>
-      column.id === "status" ? { ...column, align: "center" } : column,
-    ),
-  },
-};
-
-/** No rows, and no table left behind for a screen reader to walk through. */
-export const Empty: Story = {
-  args: { rows: [] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("No rows to show")).toBeVisible();
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/**
- * The caption shown. It is the table's name, not a section title, so it says what the
- * rows are.
- */
-export const VisibleCaption: Story = {
-  args: { showCaption: true },
-};
-
-/** The table owns the scroll, which is the only way sticky has anything to stick to. */
-export const StickyHeader: Story = {
-  args: {
-    stickyHeader: true,
-    maxHeight: "12rem",
-    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
-      ...palette,
-      id: `${palette.id}-${index}`,
-    })),
-  },
-};
-
-/** Totals belong in a tfoot, not a last row that pretends to be a record. */
-export const WithFooter: Story = {
-  args: {
+    rowHref: (row) => `#palette-${row.id}`,
     columns: COLUMNS.map((column) =>
       column.id === "name"
-        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
-        : column.id === "installs"
-          ? {
-              ...column,
-              footer: (rows: Palette[]) =>
-                installs(rows.reduce((sum, row) => sum + row.installs, 0)),
-            }
-          : column,
+        ? { ...column, width: "12rem" }
+        : column.id === "author"
+          ? { ...column, width: "10rem" }
+          : { ...column, width: "7rem" },
     ),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("50,700")).toBeVisible();
-    await expect(canvas.getByText("4 palettes")).toBeVisible();
+    const link = canvas.getByRole("link", { name: "Indigo Wax" });
+    const row = link.closest("tr");
+    if (!row) throw new Error("The link is not in a row");
+    const rowBox = row.getBoundingClientRect();
+    const tableBox = canvas.getByRole("table").getBoundingClientRect();
+    /* The overlay is the link's ::after, which only a hit test can see. */
+    const hit = (x: number, y: number) => document.elementFromPoint(x, y);
+    const middle = rowBox.top + rowBox.height / 2;
+    await expect(hit(rowBox.right - 8, middle)).toBe(link);
+    await expect(hit(rowBox.left + 8, middle)).toBe(link);
+    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));
+    await expect(document.documentElement.scrollWidth).toBe(
+      document.documentElement.clientWidth,
+    );
   },
 };
 
-/** Alternate rows tinted. Decoration only — nothing means anything by stripe. */
-export const Striped: Story = {
-  args: { striped: true },
-};
-
-/** The four looks, from no lines to one around every cell. */
-export const Variants: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {TABLE_VARIANTS.map((variant) => (
-        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">variant={variant}</p>
-          <PaletteTable
-            {...args}
-            variant={variant}
-            rows={PALETTES.slice(0, 3)}
-            caption={`Recent palettes as ${variant}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * The outer edge, at each step. Shown with variant="bordered", where the rounding is easiest
- * to read; the theme decides what every step is worth, so a square theme stays square.
- */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {TABLE_RADII.map((radius) => (
-        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">radius={radius}</p>
-          <PaletteTable
-            {...args}
-            radius={radius}
-            variant="bordered"
-            rows={PALETTES.slice(0, 2)}
-            caption={`Recent palettes at ${radius}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Text wraps by default, so a sentence never pushes the table sideways. A column of
- * codes, dates or amounts opts out with `nowrap` and stays on one line.
- */
-export const NowrapColumn: Story = {
-  args: {
-    columns: [
-      ...COLUMNS,
-      {
-        id: "note",
-        header: "Note",
-        cell: (p: Palette) =>
-          `Left at the gate for ${p.author}, signature not required.`,
-        width: "16rem",
-      },
-      {
-        id: "code",
-        header: "Code",
-        cell: (p: Palette) =>
-          `ADR-${p.name.toUpperCase().replace(/\s+/g, "-")}`,
-        nowrap: true,
-      },
-    ],
-  },
-  render: (args) => (
-    <div style={{ maxWidth: "42rem" }}>
-      <PaletteTable {...args} />
-    </div>
-  ),
-};
-
-/**
- * Tinted header and footer, a shade darker than the stripe, so the frame reads apart
- * from the data.
- */
-export const FilledHeaderAndFooter: Story = {
-  args: {
-    headerFilled: true,
-    footerFilled: true,
-    striped: true,
-    variant: "bordered",
-    columns: COLUMNS.map((column) =>
-      column.id === "name"
-        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
-        : column.id === "installs"
-          ? {
-              ...column,
-              footer: (rows: Palette[]) =>
-                installs(rows.reduce((sum, row) => sum + row.installs, 0)),
-            }
-          : column,
-    ),
-  },
-};
-
-/**
- * Cell padding and text together — the table's density. Text stays on the dense
- * ladder, so a step buys rows, not room.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
-          <DataTable
-            {...args}
-            size={size}
-            rows={PALETTES.slice(0, 2)}
-            caption={`Recent palettes at ${size}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Paging is not something a table opts into: it holds the page itself and slices
- * the rows it was given, so two rows a page needs one prop.
- */
-export const Paginated: Story = {
-  args: { defaultPageSize: 2, variant: "bordered", headerFilled: true },
+/** The table pages its own rows. Set how many show at first with `defaultPageSize`. */
+export const WithPagination: Story = {
+  args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -876,220 +830,18 @@ export const Paginated: Story = {
 };
 
 /**
- * `pageSize` from your state wins: a new value takes effect at once, so a size the app
- * changes, such as from its own setting, is never ignored.
+ * With `list`, the table brings a title, a search field, filters, sort, filter chips and
+ * paging, all from one state.
  */
-export const PageSizeFollowsYourState: Story = {
-  render: function Render(args) {
-    const [size, setSize] = useState(1);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <Button variant="outline" onClick={() => setSize(2)}>
-          Show two a page
-        </Button>
-        <DataTable {...args} pageSize={size} onPageSizeChange={setSize} />
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("1\u20131 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Show two a page" }),
-    );
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-  },
-};
-
-/** The rows-per-page control resets to page one — page four of ten is off the end
- * at fifty a page. */
-export const RowsPerPageIsReset: Story = {
-  args: {
-    defaultPageSize: 1,
-    pageSizeOptions: [1, 2, 4],
-    paginationVariant: "numbers",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
-    await expect(
-      canvas.getByText("4\u20134 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("combobox", { name: "Rows per page" }),
-    );
-    await userEvent.click(canvas.getByRole("option", { name: "2" }));
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * When the server pages, pass the page and only its rows: the table stops slicing
- * and reports the page asked for instead. `totalCount` gives it the count it cannot
- * see from one page.
- */
-export const ServerPaged: Story = {
-  render: function Render(args) {
-    const pageSize = 2;
-    const [page, setPage] = useState(2);
-    return (
-      <PaletteTable
-        {...args}
-        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
-        page={page}
-        pageSize={pageSize}
-        totalCount={PALETTES.length}
-        onPageChange={setPage}
-        pageSizeOptions={[]}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Previous page" }),
-    );
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * An API that returns a `has_next` flag and no count, as GitHub and Stripe do.
- * Pass `hasNextPage` instead of `totalCount`: the range line drops the total it
- * cannot know, and the control keeps to Previous/Next since page numbers would
- * have to be invented. It spares the server a COUNT over the whole filtered set.
- */
-export const ServerPagedWithoutATotal: Story = {
-  render: function Render(args) {
-    const pageSize = 2;
-    const [page, setPage] = useState(1);
-    return (
-      <PaletteTable
-        {...args}
-        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
-        page={page}
-        pageSize={pageSize}
-        hasNextPage={page * pageSize < PALETTES.length}
-        onPageChange={setPage}
-        pageSizeOptions={[]}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A range, with no "of 4" — the server never said how many there are. */
-    await expect(
-      canvas.getByText("1\u20132", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(
-      canvas.getByText("3\u20134", { selector: COUNT_LINE }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * Busy is not loading: the rows a reader was looking at stay on screen, dimmed
- * and inert, so the table neither flickers nor lets them sort data that is halfway
- * replaced. Loading is for the first fetch, when there is nothing to keep.
- */
-export const Busy: Story = {
-  args: { busy: true, defaultPageSize: 2, variant: "bordered" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The rows are still there — that is the whole point. */
-    await expect(
-      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
-    ).toBeVisible();
-    await expect(canvas.getByText("Updating…")).toBeInTheDocument();
-    /* Inert, so the sort buttons cannot be reached while it is in flight. */
-    await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
-  },
-};
-
-/**
- * With the automatic layout a browser measures each page's contents, so the columns
- * jump as a reader pages through. A width on any column — or `layout="fixed"` —
- * pins them: the widths are declared once in a colgroup, ahead of the rows.
- */
-export const FixedColumnWidths: Story = {
-  args: {
-    defaultPageSize: 2,
-    variant: "bordered",
-    columns: COLUMNS.map((column) =>
-      column.id === "author"
-        ? { ...column, width: "18rem" }
-        : column.id === "name"
-          ? { ...column, width: "8rem" }
-          : column,
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const widthOf = (name: string) =>
-      canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
-    const before = widthOf("Author");
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    /* Page two holds names of a different length; the column does not care. */
-    await expect(widthOf("Author")).toBeCloseTo(before, 0);
-  },
-};
-
-/**
- * Every column declares a width and the viewport is narrower than their sum. A
- * fixed layout would otherwise read those widths as proportions and scale all of
- * them down until the cells overlapped, so the table floors at their sum and
- * scrolls instead.
- */
-export const NarrowerThanItsColumns: Story = {
-  decorators: [
-    (Story) => (
-      <div className="w-96">
-        <Story />
-      </div>
-    ),
-  ],
-  args: {
-    defaultPageSize: 3,
-    variant: "bordered",
-    columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const name of ["Palette", "Status"]) {
-      await expect(
-        canvas.getByRole("columnheader", { name }).getBoundingClientRect()
-          .width,
-      ).toBeCloseTo(192, 0);
-    }
-  },
-};
-
-/**
- * With `list`, the table brings its own toolbar — a title, a search form, one button
- * for filters and sort — removable filter chips, and paging, all from one state.
- */
-export const WithAListToolbar: Story = {
+export const WithToolbar: Story = {
   render: () => <ListTable />,
 };
 
 /**
- * Defaults first, then yours: pass `toolbar` a `DataTableToolbar` holding the parts you
- * want, in the order you want — here search, the Status filter on its own button, and
- * the sort on its own. Each part reads the same list, so nothing is wired twice.
+ * The toolbar's parts in your own order: here search, then one filter and the sort on
+ * buttons of their own.
  */
-export const YourOwnToolbar: Story = {
+export const WithYourOwnToolbar: Story = {
   render: () => (
     <ListTable
       parts={(list) => ({
@@ -1105,36 +857,147 @@ export const YourOwnToolbar: Story = {
   ),
 };
 
-/** `false` drops a part: here the toolbar and the footer, leaving the table and its chips. */
-export const WithoutTheToolbarOrFooter: Story = {
-  render: () => (
-    <ListTable parts={() => ({ toolbar: false, pageBar: false })} />
-  ),
+/** A menu above the table shows and hides the columns marked `hideable`. */
+export const HideableColumns: Story = {
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.rowHeader ? column : { ...column, hideable: true },
+    ),
+    defaultHiddenColumns: ["author"],
+    onHiddenColumnsChange: fn(),
+  },
 };
 
-/** The empty state in your own words, for an app that translates its copy. */
-export const EmptyInYourOwnWords: Story = {
+/** Drag a header's edge, or focus it and press the arrow keys, to resize a column. */
+export const ResizableColumns: Story = {
   args: {
-    rows: [],
-    labels: {
-      emptyTitle: "No palettes yet",
-      emptyDescription: "Palettes appear here once the first cloth is dyed.",
-    },
+    columns: COLUMNS.map((column) => ({ ...column, resizable: true })),
+    onColumnWidthsChange: fn(),
+  },
+};
+
+/** The header stays in view while the rows scroll under it. */
+export const StickyHeader: Story = {
+  args: {
+    stickyHeader: true,
+    maxHeight: "12rem",
+    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
+      ...palette,
+      id: `${palette.id}-${index}`,
+    })),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No palettes yet")).toBeVisible();
-    await expect(
-      canvas.getByText("Palettes appear here once the first cloth is dyed."),
-    ).toBeVisible();
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const head = canvas.getByRole("columnheader", { name: "Palette" });
+    const top = head.getBoundingClientRect().top;
+    region.scrollTop = 60;
+    await waitFor(() => expect(region.scrollTop).toBe(60));
+    await expect(head.getBoundingClientRect().top).toBeCloseTo(top, 0);
+    /* The line under the header stays with it, over the rows passing beneath. */
+    await expect(getComputedStyle(head, "::after").borderBottomWidth).toBe(
+      "1px",
+    );
   },
 };
 
 /**
- * The paging's words from `labels`: the page controls' names, the rows-per-page label,
- * the range line and the landmark's name, such as for an app in French.
+ * `sticky` freezes a column at the `start` or `end` while the rest scrolls sideways, so
+ * each row keeps its name. Frozen columns take room from the others, so keep them few.
  */
-export const PagingInYourOwnWords: Story = {
+export const StickyColumns: Story = {
+  args: { columns: STICKY_COLUMNS },
+  render: (args) => (
+    <div style={{ maxWidth: "36rem" }}>
+      <PaletteTable {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const left = (name: string) =>
+      canvas.getByRole("columnheader", { name }).getBoundingClientRect().left;
+    const before = { name: left("Palette"), status: left("Status") };
+    const author = left("Author");
+    await scrollSideways(region, 80);
+    await expect(left("Palette")).toBeCloseTo(before.name, 0);
+    await expect(left("Status")).toBeCloseTo(before.status, 0);
+    await expect(Math.abs(left("Author") - author)).toBeCloseTo(80, 0);
+    region.scrollLeft = 0;
+  },
+};
+
+/**
+ * `className` styles the frame around the table and its paging bar, and `tableClassName`
+ * the `<table>` alone.
+ */
+export const CustomClasses: Story = {
+  args: { className: "shadow-md", tableClassName: "tabular-nums" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    await expect(table).toHaveClass("tabular-nums");
+    await expect(table).not.toHaveClass("shadow-md");
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table"]'),
+    ).toHaveClass("shadow-md");
+  },
+};
+
+/** The caption names the table for a screen reader, whether or not it shows. */
+export const NamesTheTable: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("table", { name: "Recent palettes" }),
+    ).toBeVisible();
+    /* Hidden by default: most tables already sit under a heading. */
+    await expect(canvas.getByText("Recent palettes")).toHaveClass("sr-only");
+  },
+};
+
+/** The first cell names its row, so a screen reader can say which row it's in. */
+export const NamesEachRow: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
+    ).toBeVisible();
+  },
+};
+
+/** A column that can't be sorted says nothing about sorting. */
+export const NamesNoSortOnAPlainColumn: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("columnheader", { name: "Status" });
+    await expect(status).not.toHaveAttribute("aria-sort");
+  },
+};
+
+/** The scroll region, the search form and the pages are each one landmark with a name of its own. */
+export const NamesEachLandmarkOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getAllByRole("region", { name: "Palettes" }),
+    ).toHaveLength(1);
+    /* The search form and the pages keep their own landmarks beside it. */
+    await expect(canvas.getByRole("search")).toBeVisible();
+    await expect(
+      canvas.getByRole("navigation", { name: "Palettes pages" }),
+    ).toBeVisible();
+  },
+};
+
+/** `labels` replaces the paging's words, such as for an app in French. */
+export const NamesPagingInYourOwnWords: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     defaultPageSize: 2,
     pageSizeOptions: [2, 4],
@@ -1166,241 +1029,63 @@ export const PagingInYourOwnWords: Story = {
   },
 };
 
-/**
- * Every row opens a page. The header cell's link stretches across its row and no
- * further: a click anywhere on the row reaches it, a click beside the table does
- * not, and the page never gains a sideways scroll from a misplaced overlay.
- */
-export const RowLinks: Story = {
+/** `labels` replaces the empty state's words. */
+export const NamesTheEmptyStateInYourOwnWords: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
-    rowHref: (row) => `#palette-${row.id}`,
+    rows: [],
+    labels: {
+      emptyTitle: "No palettes yet",
+      emptyDescription: "Palettes appear here once the first cloth is dyed.",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(
+      canvas.getByText("Palettes appear here once the first cloth is dyed."),
+    ).toBeVisible();
+  },
+};
+
+/** `locale` writes the range line's numbers in the reader's language, here German. */
+export const NamesNumbersInTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    rows: MANY_PALETTES.slice(0, 5),
+    totalCount: 12500,
+    page: 1,
+    pageSize: 5,
+    locale: "de-DE",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
+      "1–5 of 12.500",
+    );
+  },
+};
+
+/** A column with `sortDescFirst` sorts from the highest on its first press. */
+export const ActionsSortDescendingFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
     columns: COLUMNS.map((column) =>
-      column.id === "name"
-        ? { ...column, width: "12rem" }
-        : column.id === "author"
-          ? { ...column, width: "10rem" }
-          : { ...column, width: "7rem" },
+      column.id === "installs" ? { ...column, sortDescFirst: true } : column,
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Indigo Wax" });
-    const row = link.closest("tr");
-    if (!row) throw new Error("The link is not in a row");
-    const rowBox = row.getBoundingClientRect();
-    const tableBox = canvas.getByRole("table").getBoundingClientRect();
-    /* The overlay is the link's ::after, which only a hit test can see. */
-    const hit = (x: number, y: number) => document.elementFromPoint(x, y);
-    const middle = rowBox.top + rowBox.height / 2;
-    await expect(hit(rowBox.right - 8, middle)).toBe(link);
-    await expect(hit(rowBox.left + 8, middle)).toBe(link);
-    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));
-    await expect(document.documentElement.scrollWidth).toBe(
-      document.documentElement.clientWidth,
-    );
-  },
-};
-
-/**
- * `className` styles the frame around the table and its paging bar together, and
- * `tableClassName` the `<table>` alone, so each change lands where it's meant.
- */
-export const CustomClasses: Story = {
-  args: { className: "shadow-md", tableClassName: "tabular-nums" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const table = canvas.getByRole("table");
-    await expect(table).toHaveClass("tabular-nums");
-    await expect(table).not.toHaveClass("shadow-md");
-    await expect(
-      canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("shadow-md");
-  },
-};
-
-/** The first cell names its row, so a screen reader can say which row it is in. */
-export const RowsAreNamed: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
-    ).toBeVisible();
-  },
-};
-
-/** Status is never on the sortable columns' color alone — aria-sort carries it. */
-export const UnsortableColumnsSaySoNothing: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("columnheader", { name: "Status" });
-    await expect(status).not.toHaveAttribute("aria-sort");
-  },
-};
-
-/** The count is announced, so selecting with a screen reader is not silent. */
-export const SelectionCountIsAnnounced: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    selectedIds: ["1", "3"],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
-    onSelectionChange: fn(),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "2 of 4 selected",
-    );
-  },
-};
-
-/** Wide tables scroll, and the region is focusable so a keyboard can reach them. */
-export const ScrollableRegionIsReachable: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ maxWidth: "14rem" }}>
-      <PaletteTable {...args} rows={PALETTES} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    /* First that the table does overflow here, or there would be nothing to reach. */
-    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
-    await expect(region).toHaveAttribute("tabindex", "0");
-  },
-};
-
-/**
- * The caption names the table for a screen reader whether or not it is visible —
- * which is why it is required, and why it is hidden by default.
- */
-export const CaptionNamesTheTable: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("table", { name: "Recent palettes" }),
-    ).toBeVisible();
-    /* Hidden by default: most tables already sit under a heading. */
-    await expect(canvas.getByText("Recent palettes")).toHaveClass("sr-only");
-  },
-};
-
-/**
- * Sorting, selection and paging are all reachable without a mouse: the header is a
- * button, the checkbox is a checkbox, and the page controls are buttons.
- */
-export const KeyboardOperatesTheTable: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
     onSortChange: fn(),
-    selectedIds: [],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
-    onSelectionChange: fn(),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const sort = canvas.getByRole("button", { name: /Palette/ });
-    sort.focus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onSortChange).toHaveBeenCalled();
-
-    const box = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
-    box.focus();
-    await userEvent.keyboard(" ");
-    await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
-  },
-};
-
-/** Searching narrows the rows, and a polite status says how many there are now. */
-export const SearchNarrowsAndAnnounces: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const expected = MANY_PALETTES.filter((palette) =>
-      palette.name.toLowerCase().includes("indigo"),
-    ).length;
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
-      "Indigo{Enter}",
-    );
-    await waitFor(() =>
-      expect(canvas.getByText(`${expected} results`)).toBeInTheDocument(),
-    );
-    const rows = within(canvas.getByRole("table")).getAllByRole("row");
-    /* The header row, then only matching rows. */
-    await expect(rows).toHaveLength(expected + 1);
-  },
-};
-
-/** Each applied filter shows as a removable chip, and Clear all removes them together. */
-export const FiltersShowAsChips: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    const status = await canvas.findByRole("group", { name: "Status" });
-    await userEvent.click(
-      within(status).getByRole("checkbox", { name: "Draft" }),
-    );
-    await userEvent.keyboard("{Escape}");
-    await expect(
-      await canvas.findByRole("button", { name: /Remove Status: Draft/ }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("button", { name: /Remove Status: Draft/ }),
-      ).toBeNull(),
-    );
-  },
-};
-
-/** A search that matches nothing says so, with the way back beside it. */
-export const NoMatchesOffersAWayBack: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
-      "zzz{Enter}",
-    );
-    await expect(
-      await canvas.findByRole("button", { name: "Clear search and filters" }),
-    ).toBeVisible();
-    /* The search box is still there to fix the search. */
-    await expect(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Clear search and filters" }),
-    );
-    await expect(await canvas.findByRole("table")).toBeVisible();
-  },
-};
-
-/** While rows load, only the body changes: the toolbar stays, so a search can go on. */
-export const ToolbarStaysWhileLoading: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable loading />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
-    ).toBeVisible();
-    await expect(canvas.queryByRole("table")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      columnId: "installs",
+      direction: "desc",
+    });
   },
 };
 
 /** Sorting and paging go through the list's state, so the app fetches what was asked for. */
-export const SortAndPagingGoThroughTheList: Story = {
+export const ActionsSortAndPageThroughTheList: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
@@ -1420,8 +1105,40 @@ export const SortAndPagingGoThroughTheList: Story = {
   },
 };
 
+/** The sort on its own button reorders the rows, and has nothing to clear. */
+export const ActionsSortFromItsOwnButton: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => (
+    <ListTable
+      parts={(list) => ({
+        toolbar: (
+          <DataTableToolbar list={list}>
+            <DataTableSortMenu list={list} />
+          </DataTableToolbar>
+        ),
+      })}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstName = () =>
+      within(canvas.getAllByRole("row")[1] as HTMLElement).getAllByRole(
+        "cell",
+      )[0]?.textContent;
+    const before = firstName();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
+    await userEvent.click(
+      await canvas.findByRole("radio", { name: "Descending" }),
+    );
+    await waitFor(() => expect(firstName()).not.toBe(before));
+    await expect(
+      canvas.queryByRole("button", { name: "Clear filters" }),
+    ).toBeNull();
+  },
+};
+
 /** A filter on its own button opens just that filter, and clears just that filter. */
-export const OneFilterOnItsOwnButton: Story = {
+export const ActionsFilterFromItsOwnButton: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <ListTable
@@ -1456,182 +1173,89 @@ export const OneFilterOnItsOwnButton: Story = {
   },
 };
 
-/** The sort on its own button reorders the rows, and has nothing to clear. */
-export const SortOnItsOwnButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <ListTable
-      parts={(list) => ({
-        toolbar: (
-          <DataTableToolbar list={list}>
-            <DataTableSortMenu list={list} />
-          </DataTableToolbar>
-        ),
-      })}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const firstName = () =>
-      within(canvas.getAllByRole("row")[1] as HTMLElement).getAllByRole(
-        "cell",
-      )[0]?.textContent;
-    const before = firstName();
-    await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
-    await userEvent.click(
-      await canvas.findByRole("radio", { name: "Descending" }),
-    );
-    await waitFor(() => expect(firstName()).not.toBe(before));
-    await expect(
-      canvas.queryByRole("button", { name: "Clear filters" }),
-    ).toBeNull();
-  },
-};
-
-/** With `pageBar={false}` there is no range line and no pager, and nothing else goes missing. */
-export const PageBarCanBeDropped: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable parts={() => ({ pageBar: false })} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("navigation")).toBeNull();
-    await expect(canvas.getByRole("search")).toBeVisible();
-    await expect(canvas.getAllByRole("row")).toHaveLength(6);
-  },
-};
-
-/** The live region under the busy layer, outside its inert part. */
-const pagingRegion = (canvasElement: HTMLElement) => {
-  const region = canvasElement.querySelector<HTMLElement>(
-    'p[aria-live="polite"]',
-  );
-  if (!region) throw new Error("No paging region");
-  return region;
-};
-
-/**
- * The table and its toolbar are one landmark, named once: the scroll region. A second
- * landmark with the same name would make a screen reader's list of regions repeat itself.
- */
-export const LandmarksHaveUniqueNames: Story = {
+/** Each applied filter shows as a chip, and Clear all removes them together. */
+export const ActionsRemoveFiltersFromTheirChips: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getAllByRole("region", { name: "Palettes" }),
-    ).toHaveLength(1);
-    /* The search form and the pages keep their own landmarks beside it. */
-    await expect(canvas.getByRole("search")).toBeVisible();
-    await expect(
-      canvas.getByRole("navigation", { name: "Palettes pages" }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * Moving to another page or page size says which rows show now, through a region
- * that was there, silent, before the move.
- */
-export const MovingPagesIsAnnounced: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { defaultPageSize: 2, pageSizeOptions: [2, 4] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = pagingRegion(canvasElement);
-    await expect(region).toBeEmptyDOMElement();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(region).toHaveTextContent("3\u20134 of 4");
     await userEvent.click(
-      canvas.getByRole("combobox", { name: "Rows per page" }),
+      canvas.getByRole("button", { name: /filter and sort/i }),
     );
-    await userEvent.click(canvas.getByRole("option", { name: "4" }));
-    await expect(region).toHaveTextContent("1\u20134 of 4");
+    const status = await canvas.findByRole("group", { name: "Status" });
+    await userEvent.click(
+      within(status).getByRole("checkbox", { name: "Draft" }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(
+      await canvas.findByRole("button", { name: /Remove Status: Draft/ }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("button", { name: /Remove Status: Draft/ }),
+      ).toBeNull(),
+    );
   },
 };
 
-/**
- * A search is announced once, by the result count; the paging region stays out of it,
- * since the reader never moved a page.
- */
-export const SearchIsAnnouncedOnce: Story = {
+/** A search that matches nothing offers a button that clears it. */
+export const ActionsComeBackFromNoMatches: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
       canvas.getByRole("searchbox", { name: "Search palettes" }),
-      "Resist{Enter}",
+      "zzz{Enter}",
     );
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("4 results"),
+    await expect(
+      await canvas.findByRole("button", { name: "Clear search and filters" }),
+    ).toBeVisible();
+    /* The search box is still there to fix the search. */
+    await expect(
+      canvas.getByRole("searchbox", { name: "Search palettes" }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Clear search and filters" }),
     );
-    await waitFor(() =>
-      expect(pagingRegion(canvasElement)).toBeEmptyDOMElement(),
-    );
+    await expect(await canvas.findByRole("table")).toBeVisible();
   },
 };
 
 /**
- * A row that focus scrolls into view stops below the pinned header, never under it,
- * so the focused control stays in sight.
+ * A row that can't be selected keeps its checkbox, turned off and named with the reason,
+ * and selecting all passes over it.
  */
-export const FocusedRowClearsTheStickyHeader: Story = {
+export const ActionsSkipRowsThatCannotBeSelected: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
-    stickyHeader: true,
-    maxHeight: "12rem",
-    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
-      ...palette,
-      id: `${palette.id}-${index}`,
-    })),
     selectedIds: [],
     rowLabel: (palette: Palette) => `Select ${palette.name}`,
     onSelectionChange: fn(),
+    getSelectionDisabledReason: (palette: Palette) =>
+      palette.status === "archived"
+        ? "Archived palettes cannot be deleted"
+        : undefined,
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    const box = canvas.getAllByRole("checkbox", { name: "Select Starch" })[0];
-    const row = box?.closest("tr");
-    if (!box || !row) throw new Error("No fourth row");
-    /* Scrolled so the row sits at the top of the box, behind the pinned header,
-       where a browser that ignores the header thinks it's already in view. */
-    region.scrollTop +=
-      row.getBoundingClientRect().top - region.getBoundingClientRect().top;
-    box.focus();
-    const header = region.querySelector("th")!.getBoundingClientRect();
-    await expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      header.bottom - 1,
+    const starch = canvas.getByRole("checkbox", {
+      name: "Select Starch — Archived palettes cannot be deleted",
+    });
+    await expect(starch).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(starch);
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select all rows" }),
     );
-    /* Back to the top for Axe, which reads a row scrolled under the header as a
-       target crowded by the header's checkbox. */
-    region.scrollTop = 0;
+    await expect(args.onSelectionChange).toHaveBeenCalledWith(["1", "2", "3"]);
   },
 };
 
-/**
- * A row link's focus ring is drawn on the whole row, as an outline, so it holds in
- * every mode, forced colors included.
- */
-export const RowLinkFocusShows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { rowHref: (row) => `#palette-${row.id}` },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Indigo Wax" });
-    for (let step = 0; step < 10 && document.activeElement !== link; step++) {
-      await userEvent.tab();
-    }
-    await expect(link).toHaveFocus();
-    const ring = getComputedStyle(link.closest("tr")!);
-    await expect(ring.outlineStyle).toBe("solid");
-    await expect(ring.outlineWidth).toBe("2px");
-  },
-};
-
-/** A row action runs from a press or from Enter on its button, and only rows that respond get the hover tint. */
-export const RowActionRuns: Story = {
+/** A press on a row, or Enter on its button, runs the action with that row. */
+export const ActionsRunFromARowPress: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onRowAction: fn() },
   play: async ({ args, canvasElement }) => {
@@ -1648,28 +1272,8 @@ export const RowActionRuns: Story = {
   },
 };
 
-/** Rows that respond to nothing take no hover tint, so a tint never promises a press. */
-export const PlainRowsTakeNoHoverTint: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const row = within(canvasElement).getAllByRole("row")[1];
-    await expect(row?.className).not.toContain("hover:bg-neutral-soft");
-  },
-};
-
-/** A region that doesn't scroll takes no tab stop; one that does, does. */
-export const RegionTabStopOnlyWhenScrolling: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region", {
-      name: "Recent palettes",
-    });
-    await waitFor(() => expect(region).not.toHaveAttribute("tabindex"));
-  },
-};
-
-/** The columns menu hides a column, and the header leaves the table with it. */
-export const ColumnsMenuHidesAColumn: Story = {
+/** The columns menu hides a column, and never offers the one that names the rows. */
+export const ActionsHideAColumn: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
@@ -1703,8 +1307,181 @@ export const ColumnsMenuHidesAColumn: Story = {
   },
 };
 
-/** A resize handle widens its column from the keyboard, toward the end of the row. */
-export const ResizerTakesTheArrowKeys: Story = {
+/** A `pageSize` your app changes takes effect at once. */
+export const ActionsFollowYourPageSize: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [size, setSize] = useState(1);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <Button variant="outline" onClick={() => setSize(2)}>
+          Show two a page
+        </Button>
+        <DataTable {...args} pageSize={size} onPageSizeChange={setSize} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("1\u20131 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show two a page" }),
+    );
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
+/** Choosing more rows a page goes back to page one, since the old page may no longer exist. */
+export const ActionsRowsPerPageStartOver: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    defaultPageSize: 1,
+    pageSizeOptions: [1, 2, 4],
+    paginationVariant: "numbers",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
+    await expect(
+      canvas.getByText("4\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Rows per page" }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "2" }));
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * With `page` set, the table stops slicing its rows and reports the page asked for, for
+ * a list the server pages.
+ */
+export const ActionsPageOnTheServer: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const pageSize = 2;
+    const [page, setPage] = useState(2);
+    return (
+      <PaletteTable
+        {...args}
+        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        page={page}
+        pageSize={pageSize}
+        totalCount={PALETTES.length}
+        onPageChange={setPage}
+        pageSizeOptions={[]}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Previous page" }),
+    );
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * With `hasNextPage` in place of `totalCount`, for an API that returns no count, the
+ * range leaves the total out.
+ */
+export const ActionsPageWithoutATotal: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const pageSize = 2;
+    const [page, setPage] = useState(1);
+    return (
+      <PaletteTable
+        {...args}
+        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        page={page}
+        pageSize={pageSize}
+        hasNextPage={page * pageSize < PALETTES.length}
+        onPageChange={setPage}
+        pageSizeOptions={[]}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A range, with no "of 4" — the server never said how many there are. */
+    await expect(
+      canvas.getByText("1\u20132", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(
+      canvas.getByText("3\u20134", { selector: COUNT_LINE }),
+    ).toBeVisible();
+  },
+};
+
+/** A row that opens on a press opens from any of its cells, frozen or not. */
+export const ActionsPressARowWithFrozenColumns: Story = {
+  tags: ["behavior", "!autodocs"],
+  decorators: NARROW_BOX,
+  args: { columns: STICKY_COLUMNS, onRowAction: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    await scrollSideways(region, 80);
+    const row = canvas.getByRole("rowheader", { name: "Resist" }).closest("tr");
+    if (!row) throw new Error("No row");
+    const box = region.getBoundingClientRect();
+    const rowBox = row.getBoundingClientRect();
+    /* One point over each frozen side and one between them. A hit test finds what a real
+       pointer would press. */
+    for (const x of [box.left + 12, box.left + box.width / 2, box.right - 12]) {
+      const button = document
+        .elementFromPoint(x, rowBox.top + rowBox.height / 2)
+        ?.closest("button");
+      if (!button) throw new Error(`Nothing to press at ${x}`);
+      await userEvent.click(button);
+    }
+    await expect(args.onRowAction).toHaveBeenCalledTimes(3);
+    await expect(args.onRowAction).toHaveBeenLastCalledWith(PALETTES[1]);
+    /* The second press area is for the pointer: a screen reader finds one button a row. */
+    await expect(within(row).getAllByRole("button")).toHaveLength(1);
+  },
+};
+
+/** Enter sorts from a header, and Space selects a row. */
+export const KeyboardSortsAndSelects: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    onSortChange: fn(),
+    selectedIds: [],
+    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    onSelectionChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sort = canvas.getByRole("button", { name: /Palette/ });
+    sort.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSortChange).toHaveBeenCalled();
+
+    const box = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
+    box.focus();
+    await userEvent.keyboard(" ");
+    await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
+  },
+};
+
+/** The arrow keys on a column's handle widen it, toward the end of the row. */
+export const KeyboardResizesAColumn: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
@@ -1729,8 +1506,188 @@ export const ResizerTakesTheArrowKeys: Story = {
   },
 };
 
-/** The skeleton keeps the table's shape while the first rows load, and says so to screen readers. */
-export const SkeletonSaysItIsLoading: Story = {
+/** A table wider than its container is a Tab stop, so the keyboard can scroll it. */
+export const FocusReachesATableThatScrolls: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ maxWidth: "14rem" }}>
+      <PaletteTable {...args} rows={PALETTES} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    /* First that the table does overflow here, or there would be nothing to reach. */
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+    await expect(region).toHaveAttribute("tabindex", "0");
+  },
+};
+
+/** A table that fits is no Tab stop, since there's nothing to scroll. */
+export const FocusSkipsATableThatFits: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", {
+      name: "Recent palettes",
+    });
+    await waitFor(() => expect(region).not.toHaveAttribute("tabindex"));
+  },
+};
+
+/**
+ * A row link's focus ring goes around the whole row, as an outline that shows in forced
+ * colors too.
+ */
+export const FocusShowsOnTheWholeRow: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { rowHref: (row) => `#palette-${row.id}` },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Indigo Wax" });
+    for (let step = 0; step < 10 && document.activeElement !== link; step++) {
+      await userEvent.tab();
+    }
+    await expect(link).toHaveFocus();
+    const ring = getComputedStyle(link.closest("tr")!);
+    await expect(ring.outlineStyle).toBe("solid");
+    await expect(ring.outlineWidth).toBe("2px");
+  },
+};
+
+/** A row that focus scrolls into view stops below the pinned header, never under it. */
+export const FocusStaysClearOfTheStickyHeader: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    stickyHeader: true,
+    maxHeight: "12rem",
+    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
+      ...palette,
+      id: `${palette.id}-${index}`,
+    })),
+    selectedIds: [],
+    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    onSelectionChange: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const box = canvas.getAllByRole("checkbox", { name: "Select Starch" })[0];
+    const row = box?.closest("tr");
+    if (!box || !row) throw new Error("No fourth row");
+    /* Scrolled so the row sits at the top of the box, behind the pinned header,
+       where a browser that ignores the header thinks it's already in view. */
+    region.scrollTop +=
+      row.getBoundingClientRect().top - region.getBoundingClientRect().top;
+    box.focus();
+    const header = region.querySelector("th")!.getBoundingClientRect();
+    await expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.bottom - 1,
+    );
+    /* Back to the top for Axe, which reads a row scrolled under the header as a
+       target crowded by the header's checkbox. */
+    region.scrollTop = 0;
+  },
+};
+
+/** A control that takes focus behind a frozen column scrolls out from under it. */
+export const FocusStaysClearOfFrozenColumns: Story = {
+  tags: ["behavior", "!autodocs"],
+  decorators: NARROW_BOX,
+  args: { columns: STICKY_COLUMNS, onSortChange: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const frozen = canvas.getByRole("columnheader", { name: "Palette" });
+    const sort = canvas.getByRole("button", { name: "Author" });
+    const isCovered = () => {
+      const cover = frozen.getBoundingClientRect();
+      const button = sort.getBoundingClientRect();
+      return button.left < cover.right - 1 && button.right > cover.left + 1;
+    };
+    await scrollSideways(region, 60);
+    await expect(isCovered()).toBe(true);
+    sort.focus();
+    await waitFor(() => expect(isCovered()).toBe(false));
+  },
+};
+
+/** The number of selected rows is read aloud. */
+export const AnnouncementsCountTheSelection: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    selectedIds: ["1", "3"],
+    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    onSelectionChange: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "2 of 4 selected",
+    );
+  },
+};
+
+/** Searching narrows the rows and reads out how many are left. */
+export const AnnouncementsCountTheResults: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const expected = MANY_PALETTES.filter((palette) =>
+      palette.name.toLowerCase().includes("indigo"),
+    ).length;
+    await userEvent.type(
+      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      "Indigo{Enter}",
+    );
+    await waitFor(() =>
+      expect(canvas.getByText(`${expected} results`)).toBeInTheDocument(),
+    );
+    const rows = within(canvas.getByRole("table")).getAllByRole("row");
+    /* The header row, then only matching rows. */
+    await expect(rows).toHaveLength(expected + 1);
+  },
+};
+
+/** Only the result count is read after a search, since the reader never moved a page. */
+export const AnnouncementsSayASearchOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      "Resist{Enter}",
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("4 results"),
+    );
+    await waitFor(() =>
+      expect(pagingRegion(canvasElement)).toBeEmptyDOMElement(),
+    );
+  },
+};
+
+/** Moving to another page, or changing its size, reads out which rows show now. */
+export const AnnouncementsSayWhichRowsShow: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultPageSize: 2, pageSizeOptions: [2, 4] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = pagingRegion(canvasElement);
+    await expect(region).toBeEmptyDOMElement();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(region).toHaveTextContent("3\u20134 of 4");
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Rows per page" }),
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "4" }));
+    await expect(region).toHaveTextContent("1\u20134 of 4");
+  },
+};
+
+/** `loading="skeleton"` draws the table's shape and reads out that the rows are loading. */
+export const AnnouncementsSayRowsAreLoading: Story = {
   tags: ["behavior", "!autodocs"],
   args: { loading: "skeleton" },
   play: async ({ canvasElement }) => {
@@ -1743,8 +1700,21 @@ export const SkeletonSaysItIsLoading: Story = {
   },
 };
 
-/** `className` reaches the same root while loading and empty as it does with rows. */
-export const OneRootInEveryState: Story = {
+/** Only the rows are replaced while they load, so a search can go on. */
+export const StatesLoadingKeepsTheToolbar: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable loading />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("searchbox", { name: "Search palettes" }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** `className` reaches the same box when the table is empty. */
+export const StatesEmptyKeepsYourClasses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { rows: [], className: "palette-table" },
   play: async ({ canvasElement }) => {
@@ -1754,8 +1724,17 @@ export const OneRootInEveryState: Story = {
   },
 };
 
+/** Rows that do nothing take no hover tint, so a tint never promises a press. */
+export const StatesPlainRowsTakeNoHover: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getAllByRole("row")[1];
+    await expect(row?.className).not.toContain("hover:bg-neutral-soft");
+  },
+};
+
 /** `rowHref` with no `rowHeader` column has nowhere to put the link, so it warns in development. */
-export const RowLinkWithoutARowHeaderWarns: Story = {
+export const StatesWarnWithoutARowHeader: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) => ({ ...column, rowHeader: false })),
@@ -1774,39 +1753,118 @@ export const RowLinkWithoutARowHeaderWarns: Story = {
   },
 };
 
-/** A column with `sortDescFirst` sorts descending on its first click, so "most installs first" takes one click. */
-export const DescendingFirst: Story = {
+/** Columns with a width stay put from page to page, whatever the rows hold. */
+export const LayoutColumnsHoldTheirWidth: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
+    defaultPageSize: 2,
     columns: COLUMNS.map((column) =>
-      column.id === "installs" ? { ...column, sortDescFirst: true } : column,
+      column.id === "author"
+        ? { ...column, width: "18rem" }
+        : column.id === "name"
+          ? { ...column, width: "8rem" }
+          : column,
     ),
-    onSortChange: fn(),
   },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
-    await expect(args.onSortChange).toHaveBeenLastCalledWith({
-      columnId: "installs",
-      direction: "desc",
-    });
+    const widthOf = (name: string) =>
+      canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
+    const before = widthOf("Author");
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    /* Page two holds names of a different length; the column does not care. */
+    await expect(widthOf("Author")).toBeCloseTo(before, 0);
   },
 };
 
-/** `locale` writes the range line's numbers in the reader's language, here German. */
-export const RangeFollowsTheLocale: Story = {
+/** Columns wider together than the screen keep their widths and scroll, rather than squeezing. */
+export const LayoutWideColumnsScroll: Story = {
   tags: ["behavior", "!autodocs"],
+  decorators: [
+    (Story) => (
+      <div className="w-96">
+        <Story />
+      </div>
+    ),
+  ],
   args: {
-    rows: MANY_PALETTES.slice(0, 5),
-    totalCount: 12500,
-    page: 1,
-    pageSize: 5,
-    locale: "de-DE",
+    defaultPageSize: 3,
+    columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
   },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
-      "1–5 of 12.500",
-    );
+    const canvas = within(canvasElement);
+    for (const name of ["Palette", "Status"]) {
+      await expect(
+        canvas.getByRole("columnheader", { name }).getBoundingClientRect()
+          .width,
+      ).toBeCloseTo(192, 0);
+    }
+  },
+};
+
+/**
+ * Several frozen columns rest side by side, after the checkboxes, and the header's corner
+ * stays put both ways.
+ */
+export const LayoutFrozenColumnsSitSideBySide: Story = {
+  tags: ["behavior", "!autodocs"],
+  decorators: NARROW_BOX,
+  args: {
+    columns: COLUMNS.map((column): DataColumn<Palette> =>
+      column.id === "name" || column.id === "author"
+        ? { ...column, width: "8rem", sticky: "start" }
+        : { ...column, width: "24rem" },
+    ),
+    stickyHeader: true,
+    maxHeight: "9rem",
+    selectedIds: ["2"],
+    onSelectionChange: fn(),
+    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const getFrozen = () =>
+      [...region.querySelectorAll('thead [data-sticky="start"]')].map((head) =>
+        head.getBoundingClientRect(),
+      );
+    const before = getFrozen();
+    await expect(before).toHaveLength(3);
+    await scrollSideways(region, 120);
+    region.scrollTop = 20;
+    await waitFor(() => expect(region.scrollTop).toBe(20));
+    const after = getFrozen();
+    /* Every one stays where it was, so none slid over its neighbor. */
+    for (const [index, box] of after.entries()) {
+      await expect(box.left).toBeCloseTo(before[index]!.left, 0);
+      await expect(box.top).toBeCloseTo(before[index]!.top, 0);
+    }
+    /* Back to the top for Axe, which reads a checkbox under the header as crowded. */
+    region.scrollTop = 0;
+  },
+};
+
+/** `pageBar={false}` leaves out the range and the pages, and nothing else. */
+export const LayoutPageBarCanBeDropped: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable parts={() => ({ pageBar: false })} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("navigation")).toBeNull();
+    await expect(canvas.getByRole("search")).toBeVisible();
+    await expect(canvas.getAllByRole("row")).toHaveLength(6);
+  },
+};
+
+/** `toolbar={false}` leaves out the toolbar, and nothing else. */
+export const LayoutToolbarCanBeDropped: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable parts={() => ({ toolbar: false })} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("search")).toBeNull();
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await expect(canvas.getByRole("navigation")).toBeVisible();
   },
 };
 

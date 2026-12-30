@@ -7,11 +7,11 @@ import { cleanup, render } from "./render";
 
 const {
   Default,
-  Paginated,
+  WithPagination,
   Empty,
   RowLinks,
-  SelectionCountIsAnnounced,
-  WithAListToolbar,
+  AnnouncementsCountTheSelection,
+  WithToolbar,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -55,7 +55,7 @@ it("reads the table by its caption, then its column headers and each row's heade
 });
 
 it("reads the range, then the pages by name", async () => {
-  const phrases = await readStory(<Paginated />);
+  const phrases = await readStory(<WithPagination />);
   const range = phrases.indexOf("1–2 of 4");
   await expect(range).toBeGreaterThan(
     phrases.indexOf("end of table, Recent palettes"),
@@ -65,7 +65,7 @@ it("reads the range, then the pages by name", async () => {
 });
 
 it("reads the sorted column's order, and the list's landmark once", async () => {
-  const phrases = await readStory(<WithAListToolbar />);
+  const phrases = await readStory(<WithToolbar />);
   await expect(phrases).toContain(
     "columnheader, Palette, sorted in ascending order",
   );
@@ -77,7 +77,7 @@ it("reads the sorted column's order, and the list's landmark once", async () => 
 });
 
 it("reads the selection count and names each row's checkbox", async () => {
-  const phrases = await readStory(<SelectionCountIsAnnounced />);
+  const phrases = await readStory(<AnnouncementsCountTheSelection />);
   await expect(phrases).toContain("2 of 4 selected");
   await expect(
     phrases.some((phrase) => phrase.startsWith("checkbox, Select Indigo Wax")),

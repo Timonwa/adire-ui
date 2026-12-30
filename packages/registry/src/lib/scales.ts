@@ -236,14 +236,9 @@ export const TEXT_DENSE_CLASSES: Record<Size, string> = {
   "3xl": "text-xl",
 };
 
-/** How a table draws its lines, for the `variant` of Table and DataTable, from no lines to every cell. */
-export const TABLE_VARIANTS = [
-  "borderless",
-  "plain",
-  "outline",
-  "bordered",
-] as const;
-/** A table's `variant`: `borderless` draws no lines, `plain` a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
+/** How a table draws its lines, for the `variant` of Table and DataTable, from a line between rows to one around every cell. */
+export const TABLE_VARIANTS = ["plain", "outline", "bordered"] as const;
+/** A table's `variant`: `plain` draws a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
 export type TableVariant = (typeof TABLE_VARIANTS)[number];
 
 /**

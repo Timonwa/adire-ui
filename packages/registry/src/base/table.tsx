@@ -24,7 +24,7 @@ const CELL_SIZES: Record<TableSize, string> = {
 
 /** Table's props, plus a `<table>`'s attributes. */
 export interface TableProps extends ComponentProps<"table"> {
-  /** The lines the table draws: `borderless` none, `plain` one between rows, `outline` a frame and a filled header as well, and `bordered` one around every cell. */
+  /** The lines the table draws: `plain` one between rows, `outline` a frame and a filled header as well, and `bordered` one around every cell. */
   variant?: TableVariant;
   /** Sets every cell's padding and text size together, on the same steps as DataTable. */
   size?: TableSize;
@@ -95,7 +95,7 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
       /* The header rows. */
       data-slot="table-header"
       className={cn(
-        "border-b border-border-strong group-data-framed/table:bg-bg-inset group-data-[variant=borderless]/table:border-b-0",
+        "border-b border-border-strong group-data-framed/table:bg-bg-inset",
         className,
       )}
       {...props}
@@ -130,10 +130,7 @@ export function TableFooter({ className, ...props }: TableFooterProps) {
     <tfoot
       /* The footer rows. */
       data-slot="table-footer"
-      className={cn(
-        "border-t border-border-strong font-medium group-data-[variant=borderless]/table:border-t-0",
-        className,
-      )}
+      className={cn("border-t border-border-strong font-medium", className)}
       {...props}
     />
   );
@@ -149,7 +146,7 @@ export function TableRow({ className, ...props }: TableRowProps) {
       /* One row. */
       data-slot="table-row"
       className={cn(
-        "border-b border-border last:border-b-0 group-data-[variant=borderless]/table:border-b-0",
+        "border-b border-border last:border-b-0",
         "group-data-[variant=bordered]/table:[&>*:not(:last-child)]:border-e group-data-[variant=bordered]/table:[&>*:not(:last-child)]:border-border",
         className,
       )}
