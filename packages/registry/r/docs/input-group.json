@@ -222,19 +222,19 @@
       "name": "Default",
       "kind": "example",
       "description": "An amount and its currency in one field.",
-      "code": "<InputGroup label=\"Price\" start=\"₦\" />"
+      "code": "<InputGroup label=\"Price\" start={<InputGroupText>₦</InputGroupText>} />"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each look: an outline, or a tint with a line along the bottom.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <InputGroup start=\"₦\" key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <InputGroup\n      start={<InputGroupText>₦</InputGroupText>}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size lines up with an Input or a Button of the same size.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      start=\"₦\"\n      key={size}\n      size={size}\n      label={size}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      start={<InputGroupText>₦</InputGroupText>}\n      key={size}\n      size={size}\n      label={size}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "TextAddons",
@@ -264,25 +264,25 @@
       "name": "WithButton",
       "kind": "example",
       "description": "A button after the input, such as one that copies its value.",
-      "code": "<InputGroup\n  label=\"Share link\"\n  start=\"₦\"\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n  inputMode=\"url\"\n  name=\"link\"\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n/>"
+      "code": "<InputGroup\n  label=\"Share link\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n  inputMode=\"url\"\n  name=\"link\"\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n/>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the field, read with the input and with a list inside it.",
-      "code": "<InputGroup\n  label=\"Price\"\n  start=\"₦\"\n  description=\"Before delivery to the market.\"\n/>"
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  description=\"Before delivery to the market.\"\n/>"
     },
     {
       "name": "WithoutAVisibleLabel",
       "kind": "example",
       "description": "Named by `aria-label` when the row has no room for a visible label.",
-      "code": "<InputGroup start=\"₦\" aria-label=\"Price\" />"
+      "code": "<InputGroup start={<InputGroupText>₦</InputGroupText>} aria-label=\"Price\" />"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required: an asterisk after the label, and the browser's own check on the input.",
-      "code": "<InputGroup label=\"Price\" start=\"₦\" required />"
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  required\n/>"
     },
     {
       "name": "WithError",
@@ -300,7 +300,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the input inside the frame.",
-      "code": "<InputGroup label=\"Price\" start=\"₦\" className=\"text-end tabular-nums\" />"
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  className=\"text-end tabular-nums\"\n/>"
     },
     {
       "name": "KeyboardReachesEachPart",

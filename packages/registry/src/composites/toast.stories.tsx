@@ -381,6 +381,68 @@ export const ActionsPromiseFollowsTheTask: Story = {
   },
 };
 
+/** Dismissing by id closes that toast alone; with no id, every toast closes. */
+export const ActionsDismissOneOrAll: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "one", title: "Pattern saved" });
+      toast({ id: "two", title: "Photo uploaded" });
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("Photo uploaded")).toBeVisible(),
+    );
+    toast.dismiss("one");
+    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
+    await expect(canvas.getByText("Photo uploaded")).toBeVisible();
+    toast.dismiss();
+    await waitFor(() =>
+      expect(canvas.queryByText("Photo uploaded")).toBeNull(),
+    );
+  },
+};
+
+/** When the task fails, the toast says so, in words made from the error, and the other toasts stay as they were. */
+export const ActionsPromiseSaysWhatFailed: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
+  render: function Render(args) {
+    useEffect(() => {
+      toast({ id: "saved", title: "Pattern saved" });
+      const upload = toast.promise(
+        new Promise<string>((_resolve, reject) =>
+          setTimeout(() => reject(new Error("The photo is too large")), 100),
+        ),
+        {
+          loading: { id: "failing", title: "Uploading the photo…" },
+          success: (name) => ({ title: `${name} uploaded` }),
+          error: (error) => ({
+            title: error instanceof Error ? error.message : "Upload failed",
+          }),
+        },
+      );
+      /* The promise comes back for the app to handle; here there's nothing more to do. */
+      upload.catch(() => {});
+      return () => toast.dismiss();
+    }, []);
+    return <Toaster {...args} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText("The photo is too large")).toBeVisible(),
+    );
+    await expect(canvas.queryByText("Uploading the photo…")).toBeNull();
+    await expect(canvas.getByText("Pattern saved")).toBeVisible();
+  },
+};
+
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardCloses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -436,6 +498,9 @@ export const KeyboardF6ReachesTheStack: Story = {
     const canvas = within(canvasElement);
     const close = await canvas.findByRole("button", { name: "Close" });
     canvas.getByRole("button", { name: "Somewhere on the page" }).focus();
+    /* With another key held it's a different shortcut, so it's left alone. */
+    await userEvent.keyboard("{Control>}{F6}{/Control}");
+    await expect(close).not.toHaveFocus();
     await userEvent.keyboard("{F6}");
     await expect(close).toHaveFocus();
   },

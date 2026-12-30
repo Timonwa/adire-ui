@@ -164,6 +164,16 @@
       "description": "`toast.promise` shows the loading words while the task runs, then the success words in the same toast."
     },
     {
+      "name": "ActionsDismissOneOrAll",
+      "kind": "behavior",
+      "description": "Dismissing by id closes that toast alone; with no id, every toast closes."
+    },
+    {
+      "name": "ActionsPromiseSaysWhatFailed",
+      "kind": "behavior",
+      "description": "When the task fails, the toast says so, in words made from the error, and the other toasts stay as they were."
+    },
+    {
       "name": "KeyboardCloses",
       "kind": "behavior",
       "description": "Every toast is dismissible by keyboard alone."

@@ -108,7 +108,14 @@ export const Variants: Story = {
  */
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.5rem",
+        alignItems: "center",
+      }}
+    >
       {SIZES.map((size) => (
         <Chip {...args} key={size} size={size} selected>
           {size}
@@ -131,20 +138,22 @@ export const Radii: Story = {
   ),
 };
 
-/** An icon before the text, such as a dye color. */
+/** An icon before the text that means the same as the words, such as a map pin for a place. */
 export const WithStartIcon: Story = {
   args: {
     selected: undefined,
-    children: "Indigo",
+    children: "Lagos",
     start: (
       <svg
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
+        strokeLinejoin="round"
         aria-hidden="true"
       >
-        <circle cx="12" cy="12" r="6" />
+        <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.5" />
       </svg>
     ),
   },
@@ -325,15 +334,22 @@ export const RightToLeft: Story = {
   globals: { dir: "rtl" },
   render: (args) => (
     <Chip {...args}>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <circle cx="12" cy="12" r="6" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.5" />
       </svg>
-      Indigo
+      Lagos
     </Chip>
   ),
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
-    const chip = within(canvasElement).getByRole("button", { name: "Indigo" });
+    const chip = within(canvasElement).getByRole("button", { name: "Lagos" });
     const icon = chip.querySelector("svg")!.getBoundingClientRect();
     /* The words are a bare text node beside the icon, so a range measures them. */
     const range = document.createRange();

@@ -18,6 +18,14 @@ const ITEMS: MenuItem[] = [
   { id: "delete", label: "Delete palette", onSelect: fn() },
 ];
 
+/* One icon per action: a pencil, two sheets, an archive box and a bin. */
+const ICON_PATHS: Record<string, string> = {
+  edit: "M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z",
+  duplicate: "M9 9h11v11H9zM5 15H4V4h11v1",
+  archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
+  delete: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5",
+};
+
 const SHARE_ITEMS: MenuItem[] = [
   { id: "edit", label: "Edit palette", onSelect: fn() },
   {
@@ -258,7 +266,7 @@ export const WithIconsAndShortcuts: Story = {
           aria-hidden="true"
           className="size-[1em] shrink-0"
         >
-          <circle cx="12" cy="12" r="10" />
+          <path d={ICON_PATHS[action.id]} />
         </svg>
       ),
     })),

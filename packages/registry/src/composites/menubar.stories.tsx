@@ -139,6 +139,23 @@ export const ActionsHoverMovesTheOpenMenu: Story = {
   },
 };
 
+/** A second press closes a menu, and a disabled one never opens. */
+export const ActionsPressingAgainCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const file = canvas.getByRole("menuitem", { name: "File" });
+    await userEvent.click(file);
+    await expect(file).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(file);
+    await expect(file).toHaveAttribute("aria-expanded", "false");
+    const dye = canvas.getByRole("menuitem", { name: "Dye" });
+    await userEvent.click(dye);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(dye).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 /** One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap. */
 export const KeyboardMovesAlongTheBar: Story = {
   tags: ["behavior", "!autodocs"],
@@ -160,6 +177,22 @@ export const KeyboardMovesAlongTheBar: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Edit" }),
     ).toHaveAttribute("tabindex", "-1");
+  },
+};
+
+/** Home and End go to the first and last menu the reader can open, and Enter opens it. */
+export const KeyboardJumpsToEnds: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{End}");
+    const view = canvas.getByRole("menuitem", { name: "View" });
+    await expect(view).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(canvas.getByRole("menuitem", { name: "File" })).toHaveFocus();
+    await userEvent.keyboard("{End}{Enter}");
+    await expect(view).toHaveAttribute("aria-expanded", "true");
   },
 };
 

@@ -27,7 +27,7 @@ const meta = {
   args: {
     label: "Price",
     onChange: fn(),
-    start: "₦",
+    start: <InputGroupText>₦</InputGroupText>,
   },
   argTypes: {
     label: {

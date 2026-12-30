@@ -105,7 +105,7 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Height and text together. Chips usually sit in a row above a list, so pick the step that matches that row.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    flexWrap: \"wrap\",\n    gap: \"0.5rem\",\n    alignItems: \"center\",\n  }}\n>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
@@ -116,8 +116,8 @@
     {
       "name": "WithStartIcon",
       "kind": "example",
-      "description": "An icon before the text, such as a dye color.",
-      "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
+      "description": "An icon before the text that means the same as the words, such as a map pin for a place.",
+      "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z\" />\n      <circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />\n    </svg>\n  }\n>\n  Lagos\n</Chip>"
     },
     {
       "name": "Selected",

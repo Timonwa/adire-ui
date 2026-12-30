@@ -77,23 +77,25 @@ export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {TABLE_VARIANTS.map((variant) => (
-        <Table {...args} key={variant} variant={variant}>
-          <TableCaption>{variant}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cloth</TableHead>
-              <TableHead className="text-end">Price</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {PRICES.map((row) => (
-              <TableRow key={row.cloth}>
-                <TableCell>{row.cloth}</TableCell>
-                <TableCell className="text-end">{row.price}</TableCell>
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Table {...args} variant={variant} aria-label={`Prices, ${variant}`}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cloth</TableHead>
+                <TableHead className="text-end">Price</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {PRICES.map((row) => (
+                <TableRow key={row.cloth}>
+                  <TableCell>{row.cloth}</TableCell>
+                  <TableCell className="text-end">{row.price}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       ))}
     </div>
   ),
@@ -104,23 +106,25 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {SIZES.map((size) => (
-        <Table {...args} key={size} size={size}>
-          <TableCaption>{size}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cloth</TableHead>
-              <TableHead className="text-end">Price</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {PRICES.map((row) => (
-              <TableRow key={row.cloth}>
-                <TableCell>{row.cloth}</TableCell>
-                <TableCell className="text-end">{row.price}</TableCell>
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <Table {...args} size={size} aria-label={`Prices, ${size}`}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cloth</TableHead>
+                <TableHead className="text-end">Price</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {PRICES.map((row) => (
+                <TableRow key={row.cloth}>
+                  <TableCell>{row.cloth}</TableCell>
+                  <TableCell className="text-end">{row.price}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       ))}
     </div>
   ),

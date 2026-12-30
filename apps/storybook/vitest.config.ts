@@ -43,10 +43,13 @@ export default defineConfig({
 		   story file is the test, so counting it would report its own execution. */
     coverage: {
       provider: "v8",
+      /* The registry sits outside this folder, and without this nothing is measured. */
+      allowExternal: true,
       include: [`${registry("src")}/**/*.{ts,tsx}`],
       exclude: [
         `${registry("src")}/**/*.stories.tsx`,
         `${registry("src")}/**/*.test.ts`,
+        `${registry("src")}/**/*.d.ts`,
         `${registry("src")}/css/**`,
       ],
       reporter: ["text", "html"],

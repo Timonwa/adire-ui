@@ -135,9 +135,24 @@
       "description": "A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own."
     },
     {
+      "name": "ActionsLongPressOpensIt",
+      "kind": "behavior",
+      "description": "A long press opens the menu where the finger rests, for touch screens that send no right-click."
+    },
+    {
+      "name": "ActionsOnlyALongPressCounts",
+      "kind": "behavior",
+      "description": "A tap, a scroll and a mouse button held down aren't long presses, so none opens the menu."
+    },
+    {
       "name": "KeyboardShiftF10OpensIt",
       "kind": "behavior",
       "description": "Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back."
+    },
+    {
+      "name": "KeyboardMenuKeyOpensIt",
+      "kind": "behavior",
+      "description": "The keyboard's menu key opens it too, and other keys pass through to what's focused."
     },
     {
       "name": "StatesDisabledLeavesTheBrowsersMenu",

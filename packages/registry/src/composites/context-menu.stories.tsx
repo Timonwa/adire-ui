@@ -194,6 +194,62 @@ export const ActionsRightClickOpensAtThePointer: Story = {
   },
 };
 
+/** A long press opens the menu where the finger rests, for touch screens that send no right-click. */
+export const ActionsLongPressOpensIt: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { longPressDelay: 50 },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = canvasElement.querySelector(
+      '[data-slot="context-menu"]',
+    ) as HTMLElement;
+    const box = area.getBoundingClientRect();
+    const finger = {
+      pointerType: "touch",
+      clientX: box.left + 20,
+      clientY: box.top + 30,
+    };
+    fireEvent.pointerDown(area, finger);
+    /* A finger is never still, so a small drift keeps the press. */
+    fireEvent.pointerMove(area, { ...finger, clientX: finger.clientX + 4 });
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
+    fireEvent.pointerUp(area, finger);
+    await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(
+        Math.abs(menu.getBoundingClientRect().top - finger.clientY),
+      ).toBeLessThan(12),
+    );
+  },
+};
+
+/** A tap, a scroll and a mouse button held down aren't long presses, so none opens the menu. */
+export const ActionsOnlyALongPressCounts: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { longPressDelay: 50 },
+  play: async ({ args, canvasElement }) => {
+    const area = canvasElement.querySelector(
+      '[data-slot="context-menu"]',
+    ) as HTMLElement;
+    const finger = { pointerType: "touch", clientX: 40, clientY: 40 };
+    /* Past the delay each time, so a menu that was going to open would have. */
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 120));
+    fireEvent.pointerDown(area, finger);
+    fireEvent.pointerUp(area, finger);
+    await settle();
+    fireEvent.pointerDown(area, finger);
+    fireEvent.pointerMove(area, { ...finger, clientY: 70 });
+    await settle();
+    fireEvent.pointerDown(area, finger);
+    fireEvent.pointerCancel(area, finger);
+    await settle();
+    fireEvent.pointerDown(area, { ...finger, pointerType: "mouse" });
+    await settle();
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
 /** Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back. */
 export const KeyboardShiftF10OpensIt: Story = {
   tags: ["behavior", "!autodocs"],
@@ -214,10 +270,28 @@ export const KeyboardShiftF10OpensIt: Story = {
   },
 };
 
+/** The keyboard's menu key opens it too, and other keys pass through to what's focused. */
+export const KeyboardMenuKeyOpensIt: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Eleko pattern" }).focus();
+    await userEvent.keyboard("{F10}a");
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ContextMenu}");
+    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
+    await waitFor(() =>
+      expect(
+        within(menu).getByRole("menuitem", { name: "Open pattern" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
 /** `disabled` leaves the browser's own context menu, and opens nothing. */
 export const StatesDisabledLeavesTheBrowsersMenu: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { disabled: true },
+  args: { disabled: true, longPressDelay: 50 },
   play: async ({ args, canvasElement }) => {
     const area = canvasElement.querySelector(
       '[data-slot="context-menu"]',
@@ -228,6 +302,12 @@ export const StatesDisabledLeavesTheBrowsersMenu: Story = {
     });
     area.dispatchEvent(event);
     await expect(event.defaultPrevented).toBe(false);
+    fireEvent.pointerDown(area, { pointerType: "touch" });
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    within(canvasElement)
+      .getByRole("button", { name: "Eleko pattern" })
+      .focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
 };

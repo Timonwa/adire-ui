@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import {
   DataTable,
   DataTableFilter,
@@ -1105,6 +1113,26 @@ export const ActionsSortAndPageThroughTheList: Story = {
   },
 };
 
+/** A third press on a header clears its sort, back to the list's default order. */
+export const ActionsClearASortOnTheThirdPress: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ListTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const header = () => canvas.getByRole("columnheader", { name: /Installs/ });
+    const press = () =>
+      userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await press();
+    await press();
+    await expect(header()).toHaveAttribute("aria-sort", "descending");
+    await press();
+    await expect(header()).not.toHaveAttribute("aria-sort");
+    await expect(
+      canvas.getByRole("columnheader", { name: /Palette/ }),
+    ).toHaveAttribute("aria-sort", "ascending");
+  },
+};
+
 /** The sort on its own button reorders the rows, and has nothing to clear. */
 export const ActionsSortFromItsOwnButton: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1223,6 +1251,28 @@ export const ActionsComeBackFromNoMatches: Story = {
   },
 };
 
+/** A selected row's checkbox takes it off, and select-all takes every row off once all are on. */
+export const ActionsTakeRowsOffTheSelection: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...Selection.args },
+  render: Selection.render,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select Resist" }),
+    );
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith([]);
+    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
+    await userEvent.click(all);
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(
+      PALETTES.map((palette) => palette.id),
+    );
+    await expect(all).toBeChecked();
+    await userEvent.click(all);
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith([]);
+  },
+};
+
 /**
  * A row that can't be selected keeps its checkbox, turned off and named with the reason,
  * and selecting all passes over it.
@@ -1304,6 +1354,69 @@ export const ActionsHideAColumn: Story = {
         name: "Palette",
       }),
     ).toBeNull();
+  },
+};
+
+/** Choosing a hidden column in the columns menu brings it back. */
+export const ActionsShowAHiddenColumn: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...HideableColumns.args },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByRole("columnheader", { name: /Author/ }),
+    ).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    await userEvent.click(
+      await within(document.body).findByRole("menuitemcheckbox", {
+        name: "Author",
+      }),
+    );
+    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
+    await expect(
+      canvas.getByRole("columnheader", { name: /Author/ }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** Dragging a column's handle resizes it until the pointer lets go. */
+export const ActionsDragAColumnWider: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    columns: COLUMNS.map((column) =>
+      column.id === "author" ? { ...column, resizable: true } : column,
+    ),
+    onColumnWidthsChange: fn(),
+  },
+  /* Firefox refuses to capture a pointer the browser didn't make, as a test's isn't. */
+  beforeEach: () => {
+    const capture = spyOn(
+      Element.prototype,
+      "setPointerCapture",
+    ).mockImplementation(() => {});
+    return () => capture.mockRestore();
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("separator", { name: "Resize Author" });
+    const header = canvas.getByRole("columnheader", { name: /Author/ });
+    const before = header.getBoundingClientRect().width;
+    const towardEnd = document.documentElement.dir === "rtl" ? -1 : 1;
+    const at = (moved: number) => ({
+      pointerId: 1,
+      clientX: 200 + moved * towardEnd,
+    });
+    /* A pointer passing over the handle moves nothing. */
+    fireEvent.pointerMove(handle, at(40));
+    await expect(args.onColumnWidthsChange).not.toHaveBeenCalled();
+    fireEvent.pointerDown(handle, at(0));
+    fireEvent.pointerMove(handle, at(40));
+    await waitFor(() =>
+      expect(header.getBoundingClientRect().width).toBeCloseTo(before + 40, 0),
+    );
+    fireEvent.pointerUp(handle, at(40));
+    fireEvent.pointerMove(handle, at(90));
+    await expect(args.onColumnWidthsChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -1480,7 +1593,7 @@ export const KeyboardSortsAndSelects: Story = {
   },
 };
 
-/** The arrow keys on a column's handle widen it, toward the end of the row. */
+/** The arrow keys on a column's handle widen it toward the end of the row and narrow it back. */
 export const KeyboardResizesAColumn: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
@@ -1502,6 +1615,14 @@ export const KeyboardResizesAColumn: Story = {
     await expect(args.onColumnWidthsChange).toHaveBeenCalledTimes(2);
     await waitFor(() =>
       expect(header.getBoundingClientRect().width).toBeGreaterThan(before),
+    );
+    const towardStart =
+      document.documentElement.dir === "rtl" ? "{ArrowRight}" : "{ArrowLeft}";
+    const wider = header.getBoundingClientRect().width;
+    await userEvent.keyboard(`${towardStart}a`);
+    await expect(args.onColumnWidthsChange).toHaveBeenCalledTimes(3);
+    await waitFor(() =>
+      expect(header.getBoundingClientRect().width).toBeLessThan(wider),
     );
   },
 };

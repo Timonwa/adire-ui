@@ -246,11 +246,10 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field. */
 export const CustomClasses: Story = {
   args: {
     className: "font-mono",
-    wrapperClassName: "rounded-md bg-bg-subtle p-3",
   },
 };
 

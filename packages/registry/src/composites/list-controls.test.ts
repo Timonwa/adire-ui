@@ -434,4 +434,80 @@ describe("useListControls — controlled source", () => {
     act(() => pagination.goToPrevious());
     expect(source.actions.goToPrevious).not.toHaveBeenCalled();
   });
+
+  it("goes back with the previous cursor, and to either end", () => {
+    const source = makeCursorSource();
+    source.params.page = 2;
+    const hook = renderHook(() =>
+      useListControls(
+        { paging: "cursor", cursors: { next: null, previous: "cursor-1" } },
+        source,
+      ),
+    );
+    const { pagination } = hook.result;
+    if (pagination.kind !== "cursor") throw new Error("cursor");
+    act(() => pagination.goToPrevious());
+    expect(source.actions.goToPrevious).toHaveBeenCalledWith("cursor-1", 35);
+    act(() => pagination.goToNext());
+    expect(source.actions.goToNext).not.toHaveBeenCalled();
+    act(() => pagination.goToFirst());
+    expect(source.actions.goToFirst).toHaveBeenCalledOnce();
+    act(() => pagination.goToLast());
+    expect(source.actions.goToLast).toHaveBeenCalledWith(35);
+  });
+});
+
+describe("useListControls — its own cursor state", () => {
+  function renderCursorList(totalCount?: number) {
+    return renderHook(() =>
+      useListControls({
+        paging: "cursor",
+        pageSize: 10,
+        totalCount,
+        cursors: { next: "cursor-next", previous: "cursor-previous" },
+      }),
+    );
+  }
+
+  it("counts pages as it moves, and never below the first", () => {
+    const hook = renderCursorList(95);
+    act(() => hook.result.pagination.goToNext());
+    expect(hook.result.params).toMatchObject({
+      page: 2,
+      cursor: "cursor-next",
+      direction: "forward",
+      total: 95,
+    });
+    act(() => hook.result.pagination.goToPrevious());
+    expect(hook.result.params).toMatchObject({
+      page: 1,
+      cursor: "cursor-previous",
+      direction: "back",
+    });
+    /* On the first page there's nothing before, whatever cursor the API sent. */
+    act(() => hook.result.pagination.goToPrevious());
+    expect(hook.result.params.page).toBe(1);
+    expect(hook.result.pagination.hasPreviousPage).toBe(false);
+  });
+
+  it("works out the last page from the total, and goes back to the first", () => {
+    const hook = renderCursorList(95);
+    act(() => hook.result.pagination.goToLast());
+    expect(hook.result.params).toMatchObject({
+      page: 10,
+      cursor: "",
+      direction: "last",
+    });
+    expect(hook.result.pagination.hasNextPage).toBe(false);
+    act(() => hook.result.pagination.goToFirst());
+    expect(hook.result.params).toMatchObject({ page: 1, direction: "" });
+  });
+
+  it("keeps its page number at the end when no total is known", () => {
+    const hook = renderCursorList();
+    act(() => hook.result.pagination.goToLast());
+    expect(hook.result.params).toMatchObject({ page: 1, direction: "last" });
+    expect(hook.result.pagination.pageCount).toBeNull();
+    expect(hook.result.pagination.hasPreviousPage).toBe(true);
+  });
 });

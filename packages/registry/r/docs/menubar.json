@@ -91,9 +91,19 @@
       "description": "With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens."
     },
     {
+      "name": "ActionsPressingAgainCloses",
+      "kind": "behavior",
+      "description": "A second press closes a menu, and a disabled one never opens."
+    },
+    {
       "name": "KeyboardMovesAlongTheBar",
       "kind": "behavior",
       "description": "One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap."
+    },
+    {
+      "name": "KeyboardJumpsToEnds",
+      "kind": "behavior",
+      "description": "Home and End go to the first and last menu the reader can open, and Enter opens it."
     },
     {
       "name": "KeyboardMovesTheOpenMenu",

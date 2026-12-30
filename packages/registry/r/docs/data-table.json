@@ -737,6 +737,11 @@
       "description": "Sorting and paging go through the list's state, so the app fetches what was asked for."
     },
     {
+      "name": "ActionsClearASortOnTheThirdPress",
+      "kind": "behavior",
+      "description": "A third press on a header clears its sort, back to the list's default order."
+    },
+    {
       "name": "ActionsSortFromItsOwnButton",
       "kind": "behavior",
       "description": "The sort on its own button reorders the rows, and has nothing to clear."
@@ -757,6 +762,11 @@
       "description": "A search that matches nothing offers a button that clears it."
     },
     {
+      "name": "ActionsTakeRowsOffTheSelection",
+      "kind": "behavior",
+      "description": "A selected row's checkbox takes it off, and select-all takes every row off once all are on."
+    },
+    {
       "name": "ActionsSkipRowsThatCannotBeSelected",
       "kind": "behavior",
       "description": "A row that can't be selected keeps its checkbox, turned off and named with the reason, and selecting all passes over it."
@@ -770,6 +780,16 @@
       "name": "ActionsHideAColumn",
       "kind": "behavior",
       "description": "The columns menu hides a column, and never offers the one that names the rows."
+    },
+    {
+      "name": "ActionsShowAHiddenColumn",
+      "kind": "behavior",
+      "description": "Choosing a hidden column in the columns menu brings it back."
+    },
+    {
+      "name": "ActionsDragAColumnWider",
+      "kind": "behavior",
+      "description": "Dragging a column's handle resizes it until the pointer lets go."
     },
     {
       "name": "ActionsFollowYourPageSize",
@@ -804,7 +824,7 @@
     {
       "name": "KeyboardResizesAColumn",
       "kind": "behavior",
-      "description": "The arrow keys on a column's handle widen it, toward the end of the row."
+      "description": "The arrow keys on a column's handle widen it toward the end of the row and narrow it back."
     },
     {
       "name": "FocusReachesATableThatScrolls",
