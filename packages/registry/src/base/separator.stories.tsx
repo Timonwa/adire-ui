@@ -63,18 +63,32 @@ type Story = StoryObj<typeof meta>;
 /** A plain rule between two blocks of content. */
 export const Default: Story = {};
 
-/**
- * A rule with words in it, such as the "OR" between two ways of signing in. The text is
- * real content, so it stays readable to assistive tech.
- */
-export const Labeled: Story = {
-  args: { label: "OR" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
-		   carries visible text and must not be hidden from assistive tech. */
-    await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
-  },
+/** Each line style. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {SEPARATOR_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Separator {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each thickness. */
+export const Thicknesses: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {SEPARATOR_THICKNESSES.map((thickness) => (
+        <div key={thickness} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{thickness}</p>
+          <Separator {...args} thickness={thickness} />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 /** A vertical rule, dividing items in a row such as toolbar groups. */
@@ -97,31 +111,15 @@ export const Vertical: Story = {
   ),
 };
 
-/** A rule that marks real structure: `semantic` exposes the separator role. */
-export const AnnouncedAsSeparator: Story = {
-  args: { semantic: true },
+/** Words in the line, such as the "OR" between two ways of signing in. Screen readers read them. */
+export const WithLabel: Story = {
+  args: { label: "OR" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("separator")).toBeVisible();
+    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
+		   carries visible text and must not be hidden from assistive tech. */
+    await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
   },
-};
-
-/** Every line style and thickness, one under another. */
-export const StylesAndThicknesses: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem", width: "20rem" }}>
-      {SEPARATOR_VARIANTS.map((variant) =>
-        SEPARATOR_THICKNESSES.map((thickness) => (
-          <Separator
-            {...args}
-            key={`${variant}-${thickness}`}
-            variant={variant}
-            thickness={thickness}
-          />
-        )),
-      )}
-    </div>
-  ),
 };
 
 /** The label at the start, the center and the end of the line. */
@@ -152,8 +150,22 @@ export const Inset: Story = {
   ),
 };
 
+/** A rule that marks real structure: `semantic` exposes the separator role. */
+export const AnnouncedAsSeparator: Story = {
+  args: { semantic: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("separator")).toBeVisible();
+  },
+};
+
+/** `className` styles the line, here in the theme's main color. */
+export const CustomClasses: Story = {
+  args: { className: "border-accent" },
+};
+
 /** A decorative rule, the default, is hidden from assistive tech. */
-export const Decorative: Story = {
+export const NamesNothingWhenDecorative: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -165,7 +177,7 @@ export const Decorative: Story = {
  * A separator's content is presentational, so a label with markup in it would be lost;
  * the divider takes its name from the label on screen instead.
  */
-export const RichLabelNamesIt: Story = {
+export const NamesItByItsLabel: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     label: (
@@ -186,7 +198,7 @@ export const RichLabelNamesIt: Story = {
  * Forced colors drops background colors, and the line is one, so it takes the system
  * text color there instead of vanishing into the page.
  */
-export const LineShowsInForcedColors: Story = {
+export const StatesLineShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
   args: { semantic: true },
   play: async ({ canvasElement }) => {
@@ -204,7 +216,7 @@ export const LineShowsInForcedColors: Story = {
 };
 
 /** `thickness` and `variant` reach the drawn line as its border width and style. */
-export const LineFollowsTheProps: Story = {
+export const LayoutLineFollowsTheProps: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "dashed", thickness: "thick" },
   render: (args) => (

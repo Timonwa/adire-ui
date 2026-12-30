@@ -92,6 +92,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function SwapPhoto(props: ComponentProps<typeof Avatar>) {
+  const [src, setSrc] = useState("data:image/png;base64,AAAA");
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar {...props} src={src} />
+      <button type="button" onClick={() => setSrc(PORTRAIT)}>
+        Load another photo
+      </button>
+    </div>
+  );
+}
+
+/* Stands in for a framework's image component: it marks what it renders. */
+function FrameworkImage(props: ComponentProps<"img">) {
+  return <img {...props} data-framework="" />;
+}
+
 /** With no image, the name becomes an initials chip in a tone derived from it. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -102,7 +119,77 @@ export const Default: Story = {
   },
 };
 
-/** A real portrait wins over the initials. */
+/** Each look in one tone: a fill, a tint or an outline. */
+export const Variants: Story = {
+  args: { tone: "primary" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {PASSIVE_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{variant}</p>
+          <Avatar {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone. Left alone, an avatar picks one from the name. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{tone}</p>
+          <Avatar {...args} tone={tone} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the diameter and the initials together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <div
+          key={size}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <Avatar {...args} size={size} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round. */
+export const Radii: Story = {
+  args: { size: "xl" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <Avatar {...args} radius={radius} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** A photo takes the place of the initials. */
 export const WithImage: Story = {
   args: {
     src: PORTRAIT,
@@ -114,29 +201,9 @@ export const WithImage: Story = {
   },
 };
 
-/** Without a name there is nothing to abbreviate, so a silhouette stands in. */
-export const NoNameSilhouette: Story = {
-  args: { name: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("img", { name: "Avatar" })).toBeVisible();
-  },
-};
-
-/** Every size on the ladder, which is also every avatar diameter. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-      {SIZES.map((size) => (
-        <Avatar {...args} key={size} size={size} />
-      ))}
-    </div>
-  ),
-};
-
 /**
- * With tone="auto" the chip color is derived from the name, so the same person keeps
- * the same color everywhere without anyone storing one.
+ * With `tone="auto"`, the color comes from the name, so a person keeps the same one
+ * everywhere without anyone storing it.
  */
 export const AutoTones: Story = {
   render: (args) => (
@@ -155,39 +222,28 @@ export const AutoTones: Story = {
   ),
 };
 
-/** The seven explicit tones (auto derives one of these from the name). */
-export const Tones: Story = {
+/**
+ * `allowedTones` limits the colors `auto` picks from, here to the two brand tones, so no
+ * avatar reads as a status.
+ */
+export const AllowedTones: Story = {
+  args: { allowedTones: ["primary", "secondary"] },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {TONES.map((tone) => (
-        <Avatar {...args} key={tone} tone={tone} name={tone} />
-      ))}
+      {["Adeola Lawal", "Gbemi Haruna", "Amina Tijani", "Musa Jibril"].map(
+        (name) => (
+          <Avatar {...args} key={name} name={name} />
+        ),
+      )}
     </div>
   ),
-};
-
-/** Every corner the radius axis can take. */
-export const Radii: Story = {
-  args: { size: "xl" },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Avatar {...args} key={radius} radius={radius} />
-      ))}
-    </div>
-  ),
-};
-
-/** Each variant, with the same tone: a fill, a tint or an outline. */
-export const Variants: Story = {
-  args: { tone: "primary" },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
-        <Avatar {...args} key={variant} variant={variant} />
-      ))}
-    </div>
-  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Every avatar paints a brand tint, not a status color. */
+    for (const avatar of canvas.getAllByRole("img")) {
+      await expect(avatar.className).toMatch(/bg-(accent|secondary)-soft/);
+    }
+  },
 };
 
 /** Your own fallback, such as a dyer's icon, in place of the initials. */
@@ -214,29 +270,17 @@ export const CustomFallback: Story = {
   },
 };
 
-/** `allowedTones` limits the colors `auto` picks from, here to the two brand tones. */
-export const AllowedTones: Story = {
-  args: { allowedTones: ["primary", "secondary"] },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {["Adeola Lawal", "Gbemi Haruna", "Amina Tijani", "Musa Jibril"].map(
-        (name) => (
-          <Avatar {...args} key={name} name={name} />
-        ),
-      )}
-    </div>
-  ),
+/** With no name to shorten, a silhouette stands in. */
+export const WithoutAName: Story = {
+  args: { name: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Every avatar paints a brand tint, not a status color. */
-    for (const avatar of canvas.getAllByRole("img")) {
-      await expect(avatar.className).toMatch(/bg-(accent|secondary)-soft/);
-    }
+    await expect(canvas.getByRole("img", { name: "Avatar" })).toBeVisible();
   },
 };
 
 /** With `href`, the avatar is a link, such as to the person's profile page. */
-export const AsALink: Story = {
+export const AsLink: Story = {
   args: { href: "/dyers/adeola", name: "Adeola Lawal" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -248,54 +292,48 @@ export const AsALink: Story = {
   },
 };
 
-/** A portrait that fails to load falls back to the initials, never a broken glyph. */
-export const BrokenImageFallsBack: Story = {
+/** `className` styles the avatar, here with a shadow and a ring. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2 ring-2 ring-border" },
+};
+
+/** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */
+export const NamesTheSilhouetteInYourOwnWords: Story = {
   tags: ["behavior", "!autodocs"],
-  args: {
-    /* Bytes that fail to decode: the error fires at once, with no network to wait on. */
-    src: "data:image/png;base64,AAAA",
-    name: "Gbemi Haruna",
-  },
+  args: { name: undefined, fallbackLabel: "Àwòrán" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    /* onError flips to the initials chip instead of a broken-image glyph. */
-    await expect(await canvas.findByText("GH")).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "Àwòrán" })).toBeVisible();
+    await expect(canvas.queryByRole("img", { name: "Avatar" })).toBeNull();
   },
 };
 
-function SwapPhoto(props: ComponentProps<typeof Avatar>) {
-  const [src, setSrc] = useState("data:image/png;base64,AAAA");
-  return (
-    <div className="flex items-center gap-3">
-      <Avatar {...props} src={src} />
-      <button type="button" onClick={() => setSrc(PORTRAIT)}>
-        Load another photo
-      </button>
-    </div>
-  );
-}
-
-/** A new photo after a failed one shows, rather than the initials staying for good. */
-export const NewPhotoAfterAFailure: Story = {
+/**
+ * A linked avatar keeps a name even with `alt=""`, since a link with no name can't be
+ * understood. A plain avatar with `alt=""` is hidden.
+ */
+export const NamesEveryLink: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { name: "Gbemi Haruna", onLoadingStatusChange: fn() },
-  render: (args) => <SwapPhoto {...args} />,
-  play: async ({ canvasElement, args }) => {
+  args: { href: "/dyers/adeola", name: "Adeola Lawal", alt: "" },
+  render: (args) => (
+    <>
+      <Avatar {...args} />
+      <Avatar name="Gbemi Haruna" alt="" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("GH")).toBeVisible();
-    await expect(args.onLoadingStatusChange).toHaveBeenCalledWith("error");
-    await expect(canvas.queryByAltText("Gbemi Haruna")).toBeNull();
-    await userEvent.click(canvas.getByRole("button"));
-    await expect(await canvas.findByAltText("Gbemi Haruna")).toBeVisible();
-    await waitFor(() =>
-      expect(args.onLoadingStatusChange).toHaveBeenLastCalledWith("loaded"),
-    );
-    await expect(canvas.queryByText("GH")).toBeNull();
+    await expect(
+      canvas.getByRole("link", { name: "Adeola Lawal" }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("img", { name: "Gbemi Haruna" }),
+    ).toBeNull();
   },
 };
 
 /** `alt=""` marks it decorative, so it is hidden from assistive tech rather than left unnamed. */
-export const Decorative: Story = {
+export const NamesNothingWhenDecorative: Story = {
   tags: ["behavior", "!autodocs"],
   args: { alt: "", name: undefined },
   play: async ({ canvasElement }) => {
@@ -304,13 +342,8 @@ export const Decorative: Story = {
   },
 };
 
-/* Stands in for a framework's image component: it marks what it renders. */
-function FrameworkImage(props: ComponentProps<"img">) {
-  return <img {...props} data-framework="" />;
-}
-
 /** Inside an ImageProvider, the portrait renders through the app's image component. */
-export const RendersThroughTheProvider: Story = {
+export const ActionsRenderThroughYourImageComponent: Story = {
   tags: ["behavior", "!autodocs"],
   args: { src: PORTRAIT, name: "Adunni Ige" },
   render: (args) => (
@@ -328,7 +361,7 @@ export const RendersThroughTheProvider: Story = {
 };
 
 /** `imageAs` swaps the image component for one avatar. */
-export const OneAvatarOverrides: Story = {
+export const ActionsSwapTheImageForOneAvatar: Story = {
   tags: ["behavior", "!autodocs"],
   args: { src: PORTRAIT, name: "Adunni Ige", imageAs: FrameworkImage },
   play: async ({ canvasElement }) => {
@@ -338,19 +371,8 @@ export const OneAvatarOverrides: Story = {
   },
 };
 
-/** With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it. */
-export const FallbackNameCanBeTranslated: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { name: undefined, fallbackLabel: "Àwòrán" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("img", { name: "Àwòrán" })).toBeVisible();
-    await expect(canvas.queryByRole("img", { name: "Avatar" })).toBeNull();
-  },
-};
-
 /** A linked avatar is in the Tab order and follows its link on Enter. */
-export const LinkTakesFocusAndEnter: Story = {
+export const KeyboardFollowsALink: Story = {
   tags: ["behavior", "!autodocs"],
   /* The handler stops the navigation, so the test page stays where it is. */
   args: {
@@ -371,26 +393,36 @@ export const LinkTakesFocusAndEnter: Story = {
   },
 };
 
-/**
- * A linked avatar keeps a name even with `alt=""`, since a link with no name can't be
- * understood. A plain avatar with `alt=""` is hidden.
- */
-export const LinkIsAlwaysNamed: Story = {
+/** A portrait that fails to load falls back to the initials, never a broken glyph. */
+export const StatesBrokenPhotoShowsInitials: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { href: "/dyers/adeola", name: "Adeola Lawal", alt: "" },
-  render: (args) => (
-    <>
-      <Avatar {...args} />
-      <Avatar name="Gbemi Haruna" alt="" />
-    </>
-  ),
+  args: {
+    /* Bytes that fail to decode: the error fires at once, with no network to wait on. */
+    src: "data:image/png;base64,AAAA",
+    name: "Gbemi Haruna",
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Adeola Lawal" }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole("img", { name: "Gbemi Haruna" }),
-    ).toBeNull();
+    /* onError flips to the initials chip instead of a broken-image glyph. */
+    await expect(await canvas.findByText("GH")).toBeVisible();
+  },
+};
+
+/** A new photo after a failed one shows, rather than the initials staying for good. */
+export const StatesNewPhotoReplacesABrokenOne: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { name: "Gbemi Haruna", onLoadingStatusChange: fn() },
+  render: (args) => <SwapPhoto {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("GH")).toBeVisible();
+    await expect(args.onLoadingStatusChange).toHaveBeenCalledWith("error");
+    await expect(canvas.queryByAltText("Gbemi Haruna")).toBeNull();
+    await userEvent.click(canvas.getByRole("button"));
+    await expect(await canvas.findByAltText("Gbemi Haruna")).toBeVisible();
+    await waitFor(() =>
+      expect(args.onLoadingStatusChange).toHaveBeenLastCalledWith("loaded"),
+    );
+    await expect(canvas.queryByText("GH")).toBeNull();
   },
 };

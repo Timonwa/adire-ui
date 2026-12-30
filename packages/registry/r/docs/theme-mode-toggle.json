@@ -154,119 +154,135 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { type ThemeMode } from \"@/ui/base/theme-mode-script\";\nimport { ThemeModeToggle } from \"@/ui/composites/theme-mode-toggle\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction AppKeepsTheMode() {\n  const [mode, setMode] = useState<ThemeMode>(\"system\");\n  return (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      <ThemeModeToggle mode={mode} onModeChange={setMode} />\n      <output style={{ fontSize: \"0.875rem\" }}>{mode}</output>\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { type ThemeMode } from \"@/ui/base/theme-mode-script\";\nimport {\n  THEME_MODE_TOGGLE_VARIANTS,\n  ThemeModeToggle,\n} from \"@/ui/composites/theme-mode-toggle\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction AppKeepsTheMode() {\n  const [mode, setMode] = useState<ThemeMode>(\"system\");\n  return (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      <ThemeModeToggle mode={mode} onModeChange={setMode} />\n      <output style={{ fontSize: \"0.875rem\" }}>{mode}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Three real radios in a named group, reading and saving `ThemeModeProvider`'s mode.",
+      "description": "Light, dark or whatever the reader's device uses. `ThemeModeProvider` saves the choice.",
       "code": "<ThemeModeToggle />"
     },
     {
-      "name": "WithVisibleLabel",
+      "name": "Variants",
       "kind": "example",
-      "description": "The legend shown, for a settings page where the row needs its name.",
-      "code": "<ThemeModeToggle showGroupLabel />"
-    },
-    {
-      "name": "CustomLabels",
-      "kind": "example",
-      "description": "Wording of your own.",
-      "code": "<ThemeModeToggle labels={{ light: \"Day\", dark: \"Night\", system: \"Auto\" }} />"
+      "description": "Each look: every mode side by side, one button that moves to the next, or a menu.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {THEME_MODE_TOGGLE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"start\" }}\n    >\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <ThemeModeToggle variant={variant} label={`Theme, ${variant}`} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Every step of the ladder.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ThemeModeToggle key={size} size={size} label={`Theme ${size}`} />\n  ))}\n</div>"
+      "description": "Each size sets the control's height, icons and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"start\" }}\n    >\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <ThemeModeToggle size={size} label={`Theme, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "FullWidth",
+      "name": "Radii",
       "kind": "example",
-      "description": "Stretched across a settings row.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <ThemeModeToggle fullWidth />\n</div>"
+      "description": "The corners of the control, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"start\" }}\n    >\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <ThemeModeToggle radius={radius} label={`Theme, ${radius}`} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "KeptByTheApp",
+      "name": "WithVisibleLabel",
       "kind": "example",
-      "description": "Kept by the app: with `mode` and `onModeChange`, the checked option follows the app's state.",
-      "code": "<AppKeepsTheMode />"
+      "description": "`showGroupLabel` shows the name, for a settings page.",
+      "code": "<ThemeModeToggle showGroupLabel />"
+    },
+    {
+      "name": "WithYourOwnWords",
+      "kind": "example",
+      "description": "`labels` renames the modes.",
+      "code": "<ThemeModeToggle labels={{ light: \"Day\", dark: \"Night\", system: \"Auto\" }} />"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
-      "description": "Icons alone in the segmented shape, for a tight toolbar; each radio still has its name.",
+      "description": "`hideOptionLabels` leaves the icons alone, for a tight toolbar. A screen reader still reads each name.",
       "code": "<ThemeModeToggle hideOptionLabels mode=\"light\" onModeChange={() => {}} />"
     },
     {
-      "name": "MenuShape",
+      "name": "ButtonWithTheModesName",
       "kind": "example",
-      "description": "One button that opens a menu of the modes, showing the current one as its icon.",
-      "code": "<ThemeModeToggle variant=\"menu\" mode=\"light\" onModeChange={() => {}} />"
-    },
-    {
-      "name": "ButtonShape",
-      "kind": "example",
-      "description": "One button for a navbar: the icon shows the mode in force, and a press moves to the next (light, dark, system, then round again). Its name says both.",
-      "code": "<ThemeModeToggle variant=\"button\" mode=\"light\" onModeChange={() => {}} />"
-    },
-    {
-      "name": "ButtonShapeWithLabel",
-      "kind": "example",
-      "description": "The same button with the mode's name beside the icon, for a navbar with the room.",
+      "description": "`showModeLabel` puts the mode's name beside the button's icon.",
       "code": "<ThemeModeToggle\n  variant=\"button\"\n  showModeLabel\n  mode=\"dark\"\n  onModeChange={() => {}}\n/>"
     },
     {
       "name": "ButtonShowingTheNextMode",
       "kind": "example",
-      "description": "The button drawn as its action: in light mode it shows a moon and \"Dark mode\", and its name says \"Switch to Dark mode\". For a menu, where a control reads as what it does.",
+      "description": "`showNextMode` shows the mode a press moves to, not the one in use, for a menu of actions.",
       "code": "<ThemeModeToggle\n  variant=\"button\"\n  showModeLabel\n  showNextMode\n  modes={[\"light\", \"dark\"]}\n  labels={{ light: \"Light mode\", dark: \"Dark mode\" }}\n  mode=\"light\"\n  onModeChange={() => {}}\n/>"
     },
     {
       "name": "TwoModes",
       "kind": "example",
-      "description": "An app that offers light and dark only; \"system\" is never named.",
+      "description": "Light and dark alone, for an app that doesn't follow the device.",
       "code": "<ThemeModeToggle variant=\"button\" modes={[\"light\", \"dark\"]} />"
     },
     {
-      "name": "ArrowKeysMoveTheChoice",
-      "kind": "behavior",
-      "description": "Tab lands on the checked option; the arrow keys move the choice without leaving the group."
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "`fullWidth` fills the space, such as a row of settings.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <ThemeModeToggle fullWidth />\n</div>"
     },
     {
-      "name": "LightAndDarkOnly",
-      "kind": "behavior",
-      "description": "A product with no \"follow the OS\": only two modes on offer, and the button never lands on system."
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "The app keeps the mode itself, with `mode` and `onModeChange`.",
+      "code": "<AppKeepsTheMode />"
     },
     {
-      "name": "TwoOnOnePage",
-      "kind": "behavior",
-      "description": "Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two radio groups, so choosing in one leaves the other alone."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the control.",
+      "code": "<ThemeModeToggle className=\"border-2 border-accent\" />"
     },
     {
-      "name": "ChoosingAMode",
+      "name": "NamesAndIdsReachTheControl",
+      "kind": "behavior",
+      "description": "Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests."
+    },
+    {
+      "name": "ActionsButtonMovesToTheNextMode",
+      "kind": "behavior",
+      "description": "A press on the button moves to the next mode. Its name says the mode in use and the one that comes next."
+    },
+    {
+      "name": "ActionsMenuChoosesAMode",
+      "kind": "behavior",
+      "description": "The menu marks the mode in use, and choosing another tells the app."
+    },
+    {
+      "name": "ActionsChoosingAModeChangesThePage",
       "kind": "behavior",
       "description": "Choosing a mode through the provider writes it to the page, so every toggle agrees."
     },
     {
-      "name": "CyclingByKeyboard",
+      "name": "ActionsTwoOnOnePageStayApart",
+      "kind": "behavior",
+      "description": "Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two radio groups, so choosing in one leaves the other alone."
+    },
+    {
+      "name": "KeyboardArrowsMoveTheChoice",
+      "kind": "behavior",
+      "description": "Tab lands on the checked option; the arrow keys move the choice without leaving the group."
+    },
+    {
+      "name": "KeyboardPressesTheButton",
       "kind": "behavior",
       "description": "The button shape cycles by keyboard through the provider."
     },
     {
-      "name": "SystemNotOnOffer",
-      "kind": "behavior",
-      "description": "A stored \"system\" with only light and dark on offer shows the mode it resolved to, so the control matches the screen rather than naming a choice it doesn't offer."
-    },
-    {
-      "name": "ButtonAnnouncesTheNewMode",
+      "name": "AnnouncementsSayTheNewMode",
       "kind": "behavior",
       "description": "A press on the button says the new mode through a polite status region that was on the page from the start, since a changed name isn't read on its own (4.1.3)."
     },
     {
-      "name": "AttributesReachTheControl",
+      "name": "StatesTwoModesNeverOfferTheDevices",
       "kind": "behavior",
-      "description": "Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests."
+      "description": "A product with no \"follow the OS\": only two modes on offer, and the button never lands on system."
+    },
+    {
+      "name": "StatesShowTheModeOnScreen",
+      "kind": "behavior",
+      "description": "A stored \"system\" with only light and dark on offer shows the mode it resolved to, so the control matches the screen rather than naming a choice it doesn't offer."
     },
     {
       "name": "RightToLeft",

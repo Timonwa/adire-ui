@@ -95,10 +95,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A drop zone with a file button, taking up to three photos. */
+/** A box to drop files on, with a button that opens the file picker. */
 export const Default: Story = {};
 
-/** What it takes: photos only, up to three, each under a size. The description says so. */
+/** Each size sets the box and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <FileUpload {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** Photos only, up to three, each under a size. Say the limits in the description. */
 export const WithLimits: Story = {
   args: {
     accept: "image/*",
@@ -121,12 +132,25 @@ export const WithFiles: Story = {
 };
 
 /** An error under the drop zone. */
-export const WithAnError: Story = {
+export const WithError: Story = {
   args: { error: "Add at least one photo." },
 };
 
+/** A box that takes no files. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+/**
+ * `className` styles the drop box, and `wrapperClassName` everything around it: the
+ * label, the hints and the list.
+ */
+export const CustomClasses: Story = {
+  args: { className: "bg-bg-subtle", wrapperClassName: "max-w-sm" },
+};
+
 /** Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud. */
-export const ChecksEachFile: Story = {
+export const ActionsCheckEachFile: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
@@ -158,7 +182,7 @@ export const ChecksEachFile: Story = {
 };
 
 /** Files past `maxFiles` are turned away, and a file's remove button takes it off. */
-export const LimitsAndRemoves: Story = {
+export const ActionsLimitAndRemoveFiles: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
@@ -184,7 +208,7 @@ export const LimitsAndRemoves: Story = {
 };
 
 /** A drop adds files, and the zone marks itself while a file is dragged over it. */
-export const DropAddsFiles: Story = {
+export const ActionsDropAddsFiles: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const zone = canvasElement.querySelector(
@@ -202,7 +226,7 @@ export const DropAddsFiles: Story = {
 };
 
 /** A form submits the chosen files from the native input, dropped ones included. */
-export const SubmitsTheFiles: Story = {
+export const FormsSendTheFiles: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

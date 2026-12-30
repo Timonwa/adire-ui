@@ -202,62 +202,98 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Nothing is fixed but the surface: the heading and the buttons are the caller's.",
+      "description": "A panel over the page. Everything inside it is yours.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal title=\"Edit palette\" open={open} onOpenChange={setOpen}>\n        <p>Adeola changed three swatches this morning.</p>\n      </Modal>\n    </>\n  );\n}"
-    },
-    {
-      "name": "Widths",
-      "kind": "example",
-      "description": "Every width the panel takes, from a one-field task to the widest step. One at a time: a modal owns the top layer, so they cannot be lined up side by side the way a button ladder can. A panel that takes the whole screen is a Drawer at `depth=\"full\"`, not this.",
-      "code": "function Example() {\n  const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {MODAL_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenWidth(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {openWidth && (\n        <Modal\n          open\n          width={openWidth}\n          label={`Modal at ${openWidth}`}\n          onOpenChange={() => setOpenWidth(null)}\n        >\n          <div className=\"flex flex-col gap-3\">\n            <h2 className=\"font-semibold text-heading text-lg\">\n              width={openWidth}\n            </h2>\n            <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n            <div className=\"flex justify-end\">\n              <Button onClick={() => setOpenWidth(null)}>Done</Button>\n            </div>\n          </div>\n        </Modal>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Padding, and the close button sized to match it, at every step.",
+      "description": "Each size sets the padding and the close button. `width` sets how wide the panel is.",
       "code": "function Example() {\n  const [openSize, setOpenSize] = useState<(typeof SIZES)[number] | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Modal\n          open\n          size={openSize}\n          label={`Modal at ${openSize}`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <p className=\"text-muted\">Padding, and the close button with it.</p>\n        </Modal>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "The rounding the panel accepts. A modal never goes fully round.",
-      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof MODAL_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {MODAL_RADII.map((radius) => (\n        <Button\n          key={radius}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenRadius(radius)}\n        >\n          {radius}\n        </Button>\n      ))}\n      {openRadius && (\n        <Modal\n          open\n          radius={openRadius}\n          label={`Modal at ${openRadius}`}\n          onOpenChange={() => setOpenRadius(null)}\n        >\n          <p className=\"text-muted\">{`radius=${openRadius}`}</p>\n        </Modal>\n      )}\n    </div>\n  );\n}"
+      "description": "The corners, from square to round.",
+      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof MODAL_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {MODAL_RADII.map((radius) => (\n        <Button\n          key={radius}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenRadius(radius)}\n        >\n          {radius}\n        </Button>\n      ))}\n      {openRadius && (\n        <Modal\n          open\n          radius={openRadius}\n          label={`Modal at ${openRadius}`}\n          onOpenChange={() => setOpenRadius(null)}\n        >\n          <p className=\"text-muted\">{openRadius}</p>\n        </Modal>\n      )}\n    </div>\n  );\n}"
     },
     {
-      "name": "Unpadded",
+      "name": "Widths",
       "kind": "example",
-      "description": "Unpadded, for content that owns the whole surface: a photo, a map, a video. The panel's own padding would draw a frame around it, and the close button hangs over the content rather than beside it, which is why it is placed by the composition and not the panel.",
+      "description": "How wide the panel can get. For one that takes the whole screen, use a Drawer.",
+      "code": "function Example() {\n  const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {MODAL_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenWidth(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {openWidth && (\n        <Modal\n          open\n          width={openWidth}\n          label={`Modal at ${openWidth}`}\n          onOpenChange={() => setOpenWidth(null)}\n        >\n          <div className=\"flex flex-col gap-3\">\n            <h2 className=\"font-semibold text-heading text-lg\">{openWidth}</h2>\n            <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n            <div className=\"flex justify-end\">\n              <Button onClick={() => setOpenWidth(null)}>Done</Button>\n            </div>\n          </div>\n        </Modal>\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithHeaderAndFooter",
+      "kind": "example",
+      "description": "A header and a footer that stay in place while the content between them scrolls.",
+      "code": "<SlottedModal />"
+    },
+    {
+      "name": "WithoutPadding",
+      "kind": "example",
+      "description": "`padded={false}`, for content that fills the panel, such as a photo.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Edit palette\"\n        padded={false}\n        radius=\"xl\"\n        width=\"xl\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <img\n          src={swatch(1200, 800)}\n          alt=\"Indigo cloth drying on a line\"\n          className=\"block h-auto w-full\"\n        />\n        <p className=\"bg-media-scrim p-4 text-on-media text-sm\">\n          Indigo Wax: twelve swatches, dipped four times.\n        </p>\n      </Modal>\n    </>\n  );\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
-      "description": "No close button, but still dismissible by the backdrop and Escape, for content that provides its own way out, so a second one would be redundant.",
+      "description": "No button in the corner. Escape and a press outside still close it.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal label=\"Edit palette\" hideClose open={open} onOpenChange={setOpen}>\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
-      "name": "BackdropIgnoresStrayClicks",
+      "name": "Busy",
       "kind": "example",
-      "description": "A stray click on the backdrop no longer discards the work inside. The close button and Escape still work: this prop guards against the accident, not against leaving. For a modal that must not be left at all, use `dismissible`.",
+      "description": "While something runs, nothing closes it.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal label=\"Edit palette\" busy open={open} onOpenChange={setOpen}>\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
+    },
+    {
+      "name": "StaysOpenWhenPressedOutside",
+      "kind": "example",
+      "description": "A press outside doesn't close it, so a slip doesn't lose the work inside. The close button and Escape still do.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Edit palette\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
-      "description": "Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to be resolved rather than abandoned. Whatever is inside owns the only way out, so it must offer one.",
+      "description": "No close button, and neither Escape nor a press outside closes it. Put the way out inside it.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Edit palette\"\n        dismissible={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
-      "name": "Busy",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "While something inside is running, every way out is shut: leaving mid-flight abandons work already started, with nothing left on screen to say it is still going.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal label=\"Edit palette\" busy open={open} onOpenChange={setOpen}>\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
+      "description": "`className` styles the panel.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Edit palette\"\n        className=\"border-2 border-accent\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <div className=\"flex flex-col gap-3\">\n          <h2 className=\"font-semibold text-heading text-lg\">Edit palette</h2>\n          <Input label=\"Author\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Installs\" defaultValue=\"24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
-      "name": "WithHeaderAndFooter",
-      "kind": "example",
-      "description": "A header and a footer pinned around a body that scrolls on its own, for content longer than the screen: the title and the actions never scroll out of reach.",
-      "code": "<SlottedModal />"
+      "name": "NamesTheModal",
+      "kind": "behavior",
+      "description": "Named, so it is not announced as an anonymous \"dialog\"."
+    },
+    {
+      "name": "NamesItByItsTitle",
+      "kind": "behavior",
+      "description": "`title` names the modal, so a screen reader announces it on opening."
+    },
+    {
+      "name": "ActionsSelectingTextKeepsItOpen",
+      "kind": "behavior",
+      "description": "Selecting text inside and letting go past the panel's edge is not a backdrop click, though the browser fires the click on the dialog itself: copying an error message must not throw the panel away."
+    },
+    {
+      "name": "ActionsClosingItYourselfIsNotReported",
+      "kind": "behavior",
+      "description": "Closing it from the app, through `open`, is not reported back through `onOpenChange`: the app already knows, and a second close would run its close logic twice."
+    },
+    {
+      "name": "ActionsBodyKeyResetsTheBody",
+      "kind": "behavior",
+      "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
+    },
+    {
+      "name": "KeyboardScrollsTheBody",
+      "kind": "behavior",
+      "description": "The scrolling body is a named region that keyboard users can reach and scroll, since content past the fold is otherwise out of reach without a pointer."
     },
     {
       "name": "FocusStartsWhereMarked",
@@ -265,54 +301,14 @@
       "description": "Focus starts where you mark it. `showModal()` focuses the first `autofocus` element, but React sets that attribute at mount, so an element already in the tree when the panel opens is never focused by it: `data-initial-focus` is what the panel looks for instead. Without it the platform focuses the first focusable thing inside, which is usually right."
     },
     {
-      "name": "NamedForAssistiveTech",
-      "kind": "behavior",
-      "description": "Named, so it is not announced as an anonymous \"dialog\"."
-    },
-    {
-      "name": "ClosingSyncsStateAndReturnsFocus",
+      "name": "FocusReturnsWhenItCloses",
       "kind": "behavior",
       "description": "Closing syncs React's state and hands focus back. Escape itself is the platform's and only answers real key input, so the test fires the `close` event the browser would fire."
     },
     {
-      "name": "PageBehindIsInert",
+      "name": "FocusGoesWhereYouSayWhenItCloses",
       "kind": "behavior",
-      "description": "The page behind is inert while it is open: the platform's doing, not ours."
-    },
-    {
-      "name": "PageBehindHoldsStill",
-      "kind": "behavior",
-      "description": "The page behind stops scrolling while it is open, and scrolls again once it closes."
-    },
-    {
-      "name": "IgnoresACenteredParent",
-      "kind": "behavior",
-      "description": "Opened from a centered block, such as an empty state or a hero, its text still starts at the edge. The top layer lifts it out of the layout, not out of CSS inheritance."
-    },
-    {
-      "name": "HiddenWhileOpenFreesThePage",
-      "kind": "behavior",
-      "description": "Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
-    },
-    {
-      "name": "ClosingFromTheAppIsNotReportedBack",
-      "kind": "behavior",
-      "description": "Closing it from the app, through `open`, is not reported back through `onOpenChange`: the app already knows, and a second close would run its close logic twice."
-    },
-    {
-      "name": "SelectingTextKeepsItOpen",
-      "kind": "behavior",
-      "description": "Selecting text inside and letting go past the panel's edge is not a backdrop click, though the browser fires the click on the dialog itself: copying an error message must not throw the panel away."
-    },
-    {
-      "name": "BodyIsANamedScrollableRegion",
-      "kind": "behavior",
-      "description": "The scrolling body is a named region that keyboard users can reach and scroll, since content past the fold is otherwise out of reach without a pointer."
-    },
-    {
-      "name": "FooterIsInertWhileBusy",
-      "kind": "behavior",
-      "description": "While busy, the footer is inert: its buttons can't be reached or pressed mid-request. Focus is what the browser itself refuses, so that is what this checks."
+      "description": "`finalFocus` decides where focus goes when the modal closes, in place of the button that opened it."
     },
     {
       "name": "FocusStaysWhenWorkStarts",
@@ -320,19 +316,29 @@
       "description": "Pressing Save makes the footer inert, which would drop focus to the page. It waits on the footer instead and goes back to Save when the work ends (2.4.3)."
     },
     {
-      "name": "BodyKeyResetsTheBody",
+      "name": "FocusStaysOutOfThePageBehind",
       "kind": "behavior",
-      "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
+      "description": "The page behind is inert while it is open: the platform's doing, not ours."
     },
     {
-      "name": "TitleNamesTheModal",
+      "name": "StatesFooterCantBePressedWhileBusy",
       "kind": "behavior",
-      "description": "`title` names the modal, so a screen reader announces it on opening."
+      "description": "While busy, the footer is inert: its buttons can't be reached or pressed mid-request. Focus is what the browser itself refuses, so that is what this checks."
     },
     {
-      "name": "FinalFocusWins",
+      "name": "StatesHiddenWhileOpenFreesThePage",
       "kind": "behavior",
-      "description": "`finalFocus` decides where focus goes when the modal closes, in place of the button that opened it."
+      "description": "Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
+    },
+    {
+      "name": "LayoutPageBehindHoldsStill",
+      "kind": "behavior",
+      "description": "The page behind stops scrolling while it is open, and scrolls again once it closes."
+    },
+    {
+      "name": "LayoutIgnoresACenteredParent",
+      "kind": "behavior",
+      "description": "Opened from a centered block, such as an empty state or a hero, its text still starts at the edge. The top layer lifts it out of the layout, not out of CSS inheritance."
     },
     {
       "name": "RightToLeft",

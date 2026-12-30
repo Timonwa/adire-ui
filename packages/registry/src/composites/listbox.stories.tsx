@@ -97,23 +97,40 @@ type Story = StoryObj<typeof meta>;
 /** A list of markets shown in place, where the reader chooses one. */
 export const Default: Story = {};
 
-/** An option chosen at first, when you don't keep the value yourself. */
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <Listbox {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the options' padding and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <Listbox {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** Options under group headings. */
+export const WithGroups: Story = {
+  args: { options: GROUPED },
+};
+
+/** `defaultValue` chooses the first answer. */
 export const ChosenAtFirst: Story = {
   args: { defaultValue: "itoku" },
 };
 
-/** Several markets chosen at once. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["oje", "bodija"] },
-};
-
-/** Options under group headings. */
-export const Groups: Story = {
-  args: { options: GROUPED },
-};
-
 /** A hint and an error under the list. */
-export const WithAnError: Story = {
+export const WithDescriptionAndError: Story = {
   args: {
     description: "The market the cloth ships from.",
     error: "Choose a market.",
@@ -125,8 +142,41 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "oje" },
 };
 
+/** Several markets chosen at once. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["oje", "bodija"] },
+};
+
+/** `className` styles the list, here short enough to scroll. */
+export const CustomClasses: Story = {
+  args: { className: "max-h-32" },
+};
+
+/** With `multiple`, each option toggles, and the list is reported in the options' order. */
+export const ActionsMultipleTogglesInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("listbox")).toHaveAttribute(
+      "aria-multiselectable",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([
+      "oje",
+      "bodija",
+    ]);
+    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
+    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
+  },
+};
+
 /** One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses. */
-export const KeysMoveAndChoose: Story = {
+export const KeyboardMovesAndChooses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultValue: "itoku" },
   play: async ({ args, canvasElement }) => {
@@ -154,31 +204,8 @@ export const KeysMoveAndChoose: Story = {
   },
 };
 
-/** With `multiple`, each option toggles, and the list is reported in the options' order. */
-export const MultipleTogglesInOrder: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { multiple: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("listbox")).toHaveAttribute(
-      "aria-multiselectable",
-      "true",
-    );
-    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
-    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([
-      "oje",
-      "bodija",
-    ]);
-    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
-    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
-  },
-};
-
 /** Typing a letter moves to the first option that starts with it. */
-export const TypingFindsAnOption: Story = {
+export const KeyboardTypingFindsAnOption: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -193,7 +220,7 @@ export const TypingFindsAnOption: Story = {
 };
 
 /** Each chosen value submits under `name`. */
-export const SubmitsTheChoice: Story = {
+export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {

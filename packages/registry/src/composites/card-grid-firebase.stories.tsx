@@ -244,10 +244,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The same data a table would show, drawn as your own cards in a real list, so the
- * count is announced.
- */
+/** Your own cards in a grid that fits as many to a row as there's room for. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -260,80 +257,13 @@ export const Default: Story = {
   },
 };
 
-/** The default while loading: a spinner and a line of text, nothing card-shaped. */
-export const Loading: Story = {
-  args: { loading: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
-    await expect(status).toHaveTextContent("Loading items…");
-    /* No list yet, so nothing pretends to be an item. */
-    await expect(canvas.queryByRole("list")).toBeNull();
-  },
-};
-
-/** Override it with placeholders shaped like your own card. */
-export const LoadingWithSkeleton: Story = {
-  args: {
-    loading: true,
-    loadingCount: 3,
-    renderSkeleton: () => (
-      <Card size="md">
-        <Skeleton className="h-5 w-24" />
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-5 w-20" />
-      </Card>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Orders" });
-    await expect(list).toHaveAttribute("aria-busy", "true");
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
-/** The default when there are no items: an empty state with a title and a description. */
-export const Empty: Story = {
-  args: { items: [] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("No items to show")).toBeVisible();
-    await expect(canvas.queryByRole("list")).toBeNull();
-  },
-};
-
-/** Replace the empty line with a card of your own, and no empty list is left behind. */
-export const EmptyOverridden: Story = {
-  args: {
-    items: [],
-    empty: (
-      <Card size="lg" variant="outline">
-        <CardTitle headingLevel={3}>No palettes yet</CardTitle>
-        <CardDescription>
-          Palettes appear here once the first one is published.
-        </CardDescription>
-      </Card>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* No empty list left behind for a screen reader to announce. */
-    await expect(canvas.queryByRole("list")).toBeNull();
-    await expect(canvas.getByText("No palettes yet")).toBeVisible();
-  },
-};
-
-/**
- * Space between cards. The grid reflows to fit, so the gap changes how many fit per
- * row.
- */
+/** The space between cards. */
 export const Gaps: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "2rem" }}>
       {GAPS.map((gap) => (
         <div key={gap} style={{ display: "grid", gap: "0.5rem" }}>
-          <p className="font-semibold text-muted">gap={gap}</p>
+          <p className="font-semibold text-muted">{gap}</p>
           <CardGrid
             {...args}
             gap={gap}
@@ -346,11 +276,8 @@ export const Gaps: Story = {
   ),
 };
 
-/**
- * Paging is part of a grid too, and it is the same paging the table runs on: the
- * grid slices the items it was given and holds the page itself.
- */
-export const Paginated: Story = {
+/** `defaultPageSize` splits the items into pages, with the controls under the grid. */
+export const WithPagination: Story = {
   args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -366,11 +293,8 @@ export const Paginated: Story = {
   },
 };
 
-/**
- * A list the host grows in place, with a "Load more" button or an infinite scroll. Every
- * item shows, whatever the page size, and there is no page bar to step through.
- */
-export const Unpaged: Story = {
+/** `paged={false}` shows every item, with no page controls. */
+export const WithoutPaging: Story = {
   args: { paged: false, defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -379,55 +303,38 @@ export const Unpaged: Story = {
   },
 };
 
-/**
- * A server that pages by cursor: pass only this page's items, whether a page exists
- * in each direction, the page and the total. The grid stops slicing, writes the count
- * line and reports the direction asked for; the host fetches with the cursor it holds.
- */
-export const ServerPagedByCursor: Story = {
+/** `loadMore` puts your own button under a grid that isn't paged. */
+export const WithLoadMore: Story = {
   render: function Render(args) {
-    const pageSize = 2;
-    const [page, setPage] = useState(2);
-    const lastPage = Math.ceil(PALETTES.length / pageSize);
+    const [count, setCount] = useState(3);
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
-        pageSize={pageSize}
-        hasPreviousPage={page > 1}
-        hasNextPage={page < lastPage}
-        page={page}
-        totalCount={PALETTES.length}
-        onNavigate={(direction) =>
-          setPage(
-            direction === "first"
-              ? 1
-              : direction === "last"
-                ? lastPage
-                : direction === "next"
-                  ? page + 1
-                  : page - 1,
-          )
+        items={PALETTES.slice(0, count)}
+        paged={false}
+        loadMore={
+          count < PALETTES.length ? (
+            <Button variant="outline" onClick={() => setCount(count + 3)}>
+              Load more palettes
+            </Button>
+          ) : undefined
         }
       />
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("3\u20134 of 5", { selector: COUNT_LINE }),
-    ).toBeVisible();
+    await expect(canvasElement.querySelector(COUNT_LINE)).toBeNull();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Previous page" }),
+      canvas.getByRole("button", { name: "Load more palettes" }),
     );
-    await expect(
-      canvas.getByText("1\u20132 of 5", { selector: COUNT_LINE }),
-    ).toBeVisible();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(PALETTES.length);
   },
 };
 
-/** With `list`, the grid takes DataTable's toolbar: a search box, applied-filter chips and a way back when nothing matches. */
-export const WithAList: Story = {
+/** `list` adds the search box and filters above the grid, and a way back when nothing matches. */
+export const WithToolbar: Story = {
   render: function Render(args) {
     const list = useListControls({
       paging: "cursor",
@@ -470,40 +377,40 @@ export const WithAList: Story = {
   },
 };
 
-/** `loadMore` sits under an unpaged grid in place of the page bar, for a list grown in place. */
-export const LoadMore: Story = {
-  render: function Render(args) {
-    const [count, setCount] = useState(3);
-    return (
-      <CardGrid
-        {...args}
-        items={PALETTES.slice(0, count)}
-        paged={false}
-        loadMore={
-          count < PALETTES.length ? (
-            <Button variant="outline" onClick={() => setCount(count + 3)}>
-              Load more palettes
-            </Button>
-          ) : undefined
-        }
-      />
-    );
-  },
+/** The first load: a spinner and a line of text. */
+export const Loading: Story = {
+  args: { loading: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvasElement.querySelector(COUNT_LINE)).toBeNull();
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Load more palettes" }),
-    );
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(PALETTES.length);
+    const status = canvas.getByRole("status");
+    await expect(status).toHaveTextContent("Loading items…");
+    /* No list yet, so nothing pretends to be an item. */
+    await expect(canvas.queryByRole("list")).toBeNull();
   },
 };
 
-/**
- * The cards a reader was looking at stay put, dimmed and inert, while the next page
- * arrives.
- */
+/** `renderSkeleton` draws placeholders in the shape of your own card. */
+export const WithYourOwnSkeleton: Story = {
+  args: {
+    loading: true,
+    loadingCount: 3,
+    renderSkeleton: () => (
+      <Card size="md">
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-5 w-20" />
+      </Card>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Orders" });
+    await expect(list).toHaveAttribute("aria-busy", "true");
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
+/** New items on their way: the cards stay in place, dimmed, until they arrive. */
 export const Busy: Story = {
   args: { busy: true, defaultPageSize: 3 },
   play: async ({ canvasElement }) => {
@@ -518,8 +425,61 @@ export const Busy: Story = {
   },
 };
 
-/** The empty state in your own words, for an app that translates its copy. */
-export const EmptyInYourOwnWords: Story = {
+/** Nothing to show. */
+export const Empty: Story = {
+  args: { items: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No items to show")).toBeVisible();
+    await expect(canvas.queryByRole("list")).toBeNull();
+  },
+};
+
+/** `empty` takes the place of the line that says there's nothing. */
+export const WithYourOwnEmptyState: Story = {
+  args: {
+    items: [],
+    empty: (
+      <Card size="lg" variant="outline">
+        <CardTitle headingLevel={3}>No palettes yet</CardTitle>
+        <CardDescription>
+          Palettes appear here once the first one is published.
+        </CardDescription>
+      </Card>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* No empty list left behind for a screen reader to announce. */
+    await expect(canvas.queryByRole("list")).toBeNull();
+    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+  },
+};
+
+/** `className` styles the whole grid, its page controls included. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
+};
+
+/**
+ * A real list with a name, so a screen reader says "list, 5 items" and can jump
+ * between them. The cards inside are the app's, but the collection around them is
+ * a list either way.
+ */
+export const NamesTheList: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Orders" });
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+    /* Not aria-busy when settled, so nothing is announced as loading. */
+    await expect(list).not.toHaveAttribute("aria-busy", "true");
+  },
+};
+
+/** `labels` puts the empty state in your own words, for an app that translates its copy. */
+export const NamesTheEmptyStateInYourOwnWords: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     items: [],
     labels: {
@@ -537,23 +497,54 @@ export const EmptyInYourOwnWords: Story = {
 };
 
 /**
- * A real list with a name, so a screen reader says "list, 5 items" and can jump
- * between them. The cards inside are the app's, but the collection around them is
- * a list either way.
+ * Given one page of items and whether there's one on each side, the grid reports the
+ * direction asked for, and your app moves its cursor.
  */
-export const NamedListOfItems: Story = {
+export const ActionsPageByCursor: Story = {
   tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const pageSize = 2;
+    const [page, setPage] = useState(2);
+    const lastPage = Math.ceil(PALETTES.length / pageSize);
+    return (
+      <CardGrid
+        {...args}
+        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        pageSize={pageSize}
+        hasPreviousPage={page > 1}
+        hasNextPage={page < lastPage}
+        page={page}
+        totalCount={PALETTES.length}
+        onNavigate={(direction) =>
+          setPage(
+            direction === "first"
+              ? 1
+              : direction === "last"
+                ? lastPage
+                : direction === "next"
+                  ? page + 1
+                  : page - 1,
+          )
+        }
+      />
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Orders" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-    /* Not aria-busy when settled, so nothing is announced as loading. */
-    await expect(list).not.toHaveAttribute("aria-busy", "true");
+    await expect(
+      canvas.getByText("3\u20134 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Previous page" }),
+    );
+    await expect(
+      canvas.getByText("1\u20132 of 5", { selector: COUNT_LINE }),
+    ).toBeVisible();
   },
 };
 
 /** The page bar is reachable and operable by keyboard, like the table's own. */
-export const KeyboardOperatesThePageBar: Story = {
+export const KeyboardReachesThePages: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultPageSize: 2 },
   play: async ({ canvasElement }) => {
@@ -572,7 +563,7 @@ export const KeyboardOperatesThePageBar: Story = {
  * Moving to another page or page size says which items show now, through a region
  * that was there, silent, before the move: the cards change with no other word.
  */
-export const MovingPagesIsAnnounced: Story = {
+export const AnnouncementsSayWhichItemsShow: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultPageSize: 2, pageSizeOptions: [2, 5] },
   play: async ({ canvasElement }) => {

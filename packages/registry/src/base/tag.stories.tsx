@@ -75,103 +75,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A label for a thing the reader chose, such as a topic, a person or a saved filter. */
-export const Default: Story = {};
-
-/** Every variant in every tone. */
-export const VariantsAndTones: Story = {
-  parameters: { layout: "padded" },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TAG_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-        >
-          {TONES.map((tone) => (
-            <Tag {...args} key={tone} variant={variant} tone={tone}>
-              {tone}
-            </Tag>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Height and text together. Tags usually sit in a row, so match the row rather than
- * the page.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div
-      style={{
-        display: "flex",
-        gap: "0.5rem",
-        alignItems: "center",
-        flexWrap: "wrap",
-      }}
-    >
-      {SIZES.map((size) => (
-        <Tag {...args} key={size} size={size}>
-          {size}
-        </Tag>
-      ))}
-    </div>
-  ),
-};
-
-/** Rounding; the theme moves every step except `full`, which is always a stadium. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Tag {...args} key={radius} radius={radius}>
-          {radius}
-        </Tag>
-      ))}
-    </div>
-  ),
-};
-
-/** Removable: the remove button's name ends with the tag's text. */
-export const Removable: Story = {
-  args: { onRemove: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove indigo" }),
-    );
-    await expect(args.onRemove).toHaveBeenCalledOnce();
-  },
-};
-
-/** Leading icon or avatar. */
-export const WithStartContent: Story = {
-  args: {
-    children: "Adeola Lawal",
-    tone: "neutral",
-    start: (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z" />
-      </svg>
-    ),
-  },
-};
-
-/** Long text truncates instead of breaking the layout. */
-export const Truncated: Story = {
-  args: {
-    children: "a very long tag value that will not fit in its container",
-  },
-  render: (args) => (
-    <div style={{ width: "12rem" }}>
-      <Tag {...args} />
-    </div>
-  ),
-};
-
 function FilterListDemo() {
   const [tags, setTags] = useState(["indigo", "resist", "starch"]);
   return (
@@ -191,7 +94,117 @@ function FilterListDemo() {
   );
 }
 
-/** The real use: applied filters, each removable. */
+/** A label for a thing the reader chose, such as a topic, a person or a saved filter. */
+export const Default: Story = {};
+
+/** Each look in one tone, from the loudest to an outline. */
+export const Variants: Story = {
+  args: { tone: "primary" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {TAG_VARIANTS.map((variant) => (
+        <Tag {...args} key={variant} variant={variant}>
+          {variant}
+        </Tag>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {TONES.map((tone) => (
+        <Tag {...args} key={tone} tone={tone}>
+          {tone}
+        </Tag>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together. Pick it by the row the tag sits in. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div
+      style={{
+        display: "flex",
+        gap: "0.5rem",
+        alignItems: "center",
+        flexWrap: "wrap",
+      }}
+    >
+      {SIZES.map((size) => (
+        <Tag {...args} key={size} size={size}>
+          {size}
+        </Tag>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Tag {...args} key={radius} radius={radius}>
+          {radius}
+        </Tag>
+      ))}
+    </div>
+  ),
+};
+
+/** An icon or a small photo before the words. */
+export const WithStartContent: Story = {
+  args: {
+    children: "Adeola Lawal",
+    tone: "neutral",
+    start: (
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z" />
+      </svg>
+    ),
+  },
+};
+
+/** A keyword whose text links to its page. */
+export const AsLink: Story = {
+  args: { href: "/patterns/indigo" },
+};
+
+/** Long text truncates instead of breaking the layout. */
+export const Truncated: Story = {
+  args: {
+    children: "a very long tag value that will not fit in its container",
+  },
+  render: (args) => (
+    <div style={{ width: "12rem" }}>
+      <Tag {...args} />
+    </div>
+  ),
+};
+
+/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
+export const Disabled: Story = {
+  args: { disabled: true, onRemove: fn() },
+};
+
+/** A button that takes the tag away. Its name ends with the tag's words. */
+export const Removable: Story = {
+  args: { onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove indigo" }),
+    );
+    await expect(args.onRemove).toHaveBeenCalledOnce();
+  },
+};
+
+/** Filters the reader chose, each of which they can remove. */
 export const RemovingOneFromASet: Story = {
   render: () => <FilterListDemo />,
   play: async ({ canvasElement }) => {
@@ -204,14 +217,9 @@ export const RemovingOneFromASet: Story = {
   },
 };
 
-/** A keyword whose text links to its page. */
-export const AsLink: Story = {
-  args: { href: "/patterns/indigo" },
-};
-
-/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
-export const Disabled: Story = {
-  args: { disabled: true, onRemove: fn() },
+/** `className` styles the tag, here with capitals and wider letters. */
+export const CustomClasses: Story = {
+  args: { className: "tracking-wide uppercase" },
 };
 
 /** The remove control is its own button, so a tag is dismissible without a mouse. */
@@ -228,11 +236,29 @@ export const KeyboardRemoves: Story = {
   },
 };
 
+/** Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field. */
+export const KeyboardBackspaceRemoves: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const remove = within(canvasElement).getByRole("button", {
+      name: "Remove indigo",
+    });
+    remove.focus();
+    await userEvent.keyboard("{Backspace}");
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Delete}");
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard("a");
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+  },
+};
+
 /**
  * Removing a tag takes its button with it, so focus moves on to the next tag's remove
  * button rather than falling to the page, and a keyboard user can clear a row in turn.
  */
-export const RemovingKeepsFocusNearby: Story = {
+export const FocusMovesToTheNextTag: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <FilterListDemo />,
   play: async ({ canvasElement }) => {
@@ -248,11 +274,25 @@ export const RemovingKeepsFocusNearby: Story = {
   },
 };
 
+/** A disabled tag's remove button is disabled and its text is plain, not a link. */
+export const StatesDisabledDoesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { disabled: true, href: "/patterns/indigo", onRemove: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Remove indigo" }),
+    ).toBeDisabled();
+    await expect(canvas.queryByRole("link", { name: "indigo" })).toBeNull();
+    await expect(args.onRemove).not.toHaveBeenCalled();
+  },
+};
+
 /**
  * The remove glyph is small, so its hit area is held at 24px at any density: a press
  * just above or below the drawn button still removes the tag.
  */
-export const RemoveHitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onRemove: fn(), size: "xs" },
   /* Padded, so every point around the button is on screen for elementFromPoint. */
@@ -274,38 +314,6 @@ export const RemoveHitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onRemove).toHaveBeenCalledOnce();
-  },
-};
-
-/** Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field. */
-export const BackspaceRemoves: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRemove: fn() },
-  play: async ({ args, canvasElement }) => {
-    const remove = within(canvasElement).getByRole("button", {
-      name: "Remove indigo",
-    });
-    remove.focus();
-    await userEvent.keyboard("{Backspace}");
-    await expect(args.onRemove).toHaveBeenCalledTimes(1);
-    await userEvent.keyboard("{Delete}");
-    await expect(args.onRemove).toHaveBeenCalledTimes(2);
-    await userEvent.keyboard("a");
-    await expect(args.onRemove).toHaveBeenCalledTimes(2);
-  },
-};
-
-/** A disabled tag's remove button is disabled and its text is plain, not a link. */
-export const DisabledTagDoesNothing: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { disabled: true, href: "/patterns/indigo", onRemove: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Remove indigo" }),
-    ).toBeDisabled();
-    await expect(canvas.queryByRole("link", { name: "indigo" })).toBeNull();
-    await expect(args.onRemove).not.toHaveBeenCalled();
   },
 };
 

@@ -76,29 +76,35 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A button that starts a three-step tour of a pattern editor.",
+      "description": "Points at parts of a page one after the other, and says what each is for.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", justifyItems: \"start\" }}>\n      <Button onClick={() => setOpen(true)}>Take the tour</Button>\n      <div style={{ display: \"flex\", gap: \"1rem\" }}>\n        <Button id=\"tour-new\">New pattern</Button>\n        <Button id=\"tour-dye\">Dye</Button>\n        <Button id=\"tour-share\">Share</Button>\n      </div>\n      <Tour steps={STEPS} open={open} onOpenChange={setOpen} />\n    </div>\n  );\n}"
     },
     {
-      "name": "Open",
+      "name": "OpenAtFirst",
       "kind": "example",
       "description": "The tour open on its first step.",
       "code": "<Demo steps={STEPS} open onOpenChange={() => {}} />"
     },
     {
-      "name": "StepsThroughAndFinishes",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel.",
+      "code": "<Demo\n  steps={STEPS}\n  open\n  onOpenChange={() => {}}\n  className=\"border-2 border-accent\"\n/>"
+    },
+    {
+      "name": "ActionsMoveThroughTheStepsAndFinish",
       "kind": "behavior",
       "description": "Each step is a dialog named by its title, with focus on it; Next and Back move, Done finishes."
     },
     {
-      "name": "PointsAtEachTarget",
-      "kind": "behavior",
-      "description": "Each panel sits beside its own element."
-    },
-    {
-      "name": "EscapeCloses",
+      "name": "KeyboardEscapeEndsTheTour",
       "kind": "behavior",
       "description": "Escape and the close button end the tour without finishing it."
+    },
+    {
+      "name": "LayoutSitsBesideEachTarget",
+      "kind": "behavior",
+      "description": "Each panel sits beside its own element."
     },
     {
       "name": "RightToLeft",

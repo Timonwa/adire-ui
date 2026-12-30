@@ -65,37 +65,49 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { Toolbar, ToolbarSeparator } from \"@/ui/composites/toolbar\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nfunction Formatting() {\n  const [bold, setBold] = useState(true);\n  const [italic, setItalic] = useState(false);\n  return (\n    <>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={bold}\n        onClick={() => setBold(!bold)}\n      >\n        Bold\n      </Button>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={italic}\n        onClick={() => setItalic(!italic)}\n      >\n        Italic\n      </Button>\n      <ToolbarSeparator />\n      <IconButton label=\"Undo\" size=\"sm\">\n        <Icon d=\"M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1\" />\n      </IconButton>\n      <IconButton label=\"Redo\" size=\"sm\" disabled>\n        <Icon d=\"m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h1\" />\n      </IconButton>\n      <Button variant=\"ghost\" tone=\"neutral\" size=\"sm\">\n        Save pattern\n      </Button>\n    </>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { Toolbar, ToolbarSeparator } from \"@/ui/composites/toolbar\";\nimport { GAPS } from \"@/lib/utils/scales\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nfunction Formatting() {\n  const [bold, setBold] = useState(true);\n  const [italic, setItalic] = useState(false);\n  return (\n    <>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={bold}\n        onClick={() => setBold(!bold)}\n      >\n        Bold\n      </Button>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={italic}\n        onClick={() => setItalic(!italic)}\n      >\n        Italic\n      </Button>\n      <ToolbarSeparator />\n      <IconButton label=\"Undo\" size=\"sm\">\n        <Icon d=\"M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1\" />\n      </IconButton>\n      <IconButton label=\"Redo\" size=\"sm\" disabled>\n        <Icon d=\"m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h1\" />\n      </IconButton>\n      <Button variant=\"ghost\" tone=\"neutral\" size=\"sm\">\n        Save pattern\n      </Button>\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A row of formatting toggles and actions, with a separator between the groups.",
+      "description": "Controls in one row, with a line between the groups. The whole row is one stop for the Tab key.",
       "code": "<Toolbar label=\"Text formatting\">\n  <Formatting />\n</Toolbar>"
+    },
+    {
+      "name": "Gaps",
+      "kind": "example",
+      "description": "The space between controls.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <Toolbar gap={gap} label={`Text formatting, ${gap}`}>\n        <Formatting />\n      </Toolbar>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
-      "description": "A column, where the up and down arrows move focus.",
+      "description": "Controls in a column.",
       "code": "<Toolbar label=\"Text formatting\" orientation=\"vertical\">\n  <Formatting />\n</Toolbar>"
     },
     {
-      "name": "ArrowsMoveWithinOneTabStop",
-      "kind": "behavior",
-      "description": "One Tab stop: the arrows move between the controls, skipping a disabled one, and wrap."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the toolbar.",
+      "code": "<Toolbar\n  label=\"Text formatting\"\n  className=\"rounded-md border border-border p-2\"\n>\n  <Formatting />\n</Toolbar>"
     },
     {
-      "name": "HomeEndAndToggles",
-      "kind": "behavior",
-      "description": "Home and End jump to the ends, and a toggle inside still presses with Space."
-    },
-    {
-      "name": "SeparatorRunsAcross",
+      "name": "NamesTheSeparatorsDirection",
       "kind": "behavior",
       "description": "A separator reports the direction across the toolbar: vertical in a row."
     },
     {
-      "name": "TextFieldKeepsItsArrows",
+      "name": "KeyboardMovesBetweenTheControls",
+      "kind": "behavior",
+      "description": "One Tab stop: the arrows move between the controls, skipping a disabled one, and wrap."
+    },
+    {
+      "name": "KeyboardReachesTheEndsAndPresses",
+      "kind": "behavior",
+      "description": "Home and End jump to the ends, and a toggle inside still presses with Space."
+    },
+    {
+      "name": "KeyboardTextFieldKeepsItsArrows",
       "kind": "behavior",
       "description": "A text field inside keeps its own arrow keys, so the caret moves and focus stays."
     },

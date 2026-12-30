@@ -139,14 +139,54 @@ type Story = StoryObj<typeof meta>;
 /** A field that narrows a list of patterns as the reader types. */
 export const Default: Story = {};
 
-/** Several patterns chosen, each shown as a tag. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["eleko", "oniko"] },
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <Combobox {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <Combobox {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
 };
 
 /** Options under group headings. */
-export const Groups: Story = {
+export const WithGroups: Story = {
   args: { options: GROUPED },
+};
+
+/** A hint and an error under the field. */
+export const WithDescriptionAndError: Story = {
+  args: {
+    description: "The pattern on the cloth.",
+    error: "Choose a pattern.",
+  },
+};
+
+/** While results arrive, a spinner shows in the field and a message in the list. */
+export const Loading: Story = {
+  args: { loading: true, options: [] },
+};
+
+/** A choice the reader can see but not change. */
+export const Disabled: Story = {
+  args: { disabled: true, defaultValue: "eleko" },
+};
+
+/** Several patterns chosen, each shown as a tag. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["eleko", "oniko"] },
 };
 
 /** Free text: the reader can add a pattern that isn't in the list. */
@@ -159,21 +199,13 @@ export const AllowCustomValue: Story = {
   },
 };
 
-/** While results arrive, a spinner shows in the field and a message in the list. */
-export const Loading: Story = {
-  args: { loading: true, options: [] },
-};
-
-/** A hint and an error under the field. */
-export const WithAnError: Story = {
-  args: {
-    description: "The pattern on the cloth.",
-    error: "Choose a pattern.",
-  },
+/** `className` styles the text the reader types in. */
+export const CustomClasses: Story = {
+  args: { className: "font-mono" },
 };
 
 /** Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field. */
-export const TypingNarrowsAndEnterChooses: Story = {
+export const ActionsTypingNarrowsAndEnterChooses: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -196,61 +228,27 @@ export const TypingNarrowsAndEnterChooses: Story = {
   },
 };
 
-/** The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over. */
-export const ArrowsSkipADisabledOption: Story = {
+/** With `allowCustomValue`, an "Add" option ends the list and adds what's typed. */
+export const ActionsAddWhatIsTyped: Story = {
   tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    const field = canvas.getByRole("combobox", { name: "Pattern" });
-    await userEvent.click(field);
-    await userEvent.keyboard("{End}");
-    /* End moves the caret in a text field, so the list stays where it is until an arrow. */
-    await userEvent.keyboard("{ArrowUp}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      body.getByRole("option", { name: "Ibadandun" }).id,
-    );
-  },
-};
-
-/** Escape closes the list and puts the text back; a second Escape clears the field. */
-export const EscapeClosesThenClears: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { defaultValue: "oniko" },
+  args: { multiple: true, allowCustomValue: true },
   play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
     const field = within(canvasElement).getByRole("combobox", {
       name: "Pattern",
     });
-    await expect(field).toHaveValue("Oniko");
-    await userEvent.click(field);
-    await userEvent.type(field, "zz");
-    await userEvent.keyboard("{Escape}");
-    await expect(field).toHaveAttribute("aria-expanded", "false");
-    await expect(field).toHaveValue("Oniko");
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-    await userEvent.keyboard("{Escape}");
-    await expect(field).toHaveValue("");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
-  },
-};
-
-/** With nothing matching, the list says so. */
-export const SaysWhenNothingMatches: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox", {
-      name: "Pattern",
-    });
-    await userEvent.type(field, "qq");
+    await userEvent.type(field, "Ofi");
+    await userEvent.click(body.getByRole("option", { name: 'Add "Ofi"' }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["Ofi"]);
+    await userEvent.type(field, "Eleko");
     await expect(
-      within(canvasElement.ownerDocument.body).getByRole("status"),
-    ).toHaveTextContent("No matches");
+      body.queryByRole("option", { name: 'Add "Eleko"' }),
+    ).toBeNull();
   },
 };
 
 /** With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off. */
-export const MultipleAddsAndRemovesTags: Story = {
+export const ActionsMultipleAddsAndRemovesTags: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   play: async ({ args, canvasElement }) => {
@@ -275,27 +273,8 @@ export const MultipleAddsAndRemovesTags: Story = {
   },
 };
 
-/** With `allowCustomValue`, an "Add" option ends the list and adds what's typed. */
-export const AddsWhatIsTyped: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { multiple: true, allowCustomValue: true },
-  play: async ({ args, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const field = within(canvasElement).getByRole("combobox", {
-      name: "Pattern",
-    });
-    await userEvent.type(field, "Ofi");
-    await userEvent.click(body.getByRole("option", { name: 'Add "Ofi"' }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["Ofi"]);
-    await userEvent.type(field, "Eleko");
-    await expect(
-      body.queryByRole("option", { name: 'Add "Eleko"' }),
-    ).toBeNull();
-  },
-};
-
 /** With `filter={false}`, the list shows the options as given, for results filtered elsewhere. */
-export const FilterOffShowsEveryOption: Story = {
+export const ActionsFilterOffShowsEveryOption: Story = {
   tags: ["behavior", "!autodocs"],
   args: { filter: false },
   play: async ({ args, canvasElement }) => {
@@ -309,8 +288,61 @@ export const FilterOffShowsEveryOption: Story = {
   },
 };
 
+/** The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over. */
+export const KeyboardArrowsSkipADisabledOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    await userEvent.click(field);
+    await userEvent.keyboard("{End}");
+    /* End moves the caret in a text field, so the list stays where it is until an arrow. */
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      body.getByRole("option", { name: "Ibadandun" }).id,
+    );
+  },
+};
+
+/** Escape closes the list and puts the text back; a second Escape clears the field. */
+export const KeyboardEscapeClosesThenClears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: "oniko" },
+  play: async ({ args, canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", {
+      name: "Pattern",
+    });
+    await expect(field).toHaveValue("Oniko");
+    await userEvent.click(field);
+    await userEvent.type(field, "zz");
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(field).toHaveValue("Oniko");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveValue("");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+  },
+};
+
+/** With nothing matching, the list says so. */
+export const AnnouncementsSayWhenNothingMatches: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox", {
+      name: "Pattern",
+    });
+    await userEvent.type(field, "qq");
+    await expect(
+      within(canvasElement.ownerDocument.body).getByRole("status"),
+    ).toHaveTextContent("No matches");
+  },
+};
+
 /** Each chosen value submits under `name`. */
-export const SubmitsTheChoice: Story = {
+export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

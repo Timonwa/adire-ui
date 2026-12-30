@@ -112,7 +112,7 @@
       ]
     }
   ],
-  "setup": "import { Listbox } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];",
+  "setup": "import { Listbox } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
@@ -121,25 +121,31 @@
       "code": "<Listbox label=\"Market\" options={MARKETS} />"
     },
     {
-      "name": "ChosenAtFirst",
+      "name": "Variants",
       "kind": "example",
-      "description": "An option chosen at first, when you don't keep the value yourself.",
-      "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Listbox\n      options={MARKETS}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "Multiple",
+      "name": "Sizes",
       "kind": "example",
-      "description": "Several markets chosen at once.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
+      "description": "Each size sets the options' padding and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Listbox options={MARKETS} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
-      "name": "Groups",
+      "name": "WithGroups",
       "kind": "example",
       "description": "Options under group headings.",
       "code": "<Listbox label=\"Market\" options={GROUPED} />"
     },
     {
-      "name": "WithAnError",
+      "name": "ChosenAtFirst",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
+    },
+    {
+      "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A hint and an error under the list.",
       "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
@@ -151,22 +157,34 @@
       "code": "<Listbox label=\"Market\" options={MARKETS} disabled defaultValue=\"oje\" />"
     },
     {
-      "name": "KeysMoveAndChoose",
-      "kind": "behavior",
-      "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several markets chosen at once.",
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
     },
     {
-      "name": "MultipleTogglesInOrder",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the list, here short enough to scroll.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} className=\"max-h-32\" />"
+    },
+    {
+      "name": "ActionsMultipleTogglesInOrder",
       "kind": "behavior",
       "description": "With `multiple`, each option toggles, and the list is reported in the options' order."
     },
     {
-      "name": "TypingFindsAnOption",
+      "name": "KeyboardMovesAndChooses",
+      "kind": "behavior",
+      "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
+    },
+    {
+      "name": "KeyboardTypingFindsAnOption",
       "kind": "behavior",
       "description": "Typing a letter moves to the first option that starts with it."
     },
     {
-      "name": "SubmitsTheChoice",
+      "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
     },

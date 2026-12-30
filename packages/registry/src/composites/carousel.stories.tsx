@@ -79,8 +79,13 @@ export const AutoPlay: Story = {
   args: { autoPlayInterval: 4000, loop: true },
 };
 
+/** `className` styles the box around the slides and their buttons. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-lg border border-border p-4" },
+};
+
 /** Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus. */
-export const ButtonsMoveAndStopAtTheEnds: Story = {
+export const ActionsMoveAndStopAtTheEnds: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -110,23 +115,8 @@ export const ButtonsMoveAndStopAtTheEnds: Story = {
   },
 };
 
-/** A slide's button shows it, and the slides read aloud as they change. */
-export const PickerShowsASlide: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const track = canvasElement.querySelector('[data-slot="carousel-track"]');
-    await expect(track).toHaveAttribute("aria-live", "polite");
-    await userEvent.click(canvas.getByRole("button", { name: "Show slide 3" }));
-    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
-    await expect(
-      canvas.getByRole("link", { name: "See the Alabere cloth" }),
-    ).toBeVisible();
-  },
-};
-
 /** Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button. */
-export const PlaysUntilPaused: Story = {
+export const ActionsPlayUntilPaused: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
@@ -150,8 +140,23 @@ export const PlaysUntilPaused: Story = {
   },
 };
 
+/** A slide's button shows it, and the slides read aloud as they change. */
+export const AnnouncementsReadTheShownSlide: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector('[data-slot="carousel-track"]');
+    await expect(track).toHaveAttribute("aria-live", "polite");
+    await userEvent.click(canvas.getByRole("button", { name: "Show slide 3" }));
+    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
+    await expect(
+      canvas.getByRole("link", { name: "See the Alabere cloth" }),
+    ).toBeVisible();
+  },
+};
+
 /** The slides hold still while the reader points at them or tabs into the carousel, and go on after. */
-export const HoldsStillForTheReader: Story = {
+export const StatesHoldStillForTheReader: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
@@ -184,7 +189,7 @@ export const HoldsStillForTheReader: Story = {
 };
 
 /** With reduced motion asked for, the slides wait for Play. */
-export const ReducedMotionWaitsForPlay: Story = {
+export const StatesReducedMotionWaitsForPlay: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   beforeEach: () => {

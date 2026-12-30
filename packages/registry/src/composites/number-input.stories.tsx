@@ -77,8 +77,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A number between 1 and 40, with buttons that step it down and up. */
+/** A number, with buttons that step it down and up. */
 export const Default: Story = {};
+
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <NumberInput
+          {...args}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <NumberInput key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
 
 /** Starts on a number and stays within a lowest and a highest. */
 export const WithARange: Story = {
@@ -91,7 +118,6 @@ export const Currency: Story = {
     label: "Price per yard",
     defaultValue: 12500,
     min: 0,
-    max: undefined,
     step: 500,
     formatOptions: { style: "currency", currency: "NGN" },
   },
@@ -103,17 +129,7 @@ export const InAnotherLocale: Story = {
     label: "Länge in Metern",
     locale: "de-DE",
     defaultValue: 1500.5,
-    min: undefined,
-    max: undefined,
     step: 0.5,
-  },
-};
-
-/** A hint and an error under the field. */
-export const WithAnError: Story = {
-  args: {
-    description: "Up to 40 yards per order.",
-    error: "Order at least one yard.",
   },
 };
 
@@ -122,20 +138,12 @@ export const WithoutStepButtons: Story = {
   args: { hideStepButtons: true },
 };
 
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <NumberInput
-          key={size}
-          {...args}
-          label={`Yards of cloth, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
+/** A hint and an error under the field. */
+export const WithDescriptionAndError: Story = {
+  args: {
+    description: "Up to 40 yards per order.",
+    error: "Order at least one yard.",
+  },
 };
 
 /** A field the reader can't change. */
@@ -143,8 +151,72 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: { className: "tabular-nums", wrapperClassName: "max-w-xs" },
+};
+
+/** The buttons step the number, keep focus in the field, and the one at a bound turns off. */
+export const ActionsStepAndStopAtTheBounds: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args, defaultValue: 39 },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("spinbutton", { name: "Yards of cloth" });
+    const increase = canvas.getByRole("button", { name: "Increase" });
+    await expect(increase).not.toBeDisabled();
+    await userEvent.click(field);
+    await userEvent.click(increase);
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(40);
+    await expect(field).toHaveFocus();
+    await expect(increase).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Decrease" }),
+    ).not.toBeDisabled();
+  },
+};
+
+/** Typing reports nothing until blur, then keeps the number inside the bounds. */
+export const ActionsTypingCountsOnLeaving: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
+  play: async ({ args, canvasElement }) => {
+    const field = within(canvasElement).getByRole("spinbutton", {
+      name: "Yards of cloth",
+    });
+    await userEvent.clear(field);
+    await userEvent.type(field, "75");
+    await expect(args.onValueChange).not.toHaveBeenCalledWith(75);
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(40);
+    await expect(field).toHaveValue("40");
+    await userEvent.clear(field);
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/** In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half. */
+export const ActionsTypingFollowsTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    label: "Länge in Metern",
+    locale: "de-DE",
+    defaultValue: null,
+    min: undefined,
+    max: undefined,
+  },
+  play: async ({ args, canvasElement }) => {
+    const field = within(canvasElement).getByRole("spinbutton");
+    await userEvent.type(field, "1.500");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(1500);
+    await expect(field).toHaveValue("1.500");
+  },
+};
+
 /** The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them. */
-export const KeysStepTheNumber: Story = {
+export const KeyboardStepsTheNumber: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithARange.args },
   play: async ({ args, canvasElement }) => {
@@ -167,67 +239,8 @@ export const KeysStepTheNumber: Story = {
   },
 };
 
-/** The buttons step the number, keep focus in the field, and the one at a bound turns off. */
-export const ButtonsStepAndStopAtTheBounds: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithARange.args, defaultValue: 39 },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("spinbutton", { name: "Yards of cloth" });
-    const increase = canvas.getByRole("button", { name: "Increase" });
-    await expect(increase).not.toBeDisabled();
-    await userEvent.click(field);
-    await userEvent.click(increase);
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(40);
-    await expect(field).toHaveFocus();
-    await expect(increase).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: "Decrease" }),
-    ).not.toBeDisabled();
-  },
-};
-
-/** Typing reports nothing until blur, then keeps the number inside the bounds. */
-export const TypingCommitsOnBlur: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithARange.args },
-  play: async ({ args, canvasElement }) => {
-    const field = within(canvasElement).getByRole("spinbutton", {
-      name: "Yards of cloth",
-    });
-    await userEvent.clear(field);
-    await userEvent.type(field, "75");
-    await expect(args.onValueChange).not.toHaveBeenCalledWith(75);
-    await userEvent.tab();
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(40);
-    await expect(field).toHaveValue("40");
-    await userEvent.clear(field);
-    await userEvent.tab();
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
-  },
-};
-
-/** In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half. */
-export const ReadsTheLocale: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: "Länge in Metern",
-    locale: "de-DE",
-    defaultValue: null,
-    min: undefined,
-    max: undefined,
-  },
-  play: async ({ args, canvasElement }) => {
-    const field = within(canvasElement).getByRole("spinbutton");
-    await userEvent.type(field, "1.500");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(1500);
-    await expect(field).toHaveValue("1.500");
-  },
-};
-
 /** The form gets the plain number under `name`, even when it submits before the typing is committed. */
-export const SubmitsThePlainNumber: Story = {
+export const FormsSendThePlainNumber: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     label: "Price per yard",

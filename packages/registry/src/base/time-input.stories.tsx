@@ -56,6 +56,28 @@ type Story = StoryObj<typeof meta>;
 /** A time field with its label, empty at first. */
 export const Default: Story = {};
 
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <TimeInput {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <TimeInput key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
 /** A time chosen at first, inside the hours the market is open. */
 export const WithARange: Story = {
   args: {
@@ -73,24 +95,8 @@ export const WithSeconds: Story = {
 };
 
 /** An error under the field, which marks it invalid. */
-export const WithAnError: Story = {
+export const WithError: Story = {
   args: { error: "Choose a time after the dye has set." },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <TimeInput
-          key={size}
-          {...args}
-          label={`Rinse time, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** A field the reader can't change. */
@@ -98,8 +104,13 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "09:30" },
 };
 
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+};
+
 /** The field is a native time input named by its label, and reports the time as 24-hour `HH:mm`. */
-export const ReportsTheTime: Story = {
+export const ActionsReportTheTime: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByLabelText("Rinse time");
@@ -113,7 +124,7 @@ export const ReportsTheTime: Story = {
 };
 
 /** A time before `min` fails the browser's own check, and one inside the range passes. */
-export const KeepsToTheRange: Story = {
+export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "08:00", max: "18:00" },
   play: async ({ canvasElement }) => {
@@ -127,7 +138,7 @@ export const KeepsToTheRange: Story = {
 };
 
 /** The time submits under its `name` as 24-hour `HH:mm`. */
-export const SubmitsTheTime: Story = {
+export const FormsSendTheTime: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

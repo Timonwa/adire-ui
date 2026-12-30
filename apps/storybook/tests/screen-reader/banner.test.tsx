@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/banner.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Dismissible, WithIconAndAction, ClickableBar } =
+const { Default, Dismissible, WithIconAndAction, AsLink } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -54,7 +54,7 @@ it("reads the action link after the words", async () => {
 });
 
 it("reads a linking bar as one link named by its words, with no control inside", async () => {
-  await expect(readStory(<ClickableBar />)).resolves.toEqual([
+  await expect(readStory(<AsLink />)).resolves.toEqual([
     "link, Adire UI 1.0 is out: read the notes",
     "Adire UI 1.0 is out: read the notes",
     "end of link, Adire UI 1.0 is out: read the notes",

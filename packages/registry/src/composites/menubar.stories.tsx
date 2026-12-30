@@ -80,8 +80,67 @@ type Story = StoryObj<typeof meta>;
 /** A bar of menus, as at the top of a pattern editor, with one turned off. */
 export const Default: Story = {};
 
+/** Each size sets the bar and its menus together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <Menubar {...args} size={size} label={`Pattern editor, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the menus, from square to round. Open one to see it. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {MENU_RADII.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <Menubar
+            {...args}
+            radius={radius}
+            label={`Pattern editor, ${radius}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `className` styles the bar. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit bg-bg-subtle shadow-2" },
+};
+
+/** With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens. */
+export const ActionsHoverMovesTheOpenMenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "File" }));
+    await canvas.findByRole("menu", { name: "File" });
+    await userEvent.hover(canvas.getByRole("menuitem", { name: "Edit" }));
+    await expect(
+      canvas.getByRole("menuitem", { name: "Edit" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      canvas.getByRole("menuitem", { name: "File" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await userEvent.hover(canvas.getByRole("menuitem", { name: "Dye" }));
+    await expect(canvas.getByRole("menuitem", { name: "Dye" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  },
+};
+
 /** One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap. */
-export const ArrowsMoveAlongTheBar: Story = {
+export const KeyboardMovesAlongTheBar: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -105,7 +164,7 @@ export const ArrowsMoveAlongTheBar: Story = {
 };
 
 /** Down opens a menu onto its first item; with one open, the arrow moves to the next menu, open. */
-export const OpenMenusMoveWithTheArrows: Story = {
+export const KeyboardMovesTheOpenMenu: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -138,7 +197,7 @@ export const OpenMenusMoveWithTheArrows: Story = {
 };
 
 /** Choosing an item runs it, closes the menu and returns focus to the bar. */
-export const ChoosingReturnsToTheBar: Story = {
+export const FocusReturnsToTheBarAfterAChoice: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -151,28 +210,6 @@ export const ChoosingReturnsToTheBar: Story = {
     );
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
     await expect(edit).toHaveFocus();
-  },
-};
-
-/** With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens. */
-export const HoverMovesTheOpenMenu: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("menuitem", { name: "File" }));
-    await canvas.findByRole("menu", { name: "File" });
-    await userEvent.hover(canvas.getByRole("menuitem", { name: "Edit" }));
-    await expect(
-      canvas.getByRole("menuitem", { name: "Edit" }),
-    ).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      canvas.getByRole("menuitem", { name: "File" }),
-    ).toHaveAttribute("aria-expanded", "false");
-    await userEvent.hover(canvas.getByRole("menuitem", { name: "Dye" }));
-    await expect(canvas.getByRole("menuitem", { name: "Dye" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
   },
 };
 

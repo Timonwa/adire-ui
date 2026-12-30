@@ -99,7 +99,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A search box: type, and the clear button appears. */
+const searchRef = createRef<HTMLInputElement>();
+
+/* Searches when the reader leaves the field, so results start loading as Tab lands
+   on the clear button. */
+function SearchesOnLeave() {
+  const [value, setValue] = useState("");
+  const [loading, setLoading] = useState(false);
+  return (
+    <div style={{ width: "20rem" }}>
+      <SearchInput
+        label="Search"
+        value={value}
+        loading={loading}
+        onChange={(event) => setValue(event.target.value)}
+        onClear={() => setValue("")}
+        onBlur={() => setLoading(true)}
+      />
+    </div>
+  );
+}
+
+/** A field to search with. A button to clear it shows once there's text. */
 export const Default: Story = {
   render: (args) => (
     <div style={{ width: "20rem" }}>
@@ -112,13 +133,40 @@ export const Default: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Clear search" }),
     ).not.toBeInTheDocument();
-    await userEvent.type(field, "jazz");
-    await expect(field).toHaveValue("jazz");
+    await userEvent.type(field, "oniko");
+    await expect(field).toHaveValue("oniko");
     await expect(args.onChange).toHaveBeenCalled();
     await expect(
       canvas.getByRole("button", { name: "Clear search" }),
     ).toBeVisible();
   },
+};
+
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <SearchInput
+          {...args}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height, the text and the icons together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>
+      {SIZES.map((size) => (
+        <ControlledSearch {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
 };
 
 /** With text already in it, the clear button is offered. */
@@ -133,26 +181,7 @@ export const WithValue: Story = {
   },
 };
 
-/**
- * Results on their way: the field says so, and the clear button shows a spinner and
- * waits, still focusable but refusing a press.
- */
-export const Loading: Story = {
-  args: { loading: true },
-  render: (args) => <ControlledSearch {...args} initialValue="jazz" />,
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("searchbox");
-    await expect(field).toHaveAttribute("aria-busy", "true");
-    const clear = canvas.getByRole("button", { name: "Clear search" });
-    await expect(clear).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(clear);
-    await expect(field).toHaveValue("jazz");
-    await expect(args.onClear).not.toHaveBeenCalled();
-  },
-};
-
-/** Guidance under the field, reaching it as its description. */
+/** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Search by palette name, author or swatch." },
   play: async ({ canvasElement }) => {
@@ -160,6 +189,15 @@ export const WithDescription: Story = {
     await expect(
       canvas.getByRole("searchbox", { name: "Search" }),
     ).toHaveAccessibleDescription("Search by palette name, author or swatch.");
+  },
+};
+
+/** Bare field for a toolbar: no visible label, named through aria-label. */
+export const WithoutAVisibleLabel: Story = {
+  args: { label: undefined, "aria-label": "Find" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("searchbox", { name: "Find" })).toBeVisible();
   },
 };
 
@@ -181,6 +219,22 @@ export const WithError: Story = {
   },
 };
 
+/** While results are on their way, the field says it's busy and the clear button shows a spinner. */
+export const Loading: Story = {
+  args: { loading: true },
+  render: (args) => <ControlledSearch {...args} initialValue="oniko" />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    const clear = canvas.getByRole("button", { name: "Clear search" });
+    await expect(clear).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(clear);
+    await expect(field).toHaveValue("oniko");
+    await expect(args.onClear).not.toHaveBeenCalled();
+  },
+};
+
 /** Skipped by Tab, with the value still readable. */
 export const Disabled: Story = {
   args: { disabled: true },
@@ -191,33 +245,17 @@ export const Disabled: Story = {
   },
 };
 
-/** Every height on the ladder. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>
-      {SIZES.map((size) => (
-        <ControlledSearch
-          {...args}
-          key={size}
-          size={size}
-          label={`Size ${size}`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Bare field for a toolbar: no visible label, named through aria-label. */
-export const NamedByAriaLabel: Story = {
-  args: { label: undefined, "aria-label": "Find" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox", { name: "Find" })).toBeVisible();
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: {
+    className: "rounded-full",
+    wrapperClassName: "rounded-md bg-bg-subtle p-3",
   },
 };
 
-/** Named by aria-label alone, it still shows its error and is marked invalid. */
-export const ErrorWithoutAVisibleLabel: Story = {
+/** Named by `aria-label` alone, the field still shows its error and is marked invalid. */
+export const NamesTheErrorWithoutAVisibleLabel: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     label: undefined,
     "aria-label": "Find",
@@ -234,86 +272,8 @@ export const ErrorWithoutAVisibleLabel: Story = {
   },
 };
 
-/** Tab reaches the field, typing lands in it, Tab again reaches the clear button. */
-export const ClearsByKeyboard: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const field = canvas.getByRole("searchbox");
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("afro");
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("button", { name: "Clear search" }),
-    ).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(field).toHaveValue("");
-    await expect(args.onClear).toHaveBeenCalledOnce();
-    /* The clear button is gone with the text, so focus goes back to the field. */
-    await expect(field).toHaveFocus();
-  },
-};
-
-const searchRef = createRef<HTMLInputElement>();
-
-/** A ref reaches the field, and clearing still puts focus back in it. */
-export const RefReachesTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <ControlledSearch {...args} ref={searchRef} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("searchbox");
-    await expect(searchRef.current).toBe(field);
-    await userEvent.type(field, "afro");
-    await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
-    await expect(field).toHaveFocus();
-  },
-};
-
-/* Searches when the reader leaves the field, so results start loading as Tab lands
-   on the clear button. */
-function SearchesOnLeave() {
-  const [value, setValue] = useState("");
-  const [loading, setLoading] = useState(false);
-  return (
-    <div style={{ width: "20rem" }}>
-      <SearchInput
-        label="Search"
-        value={value}
-        loading={loading}
-        onChange={(event) => setValue(event.target.value)}
-        onClear={() => setValue("")}
-        onBlur={() => setLoading(true)}
-      />
-    </div>
-  );
-}
-
-/**
- * Loading starting while the clear button has focus keeps focus on it: the button stays
- * and shows the spinner, rather than unmounting and dropping focus to the page.
- */
-export const FocusStaysWhenLoadingStarts: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <SearchesOnLeave />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await userEvent.keyboard("indigo");
-    await userEvent.tab();
-    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
-    await expect(
-      canvas.getByRole("button", { name: "Clear search" }),
-    ).toHaveFocus();
-  },
-};
-
 /** Uncontrolled, the clear button still appears with text and empties the field. */
-export const ClearsWhenUncontrolled: Story = {
+export const ActionsClearWithoutYourState: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ width: "20rem" }}>
@@ -340,8 +300,29 @@ export const ClearsWhenUncontrolled: Story = {
   },
 };
 
+/** Tab reaches the field, typing lands in it, Tab again reaches the clear button. */
+export const KeyboardReachesTheClearButton: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const field = canvas.getByRole("searchbox");
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("afro");
+    await userEvent.tab();
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(field).toHaveValue("");
+    await expect(args.onClear).toHaveBeenCalledOnce();
+    /* The clear button is gone with the text, so focus goes back to the field. */
+    await expect(field).toHaveFocus();
+  },
+};
+
 /** Escape empties a field with text; on an empty field it does nothing. */
-export const EscapeClears: Story = {
+export const KeyboardEscapeClears: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -357,7 +338,7 @@ export const EscapeClears: Story = {
 };
 
 /** Enter hands the text to `onSubmit`, such as to run the search. */
-export const EnterSubmits: Story = {
+export const KeyboardEnterSearches: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -366,6 +347,42 @@ export const EnterSubmits: Story = {
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await userEvent.keyboard("{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledWith("raffia");
+  },
+};
+
+/** A ref reaches the field, and clearing still puts focus back in it. */
+export const FocusReachesItThroughARef: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <ControlledSearch {...args} ref={searchRef} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox");
+    await expect(searchRef.current).toBe(field);
+    await userEvent.type(field, "afro");
+    await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
+    await expect(field).toHaveFocus();
+  },
+};
+
+/**
+ * Loading starting while the clear button has focus keeps focus on it: the button stays
+ * and shows the spinner, rather than unmounting and dropping focus to the page.
+ */
+export const FocusStaysWhenLoadingStarts: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <SearchesOnLeave />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("indigo");
+    await userEvent.tab();
+    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toHaveFocus();
   },
 };
 

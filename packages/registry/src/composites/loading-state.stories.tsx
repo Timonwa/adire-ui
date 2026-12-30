@@ -67,7 +67,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What the component ships: a spinner and wording, with nothing of your own. */
+function DelayDropsToZero() {
+  const [delay, setDelay] = useState(60_000);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <button type="button" onClick={() => setDelay(0)}>
+        Show it now
+      </button>
+      <LoadingState delay={delay} />
+    </div>
+  );
+}
+
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+/** A spinner and words of its own, before you add yours. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -79,63 +111,27 @@ export const Default: Story = {
   },
 };
 
-/** Say what is loading: "Loading" alone tells the reader nothing. */
-export const CustomMessage: Story = {
-  args: { label: "Loading palettes…" },
+/** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {STATE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <LoadingState {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** The label is still announced when it isn't shown. */
-export const LabelHidden: Story = {
-  args: { hideLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
-    );
-    /* sr-only, so it reaches a screen reader without taking space on screen. */
-    await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
-  },
-};
-
-/**
- * A longer delay, for a fetch usually quicker than the default 250ms. Nothing renders
- * until it elapses, so a wait that resolves first never flashes a spinner.
- */
-export const AppearsOnlyAfterTheDelay: Story = {
-  args: { delay: 600 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).toBeNull();
-    await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
-      timeout: 2000,
-    });
-  },
-};
-
-/** No delay, for a wait already known to be long, such as a report, an upload or a migration. */
-export const AppearsImmediately: Story = {
-  args: { delay: 0 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toBeVisible();
-  },
-};
-
-/** A bordered box, so the waiting region holds the shape of what is coming. */
-export const Outlined: Story = {
-  args: { variant: "outline" },
-};
-
-/**
- * Spinner and text together; the spinner sits two steps up its own ladder so it
- * carries the same weight as the other states' badges.
- */
+/** Each size sets the spinner and the text together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {SIZES.map((size) => (
         <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
+          <p className="font-semibold text-muted">{size}</p>
           <LoadingState {...args} size={size} variant="outline" />
         </div>
       ))}
@@ -143,7 +139,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** Rounding of the box, so a panel matches the card or table it stands in for. */
+/** The corners of the box, from square to round. */
 export const Radii: Story = {
   render: (args) => (
     <div
@@ -159,38 +155,54 @@ export const Radii: Story = {
           key={radius}
           radius={radius}
           variant="outline"
-          label={`radius=${radius}`}
+          label={radius}
         />
       ))}
     </div>
   ),
 };
 
-function DelayDropsToZero() {
-  const [delay, setDelay] = useState(60_000);
-  return (
-    <div className="flex flex-col items-start gap-4">
-      <button type="button" onClick={() => setDelay(0)}>
-        Show it now
-      </button>
-      <LoadingState delay={delay} />
-    </div>
-  );
-}
+/** Say what's loading. */
+export const WithYourOwnWords: Story = {
+  args: { label: "Loading palettes…" },
+};
 
-/** A delay that drops to 0 while waiting shows the panel at once, not never. */
-export const DelayDroppedToZeroShowsAtOnce: Story = {
-  render: () => <DelayDropsToZero />,
+/** The words hidden on screen and still read aloud. */
+export const HiddenLabel: Story = {
+  args: { hideLabel: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
+    );
+    /* sr-only, so it reaches a screen reader without taking space on screen. */
+    await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
+  },
+};
+
+/** A longer wait before anything shows, so a quick fetch never flashes a spinner. */
+export const LongerDelay: Story = {
+  args: { delay: 600 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("status")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Show it now" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
+      timeout: 2000,
+    });
+  },
+};
+
+/** `delay={0}` shows it at once, for a wait that's sure to be long, such as a report. */
+export const WithoutADelay: Story = {
+  args: { delay: 0 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expect(canvas.getByRole("status")).toBeVisible();
   },
 };
 
-/** With `loading` and `children`, the panel stands in for the content and swaps to it when it arrives. */
-export const StandsInForContent: Story = {
+/** With `loading` and `children`, it stands in for the content until that arrives. */
+export const InPlaceOfContent: Story = {
   render: function Render(args) {
     const [loading, setLoading] = useState(true);
     return (
@@ -207,8 +219,8 @@ export const StandsInForContent: Story = {
 };
 
 /**
- * With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or
- * refreshed. The label sits over it in its own box.
+ * With `overlay`, the content stays in place, dimmed and out of reach, while it's saved
+ * or refreshed.
  */
 export const OverContent: Story = {
   args: { overlay: true, delay: 0, size: "sm", label: "Saving the pattern…" },
@@ -241,91 +253,16 @@ export const OverContent: Story = {
   },
 };
 
-/* Records every change under `root` from now on. A region whose text changed after it
-   was inserted got its words late, as screen readers need; one inserted already full
-   shows no change inside it. */
-function watchChanges(root: Element) {
-  const records: MutationRecord[] = [];
-  const observer = new MutationObserver((list) => records.push(...list));
-  observer.observe(root, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-  return (region: Element) => {
-    records.push(...observer.takeRecords());
-    observer.disconnect();
-    return records.some(
-      (record) => record.target === region || region.contains(record.target),
-    );
-  };
-}
-
-/**
- * The panel's status region mounts empty when the delay ends and the label arrives one
- * commit later, so screen readers announce it; the spinner is not part of it.
- */
-export const AnnouncedAfterTheDelay: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { delay: 300, label: "Loading palettes…" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const changedInside = watchChanges(canvasElement);
-    const status = await canvas.findByRole("status", {}, { timeout: 2000 });
-    await waitFor(() => expect(status).toHaveTextContent("Loading palettes…"));
-    await expect(changedInside(status)).toBe(true);
-    await expect(
-      status.querySelector('[data-slot="spinner"]'),
-    ).not.toBeInTheDocument();
-  },
-};
-
-/**
- * A panel that just appeared stays for `minDuration` before the content replaces it, so a
- * wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once.
- */
-export const HoldsForTheMinimum: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [loading, setLoading] = useState(true);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <button type="button" onClick={() => setLoading(false)}>
-          Finish loading
-        </button>
-        <LoadingState {...args} delay={0} loading={loading} minDuration={500}>
-          <p>Held content</p>
-        </LoadingState>
-        <LoadingState
-          {...args}
-          label="Loading the other list"
-          delay={0}
-          loading={loading}
-        >
-          <p>Unheld content</p>
-        </LoadingState>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Finish loading" }),
-    );
-    /* Without a minimum, the content is there at once; with one, the panel holds. */
-    await expect(canvas.getByText("Unheld content")).toBeVisible();
-    await expect(canvas.queryByText("Held content")).toBeNull();
-    await expect(
-      await canvas.findByText("Held content", {}, { timeout: 2000 }),
-    ).toBeVisible();
-  },
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { className: "mx-auto max-w-md bg-bg-subtle" },
 };
 
 /**
  * Saving covers the form without taking it off the page: what was typed stays, focus goes
  * back to the button that started it, and the next save covers it again.
  */
-export const OverlayKeepsTheFormAndFocus: Story = {
+export const FocusReturnsAfterTheOverlay: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [saving, setSaving] = useState(false);
@@ -365,8 +302,27 @@ export const OverlayKeepsTheFormAndFocus: Story = {
   },
 };
 
+/**
+ * The panel's status region mounts empty when the delay ends and the label arrives one
+ * commit later, so screen readers announce it; the spinner is not part of it.
+ */
+export const AnnouncementsReadTheWordsAfterTheDelay: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { delay: 300, label: "Loading palettes…" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    const status = await canvas.findByRole("status", {}, { timeout: 2000 });
+    await waitFor(() => expect(status).toHaveTextContent("Loading palettes…"));
+    await expect(changedInside(status)).toBe(true);
+    await expect(
+      status.querySelector('[data-slot="spinner"]'),
+    ).not.toBeInTheDocument();
+  },
+};
+
 /** Each wait gets its own delay: a second load doesn't show the panel at once either. */
-export const DelaysEveryWait: Story = {
+export const StatesEveryWaitGetsItsDelay: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [loading, setLoading] = useState(false);
@@ -391,6 +347,59 @@ export const DelaysEveryWait: Story = {
       await userEvent.click(canvas.getByRole("button", { name: "Finish" }));
       await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
     }
+  },
+};
+
+/** A delay that drops to 0 while waiting shows the panel at once, not never. */
+export const StatesDelayDroppedToZeroShowsAtOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <DelayDropsToZero />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Show it now" }));
+    await expect(canvas.getByRole("status")).toBeVisible();
+  },
+};
+
+/**
+ * A panel that just appeared stays for `minDuration` before the content replaces it, so a
+ * wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once.
+ */
+export const StatesStaysForTheMinimum: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <button type="button" onClick={() => setLoading(false)}>
+          Finish loading
+        </button>
+        <LoadingState {...args} delay={0} loading={loading} minDuration={500}>
+          <p>Held content</p>
+        </LoadingState>
+        <LoadingState
+          {...args}
+          label="Loading the other list"
+          delay={0}
+          loading={loading}
+        >
+          <p>Unheld content</p>
+        </LoadingState>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Finish loading" }),
+    );
+    /* Without a minimum, the content is there at once; with one, the panel holds. */
+    await expect(canvas.getByText("Unheld content")).toBeVisible();
+    await expect(canvas.queryByText("Held content")).toBeNull();
+    await expect(
+      await canvas.findByText("Held content", {}, { timeout: 2000 }),
+    ).toBeVisible();
   },
 };
 

@@ -55,9 +55,34 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/* A file the browser can't decode: it fails without touching the network. */
+const BROKEN_SRC = "data:image/png;base64,AAAA";
+
+function SwapSource(props: ComponentProps<typeof Image>) {
+  const [src, setSrc] = useState(BROKEN_SRC);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Image {...props} src={src} />
+      <button type="button" onClick={() => setSrc(DEMO_SRC)}>
+        Load another file
+      </button>
+    </div>
+  );
+}
+
+/* Stands in for a framework's image component: it marks what it renders. */
+function FrameworkImage(props: ComponentProps<"img">) {
+  return <img {...props} data-framework="" />;
+}
+
+/* Like a framework image in fill mode: absolutely positioned against its parent. */
+function FillImage(props: ComponentProps<"img">) {
+  return <img {...props} className="absolute inset-0 size-full object-cover" />;
+}
+
 /**
- * Lazy by default, in a frame that holds its aspect so the page does not jump when the
- * file arrives.
+ * Loaded only as the reader nears it, in a frame that keeps its shape so the page
+ * doesn't jump when the file arrives.
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -68,21 +93,36 @@ export const Default: Story = {
 };
 
 /**
- * Eager, for the one image above the fold. Lazy is right for everything else, but
- * lazy-loading the hero delays the largest paint the page is measured on.
+ * The corners, from square to round. The frame is clipped, not the file, so you can
+ * change the picture without cutting it again.
  */
-export const Eager: Story = {
-  args: { loading: "eager" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
-      "loading",
-      "eager",
-    );
-  },
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <Image
+            {...args}
+            radius={radius}
+            aspect="square"
+            wrapperClassName="w-24"
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** Every frame shape. */
+/** Each frame shape. */
 export const Aspects: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
@@ -106,8 +146,8 @@ export const Aspects: Story = {
   ),
 };
 
-/** Custom ratios: any `"<width>/<height>"` string, checked by TypeScript. */
-export const CustomAspect: Story = {
+/** Any other shape, as a `"<width>/<height>"` string that TypeScript checks. */
+export const CustomAspects: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
       {(["4/3", "2/1", "1/2", "5/4"] as const).map((aspect) => (
@@ -122,7 +162,7 @@ export const CustomAspect: Story = {
   ),
 };
 
-/** Every object-fit behavior in the same frame. */
+/** How the picture fills a frame of another shape. */
 export const Fits: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
@@ -146,26 +186,21 @@ export const Fits: Story = {
 };
 
 /**
- * Rounding is clipped on the frame, not the file, so the image can be swapped without
- * re-cutting it.
+ * Loaded at once, for the one image at the top of the page. Loading that one lazily
+ * delays what the reader sees first.
  */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Image
-          {...args}
-          key={radius}
-          radius={radius}
-          aspect="square"
-          wrapperClassName="w-24"
-        />
-      ))}
-    </div>
-  ),
+export const Eager: Story = {
+  args: { loading: "eager" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
+      "loading",
+      "eager",
+    );
+  },
 };
 
-/** Custom fallback content. */
+/** Your own content in the frame when there's no picture to show. */
 export const CustomFallback: Story = {
   args: {
     src: "",
@@ -188,8 +223,51 @@ export const CustomFallback: Story = {
   },
 };
 
+/** `className` styles the picture, and `wrapperClassName` the frame around it. */
+export const CustomClasses: Story = {
+  args: { className: "grayscale", wrapperClassName: "w-64 shadow-2" },
+};
+
+/** Your `onLoad` runs, and Image's own still clears the shimmer. */
+export const ActionsRunYourHandlersToo: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onLoad: fn(), loading: "eager" },
+  play: async ({ canvasElement, args }) => {
+    await waitFor(() => expect(args.onLoad).toHaveBeenCalled());
+    const frame = canvasElement.querySelector('[data-slot="image-frame"]');
+    await waitFor(() => expect(frame).not.toHaveClass("skeleton"));
+  },
+};
+
+/** Inside an ImageProvider, the picture renders through the app's image component. */
+export const ActionsRenderThroughYourImageComponent: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <ImageProvider component={FrameworkImage}>
+      <Image {...args} />
+    </ImageProvider>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const image = within(canvasElement).getByRole("img");
+    await expect(image).toHaveAttribute("data-framework");
+    await expect(image).toHaveAttribute("src", args.src);
+    await expect(image).toHaveAttribute("alt", args.alt);
+  },
+};
+
+/** `imageAs` swaps the image component for one instance, provider or not. */
+export const ActionsSwapTheImageForOneInstance: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <Image {...args} imageAs={FrameworkImage} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
+      "data-framework",
+    );
+  },
+};
+
 /** A dead URL shows the fallback frame, never the browser's broken-image icon. */
-export const BrokenImageFallsBack: Story = {
+export const StatesBrokenImageShowsTheFallback: Story = {
   tags: ["behavior", "!autodocs"],
   args: { src: "https://example.invalid/missing.jpg" },
   play: async ({ canvasElement }) => {
@@ -200,23 +278,8 @@ export const BrokenImageFallsBack: Story = {
   },
 };
 
-/* A file the browser can't decode: it fails without touching the network. */
-const BROKEN_SRC = "data:image/png;base64,AAAA";
-
-function SwapSource(props: ComponentProps<typeof Image>) {
-  const [src, setSrc] = useState(BROKEN_SRC);
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Image {...props} src={src} />
-      <button type="button" onClick={() => setSrc(DEMO_SRC)}>
-        Load another file
-      </button>
-    </div>
-  );
-}
-
 /** A new `src` after a failed one shows the new picture, not the old fallback. */
-export const NewSourceAfterAFailure: Story = {
+export const StatesNewSourceReplacesABrokenOne: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => <SwapSource {...args} />,
   play: async ({ canvasElement }) => {
@@ -237,56 +300,8 @@ export const NewSourceAfterAFailure: Story = {
   },
 };
 
-/** Your `onLoad` runs, and Image's own still clears the shimmer. */
-export const YourHandlersRunToo: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onLoad: fn(), loading: "eager" },
-  play: async ({ canvasElement, args }) => {
-    await waitFor(() => expect(args.onLoad).toHaveBeenCalled());
-    const frame = canvasElement.querySelector('[data-slot="image-frame"]');
-    await waitFor(() => expect(frame).not.toHaveClass("skeleton"));
-  },
-};
-
-/* Stands in for a framework's image component: it marks what it renders. */
-function FrameworkImage(props: ComponentProps<"img">) {
-  return <img {...props} data-framework="" />;
-}
-
-/** Inside an ImageProvider, the picture renders through the app's image component. */
-export const RendersThroughTheProvider: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <ImageProvider component={FrameworkImage}>
-      <Image {...args} />
-    </ImageProvider>
-  ),
-  play: async ({ canvasElement, args }) => {
-    const image = within(canvasElement).getByRole("img");
-    await expect(image).toHaveAttribute("data-framework");
-    await expect(image).toHaveAttribute("src", args.src);
-    await expect(image).toHaveAttribute("alt", args.alt);
-  },
-};
-
-/** `imageAs` swaps the image component for one instance, provider or not. */
-export const OneInstanceOverrides: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <Image {...args} imageAs={FrameworkImage} />,
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
-      "data-framework",
-    );
-  },
-};
-
-/* Like a framework image in fill mode: absolutely positioned against its parent. */
-function FillImage(props: ComponentProps<"img">) {
-  return <img {...props} className="absolute inset-0 size-full object-cover" />;
-}
-
 /** A fill-mode image stays inside the frame, because the frame is positioned. */
-export const FillModeStaysInTheFrame: Story = {
+export const LayoutFillModeStaysInTheFrame: Story = {
   tags: ["behavior", "!autodocs"],
   args: { wrapperClassName: "w-48", aspect: "square" },
   render: (args) => (

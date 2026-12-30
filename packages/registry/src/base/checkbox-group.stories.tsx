@@ -70,12 +70,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A fieldset of checkboxes that answer one question, with one ticked at first. */
+/** A question and its checkboxes. */
 export const Default: Story = {};
 
-/** Options ticked at first, when you don't keep the values yourself. */
-export const TickedAtFirst: Story = {
+/** Each tone a ticked box can take. */
+export const Tones: Story = {
   args: { defaultValue: ["indigo"] },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {BRAND_TONES.map((tone) => (
+        <CheckboxGroup {...args} key={tone} tone={tone} label={tone} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the boxes and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <CheckboxGroup {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** A row that wraps, for short options. */
+export const Horizontal: Story = {
+  args: { orientation: "horizontal" },
 };
 
 /** A box above the options ticks or clears them all, and shows mixed while some are ticked. */
@@ -92,11 +115,6 @@ export const WithDescriptionAndError: Story = {
   },
 };
 
-/** A row that wraps, for short options. */
-export const Horizontal: Story = {
-  args: { orientation: "horizontal" },
-};
-
 /** One option the reader can't change, here a dye that's sold out. */
 export const WithADisabledOption: Story = {
   args: {
@@ -107,8 +125,18 @@ export const WithADisabledOption: Story = {
   },
 };
 
+/** Options ticked at first, when you don't keep the values yourself. */
+export const TickedAtFirst: Story = {
+  args: { defaultValue: ["indigo"] },
+};
+
+/** `className` styles the group, here as a box. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md border border-border p-4" },
+};
+
 /** Ticking reports the full list in the options' order, whatever order the reader ticked in. */
-export const ReportsTheListInOrder: Story = {
+export const ActionsReportTheListInOrder: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultValue: [] },
   play: async ({ args, canvasElement }) => {
@@ -128,7 +156,7 @@ export const ReportsTheListInOrder: Story = {
 };
 
 /** Select-all ticks every changeable box, shows mixed while some are ticked, and leaves a disabled one alone. */
-export const SelectAllTicksTheRest: Story = {
+export const ActionsSelectAllTicksTheRest: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     selectAllLabel: "All dyes",
@@ -158,7 +186,7 @@ export const SelectAllTicksTheRest: Story = {
 };
 
 /** Every ticked box submits its value under the group's `name`. */
-export const SubmitsEveryTickedValue: Story = {
+export const FormsSendEveryTickedValue: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState<string[]>([]);

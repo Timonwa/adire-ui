@@ -120,50 +120,26 @@ export const Default: Story = {
   },
 };
 
-/** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
-export const Exclusive: Story = {
-  args: { exclusive: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = panelOf(canvas, "How is the cloth dyed?");
-    const second = panelOf(canvas, "Can I order my own pattern?");
-    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
-    await expect(first).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(second).toHaveAttribute("open");
-    await expect(first).not.toHaveAttribute("open");
-  },
-};
-
-/** One panel open on arrival, for the answer most readers came for. */
-export const DefaultOpen: Story = {
-  args: {
-    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
-  },
-};
-
-/** The three looks: lines between, one border around all, or each panel on its own. */
+/** Each look: lines between the panels, one border around them all, or each panel on its own. */
 export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
+    <div style={{ display: "grid", gap: "1.25rem" }}>
       {ACCORDION_VARIANTS.map((variant) => (
-        <Accordion {...args} key={variant} variant={variant} />
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Accordion {...args} variant={variant} />
+        </div>
       ))}
     </div>
   ),
 };
 
-/** Trigger padding and text together; the panel follows the trigger. */
+/** Each size sets the title, its padding and the panel together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <AccordionItem
-          {...axes(args)}
-          key={size}
-          size={size}
-          title={`Size ${size}`}
-        >
+        <AccordionItem {...axes(args)} key={size} size={size} title={size}>
           Content at the {size} step.
         </AccordionItem>
       ))}
@@ -171,7 +147,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** Rounding of the whole item, trigger and panel as one box. */
+/** The corners of each panel, from square to round. */
 export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -180,7 +156,7 @@ export const Radii: Story = {
           {...axes(args)}
           key={radius}
           radius={radius}
-          title={`Radius ${radius}`}
+          title={radius}
         >
           Content with {radius} corners.
         </AccordionItem>
@@ -189,8 +165,8 @@ export const Radii: Story = {
   ),
 };
 
-/** Compose by hand when a panel needs its own markup rather than a content string. */
-export const ManualComposition: Story = {
+/** Panels put together by hand, for one that holds more than text. */
+export const WithYourOwnMarkup: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.5rem" }}>
       <AccordionItem {...axes(args)} title="Payment methods" defaultOpen>
@@ -207,15 +183,8 @@ export const ManualComposition: Story = {
   ),
 };
 
-/** A disabled panel stays in place, dimmed, and can't be opened. */
-export const DisabledPanel: Story = {
-  args: {
-    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
-  },
-};
-
-/** Your own icon in place of the chevron; it still turns over while the panel is open. */
-export const CustomChevron: Story = {
+/** Your own icon in place of the arrow. It still turns over while the panel is open. */
+export const WithYourOwnIcon: Story = {
   args: {
     chevron: (
       <svg
@@ -231,8 +200,37 @@ export const CustomChevron: Story = {
   },
 };
 
-/** A panel whose open state lives in your component, reported through `onOpenChange`. */
-export const Controlled: Story = {
+/** One panel open on arrival, for the answer most readers came for. */
+export const OpenAtFirst: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
+  },
+};
+
+/** A disabled panel stays in place, dimmed, and can't be opened. */
+export const WithADisabledPanel: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
+  },
+};
+
+/** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
+export const Exclusive: Story = {
+  args: { exclusive: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = panelOf(canvas, "How is the cloth dyed?");
+    const second = panelOf(canvas, "Can I order my own pattern?");
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
+    await expect(first).toHaveAttribute("open");
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
+    await expect(second).toHaveAttribute("open");
+    await expect(first).not.toHaveAttribute("open");
+  },
+};
+
+/** The app keeps one panel open or closed, with `open` and `onOpenChange`. */
+export const KeptByTheApp: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -253,8 +251,13 @@ export const Controlled: Story = {
   },
 };
 
+/** `className` styles the box around every panel. An AccordionItem takes its own. */
+export const CustomClasses: Story = {
+  args: { className: "mx-auto max-w-md" },
+};
+
 /** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
-export const HeadingSemantics: Story = {
+export const NamesEachPanelWithAHeading: Story = {
   tags: ["behavior", "!autodocs"],
   args: { headingLevel: 4 },
   play: async ({ canvasElement }) => {
@@ -268,59 +271,8 @@ export const HeadingSemantics: Story = {
   },
 };
 
-/**
- * Tab reaches each title in order with no tabindex of our own: `<summary>` is already in
- * the tab order, and Enter/Space activation is the element's native behavior.
- * That last part can't be asserted here: synthetic key events are untrusted, and
- * browsers only run native activation for trusted ones. Default covers the
- * equivalent toggle via click.
- */
-export const KeyboardFocus: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const { title } of ITEMS) {
-      const summary = summaryOf(canvas, String(title));
-      await userEvent.tab();
-      await expect(summary).toHaveFocus();
-      await expect(summary).not.toHaveAttribute("tabindex");
-    }
-  },
-};
-
-/**
- * Two exclusive accordions on one page each get their own group name, so opening a
- * panel in one leaves the other's open panel alone.
- */
-export const ExclusiveAccordionsStayApart: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { exclusive: true },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      <Accordion {...args} />
-      <Accordion
-        {...args}
-        items={[
-          { id: "dye", title: "Which dye do you use?", content: "Indigo." },
-        ]}
-      />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(summaryOf(canvas, "Which dye do you use?"));
-    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
-    await expect(panelOf(canvas, "How is the cloth dyed?")).toHaveAttribute(
-      "open",
-    );
-    await expect(panelOf(canvas, "Which dye do you use?")).toHaveAttribute(
-      "open",
-    );
-  },
-};
-
 /** `onOpenChange` reports each open and close, and `open` from outside opens the panel. */
-export const OpenStateIsReported: Story = {
+export const ActionsReportOpening: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
@@ -361,8 +313,59 @@ export const OpenStateIsReported: Story = {
   },
 };
 
+/**
+ * Two exclusive accordions on one page each get their own group name, so opening a
+ * panel in one leaves the other's open panel alone.
+ */
+export const ActionsExclusiveAccordionsStayApart: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { exclusive: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      <Accordion {...args} />
+      <Accordion
+        {...args}
+        items={[
+          { id: "dye", title: "Which dye do you use?", content: "Indigo." },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(summaryOf(canvas, "Which dye do you use?"));
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
+    await expect(panelOf(canvas, "How is the cloth dyed?")).toHaveAttribute(
+      "open",
+    );
+    await expect(panelOf(canvas, "Which dye do you use?")).toHaveAttribute(
+      "open",
+    );
+  },
+};
+
+/**
+ * Tab reaches each title in order with no tabindex of our own: `<summary>` is already in
+ * the tab order, and Enter/Space activation is the element's native behavior.
+ * That last part can't be asserted here: synthetic key events are untrusted, and
+ * browsers only run native activation for trusted ones. Default covers the
+ * equivalent toggle via click.
+ */
+export const KeyboardReachesEachTitle: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const { title } of ITEMS) {
+      const summary = summaryOf(canvas, String(title));
+      await userEvent.tab();
+      await expect(summary).toHaveFocus();
+      await expect(summary).not.toHaveAttribute("tabindex");
+    }
+  },
+};
+
 /** A disabled panel ignores a press and leaves the Tab order; its neighbors still open. */
-export const DisabledPanelStaysShut: Story = {
+export const StatesDisabledPanelStaysShut: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),

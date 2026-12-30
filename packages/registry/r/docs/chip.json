@@ -87,7 +87,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Design\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Design\", \"Engineering\", \"Marketing\", \"Research\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Design\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Design\", \"Engineering\", \"Marketing\", \"Research\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -96,10 +96,10 @@
       "code": "<Chip>Filter</Chip>"
     },
     {
-      "name": "Selected",
+      "name": "Variants",
       "kind": "example",
-      "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
-      "code": "<Chip selected>Filter</Chip>"
+      "description": "Each look, not pressed and pressed.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
@@ -108,22 +108,10 @@
       "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
     },
     {
-      "name": "Toggling",
+      "name": "Radii",
       "kind": "example",
-      "description": "Each chip owns its own pressed state, so a set toggles independently.",
-      "code": "<TogglingDemo />"
-    },
-    {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "A filter that cannot be changed right now: a facet with no matches, or one your plan does not include.",
-      "code": "<Chip disabled selected>\n  Filter\n</Chip>"
-    },
-    {
-      "name": "Variants",
-      "kind": "example",
-      "description": "Both variants side by side, each unselected and selected.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Chip key={radius} radius={radius}>\n      {radius}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "WithStartIcon",
@@ -132,29 +120,53 @@
       "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
     },
     {
-      "name": "KeyboardToggles",
-      "kind": "behavior",
-      "description": "A pressable chip is a button: Space and Enter both toggle it."
+      "name": "Selected",
+      "kind": "example",
+      "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
+      "code": "<Chip selected>Filter</Chip>"
     },
     {
-      "name": "SelectedStandsApart",
-      "kind": "behavior",
-      "description": "A selected chip differs from the rest by more than its pressed state: it shows a check mark in every mode, its fill differs outside forced colors, and in forced colors, which drops the fill, it takes the system's selection colors instead of the page's."
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A filter that cannot be changed right now: a facet with no matches, or one your plan does not include.",
+      "code": "<Chip disabled selected>\n  Filter\n</Chip>"
     },
     {
-      "name": "HitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a press just above or below the drawn chip still toggles it."
+      "name": "Toggling",
+      "kind": "example",
+      "description": "Each chip owns its own pressed state, so a set toggles independently.",
+      "code": "<TogglingDemo />"
     },
     {
-      "name": "KeepsItsOwnState",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the chip, here with a shadow.",
+      "code": "<Chip className=\"shadow-2\">Filter</Chip>"
+    },
+    {
+      "name": "ActionsKeepItsOwnState",
       "kind": "behavior",
       "description": "With no `selected`, a chip keeps its own state: a press toggles it and reports the new state through `onSelectedChange`."
     },
     {
-      "name": "ControlledWaitsForTheApp",
+      "name": "ActionsWaitForTheApp",
       "kind": "behavior",
       "description": "With `selected` passed, a press reports the change but the chip waits for the app to update it."
+    },
+    {
+      "name": "KeyboardPresses",
+      "kind": "behavior",
+      "description": "A pressable chip is a button: Space and Enter both toggle it."
+    },
+    {
+      "name": "StatesSelectedStandsApart",
+      "kind": "behavior",
+      "description": "A selected chip differs from the rest by more than its pressed state: it shows a check mark in every mode, its fill differs outside forced colors, and in forced colors, which drops the fill, it takes the system's selection colors instead of the page's."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a press just above or below the drawn chip still toggles it."
     },
     {
       "name": "RightToLeft",

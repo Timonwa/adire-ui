@@ -86,32 +86,32 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A page's headings beside it, with the first marked as current until the reader scrolls. */
+/** A page's headings beside it, with the one being read marked as you scroll. */
 export const Default: Story = {};
 
-/** The current heading set from outside, such as by your own scroll tracking. */
-export const Controlled: Story = {
-  args: { activeId: "toc-dyeing" },
-};
-
-/** Every size, from `xs` to `3xl`. */
+/** Each size sets the links' text and the heading above them. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "2rem" }}>
       {SIZES.map((size) => (
-        <TableOfContents
-          key={size}
-          {...args}
-          label={`On this page, ${size}`}
-          size={size}
-        />
+        <TableOfContents key={size} {...args} label={size} size={size} />
       ))}
     </div>
   ),
 };
 
+/** `activeId` marks the heading your app says, such as from its own scroll tracking. */
+export const KeptByTheApp: Story = {
+  args: { activeId: "toc-dyeing" },
+};
+
+/** `className` styles the box around the links. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
+};
+
 /** A named landmark of in-page links, with exactly one marked as the current location. */
-export const NamedLandmarkOfLinks: Story = {
+export const NamesTheLinksAndTheCurrentOne: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -126,7 +126,7 @@ export const NamedLandmarkOfLinks: Story = {
 };
 
 /** Scrolling a heading past the line marks its link as current and reports it. */
-export const ScrollingMarksTheCurrentHeading: Story = {
+export const ActionsScrollingMarksTheCurrentHeading: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

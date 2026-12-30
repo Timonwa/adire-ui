@@ -100,16 +100,46 @@ export const Default: Story = {
   },
 };
 
-/** The full variant × tone matrix. */
-export const VariantsAndTones: Story = {
-  parameters: { layout: "padded" },
+/** Each look in one tone, loudest first. */
+export const Variants: Story = {
+  args: { tone: "primary" },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
       {INTERACTIVE_VARIANTS.map((variant) => (
-        <div key={variant} style={{ display: "flex", gap: "0.75rem" }}>
-          {TONES.map((tone) => (
-            <IconButton {...args} key={tone} variant={variant} tone={tone} />
-          ))}
+        <div
+          key={variant}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{variant}</p>
+          <IconButton {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone. The color says what the action does. */
+export const Tones: Story = {
+  args: { variant: "soft" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{tone}</p>
+          <IconButton {...args} tone={tone} />
         </div>
       ))}
     </div>
@@ -121,43 +151,54 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
       {SIZES.map((size) => (
-        <IconButton {...args} key={size} size={size} />
+        <div
+          key={size}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <IconButton {...args} size={size} />
+        </div>
       ))}
     </div>
   ),
 };
 
-/** Corner rounding; full makes the round icon button that toolbars and dialogs use. */
+/** The corners. `full` makes the round button that toolbars and dialogs use. */
 export const Radii: Story = {
   args: { variant: "soft", tone: "primary" },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {RADIUS_STEPS.map((radius) => (
-        <IconButton {...args} key={radius} radius={radius} />
+        <div
+          key={radius}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <IconButton {...args} radius={radius} />
+        </div>
       ))}
     </div>
   ),
 };
 
-/** Flush beside Button at every size, because the two height ladders match step for step. */
-export const MatchesButtonHeights: Story = {
+/**
+ * `edge="end"` at the end of a heading row: the close icon's edge lines up with the end of
+ * the text below, rather than sitting in from it.
+ */
+export const Edge: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <div
-          key={size}
-          style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
-        >
-          <Button size={size}>Save changes</Button>
-          <IconButton
-            {...args}
-            size={size}
-            label="Delete"
-            variant="soft"
-            tone="danger"
-          />
-        </div>
-      ))}
+    <div style={{ display: "grid", gap: "0.25rem", maxWidth: "20rem" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <strong>Pattern notes</strong>
+        <IconButton {...args} edge="end" />
+      </div>
+      <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>
     </div>
   ),
 };
@@ -194,64 +235,6 @@ export const Disabled: Story = {
   },
 };
 
-/**
- * With href it renders an anchor, so an icon-only control can still be opened in a new
- * tab.
- */
-export const AsLink: Story = {
-  args: { href: "https://example.com", label: "Open settings" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Open settings" }),
-    ).toHaveAttribute("href", "https://example.com");
-  },
-};
-
-/**
- * `edge="end"` at the end of a heading row: the close icon's edge lines up with the end of
- * the text below, rather than sitting in from it.
- */
-export const Edge: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.25rem", maxWidth: "20rem" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <strong>Pattern notes</strong>
-        <IconButton {...args} edge="end" />
-      </div>
-      <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>
-    </div>
-  ),
-};
-
-/**
- * Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the
- * container's tone, as Button does, and its own `tone` still wins.
- */
-export const TakesTheContainerTone: Story = {
-  render: (args) => (
-    <ButtonToneContext value="danger">
-      <IconButton {...args} tone={undefined} label="Close the warning" />
-      <IconButton {...args} label="Close as neutral" tone="neutral" />
-    </ButtonToneContext>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const fromContainer = canvas.getByRole("button", {
-      name: "Close the warning",
-    });
-    const own = canvas.getByRole("button", { name: "Close as neutral" });
-    await expect(fromContainer.className).toContain("text-danger-text");
-    await expect(own.className).not.toContain("text-danger-text");
-  },
-};
-
 /** A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon. */
 export const Pressed: Story = {
   render: (args) => (
@@ -276,8 +259,49 @@ export const Pressed: Story = {
   ),
 };
 
+/**
+ * With href it renders an anchor, so an icon-only control can still be opened in a new
+ * tab.
+ */
+export const AsLink: Story = {
+  args: { href: "https://example.com", label: "Open settings" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Open settings" }),
+    ).toHaveAttribute("href", "https://example.com");
+  },
+};
+
+/**
+ * Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the
+ * container's tone, as Button does, and its own `tone` still wins.
+ */
+export const TakesTheContainerTone: Story = {
+  render: (args) => (
+    <ButtonToneContext value="danger">
+      <IconButton {...args} tone={undefined} label="Close the warning" />
+      <IconButton {...args} label="Close as neutral" tone="neutral" />
+    </ButtonToneContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const fromContainer = canvas.getByRole("button", {
+      name: "Close the warning",
+    });
+    const own = canvas.getByRole("button", { name: "Close as neutral" });
+    await expect(fromContainer.className).toContain("text-danger-text");
+    await expect(own.className).not.toContain("text-danger-text");
+  },
+};
+
+/** `className` styles the button, here with a shadow. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2" },
+};
+
 /** An icon-only control is still a button: focusable, and fired by Enter and Space. */
-export const KeyboardActivates: Story = {
+export const KeyboardPresses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   play: async ({ args, canvasElement }) => {
@@ -290,7 +314,7 @@ export const KeyboardActivates: Story = {
 };
 
 /** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
-export const PressedShowsItsState: Story = {
+export const StatesPressedShowsABar: Story = {
   tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
@@ -301,6 +325,42 @@ export const PressedShowsItsState: Story = {
     await expect(rulers).toHaveAttribute("aria-pressed", "false");
     await expect(getComputedStyle(grid, "::after").opacity).toBe("1");
     await expect(getComputedStyle(rulers, "::after").opacity).toBe("0");
+  },
+};
+
+/** It's as tall as Button at every size, so the two line up in a row. */
+export const LayoutMatchesButtonHeights: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <div
+          key={size}
+          style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
+        >
+          <Button size={size}>Save changes</Button>
+          <IconButton
+            {...args}
+            size={size}
+            label="Delete"
+            variant="soft"
+            tone="danger"
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heights = (name: string) =>
+      canvas
+        .getAllByRole("button", { name })
+        .map((button) => Math.round(button.getBoundingClientRect().height));
+    await expect(heights("Delete")).toEqual(heights("Save changes"));
+    /* Each step is taller than the first, so equal heights aren't one height throughout. */
+    await expect(heights("Delete").at(-1)).toBeGreaterThan(
+      heights("Delete")[0]!,
+    );
   },
 };
 

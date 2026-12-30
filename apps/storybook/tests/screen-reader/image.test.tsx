@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/image.stories";
 import { cleanup, render } from "./render";
 
-const { Default, BrokenImageFallsBack, CustomFallback } =
+const { Default, StatesBrokenImageShowsTheFallback, CustomFallback } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -36,9 +36,9 @@ it("reads an image by its alt", async () => {
 });
 
 it("keeps the alt when the file fails", async () => {
-  await expect(readStory(<BrokenImageFallsBack />)).resolves.toEqual([
-    "image, Abstract landscape",
-  ]);
+  await expect(
+    readStory(<StatesBrokenImageShowsTheFallback />),
+  ).resolves.toEqual(["image, Abstract landscape"]);
 });
 
 it("names a custom fallback by the alt", async () => {

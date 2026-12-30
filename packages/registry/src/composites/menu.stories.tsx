@@ -110,10 +110,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Actions, not choices: focus moves onto the items, which is what separates a menu
- * from a select.
- */
+/* Module-level so the story can check the very spy it handed the trigger. */
+const onTriggerClick = fn();
+
+const onUnpublish = fn();
+
+/** A button that opens a list of actions. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -123,55 +125,123 @@ export const Default: Story = {
   },
 };
 
-/** A destructive item takes danger text, and a rule above it sets it apart. */
-export const WithADangerousAction: Story = {
-  args: {
-    items: [
-      { id: "edit", label: "Edit palette", onSelect: fn() },
-      {
-        id: "delete",
-        label: "Delete palette",
-        tone: "danger",
-        separatorBefore: true,
-        onSelect: fn(),
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Delete palette" }),
-    ).toHaveClass("text-danger-text");
-    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-  },
-};
-
-/** A confirming item takes success text, and its label still says what it does. */
-export const WithASuccessAction: Story = {
-  args: {
-    items: [
-      { id: "edit", label: "Edit palette", onSelect: fn() },
-      {
-        id: "approve",
-        label: "Approve palette",
-        tone: "success",
-        onSelect: fn(),
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Approve palette" }),
-    ).toHaveClass("text-success-text");
+/** Each size sets the items' padding, their text and the panel's width together. */
+export const Sizes: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<string>();
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+        {SIZES.map((size) => (
+          <Menu
+            {...args}
+            key={size}
+            size={size}
+            label={`Order actions at ${size}`}
+            open={open === size}
+            onOpenChange={(next) => setOpen(next ? size : undefined)}
+            trigger={
+              <Button variant="outline" tone="neutral" size={size}>
+                {size}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
   },
 };
 
-/** Icons and shortcuts ride along; the shortcut is shown, never bound for you. */
+/** The corners of the panel, from square to round. */
+export const Radii: Story = {
+  render: function Render(args) {
+    const [openRadius, setOpenRadius] = useState<
+      (typeof MENU_RADII)[number] | null
+    >(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {MENU_RADII.map((radius) => (
+          <Menu
+            {...args}
+            key={radius}
+            radius={radius}
+            label={`Actions at ${radius}`}
+            open={openRadius === radius}
+            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {radius}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
+};
+
+/** Each side it can open from. With no room there, it opens on the opposite side. */
+export const Sides: Story = {
+  render: function Render(args) {
+    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {ANCHOR_SIDES.map((side) => (
+          <Menu
+            {...args}
+            key={side}
+            side={side}
+            label={`Actions to the ${side}`}
+            open={openSide === side}
+            onOpenChange={(next) => setOpenSide(next ? side : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {side}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
+};
+
+/** Where it sits along that side. */
+export const Aligns: Story = {
+  render: function Render(args) {
+    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: "1rem",
+          width: "32rem",
+        }}
+      >
+        {ANCHOR_ALIGNS.map((align) => (
+          <Menu
+            {...args}
+            key={align}
+            align={align}
+            label={`Actions aligned ${align}`}
+            open={openAlign === align}
+            onOpenChange={(next) => setOpenAlign(next ? align : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {align}
+              </Button>
+            }
+          />
+        ))}
+      </div>
+    );
+  },
+};
+
+/**
+ * An icon and a shortcut for each action. The menu shows the shortcut; your app has to
+ * listen for it.
+ */
 export const WithIconsAndShortcuts: Story = {
   args: {
     items: ITEMS.map((action, index) => ({
@@ -195,7 +265,28 @@ export const WithIconsAndShortcuts: Story = {
   },
 };
 
-/** A rule groups related actions without needing a heading for each group. */
+/** A second line under an item's label, and its shortcut drawn as a key. */
+export const WithDescriptions: Story = {
+  args: {
+    defaultOpen: true,
+    open: undefined,
+    items: [
+      {
+        id: "duplicate",
+        label: "Duplicate",
+        description: "A copy with the same colors",
+        shortcut: "⌘D",
+      },
+      {
+        id: "archive",
+        label: "Archive",
+        description: "Hidden from the market, kept for you",
+      },
+    ],
+  },
+};
+
+/** A line above an item sets it apart from the ones before. */
 export const WithASeparator: Story = {
   args: {
     items: [
@@ -219,10 +310,7 @@ export const WithASeparator: Story = {
   },
 };
 
-/**
- * A heading over a set of related actions. Items with the same `groupLabel` form one
- * group, named by the heading, which is text and never an item.
- */
+/** Items with the same `groupLabel` form a group under that heading. */
 export const WithAGroupLabel: Story = {
   args: {
     items: [
@@ -256,7 +344,7 @@ export const WithAGroupLabel: Story = {
   },
 };
 
-/** An action that is really a navigation is a link, so it can be opened in a tab. */
+/** An item with `href` is a real link, so it can be opened in a new tab. */
 export const WithALink: Story = {
   args: {
     items: [
@@ -272,10 +360,55 @@ export const WithALink: Story = {
   },
 };
 
-/**
- * An action that cannot run right now stays in the list, and the arrows still land on
- * it, so a reader learns it exists; pressing it does nothing.
- */
+/** `tone="danger"` for what can't be undone, with a line above it. */
+export const WithADangerousAction: Story = {
+  args: {
+    items: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "delete",
+        label: "Delete palette",
+        tone: "danger",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Delete palette" }),
+    ).toHaveClass("text-danger-text");
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+  },
+};
+
+/** `tone="success"` for an action that confirms something. */
+export const WithASuccessAction: Story = {
+  args: {
+    items: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      {
+        id: "approve",
+        label: "Approve palette",
+        tone: "success",
+        onSelect: fn(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Approve palette" }),
+    ).toHaveClass("text-success-text");
+  },
+};
+
+/** An action that can't run now stays in the list, so the reader knows it exists. */
 export const WithADisabledAction: Story = {
   args: {
     items: [
@@ -283,126 +416,6 @@ export const WithADisabledAction: Story = {
       { id: "unpublish", label: "Unpublish", disabled: true },
       { id: "archive", label: "Archive", onSelect: fn() },
     ],
-  },
-};
-
-/**
- * Every edge it opens from. Each is a preference rather than a promise: the panel flips to
- * the opposite edge when there is no room for it, so a story cannot assert where one lands
- * without owning the space around it.
- */
-export const Sides: Story = {
-  render: function Render(args) {
-    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-        {ANCHOR_SIDES.map((side) => (
-          <Menu
-            {...args}
-            key={side}
-            side={side}
-            label={`Actions to the ${side}`}
-            open={openSide === side}
-            onOpenChange={(next) => setOpenSide(next ? side : null)}
-            trigger={
-              <Button variant="outline" tone="neutral">
-                {side}
-              </Button>
-            }
-          />
-        ))}
-      </div>
-    );
-  },
-};
-
-/**
- * Where it sits along that edge. Shown against triggers spread across the row, since
- * against one centered trigger all three alignments look alike.
- */
-export const Aligns: Story = {
-  render: function Render(args) {
-    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: "1rem",
-          width: "32rem",
-        }}
-      >
-        {ANCHOR_ALIGNS.map((align) => (
-          <Menu
-            {...args}
-            key={align}
-            align={align}
-            label={`Actions aligned ${align}`}
-            open={openAlign === align}
-            onOpenChange={(next) => setOpenAlign(next ? align : null)}
-            trigger={
-              <Button variant="outline" tone="neutral">
-                {align}
-              </Button>
-            }
-          />
-        ))}
-      </div>
-    );
-  },
-};
-
-/** The rounding the panel accepts. A menu is a small surface, so it stops short of round. */
-export const Radii: Story = {
-  render: function Render(args) {
-    const [openRadius, setOpenRadius] = useState<
-      (typeof MENU_RADII)[number] | null
-    >(null);
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-        {MENU_RADII.map((radius) => (
-          <Menu
-            {...args}
-            key={radius}
-            radius={radius}
-            label={`Actions at ${radius}`}
-            open={openRadius === radius}
-            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
-            trigger={
-              <Button variant="outline" tone="neutral">
-                {radius}
-              </Button>
-            }
-          />
-        ))}
-      </div>
-    );
-  },
-};
-
-/** Item padding, text and panel width together. */
-export const Sizes: Story = {
-  render: function Render(args) {
-    const [open, setOpen] = useState<string>();
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-        {SIZES.map((size) => (
-          <Menu
-            {...args}
-            key={size}
-            size={size}
-            label={`Order actions at ${size}`}
-            open={open === size}
-            onOpenChange={(next) => setOpen(next ? size : undefined)}
-            trigger={
-              <Button variant="outline" tone="neutral" size={size}>
-                {size}
-              </Button>
-            }
-          />
-        ))}
-      </div>
-    );
   },
 };
 
@@ -451,34 +464,18 @@ export const CheckboxAndRadioItems: Story = {
   },
 };
 
-/** A second line under an item's label, and its shortcut drawn as a key. */
-export const DescriptionsAndShortcuts: Story = {
-  args: {
-    defaultOpen: true,
-    open: undefined,
-    items: [
-      {
-        id: "duplicate",
-        label: "Duplicate",
-        description: "A copy with the same colors",
-        shortcut: "⌘D",
-      },
-      {
-        id: "archive",
-        label: "Archive",
-        description: "Hidden from the market, kept for you",
-      },
-    ],
-  },
-};
-
 /** An item with `items` opens a submenu beside it, marked with an arrow. */
 export const WithASubmenu: Story = {
   args: { items: SHARE_ITEMS },
 };
 
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { className: "border-2 border-accent" },
+};
+
 /** A click runs the item's action and closes the menu. */
-export const RunningAnAction: Story = {
+export const ActionsRunAndClose: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     items: [
@@ -494,6 +491,164 @@ export const RunningAnAction: Story = {
     );
     await expect(args.items[1]?.onSelect).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** The menu's `onSelect` hears every item chosen, with the item. */
+export const ActionsTheMenuHearsEveryItem: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: undefined, onSelect: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await userEvent.click(
+      await canvas.findByRole("menuitem", { name: "Duplicate" }),
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "duplicate" }),
+    );
+  },
+};
+
+/** The trigger keeps its own click handler: opening the menu runs beside it. */
+export const ActionsTheButtonKeepsItsOwnClick: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    trigger: (
+      <Button variant="outline" tone="neutral" onClick={onTriggerClick}>
+        Actions
+      </Button>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    onTriggerClick.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Actions" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(onTriggerClick).toHaveBeenCalledOnce();
+  },
+};
+
+/** A checkbox item toggles, stays open and reads as checked; an action closes the menu. */
+export const ActionsCheckboxItemStaysOpen: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render() {
+    const [on, setOn] = useState(false);
+    return (
+      <Menu
+        label="View options"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            View
+          </Button>
+        }
+        items={[
+          {
+            id: "dyed",
+            label: "Show dyed cloths",
+            type: "checkbox",
+            checked: on,
+            onSelect: () => setOn(!on),
+          },
+          { id: "reset", label: "Reset the view" },
+        ]}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "View" }));
+    const item = await canvas.findByRole("menuitemcheckbox", {
+      name: "Show dyed cloths",
+    });
+    await expect(item).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(item);
+    await expect(item).toHaveAttribute("aria-checked", "true");
+    /* Waited for: the menu opened a moment ago, and WebKit can still be at the start of
+       its fade-in. It stays open, which is what this checks; a closed one never shows. */
+    await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "View" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(
+      canvas.getByRole("menuitem", { name: "Reset the view" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it. */
+export const ActionsHoverOpensASubmenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { items: SHARE_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await userEvent.hover(share);
+    await expect(share).toHaveAttribute("aria-expanded", "true");
+    /* Waits out the panel's fade-in, during which its opacity reads as hidden. */
+    await waitFor(() =>
+      expect(canvas.getByRole("menu", { name: "Share" })).toBeVisible(),
+    );
+    await expect(share).toHaveFocus();
+    await userEvent.hover(
+      canvas.getByRole("menuitem", { name: "Delete palette" }),
+    );
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu. */
+export const ActionsChoosingInASubmenuClosesAll: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { items: SHARE_ITEMS, onSelect: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await userEvent.click(share);
+    const submenu = await canvas.findByRole("menu", { name: "Share" });
+    await waitFor(() =>
+      expect(
+        within(submenu).getByRole("menuitem", { name: "Copy link" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(share).toHaveFocus();
+    /* The menu may still be fading in, when its opacity is 0. */
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menu", { name: "Palette actions" }),
+      ).toBeVisible(),
+    );
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(
+      await within(submenu).findByRole("menuitem", { name: "Email" }),
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "email" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** A trigger that isn't an element can't open the menu, so the console says so while you develop. */
+export const ActionsTextTriggerWarns: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { trigger: "Actions" },
+  beforeEach: () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mockRestore();
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("Menu: `trigger` must be an element"),
+      ),
+    );
   },
 };
 
@@ -550,6 +705,46 @@ export const KeyboardJumpsToEnds: Story = {
   },
 };
 
+/** Typing jumps to a label. */
+export const KeyboardTypingFindsAnItem: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await canvas.findByRole("menu");
+    await userEvent.keyboard("ar");
+    await expect(
+      canvas.getByRole("menuitem", { name: /Archive/ }),
+    ).toHaveFocus();
+  },
+};
+
+/** Typing the same letter again moves on to the next match, past a disabled one. */
+export const KeyboardTypingAgainMovesOn: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    open: undefined,
+    items: [
+      { id: "dye", label: "Dye again" },
+      { id: "delete", label: "Delete", disabled: true },
+      { id: "duplicate", label: "Duplicate" },
+      { id: "archive", label: "Archive" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const dye = await canvas.findByRole("menuitem", { name: "Dye again" });
+    await waitFor(() => expect(dye).toHaveFocus());
+    await userEvent.keyboard("d");
+    await expect(
+      canvas.getByRole("menuitem", { name: "Duplicate" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("d");
+    await expect(dye).toHaveFocus();
+  },
+};
+
 /** Arrows and typing pass over a group's heading: it is text, never an item to land on. */
 export const KeyboardSkipsTheGroupLabel: Story = {
   tags: ["behavior", "!autodocs"],
@@ -595,17 +790,91 @@ export const KeyboardSkipsTheGroupLabel: Story = {
   },
 };
 
-/** Typing jumps to a label. */
-export const KeyboardTypeaheadJumps: Story = {
+/** Enter runs the focused item. */
+export const KeyboardRunsAnAction: Story = {
   tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
+  args: {
+    items: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
+  },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
     await canvas.findByRole("menu");
-    await userEvent.keyboard("ar");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.items[0]?.onSelect).toHaveBeenCalled();
+  },
+};
+
+/** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
+export const KeyboardSpaceFollowsALink: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    items: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const followed: string[] = [];
+    /* Stops the navigation, so the story keeps its page, and records it. */
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest("a");
+      if (!link) return;
+      event.preventDefault();
+      followed.push(link.getAttribute("href") ?? "");
+    };
+    document.addEventListener("click", onClick);
+    try {
+      await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+      await canvas.findByRole("menu");
+      await userEvent.keyboard("{ArrowDown}");
+      await expect(
+        canvas.getByRole("menuitem", { name: "View palette" }),
+      ).toHaveFocus();
+      await userEvent.keyboard(" ");
+      await expect(followed).toEqual(["#/palettes/indigo-wax"]);
+      await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    } finally {
+      document.removeEventListener("click", onClick);
+    }
+  },
+};
+
+/** The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item. */
+export const KeyboardArrowsOpenAndCloseASubmenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { items: SHARE_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const share = await canvas.findByRole("menuitem", { name: "Share" });
+    await expect(share).toHaveAttribute("aria-haspopup", "menu");
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("menuitem", { name: "Edit palette" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(share).toHaveFocus();
+    /* The arrow into a submenu follows the reading direction, so it's the left one in right to left. */
+    const rtl = document.documentElement.dir === "rtl";
+    await userEvent.keyboard(rtl ? "{ArrowLeft}" : "{ArrowRight}");
+    await expect(share).toHaveAttribute("aria-expanded", "true");
+    const submenu = await canvas.findByRole("menu", { name: "Share" });
+    await waitFor(() =>
+      expect(
+        within(submenu).getByRole("menuitem", { name: "Copy link" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard(rtl ? "{ArrowRight}" : "{ArrowLeft}");
+    await expect(share).toHaveFocus();
+    await expect(share).toHaveAttribute("aria-expanded", "false");
+    /* The top menu stays open: only the submenu closed. */
     await expect(
-      canvas.getByRole("menuitem", { name: /Archive/ }),
-    ).toHaveFocus();
+      canvas.getByRole("menu", { name: "Palette actions" }),
+    ).toBeVisible();
   },
 };
 
@@ -623,51 +892,11 @@ export const KeyboardEscapeCloses: Story = {
   },
 };
 
-/** Enter runs the focused item. */
-export const KeyboardRunsAnAction: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [{ id: "edit", label: "Edit palette", onSelect: fn() }],
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await canvas.findByRole("menu");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.items[0]?.onSelect).toHaveBeenCalled();
-  },
-};
-
-/* Module-level so the story can check the very spy it handed the trigger. */
-const onTriggerClick = fn();
-
-/** The trigger keeps its own click handler: opening the menu runs beside it. */
-export const TriggerKeepsItsOwnClick: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    trigger: (
-      <Button variant="outline" tone="neutral" onClick={onTriggerClick}>
-        Actions
-      </Button>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    onTriggerClick.mockClear();
-    const trigger = canvas.getByRole("button", { name: "Actions" });
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(onTriggerClick).toHaveBeenCalledOnce();
-  },
-};
-
-const onUnpublish = fn();
-
 /**
  * A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen
  * reader user hears it is there; Enter and a click leave it unrun and the menu open.
  */
-export const DisabledActionsTakeFocusButDoNotRun: Story = {
+export const StatesDisabledItemTakesFocusButDoesNotRun: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     items: [
@@ -707,119 +936,8 @@ export const DisabledActionsTakeFocusButDoNotRun: Story = {
   },
 };
 
-/** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
-export const SpaceFollowsALink: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit palette", onSelect: fn() },
-      { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const followed: string[] = [];
-    /* Stops the navigation, so the story keeps its page, and records it. */
-    const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest("a");
-      if (!link) return;
-      event.preventDefault();
-      followed.push(link.getAttribute("href") ?? "");
-    };
-    document.addEventListener("click", onClick);
-    try {
-      await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-      await canvas.findByRole("menu");
-      await userEvent.keyboard("{ArrowDown}");
-      await expect(
-        canvas.getByRole("menuitem", { name: "View palette" }),
-      ).toHaveFocus();
-      await userEvent.keyboard(" ");
-      await expect(followed).toEqual(["#/palettes/indigo-wax"]);
-      await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-    } finally {
-      document.removeEventListener("click", onClick);
-    }
-  },
-};
-
-/** A checkbox item toggles, stays open and reads as checked; an action closes the menu. */
-export const CheckboxItemStaysOpen: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render() {
-    const [on, setOn] = useState(false);
-    return (
-      <Menu
-        label="View options"
-        trigger={
-          <Button variant="outline" tone="neutral">
-            View
-          </Button>
-        }
-        items={[
-          {
-            id: "dyed",
-            label: "Show dyed cloths",
-            type: "checkbox",
-            checked: on,
-            onSelect: () => setOn(!on),
-          },
-          { id: "reset", label: "Reset the view" },
-        ]}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "View" }));
-    const item = await canvas.findByRole("menuitemcheckbox", {
-      name: "Show dyed cloths",
-    });
-    await expect(item).toHaveAttribute("aria-checked", "false");
-    await userEvent.click(item);
-    await expect(item).toHaveAttribute("aria-checked", "true");
-    /* Waited for: the menu opened a moment ago, and WebKit can still be at the start of
-       its fade-in. It stays open, which is what this checks; a closed one never shows. */
-    await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
-    await expect(canvas.getByRole("button", { name: "View" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    await userEvent.click(
-      canvas.getByRole("menuitem", { name: "Reset the view" }),
-    );
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-  },
-};
-
-/** Typing the same letter again moves on to the next match, past a disabled one. */
-export const TypeaheadCyclesMatches: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    open: undefined,
-    items: [
-      { id: "dye", label: "Dye again" },
-      { id: "delete", label: "Delete", disabled: true },
-      { id: "duplicate", label: "Duplicate" },
-      { id: "archive", label: "Archive" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const dye = await canvas.findByRole("menuitem", { name: "Dye again" });
-    await waitFor(() => expect(dye).toHaveFocus());
-    await userEvent.keyboard("d");
-    await expect(
-      canvas.getByRole("menuitem", { name: "Duplicate" }),
-    ).toHaveFocus();
-    await userEvent.keyboard("d");
-    await expect(dye).toHaveFocus();
-  },
-};
-
 /** A disabled link has no address, so neither a click nor a middle-click opens it. */
-export const DisabledLinkHasNoAddress: Story = {
+export const StatesDisabledLinkHasNoAddress: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     open: undefined,
@@ -839,132 +957,6 @@ export const DisabledLinkHasNoAddress: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Help" }),
     ).toHaveAttribute("href", "#");
-  },
-};
-
-/** The menu's `onSelect` hears every item chosen, with the item. */
-export const MenuOnSelectHearsEveryItem: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { open: undefined, onSelect: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await userEvent.click(
-      await canvas.findByRole("menuitem", { name: "Duplicate" }),
-    );
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "duplicate" }),
-    );
-  },
-};
-
-/** The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item. */
-export const SubmenuOpensAndClosesWithArrows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { items: SHARE_ITEMS },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const share = await canvas.findByRole("menuitem", { name: "Share" });
-    await expect(share).toHaveAttribute("aria-haspopup", "menu");
-    await expect(share).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("menuitem", { name: "Edit palette" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(share).toHaveFocus();
-    /* The arrow into a submenu follows the reading direction, so it's the left one in right to left. */
-    const rtl = document.documentElement.dir === "rtl";
-    await userEvent.keyboard(rtl ? "{ArrowLeft}" : "{ArrowRight}");
-    await expect(share).toHaveAttribute("aria-expanded", "true");
-    const submenu = await canvas.findByRole("menu", { name: "Share" });
-    await waitFor(() =>
-      expect(
-        within(submenu).getByRole("menuitem", { name: "Copy link" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.keyboard(rtl ? "{ArrowRight}" : "{ArrowLeft}");
-    await expect(share).toHaveFocus();
-    await expect(share).toHaveAttribute("aria-expanded", "false");
-    /* The top menu stays open: only the submenu closed. */
-    await expect(
-      canvas.getByRole("menu", { name: "Palette actions" }),
-    ).toBeVisible();
-  },
-};
-
-/** Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu. */
-export const ChoosingInASubmenuClosesAll: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { items: SHARE_ITEMS, onSelect: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const share = await canvas.findByRole("menuitem", { name: "Share" });
-    await userEvent.click(share);
-    const submenu = await canvas.findByRole("menu", { name: "Share" });
-    await waitFor(() =>
-      expect(
-        within(submenu).getByRole("menuitem", { name: "Copy link" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.keyboard("{Escape}");
-    await expect(share).toHaveFocus();
-    /* The menu may still be fading in, when its opacity is 0. */
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("menu", { name: "Palette actions" }),
-      ).toBeVisible(),
-    );
-    await userEvent.keyboard("{Enter}");
-    await userEvent.click(
-      await within(submenu).findByRole("menuitem", { name: "Email" }),
-    );
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "email" }),
-    );
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-  },
-};
-
-/** The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it. */
-export const HoverOpensASubmenu: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { items: SHARE_ITEMS },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const share = await canvas.findByRole("menuitem", { name: "Share" });
-    await userEvent.hover(share);
-    await expect(share).toHaveAttribute("aria-expanded", "true");
-    /* Waits out the panel's fade-in, during which its opacity reads as hidden. */
-    await waitFor(() =>
-      expect(canvas.getByRole("menu", { name: "Share" })).toBeVisible(),
-    );
-    await expect(share).toHaveFocus();
-    await userEvent.hover(
-      canvas.getByRole("menuitem", { name: "Delete palette" }),
-    );
-    await expect(share).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
-/** A trigger that isn't an element can't open the menu, so the console says so while you develop. */
-export const TextTriggerWarns: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { trigger: "Actions" },
-  beforeEach: () => {
-    const warn = spyOn(console, "warn").mockImplementation(() => {});
-    return () => warn.mockRestore();
-  },
-  play: async () => {
-    await waitFor(() =>
-      expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining("Menu: `trigger` must be an element"),
-      ),
-    );
   },
 };
 

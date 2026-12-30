@@ -148,46 +148,46 @@
       "code": "<Avatar name=\"Adeola Lawal\" />"
     },
     {
-      "name": "WithImage",
+      "name": "Variants",
       "kind": "example",
-      "description": "A real portrait wins over the initials.",
-      "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
-    },
-    {
-      "name": "NoNameSilhouette",
-      "kind": "example",
-      "description": "Without a name there is nothing to abbreviate, so a silhouette stands in.",
-      "code": "<Avatar />"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size on the ladder, which is also every avatar diameter.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Avatar name=\"Adeola Lawal\" key={size} size={size} />\n  ))}\n</div>"
-    },
-    {
-      "name": "AutoTones",
-      "kind": "example",
-      "description": "With tone=\"auto\" the chip color is derived from the name, so the same person keeps the same color everywhere without anyone storing one.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
+      "description": "Each look in one tone: a fill, a tint or an outline.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Avatar name=\"Adeola Lawal\" tone=\"primary\" variant={variant} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "The seven explicit tones (auto derives one of these from the name).",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <Avatar key={tone} tone={tone} name={tone} />\n  ))}\n</div>"
+      "description": "Each tone. Left alone, an avatar picks one from the name.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Avatar name=\"Adeola Lawal\" tone={tone} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the diameter and the initials together.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <Avatar name=\"Adeola Lawal\" size={size} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Every corner the radius axis can take.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Avatar name=\"Adeola Lawal\" size=\"xl\" key={radius} radius={radius} />\n  ))}\n</div>"
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Avatar name=\"Adeola Lawal\" size=\"xl\" radius={radius} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "Variants",
+      "name": "WithImage",
       "kind": "example",
-      "description": "Each variant, with the same tone: a fill, a tint or an outline.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Avatar\n      name=\"Adeola Lawal\"\n      tone=\"primary\"\n      key={variant}\n      variant={variant}\n    />\n  ))}\n</div>"
+      "description": "A photo takes the place of the initials.",
+      "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
+    },
+    {
+      "name": "AutoTones",
+      "kind": "example",
+      "description": "With `tone=\"auto\"`, the color comes from the name, so a person keeps the same one everywhere without anyone storing it.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
+    },
+    {
+      "name": "AllowedTones",
+      "kind": "example",
+      "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones, so no avatar reads as a status.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Adeola Lawal\", \"Gbemi Haruna\", \"Amina Tijani\", \"Musa Jibril\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
     },
     {
       "name": "CustomFallback",
@@ -196,56 +196,62 @@
       "code": "<Avatar\n  name=\"Adeola Lawal\"\n  fallback={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n      className=\"size-1/2\"\n    >\n      <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n    </svg>\n  }\n/>"
     },
     {
-      "name": "AllowedTones",
+      "name": "WithoutAName",
       "kind": "example",
-      "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Adeola Lawal\", \"Gbemi Haruna\", \"Amina Tijani\", \"Musa Jibril\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
+      "description": "With no name to shorten, a silhouette stands in.",
+      "code": "<Avatar />"
     },
     {
-      "name": "AsALink",
+      "name": "AsLink",
       "kind": "example",
       "description": "With `href`, the avatar is a link, such as to the person's profile page.",
       "code": "<Avatar name=\"Adeola Lawal\" href=\"/dyers/adeola\" />"
     },
     {
-      "name": "BrokenImageFallsBack",
-      "kind": "behavior",
-      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the avatar, here with a shadow and a ring.",
+      "code": "<Avatar name=\"Adeola Lawal\" className=\"shadow-2 ring-2 ring-border\" />"
     },
     {
-      "name": "NewPhotoAfterAFailure",
-      "kind": "behavior",
-      "description": "A new photo after a failed one shows, rather than the initials staying for good."
-    },
-    {
-      "name": "Decorative",
-      "kind": "behavior",
-      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
-    },
-    {
-      "name": "RendersThroughTheProvider",
-      "kind": "behavior",
-      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
-    },
-    {
-      "name": "OneAvatarOverrides",
-      "kind": "behavior",
-      "description": "`imageAs` swaps the image component for one avatar."
-    },
-    {
-      "name": "FallbackNameCanBeTranslated",
+      "name": "NamesTheSilhouetteInYourOwnWords",
       "kind": "behavior",
       "description": "With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it."
     },
     {
-      "name": "LinkTakesFocusAndEnter",
+      "name": "NamesEveryLink",
+      "kind": "behavior",
+      "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
+    },
+    {
+      "name": "NamesNothingWhenDecorative",
+      "kind": "behavior",
+      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
+    },
+    {
+      "name": "ActionsRenderThroughYourImageComponent",
+      "kind": "behavior",
+      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
+    },
+    {
+      "name": "ActionsSwapTheImageForOneAvatar",
+      "kind": "behavior",
+      "description": "`imageAs` swaps the image component for one avatar."
+    },
+    {
+      "name": "KeyboardFollowsALink",
       "kind": "behavior",
       "description": "A linked avatar is in the Tab order and follows its link on Enter."
     },
     {
-      "name": "LinkIsAlwaysNamed",
+      "name": "StatesBrokenPhotoShowsInitials",
       "kind": "behavior",
-      "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
+      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+    },
+    {
+      "name": "StatesNewPhotoReplacesABrokenOne",
+      "kind": "behavior",
+      "description": "A new photo after a failed one shows, rather than the initials staying for good."
     }
   ]
 }

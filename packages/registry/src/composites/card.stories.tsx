@@ -95,7 +95,7 @@ const axes = ({ variant, size, radius, elevation }: CardAxes) => ({
   elevation,
 });
 
-/** A bare `<Card>`: `soft`, your theme's card surface. */
+/** A card with nothing but its content: `soft`, your theme's card surface. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -103,38 +103,7 @@ export const Default: Story = {
   },
 };
 
-/** `as` picks the element: `article` for standalone content, `li` inside a list. */
-export const SemanticElement: Story = {
-  args: { as: "article" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("article")).toBeVisible();
-  },
-};
-
-/** One link for the whole card, so a title, image and metadata share one tab stop. */
-export const AsLink: Story = {
-  args: {
-    href: "/posts/typography",
-    children: (
-      <>
-        <CardTitle>Type at small sizes</CardTitle>
-        <CardDescription>
-          What changes below 14px, and which of the usual rules stop applying.
-        </CardDescription>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link");
-    await expect(link).toHaveAttribute("href", "/posts/typography");
-    /* Everything inside is one stop, not three. */
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
-  },
-};
-
-/** The five looks. `soft` is your theme's card surface. */
+/** Each look. `soft`, the default, is your theme's card surface. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -148,22 +117,37 @@ export const Variants: Story = {
 };
 
 /**
- * Padding, and the inset every section bleeds against, so an image can still reach the
- * card's edge.
+ * Each size sets the padding and the space between the parts. An image still reaches the
+ * card's edges.
  */
 export const Sizes: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
+    <div
+      style={{
+        display: "grid",
+        gap: "1rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
+      }}
+    >
       {SIZES.map((size) => (
-        <Card {...args} key={size} size={size}>
-          {`Size ${size}`}
+        <Card {...axes(args)} key={size} size={size}>
+          <CardImage>
+            <Image src={PHOTO} alt="" aspect="video" radius="none" />
+          </CardImage>
+          <CardHeader>
+            <CardTitle>{size}</CardTitle>
+          </CardHeader>
+          <CardFooter divided>
+            <Button size="xs">Action</Button>
+          </CardFooter>
         </Card>
       ))}
     </div>
   ),
 };
 
-/** Rounding of the card and of anything clipped to its edge. */
+/** The corners of the card and of an image at its edge, from square to round. */
 export const Radii: Story = {
   render: (args) => (
     <div
@@ -182,7 +166,7 @@ export const Radii: Story = {
   ),
 };
 
-/** The elevation ramp, on a flat outline card so the shadow is the only variable. */
+/** Each shadow, on a flat outlined card. */
 export const Elevations: Story = {
   args: { variant: "outline" },
   render: (args) => (
@@ -203,8 +187,8 @@ export const Elevations: Story = {
 };
 
 /**
- * The composable shape: media that reaches the card's edge, a header with an
- * action slot, a body, and a footer with a full-width rule.
+ * An image that reaches the edges, a header with something at its end, a body, and a
+ * footer under a line.
  */
 export const Composed: Story = {
   args: { size: "md", children: undefined },
@@ -249,6 +233,60 @@ export const Composed: Story = {
   },
 };
 
+/** With `orientation="horizontal"`, the image sits at the start, reaching the card's edges, beside the rest. */
+export const Horizontal: Story = {
+  args: { children: undefined },
+  render: (args) => (
+    <div style={{ maxWidth: "32rem" }}>
+      <Card {...axes(args)} orientation="horizontal" as="article">
+        <CardImage>
+          <Image
+            src={PHOTO}
+            alt="Indigo cloth drying on a line"
+            aspect="square"
+            radius="none"
+          />
+        </CardImage>
+        <CardBody>
+          <CardTitle>Adire workshop</CardTitle>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
+        </CardBody>
+      </Card>
+    </div>
+  ),
+};
+
+/** `as` picks the element: `article` for content that stands alone, `li` inside a list. */
+export const SemanticElement: Story = {
+  args: { as: "article" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("article")).toBeVisible();
+  },
+};
+
+/** The whole card as one link, so its title and words are one Tab stop. */
+export const AsLink: Story = {
+  args: {
+    href: "/posts/typography",
+    children: (
+      <>
+        <CardTitle>Type at small sizes</CardTitle>
+        <CardDescription>
+          What changes below 14px, and which of the usual rules stop applying.
+        </CardDescription>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link");
+    await expect(link).toHaveAttribute("href", "/posts/typography");
+    /* Everything inside is one stop, not three. */
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+  },
+};
+
 /** The whole composed card as one link, still a single Tab stop. */
 export const ComposedAsLink: Story = {
   args: { href: "/workshops/adire", children: undefined },
@@ -276,55 +314,9 @@ export const ComposedAsLink: Story = {
   },
 };
 
-/** Sections keep their spacing at every size, because they bleed against a token. */
-export const ComposedSizes: Story = {
-  args: { children: undefined },
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
-      }}
-    >
-      {SIZES.map((size) => (
-        <Card {...axes(args)} key={size} size={size}>
-          <CardImage>
-            <Image src={PHOTO} alt="" aspect="video" radius="none" />
-          </CardImage>
-          <CardHeader>
-            <CardTitle>Size {size}</CardTitle>
-          </CardHeader>
-          <CardFooter divided>
-            <Button size="xs">Action</Button>
-          </CardFooter>
-        </Card>
-      ))}
-    </div>
-  ),
-};
-
-/** With `orientation="horizontal"`, the image sits at the start, reaching the card's edges, beside the rest. */
-export const Horizontal: Story = {
-  args: { children: undefined },
-  render: (args) => (
-    <div style={{ maxWidth: "32rem" }}>
-      <Card {...axes(args)} orientation="horizontal" as="article">
-        <CardImage>
-          <Image
-            src={PHOTO}
-            alt="Indigo cloth drying on a line"
-            aspect="square"
-            radius="none"
-          />
-        </CardImage>
-        <CardBody>
-          <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos, Saturday at 10am</CardDescription>
-        </CardBody>
-      </Card>
-    </div>
-  ),
+/** `className` styles the card. Each part takes its own. */
+export const CustomClasses: Story = {
+  args: { className: "max-w-sm text-center italic" },
 };
 
 /**
@@ -350,7 +342,7 @@ export const KeyboardFollowsALinkedCard: Story = {
  * loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise
  * under a still cursor.
  */
-export const LiftHoldsThroughAViewTransition: Story = {
+export const StatesLiftHoldsThroughAViewTransition: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     href: "/cloths/indigo",
@@ -380,7 +372,7 @@ export const LiftHoldsThroughAViewTransition: Story = {
 };
 
 /** A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through. */
-export const RaisedIsOpaque: Story = {
+export const StatesRaisedIsOpaque: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "raised", children: "Raised" },
   play: async ({ canvasElement }) => {
@@ -394,7 +386,7 @@ export const RaisedIsOpaque: Story = {
 };
 
 /** In a horizontal card the image sits beside the body, from the card's top to its bottom edge. */
-export const HorizontalImageBesideTheBody: Story = {
+export const LayoutHorizontalImageBesideTheBody: Story = {
   tags: ["behavior", "!autodocs"],
   args: { children: undefined },
   render: (args) => (

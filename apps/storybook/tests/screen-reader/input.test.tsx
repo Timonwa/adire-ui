@@ -12,7 +12,7 @@ const {
   WithStartAndEndContent,
   Required,
   ReadOnly,
-  NamedByAriaLabel,
+  WithoutAVisibleLabel,
   WithCount,
 } = composeStories(stories);
 
@@ -80,7 +80,7 @@ it("reads required and read-only from the control", async () => {
 });
 
 it("reads an aria-label as the name of a bare field", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "textbox, Search",
   ]);
 });

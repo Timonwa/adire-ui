@@ -231,62 +231,38 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A bare `<Card>`: `soft`, your theme's card surface.",
+      "description": "A card with nothing but its content: `soft`, your theme's card surface.",
       "code": "<Card>A plain card, holding whatever you put in it.</Card>"
-    },
-    {
-      "name": "SemanticElement",
-      "kind": "example",
-      "description": "`as` picks the element: `article` for standalone content, `li` inside a list.",
-      "code": "<Card as=\"article\">A plain card, holding whatever you put in it.</Card>"
-    },
-    {
-      "name": "AsLink",
-      "kind": "example",
-      "description": "One link for the whole card, so a title, image and metadata share one tab stop.",
-      "code": "<Card href=\"/posts/typography\">\n  <CardTitle>Type at small sizes</CardTitle>\n  <CardDescription>\n    What changes below 14px, and which of the usual rules stop applying.\n  </CardDescription>\n</Card>"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "The five looks. `soft` is your theme's card surface.",
+      "description": "Each look. `soft`, the default, is your theme's card surface.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CARD_VARIANTS.map((variant) => (\n    <Card key={variant} variant={variant}>\n      {variant}\n    </Card>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Padding, and the inset every section bleeds against, so an image can still reach the card's edge.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Card key={size} size={size}>\n      {`Size ${size}`}\n    </Card>\n  ))}\n</div>"
+      "description": "Each size sets the padding and the space between the parts. An image still reaches the card's edges.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>{size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Rounding of the card and of anything clipped to its edge.",
+      "description": "The corners of the card and of an image at its edge, from square to round.",
       "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"0.75rem\",\n    gridTemplateColumns: \"repeat(auto-fit, minmax(9rem, 1fr))\",\n  }}\n>\n  {RADIUS_STEPS.map((radius) => (\n    <Card key={radius} radius={radius}>\n      {radius}\n    </Card>\n  ))}\n</div>"
     },
     {
       "name": "Elevations",
       "kind": "example",
-      "description": "The elevation ramp, on a flat outline card so the shadow is the only variable.",
+      "description": "Each shadow, on a flat outlined card.",
       "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"1.5rem\",\n    gridTemplateColumns: \"repeat(auto-fit, minmax(8rem, 1fr))\",\n  }}\n>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Card variant=\"outline\" key={elevation} elevation={elevation}>\n      {elevation}\n    </Card>\n  ))}\n</div>"
     },
     {
       "name": "Composed",
       "kind": "example",
-      "description": "The composable shape: media that reaches the card's edge, a header with an action slot, a body, and a footer with a full-width rule.",
+      "description": "An image that reaches the edges, a header with something at its end, a body, and a footer under a line.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Card> = { size: \"md\" };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo-dyed cloth drying on a line\"\n            aspect=\"video\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardHeader action={<Badge tone=\"success\">New</Badge>}>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n        <CardBody>\n          Learn to dye a cloth from start to finish: folding, tying and two\n          rounds of indigo. Materials included.\n        </CardBody>\n        <CardFooter divided>\n          <Button size=\"sm\">Reserve a place</Button>\n          <Button size=\"sm\" variant=\"ghost\" tone=\"neutral\">\n            Details\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  );\n}"
-    },
-    {
-      "name": "ComposedAsLink",
-      "kind": "example",
-      "description": "The whole composed card as one link, still a single Tab stop.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = { href: \"/workshops/adire\" };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  );\n}"
-    },
-    {
-      "name": "ComposedSizes",
-      "kind": "example",
-      "description": "Sections keep their spacing at every size, because they bleed against a token.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Horizontal",
@@ -295,22 +271,46 @@
       "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div style={{ maxWidth: \"32rem\" }}>\n      <Card {...axes(args)} orientation=\"horizontal\" as=\"article\">\n        <CardImage>\n          <Image\n            src={PHOTO}\n            alt=\"Indigo cloth drying on a line\"\n            aspect=\"square\"\n            radius=\"none\"\n          />\n        </CardImage>\n        <CardBody>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos, Saturday at 10am</CardDescription>\n        </CardBody>\n      </Card>\n    </div>\n  );\n}"
     },
     {
+      "name": "SemanticElement",
+      "kind": "example",
+      "description": "`as` picks the element: `article` for content that stands alone, `li` inside a list.",
+      "code": "<Card as=\"article\">A plain card, holding whatever you put in it.</Card>"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "The whole card as one link, so its title and words are one Tab stop.",
+      "code": "<Card href=\"/posts/typography\">\n  <CardTitle>Type at small sizes</CardTitle>\n  <CardDescription>\n    What changes below 14px, and which of the usual rules stop applying.\n  </CardDescription>\n</Card>"
+    },
+    {
+      "name": "ComposedAsLink",
+      "kind": "example",
+      "description": "The whole composed card as one link, still a single Tab stop.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Card> = { href: \"/workshops/adire\" };\n  return (\n    <div style={{ maxWidth: \"22rem\" }}>\n      <Card {...axes(args)} href=\"/workshops/adire\">\n        <CardImage>\n          <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n        </CardImage>\n        <CardHeader>\n          <CardTitle>Adire workshop</CardTitle>\n          <CardDescription>Lagos · Saturday, 10am</CardDescription>\n        </CardHeader>\n      </Card>\n    </div>\n  );\n}"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the card. Each part takes its own.",
+      "code": "<Card className=\"max-w-sm text-center italic\">\n  A plain card, holding whatever you put in it.\n</Card>"
+    },
+    {
       "name": "KeyboardFollowsALinkedCard",
       "kind": "behavior",
       "description": "A linked card is one link, not a clickable box: one tab stop, followed by Enter, with the focus ring drawn around the whole card."
     },
     {
-      "name": "LiftHoldsThroughAViewTransition",
+      "name": "StatesLiftHoldsThroughAViewTransition",
       "kind": "behavior",
       "description": "During a view transition the browser's overlay takes the pointer, so a hovered card loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise under a still cursor."
     },
     {
-      "name": "RaisedIsOpaque",
+      "name": "StatesRaisedIsOpaque",
       "kind": "behavior",
       "description": "A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through."
     },
     {
-      "name": "HorizontalImageBesideTheBody",
+      "name": "LayoutHorizontalImageBesideTheBody",
       "kind": "behavior",
       "description": "In a horizontal card the image sits beside the body, from the card's top to its bottom edge."
     },

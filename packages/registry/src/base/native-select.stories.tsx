@@ -96,12 +96,39 @@ export const Default: Story = {
   },
 };
 
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <NativeSelect
+          {...args}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so a select and an input at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <NativeSelect {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
 /** A first option that says what to choose, and that can't be chosen itself. */
 export const WithPlaceholder: Story = {
   args: { placeholder: "Choose a city…" },
 };
 
-/** Guidance that is not an error, wired as a description so the name stays the label. */
+/** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Where you'll attend the workshop." },
   play: async ({ canvasElement }) => {
@@ -112,19 +139,43 @@ export const WithDescription: Story = {
   },
 };
 
-/** The message is announced and the control is marked invalid. */
-export const WithError: Story = {
-  args: { ...WithPlaceholder.args, error: "Pick a city to continue." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
+/** An icon at the field's start, such as a pin for a place. */
+export const WithStartIcon: Story = {
+  args: {
+    start: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z" />
+        <circle cx="12" cy="10" r="2" />
+      </svg>
+    ),
   },
 };
 
-/** Grouped options, through the native `<optgroup>`. */
-export const Grouped: Story = {
+/** The options as data, with a group under a heading and an option that can't be chosen. */
+export const OptionsAsData: Story = {
+  args: {
+    children: undefined,
+    options: [
+      { value: "abeokuta", label: "Abeokuta" },
+      {
+        label: "Lagos",
+        options: [
+          { value: "ikeja", label: "Ikeja" },
+          { value: "yaba", label: "Yaba", disabled: true },
+        ],
+      },
+    ],
+  },
+};
+
+/** Options under headings, through the browser's own `<optgroup>`. */
+export const WithGroups: Story = {
   args: {
     label: "Reviewer",
     placeholder: "Assign to…",
@@ -144,8 +195,8 @@ export const Grouped: Story = {
 };
 
 /**
- * Required on the control, with the asterisk as the visual echo. Pair it with a
- * placeholder option that has an empty value, or the first real option counts as chosen.
+ * Required on the field itself. Pair it with a placeholder, or the first real option
+ * counts as chosen.
  */
 export const Required: Story = {
   args: { ...WithPlaceholder.args, required: true },
@@ -157,23 +208,20 @@ export const Required: Story = {
   },
 };
 
-/**
- * Heights from the shared field ladder, so a select and an input at the same step
- * match.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <NativeSelect {...args} key={size} size={size} label={`Size ${size}`} />
-      ))}
-    </div>
-  ),
+/** The message is announced and the control is marked invalid. */
+export const WithError: Story = {
+  args: { ...WithPlaceholder.args, error: "Pick a city to continue." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
+  },
 };
 
 /**
- * Options still arriving: a spinner in place of the chevron, and the field stays in the
- * tab order but opens on no press or key and keeps its value.
+ * Options still on their way: a spinner in place of the arrow. The field can still be
+ * reached, but opens on nothing and keeps its value.
  */
 export const Loading: Story = {
   args: { loading: true, placeholder: "Loading cities…", onChange: fn() },
@@ -208,43 +256,13 @@ export const Disabled: Story = {
   },
 };
 
-/** The options as data, with a group under a heading and an option that can't be chosen. */
-export const OptionsAsData: Story = {
-  args: {
-    children: undefined,
-    options: [
-      { value: "abeokuta", label: "Abeokuta" },
-      {
-        label: "Lagos",
-        options: [
-          { value: "ikeja", label: "Ikeja" },
-          { value: "yaba", label: "Yaba", disabled: true },
-        ],
-      },
-    ],
-  },
-};
-
-/** An icon at the field's start, such as a pin for a place. */
-export const WithStartIcon: Story = {
-  args: {
-    start: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-      >
-        <path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z" />
-        <circle cx="12" cy="10" r="2" />
-      </svg>
-    ),
-  },
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
 };
 
 /** A native select, so Tab reaches it and the platform's own list keys apply. */
-export const KeyboardReaches: Story = {
+export const KeyboardReachesTheField: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -254,7 +272,7 @@ export const KeyboardReaches: Story = {
 };
 
 /** Options from data render as real options and groups, and a disabled option can't be chosen. */
-export const OptionsRenderNatively: Story = {
+export const StatesDisabledOptionCantBeChosen: Story = {
   tags: ["behavior", "!autodocs"],
   args: OptionsAsData.args,
   play: async ({ canvasElement }) => {

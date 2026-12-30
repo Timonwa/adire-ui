@@ -83,7 +83,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An amount and its currency in one frame: two real controls that read as one field. */
+/** An amount and its currency in one field. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const amount = within(canvasElement).getByRole("textbox", {
@@ -91,6 +91,70 @@ export const Default: Story = {
     });
     await userEvent.type(amount, "5000");
     await expect(amount).toHaveValue("5000");
+  },
+};
+
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <InputGroup {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size lines up with an Input or a Button of the same size. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
+      {SIZES.map((size) => (
+        <InputGroup
+          {...args}
+          key={size}
+          size={size}
+          label={size}
+          name={`price-${size}`}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Text before and after the input, such as a scheme and a domain around a shop name. */
+export const TextAddons: Story = {
+  args: {
+    label: "Shop address",
+    placeholder: "adeola-dye-works",
+    inputMode: "text",
+    name: "shop",
+    start: <InputGroupText>https://</InputGroupText>,
+    end: <InputGroupText>.example.com</InputGroupText>,
+  },
+};
+
+/** `attached` fills each addon, so it reads as a box joined to the input. */
+export const Attached: Story = {
+  args: { ...TextAddons.args, attached: true },
+};
+
+/** A list to choose from before the field, for a phone number's dial code. */
+export const SelectAtStart: Story = {
+  args: {
+    label: "Phone number",
+    placeholder: "555 0100",
+    inputMode: "tel",
+    name: "phone",
+    end: undefined,
+    start: (
+      <InputGroupSelect
+        aria-label="Dial code"
+        name="dial"
+        options={DIAL_CODES}
+        defaultValue="+234"
+      />
+    ),
   },
 };
 
@@ -121,23 +185,6 @@ export const SelectAtEnd: Story = {
   },
 };
 
-/** Text before and after the input, such as a scheme and a domain around a shop name. */
-export const TextAddons: Story = {
-  args: {
-    label: "Shop address",
-    placeholder: "adeola-dye-works",
-    inputMode: "text",
-    name: "shop",
-    start: <InputGroupText>https://</InputGroupText>,
-    end: <InputGroupText>.example.com</InputGroupText>,
-  },
-};
-
-/** `attached` fills each addon, so it reads as a box joined to the input. */
-export const Attached: Story = {
-  args: { ...TextAddons.args, attached: true },
-};
-
 /** A button after the input, such as one that copies its value. */
 export const WithButton: Story = {
   args: {
@@ -154,31 +201,22 @@ export const WithButton: Story = {
   },
 };
 
-/** The select at the reading start, for a phone number's dial code. */
-export const SelectAtStart: Story = {
-  args: {
-    label: "Phone number",
-    placeholder: "555 0100",
-    inputMode: "tel",
-    name: "phone",
-    end: undefined,
-    start: (
-      <InputGroupSelect
-        aria-label="Dial code"
-        name="dial"
-        options={DIAL_CODES}
-        defaultValue="+234"
-      />
-    ),
-  },
-};
-
-/** A hint under the frame, read with the input and with the select. */
+/** A hint under the field, read with the input and with a list inside it. */
 export const WithDescription: Story = {
   args: { description: "Before delivery to the market." },
 };
 
-/** An error marks the input and the select invalid and draws the frame in danger. */
+/** Named by `aria-label` when the row has no room for a visible label. */
+export const WithoutAVisibleLabel: Story = {
+  args: { label: undefined, "aria-label": "Price" },
+};
+
+/** Required: an asterisk after the label, and the browser's own check on the input. */
+export const Required: Story = {
+  args: { required: true },
+};
+
+/** The error marks the input and the list inside it, and turns the border red. */
 export const WithError: Story = {
   args: { ...SelectAtEnd.args, error: "Enter a price above zero." },
   play: async ({ canvasElement }) => {
@@ -208,31 +246,9 @@ export const Disabled: Story = {
   },
 };
 
-/** Required: an asterisk after the label, and the browser's own check on the input. */
-export const Required: Story = {
-  args: { required: true },
-};
-
-/** Every size, each lined up with an Input or Button of the same size. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
-      {SIZES.map((size) => (
-        <InputGroup
-          {...args}
-          key={size}
-          size={size}
-          label={`Price, ${size}`}
-          name={`price-${size}`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Named by `aria-label` when the row has no room for a visible label. */
-export const NamedByAriaLabel: Story = {
-  args: { label: undefined, "aria-label": "Price" },
+/** `className` styles the input inside the frame. */
+export const CustomClasses: Story = {
+  args: { className: "text-end tabular-nums" },
 };
 
 /** Tab reaches the input, then each part inside the frame, in reading order. */
@@ -266,44 +282,8 @@ export const KeyboardReachesEachPart: Story = {
   },
 };
 
-/** A form submits the input's value and the select's, each under its own name. */
-export const SubmitsBothWithAForm: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...SelectAtEnd.args },
-  render: (args) => (
-    <form aria-label="Pricing" onSubmit={(event) => event.preventDefault()}>
-      <InputGroup {...args} />
-      <button type="submit">Save</button>
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(canvas.getByRole("textbox", { name: "Price" }), "750");
-    const form = canvasElement.querySelector("form")!;
-    const data = new FormData(form);
-    await expect(data.get("price")).toBe("750");
-    await expect(data.get("currency")).toBe("NGN");
-    await expect(data.get("unknown")).toBeNull();
-  },
-};
-
-/** A disabled group with no label still dims its frame, so the whole field reads as off. */
-export const DisabledWithoutALabelDims: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { label: undefined, "aria-label": "Price", disabled: true },
-  play: async ({ canvasElement }) => {
-    const frame = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="input-group-frame"]',
-    );
-    await expect(frame).not.toBeNull();
-    await expect(
-      Number(getComputedStyle(frame as HTMLElement).opacity),
-    ).toBeLessThan(1);
-  },
-};
-
 /** The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it. */
-export const InvalidFromTheAttribute: Story = {
+export const StatesInvalidFollowsTheAttribute: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -325,6 +305,42 @@ export const InvalidFromTheAttribute: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="input-group-error"]'),
     ).toBeNull();
+  },
+};
+
+/** A disabled group with no label still dims its frame, so the whole field reads as off. */
+export const StatesDisabledDimsWithoutALabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Price", disabled: true },
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="input-group-frame"]',
+    );
+    await expect(frame).not.toBeNull();
+    await expect(
+      Number(getComputedStyle(frame as HTMLElement).opacity),
+    ).toBeLessThan(1);
+  },
+};
+
+/** A form submits the input's value and the select's, each under its own name. */
+export const FormsSendBothValues: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...SelectAtEnd.args },
+  render: (args) => (
+    <form aria-label="Pricing" onSubmit={(event) => event.preventDefault()}>
+      <InputGroup {...args} />
+      <button type="submit">Save</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Price" }), "750");
+    const form = canvasElement.querySelector("form")!;
+    const data = new FormData(form);
+    await expect(data.get("price")).toBe("750");
+    await expect(data.get("currency")).toBe("NGN");
+    await expect(data.get("unknown")).toBeNull();
   },
 };
 

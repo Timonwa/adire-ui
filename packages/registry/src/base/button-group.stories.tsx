@@ -55,8 +55,13 @@ export const Vertical: Story = {
   args: { orientation: "vertical", attached: true },
 };
 
+/** `className` styles the group, here with more space between the buttons. */
+export const CustomClasses: Story = {
+  args: { className: "gap-6" },
+};
+
 /** It's a named group, and each button keeps its own Tab stop. */
-export const NamedGroupOfTabStops: Story = {
+export const KeyboardStopsAtEachButton: Story = {
   tags: ["behavior", "!autodocs"],
   args: { attached: true },
   play: async ({ canvasElement }) => {
@@ -72,7 +77,7 @@ export const NamedGroupOfTabStops: Story = {
 };
 
 /** Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons. */
-export const AttachedSharesCorners: Story = {
+export const LayoutAttachedButtonsShareCorners: Story = {
   tags: ["behavior", "!autodocs"],
   args: { attached: true },
   play: async ({ canvasElement }) => {

@@ -104,52 +104,28 @@ export const Default: Story = {
   },
 };
 
-/** Translate or reword the count without replacing the component. */
-export const CustomRemainingLabel: Story = {
-  args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("and 3 others")).toBeInTheDocument();
-  },
-};
-
-/** Fewer people than maxVisible, so there is no count to show. */
-export const FewerThanMaxVisible: Story = {
-  args: { people: PEOPLE.slice(0, 3) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Attendees" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
-/** One person still renders as a group, so a list that grows does not change component. */
-export const SinglePerson: Story = {
-  args: { people: PEOPLE.slice(0, 1) },
-};
-
-/**
- * On a card the ring has to match that surface, not the page. Otherwise the cut-out is
- * a visible halo in the wrong color.
- */
-export const OnACard: Story = {
-  args: { ringClassName: "ring-card-bg" },
+/** Each tone, for the people with no photo. With `auto`, each name keeps its own color. */
+export const Tones: Story = {
+  args: { people: PEOPLE.filter((person) => !person.src) },
   render: (args) => (
-    <Card size="lg">
-      <CardTitle headingLevel={3}>Saturday workshop</CardTitle>
-      <CardDescription>Six places taken, two left.</CardDescription>
-      <AvatarGroup {...args} />
-    </Card>
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {AVATAR_TONES.map((tone) => (
+        <div key={tone} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{tone}</p>
+          <AvatarGroup {...args} tone={tone} label={`Attendees in ${tone}`} />
+        </div>
+      ))}
+    </div>
   ),
 };
 
-/** Every avatar and the overflow chip scale as one, and the overlap scales with them. */
+/** Each size sets the faces, the count and the overlap together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {SIZES.map((size) => (
         <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
+          <p className="font-semibold text-muted">{size}</p>
           <AvatarGroup {...args} size={size} label={`Attendees at ${size}`} />
         </div>
       ))}
@@ -157,13 +133,13 @@ export const Sizes: Story = {
   ),
 };
 
-/** Rounding of every avatar in the stack; full is the shape a stack usually takes. */
+/** The corners of every face, from square to round. */
 export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {RADIUS_STEPS.map((radius) => (
         <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">radius={radius}</p>
+          <p className="font-semibold text-muted">{radius}</p>
           <AvatarGroup
             {...args}
             radius={radius}
@@ -175,44 +151,59 @@ export const Radii: Story = {
   ),
 };
 
-/** Initials-only members take a tone. With auto, each name keeps its own color. */
-export const Tones: Story = {
-  args: { people: PEOPLE.filter((person) => !person.src) },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {(
-        [
-          "auto",
-          "primary",
-          "secondary",
-          "neutral",
-          "success",
-          "warning",
-          "danger",
-          "info",
-        ] as const
-      ).map((tone) => (
-        <div key={tone} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">tone={tone}</p>
-          <AvatarGroup {...args} tone={tone} label={`Attendees in ${tone}`} />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** `total` counts everyone, when `people` is only the first page from your server. */
-export const TotalFromTheServer: Story = {
-  args: { total: 48 },
+/** `remainingLabel` rewrites the count, such as in another language. */
+export const WithYourOwnCountWords: Story = {
+  args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("and 3 others")).toBeInTheDocument();
+  },
 };
 
 /** The hidden names on the count, as a tooltip on hover and in the words screen readers hear. */
-export const RemainingNames: Story = {
+export const WithRemainingNames: Story = {
   args: { showRemainingNames: true },
 };
 
+/** `total` counts everyone, when `people` is only the first page from your server. */
+export const WithATotal: Story = {
+  args: { total: 48 },
+};
+
+/** Everyone fits, so there's no count. */
+export const FewerThanMaxVisible: Story = {
+  args: { people: PEOPLE.slice(0, 3) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Attendees" });
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
+/** One person, for a list that grows. */
+export const SinglePerson: Story = {
+  args: { people: PEOPLE.slice(0, 1) },
+};
+
+/** `ringClassName` matches the ring to what's behind the faces, here a card. */
+export const OnACard: Story = {
+  args: { ringClassName: "ring-card-bg" },
+  render: (args) => (
+    <Card size="lg">
+      <CardTitle headingLevel={3}>Saturday workshop</CardTitle>
+      <CardDescription>Six places taken, two left.</CardDescription>
+      <AvatarGroup {...args} />
+    </Card>
+  ),
+};
+
+/** `className` styles the list of faces. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-full bg-bg-subtle p-2" },
+};
+
 /** Every visible name is announced: the overlap is decoration, not a cost. */
-export const NamesAreAnnounced: Story = {
+export const NamesReadEveryoneShown: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -226,7 +217,7 @@ export const NamesAreAnnounced: Story = {
  * The circle showing "+2" is announced as "2 more": a plus sign read aloud is
  * punctuation, and the number of people left out is information.
  */
-export const RemainingCountIsLabeled: Story = {
+export const NamesSayHowManyMore: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -234,20 +225,8 @@ export const RemainingCountIsLabeled: Story = {
   },
 };
 
-/** `total` counts everyone past the faces, not just the people passed in. */
-export const TotalSetsTheCount: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { total: 48 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("+44")).toBeInTheDocument();
-    await expect(canvas.getByText("44 more")).toBeInTheDocument();
-    await expect(canvas.queryByText("+2")).toBeNull();
-  },
-};
-
 /** With `showRemainingNames`, the count names the hidden people; without it, it doesn't. */
-export const CountNamesTheHidden: Story = {
+export const NamesListTheHiddenPeople: Story = {
   tags: ["behavior", "!autodocs"],
   args: { showRemainingNames: true },
   play: async ({ canvasElement }) => {
@@ -265,8 +244,20 @@ export const CountNamesTheHidden: Story = {
   },
 };
 
+/** `total` counts everyone past the faces, not just the people passed in. */
+export const StatesTotalSetsTheCount: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { total: 48 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("+44")).toBeInTheDocument();
+    await expect(canvas.getByText("44 more")).toBeInTheDocument();
+    await expect(canvas.queryByText("+2")).toBeNull();
+  },
+};
+
 /** A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last. */
-export const NegativeMaxShowsNone: Story = {
+export const StatesNegativeMaxShowsNone: Story = {
   tags: ["behavior", "!autodocs"],
   args: { maxVisible: -1 },
   play: async ({ canvasElement }) => {

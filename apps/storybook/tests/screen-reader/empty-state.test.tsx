@@ -5,12 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/empty-state.stories";
 import { cleanup, render } from "./render";
 
-const {
-  Default,
-  WithAction,
-  TitleInThePageOutline,
-  AnnouncedWhenItReplacesContent,
-} = composeStories(stories);
+const { Default, WithActions, TitleAsHeading, AnnouncedPolitely } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -45,7 +41,7 @@ it("reads the title and description in order", async () => {
 });
 
 it("reads the actions after the words", async () => {
-  await expect(readStory(<WithAction />)).resolves.toEqual([
+  await expect(readStory(<WithActions />)).resolves.toEqual([
     "paragraph",
     "Nothing to show yet",
     "end of paragraph",
@@ -58,7 +54,7 @@ it("reads the actions after the words", async () => {
 });
 
 it("reads a title given a level as a heading", async () => {
-  await expect(readStory(<TitleInThePageOutline />)).resolves.toEqual([
+  await expect(readStory(<TitleAsHeading />)).resolves.toEqual([
     "heading, Nothing to show yet, level 3",
     "paragraph",
     "Anything added will appear here.",
@@ -67,7 +63,7 @@ it("reads a title given a level as a heading", async () => {
 });
 
 it("reads only the words as the status when it announces", async () => {
-  await expect(readStory(<AnnouncedWhenItReplacesContent />)).resolves.toEqual([
+  await expect(readStory(<AnnouncedPolitely />)).resolves.toEqual([
     "status",
     "paragraph",
     "Nothing to show yet",

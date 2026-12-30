@@ -61,148 +61,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What the component ships: an icon and wording, with nothing of your own. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
-    /* Plain text by default: no heading is added to the page outline. */
-    await expect(canvas.queryByRole("heading")).toBeNull();
-  },
-};
-
-/**
- * Name what is missing and match the icon to it, since the shipped wording and inbox
- * can't know your domain. Any Lucide path works; the badge sets its tone and size.
- */
-export const CustomMessageAndIcon: Story = {
-  args: {
-    title: "No matches",
-    description: "Try a shorter search, or clear the filters.",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m21 21-4.34-4.34" />
-        <circle cx="11" cy="11" r="8" />
-      </svg>
-    ),
-  },
-};
-
-/** Give the reader the one action that fills the emptiness. */
-export const WithAction: Story = {
-  args: {
-    actions: (
-      <>
-        <Button>Add item</Button>
-        <Button variant="ghost" tone="neutral">
-          Import
-        </Button>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Add item" }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * `headingLevel` puts the title in the page outline, the list of headings a
- * screen-reader user jumps between. Set it when the panel *is* the page or the
- * section, with nothing else heading it: an empty inbox route, a whole dashboard
- * tile. Leave it off inside a section that already has a heading, or every empty
- * list in a dashboard adds another "Nothing to show yet" to that outline.
- */
-export const TitleInThePageOutline: Story = {
-  args: { headingLevel: 3 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Nothing to show yet" }),
-    ).toBeVisible();
-  },
-};
-
-/** Without the badge, for an empty region small enough that an icon would crowd it. */
-export const WithoutBadge: Story = {
-  args: { icon: false },
-};
-
-/**
- * A bordered box, so the empty region still reads as the shape of the thing that will
- * fill it.
- */
-export const Outlined: Story = {
-  args: { variant: "outline" },
-};
-
-/** A dashed box reads as a placeholder waiting to be filled. */
-export const DashedBox: Story = {
-  args: { variant: "dashed" },
-};
-
-/**
- * Set `live` when the panel replaces content after a fetch, so the reader hears
- * that the search returned nothing.
- */
-export const AnnouncedWhenItReplacesContent: Story = {
-  args: { live: "polite" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Nothing to show yet",
-    );
-  },
-};
-
-/** Icon, text and padding together. Match the region the panel is standing in for. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
-          <EmptyState {...args} size={size} variant="outline" />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** Rounding of the box, so a panel matches the card or table it stands in for. */
-export const Radii: Story = {
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
-      }}
-    >
-      {RADIUS_STEPS.map((radius) => (
-        <EmptyState
-          {...args}
-          key={radius}
-          radius={radius}
-          variant="outline"
-          title={`radius=${radius}`}
-          description={undefined}
-        />
-      ))}
-    </div>
-  ),
-};
-
 /* Records every change under `root` from now on. A region whose text changed after it
    was inserted got its words late, as screen readers need; one inserted already full
    shows no change inside it. */
@@ -240,11 +98,153 @@ function SearchesOnPress() {
   );
 }
 
+/** An icon and words of its own, before you add yours. */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
+    /* Plain text by default: no heading is added to the page outline. */
+    await expect(canvas.queryByRole("heading")).toBeNull();
+  },
+};
+
+/** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {STATE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <EmptyState {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the icon, the text and the padding together. Match the space the panel fills. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <EmptyState {...args} size={size} variant="outline" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the box, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div
+      style={{
+        display: "grid",
+        gap: "1rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
+      }}
+    >
+      {RADIUS_STEPS.map((radius) => (
+        <EmptyState
+          {...args}
+          key={radius}
+          radius={radius}
+          variant="outline"
+          title={radius}
+          description={undefined}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Say what's missing, with an icon to match. */
+export const WithYourOwnWordsAndIcon: Story = {
+  args: {
+    title: "No matches",
+    description: "Try a shorter search, or clear the filters.",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </svg>
+    ),
+  },
+};
+
+/** The one action that fills the space, and a lesser one beside it. */
+export const WithActions: Story = {
+  args: {
+    actions: (
+      <>
+        <Button>Add item</Button>
+        <Button variant="ghost" tone="neutral">
+          Import
+        </Button>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Add item" }),
+    ).toBeVisible();
+  },
+};
+
+/** `icon={false}` drops the icon, for a space too small for one. */
+export const WithoutIcon: Story = {
+  args: { icon: false },
+};
+
+/**
+ * `headingLevel` makes the title a real heading. Set it when the panel is the whole page
+ * or section, and leave it out under a heading that's already there.
+ */
+export const TitleAsHeading: Story = {
+  args: { headingLevel: 3 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Nothing to show yet" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * `live` reads the panel aloud when it takes the place of something, such as a search
+ * that found nothing.
+ */
+export const AnnouncedPolitely: Story = {
+  args: { live: "polite" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Nothing to show yet",
+    );
+  },
+};
+
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { className: "mx-auto max-w-md bg-bg-subtle" },
+};
+
 /**
  * An announcing panel mounts its status empty and its words arrive one commit later, so
  * screen readers announce them; its actions stay out of the region.
  */
-export const WordsArriveAfterTheRegion: Story = {
+export const AnnouncementsWordsArriveAfterTheRegion: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <SearchesOnPress />,
   play: async ({ canvasElement }) => {

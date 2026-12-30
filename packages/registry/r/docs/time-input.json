@@ -144,13 +144,25 @@
       ]
     }
   ],
-  "setup": "import { TimeInput } from \"@/ui/base/time-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { TimeInput } from \"@/ui/base/time-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A time field with its label, empty at first.",
       "code": "<TimeInput label=\"Rinse time\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <TimeInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <TimeInput key={size} label={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithARange",
@@ -165,16 +177,10 @@
       "code": "<TimeInput label=\"Rinse time\" step={1} defaultValue=\"09:30:15\" />"
     },
     {
-      "name": "WithAnError",
+      "name": "WithError",
       "kind": "example",
       "description": "An error under the field, which marks it invalid.",
       "code": "<TimeInput label=\"Rinse time\" error=\"Choose a time after the dye has set.\" />"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <TimeInput key={size} label={`Rinse time, ${size}`} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
@@ -183,17 +189,23 @@
       "code": "<TimeInput label=\"Rinse time\" disabled defaultValue=\"09:30\" />"
     },
     {
-      "name": "ReportsTheTime",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
+      "code": "<TimeInput\n  label=\"Rinse time\"\n  className=\"shadow-2\"\n  wrapperClassName=\"max-w-xs\"\n/>"
+    },
+    {
+      "name": "ActionsReportTheTime",
       "kind": "behavior",
       "description": "The field is a native time input named by its label, and reports the time as 24-hour `HH:mm`."
     },
     {
-      "name": "KeepsToTheRange",
+      "name": "FormsKeepToTheRange",
       "kind": "behavior",
       "description": "A time before `min` fails the browser's own check, and one inside the range passes."
     },
     {
-      "name": "SubmitsTheTime",
+      "name": "FormsSendTheTime",
       "kind": "behavior",
       "description": "The time submits under its `name` as 24-hour `HH:mm`."
     }

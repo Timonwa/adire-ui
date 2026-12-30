@@ -103,7 +103,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The default: worded Previous and Next around the summary, in a nav landmark. */
+/** Previous and Next, with the page you're on between them. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -118,7 +118,111 @@ export const Default: Story = {
   },
 };
 
-/** The edges are dead ends, so previous and next are disabled there. */
+/** Each look: words, small arrows around the page, page numbers, or arrows to both ends as well. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
+      {PAGINATION_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            variant={variant}
+            label={`Pagination, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the controls' height and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            size={size}
+            label={`Pagination, ${size}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of each control, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            radius={radius}
+            label={`Pagination, ${radius}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `hideSummary` leaves the two buttons alone, for a bar that already says which page this is. */
+export const WithoutSummary: Story = {
+  args: { hideSummary: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toBeVisible();
+  },
+};
+
+/** `variant="numbers"` with few enough pages to show them all. */
+export const NumbersEveryPageFits: Story = {
+  args: { variant: "numbers", page: 2, pageCount: 5 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation");
+    await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
+  },
+};
+
+/**
+ * With many pages, the first, the last and the ones around you show, and dots stand for
+ * the rest.
+ */
+export const NumbersWithManyPages: Story = {
+  args: { variant: "numbers", page: 50, pageCount: 100 },
+};
+
+/** `siblingCount` shows more pages on each side of the one you're on. */
+export const NumbersWithMoreNeighbors: Story = {
+  args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
+};
+
+/** `showEdges` adds buttons to the first and last pages. */
+export const NumbersWithEdges: Story = {
+  args: { variant: "numbers", showEdges: true },
+};
+
+/** With `href`, each page is a real link, so it can be bookmarked or opened in a new tab. */
+export const RealLinks: Story = {
+  args: { href: (page: number) => `?page=${page}`, onPageChange: undefined },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("link", { name: "Next page" });
+    await expect(next).toHaveAttribute("href", "?page=5");
+  },
+};
+
+/** Nothing comes before the first page, so Previous is off. */
 export const FirstPage: Story = {
   args: { page: 1 },
   play: async ({ args, canvasElement }) => {
@@ -133,7 +237,7 @@ export const FirstPage: Story = {
   },
 };
 
-/** At the end, next is disabled: a dead end that still reports itself. */
+/** Nothing comes after the last page, so Next is off. */
 export const LastPage: Story = {
   args: { page: 20 },
   play: async ({ canvasElement }) => {
@@ -144,21 +248,13 @@ export const LastPage: Story = {
   },
 };
 
-/**
- * With `href`, pages become real links: bookmarkable, crawlable, and openable in a
- * new tab. Point `linkAs` at your router's link to keep navigation client-side.
- */
-export const RealLinks: Story = {
-  args: { href: (page: number) => `?page=${page}`, onPageChange: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const next = canvas.getByRole("link", { name: "Next page" });
-    await expect(next).toHaveAttribute("href", "?page=5");
-  },
+/** Every control turned off, such as while the next page loads. */
+export const Disabled: Story = {
+  args: { variant: "numbers", disabled: true },
 };
 
-/** The component paginates nothing. It reports the page asked for. */
-export const DrivenByState: Story = {
+/** The app keeps the page and picks the items. Pagination only says which page was asked for. */
+export const KeptByTheApp: Story = {
   render: function Render(args) {
     const [page, setPage] = useState(1);
     const rows = Array.from(
@@ -187,80 +283,14 @@ export const DrivenByState: Story = {
   },
 };
 
-/**
- * Control height and text together, on the dense ladder so the bar stays subordinate
- * to the data.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {SIZES.map((size) => (
-        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
-          <Pagination
-            {...(args as ButtonMode)}
-            size={size}
-            label={`Pagination ${size}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
+/** `className` styles the whole bar. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
 };
 
-/** Rounding of each control; `full` suits a bar, `none` suits a control flush in a table. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">radius={radius}</p>
-          <Pagination
-            {...(args as ButtonMode)}
-            radius={radius}
-            label={`Pagination ${radius}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Without the summary, the worded shape is two buttons and nothing between them, for a
- * bar that already says which page you are on, which is how the table and grid use it.
- */
-export const WithoutSummary: Story = {
-  args: { hideSummary: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toBeVisible();
-  },
-};
-
-/** Every shape together, at one width, so the choice is a comparison. */
-export const Shapes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
-      {PAGINATION_VARIANTS.map((variant) => (
-        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">variant={variant}</p>
-          <Pagination
-            {...(args as ButtonMode)}
-            variant={variant}
-            label={`Pagination ${variant}`}
-          />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** Chevrons around a summary: the same idea as worded, in less room. */
-export const SummaryShape: Story = {
+/** The `summary` look says which page this is, and offers no page numbers. */
+export const NamesThePageBetweenTheArrows: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "summary" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -271,35 +301,9 @@ export const SummaryShape: Story = {
   },
 };
 
-/** Every page is shown while they fit. No ellipsis appears until one is needed. */
-export const NumbersEveryPageFits: Story = {
-  args: { variant: "numbers", page: 2, pageCount: 5 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation");
-    await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
-  },
-};
-
-/**
- * Numbered pages: every page in one click, at the cost of the room they take and
- * the page count the server has to produce. A long run keeps the first and last
- * pages reachable and elides the rest, so the control never grows past its container.
- */
-export const NumbersLongRunIsElided: Story = {
-  args: { variant: "numbers", page: 50, pageCount: 100 },
-};
-
-/** More neighbors around the current page, for a wide container. */
-export const NumbersMoreSiblings: Story = {
-  args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
-};
-
-/**
- * First and last as double chevrons outside the steps, around the summary, for a long
- * list where the ends matter more than any page between.
- */
-export const EdgesShape: Story = {
+/** In the `edges` look, the outer arrows go to the first and last pages. */
+export const ActionsJumpToTheEnds: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "edges" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -310,38 +314,11 @@ export const EdgesShape: Story = {
   },
 };
 
-/** At an end, the control for that end is a dead end too. */
-export const EdgesAtTheStart: Story = {
-  args: { variant: "edges", page: 1 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "First page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("button", { name: "Previous page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("button", { name: "Last page" }),
-    ).toBeVisible();
-  },
-};
-
-/** First and last controls with the numbers, for a long list read from either end. */
-export const NumbersWithEdges: Story = {
-  args: { variant: "numbers", showEdges: true },
-};
-
-/** Every control turned off, such as while the next page loads. */
-export const Disabled: Story = {
-  args: { variant: "numbers", disabled: true },
-};
-
 /**
  * Every page control is reachable by Tab in reading order, and fires on Enter. A dead
  * edge keeps its tab stop, says it is unavailable, and does nothing when pressed.
  */
-export const KeyboardNavigates: Story = {
+export const KeyboardReachesEveryControl: Story = {
   tags: ["behavior", "!autodocs"],
   args: { page: 1, onPageChange: fn() },
   play: async ({ args, canvasElement }) => {
@@ -394,11 +371,29 @@ export const FocusStaysOnTheLastPage: Story = {
   },
 };
 
+/** On the first page, the way to the start is off as well as Previous. */
+export const StatesEdgesAreOffAtTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "edges", page: 1 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "First page" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      canvas.getByRole("button", { name: "Previous page" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      canvas.getByRole("button", { name: "Last page" }),
+    ).toBeVisible();
+  },
+};
+
 /**
  * The current page is marked for a screen reader and drawn apart from the rest in
  * every mode; forced colors drops the fill, so it takes the system selection there.
  */
-export const CurrentPageStandsApart: Story = {
+export const StatesCurrentPageStandsApart: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "numbers", page: 3, pageCount: 5 },
   play: async ({ canvasElement }) => {
@@ -427,11 +422,35 @@ export const CurrentPageStandsApart: Story = {
   },
 };
 
+/** A turned-off control stays focusable, says it's unavailable and reports no page. */
+export const StatesDisabledGoesNowhere: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "numbers", page: 3, pageCount: 5, disabled: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("button", { name: "Next page" });
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(next);
+    await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+  },
+};
+
+/** With no pages, nothing renders, rather than "Page 1 of 0". */
+export const StatesNoPagesShowNothing: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { pageCount: 0, page: 1 },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("navigation")).toBeNull();
+    await expect(canvasElement.textContent).not.toContain("of 0");
+  },
+};
+
 /**
  * Even at the smallest size and density, neighboring pages are 24px apart center to
  * center, which meets the spacing exception for a control under 24px.
  */
-export const PagesAreSpacedForPointers: Story = {
+export const LayoutPagesAreSpacedForPointers: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "numbers", page: 3, pageCount: 5, size: "xs" },
   play: async ({ canvasElement }) => {
@@ -447,30 +466,6 @@ export const PagesAreSpacedForPointers: Story = {
       );
       await expect(centers).toBeGreaterThanOrEqual(24);
     }
-  },
-};
-
-/** With no pages, nothing renders, rather than "Page 1 of 0". */
-export const NoPagesRendersNothing: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { pageCount: 0, page: 1 },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByRole("navigation")).toBeNull();
-    await expect(canvasElement.textContent).not.toContain("of 0");
-  },
-};
-
-/** A turned-off control stays focusable, says it's unavailable and reports no page. */
-export const DisabledGoesNowhere: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "numbers", page: 3, pageCount: 5, disabled: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const next = canvas.getByRole("button", { name: "Next page" });
-    await expect(next).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(next);
-    await userEvent.click(canvas.getByRole("button", { name: "Go to page 4" }));
-    await expect(args.onPageChange).not.toHaveBeenCalled();
   },
 };
 

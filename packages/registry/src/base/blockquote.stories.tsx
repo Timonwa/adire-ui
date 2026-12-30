@@ -34,13 +34,36 @@ type Story = StoryObj<typeof meta>;
 /** A quotation set apart from the text around it. */
 export const Default: Story = {};
 
+/** Each look: a line at the start, or a tinted box. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {BLOCKQUOTE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Blockquote {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 /** With `attribution`, who said it shows under the quote, in a figure. */
 export const WithAttribution: Story = {
   args: { attribution: "Adeola Lawal, dyer at the night market" },
 };
 
+/** `className` styles the quote, and `wrapperClassName` the figure around it and its attribution. */
+export const CustomClasses: Story = {
+  args: {
+    attribution: "Adeola Lawal, dyer at the night market",
+    className: "italic",
+    wrapperClassName: "max-w-sm",
+  },
+};
+
 /** The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote. */
-export const AttributionCaptionsTheQuote: Story = {
+export const NamesTheQuoteWithItsAttribution: Story = {
   tags: ["behavior", "!autodocs"],
   args: { attribution: "Adeola Lawal" },
   play: async ({ canvasElement }) => {
@@ -52,7 +75,7 @@ export const AttributionCaptionsTheQuote: Story = {
 };
 
 /** Without an attribution there's no figure, only the quote. */
-export const NoFigureWithoutAttribution: Story = {
+export const LayoutNoFigureWithoutAttribution: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole("figure")).toBeNull();

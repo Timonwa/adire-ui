@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/tour.stories";
 import { cleanup, render } from "./render";
 
-const { Open } = composeStories(stories);
+const { OpenAtFirst } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the step as a dialog named by its title and described by its text", async () => {
-  const container = await render(<Open />);
+  const container = await render(<OpenAtFirst />);
   const panel = container.querySelector('[data-slot="tour"]');
   if (!(panel instanceof HTMLElement)) throw new Error("no tour panel");
   await virtual.start({ container: panel });

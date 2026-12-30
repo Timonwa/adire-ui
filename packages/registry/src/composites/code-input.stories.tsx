@@ -65,39 +65,16 @@ type Story = StoryObj<typeof meta>;
 /** Six boxes for a code sent by text message. */
 export const Default: Story = {};
 
-/** A hint under the boxes, such as where the code was sent. */
-export const WithADescription: Story = {
-  args: { description: "We sent a code to the number ending in 4821." },
-};
-
-/** An error under the boxes, which marks every box invalid. */
-export const WithAnError: Story = {
-  args: {
-    defaultValue: "482193",
-    error: "That code has expired. Ask for a new one.",
-  },
-};
-
-/** A four-digit PIN, each digit shown as a dot. */
-export const MaskedPin: Story = {
-  args: { label: "Stall PIN", length: 4, mask: true, defaultValue: "73" },
-};
-
-/** Letters and digits, for a code such as a pickup reference. */
-export const Alphanumeric: Story = {
-  args: { label: "Pickup reference", type: "alphanumeric", length: 5 },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {SIZES.map((size) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
         <CodeInput
-          key={size}
           {...args}
-          label={`Verification code, ${size}`}
-          size={size}
+          key={variant}
+          variant={variant}
+          label={variant}
           length={4}
         />
       ))}
@@ -105,13 +82,52 @@ export const Sizes: Story = {
   ),
 };
 
+/** Each size sets the boxes and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {SIZES.map((size) => (
+        <CodeInput key={size} {...args} label={size} size={size} length={4} />
+      ))}
+    </div>
+  ),
+};
+
+/** Letters and digits, for a code such as a pickup reference. */
+export const Alphanumeric: Story = {
+  args: { label: "Pickup reference", type: "alphanumeric", length: 5 },
+};
+
+/** A four-digit PIN, each digit shown as a dot. */
+export const MaskedPin: Story = {
+  args: { label: "Stall PIN", length: 4, mask: true, defaultValue: "73" },
+};
+
+/** A hint under the boxes, such as where the code was sent. */
+export const WithDescription: Story = {
+  args: { description: "We sent a code to the number ending in 4821." },
+};
+
+/** An error under the boxes, which marks every box invalid. */
+export const WithError: Story = {
+  args: {
+    defaultValue: "482193",
+    error: "That code has expired. Ask for a new one.",
+  },
+};
+
 /** Boxes the reader can't change. */
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "4821" },
 };
 
+/** `className` styles the box around the label, the boxes and the hints. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+};
+
 /** Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once. */
-export const TypingAdvancesAndCompletes: Story = {
+export const ActionsTypingAdvancesAndReportsTheCode: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -133,8 +149,24 @@ export const TypingAdvancesAndCompletes: Story = {
   },
 };
 
+/** A pasted code spreads across the boxes, dropping spaces and dashes. */
+export const ActionsPasteFillsEveryBox: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("textbox", { name: "Character 1 of 6" }),
+    );
+    await userEvent.paste("482-193");
+    await expect(args.onComplete).toHaveBeenCalledWith("482193");
+    await expect(
+      canvas.getByRole("textbox", { name: "Character 6 of 6" }),
+    ).toHaveValue("3");
+  },
+};
+
 /** Backspace in an empty box clears the one before and moves back to it. */
-export const BackspaceWalksBack: Story = {
+export const KeyboardBackspaceWalksBack: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultValue: "482" },
   play: async ({ args, canvasElement }) => {
@@ -165,24 +197,8 @@ export const FocusGoesToTheFirstEmptyBox: Story = {
   },
 };
 
-/** A pasted code spreads across the boxes, dropping spaces and dashes. */
-export const PasteFillsEveryBox: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("textbox", { name: "Character 1 of 6" }),
-    );
-    await userEvent.paste("482-193");
-    await expect(args.onComplete).toHaveBeenCalledWith("482193");
-    await expect(
-      canvas.getByRole("textbox", { name: "Character 6 of 6" }),
-    ).toHaveValue("3");
-  },
-};
-
 /** The whole code submits under `name`. */
-export const SubmitsTheCode: Story = {
+export const FormsSendTheCode: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

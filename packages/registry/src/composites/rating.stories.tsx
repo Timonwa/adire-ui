@@ -51,12 +51,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Five stars with three chosen. */
+/** Five stars to choose from. */
 export const Default: Story = {};
 
-/** Stars filled at first, when you don't keep the value yourself. */
-export const RatedAtFirst: Story = {
-  args: { defaultValue: 3 },
+/** Each size of the stars. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Rating key={size} {...args} label={size} showLabel size={size} />
+      ))}
+    </div>
+  ),
 };
 
 /** The label shown above the stars. */
@@ -64,25 +70,14 @@ export const WithLabel: Story = {
   args: { showLabel: true },
 };
 
+/** `defaultValue` fills the first stars. */
+export const RatedAtFirst: Story = {
+  args: { defaultValue: 3 },
+};
+
 /** A review's average, read-only, filled to a fraction and named in words. */
 export const ReadOnly: Story = {
   args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <Rating
-          key={size}
-          {...args}
-          label={`Rate the cloth, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** Stars the reader can't change. */
@@ -90,8 +85,26 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
+/** `className` styles the group, here as a tinted box. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+};
+
+/** Read-only, the stars are one picture named by the value, with no radios to change. */
+export const NamesReadOnlyStarsAsOnePicture: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("img", { name: "4.5 out of 5 stars" }),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByRole("radio")).toBeNull();
+  },
+};
+
 /** Each star is a radio named by its count in a group named by the label, and a click chooses it. */
-export const ClickingAStarRates: Story = {
+export const ActionsPressingAStarRates: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...RatedAtFirst.args },
   play: async ({ args, canvasElement }) => {
@@ -109,25 +122,8 @@ export const ClickingAStarRates: Story = {
   },
 };
 
-/** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
-export const ArrowsMoveTheRating: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...RatedAtFirst.args },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("radio", { name: "3 stars" })).toHaveFocus();
-    /* Down moves to the next radio in every browser and direction; browsers differ on
-       whether left and right swap in right to left, so the story doesn't rely on them. */
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(4);
-    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(2);
-  },
-};
-
 /** With `clearable`, choosing the chosen star clears the rating; without it, nothing changes. */
-export const ChoosingAgainClears: Story = {
+export const ActionsChoosingAgainClears: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...RatedAtFirst.args },
   render: (args) => (
@@ -150,21 +146,25 @@ export const ChoosingAgainClears: Story = {
   },
 };
 
-/** Read-only, the stars are one picture named by the value, with no radios to change. */
-export const ReadOnlyIsAPicture: Story = {
+/** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
+export const KeyboardMovesTheRating: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
-  play: async ({ canvasElement }) => {
+  args: { ...RatedAtFirst.args },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("img", { name: "4.5 out of 5 stars" }),
-    ).toBeInTheDocument();
-    await expect(canvas.queryByRole("radio")).toBeNull();
+    await userEvent.tab();
+    await expect(canvas.getByRole("radio", { name: "3 stars" })).toHaveFocus();
+    /* Down moves to the next radio in every browser and direction; browsers differ on
+       whether left and right swap in right to left, so the story doesn't rely on them. */
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(4);
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(2);
   },
 };
 
 /** The chosen rating submits under `name` from its radio. */
-export const SubmitsTheRating: Story = {
+export const FormsSendTheRating: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

@@ -43,8 +43,13 @@ export const KeySymbol: Story = {
   args: { children: "⌘", label: "Command" },
 };
 
+/** `className` styles the key, here larger. */
+export const CustomClasses: Story = {
+  args: { className: "px-3 py-1 text-base" },
+};
+
 /** With `label`, the symbol is hidden from screen readers and the label is read in its place. */
-export const LabelReplacesTheSymbol: Story = {
+export const NamesReplaceTheSymbolWithItsLabel: Story = {
   tags: ["behavior", "!autodocs"],
   args: { children: "⌘", label: "Command" },
   play: async ({ canvasElement }) => {
@@ -59,7 +64,7 @@ export const LabelReplacesTheSymbol: Story = {
 };
 
 /** Without `label`, the key's text is read as it is, with nothing hidden. */
-export const TextIsReadAsIs: Story = {
+export const NamesReadTheTextAsItIs: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const kbd = canvasElement.querySelector('[data-slot="kbd"]');
@@ -69,7 +74,7 @@ export const TextIsReadAsIs: Story = {
 };
 
 /** In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't. */
-export const ShortcutDrawsOnlyTheKeys: Story = {
+export const LayoutShortcutDrawsOnlyTheKeys: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <p>

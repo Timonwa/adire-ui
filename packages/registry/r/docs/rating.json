@@ -103,14 +103,14 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Five stars with three chosen.",
+      "description": "Five stars to choose from.",
       "code": "<Rating label=\"Rate the cloth\" />"
     },
     {
-      "name": "RatedAtFirst",
+      "name": "Sizes",
       "kind": "example",
-      "description": "Stars filled at first, when you don't keep the value yourself.",
-      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
+      "description": "Each size of the stars.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating key={size} label={size} showLabel size={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithLabel",
@@ -119,16 +119,16 @@
       "code": "<Rating label=\"Rate the cloth\" showLabel />"
     },
     {
+      "name": "RatedAtFirst",
+      "kind": "example",
+      "description": "`defaultValue` fills the first stars.",
+      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
+    },
+    {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A review's average, read-only, filled to a fraction and named in words.",
       "code": "<Rating label=\"Average rating\" readOnly defaultValue={4.5} />"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating key={size} label={`Rate the cloth, ${size}`} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
@@ -137,27 +137,33 @@
       "code": "<Rating label=\"Rate the cloth\" disabled />"
     },
     {
-      "name": "ClickingAStarRates",
-      "kind": "behavior",
-      "description": "Each star is a radio named by its count in a group named by the label, and a click chooses it."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here as a tinted box.",
+      "code": "<Rating label=\"Rate the cloth\" className=\"w-fit rounded-md bg-bg-subtle p-4\" />"
     },
     {
-      "name": "ArrowsMoveTheRating",
-      "kind": "behavior",
-      "description": "The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before."
-    },
-    {
-      "name": "ChoosingAgainClears",
-      "kind": "behavior",
-      "description": "With `clearable`, choosing the chosen star clears the rating; without it, nothing changes."
-    },
-    {
-      "name": "ReadOnlyIsAPicture",
+      "name": "NamesReadOnlyStarsAsOnePicture",
       "kind": "behavior",
       "description": "Read-only, the stars are one picture named by the value, with no radios to change."
     },
     {
-      "name": "SubmitsTheRating",
+      "name": "ActionsPressingAStarRates",
+      "kind": "behavior",
+      "description": "Each star is a radio named by its count in a group named by the label, and a click chooses it."
+    },
+    {
+      "name": "ActionsChoosingAgainClears",
+      "kind": "behavior",
+      "description": "With `clearable`, choosing the chosen star clears the rating; without it, nothing changes."
+    },
+    {
+      "name": "KeyboardMovesTheRating",
+      "kind": "behavior",
+      "description": "The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before."
+    },
+    {
+      "name": "FormsSendTheRating",
       "kind": "behavior",
       "description": "The chosen rating submits under `name` from its radio."
     },

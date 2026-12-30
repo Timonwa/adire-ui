@@ -116,78 +116,9 @@ export const Default: Story = {
   },
 };
 
-/** An icon on the first crumb, which is almost always home. */
-export const WithIcon: Story = {
-  args: {
-    items: [
-      { label: "Home", href: "/", icon: <HomeIcon /> },
-      { label: "Settings", href: "/settings" },
-      { label: "Billing" },
-    ],
-  },
-};
-
-/** Any node works as a separator. Keep it direction-neutral, as a slash is. */
-export const CustomSeparator: Story = {
-  args: { separator: "/" },
-};
-
-/** Wrapping is the default: a narrow container gets more lines, never a cut-off path. */
-export const Wrapping: Story = {
-  args: { items: DEEP },
-  render: (args) => (
-    <div style={{ maxWidth: "22rem" }}>
-      <Breadcrumbs {...args} />
-    </div>
-  ),
-};
-
-/** The alternative: one line that scrolls sideways, opening at the current page, with its edges faded. */
-export const Scrolling: Story = {
-  args: { items: DEEP, overflow: "scroll" },
-  render: (args) => (
-    <div style={{ maxWidth: "22rem" }}>
-      <Breadcrumbs {...args} />
-    </div>
-  ),
-};
-
 /**
- * Past `maxItems` the middle collapses behind a … button that says how many
- * levels it hides. Clicking it restores the full trail in place.
- */
-export const Collapsed: Story = {
-  args: { items: DEEP, maxItems: 3, keepStart: 1, keepEnd: 1 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-    const expand = canvas.getByRole("button", {
-      name: "Show 4 hidden levels",
-    });
-    await userEvent.click(expand);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
-    await expect(
-      canvas.queryByRole("button", { name: /hidden levels/ }),
-    ).toBeNull();
-  },
-};
-
-/** Keep two levels of parent context instead of one. */
-export const CollapsedKeepingMore: Story = {
-  args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },
-};
-
-/**
- * One crumb, for a page with nothing above it. The trail renders rather than
- * disappearing.
- */
-export const SingleItem: Story = {
-  args: { items: [{ label: "Dashboard" }] },
-};
-
-/**
- * Text and separator together, on the dense ladder: a trail sits above content and
- * should not compete with it.
+ * Each size sets the text and the separators together. A trail sits above the page's
+ * content, so keep it small.
  */
 export const Sizes: Story = {
   render: (args) => (
@@ -209,8 +140,82 @@ export const Sizes: Story = {
   ),
 };
 
+/** An icon on the first level, which is usually home. */
+export const WithIcon: Story = {
+  args: {
+    items: [
+      { label: "Home", href: "/", icon: <HomeIcon /> },
+      { label: "Settings", href: "/settings" },
+      { label: "Billing" },
+    ],
+  },
+};
+
+/** Anything can separate the levels. Pick one that points neither way, as a slash does. */
+export const WithYourOwnSeparator: Story = {
+  args: { separator: "/" },
+};
+
+/** In a narrow space the trail takes more lines, and is never cut off. */
+export const Wrapping: Story = {
+  args: { items: DEEP },
+  render: (args) => (
+    <div style={{ maxWidth: "22rem" }}>
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+};
+
+/**
+ * `overflow="scroll"` keeps the trail on one line that scrolls sideways, open at the
+ * current page.
+ */
+export const Scrolling: Story = {
+  args: { items: DEEP, overflow: "scroll" },
+  render: (args) => (
+    <div style={{ maxWidth: "22rem" }}>
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+};
+
+/** One level, for a page with nothing above it. */
+export const SingleItem: Story = {
+  args: { items: [{ label: "Dashboard" }] },
+};
+
+/**
+ * Past `maxItems`, the middle hides behind a … button that says how many levels it holds
+ * and shows them when pressed.
+ */
+export const Collapsed: Story = {
+  args: { items: DEEP, maxItems: 3, keepStart: 1, keepEnd: 1 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+    const expand = canvas.getByRole("button", {
+      name: "Show 4 hidden levels",
+    });
+    await userEvent.click(expand);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
+    await expect(
+      canvas.queryByRole("button", { name: /hidden levels/ }),
+    ).toBeNull();
+  },
+};
+
+/** `keepStart` and `keepEnd` choose how many levels stay at each end. */
+export const CollapsedKeepingMore: Story = {
+  args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },
+};
+
+/** `className` styles the trail. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle px-3 py-2" },
+};
+
 /** The page you are on is marked, and is not a link. */
-export const CurrentPageIsNotALink: Story = {
+export const NamesTheCurrentPage: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -225,13 +230,45 @@ export const CurrentPageIsNotALink: Story = {
 };
 
 /** Separators are decoration, so they never reach the accessible name. */
-export const SeparatorsAreNotAnnounced: Story = {
+export const NamesLeaveOutTheSeparators: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const items = canvas.getAllByRole("listitem");
     await expect(items[1]).toHaveAccessibleName("");
     await expect(items[1]).toHaveTextContent("Patterns");
+  },
+};
+
+/** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
+export const ActionsReportEachPress: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const onNavigate = fn();
+    return (
+      <>
+        <Breadcrumbs
+          {...args}
+          onNavigate={(entry, event) => {
+            event.preventDefault();
+            onNavigate(entry.label);
+            document.body.dataset.navigatedTo = String(entry.label);
+          }}
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const entry = args.items[1]!;
+    delete document.body.dataset.navigatedTo;
+    await userEvent.click(
+      canvas.getByRole("link", { name: String(entry.label) }),
+    );
+    await expect(document.body.dataset.navigatedTo).toBe(String(entry.label));
+    /* The page didn't follow the link. */
+    await expect(window.location.pathname).not.toBe(entry.href);
+    delete document.body.dataset.navigatedTo;
   },
 };
 
@@ -253,7 +290,7 @@ export const KeyboardWalksTheTrail: Story = {
  * Expanding removes the … button, so focus moves to the first crumb it revealed rather
  * than falling to the page.
  */
-export const ExpandingKeepsFocus: Story = {
+export const FocusMovesToTheFirstShownLevel: Story = {
   tags: ["behavior", "!autodocs"],
   args: { items: DEEP, maxItems: 3 },
   play: async ({ canvasElement }) => {
@@ -270,7 +307,7 @@ export const ExpandingKeepsFocus: Story = {
 };
 
 /** The … button takes a press anywhere in a 24px square, even at the smallest size. */
-export const ExpandHitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   args: { items: DEEP, maxItems: 3, size: "xs" },
   render: (args) => (
@@ -302,7 +339,7 @@ export const ExpandHitAreaIsAtLeast24Pixels: Story = {
  * On a 320px screen a long trail wraps and a long label breaks, so nothing runs off the
  * side; wrapped rows sit at least 24px apart, so each crumb stays easy to press.
  */
-export const LongTrailFitsANarrowScreen: Story = {
+export const LayoutLongTrailFitsANarrowScreen: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     /* The smallest size, where the crumbs are shortest. */
@@ -359,7 +396,7 @@ export const LongTrailFitsANarrowScreen: Story = {
 };
 
 /** A scrolling trail opens scrolled to its end, so the current page shows without scrolling. */
-export const ScrollingShowsTheCurrentPage: Story = {
+export const LayoutScrollingShowsTheCurrentPage: Story = {
   tags: ["behavior", "!autodocs"],
   args: { items: DEEP, overflow: "scroll" },
   render: (args) => (
@@ -378,38 +415,6 @@ export const ScrollingShowsTheCurrentPage: Story = {
     const box = list.getBoundingClientRect();
     await expect(current.right).toBeLessThanOrEqual(box.right + 1);
     await expect(current.left).toBeGreaterThanOrEqual(box.left - 1);
-  },
-};
-
-/** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
-export const NavigateInCode: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const onNavigate = fn();
-    return (
-      <>
-        <Breadcrumbs
-          {...args}
-          onNavigate={(entry, event) => {
-            event.preventDefault();
-            onNavigate(entry.label);
-            document.body.dataset.navigatedTo = String(entry.label);
-          }}
-        />
-      </>
-    );
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    const entry = args.items[1]!;
-    delete document.body.dataset.navigatedTo;
-    await userEvent.click(
-      canvas.getByRole("link", { name: String(entry.label) }),
-    );
-    await expect(document.body.dataset.navigatedTo).toBe(String(entry.label));
-    /* The page didn't follow the link. */
-    await expect(window.location.pathname).not.toBe(entry.href);
-    delete document.body.dataset.navigatedTo;
   },
 };
 

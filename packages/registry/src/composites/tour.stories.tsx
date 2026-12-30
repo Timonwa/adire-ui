@@ -94,7 +94,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A button that starts a three-step tour of a pattern editor. */
+/** Points at parts of a page one after the other, and says what each is for. */
 export const Default: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState(false);
@@ -113,12 +113,17 @@ export const Default: Story = {
 };
 
 /** The tour open on its first step. */
-export const Open: Story = {
+export const OpenAtFirst: Story = {
   args: { open: true },
 };
 
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { open: true, className: "border-2 border-accent" },
+};
+
 /** Each step is a dialog named by its title, with focus on it; Next and Back move, Done finishes. */
-export const StepsThroughAndFinishes: Story = {
+export const ActionsMoveThroughTheStepsAndFinish: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -156,8 +161,21 @@ export const StepsThroughAndFinishes: Story = {
   },
 };
 
+/** Escape and the close button end the tour without finishing it. */
+export const KeyboardEscapeEndsTheTour: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("dialog", { name: "Start a pattern" });
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    await expect(args.onFinish).not.toHaveBeenCalled();
+  },
+};
+
 /** Each panel sits beside its own element. */
-export const PointsAtEachTarget: Story = {
+export const LayoutSitsBesideEachTarget: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ canvasElement }) => {
@@ -187,19 +205,6 @@ export const PointsAtEachTarget: Story = {
             dye.getBoundingClientRect().right - 1,
           ),
     );
-  },
-};
-
-/** Escape and the close button end the tour without finishing it. */
-export const EscapeCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { open: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await canvas.findByRole("dialog", { name: "Start a pattern" });
-    await userEvent.keyboard("{Escape}");
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    await expect(args.onFinish).not.toHaveBeenCalled();
   },
 };
 

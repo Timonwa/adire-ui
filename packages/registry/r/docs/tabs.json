@@ -117,123 +117,129 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
+  "setup": "import { useState } from \"react\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { TABS_VARIANTS, Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Panels in one place, with a roving tabindex so the list is one tab stop and the arrows move within it.",
+      "description": "Panels that share one place, with a tab to show each.",
       "code": "<Tabs items={ITEMS} label=\"Palette sections\" />"
     },
     {
-      "name": "ManualActivation",
+      "name": "Variants",
       "kind": "example",
-      "description": "`manual` moves focus without selecting, for panels too slow to render on every keystroke.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" activation=\"manual\" />"
-    },
-    {
-      "name": "Controlled",
-      "kind": "example",
-      "description": "The caller owns the selected tab, for a choice that has to live in the URL or in state above.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"activity\");\n  return (\n    <Tabs\n      items={ITEMS}\n      label=\"Palette sections\"\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
-    },
-    {
-      "name": "Vertical",
-      "kind": "example",
-      "description": "A column of tabs, for a long list that would wrap horizontally.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" orientation=\"vertical\" />"
-    },
-    {
-      "name": "WithDisabledTab",
-      "kind": "example",
-      "description": "A tab that cannot be opened stays visible and is skipped by the arrow keys.",
-      "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n/>"
-    },
-    {
-      "name": "FullWidth",
-      "kind": "example",
-      "description": "The tabs share the container's width evenly.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" fullWidth />"
-    },
-    {
-      "name": "ManyTabs",
-      "kind": "example",
-      "description": "A long list scrolls rather than wrapping, so the row stays one line.",
-      "code": "<div style={{ maxWidth: \"26rem\" }}>\n  <Tabs\n    items={[\n      \"Patterns\",\n      \"Cloths\",\n      \"Dyers\",\n      \"Orders\",\n      \"Prices\",\n      \"Reviews\",\n      \"Deliveries\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    }))}\n    label=\"Stall report\"\n  />\n</div>"
-    },
-    {
-      "name": "StickyList",
-      "kind": "example",
-      "description": "The list stays pinned while long panels scroll under it.",
-      "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Palette sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
+      "description": "Each look: a line under the open tab, or the open tab raised in a tinted tray.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Tabs\n        items={ITEMS}\n        variant={variant}\n        label={`Palette sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Tab padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Tabs items={ITEMS} key={size} size={size} label={`${size} tabs`} />\n  ))}\n</div>"
+      "description": "Each size sets the tabs' padding and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tabs items={ITEMS} size={size} label={`Palette sections, ${size}`} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "Tabs in a column beside the panel, for a list too long for one row.",
+      "code": "<Tabs items={ITEMS} label=\"Palette sections\" orientation=\"vertical\" />"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "`fullWidth` shares the row evenly between the tabs.",
+      "code": "<Tabs items={ITEMS} label=\"Palette sections\" fullWidth />"
     },
     {
       "name": "WithBadges",
       "kind": "example",
-      "description": "A count or status after a tab's label, read as part of the tab's name.",
+      "description": "A count or a status after a tab's label.",
       "code": "<Tabs items={BADGED_ITEMS} label=\"Palette sections\" />"
     },
     {
       "name": "WithActions",
       "kind": "example",
-      "description": "Controls at the end of the tab row, sharing its rule behind a divider. Vertical tabs ignore them.",
+      "description": "`actions` puts your own controls at the end of the row.",
       "code": "<Tabs items={ITEMS} label=\"Palette sections\" actions={ACTIONS} />"
     },
     {
-      "name": "Pills",
+      "name": "ManyTabs",
       "kind": "example",
-      "description": "The `pills` look: the selected tab raised in a tinted tray.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" variant=\"pills\" />"
+      "description": "More tabs than fit scroll sideways and stay on one line.",
+      "code": "<div style={{ maxWidth: \"26rem\" }}>\n  <Tabs\n    items={[\n      \"Patterns\",\n      \"Cloths\",\n      \"Dyers\",\n      \"Orders\",\n      \"Prices\",\n      \"Reviews\",\n      \"Deliveries\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    }))}\n    label=\"Stall report\"\n  />\n</div>"
+    },
+    {
+      "name": "StickyList",
+      "kind": "example",
+      "description": "The row of tabs stays in view while a long panel scrolls under it.",
+      "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Palette sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
+    },
+    {
+      "name": "ManualActivation",
+      "kind": "example",
+      "description": "With `activation=\"manual\"`, the arrow keys only move between tabs, and Enter shows the panel. Use it for panels that are slow to load.",
+      "code": "<Tabs items={ITEMS} label=\"Palette sections\" activation=\"manual\" />"
     },
     {
       "name": "Lazy",
       "kind": "example",
-      "description": "Panels render their content only once their tab is first selected, for panels slow to build.",
+      "description": "`lazy` builds a panel only once its tab is first opened.",
       "code": "<Tabs items={ITEMS} label=\"Palette sections\" lazy />"
     },
     {
-      "name": "PanelsStayMounted",
-      "kind": "behavior",
-      "description": "Every panel stays mounted, so `aria-controls` resolves and typing survives a switch."
+      "name": "WithADisabledTab",
+      "kind": "example",
+      "description": "A tab that can't be opened now stays in the row, and the arrow keys skip it.",
+      "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n/>"
     },
     {
-      "name": "KeyboardNavigation",
-      "kind": "behavior",
-      "description": "One tab stop for the list; arrows move within it and wrap at the ends."
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the address.",
+      "code": "function Example() {\n  const [value, setValue] = useState(\"activity\");\n  return (\n    <Tabs\n      items={ITEMS}\n      label=\"Palette sections\"\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
     },
     {
-      "name": "ActionsSitOutsideTheTablist",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the whole, and `listClassName` the row of tabs.",
+      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  className=\"rounded-md bg-bg-subtle p-4\"\n  listClassName=\"border-accent\"\n/>"
+    },
+    {
+      "name": "NamesOnlyTheTabsAsTabs",
       "kind": "behavior",
       "description": "A tablist may only own tabs, so the actions sit beside it, not inside it."
     },
     {
-      "name": "ArrowsSkipTheActions",
-      "kind": "behavior",
-      "description": "Arrows wrap within the tabs and never land on an action; Tab reaches it next."
-    },
-    {
-      "name": "BadgeIsReadWithTheName",
+      "name": "NamesReadTheBadge",
       "kind": "behavior",
       "description": "The badge joins the tab's name with a space, so a screen reader says \"Activity 3\"."
     },
     {
-      "name": "TabStopFallsBackToTheFirst",
-      "kind": "behavior",
-      "description": "A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached."
-    },
-    {
-      "name": "IdsSurviveSpaces",
+      "name": "NamesLinkAPanelWhoseValueHasASpace",
       "kind": "behavior",
       "description": "A value with a space still makes valid ids, so each tab and its panel stay linked."
     },
     {
-      "name": "LazyPanelsRenderOnFirstVisit",
+      "name": "KeyboardMovesBetweenTabs",
+      "kind": "behavior",
+      "description": "One tab stop for the list; arrows move within it and wrap at the ends."
+    },
+    {
+      "name": "KeyboardArrowsSkipTheActions",
+      "kind": "behavior",
+      "description": "Arrows wrap within the tabs and never land on an action; Tab reaches it next."
+    },
+    {
+      "name": "KeyboardReachesTheTabsWhenNoneMatches",
+      "kind": "behavior",
+      "description": "A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached."
+    },
+    {
+      "name": "StatesPanelsStayMounted",
+      "kind": "behavior",
+      "description": "Every panel stays mounted, so `aria-controls` resolves and typing survives a switch."
+    },
+    {
+      "name": "StatesLazyPanelAppearsOnItsFirstVisit",
       "kind": "behavior",
       "description": "A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered."
     },

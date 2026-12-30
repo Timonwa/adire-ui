@@ -122,21 +122,27 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, matching IconButton's steps.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <CloseButton key={size} size={size} label={`Close, ${size}`} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <CloseButton size={size} label={`Close, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "SpecificLabel",
+      "name": "WithYourOwnLabel",
       "kind": "example",
       "description": "A label that says what closes, for a page with more than one panel open.",
       "code": "<CloseButton label=\"Close the price list\" />"
     },
     {
-      "name": "KeyboardCloses",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the button, here with a border.",
+      "code": "<CloseButton className=\"border border-border\" />"
+    },
+    {
+      "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "Tab reaches it, it's named \"Close\", and Enter presses it."
     },
     {
-      "name": "DoesNotSubmit",
+      "name": "FormsAreNotSent",
       "kind": "behavior",
       "description": "It never submits a form it sits in, since its type is \"button\"."
     }

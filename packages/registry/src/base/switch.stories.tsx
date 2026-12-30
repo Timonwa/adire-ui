@@ -66,10 +66,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A setting that takes effect immediately, which is what makes it a switch rather than
- * a checkbox.
- */
+/* Relative luminance of a computed color, read back through a canvas so any color
+   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
+function luminance(color: string) {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(one: string, two: string) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
+/** A setting that takes effect at once. For a choice that's sent with a form, use a Checkbox. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -82,10 +99,29 @@ export const Default: Story = {
   },
 };
 
-/**
- * A description says what turning it on will do, wired as a description rather than a
- * name.
- */
+/** Each tone a switch can take when it's on. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SWITCH_TONES.map((tone) => (
+        <Switch {...args} key={tone} tone={tone} label={tone} defaultChecked />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the switch and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Switch {...args} key={size} size={size} label={size} defaultChecked />
+      ))}
+    </div>
+  ),
+};
+
+/** A line that says what turning it on does. */
 export const WithDescription: Story = {
   args: {
     label: "Weekly digest",
@@ -101,7 +137,7 @@ export const WithDescription: Story = {
 };
 
 /** Label first, for a settings row. It sits against the switch unless the row is given `w-full`. */
-export const LabelStart: Story = {
+export const LabelAtStart: Story = {
   args: {
     labelPlacement: "start",
     label: "Two-factor authentication",
@@ -116,105 +152,8 @@ export const LabelStart: Story = {
   },
 };
 
-/**
- * Rare on a switch, since a switch takes effect immediately rather than being
- * submitted. A consent switch inside a form is the case that needs it.
- */
-export const Required: Story = {
-  args: {
-    label: "Accept the data policy",
-    required: true,
-    defaultChecked: false,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: /Accept the data policy/ }),
-    ).toBeRequired();
-  },
-};
-
-/** Every tone (pre-checked to show the track color). */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SWITCH_TONES.map((tone) => (
-        <Switch {...args} key={tone} tone={tone} label={tone} defaultChecked />
-      ))}
-    </div>
-  ),
-};
-
-/** Track, thumb and label scale together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <Switch
-          {...args}
-          key={size}
-          size={size}
-          label={`Size ${size}`}
-          defaultChecked
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Cannot be flipped, with the current setting still readable. */
-export const Disabled: Story = {
-  args: {
-    disabled: true,
-    defaultChecked: true,
-    label: "Locked by the registry owner",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("switch")).toBeDisabled();
-  },
-};
-
-/** A switch with no visible label, named through `aria-label`. */
-export const NamedByAriaLabel: Story = {
-  args: { label: undefined, "aria-label": "Dark mode" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: "Dark mode" }),
-    ).toBeVisible();
-  },
-};
-
-/** description without label: the id must not dangle (nothing renders it). */
-export const DescriptionWithAriaLabel: Story = {
-  args: {
-    label: undefined,
-    description: "Ignored without a visible label.",
-    "aria-label": "Standalone",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch", { name: "Standalone" });
-    await expect(toggle).not.toHaveAttribute("aria-describedby");
-  },
-};
-
-/** An error under the label, for a setting that has to be on before the reader goes on. */
-export const WithError: Story = {
-  args: {
-    label: "Share my dye works with buyers",
-    error: "Turn this on to list your cloth at the market.",
-  },
-};
-
-/** A setting the reader can see but not change, such as one their plan doesn't allow. */
-export const ReadOnly: Story = {
-  args: { readOnly: true, defaultChecked: true },
-};
-
 /** A check inside the thumb, drawn while the switch is on. */
-export const ThumbIcon: Story = {
+export const WithThumbIcon: Story = {
   args: {
     defaultChecked: true,
     thumbIcon: (
@@ -231,8 +170,98 @@ export const ThumbIcon: Story = {
   },
 };
 
+/** A switch with no visible label, named through `aria-label`. */
+export const WithoutAVisibleLabel: Story = {
+  args: { label: undefined, "aria-label": "Dark mode" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: "Dark mode" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * Rare on a switch, since it takes effect at once. A consent switch inside a form is the
+ * case that needs it.
+ */
+export const Required: Story = {
+  args: {
+    label: "Accept the data policy",
+    required: true,
+    defaultChecked: false,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: /Accept the data policy/ }),
+    ).toBeRequired();
+  },
+};
+
+/** An error under the label, for a setting that has to be on before the reader goes on. */
+export const WithError: Story = {
+  args: {
+    label: "Share my dye works with buyers",
+    error: "Turn this on to list your cloth at the market.",
+  },
+};
+
+/** A setting the reader can see but not change, such as one their plan doesn't allow. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultChecked: true },
+};
+
+/** Cannot be flipped, with the current setting still readable. */
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+    defaultChecked: true,
+    label: "Locked by the registry owner",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("switch")).toBeDisabled();
+  },
+};
+
+/** `className` styles the row, here as a tinted box. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-3" },
+};
+
+/** Without a visible label the description isn't shown, so the switch doesn't point at one. */
+export const NamesLeaveOutAMissingDescription: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    label: undefined,
+    description: "Ignored without a visible label.",
+    "aria-label": "Standalone",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch", { name: "Standalone" });
+    await expect(toggle).not.toHaveAttribute("aria-describedby");
+  },
+};
+
+/** The error reaches the switch as its description and marks it invalid, without a live alert. */
+export const NamesTheError: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: WithError.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch");
+    await expect(toggle).toHaveAttribute("aria-invalid", "true");
+    await expect(toggle).toHaveAccessibleDescription(
+      "Turn this on to list your cloth at the market.",
+    );
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+};
+
 /** Space toggles: the switch is a checkbox underneath, so the platform handles it. */
-export const KeyboardToggles: Story = {
+export const KeyboardFlips: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -248,7 +277,7 @@ export const KeyboardToggles: Story = {
  * Off is a gray track and on is the tone's, and the thumb moves to the other side, so
  * the state reads at a glance in any theme, not only by comparing hues.
  */
-export const OnAndOffReadApart: Story = {
+export const StatesOnAndOffReadApart: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1rem" }}>
@@ -297,31 +326,11 @@ export const OnAndOffReadApart: Story = {
   },
 };
 
-/* Relative luminance of a computed color, read back through a canvas so any color
-   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
-function luminance(color: string) {
-  const context = document.createElement("canvas").getContext("2d")!;
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
-    const channel = value / 255;
-    return channel <= 0.04045
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-
-function contrast(one: string, two: string) {
-  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
-  return (light! + 0.05) / (dark! + 0.05);
-}
-
 /**
  * On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass
  * renders. Off is the thumb on the field, which `adire-ui theme check` measures.
  */
-export const ThumbStandsOutFromEveryTone: Story = {
+export const StatesThumbStandsOutFromEveryTone: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -331,7 +340,7 @@ export const ThumbStandsOutFromEveryTone: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    /* Forced colors paints both with system colors; OnAndOffReadApart covers it. */
+    /* Forced colors paints both with system colors; StatesOnAndOffReadApart covers it. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
     const low = within(canvasElement)
       .getAllByRole("switch")
@@ -351,10 +360,31 @@ export const ThumbStandsOutFromEveryTone: Story = {
 };
 
 /**
+ * A read-only switch stays focusable and keeps its state when clicked, its label clicked or
+ * Space pressed, reports no change, and screen readers hear it's read-only.
+ */
+export const StatesReadOnlyKeepsItsSetting: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { readOnly: true, defaultChecked: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("switch");
+    await expect(toggle).toHaveAttribute("aria-readonly", "true");
+    await userEvent.click(toggle);
+    await expect(toggle).toBeChecked();
+    await userEvent.click(canvas.getByText(String(args.label)));
+    await expect(toggle).toBeChecked();
+    await userEvent.keyboard(" ");
+    await expect(toggle).toBeChecked();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/**
  * A switch with no visible label is under 24px tall at the small sizes, so a label
  * around the track grows the hit area: a press just above or below it still flips it.
  */
-export const HitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   /* Padded, so every point around the track is on screen for elementFromPoint. */
   render: (args) => (
@@ -376,42 +406,6 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(control).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
-
-/**
- * A read-only switch stays focusable and keeps its state when clicked, its label clicked or
- * Space pressed, reports no change, and screen readers hear it's read-only.
- */
-export const ReadOnlyKeepsItsState: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { readOnly: true, defaultChecked: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch");
-    await expect(toggle).toHaveAttribute("aria-readonly", "true");
-    await userEvent.click(toggle);
-    await expect(toggle).toBeChecked();
-    await userEvent.click(canvas.getByText(String(args.label)));
-    await expect(toggle).toBeChecked();
-    await userEvent.keyboard(" ");
-    await expect(toggle).toBeChecked();
-    await expect(args.onChange).not.toHaveBeenCalled();
-  },
-};
-
-/** The error reaches the switch as its description and marks it invalid, without a live alert. */
-export const ErrorIsDescribed: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: WithError.args,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch");
-    await expect(toggle).toHaveAttribute("aria-invalid", "true");
-    await expect(toggle).toHaveAccessibleDescription(
-      "Turn this on to list your cloth at the market.",
-    );
-    await expect(canvas.queryByRole("alert")).toBeNull();
   },
 };
 

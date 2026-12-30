@@ -130,10 +130,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * One option is always chosen, the first unless you say otherwise. Real radios in a
- * fieldset, working with no JavaScript.
- */
+/** A few choices side by side, with one always chosen: the first, unless you say otherwise. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -151,55 +148,34 @@ export const Default: Story = {
   },
 };
 
-/** Starts on another option, when you don't keep the value yourself. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "popular" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
-  },
+/** Each size sets the options' padding and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <SegmentedControl {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
 };
 
-/**
- * The caller owns the value, for a choice that has to survive a route change or drive
- * a fetch.
- */
-export const Controlled: Story = {
-  args: { onValueChange: fn() },
-  render: function Render(args) {
-    const [value, setValue] = useState("popular");
-    return (
-      <SegmentedControl
-        {...args}
-        value={value}
-        onValueChange={(next) => {
-          setValue(next);
-          args.onValueChange?.(next);
-        }}
-      />
-    );
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Price"));
-    await expect(args.onValueChange).toHaveBeenCalledWith("price");
-    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-  },
+/** The corners of the control and of the chosen option, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <SegmentedControl
+          {...args}
+          key={radius}
+          radius={radius}
+          label={radius}
+        />
+      ))}
+    </div>
+  ),
 };
 
-/** The legend can be hidden from view, but never removed. */
-export const HiddenLabel: Story = {
-  args: { hideLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
-  },
-};
-
-/** Icons beside the words. The words stay, because an icon alone rarely names a view. */
+/** An icon beside each word. */
 export const WithIcons: Story = {
   args: {
     label: "View",
@@ -211,8 +187,8 @@ export const WithIcons: Story = {
 };
 
 /**
- * Icons alone, for a toolbar with no room for words. Each label stays on as the
- * option's accessible name and its hover tooltip.
+ * `hideOptionLabels` leaves the icons alone, where there's no room for words. Each word
+ * stays as the option's name and its tip.
  */
 export const IconsOnly: Story = {
   args: {
@@ -236,52 +212,13 @@ export const IconsOnly: Story = {
   },
 };
 
-/** An option given no icon keeps its text, rather than drawing a blank segment. */
-export const IconsOnlyMissingIcon: Story = {
-  args: {
-    label: "View",
-    hideLabel: true,
-    hideOptionLabels: true,
-    options: [
-      { value: "grid", label: "Grid", icon: <GridIcon /> },
-      { value: "table", label: "Table" },
-    ],
-  },
+/** `hideLabel` hides the question on screen. A screen reader still reads it. */
+export const HiddenLabel: Story = {
+  args: { hideLabel: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Table")).not.toHaveClass("sr-only");
-    await expect(canvas.getByText("Grid")).toHaveClass("sr-only");
+    await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
   },
-};
-
-/** Fills its container and shares the width between the options, as a filter bar on a phone does. */
-export const FullWidth: Story = {
-  args: { fullWidth: true },
-  render: (args) => (
-    <div style={{ maxWidth: "24rem" }}>
-      <SegmentedControl {...args} />
-    </div>
-  ),
-};
-
-/** One option unavailable while the rest stay pickable. */
-export const SingleOptionDisabled: Story = {
-  args: {
-    options: [
-      { value: "newest", label: "Newest" },
-      { value: "popular", label: "Popular", disabled: true },
-      { value: "price", label: "Price" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
-  },
-};
-
-/** The whole control is locked, with the current choice still readable. */
-export const Disabled: Story = {
-  args: { disabled: true },
 };
 
 /** A longer set, as a picker for a date range uses. */
@@ -296,29 +233,12 @@ export const ManyOptions: Story = {
   },
 };
 
-/** Segment padding and text together. */
-export const Sizes: Story = {
+/** `fullWidth` fills the space and shares it between the options. */
+export const FullWidth: Story = {
+  args: { fullWidth: true },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <SegmentedControl {...args} key={size} size={size} label={size} />
-      ))}
-    </div>
-  ),
-};
-
-/** Rounding of the track and the selected segment inside it. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <SegmentedControl
-          {...args}
-          key={radius}
-          radius={radius}
-          label={radius}
-        />
-      ))}
+    <div style={{ maxWidth: "24rem" }}>
+      <SegmentedControl {...args} />
     </div>
   ),
 };
@@ -328,21 +248,9 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/** The choice shown but locked, such as on a page the reader can't edit. */
-export const ReadOnly: Story = {
-  args: { readOnly: true },
-};
-
-/** With nothing passed, an option the reader can't use is never the one chosen. */
-export const StartsOnTheFirstAvailableOption: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    options: [
-      { value: "newest", label: "Newest", disabled: true },
-      { value: "popular", label: "Popular" },
-      { value: "price", label: "Price" },
-    ],
-  },
+/** `defaultValue` chooses the first answer. */
+export const ChosenAtFirst: Story = {
+  args: { defaultValue: "popular" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
@@ -352,8 +260,62 @@ export const StartsOnTheFirstAvailableOption: Story = {
   },
 };
 
+/** The app keeps the choice, with `value` and `onValueChange`. */
+export const KeptByTheApp: Story = {
+  args: { onValueChange: fn() },
+  render: function Render(args) {
+    const [value, setValue] = useState("popular");
+    return (
+      <SegmentedControl
+        {...args}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          args.onValueChange?.(next);
+        }}
+      />
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Price"));
+    await expect(args.onValueChange).toHaveBeenCalledWith("price");
+    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
+  },
+};
+
+/** One option unavailable while the rest stay pickable. */
+export const WithADisabledOption: Story = {
+  args: {
+    options: [
+      { value: "newest", label: "Newest" },
+      { value: "popular", label: "Popular", disabled: true },
+      { value: "price", label: "Price" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
+  },
+};
+
+/** The choice shown but locked, such as on a page the reader can't edit. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+};
+
+/** The whole control is locked, with the current choice still readable. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+/** `className` styles the group, here as a tinted box. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+};
+
 /** Two controls with no `name` of their own don't share one choice. */
-export const EachControlKeepsItsOwnChoice: Story = {
+export const ActionsEachControlKeepsItsOwnChoice: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -375,7 +337,7 @@ export const EachControlKeepsItsOwnChoice: Story = {
 };
 
 /** Arrow keys move the selection, because a radio group already does that. */
-export const KeyboardSelection: Story = {
+export const KeyboardMovesTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -386,11 +348,49 @@ export const KeyboardSelection: Story = {
   },
 };
 
+/** With nothing passed, an option the reader can't use is never the one chosen. */
+export const StatesStartsOnTheFirstAvailableOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    options: [
+      { value: "newest", label: "Newest", disabled: true },
+      { value: "popular", label: "Popular" },
+      { value: "price", label: "Price" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
+  },
+};
+
+/** With `hideOptionLabels`, an option that has no icon keeps its word. */
+export const StatesOptionWithoutAnIconKeepsItsWord: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    label: "View",
+    hideLabel: true,
+    hideOptionLabels: true,
+    options: [
+      { value: "grid", label: "Grid", icon: <GridIcon /> },
+      { value: "table", label: "Table" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Table")).not.toHaveClass("sr-only");
+    await expect(canvas.getByText("Grid")).toHaveClass("sr-only");
+  },
+};
+
 /**
  * In forced colors the chosen segment takes the system's selection colors and keeps its
  * words: the browser's backplate would otherwise hide the HighlightText label.
  */
-export const SelectionReadsInForcedColors: Story = {
+export const StatesChoiceShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const checked =

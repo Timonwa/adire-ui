@@ -107,14 +107,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One value on a track that fills up to the thumb. */
-export const Default: Story = {};
-
-/** Your own highest value, and a value set at first. */
-export const WithARange: Story = {
-  args: { max: 12, defaultValue: 4 },
-};
-
 function ControlledSlider(props: Partial<SliderProps>) {
   const [opacity, setOpacity] = useState(0.6);
   return (
@@ -131,12 +123,10 @@ function ControlledSlider(props: Partial<SliderProps>) {
   );
 }
 
-/** Controlled by the app, with the value read as a percentage. */
-export const Controlled: Story = {
-  render: () => <ControlledSlider />,
-};
+/** One value on a track that fills up to it. */
+export const Default: Story = {};
 
-/** Every tone, each filling up to its thumb. */
+/** Each tone the filled part can take. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -147,7 +137,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Every size on the ladder, from the track and thumb to the label. */
+/** Each size sets the track, the handle and the label together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -158,13 +148,28 @@ export const Sizes: Story = {
   ),
 };
 
-/** The value beside the label left out, for a row that shows it elsewhere. */
+/** `max` sets the highest value and `defaultValue` the first one. */
+export const WithARange: Story = {
+  args: { max: 12, defaultValue: 4 },
+};
+
+/** `hideValue` leaves out the number beside the label. */
 export const WithoutTheValue: Story = {
   args: { hideValue: true },
 };
 
-/** Something beside the value, here a button that keeps the depth from changing. */
-export const WithSomethingBesideTheValue: Story = {
+/** `hideLabel` hides the label on screen. A screen reader still reads it. */
+export const HiddenLabel: Story = {
+  args: { hideLabel: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("slider", { name: "Dye depth" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** `end` puts something of your own beside the number, here a button. */
+export const WithAButtonBesideTheValue: Story = {
   args: {
     end: (
       <button type="button" aria-pressed="false">
@@ -191,9 +196,11 @@ export const WithSomethingBesideTheValue: Story = {
   },
 };
 
-/** Labeled points under the track, such as the number of dips. */
+/** Labeled points under the track, such as how many dips a shade takes. */
 export const WithMarks: Story = {
   args: {
+    max: 12,
+    defaultValue: 6,
     marks: [
       { value: 0, label: "Pale" },
       { value: 6, label: "Mid" },
@@ -210,18 +217,7 @@ export const WithMarks: Story = {
   },
 };
 
-/** A track that runs up, filling from the bottom, such as a level. */
-export const Vertical: Story = {
-  args: { orientation: "vertical" },
-  play: async ({ canvasElement }) => {
-    const slider = within(canvasElement).getByRole("slider");
-    const box = slider.getBoundingClientRect();
-    await expect(box.height).toBeGreaterThan(box.width);
-    await expect(slider).toHaveAttribute("aria-orientation", "vertical");
-  },
-};
-
-/** The fill runs from `origin` toward the thumb, here from the middle of a track that goes below zero. */
+/** `origin` is where the fill starts, here the middle of a track that goes below zero. */
 export const FillFromTheMiddle: Story = {
   args: {
     label: "Shade",
@@ -238,13 +234,14 @@ export const FillFromTheMiddle: Story = {
   },
 };
 
-/** The label hidden from view, still the slider's name. */
-export const HiddenLabel: Story = {
-  args: { hideLabel: true },
+/** A track that runs upward and fills from the bottom. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("slider", { name: "Dye depth" }),
-    ).toBeInTheDocument();
+    const slider = within(canvasElement).getByRole("slider");
+    const box = slider.getBoundingClientRect();
+    await expect(box.height).toBeGreaterThan(box.width);
+    await expect(slider).toHaveAttribute("aria-orientation", "vertical");
   },
 };
 
@@ -253,11 +250,70 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
+/** The app keeps the value, and `formatValue` shows it as a percentage. */
+export const KeptByTheApp: Story = {
+  render: () => <ControlledSlider />,
+};
+
+/** `className` styles the box around the label and the track. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
+};
+
+/** The value a screen reader hears is the formatted one, the same as the one shown. */
+export const NamesReadTheFormattedValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ControlledSlider />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const slider = canvas.getByRole("slider", { name: "Wax opacity" });
+    await expect(slider).toHaveAttribute("aria-valuetext", "60%");
+    await expect(canvas.getByText("60%")).toBeVisible();
+    fireEvent.change(slider, { target: { value: "0.55" } });
+    await expect(slider).toHaveAttribute("aria-valuetext", "55%");
+    await expect(canvas.getByText("55%")).toBeVisible();
+  },
+};
+
+/** `locale` sets how the default formatter writes the value, here German, with a dot between thousands. */
+export const NamesFollowTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    label: "Yards dyed",
+    min: 0,
+    max: 5000,
+    defaultValue: 1200,
+    locale: "de-DE",
+  },
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    await expect(slider).toHaveAttribute("aria-valuetext", "1.200");
+  },
+};
+
+/** `onValueCommit` fires when the reader lets go, not on every move, so the app can save once. */
+export const ActionsReportWhenLetGo: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    /* A simulated key doesn't move a native range, so the move is a change event. */
+    fireEvent.change(slider, { target: { value: "7" } });
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(7);
+    await expect(args.onValueCommit).not.toHaveBeenCalled();
+    fireEvent.keyUp(slider, { key: "ArrowRight" });
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith(7);
+    fireEvent.change(slider, { target: { value: "9" } });
+    fireEvent.pointerUp(slider);
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith(9);
+    await expect(args.onValueCommit).toHaveBeenCalledTimes(2);
+  },
+};
+
 /**
  * The fill follows the value, from empty at the start to full at the end. The keys come
  * from the browser's own range; `tests/screen-reader/slider.test.tsx` presses them for real.
  */
-export const FillFollowsTheValue: Story = {
+export const StatesFillFollowsTheValue: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithARange.args },
   play: async ({ args, canvasElement }) => {
@@ -276,41 +332,11 @@ export const FillFollowsTheValue: Story = {
   },
 };
 
-/** The value a screen reader hears is the formatted one, the same as the one shown. */
-export const ReadsTheFormattedValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ControlledSlider />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const slider = canvas.getByRole("slider", { name: "Wax opacity" });
-    await expect(slider).toHaveAttribute("aria-valuetext", "60%");
-    await expect(canvas.getByText("60%")).toBeVisible();
-    fireEvent.change(slider, { target: { value: "0.55" } });
-    await expect(slider).toHaveAttribute("aria-valuetext", "55%");
-    await expect(canvas.getByText("55%")).toBeVisible();
-  },
-};
-
-/** Given a `name`, the value is submitted with the form. */
-export const SubmitsWithAForm: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithARange.args },
-  render: (args) => (
-    <form aria-label="Dye bath">
-      <Slider {...args} name="depth" />
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const form = within(canvasElement).getByRole("form");
-    await expect(new FormData(form as HTMLFormElement).get("depth")).toBe("4");
-  },
-};
-
 /**
  * Forced colors would drop the drawn fill, so the range paints itself in system colors:
  * the fill in Highlight, the rest of the track with an edge.
  */
-export const FillShowsInForcedColors: Story = {
+export const StatesFillShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
@@ -328,8 +354,23 @@ export const FillShowsInForcedColors: Story = {
   },
 };
 
+/** Given a `name`, the value is submitted with the form. */
+export const FormsSendTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithARange.args },
+  render: (args) => (
+    <form aria-label="Dye bath">
+      <Slider {...args} name="depth" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("depth")).toBe("4");
+  },
+};
+
 /** Even at the smallest size the input is 24px tall, so a press just off the track still moves it. */
-export const HitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   args: { size: "xs" },
   play: async ({ canvasElement }) => {
@@ -342,40 +383,6 @@ export const HitAreaIsAtLeast24Pixels: Story = {
         slider,
       );
     }
-  },
-};
-
-/** `onValueCommit` fires when the reader lets go, not on every move, so the app can save once. */
-export const CommitsWhenLetGo: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const slider = within(canvasElement).getByRole("slider");
-    /* A simulated key doesn't move a native range, so the move is a change event. */
-    fireEvent.change(slider, { target: { value: "7" } });
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(7);
-    await expect(args.onValueCommit).not.toHaveBeenCalled();
-    fireEvent.keyUp(slider, { key: "ArrowRight" });
-    await expect(args.onValueCommit).toHaveBeenLastCalledWith(7);
-    fireEvent.change(slider, { target: { value: "9" } });
-    fireEvent.pointerUp(slider);
-    await expect(args.onValueCommit).toHaveBeenLastCalledWith(9);
-    await expect(args.onValueCommit).toHaveBeenCalledTimes(2);
-  },
-};
-
-/** `locale` sets how the default formatter writes the value, here German, with a dot between thousands. */
-export const ValueFollowsTheLocale: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: "Yards dyed",
-    min: 0,
-    max: 5000,
-    defaultValue: 1200,
-    locale: "de-DE",
-  },
-  play: async ({ canvasElement }) => {
-    const slider = within(canvasElement).getByRole("slider");
-    await expect(slider).toHaveAttribute("aria-valuetext", "1.200");
   },
 };
 

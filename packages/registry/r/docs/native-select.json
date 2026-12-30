@@ -105,13 +105,25 @@
       ]
     }
   ],
-  "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The native select: the platform's own menu, which on a phone means the system picker.",
       "code": "<NativeSelect label=\"Workshop city\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <NativeSelect key={variant} variant={variant} label={variant}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so a select and an input at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect key={size} size={size} label={size}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
     },
     {
       "name": "WithPlaceholder",
@@ -122,8 +134,32 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance that is not an error, wired as a description so the name stays the label.",
+      "description": "A hint under the field. A screen reader hears it after the label.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  description=\"Where you'll attend the workshop.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "WithStartIcon",
+      "kind": "example",
+      "description": "An icon at the field's start, such as a pin for a place.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "OptionsAsData",
+      "kind": "example",
+      "description": "The options as data, with a group under a heading and an option that can't be chosen.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
+    },
+    {
+      "name": "WithGroups",
+      "kind": "example",
+      "description": "Options under headings, through the browser's own `<optgroup>`.",
+      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the field itself. Pair it with a placeholder, or the first real option counts as chosen.",
+      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\" required>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "WithError",
@@ -132,27 +168,9 @@
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  error=\"Pick a city to continue.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "Grouped",
-      "kind": "example",
-      "description": "Grouped options, through the native `<optgroup>`.",
-      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
-    },
-    {
-      "name": "Required",
-      "kind": "example",
-      "description": "Required on the control, with the asterisk as the visual echo. Pair it with a placeholder option that has an empty value, or the first real option counts as chosen.",
-      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\" required>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Heights from the shared field ladder, so a select and an input at the same step match.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect key={size} size={size} label={`Size ${size}`}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
-    },
-    {
       "name": "Loading",
       "kind": "example",
-      "description": "Options still arriving: a spinner in place of the chevron, and the field stays in the tab order but opens on no press or key and keeps its value.",
+      "description": "Options still on their way: a spinner in place of the arrow. The field can still be reached, but opens on nothing and keeps its value.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  onChange={() => {}}\n  loading\n  placeholder=\"Loading cities…\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
@@ -162,24 +180,18 @@
       "code": "<NativeSelect label=\"Workshop city\" disabled>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "OptionsAsData",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "The options as data, with a group under a heading and an option that can't be chosen.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
+      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"shadow-2\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "WithStartIcon",
-      "kind": "example",
-      "description": "An icon at the field's start, such as a pin for a place.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
-    },
-    {
-      "name": "KeyboardReaches",
+      "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "A native select, so Tab reaches it and the platform's own list keys apply."
     },
     {
-      "name": "OptionsRenderNatively",
+      "name": "StatesDisabledOptionCantBeChosen",
       "kind": "behavior",
       "description": "Options from data render as real options and groups, and a disabled option can't be chosen."
     },

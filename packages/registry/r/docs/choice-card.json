@@ -98,13 +98,25 @@
       ]
     }
   ],
-  "setup": "import { ChoiceCard } from \"@/ui/base/choice-card\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction Truck() {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" />\n    </svg>\n  );\n}\n\nconst DELIVERY = [\n  {\n    value: \"pickup\",\n    label: \"Pick up at the stall\",\n    description: \"Free, from the Oje market\",\n  },\n  {\n    value: \"rider\",\n    label: \"Rider delivery\",\n    description: \"Same day in Ibadan, ₦2,000\",\n  },\n  { value: \"post\", label: \"Post\", description: \"Three to five days, ₦4,500\" },\n];",
+  "setup": "import { ChoiceCard } from \"@/ui/base/choice-card\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction Truck() {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" />\n    </svg>\n  );\n}\n\nconst DELIVERY = [\n  {\n    value: \"pickup\",\n    label: \"Pick up at the stall\",\n    description: \"Free, from the Oje market\",\n  },\n  {\n    value: \"rider\",\n    label: \"Rider delivery\",\n    description: \"Same day in Ibadan, ₦2,000\",\n  },\n  { value: \"post\", label: \"Post\", description: \"Three to five days, ₦4,500\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "One checkbox card with a title and a line under it.",
+      "description": "One card to tick, with its label.",
       "code": "<ChoiceCard label=\"Gift wrap the cloth\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the padding, the box and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <ChoiceCard key={size} label={size} size={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <ChoiceCard key={radius} radius={radius} label={radius} />\n  ))}\n</div>"
     },
     {
       "name": "WithDescription",
@@ -113,37 +125,37 @@
       "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  description=\"Folded in kraft paper with a printed tag\"\n/>"
     },
     {
-      "name": "RadioSet",
-      "kind": "example",
-      "description": "A set of radio cards sharing a `name` inside a fieldset, one chosen at first.",
-      "code": "<fieldset style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  <legend style={{ marginBlockEnd: \"0.5rem\", fontWeight: 500 }}>\n    Delivery\n  </legend>\n  {DELIVERY.map((option) => (\n    <ChoiceCard\n      key={option.value}\n      type=\"radio\"\n      name=\"delivery\"\n      value={option.value}\n      label={option.label}\n      description={option.description}\n      icon={<Truck />}\n      defaultChecked={option.value === \"rider\"}\n    />\n  ))}\n</fieldset>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <ChoiceCard key={size} label={`Gift wrap, ${size}`} size={size} />\n  ))}\n</div>"
-    },
-    {
       "name": "Disabled",
       "kind": "example",
       "description": "A card the reader can't choose.",
       "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  disabled\n  description=\"Not available for indigo cloth\"\n/>"
     },
     {
-      "name": "TheWholeCardChooses",
+      "name": "RadioSet",
+      "kind": "example",
+      "description": "A set of radio cards sharing a `name` inside a fieldset, one chosen at first.",
+      "code": "<fieldset style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  <legend style={{ marginBlockEnd: \"0.5rem\", fontWeight: 500 }}>\n    Delivery\n  </legend>\n  {DELIVERY.map((option) => (\n    <ChoiceCard\n      key={option.value}\n      type=\"radio\"\n      name=\"delivery\"\n      value={option.value}\n      label={option.label}\n      description={option.description}\n      icon={<Truck />}\n      defaultChecked={option.value === \"rider\"}\n    />\n  ))}\n</fieldset>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the card, here with a shadow.",
+      "code": "<ChoiceCard label=\"Gift wrap the cloth\" className=\"shadow-2\" />"
+    },
+    {
+      "name": "ActionsTheWholeCardChooses",
       "kind": "behavior",
       "description": "A click anywhere on the card ticks its box, named by the title and described by the line under it."
     },
     {
-      "name": "ChosenCardShowsItsTone",
-      "kind": "behavior",
-      "description": "A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border."
-    },
-    {
-      "name": "RadioSetMovesWithArrowsAndSubmits",
+      "name": "KeyboardMovesAcrossARadioSet",
       "kind": "behavior",
       "description": "In a radio set, the arrow keys move the choice between cards, and the chosen value submits."
+    },
+    {
+      "name": "StatesChosenCardTakesTheMainColor",
+      "kind": "behavior",
+      "description": "A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border."
     },
     {
       "name": "RightToLeft",

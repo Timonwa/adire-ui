@@ -125,18 +125,24 @@
       ]
     }
   ],
-  "setup": "import { FileUpload } from \"@/ui/composites/file-upload\";\n\nfunction makeFile(name: string, bytes: number, type: string) {\n  return new File([new Uint8Array(bytes)], name, { type });\n}",
+  "setup": "import { FileUpload } from \"@/ui/composites/file-upload\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction makeFile(name: string, bytes: number, type: string) {\n  return new File([new Uint8Array(bytes)], name, { type });\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A drop zone with a file button, taking up to three photos.",
+      "description": "A box to drop files on, with a button that opens the file picker.",
       "code": "<FileUpload label=\"Photos of the cloth\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the box and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <FileUpload key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithLimits",
       "kind": "example",
-      "description": "What it takes: photos only, up to three, each under a size. The description says so.",
+      "description": "Photos only, up to three, each under a size. Say the limits in the description.",
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n/>"
     },
     {
@@ -146,28 +152,40 @@
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
     },
     {
-      "name": "WithAnError",
+      "name": "WithError",
       "kind": "example",
       "description": "An error under the drop zone.",
       "code": "<FileUpload label=\"Photos of the cloth\" error=\"Add at least one photo.\" />"
     },
     {
-      "name": "ChecksEachFile",
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A box that takes no files.",
+      "code": "<FileUpload label=\"Photos of the cloth\" disabled />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the drop box, and `wrapperClassName` everything around it: the label, the hints and the list.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  className=\"bg-bg-subtle\"\n  wrapperClassName=\"max-w-sm\"\n/>"
+    },
+    {
+      "name": "ActionsCheckEachFile",
       "kind": "behavior",
       "description": "Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud."
     },
     {
-      "name": "LimitsAndRemoves",
+      "name": "ActionsLimitAndRemoveFiles",
       "kind": "behavior",
       "description": "Files past `maxFiles` are turned away, and a file's remove button takes it off."
     },
     {
-      "name": "DropAddsFiles",
+      "name": "ActionsDropAddsFiles",
       "kind": "behavior",
       "description": "A drop adds files, and the zone marks itself while a file is dragged over it."
     },
     {
-      "name": "SubmitsTheFiles",
+      "name": "FormsSendTheFiles",
       "kind": "behavior",
       "description": "A form submits the chosen files from the native input, dropped ones included."
     },

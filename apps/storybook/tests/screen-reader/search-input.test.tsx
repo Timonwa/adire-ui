@@ -44,7 +44,7 @@ it("reads the clear button once there is text, and leaves the magnifier silent",
 it("reads the field and the clear button as busy while results load", async () => {
   await expect(readStory(<Loading />)).resolves.toEqual([
     "Search",
-    "searchbox, Search, jazz, busy",
+    "searchbox, Search, oniko, busy",
     "button, Clear search, busy, disabled",
   ]);
 });

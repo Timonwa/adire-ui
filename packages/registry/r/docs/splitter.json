@@ -79,13 +79,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A pattern list beside the pattern it opens, the list taking 40% at first.",
+      "description": "Two panels side by side, with a line between them to drag.",
       "code": "<Splitter label=\"Resize the pattern list\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "WithLimits",
       "kind": "example",
-      "description": "Your own first size, and how small and large the first pane can go, in percent.",
+      "description": "`defaultSize` sets the first panel's share, and `min` and `max` how small and large it can get, all in percent.",
       "code": "<Splitter label=\"Resize the pattern list\" defaultSize={40} min={20} max={80}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
@@ -95,17 +95,23 @@
       "code": "<Splitter label=\"Resize the pattern list\" orientation=\"vertical\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
-      "name": "KeysResize",
-      "kind": "behavior",
-      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the box around both panels.",
+      "code": "<Splitter label=\"Resize the pattern list\" className=\"bg-bg-subtle\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
-      "name": "DragResizes",
+      "name": "ActionsDraggingResizes",
       "kind": "behavior",
       "description": "Dragging the separator resizes the first panel to where the pointer is."
     },
     {
-      "name": "VerticalUsesUpAndDown",
+      "name": "KeyboardResizes",
+      "kind": "behavior",
+      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+    },
+    {
+      "name": "KeyboardVerticalUsesUpAndDown",
       "kind": "behavior",
       "description": "In a column, Down grows the first panel and the separator runs across."
     },

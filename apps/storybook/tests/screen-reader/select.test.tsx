@@ -7,13 +7,13 @@ import { cleanup, render } from "./render";
 
 const {
   ChosenAtFirst,
-  Placeholder,
+  WithPlaceholder,
   WithDescription,
   WithError,
   Required,
   Loading,
   Disabled,
-  NamedByAriaLabel,
+  WithoutAVisibleLabel,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -45,7 +45,9 @@ it("reads the label, then a collapsed combobox showing the chosen value", async 
 });
 
 it("reads the placeholder where the value would be", async () => {
-  await expect(readStory(<Placeholder />)).resolves.toContain("Choose a dye…");
+  await expect(readStory(<WithPlaceholder />)).resolves.toContain(
+    "Choose a dye…",
+  );
 });
 
 it("reads the description after the name", async () => {
@@ -80,7 +82,7 @@ it("reads required, busy and disabled from the field", async () => {
 });
 
 it("reads an aria-label as the name of a field with no visible label", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "combobox, Rows per page, has popup listbox, not expanded, 1 control",
     "Select…",
     "end of combobox, Rows per page, has popup listbox, not expanded, 1 control",

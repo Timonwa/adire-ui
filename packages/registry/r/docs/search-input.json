@@ -99,13 +99,25 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  SearchInput,\n  type SearchInputProps,\n} from \"@/ui/composites/search-input\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSearch(props: SearchInputProps & { initialValue?: string }) {\n  const { initialValue = \"\", onChange, ...rest } = props;\n  const [value, setValue] = useState(initialValue);\n  return (\n    <div style={{ width: \"20rem\" }}>\n      <SearchInput\n        {...rest}\n        value={value}\n        onChange={(event) => {\n          setValue(event.target.value);\n          onChange?.(event);\n        }}\n      />\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport {\n  SearchInput,\n  type SearchInputProps,\n} from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSearch(props: SearchInputProps & { initialValue?: string }) {\n  const { initialValue = \"\", onChange, ...rest } = props;\n  const [value, setValue] = useState(initialValue);\n  return (\n    <div style={{ width: \"20rem\" }}>\n      <SearchInput\n        {...rest}\n        value={value}\n        onChange={(event) => {\n          setValue(event.target.value);\n          onChange?.(event);\n        }}\n      />\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A search box: type, and the clear button appears.",
+      "description": "A field to search with. A button to clear it shows once there's text.",
       "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" />\n</div>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <SearchInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height, the text and the icons together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledSearch key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithValue",
@@ -114,16 +126,16 @@
       "code": "<ControlledSearch label=\"Search\" initialValue=\"Indigo Wax\" />"
     },
     {
-      "name": "Loading",
-      "kind": "example",
-      "description": "Results on their way: the field says so, and the clear button shows a spinner and waits, still focusable but refusing a press.",
-      "code": "<ControlledSearch label=\"Search\" loading initialValue=\"jazz\" />"
-    },
-    {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance under the field, reaching it as its description.",
+      "description": "A hint under the field. A screen reader hears it after the label.",
       "code": "<ControlledSearch\n  label=\"Search\"\n  description=\"Search by palette name, author or swatch.\"\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "Bare field for a toolbar: no visible label, named through aria-label.",
+      "code": "<ControlledSearch aria-label=\"Find\" />"
     },
     {
       "name": "WithError",
@@ -132,36 +144,50 @@
       "code": "<ControlledSearch\n  label=\"Search\"\n  error=\"Enter at least two characters.\"\n  initialValue=\"j\"\n/>"
     },
     {
+      "name": "Loading",
+      "kind": "example",
+      "description": "While results are on their way, the field says it's busy and the clear button shows a spinner.",
+      "code": "<ControlledSearch label=\"Search\" loading initialValue=\"oniko\" />"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "Skipped by Tab, with the value still readable.",
       "code": "<ControlledSearch label=\"Search\" disabled initialValue=\"Locked\" />"
     },
     {
-      "name": "Sizes",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every height on the ladder.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledSearch key={size} size={size} label={`Size ${size}`} />\n  ))}\n</div>"
+      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
+      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full\"\n  wrapperClassName=\"rounded-md bg-bg-subtle p-3\"\n/>"
     },
     {
-      "name": "NamedByAriaLabel",
-      "kind": "example",
-      "description": "Bare field for a toolbar: no visible label, named through aria-label.",
-      "code": "<ControlledSearch aria-label=\"Find\" />"
+      "name": "NamesTheErrorWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "Named by `aria-label` alone, the field still shows its error and is marked invalid."
     },
     {
-      "name": "ErrorWithoutAVisibleLabel",
-      "kind": "example",
-      "description": "Named by aria-label alone, it still shows its error and is marked invalid.",
-      "code": "<ControlledSearch aria-label=\"Find\" error=\"Type at least two letters.\" />"
+      "name": "ActionsClearWithoutYourState",
+      "kind": "behavior",
+      "description": "Uncontrolled, the clear button still appears with text and empties the field."
     },
     {
-      "name": "ClearsByKeyboard",
+      "name": "KeyboardReachesTheClearButton",
       "kind": "behavior",
       "description": "Tab reaches the field, typing lands in it, Tab again reaches the clear button."
     },
     {
-      "name": "RefReachesTheField",
+      "name": "KeyboardEscapeClears",
+      "kind": "behavior",
+      "description": "Escape empties a field with text; on an empty field it does nothing."
+    },
+    {
+      "name": "KeyboardEnterSearches",
+      "kind": "behavior",
+      "description": "Enter hands the text to `onSubmit`, such as to run the search."
+    },
+    {
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the field, and clearing still puts focus back in it."
     },
@@ -169,21 +195,6 @@
       "name": "FocusStaysWhenLoadingStarts",
       "kind": "behavior",
       "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
-    },
-    {
-      "name": "ClearsWhenUncontrolled",
-      "kind": "behavior",
-      "description": "Uncontrolled, the clear button still appears with text and empties the field."
-    },
-    {
-      "name": "EscapeClears",
-      "kind": "behavior",
-      "description": "Escape empties a field with text; on an empty field it does nothing."
-    },
-    {
-      "name": "EnterSubmits",
-      "kind": "behavior",
-      "description": "Enter hands the text to `onSubmit`, such as to run the search."
     },
     {
       "name": "RightToLeft",

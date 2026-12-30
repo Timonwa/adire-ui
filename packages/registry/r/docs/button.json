@@ -196,25 +196,19 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "The house default: a solid primary button at md.",
+      "description": "A solid button in your theme's main color.",
       "code": "<Button>Dye the cloth</Button>"
-    },
-    {
-      "name": "VariantsAndTones",
-      "kind": "example",
-      "description": "Every variant in every tone, each combination the props can express.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}\n    >\n      {TONES.map((tone) => (\n        <Button key={tone} variant={variant} tone={tone}>\n          {`${variant} ${tone}`}\n        </Button>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each variant in the primary tone, loudest first: one solid button per view leads.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <Button key={variant} variant={variant}>\n      {variant.charAt(0).toUpperCase() + variant.slice(1)}\n    </Button>\n  ))}\n</div>"
+      "description": "Each look, loudest first. One solid button on a page leads.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <Button key={variant} variant={variant}>\n      {variant}\n    </Button>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Each tone as a solid button: the color says what the action does.",
+      "description": "Each tone. The color says what the action does.",
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <Button key={tone} tone={tone}>\n      {tone}\n    </Button>\n  ))}\n</div>"
     },
     {
@@ -224,28 +218,34 @@
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size}>\n      {size}\n    </Button>\n  ))}\n</div>"
     },
     {
-      "name": "StartAndEndIcons",
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Button key={radius} radius={radius}>\n      {radius}\n    </Button>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithIcons",
       "kind": "example",
       "description": "`start` and `end` take the icon, and `size` decides how big it is, as IconButton does. Pass the icon without a width, or it won't match the label.",
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  <Button start={<PlusIcon />}>New event</Button>\n  <Button variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n    Continue\n  </Button>\n</div>"
     },
     {
-      "name": "IconSizesWithTheButton",
+      "name": "Compact",
       "kind": "example",
-      "description": "The glyph grows with the label, rather than holding one hard-coded size.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size} start={<PlusIcon />}>\n      {size}\n    </Button>\n  ))}\n</div>"
+      "description": "Compact at every size: the same text in less height, for a dense toolbar or table row.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size} compact>\n      {`Compact ${size}`}\n    </Button>\n  ))}\n</div>"
     },
     {
-      "name": "LoadingReplacesTheStartIcon",
+      "name": "FullWidth",
       "kind": "example",
-      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work.",
-      "code": "<Button loading start={<PlusIcon />}>\n  Saving\n</Button>"
+      "description": "Stretches to the container's width, for a form's main action or a narrow column on a phone.",
+      "code": "<Button fullWidth>Dye the cloth</Button>"
     },
     {
-      "name": "Radii",
+      "name": "JustifyBetween",
       "kind": "example",
-      "description": "Every corner the radius axis can take.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Button key={radius} radius={radius}>\n      {radius}\n    </Button>\n  ))}\n</div>"
+      "description": "A full-width button with its label at the start and a chevron pushed to the end, as in a settings list.",
+      "code": "<Button\n  fullWidth\n  justify=\"between\"\n  variant=\"outline\"\n  tone=\"neutral\"\n  end={<ChevronIcon />}\n>\n  Dye works settings\n</Button>"
     },
     {
       "name": "Loading",
@@ -254,10 +254,34 @@
       "code": "<Button loading>Dye the cloth</Button>"
     },
     {
+      "name": "LoadingText",
+      "kind": "example",
+      "description": "The label changes while the action runs, such as \"Saving…\" in place of \"Save the pattern\".",
+      "code": "<Button loading loadingText=\"Saving…\">\n  Save the pattern\n</Button>"
+    },
+    {
+      "name": "CenteredSpinner",
+      "kind": "example",
+      "description": "The spinner centered over the hidden label, so the button keeps its width and shows only the wait.",
+      "code": "<Button loading loadingPlacement=\"center\">\n  Dye the cloth\n</Button>"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "Unavailable and skipped by Tab, while staying in the accessibility tree so it is still reported.",
       "code": "<Button disabled>Dye the cloth</Button>"
+    },
+    {
+      "name": "FocusableWhileDisabled",
+      "kind": "example",
+      "description": "With `focusableWhenDisabled`, a disabled button stays in the Tab order with `aria-disabled`, so a tooltip can explain it, and still ignores a press.",
+      "code": "<Button disabled focusableWhenDisabled>\n  Dye the cloth\n</Button>"
+    },
+    {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed>\n    Bold\n  </Button>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed={false}>\n    Italic\n  </Button>\n</div>"
     },
     {
       "name": "SubmitsAForm",
@@ -278,40 +302,10 @@
       "code": "<Button\n  href=\"/patterns.pdf\"\n  linkAs=\"a\"\n  download\n  variant=\"soft\"\n  start={<DownloadIcon />}\n>\n  Download the patterns\n</Button>"
     },
     {
-      "name": "FullWidth",
+      "name": "BesideAField",
       "kind": "example",
-      "description": "Stretches to the container's width, for a form's main action or a narrow column on a phone.",
-      "code": "<Button fullWidth>Dye the cloth</Button>"
-    },
-    {
-      "name": "JustifyBetween",
-      "kind": "example",
-      "description": "A full-width button with its label at the start and a chevron pushed to the end, as in a settings list.",
-      "code": "<Button\n  fullWidth\n  justify=\"between\"\n  variant=\"outline\"\n  tone=\"neutral\"\n  end={<ChevronIcon />}\n>\n  Dye works settings\n</Button>"
-    },
-    {
-      "name": "Compact",
-      "kind": "example",
-      "description": "Compact at every size: the same text in less height, for a dense toolbar or table row.",
-      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size} compact>\n      {`Compact ${size}`}\n    </Button>\n  ))}\n</div>"
-    },
-    {
-      "name": "LoadingText",
-      "kind": "example",
-      "description": "The label changes while the action runs, such as \"Saving…\" in place of \"Save the pattern\".",
-      "code": "<Button loading loadingText=\"Saving…\">\n  Save the pattern\n</Button>"
-    },
-    {
-      "name": "CenteredSpinner",
-      "kind": "example",
-      "description": "The spinner centered over the hidden label, so the button keeps its width and shows only the wait.",
-      "code": "<Button loading loadingPlacement=\"center\">\n  Dye the cloth\n</Button>"
-    },
-    {
-      "name": "CustomClasses",
-      "kind": "example",
-      "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
-      "code": "<Button className=\"px-8 tracking-wide uppercase\">Start dyeing</Button>"
+      "description": "Beside a text field it shares the field's corners, so a search box and its button read as one row.",
+      "code": "<div className=\"flex items-center gap-2\">\n  <input type=\"search\" aria-label=\"Search the dye works\" />\n  <Button>Search</Button>\n</div>"
     },
     {
       "name": "ButtonClassesOnALabel",
@@ -320,43 +314,40 @@
       "code": "<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a swatch\n  <input type=\"file\" className=\"sr-only\" />\n</label>"
     },
     {
-      "name": "BesideAField",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Beside a text field it shares the field's corners, so a search box and its button read as one row.",
-      "code": "<div className=\"flex items-center gap-2\">\n  <input type=\"search\" aria-label=\"Search the dye works\" />\n  <Button>Search</Button>\n</div>"
+      "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
+      "code": "<Button className=\"px-8 tracking-wide uppercase\">Start dyeing</Button>"
     },
     {
-      "name": "FocusableWhileDisabled",
-      "kind": "example",
-      "description": "With `focusableWhenDisabled`, a disabled button stays in the Tab order with `aria-disabled`, so a tooltip can explain it, and still ignores a press.",
-      "code": "<Button disabled focusableWhenDisabled>\n  Dye the cloth\n</Button>"
+      "name": "NamesStayWhileLoading",
+      "kind": "behavior",
+      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs."
     },
     {
-      "name": "LoadingKeepsWidthAndName",
-      "kind": "example",
-      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  <Button>Dye the cloth</Button>\n  <Button loading loadingPlacement=\"center\">\n    Dye the cloth\n  </Button>\n  <Button loading loadingText=\"Dyeing…\">\n    Dye the cloth\n  </Button>\n</div>"
-    },
-    {
-      "name": "Pressed",
-      "kind": "example",
-      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed>\n    Bold\n  </Button>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed={false}>\n    Italic\n  </Button>\n</div>"
-    },
-    {
-      "name": "KeyboardActivates",
+      "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
     },
     {
-      "name": "RefReachesTheButton",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the button element."
     },
     {
-      "name": "PressedShowsItsState",
+      "name": "StatesPressedShowsABar",
       "kind": "behavior",
       "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
+    },
+    {
+      "name": "StatesSpinnerReplacesTheStartIcon",
+      "kind": "behavior",
+      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work."
+    },
+    {
+      "name": "LayoutIconsGrowWithTheButton",
+      "kind": "behavior",
+      "description": "The glyph grows with the label, rather than holding one hard-coded size."
     },
     {
       "name": "RightToLeft",

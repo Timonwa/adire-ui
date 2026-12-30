@@ -44,17 +44,23 @@
       "code": "<Kbd label=\"Command\">⌘</Kbd>"
     },
     {
-      "name": "LabelReplacesTheSymbol",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the key, here larger.",
+      "code": "<Kbd className=\"px-3 py-1 text-base\">Enter</Kbd>"
+    },
+    {
+      "name": "NamesReplaceTheSymbolWithItsLabel",
       "kind": "behavior",
       "description": "With `label`, the symbol is hidden from screen readers and the label is read in its place."
     },
     {
-      "name": "TextIsReadAsIs",
+      "name": "NamesReadTheTextAsItIs",
       "kind": "behavior",
       "description": "Without `label`, the key's text is read as it is, with nothing hidden."
     },
     {
-      "name": "ShortcutDrawsOnlyTheKeys",
+      "name": "LayoutShortcutDrawsOnlyTheKeys",
       "kind": "behavior",
       "description": "In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't."
     },

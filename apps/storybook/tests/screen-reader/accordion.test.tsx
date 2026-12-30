@@ -6,7 +6,7 @@ import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/accordion.stories";
 import { cleanup, render } from "./render";
 
-const { Default, HeadingSemantics } = composeStories(stories);
+const { Default, NamesEachPanelWithAHeading } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -49,7 +49,7 @@ it("reads each panel as a group with its title as a real heading", async () => {
 });
 
 it("reads the heading level the app asks for", async () => {
-  const phrases = await readStory(<HeadingSemantics />);
+  const phrases = await readStory(<NamesEachPanelWithAHeading />);
   await expect(phrases).toContain("heading, How do I wash it?, level 4");
 });
 

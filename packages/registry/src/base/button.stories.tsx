@@ -155,7 +155,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The house default: a solid primary button at md. */
+let saves = 0;
+/* Long enough to see the spinner; a test sees only that it ran, since React holds the
+   pending state back until a play function ends. */
+const savePattern = () => {
+  saves += 1;
+  return new Promise<void>((resolve) => setTimeout(resolve, 1500));
+};
+
+/* Its own component, because useFormStatus reads the form it sits inside. */
+function SavePatternButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" loading={pending}>
+      Save the pattern
+    </Button>
+  );
+}
+
+const buttonRef = createRef<HTMLButtonElement>();
+
+/** A solid button in your theme's main color. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -166,41 +186,20 @@ export const Default: Story = {
   },
 };
 
-/** Every variant in every tone, each combination the props can express. */
-export const VariantsAndTones: Story = {
-  parameters: { layout: "padded" },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {INTERACTIVE_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
-        >
-          {TONES.map((tone) => (
-            <Button {...args} key={tone} variant={variant} tone={tone}>
-              {`${variant} ${tone}`}
-            </Button>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** Each variant in the primary tone, loudest first: one solid button per view leads. */
+/** Each look, loudest first. One solid button on a page leads. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {INTERACTIVE_VARIANTS.map((variant) => (
         <Button {...args} key={variant} variant={variant}>
-          {variant.charAt(0).toUpperCase() + variant.slice(1)}
+          {variant}
         </Button>
       ))}
     </div>
   ),
 };
 
-/** Each tone as a solid button: the color says what the action does. */
+/** Each tone. The color says what the action does. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -229,11 +228,24 @@ export const Sizes: Story = {
   ),
 };
 
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Button {...args} key={radius} radius={radius}>
+          {radius}
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
 /**
  * `start` and `end` take the icon, and `size` decides how big it is, as IconButton
  * does. Pass the icon without a width, or it won't match the label.
  */
-export const StartAndEndIcons: Story = {
+export const WithIcons: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
       <Button {...args} start={<PlusIcon />}>
@@ -246,55 +258,36 @@ export const StartAndEndIcons: Story = {
   ),
 };
 
-/** The glyph grows with the label, rather than holding one hard-coded size. */
-export const IconSizesWithTheButton: Story = {
+/** Compact at every size: the same text in less height, for a dense toolbar or table row. */
+export const Compact: Story = {
   render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <Button {...args} key={size} size={size} start={<PlusIcon />}>
-          {size}
+        <Button {...args} key={size} size={size} compact>
+          {`Compact ${size}`}
         </Button>
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A missing glyph measures NaN, which fails the comparison below. */
-    const glyphOf = (name: string) =>
-      canvas
-        .getByRole("button", { name })
-        .querySelector("svg")
-        ?.getBoundingClientRect().width ?? Number.NaN;
-    await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
-  },
 };
 
-/**
- * Loading puts the spinner where the start icon was, so the button keeps its
- * width and the label does not jump when a click starts work.
- */
-export const LoadingReplacesTheStartIcon: Story = {
-  args: { loading: true, start: <PlusIcon />, children: "Saving" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* One glyph, not two: the spinner stands in for the icon. */
-    await expect(
-      canvas.getByRole("button").querySelectorAll("svg"),
-    ).toHaveLength(1);
-  },
+/** Stretches to the container's width, for a form's main action or a narrow column on a phone. */
+export const FullWidth: Story = {
+  args: { fullWidth: true },
+  parameters: { layout: "padded" },
 };
 
-/** Every corner the radius axis can take. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Button {...args} key={radius} radius={radius}>
-          {radius}
-        </Button>
-      ))}
-    </div>
-  ),
+/** A full-width button with its label at the start and a chevron pushed to the end, as in a settings list. */
+export const JustifyBetween: Story = {
+  args: {
+    fullWidth: true,
+    justify: "between",
+    variant: "outline",
+    tone: "neutral",
+    children: "Dye works settings",
+    end: <ChevronIcon />,
+  },
+  parameters: { layout: "padded" },
 };
 
 /** Announced as busy and inert to clicks while it works, without dropping focus. */
@@ -313,6 +306,20 @@ export const Loading: Story = {
   },
 };
 
+/** The label changes while the action runs, such as "Saving…" in place of "Save the pattern". */
+export const LoadingText: Story = {
+  args: {
+    loading: true,
+    children: "Save the pattern",
+    loadingText: "Saving…",
+  },
+};
+
+/** The spinner centered over the hidden label, so the button keeps its width and shows only the wait. */
+export const CenteredSpinner: Story = {
+  args: { loading: true, loadingPlacement: "center" },
+};
+
 /**
  * Unavailable and skipped by Tab, while staying in the accessibility tree so it is
  * still reported.
@@ -325,23 +332,49 @@ export const Disabled: Story = {
   },
 };
 
-let saves = 0;
-/* Long enough to see the spinner; a test sees only that it ran, since React holds the
-   pending state back until a play function ends. */
-const savePattern = () => {
-  saves += 1;
-  return new Promise<void>((resolve) => setTimeout(resolve, 1500));
+/**
+ * With `focusableWhenDisabled`, a disabled button stays in the Tab order with
+ * `aria-disabled`, so a tooltip can explain it, and still ignores a press.
+ */
+export const FocusableWhileDisabled: Story = {
+  args: { disabled: true, focusableWhenDisabled: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Dye the cloth" });
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
 };
 
-/* Its own component, because useFormStatus reads the form it sits inside. */
-function SavePatternButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" loading={pending}>
-      Save the pattern
-    </Button>
-  );
-}
+/** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
+export const Pressed: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed
+      >
+        Bold
+      </Button>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed={false}
+      >
+        Italic
+      </Button>
+    </div>
+  ),
+};
 
 /**
  * A submit button that shows its form's action running: `useFormStatus` reports the
@@ -415,67 +448,23 @@ export const DownloadLink: Story = {
   },
 };
 
-/** Stretches to the container's width, for a form's main action or a narrow column on a phone. */
-export const FullWidth: Story = {
-  args: { fullWidth: true },
-  parameters: { layout: "padded" },
-};
-
-/** A full-width button with its label at the start and a chevron pushed to the end, as in a settings list. */
-export const JustifyBetween: Story = {
-  args: {
-    fullWidth: true,
-    justify: "between",
-    variant: "outline",
-    tone: "neutral",
-    children: "Dye works settings",
-    end: <ChevronIcon />,
-  },
-  parameters: { layout: "padded" },
-};
-
-/** Compact at every size: the same text in less height, for a dense toolbar or table row. */
-export const Compact: Story = {
+/** Beside a text field it shares the field's corners, so a search box and its button read as one row. */
+export const BesideAField: Story = {
+  /* Unset, so the story checks the default rather than the meta's own `md`. */
+  args: { children: "Search", radius: undefined },
   render: (args) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <Button {...args} key={size} size={size} compact>
-          {`Compact ${size}`}
-        </Button>
-      ))}
+    <div className="flex items-center gap-2">
+      <input type="search" aria-label="Search the dye works" />
+      <Button {...args} />
     </div>
   ),
-};
-
-/** The label changes while the action runs, such as "Saving…" in place of "Save the pattern". */
-export const LoadingText: Story = {
-  args: {
-    loading: true,
-    children: "Save the pattern",
-    loadingText: "Saving…",
-  },
-};
-
-/** The spinner centered over the hidden label, so the button keeps its width and shows only the wait. */
-export const CenteredSpinner: Story = {
-  args: { loading: true, loadingPlacement: "center" },
-};
-
-/**
- * `className` lands after Button's own classes and wins a clash, so `px-8` replaces the
- * size's padding instead of fighting it.
- */
-export const CustomClasses: Story = {
-  args: {
-    className: "px-8 tracking-wide uppercase",
-    children: "Start dyeing",
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Start dyeing" });
-    await expect(button).toHaveClass("px-8");
-    /* The md size's own padding is gone, not left to fight px-8. */
-    await expect(button).not.toHaveClass("px-4");
+    const radius = (element: HTMLElement) =>
+      getComputedStyle(element).borderTopLeftRadius;
+    const field = canvas.getByRole("searchbox");
+    await expect(radius(field)).not.toBe("0px");
+    await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
   },
 };
 
@@ -509,41 +498,21 @@ export const ButtonClassesOnALabel: Story = {
   },
 };
 
-/** Beside a text field it shares the field's corners, so a search box and its button read as one row. */
-export const BesideAField: Story = {
-  /* Unset, so the story checks the default rather than the meta's own `md`. */
-  args: { children: "Search", radius: undefined },
-  render: (args) => (
-    <div className="flex items-center gap-2">
-      <input type="search" aria-label="Search the dye works" />
-      <Button {...args} />
-    </div>
-  ),
+/**
+ * `className` lands after Button's own classes and wins a clash, so `px-8` replaces the
+ * size's padding instead of fighting it.
+ */
+export const CustomClasses: Story = {
+  args: {
+    className: "px-8 tracking-wide uppercase",
+    children: "Start dyeing",
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const radius = (element: HTMLElement) =>
-      getComputedStyle(element).borderTopLeftRadius;
-    const field = canvas.getByRole("searchbox");
-    await expect(radius(field)).not.toBe("0px");
-    await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
-  },
-};
-
-/**
- * With `focusableWhenDisabled`, a disabled button stays in the Tab order with
- * `aria-disabled`, so a tooltip can explain it, and still ignores a press.
- */
-export const FocusableWhileDisabled: Story = {
-  args: { disabled: true, focusableWhenDisabled: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Dye the cloth" });
-    await expect(button).not.toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-    await userEvent.click(button);
-    await expect(args.onClick).not.toHaveBeenCalled();
+    const button = canvas.getByRole("button", { name: "Start dyeing" });
+    await expect(button).toHaveClass("px-8");
+    /* The md size's own padding is gone, not left to fight px-8. */
+    await expect(button).not.toHaveClass("px-4");
   },
 };
 
@@ -551,7 +520,8 @@ export const FocusableWhileDisabled: Story = {
  * A centered spinner keeps the button's width and its accessible name, and `loadingText`
  * replaces the label while the work runs.
  */
-export const LoadingKeepsWidthAndName: Story = {
+export const NamesStayWhileLoading: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       <Button {...args}>Dye the cloth</Button>
@@ -576,37 +546,11 @@ export const LoadingKeepsWidthAndName: Story = {
   },
 };
 
-/** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
-export const Pressed: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem" }}>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed
-      >
-        Bold
-      </Button>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed={false}
-      >
-        Italic
-      </Button>
-    </div>
-  ),
-};
-
 /**
  * Operable from the keyboard alone, by the platform's own rules: a button takes
  * focus in document order and fires on both Enter and Space.
  */
-export const KeyboardActivates: Story = {
+export const KeyboardPresses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   play: async ({ args, canvasElement }) => {
@@ -620,10 +564,8 @@ export const KeyboardActivates: Story = {
   },
 };
 
-const buttonRef = createRef<HTMLButtonElement>();
-
 /** A ref reaches the button element. */
-export const RefReachesTheButton: Story = {
+export const FocusReachesItThroughARef: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => <Button ref={buttonRef}>{args.children}</Button>,
   play: async ({ canvasElement }) => {
@@ -633,7 +575,7 @@ export const RefReachesTheButton: Story = {
 };
 
 /** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
-export const PressedShowsItsState: Story = {
+export const StatesPressedShowsABar: Story = {
   tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
@@ -644,6 +586,46 @@ export const PressedShowsItsState: Story = {
     await expect(italic).toHaveAttribute("aria-pressed", "false");
     await expect(getComputedStyle(bold, "::after").opacity).toBe("1");
     await expect(getComputedStyle(italic, "::after").opacity).toBe("0");
+  },
+};
+
+/**
+ * Loading puts the spinner where the start icon was, so the button keeps its
+ * width and the label does not jump when a click starts work.
+ */
+export const StatesSpinnerReplacesTheStartIcon: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { loading: true, start: <PlusIcon />, children: "Saving" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* One glyph, not two: the spinner stands in for the icon. */
+    await expect(
+      canvas.getByRole("button").querySelectorAll("svg"),
+    ).toHaveLength(1);
+  },
+};
+
+/** The glyph grows with the label, rather than holding one hard-coded size. */
+export const LayoutIconsGrowWithTheButton: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <Button {...args} key={size} size={size} start={<PlusIcon />}>
+          {size}
+        </Button>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A missing glyph measures NaN, which fails the comparison below. */
+    const glyphOf = (name: string) =>
+      canvas
+        .getByRole("button", { name })
+        .querySelector("svg")
+        ?.getBoundingClientRect().width ?? Number.NaN;
+    await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
   },
 };
 

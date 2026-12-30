@@ -7,9 +7,9 @@ import { cleanup, render } from "./render";
 
 const {
   WithOptionDescriptions,
-  DisabledGroup,
+  Disabled,
   WithDescriptionAndError,
-  HitAreaIsAtLeast24Pixels,
+  LayoutHitAreaIsAtLeast24Pixels,
   ReadOnly,
 } = composeStories(stories);
 
@@ -58,12 +58,12 @@ it("reads the group's description and error on entering it", async () => {
 });
 
 it("reads a disabled group as unavailable", async () => {
-  const [group] = await readStory(<DisabledGroup />);
+  const [group] = await readStory(<Disabled />);
   await expect(group).toBe("group, Workshop session, disabled");
 });
 
 it("reads a bare radio by its aria-label alone", async () => {
-  const phrases = await readStory(<HitAreaIsAtLeast24Pixels />);
+  const phrases = await readStory(<LayoutHitAreaIsAtLeast24Pixels />);
   await expect(phrases).toContain(
     "radio, Indigo, not checked, position 1, set size 2",
   );

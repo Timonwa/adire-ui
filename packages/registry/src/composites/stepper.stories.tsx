@@ -87,7 +87,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Read-only by default: a list, not a landmark, because nothing here navigates. */
+/** The steps of a flow, with the ones behind you ticked and the one you're on marked. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -97,12 +97,67 @@ export const Default: Story = {
   },
 };
 
+/** Each tone the finished steps can take. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {STEPPER_TONES.map((tone) => (
+        <div key={tone} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{tone}</p>
+          <Stepper {...args} tone={tone} label={`Checkout progress, ${tone}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the markers, the text and the line between them together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <Stepper {...args} size={size} label={`Checkout progress, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Steps in a column, for a sidebar or for long descriptions. */
+export const Vertical: Story = {
+  args: { orientation: "vertical", current: 2 },
+};
+
+/** Labels alone, for steps that need no explaining. */
+export const WithoutDescriptions: Story = {
+  args: {
+    steps: STEPS.map(({ id, label }) => ({ id, label })),
+  },
+};
+
+/** With `href`, each finished step is a real link. */
+export const RealLinks: Story = {
+  args: {
+    current: 2,
+    href: (step: StepperStep) => `#/order/${step.id}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
+      "href",
+      "#/order/cloth",
+    );
+  },
+};
+
 /** At the start, with nothing behind to go back to. */
 export const FirstStep: Story = {
   args: { current: 0 },
 };
 
-/** Pass `steps.length` when the flow is finished: every step ticks, and none is current. */
+/** At the end, with every step ticked. `current` is the number of steps. */
 export const AllComplete: Story = {
   args: { current: STEPS.length },
   play: async ({ canvasElement }) => {
@@ -114,18 +169,31 @@ export const AllComplete: Story = {
   },
 };
 
-/** The shape for a sidebar, or for steps whose descriptions run long. */
-export const Vertical: Story = {
-  args: { orientation: "vertical", current: 2 },
+/** A step that needs fixing, and one that can be skipped. Both say so in words as well. */
+export const WithStatuses: Story = {
+  args: {
+    current: 2,
+    steps: [
+      { id: "pattern", label: "Pattern", description: "Pick the pattern" },
+      {
+        id: "cloth",
+        label: "Cloth",
+        description: "Choose the length",
+        status: "error",
+      },
+      {
+        id: "note",
+        label: "Note",
+        description: "A note for the dyer",
+        status: "optional",
+      },
+      { id: "placed", label: "Placed" },
+    ],
+  },
 };
 
-/**
- * With a callback, finished steps become buttons: a way back, not a way forward.
- * Each is a real button: tabbable, Enter and Space work, and the focus ring is the
- * library's. The current step carries `aria-current` on the control itself, which is
- * what a keyboard user actually lands on.
- */
-export const FinishedStepsAreNavigable: Story = {
+/** With `onStepChange`, each finished step is a button that goes back to it. */
+export const FinishedStepsAsButtons: Story = {
   args: { current: 2, onStepChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -158,7 +226,7 @@ export const FinishedStepsAreNavigable: Story = {
   },
 };
 
-/** `allowAhead` opens the steps not yet reached, for a flow that validates nothing. */
+/** `allowAhead` lets the reader jump ahead as well, for a flow that checks nothing along the way. */
 export const StepsAheadReachable: Story = {
   args: { current: 1, onStepChange: fn(), allowAhead: true },
   play: async ({ canvasElement }) => {
@@ -167,23 +235,8 @@ export const StepsAheadReachable: Story = {
   },
 };
 
-/** With `href`, steps become real links. Point `linkAs` at your router's link. */
-export const RealLinks: Story = {
-  args: {
-    current: 2,
-    href: (step: StepperStep) => `#/order/${step.id}`,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
-      "href",
-      "#/order/cloth",
-    );
-  },
-};
-
-/** The component tracks nothing. It draws the step it is given. */
-export const DrivenByState: Story = {
+/** The app keeps the step, here with its own Back and Continue buttons. */
+export const KeptByTheApp: Story = {
   render: function Render(args) {
     const [current, setCurrent] = useState(0);
     return (
@@ -214,59 +267,9 @@ export const DrivenByState: Story = {
   },
 };
 
-/** Labels alone, for a flow whose steps need no explaining. */
-export const WithoutDescriptions: Story = {
-  args: {
-    steps: STEPS.map(({ id, label }) => ({ id, label })),
-  },
-};
-
-/** Marker, text and rail together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
-          <Stepper {...args} size={size} label={`Progress at ${size}`} />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** A step that needs fixing shows a mark in the danger color and says so to screen readers; an optional one says it can be skipped. */
-export const StepStatuses: Story = {
-  args: {
-    current: 2,
-    steps: [
-      { id: "pattern", label: "Pattern", description: "Pick the pattern" },
-      {
-        id: "cloth",
-        label: "Cloth",
-        description: "Choose the length",
-        status: "error",
-      },
-      {
-        id: "note",
-        label: "Note",
-        description: "A note for the dyer",
-        status: "optional",
-      },
-      { id: "placed", label: "Placed" },
-    ],
-  },
-};
-
-/** Each tone of the progress through the steps. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {STEPPER_TONES.map((tone) => (
-        <Stepper {...args} key={tone} tone={tone} label={`Progress, ${tone}`} />
-      ))}
-    </div>
-  ),
+/** `className` styles the box around the steps. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
 };
 
 /**
@@ -274,7 +277,7 @@ export const Tones: Story = {
  * no ARIA state means done, and the current step carries `aria-current="step"`,
  * which a screen reader announces in its own language.
  */
-export const StatesAreAnnounced: Story = {
+export const NamesEachStepsState: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

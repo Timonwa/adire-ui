@@ -59,6 +59,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Stands in for `next/link`: whatever component is given receives href and the
+ * rest of the props, whether through LinkProvider or one Link's `as`.
+ */
+function FakeRouterLink({
+  href,
+  children,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return (
+    <a href={href} data-router="true" {...props}>
+      {children}
+    </a>
+  );
+}
+
 /** A plain `<a>` until LinkProvider sets your router's link. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -73,9 +89,44 @@ export const Default: Story = {
 };
 
 /**
- * A link to another site: a new tab, a hardened `rel`, a trailing arrow, and "opens in new
- * tab" in the accessible name.
+ * Each look in a sentence. `plain`, the default, takes the look of the text around it;
+ * `underline` adds your theme's link color and an underline, so it isn't told apart by
+ * color alone.
  */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {LINK_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <p>
+            Market days are on the{" "}
+            <Link {...args} variant={variant}>
+              events page
+            </Link>
+            .
+          </p>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const links = within(canvasElement).getAllByRole("link");
+    const plain = links[LINK_VARIANTS.indexOf("plain")]!;
+    const underline = links[LINK_VARIANTS.indexOf("underline")]!;
+    await expect(getComputedStyle(plain).textDecorationLine).toBe("none");
+    await expect(getComputedStyle(underline).textDecorationLine).toBe(
+      "underline",
+    );
+    /* Forced colors paints every link in the system's link color. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const text = getComputedStyle(plain.parentElement!).color;
+    await expect(getComputedStyle(plain).color).toBe(text);
+    await expect(getComputedStyle(underline).color).not.toBe(text);
+  },
+};
+
+/** A link to another site: it opens a new tab, says so to screen readers and ends in an arrow. */
 export const External: Story = {
   args: {
     href: "https://example.com/patterns",
@@ -139,7 +190,7 @@ export const ExternalWithoutIcon: Story = {
 };
 
 /** The new-tab note in the reader's language, through `newTabLabel`. */
-export const TranslatedNewTabNote: Story = {
+export const WithYourOwnNewTabNote: Story = {
   args: { ...External.args, newTabLabel: "(يفتح في علامة تبويب جديدة)" },
   play: async ({ canvasElement }) => {
     await expect(
@@ -150,60 +201,7 @@ export const TranslatedNewTabNote: Story = {
   },
 };
 
-/** The default: no classes of its own, so it takes the look of the text or the component around it. */
-export const Plain: Story = {
-  args: { variant: "plain" },
-  render: (args) => (
-    <p>
-      Market days are on the <Link {...args}>events page</Link>.
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
-    const style = getComputedStyle(link);
-    await expect(style.textDecorationLine).toBe("none");
-    /* Forced colors paints every link in the system's link color. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(style.color).toBe(getComputedStyle(link.parentElement!).color);
-  },
-};
-
-/** For a link in running text: your theme's link color with an underline, so it isn't told apart by color alone. */
-export const Underline: Story = {
-  args: { variant: "underline" },
-  render: (args) => (
-    <p>
-      Market days are on the <Link {...args}>events page</Link>.
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
-    const style = getComputedStyle(link);
-    await expect(style.textDecorationLine).toBe("underline");
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(style.color).not.toBe(
-      getComputedStyle(link.parentElement!).color,
-    );
-  },
-};
-
-/**
- * Stands in for `next/link`: whatever component is given receives href and the
- * rest of the props, whether through LinkProvider or one Link's `as`.
- */
-function FakeRouterLink({
-  href,
-  children,
-  ...props
-}: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return (
-    <a href={href} data-router="true" {...props}>
-      {children}
-    </a>
-  );
-}
-
-/** One instance's `as` wins over the provider. */
+/** `as` renders one link through your router, in place of the one LinkProvider sets. */
 export const WithRouterComponent: Story = {
   args: { as: FakeRouterLink },
   play: async ({ canvasElement }) => {
@@ -238,22 +236,13 @@ export const CurrentPage: Story = {
   ),
 };
 
-/**
- * Tab reaches it and it announces as a link, because it is one: an anchor with an
- * href, never a div with a click handler. That is also what gives it Enter, the
- * context menu, and open-in-new-tab for free.
- */
-export const KeyboardReaches: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("link", { name: "Pricing" })).toHaveFocus();
-  },
+/** `className` styles the link. */
+export const CustomClasses: Story = {
+  args: { className: "font-semibold tracking-wide uppercase" },
 };
 
 /** Set once in the app's layout, and every Link inside renders through your router. */
-export const WithLinkProvider: Story = {
+export const ActionsFollowYourRouter: Story = {
   tags: ["behavior", "!autodocs"],
   decorators: [
     (Story) => (
@@ -271,10 +260,24 @@ export const WithLinkProvider: Story = {
 };
 
 /**
+ * Tab reaches it and it announces as a link, because it is one: an anchor with an
+ * href, never a div with a click handler. That is also what gives it Enter, the
+ * context menu, and open-in-new-tab for free.
+ */
+export const KeyboardReachesTheLink: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Pricing" })).toHaveFocus();
+  },
+};
+
+/**
  * A disabled link has the link role and `aria-disabled`, keeps no address and ignores a
  * click, so it neither navigates nor runs a handler.
  */
-export const DisabledGoesNowhere: Story = {
+export const StatesDisabledGoesNowhere: Story = {
   tags: ["behavior", "!autodocs"],
   args: { disabled: true, children: "Night market", onClick: fn() },
   play: async ({ args, canvasElement }) => {
@@ -292,7 +295,7 @@ export const DisabledGoesNowhere: Story = {
  * The current page's link is set apart by weight as well as color, so it isn't marked by
  * color alone, while its neighbor keeps the link look.
  */
-export const CurrentPageStandsApart: Story = {
+export const StatesCurrentPageStandsApart: Story = {
   tags: ["behavior", "!autodocs"],
   render: CurrentPage.render,
   play: async ({ canvasElement }) => {

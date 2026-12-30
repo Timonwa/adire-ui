@@ -69,36 +69,37 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Composed by hand with a bare input; clicking the label focuses the field.",
+      "description": "A label beside a field of your own. Pressing the label moves to the field.",
       "code": "<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n  <Label htmlFor=\"demo-field\">Display name</Label>\n  <input id=\"demo-field\" aria-label=\"Display name\" />\n</div>"
-    },
-    {
-      "name": "Required",
-      "kind": "example",
-      "description": "The asterisk marks it visually. Set required on the control too, or only sighted users learn it.",
-      "code": "<Label htmlFor=\"demo-field\" required>\n  Display name\n</Label>"
-    },
-    {
-      "name": "WithHint",
-      "kind": "example",
-      "description": "A hint sits at the reading end and is wired as a description, so it never becomes part of the field's name.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n  <Label htmlFor=\"demo-field\" hint=\"Optional\" hintId=\"demo-hint\">\n    Display name\n  </Label>\n  <input id=\"demo-field\" aria-describedby=\"demo-hint\" />\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "The caption's own text size. Pair it with a control at the same step.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Label key={size} size={size} htmlFor={`f-${size}`}>\n      Size {size}\n    </Label>\n  ))}\n</div>"
+      "description": "Each text size. Pair it with a field at the same step.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Label key={size} size={size} htmlFor={`f-${size}`}>\n      {size}\n    </Label>\n  ))}\n</div>"
     },
     {
-      "name": "RequiredMarkerIsNotAnnounced",
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A hint at the end of the line, read after the field's name and not as part of it.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n  <Label htmlFor=\"demo-field\" hint=\"Optional\" hintId=\"demo-hint\">\n    Display name\n  </Label>\n  <input id=\"demo-field\" aria-describedby=\"demo-hint\" />\n</div>"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "The asterisk is only for the eye. Set `required` on the field too, so screen readers report it.",
+      "code": "<Label htmlFor=\"demo-field\" required>\n  Display name\n</Label>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the label's own words, not the line around the label and its hint.",
+      "code": "<Label htmlFor=\"demo-field\" className=\"uppercase\">\n  Display name\n</Label>"
+    },
+    {
+      "name": "NamesLeaveOutTheRequiredMarker",
       "kind": "behavior",
       "description": "The asterisk is a visual marker only: the field's name stays the label's words and never gains a stray \"*\". What makes a field required for assistive tech is `required` on the control itself, which is why the marker alone is not enough."
-    },
-    {
-      "name": "ClassNameOnTheLabel",
-      "kind": "behavior",
-      "description": "`className` lands on the `<label>`, the element that carries the `label` slot and `htmlFor`."
     },
     {
       "name": "RightToLeft",

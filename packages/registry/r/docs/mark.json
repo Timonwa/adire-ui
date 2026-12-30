@@ -26,7 +26,13 @@
       "code": "<p>\n  Adire cloth dyed in <Mark>indigo</Mark> with a cassava starch pattern.\n</p>"
     },
     {
-      "name": "IsANativeMark",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the highlight.",
+      "code": "<p>\n  Adire cloth dyed in{\" \"}\n  <Mark className=\"rounded-sm px-1 font-semibold\">indigo</Mark> with a cassava\n  starch pattern.\n</p>"
+    },
+    {
+      "name": "NamesANativeMark",
       "kind": "behavior",
       "description": "It renders a native `<mark>`, so a screen reader that announces highlights can."
     }

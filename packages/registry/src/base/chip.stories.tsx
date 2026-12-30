@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { CHIP_VARIANTS, Chip } from "@/ui/base/chip";
-import { SIZES } from "@/lib/utils/scales";
+import { SIZES, RADIUS_STEPS } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Display/Chip",
@@ -50,47 +50,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A filter that is not currently applied. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const chip = canvas.getByRole("button", { name: "Filter", pressed: false });
-    await userEvent.click(chip);
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
-
-/**
- * An applied filter reports aria-pressed, so the state reaches a screen reader instead
- * of living in color.
- */
-export const Selected: Story = {
-  args: { selected: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* pressed: true — the state is announced, not just painted. */
-    await expect(
-      canvas.getByRole("button", { name: "Filter", pressed: true }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * Height and text together. Chips usually sit in a row above a list, so pick the step
- * that matches that row.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-      {SIZES.map((size) => (
-        <Chip {...args} key={size} size={size} selected>
-          {size}
-        </Chip>
-      ))}
-    </div>
-  ),
-};
-
 function TogglingDemo() {
   const [active, setActive] = useState<string[]>(["Design"]);
   const toggle = (name: string) =>
@@ -114,38 +73,17 @@ function TogglingDemo() {
   );
 }
 
-/** Each chip owns its own pressed state, so a set toggles independently. */
-export const Toggling: Story = {
-  render: () => <TogglingDemo />,
-  play: async ({ canvasElement }) => {
+/** A filter that is not currently applied. */
+export const Default: Story = {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Design", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
-    await expect(
-      canvas.getByRole("button", { name: "Engineering", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Design" }));
-    await expect(
-      canvas.getByRole("button", { name: "Design", pressed: false }),
-    ).toBeVisible();
+    const chip = canvas.getByRole("button", { name: "Filter", pressed: false });
+    await userEvent.click(chip);
+    await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
 
-/**
- * A filter that cannot be changed right now: a facet with no matches, or one your plan
- * does not include.
- */
-export const Disabled: Story = {
-  args: { disabled: true, selected: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button")).toBeDisabled();
-  },
-};
-
-/** Both variants side by side, each unselected and selected. */
+/** Each look, not pressed and pressed. */
 export const Variants: Story = {
   args: { selected: undefined },
   render: (args) => (
@@ -158,6 +96,35 @@ export const Variants: Story = {
       {CHIP_VARIANTS.map((variant) => (
         <Chip {...args} key={`${variant}-on`} variant={variant} defaultSelected>
           {`${variant}, pressed`}
+        </Chip>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * Height and text together. Chips usually sit in a row above a list, so pick the step
+ * that matches that row.
+ */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <Chip {...args} key={size} size={size} selected>
+          {size}
+        </Chip>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Chip {...args} key={radius} radius={radius}>
+          {radius}
         </Chip>
       ))}
     </div>
@@ -183,8 +150,89 @@ export const WithStartIcon: Story = {
   },
 };
 
+/**
+ * An applied filter reports aria-pressed, so the state reaches a screen reader instead
+ * of living in color.
+ */
+export const Selected: Story = {
+  args: { selected: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* pressed: true — the state is announced, not just painted. */
+    await expect(
+      canvas.getByRole("button", { name: "Filter", pressed: true }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * A filter that cannot be changed right now: a facet with no matches, or one your plan
+ * does not include.
+ */
+export const Disabled: Story = {
+  args: { disabled: true, selected: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button")).toBeDisabled();
+  },
+};
+
+/** Each chip owns its own pressed state, so a set toggles independently. */
+export const Toggling: Story = {
+  render: () => <TogglingDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Design", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
+    await expect(
+      canvas.getByRole("button", { name: "Engineering", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Design" }));
+    await expect(
+      canvas.getByRole("button", { name: "Design", pressed: false }),
+    ).toBeVisible();
+  },
+};
+
+/** `className` styles the chip, here with a shadow. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2" },
+};
+
+/**
+ * With no `selected`, a chip keeps its own state: a press toggles it and reports the new
+ * state through `onSelectedChange`.
+ */
+export const ActionsKeepItsOwnState: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { selected: undefined, onSelectedChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** With `selected` passed, a press reports the change but the chip waits for the app to update it. */
+export const ActionsWaitForTheApp: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { selected: false, onSelectedChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
+    await userEvent.click(chip);
+    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
 /** A pressable chip is a button: Space and Enter both toggle it. */
-export const KeyboardToggles: Story = {
+export const KeyboardPresses: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -204,7 +252,7 @@ export const KeyboardToggles: Story = {
  * mark in every mode, its fill differs outside forced colors, and in forced colors,
  * which drops the fill, it takes the system's selection colors instead of the page's.
  */
-export const SelectedStandsApart: Story = {
+export const StatesSelectedStandsApart: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -248,7 +296,7 @@ export const SelectedStandsApart: Story = {
  * The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a
  * press just above or below the drawn chip still toggles it.
  */
-export const HitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   args: { size: "xs" },
   /* Padded, so every point around the chip is on screen for elementFromPoint. */
@@ -268,36 +316,6 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
-
-/**
- * With no `selected`, a chip keeps its own state: a press toggles it and reports the new
- * state through `onSelectedChange`.
- */
-export const KeepsItsOwnState: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { selected: undefined, onSelectedChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(chip);
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
-    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
-    await userEvent.click(chip);
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-  },
-};
-
-/** With `selected` passed, a press reports the change but the chip waits for the app to update it. */
-export const ControlledWaitsForTheApp: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { selected: false, onSelectedChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
-    await userEvent.click(chip);
-    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
   },
 };
 

@@ -186,13 +186,37 @@
       "passesThrough": []
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Tabs } from \"@/ui/composites/tabs\";\nimport {\n  DRAWER_DEPTHS,\n  Drawer,\n  type DrawerEdge,\n  type DrawerDepth,\n} from \"@/ui/composites/drawer\";\nimport { SIZES, type Size } from \"@/lib/utils/scales\";\n\nfunction Details() {\n  return (\n    <dl className=\"grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm\">\n      {[\n        [\"Author\", \"Adeola Lawal\"],\n        [\"Installs\", \"24,000\"],\n        [\"Swatches\", \"12\"],\n        [\"Published\", \"4 March 2026\"],\n        [\"Lowest contrast\", \"4.8:1\"],\n        [\"Registry path\", \"@adire-ui/indigo-wax\"],\n      ].map(([term, value]) => (\n        <div key={term} className=\"col-span-2 grid grid-cols-subgrid\">\n          <dt className=\"text-muted\">{term}</dt>\n          <dd className=\"text-text\">{value}</dd>\n        </div>\n      ))}\n    </dl>\n  );\n}\n\nfunction Fields() {\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <Input label=\"Author\" placeholder=\"Adeola Lawal\" />\n      <Input label=\"Minimum installs\" placeholder=\"1,000\" />\n      <Input label=\"Published after\" placeholder=\"2026-01-01\" />\n      <Input label=\"Swatches\" placeholder=\"12\" />\n      <Input label=\"Contrast at least\" placeholder=\"4.5\" />\n      <Input label=\"Registry path\" placeholder=\"@adire-ui/indigo-wax\" />\n    </div>\n  );\n}\n\nfunction WithFooter({\n  args,\n  applyingMs,\n  ...rest\n}: {\n  args: React.ComponentProps<typeof Drawer>;\n  applyingMs?: number;\n} & Partial<React.ComponentProps<typeof Drawer>>) {\n  const [open, setOpen] = useState(false);\n  const [isApplying, setIsApplying] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        {...args}\n        {...rest}\n        open={open || Boolean(rest.open)}\n        busy={args.busy || isApplying}\n        title=\"Edit Indigo Wax\"\n        onOpenChange={setOpen}\n        footer={\n          <>\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button\n              onClick={() => {\n                if (applyingMs === undefined) {\n                  setOpen(false);\n                  return;\n                }\n                setIsApplying(true);\n                setTimeout(() => setIsApplying(false), applyingMs);\n              }}\n            >\n              Apply\n            </Button>\n          </>\n        }\n      >\n        <Fields />\n      </Drawer>\n    </>\n  );\n}",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Tabs } from \"@/ui/composites/tabs\";\nimport {\n  DRAWER_DEPTHS,\n  DRAWER_RADII,\n  Drawer,\n  type DrawerEdge,\n  type DrawerDepth,\n  DRAWER_EDGES,\n} from \"@/ui/composites/drawer\";\nimport { SIZES, type Size } from \"@/lib/utils/scales\";\n\nfunction Details() {\n  return (\n    <dl className=\"grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm\">\n      {[\n        [\"Author\", \"Adeola Lawal\"],\n        [\"Installs\", \"24,000\"],\n        [\"Swatches\", \"12\"],\n        [\"Published\", \"4 March 2026\"],\n        [\"Lowest contrast\", \"4.8:1\"],\n        [\"Registry path\", \"@adire-ui/indigo-wax\"],\n      ].map(([term, value]) => (\n        <div key={term} className=\"col-span-2 grid grid-cols-subgrid\">\n          <dt className=\"text-muted\">{term}</dt>\n          <dd className=\"text-text\">{value}</dd>\n        </div>\n      ))}\n    </dl>\n  );\n}\n\nfunction Fields() {\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <Input label=\"Author\" placeholder=\"Adeola Lawal\" />\n      <Input label=\"Minimum installs\" placeholder=\"1,000\" />\n      <Input label=\"Published after\" placeholder=\"2026-01-01\" />\n      <Input label=\"Swatches\" placeholder=\"12\" />\n      <Input label=\"Contrast at least\" placeholder=\"4.5\" />\n      <Input label=\"Registry path\" placeholder=\"@adire-ui/indigo-wax\" />\n    </div>\n  );\n}\n\nfunction WithFooter({\n  args,\n  applyingMs,\n  ...rest\n}: {\n  args: React.ComponentProps<typeof Drawer>;\n  applyingMs?: number;\n} & Partial<React.ComponentProps<typeof Drawer>>) {\n  const [open, setOpen] = useState(false);\n  const [isApplying, setIsApplying] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        {...args}\n        {...rest}\n        open={open || Boolean(rest.open)}\n        busy={args.busy || isApplying}\n        title=\"Edit Indigo Wax\"\n        onOpenChange={setOpen}\n        footer={\n          <>\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button\n              onClick={() => {\n                if (applyingMs === undefined) {\n                  setOpen(false);\n                  return;\n                }\n                setIsApplying(true);\n                setTimeout(() => setIsApplying(false), applyingMs);\n              }}\n            >\n              Apply\n            </Button>\n          </>\n        }\n      >\n        <Fields />\n      </Drawer>\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A drawer from the reading end, with a heading, a scrolling body and pinned actions.",
+      "description": "A panel from the side, with a heading, a body that scrolls and a close button.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer title=\"Indigo Wax\" open={open} onOpenChange={setOpen}>\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the padding, the heading and the close button together. `depth` sets how far the drawer comes in.",
+      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Drawer\n          open\n          size={openSize}\n          title={`Indigo Wax (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners away from the screen's edge, from square to round.",
+      "code": "function Example() {\n  const [open, setOpen] = useState<(typeof DRAWER_RADII)[number] | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_RADII.map((radius) => (\n        <Button\n          key={radius}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpen(radius)}\n        >\n          {radius}\n        </Button>\n      ))}\n      {open && (\n        <Drawer\n          open\n          radius={open}\n          title={`Indigo Wax (${open})`}\n          onOpenChange={() => setOpen(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Edges",
+      "kind": "example",
+      "description": "Each edge it can come from. `start` and `end` swap sides in right to left.",
+      "code": "function Example() {\n  const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_EDGES.map((edge) => (\n        <Button\n          key={edge}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenEdge(edge)}\n        >\n          {edge}\n        </Button>\n      ))}\n      {openEdge && (\n        <Drawer\n          open\n          edge={openEdge}\n          title={`Indigo Wax (${openEdge})`}\n          onOpenChange={() => setOpenEdge(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Depths",
+      "kind": "example",
+      "description": "How far it comes in: a width from the sides, and a height from the top or bottom.",
+      "code": "function Example() {\n  const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_DEPTHS.map((step) => (\n        <Button\n          key={step}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenDepth(step)}\n        >\n          {step}\n        </Button>\n      ))}\n      {openDepth && (\n        <Drawer\n          open\n          depth={openDepth}\n          title={`Indigo Wax (${openDepth})`}\n          onOpenChange={() => setOpenDepth(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "WithDescription",
@@ -201,94 +225,87 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "UnpaddedBody",
-      "kind": "example",
-      "description": "`padded={false}` for content that pins itself to the top: a tab strip has to meet the header, and the body's padding would leave a gap the list scrolls through.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        padded={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Tabs\n          label=\"Record sections\"\n          listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n          items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n            value: name.toLowerCase(),\n            label: name,\n            content: (\n              <div className=\"flex flex-col gap-4 p-4\">\n                {Array.from({ length: 30 }, (_, index) => (\n                  <p key={index}>\n                    {name} line {index + 1}.\n                  </p>\n                ))}\n              </div>\n            ),\n          }))}\n        />\n      </Drawer>\n    </>\n  );\n}"
-    },
-    {
-      "name": "Widths",
-      "kind": "example",
-      "description": "How far it comes in, at every step: a width on the side edges, a height on the others. `full` is on the ladder like the rest; what it does beyond measuring the panel has its own story, Full takeover.",
-      "code": "function Example() {\n  const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_DEPTHS.map((step) => (\n        <Button\n          key={step}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenDepth(step)}\n        >\n          {step}\n        </Button>\n      ))}\n      {openDepth && (\n        <Drawer\n          open\n          depth={openDepth}\n          title={`Indigo Wax (${openDepth})`}\n          onOpenChange={() => setOpenDepth(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Padding, the heading and the close button, at every step.",
-      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Drawer\n          open\n          size={openSize}\n          title={`Indigo Wax (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Edges",
-      "kind": "example",
-      "description": "Every edge it comes from. `start` and `end` are logical, so they follow the writing direction rather than meaning left and right; the two of them fill the screen's height, while `top` and `bottom` fill its width and take their measure from the same ladder.",
-      "code": "function Example() {\n  const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {([\"start\", \"end\", \"top\", \"bottom\"] as const).map((edge) => (\n        <Button\n          key={edge}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenEdge(edge)}\n        >\n          {edge}\n        </Button>\n      ))}\n      {openEdge && (\n        <Drawer\n          open\n          edge={openEdge}\n          title={`Indigo Wax (${openEdge})`}\n          onOpenChange={() => setOpenEdge(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
-    },
-    {
       "name": "WithAForm",
       "kind": "example",
-      "description": "A footer, for a drawer you submit rather than read. It is pinned below the scrolling body, so the actions stay reachable however long the form is, which is the whole reason a form belongs in a drawer rather than a popover.",
+      "description": "Buttons under the body, which stay in place however long the form is.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        open={open}\n        title=\"Edit Indigo Wax\"\n        description=\"Changes publish when you apply them.\"\n        onOpenChange={setOpen}\n        footer={\n          <>\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Apply</Button>\n          </>\n        }\n      >\n        <Fields />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "FullTakeover",
+      "name": "WithoutPadding",
       "kind": "example",
-      "description": "The whole screen, for a step that deserves the viewport, such as an editor or an import wizard. Every edge of the panel meets an edge of the screen, so there is no scrim, no border and no rounded corner: nothing is left showing behind it to dim or to frame.",
+      "description": "`padded={false}`, for content that has to meet the header, such as a row of tabs.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        padded={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Tabs\n          label=\"Record sections\"\n          listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n          items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n            value: name.toLowerCase(),\n            label: name,\n            content: (\n              <div className=\"flex flex-col gap-4 p-4\">\n                {Array.from({ length: 30 }, (_, index) => (\n                  <p key={index}>\n                    {name} line {index + 1}.\n                  </p>\n                ))}\n              </div>\n            ),\n          }))}\n        />\n      </Drawer>\n    </>\n  );\n}"
+    },
+    {
+      "name": "FullScreen",
+      "kind": "example",
+      "description": "`depth=\"full\"` takes the whole screen, for a step such as an editor. Nothing shows behind it, so there's no scrim and no corners.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        depth=\"full\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
-      "description": "No close button, but still dismissible by the backdrop and Escape, for a panel whose footer already offers the way out.",
+      "description": "No button in the corner. Escape and a press outside still close it.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer title=\"Indigo Wax\" hideClose open={open} onOpenChange={setOpen}>\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "BackdropIgnoresStrayClicks",
+      "name": "Busy",
       "kind": "example",
-      "description": "A stray click on the backdrop no longer discards a half-filled form. The close button and Escape still work: this prop guards against the accident, not against leaving.",
+      "description": "While something runs, nothing in the drawer can be pressed and nothing closes it.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    busy: true,\n  };\n  return <WithFooter args={args} />;\n}"
+    },
+    {
+      "name": "StaysOpenWhenPressedOutside",
+      "kind": "example",
+      "description": "A press outside doesn't close it, so a slip doesn't lose a half-filled form. The close button and Escape still do.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
-      "description": "Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to be resolved rather than abandoned. Its footer owns the only way out, which is why the actions there are the answers and not a \"clear\".",
+      "description": "No close button, and neither Escape nor a press outside closes it: only the buttons at the bottom do.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    dismissible: false,\n  };\n  return <WithFooter args={args} />;\n}"
     },
     {
-      "name": "Busy",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "While something inside is running, every way out is shut and the body and footer go with it: a form half-saved with the panel gone is worse than a wait. The footer's own buttons are blocked too, which the panel could not do by disabling them one by one.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    busy: true,\n  };\n  return <WithFooter args={args} />;\n}"
+      "description": "`className` styles the panel.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-2 border-accent\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "FocusStartsOnTheWayOut",
-      "kind": "behavior",
-      "description": "Focus starts on the close button, which is the way out of a panel."
-    },
-    {
-      "name": "NamedForAssistiveTech",
+      "name": "NamesItByItsHeading",
       "kind": "behavior",
       "description": "Named by its own heading, so the name and the visible title cannot drift apart."
     },
     {
-      "name": "ClosingSyncsStateAndReturnsFocus",
+      "name": "NamesReadTheDescription",
       "kind": "behavior",
-      "description": "Closing syncs React's state and hands focus back. Escape is the platform's own and answers real key input only, so the test fires the `close` event it would fire."
+      "description": "The description is read with the heading when the drawer opens."
     },
     {
-      "name": "PageBehindIsInert",
+      "name": "ActionsSwipeDownCloses",
       "kind": "behavior",
-      "description": "The page behind is inert while it is open: the platform's doing, not ours."
+      "description": "A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back."
     },
     {
-      "name": "BodyIsANamedScrollableRegion",
+      "name": "KeyboardScrollsTheBody",
       "kind": "behavior",
       "description": "The body is a named region that takes focus, so a keyboard reader can scroll a body with nothing focusable in it (2.1.1)."
     },
     {
-      "name": "DescribedByItsDescription",
+      "name": "FocusStartsOnTheCloseButton",
       "kind": "behavior",
-      "description": "The description is read with the heading when the drawer opens."
+      "description": "Focus starts on the close button, which is the way out of a panel."
+    },
+    {
+      "name": "FocusStartsInsideADrawerOpenAtFirst",
+      "kind": "behavior",
+      "description": "A drawer that's open as the page loads puts focus on its close button too."
+    },
+    {
+      "name": "FocusReturnsWhenItCloses",
+      "kind": "behavior",
+      "description": "Closing syncs React's state and hands focus back. Escape is the platform's own and answers real key input only, so the test fires the `close` event it would fire."
     },
     {
       "name": "FocusStaysWhenWorkStarts",
@@ -296,14 +313,9 @@
       "description": "Pressing Apply makes the body and footer inert, which would drop focus to the page. It waits on the blocked area instead and goes back to Apply when the work ends (2.4.3)."
     },
     {
-      "name": "FocusStartsOnTheCloseButton",
+      "name": "FocusStaysOutOfThePageBehind",
       "kind": "behavior",
-      "description": "Focus starts on the close button itself, not a box around it."
-    },
-    {
-      "name": "SwipeDownCloses",
-      "kind": "behavior",
-      "description": "A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back."
+      "description": "The page behind is inert while it is open: the platform's doing, not ours."
     },
     {
       "name": "RightToLeft",

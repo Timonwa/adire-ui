@@ -120,7 +120,7 @@
       ]
     }
   ],
-  "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -129,16 +129,22 @@
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" />\n</div>"
     },
     {
-      "name": "WithDescription",
+      "name": "Variants",
       "kind": "example",
-      "description": "Guidance that is not an error, wired as a description.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" description=\"Markdown is supported.\" />\n</div>"
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Textarea key={variant} variant={variant} label={variant} rows={2} />\n  ))}\n</div>"
     },
     {
-      "name": "WithError",
+      "name": "Sizes",
       "kind": "example",
-      "description": "The message is announced and the control is marked invalid.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" error=\"Release notes cannot be empty.\" />\n</div>"
+      "description": "Each size sets the text and the space around it. The number of rows is yours to set.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea key={size} size={size} label={size} rows={2} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A hint under the field. A screen reader hears it after the label.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" description=\"Markdown is supported.\" />\n</div>"
     },
     {
       "name": "WithCount",
@@ -153,22 +159,28 @@
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n  />\n</div>"
     },
     {
+      "name": "Resizes",
+      "kind": "example",
+      "description": "Which way the reader can drag the corner.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {TEXTAREA_RESIZES.map((resize) => (\n    <Textarea key={resize} resize={resize} label={resize} />\n  ))}\n</div>"
+    },
+    {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk on the label as the visual echo.",
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" required />\n</div>"
     },
     {
-      "name": "ReadOnly",
+      "name": "WithError",
       "kind": "example",
-      "description": "Read-only, not disabled: the text still submits and stays selectable for copying, as a generated changelog or a license block needs.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    readOnly\n    defaultValue=\"Generated from the commit log.\"\n  />\n</div>"
+      "description": "The message is announced and the control is marked invalid.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" error=\"Release notes cannot be empty.\" />\n</div>"
     },
     {
-      "name": "Sizes",
+      "name": "ReadOnly",
       "kind": "example",
-      "description": "Text size and padding; the number of rows is yours to set.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea key={size} size={size} label={`Size ${size}`} rows={2} />\n  ))}\n</div>"
+      "description": "The text can't be changed, but it's still sent with the form and can be reached by Tab and copied.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    readOnly\n    defaultValue=\"Generated from the commit log.\"\n  />\n</div>"
     },
     {
       "name": "Disabled",
@@ -177,28 +189,28 @@
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" disabled defaultValue=\"Locked content\" />\n</div>"
     },
     {
-      "name": "Resize",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every `resize` side by side: vertical, none, horizontal and both.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {TEXTAREA_RESIZES.map((resize) => (\n    <Textarea key={resize} resize={resize} label={`Resize ${resize}`} />\n  ))}\n</div>"
+      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    className=\"shadow-2\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
     },
     {
-      "name": "KeyboardReaches",
+      "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes."
     },
     {
-      "name": "CountFollowsAControlledValue",
-      "kind": "behavior",
-      "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
-    },
-    {
-      "name": "RefReachesTheTextarea",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the textarea, and the textarea's own ref still grows it."
     },
     {
-      "name": "ResizeFollowsTheProp",
+      "name": "StatesCountFollowsTheAppsValue",
+      "kind": "behavior",
+      "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
+    },
+    {
+      "name": "LayoutResizeFollowsTheProp",
       "kind": "behavior",
       "description": "`resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says."
     },

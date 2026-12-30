@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, StartAndEndIcons, Loading, Disabled, AsLink } =
+const { Default, WithIcons, Loading, Disabled, AsLink } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -34,7 +34,7 @@ it("reads the role and the label as the name", async () => {
 });
 
 it("names a button by its words alone, leaving its icons out", async () => {
-  await expect(readStory(<StartAndEndIcons />)).resolves.toEqual([
+  await expect(readStory(<WithIcons />)).resolves.toEqual([
     "button, New event",
     "button, Continue",
   ]);

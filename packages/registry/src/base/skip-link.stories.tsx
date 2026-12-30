@@ -37,12 +37,35 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /** Your own words for the link, such as a translation. */
-export const OwnText: Story = {
+export const WithYourOwnText: Story = {
   args: { children: "Skip to the price list" },
 };
 
+/** `className` styles the link. Press Tab to see it. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-full px-6" },
+};
+
+/**
+ * It points at the main content and comes before the navigation in the Tab order.
+ * Following it navigates the page, which would end the test run, so Enter moving focus to
+ * `<main>` is checked by hand in a browser.
+ */
+export const KeyboardReachesItBeforeTheMenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Skip to main content" });
+    const main = canvas.getByRole("main");
+    await expect(link.getAttribute("href")).toBe(`#${main.id}`);
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Dyers" })).not.toHaveFocus();
+  },
+};
+
 /** Hidden at first, it's the first Tab stop and shows while it has focus. */
-export const ShowsOnFocus: Story = {
+export const FocusShowsTheLink: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole("link", {
@@ -55,24 +78,6 @@ export const ShowsOnFocus: Story = {
     /* Moving on hides it again. */
     await userEvent.tab();
     await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-  },
-};
-
-/**
- * It points at the main content and comes before the navigation in the Tab order.
- * Following it navigates the page, which would end the test run, so Enter moving focus to
- * `<main>` is checked by hand in a browser.
- */
-export const PointsAtTheMainContent: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Skip to main content" });
-    const main = canvas.getByRole("main");
-    await expect(link.getAttribute("href")).toBe(`#${main.id}`);
-    await userEvent.tab();
-    await expect(link).toHaveFocus();
-    await expect(canvas.getByRole("link", { name: "Dyers" })).not.toHaveFocus();
   },
 };
 

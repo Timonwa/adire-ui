@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/tooltip.stories";
 import { cleanup, render } from "./render";
 
-const { Default, AsTheControlsName, WiredWhileShut } = composeStories(stories);
+const { Default, AsTheControlsName, NamesReadTheTipWhileItIsShut } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,7 +34,7 @@ it("reads the tip as the control's description while it is shut", async () => {
 });
 
 it("reads the tip as the name of a control that has no other", async () => {
-  await expect(readStory(<WiredWhileShut />)).resolves.toEqual([
+  await expect(readStory(<NamesReadTheTipWhileItIsShut />)).resolves.toEqual([
     "button, Pending, Orders you have not shipped yet",
     "button, Archive palette",
   ]);

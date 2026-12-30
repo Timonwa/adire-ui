@@ -83,7 +83,46 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What the component ships: an icon and wording, with nothing of your own. */
+/* Records every change under `root` from now on. A region whose text changed after it
+   was inserted got its words late, as screen readers need; one inserted already full
+   shows no change inside it. */
+function watchChanges(root: Element) {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((list) => records.push(...list));
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return (region: Element) => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+    return records.some(
+      (record) => record.target === region || region.contains(record.target),
+    );
+  };
+}
+
+const STACK =
+  "TypeError: dye pot 7 reported no indigo (batch 2024-03)\n  at mixBatch (pot.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
+
+function FailsOnPress({ onRetry }: { onRetry?: () => void }) {
+  const [isFailed, setIsFailed] = useState(false);
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+      <Button onClick={() => setIsFailed(true)}>Load the dye log</Button>
+      {isFailed && (
+        <ErrorState
+          title="The dye log didn't load"
+          onRetry={onRetry}
+          details={STACK}
+        />
+      )}
+    </div>
+  );
+}
+
+/** An icon and words of its own, before you add yours. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -94,11 +133,61 @@ export const Default: Story = {
   },
 };
 
-/**
- * Say what failed and match the icon to it when you know, since the shipped wording
- * and warning triangle can't. Any Lucide path works.
- */
-export const CustomMessageAndIcon: Story = {
+/** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {STATE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <ErrorState {...args} variant={variant} live="off" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the icon, the text and the padding together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <ErrorState {...args} size={size} variant="outline" live="off" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the box, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div
+      style={{
+        display: "grid",
+        gap: "1rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
+      }}
+    >
+      {RADIUS_STEPS.map((radius) => (
+        <ErrorState
+          {...args}
+          key={radius}
+          radius={radius}
+          variant="outline"
+          live="off"
+          title={radius}
+          description={undefined}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Say what failed when you know, with an icon to match. */
+export const WithYourOwnWordsAndIcon: Story = {
   args: {
     title: "You're offline",
     description: "We couldn't reach the server. Check your connection.",
@@ -146,7 +235,7 @@ export const WithRetryAndOtherActions: Story = {
   },
 };
 
-/** The stack stays closed, so it helps a bug report without shouting at everyone. */
+/** The technical details, closed at first, with a button to copy them for a bug report. */
 export const WithDetails: Story = {
   args: {
     details:
@@ -163,7 +252,7 @@ export const WithDetails: Story = {
   },
 };
 
-/** Nodes rather than text: there is nothing to put on the clipboard, so no button. */
+/** Details that aren't plain text have nothing to copy, so there's no Copy button. */
 export const WithDetailsAsNodes: Story = {
   args: {
     details: (
@@ -183,7 +272,18 @@ export const WithDetailsAsNodes: Story = {
   },
 };
 
-/** Assertive interrupts, so reserve it for a failure that stops the task at hand. */
+/** Your own content under the words, such as a link to the help page, alongside the details. */
+export const WithYourOwnContent: Story = {
+  args: {
+    details: "Request id: 7f3c-indigo",
+    children: <a href="/help">Read the help page</a>,
+  },
+};
+
+/**
+ * Read at once, over whatever is being read. Use it only for a failure that stops the
+ * reader's work.
+ */
 export const AnnouncedAssertively: Story = {
   args: { live: "assertive" },
   play: async ({ canvasElement }) => {
@@ -194,61 +294,14 @@ export const AnnouncedAssertively: Story = {
   },
 };
 
-/** A bordered box, for a failure inside a region that keeps its shape. */
-export const Outlined: Story = {
-  args: { variant: "outline", onRetry: fn() },
-};
-
-/** Icon, text and padding together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">size={size}</p>
-          <ErrorState {...args} size={size} variant="outline" live="off" />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** Rounding of the box, so a panel matches the card or table it stands in for. */
-export const Radii: Story = {
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
-      }}
-    >
-      {RADIUS_STEPS.map((radius) => (
-        <ErrorState
-          {...args}
-          key={radius}
-          radius={radius}
-          variant="outline"
-          live="off"
-          title={`radius=${radius}`}
-          description={undefined}
-        />
-      ))}
-    </div>
-  ),
-};
-
 /** While the retry runs, the retry button shows its spinner and stays focusable. */
 export const Retrying: Story = {
   args: { onRetry: fn(), retrying: true },
 };
 
-/** Your own content under the words, such as a link to the help page, alongside the details. */
-export const WithOwnContent: Story = {
-  args: {
-    details: "Request id: 7f3c-indigo",
-    children: <a href="/help">Read the help page</a>,
-  },
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { className: "mx-auto max-w-md bg-bg-subtle" },
 };
 
 /** Retry is reachable by Tab and fires on Enter, so a failed page is recoverable
@@ -267,10 +320,56 @@ export const KeyboardRetries: Story = {
 };
 
 /**
+ * The details box is a named stop in the tab order, so a long stack scrolls by keyboard
+ * as well as by pointer, with a visible focus ring.
+ */
+export const KeyboardScrollsTheDetails: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { details: STACK.repeat(6) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Error details"));
+    await userEvent.tab();
+    const box = canvas.getByRole("region", { name: "Error details" });
+    await expect(box).toHaveFocus();
+    await expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+  },
+};
+
+/**
+ * Only the title and description are the live region, and they arrive one commit after
+ * it mounts, so screen readers announce the failure without the retry button or the
+ * details.
+ */
+export const AnnouncementsReadOnlyTheWords: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onRetry: fn() },
+  render: ({ onRetry }) => <FailsOnPress onRetry={onRetry} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const changedInside = watchChanges(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Load the dye log" }),
+    );
+    /* The panel's own status; the details hold the copy button's. */
+    await waitFor(() =>
+      expect(canvas.getAllByRole("status")[0]).toHaveTextContent(
+        "The dye log didn't load",
+      ),
+    );
+    const status = canvas.getAllByRole("status")[0]!;
+    await expect(changedInside(status)).toBe(true);
+    await expect(within(status).queryByRole("button")).toBeNull();
+    await expect(status).not.toHaveTextContent("Error details");
+  },
+};
+
+/**
  * Copying the details is announced through a polite status beside the button, since a
  * focused button's changed label is not reliably read out.
  */
-export const CopyingIsAnnounced: Story = {
+export const AnnouncementsSayItsCopied: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     details: "TypeError: dye pot 7 reported no indigo (batch 2024-03)",
@@ -301,93 +400,8 @@ export const CopyingIsAnnounced: Story = {
   },
 };
 
-/* Records every change under `root` from now on. A region whose text changed after it
-   was inserted got its words late, as screen readers need; one inserted already full
-   shows no change inside it. */
-function watchChanges(root: Element) {
-  const records: MutationRecord[] = [];
-  const observer = new MutationObserver((list) => records.push(...list));
-  observer.observe(root, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-  return (region: Element) => {
-    records.push(...observer.takeRecords());
-    observer.disconnect();
-    return records.some(
-      (record) => record.target === region || region.contains(record.target),
-    );
-  };
-}
-
-const STACK =
-  "TypeError: dye pot 7 reported no indigo (batch 2024-03)\n  at mixBatch (pot.ts:88:11)\n  at dyeCloth (cloth.ts:41:5)";
-
-function FailsOnPress({ onRetry }: { onRetry?: () => void }) {
-  const [isFailed, setIsFailed] = useState(false);
-  return (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      <Button onClick={() => setIsFailed(true)}>Load the dye log</Button>
-      {isFailed && (
-        <ErrorState
-          title="The dye log didn't load"
-          onRetry={onRetry}
-          details={STACK}
-        />
-      )}
-    </div>
-  );
-}
-
-/**
- * Only the title and description are the live region, and they arrive one commit after
- * it mounts, so screen readers announce the failure without the retry button or the
- * details.
- */
-export const OnlyTheWordsAreAnnounced: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRetry: fn() },
-  render: ({ onRetry }) => <FailsOnPress onRetry={onRetry} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const changedInside = watchChanges(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Load the dye log" }),
-    );
-    /* The panel's own status; the details hold the copy button's. */
-    await waitFor(() =>
-      expect(canvas.getAllByRole("status")[0]).toHaveTextContent(
-        "The dye log didn't load",
-      ),
-    );
-    const status = canvas.getAllByRole("status")[0]!;
-    await expect(changedInside(status)).toBe(true);
-    await expect(within(status).queryByRole("button")).toBeNull();
-    await expect(status).not.toHaveTextContent("Error details");
-  },
-};
-
-/**
- * The details box is a named stop in the tab order, so a long stack scrolls by keyboard
- * as well as by pointer, with a visible focus ring.
- */
-export const DetailsScrollByKeyboard: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { details: STACK.repeat(6) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Error details"));
-    await userEvent.tab();
-    const box = canvas.getByRole("region", { name: "Error details" });
-    await expect(box).toHaveFocus();
-    await expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
-    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
-  },
-};
-
 /** A retrying button ignores presses and says it's busy, and a ready one runs the retry. */
-export const RetryingIgnoresPresses: Story = {
+export const StatesRetryingIgnoresPresses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onRetry: fn(), retrying: true },
   play: async ({ args, canvasElement }) => {
@@ -401,7 +415,7 @@ export const RetryingIgnoresPresses: Story = {
 };
 
 /** Content you pass as children renders, beside the details, rather than being replaced by them. */
-export const KeepsYourContent: Story = {
+export const LayoutKeepsYourContent: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     details: "Request id: 7f3c-indigo",

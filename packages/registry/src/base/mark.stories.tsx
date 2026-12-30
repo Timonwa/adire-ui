@@ -23,8 +23,18 @@ export const Default: Story = {
   ),
 };
 
+/** `className` styles the highlight. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-sm px-1 font-semibold" },
+  render: (args) => (
+    <p>
+      Adire cloth dyed in <Mark {...args} /> with a cassava starch pattern.
+    </p>
+  ),
+};
+
 /** It renders a native `<mark>`, so a screen reader that announces highlights can. */
-export const IsANativeMark: Story = {
+export const NamesANativeMark: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const mark = canvasElement.querySelector('[data-slot="mark"]');

@@ -168,7 +168,7 @@
       ]
     }
   ],
-  "setup": "import { Combobox } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];",
+  "setup": "import { Combobox } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
@@ -177,22 +177,28 @@
       "code": "<Combobox label=\"Pattern\" options={PATTERNS} />"
     },
     {
-      "name": "Multiple",
+      "name": "Variants",
       "kind": "example",
-      "description": "Several patterns chosen, each shown as a tag.",
-      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"oniko\"]}\n/>"
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Combobox\n      options={PATTERNS}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "Groups",
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Combobox options={PATTERNS} key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithGroups",
       "kind": "example",
       "description": "Options under group headings.",
       "code": "<Combobox label=\"Pattern\" options={GROUPED} />"
     },
     {
-      "name": "AllowCustomValue",
+      "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "Free text: the reader can add a pattern that isn't in the list.",
-      "code": "<Combobox\n  label=\"Keywords\"\n  options={PATTERNS}\n  multiple\n  allowCustomValue\n  placeholder=\"Add a keyword\"\n/>"
+      "description": "A hint and an error under the field.",
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
     },
     {
       "name": "Loading",
@@ -201,48 +207,66 @@
       "code": "<Combobox label=\"Pattern\" options={[]} loading />"
     },
     {
-      "name": "WithAnError",
+      "name": "Disabled",
       "kind": "example",
-      "description": "A hint and an error under the field.",
-      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
+      "description": "A choice the reader can see but not change.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} disabled defaultValue=\"eleko\" />"
     },
     {
-      "name": "TypingNarrowsAndEnterChooses",
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several patterns chosen, each shown as a tag.",
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"oniko\"]}\n/>"
+    },
+    {
+      "name": "AllowCustomValue",
+      "kind": "example",
+      "description": "Free text: the reader can add a pattern that isn't in the list.",
+      "code": "<Combobox\n  label=\"Keywords\"\n  options={PATTERNS}\n  multiple\n  allowCustomValue\n  placeholder=\"Add a keyword\"\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the text the reader types in.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} className=\"font-mono\" />"
+    },
+    {
+      "name": "ActionsTypingNarrowsAndEnterChooses",
       "kind": "behavior",
       "description": "Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field."
     },
     {
-      "name": "ArrowsSkipADisabledOption",
-      "kind": "behavior",
-      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
-    },
-    {
-      "name": "EscapeClosesThenClears",
-      "kind": "behavior",
-      "description": "Escape closes the list and puts the text back; a second Escape clears the field."
-    },
-    {
-      "name": "SaysWhenNothingMatches",
-      "kind": "behavior",
-      "description": "With nothing matching, the list says so."
-    },
-    {
-      "name": "MultipleAddsAndRemovesTags",
-      "kind": "behavior",
-      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
-    },
-    {
-      "name": "AddsWhatIsTyped",
+      "name": "ActionsAddWhatIsTyped",
       "kind": "behavior",
       "description": "With `allowCustomValue`, an \"Add\" option ends the list and adds what's typed."
     },
     {
-      "name": "FilterOffShowsEveryOption",
+      "name": "ActionsMultipleAddsAndRemovesTags",
+      "kind": "behavior",
+      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
+    },
+    {
+      "name": "ActionsFilterOffShowsEveryOption",
       "kind": "behavior",
       "description": "With `filter={false}`, the list shows the options as given, for results filtered elsewhere."
     },
     {
-      "name": "SubmitsTheChoice",
+      "name": "KeyboardArrowsSkipADisabledOption",
+      "kind": "behavior",
+      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
+    },
+    {
+      "name": "KeyboardEscapeClosesThenClears",
+      "kind": "behavior",
+      "description": "Escape closes the list and puts the text back; a second Escape clears the field."
+    },
+    {
+      "name": "AnnouncementsSayWhenNothingMatches",
+      "kind": "behavior",
+      "description": "With nothing matching, the list says so."
+    },
+    {
+      "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
     },

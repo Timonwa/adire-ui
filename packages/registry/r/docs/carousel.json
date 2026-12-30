@@ -76,27 +76,33 @@
       "code": "<Carousel label=\"New cloths\" autoPlayInterval={4000} loop>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
-      "name": "ButtonsMoveAndStopAtTheEnds",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the box around the slides and their buttons.",
+      "code": "<Carousel label=\"New cloths\" className=\"rounded-lg border border-border p-4\">\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+    },
+    {
+      "name": "ActionsMoveAndStopAtTheEnds",
       "kind": "behavior",
       "description": "Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus."
     },
     {
-      "name": "PickerShowsASlide",
-      "kind": "behavior",
-      "description": "A slide's button shows it, and the slides read aloud as they change."
-    },
-    {
-      "name": "PlaysUntilPaused",
+      "name": "ActionsPlayUntilPaused",
       "kind": "behavior",
       "description": "Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button."
     },
     {
-      "name": "HoldsStillForTheReader",
+      "name": "AnnouncementsReadTheShownSlide",
+      "kind": "behavior",
+      "description": "A slide's button shows it, and the slides read aloud as they change."
+    },
+    {
+      "name": "StatesHoldStillForTheReader",
       "kind": "behavior",
       "description": "The slides hold still while the reader points at them or tabs into the carousel, and go on after."
     },
     {
-      "name": "ReducedMotionWaitsForPlay",
+      "name": "StatesReducedMotionWaitsForPlay",
       "kind": "behavior",
       "description": "With reduced motion asked for, the slides wait for Play."
     },

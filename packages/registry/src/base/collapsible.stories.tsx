@@ -52,18 +52,18 @@ type Story = StoryObj<typeof meta>;
 /** One section that shows and hides its content, closed at first. */
 export const Default: Story = {};
 
-/** Open at first, for content most readers want but some will hide. */
-export const OpenAtFirst: Story = {
-  args: { defaultOpen: true },
-};
-
 /** No chevron, for a trigger whose words already say it opens. */
 export const WithoutTheChevron: Story = {
   args: { trigger: "Show more", hideChevron: true },
 };
 
+/** Open at first, for content most readers want but some will hide. */
+export const OpenAtFirst: Story = {
+  args: { defaultOpen: true },
+};
+
 /** Kept in your state, such as to open it from a link elsewhere on the page. */
-export const Controlled: Story = {
+export const KeptByTheApp: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -84,12 +84,17 @@ export const Controlled: Story = {
   },
 };
 
+/** `className` styles the box around the trigger and its content. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md border border-border p-4" },
+};
+
 /**
  * A press on the trigger opens the content and reports it, and a second press closes it.
  * Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses
  * with the pointer, and the keys are checked by hand.
  */
-export const OpensAndReports: Story = {
+export const ActionsOpenAndReport: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

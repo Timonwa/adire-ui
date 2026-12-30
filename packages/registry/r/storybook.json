@@ -1,6 +1,6 @@
 {
-  "stories": 1444,
-  "playTests": 944,
+  "stories": 1604,
+  "playTests": 955,
   "pages": {
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",
@@ -16,6 +16,7 @@
     "base/close-button": "base-forms-closebutton",
     "base/code": "base-display-code",
     "base/collapsible": "base-disclosure-collapsible",
+    "base/color-input": "base-forms-colorinput",
     "base/copy-button": "base-forms-copybutton",
     "base/date-input": "base-forms-dateinput",
     "base/description-list": "base-display-descriptionlist",

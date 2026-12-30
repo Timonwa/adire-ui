@@ -150,13 +150,25 @@
       ]
     }
   ],
-  "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A number between 1 and 40, with buttons that step it down and up.",
+      "description": "A number, with buttons that step it down and up.",
       "code": "<NumberInput label=\"Yards of cloth\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <NumberInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NumberInput key={size} label={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithARange",
@@ -177,22 +189,16 @@
       "code": "<NumberInput\n  label=\"Länge in Metern\"\n  locale=\"de-DE\"\n  defaultValue={1500.5}\n  step={0.5}\n/>"
     },
     {
-      "name": "WithAnError",
-      "kind": "example",
-      "description": "A hint and an error under the field.",
-      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  description=\"Up to 40 yards per order.\"\n  error=\"Order at least one yard.\"\n/>"
-    },
-    {
       "name": "WithoutStepButtons",
       "kind": "example",
       "description": "The field alone, changed by typing and the arrow keys.",
       "code": "<NumberInput label=\"Yards of cloth\" hideStepButtons />"
     },
     {
-      "name": "Sizes",
+      "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NumberInput key={size} label={`Yards of cloth, ${size}`} size={size} />\n  ))}\n</div>"
+      "description": "A hint and an error under the field.",
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  description=\"Up to 40 yards per order.\"\n  error=\"Order at least one yard.\"\n/>"
     },
     {
       "name": "Disabled",
@@ -201,27 +207,33 @@
       "code": "<NumberInput label=\"Yards of cloth\" disabled />"
     },
     {
-      "name": "KeysStepTheNumber",
-      "kind": "behavior",
-      "description": "The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the field, and `wrapperClassName` the box around it and its label.",
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  className=\"tabular-nums\"\n  wrapperClassName=\"max-w-xs\"\n/>"
     },
     {
-      "name": "ButtonsStepAndStopAtTheBounds",
+      "name": "ActionsStepAndStopAtTheBounds",
       "kind": "behavior",
       "description": "The buttons step the number, keep focus in the field, and the one at a bound turns off."
     },
     {
-      "name": "TypingCommitsOnBlur",
+      "name": "ActionsTypingCountsOnLeaving",
       "kind": "behavior",
       "description": "Typing reports nothing until blur, then keeps the number inside the bounds."
     },
     {
-      "name": "ReadsTheLocale",
+      "name": "ActionsTypingFollowsTheLocale",
       "kind": "behavior",
       "description": "In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half."
     },
     {
-      "name": "SubmitsThePlainNumber",
+      "name": "KeyboardStepsTheNumber",
+      "kind": "behavior",
+      "description": "The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them."
+    },
+    {
+      "name": "FormsSendThePlainNumber",
       "kind": "behavior",
       "description": "The form gets the plain number under `name`, even when it submits before the typing is committed."
     },

@@ -50,8 +50,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The browser's picker, a hex field and swatches of the dyes, all on indigo. */
+/** The browser's own picker, beside a field for the color's code. */
 export const Default: Story = {};
+
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <ColorPicker
+          {...args}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <ColorPicker {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
 
 /** Colors to choose from in one press, and the one chosen at first. */
 export const WithSwatches: Story = {
@@ -59,15 +86,25 @@ export const WithSwatches: Story = {
 };
 
 /** A hint and an error under the fields. */
-export const WithAnError: Story = {
+export const WithDescriptionAndError: Story = {
   args: {
     description: "The color the pattern is stitched in.",
     error: "Choose a darker thread.",
   },
 };
 
+/** A color the reader can't change. */
+export const Disabled: Story = {
+  args: { disabled: true, defaultValue: "#1e3a8a" },
+};
+
+/** `className` styles the group, here as a tinted box. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
+};
+
 /** A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows. */
-export const TypingAHexCommits: Story = {
+export const ActionsTypingACodeSetsTheColor: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -84,25 +121,8 @@ export const TypingAHexCommits: Story = {
   },
 };
 
-/** Text that isn't a color is marked invalid, and leaving puts the color back. */
-export const InvalidTextGoesBack: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSwatches.args },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const hex = canvas.getByRole("textbox", { name: "Hex code" });
-    await userEvent.clear(hex);
-    await userEvent.type(hex, "#zz");
-    await expect(hex).toHaveAttribute("aria-invalid", "true");
-    await userEvent.tab();
-    await expect(hex).toHaveValue("#1e3a8a");
-    await expect(hex).not.toHaveAttribute("aria-invalid");
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
-};
-
 /** A swatch sets the color, and the picker's own change moves the swatch off. */
-export const SwatchesAndPickerAgree: Story = {
+export const ActionsSwatchesAndPickerAgree: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithSwatches.args },
   play: async ({ args, canvasElement }) => {
@@ -125,8 +145,25 @@ export const SwatchesAndPickerAgree: Story = {
   },
 };
 
+/** Text that isn't a color is marked invalid, and leaving puts the color back. */
+export const StatesInvalidTextGoesBack: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithSwatches.args },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hex = canvas.getByRole("textbox", { name: "Hex code" });
+    await userEvent.clear(hex);
+    await userEvent.type(hex, "#zz");
+    await expect(hex).toHaveAttribute("aria-invalid", "true");
+    await userEvent.tab();
+    await expect(hex).toHaveValue("#1e3a8a");
+    await expect(hex).not.toHaveAttribute("aria-invalid");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
 /** The color submits under `name` as #rrggbb. */
-export const SubmitsTheColor: Story = {
+export const FormsSendTheColor: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithSwatches.args },
   render: function Render(args) {

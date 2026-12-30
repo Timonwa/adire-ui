@@ -94,10 +94,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Links in a nav landmark, not the ARIA tabs pattern: selecting one changes the
- * route, so there is no panel for role="tab" to promise.
- */
+/** Links to a set of pages, drawn as tabs. For panels on one page, use Tabs. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -111,11 +108,55 @@ export const Default: Story = {
   },
 };
 
-/**
- * A disabled entry is read as a disabled link, so a screen reader still learns it
- * exists, but it has no address, takes no tab stop and does nothing when pressed.
- */
-export const WithDisabledItem: Story = {
+/** Each look: a line under the current page, or the current page raised in a tinted tray. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {TABS_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <TabsNav
+            {...args}
+            variant={variant}
+            label={`Palette sections, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the links' padding and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <TabsNav {...args} size={size} label={`Palette sections, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Links in a column, for a settings sidebar. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
+};
+
+/** `fullWidth` shares the row evenly between the links. */
+export const FullWidth: Story = {
+  args: { fullWidth: true },
+};
+
+/** A count or a status after a link's label. */
+export const WithBadges: Story = {
+  args: { items: BADGED_ITEMS },
+};
+
+/** A page that can't be opened now stays in the row, with no address to follow. */
+export const WithADisabledLink: Story = {
   args: {
     items: ITEMS.slice(0, 4).map((item, index) =>
       index === 3 ? { ...item, disabled: true } : item,
@@ -140,39 +181,13 @@ export const WithDisabledItem: Story = {
   },
 };
 
-/** A column of links, for a settings sidebar. */
-export const Vertical: Story = {
-  args: { orientation: "vertical" },
-};
-
-/** The links share the container's width evenly. */
-export const FullWidth: Story = {
-  args: { fullWidth: true },
-};
-
-/** Link padding and text together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {SIZES.map((size) => (
-        <TabsNav {...args} key={size} size={size} label={`${size} nav`} />
-      ))}
-    </div>
-  ),
-};
-
-/** A count or status after a link's label, read as part of the link's name. */
-export const WithBadges: Story = {
-  args: { items: BADGED_ITEMS },
-};
-
-/** The `pills` look: the current page raised in a tinted tray. */
-export const Pills: Story = {
-  args: { variant: "pills" },
+/** `className` styles the box around the links. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
 };
 
 /** Only the open route is marked; every other tab is an ordinary link. */
-export const CurrentIsMarkedOnce: Story = {
+export const NamesOnlyTheCurrentPage: Story = {
   tags: ["behavior", "!autodocs"],
   args: { current: "settings" },
   play: async ({ canvasElement }) => {
@@ -182,6 +197,18 @@ export const CurrentIsMarkedOnce: Story = {
       .filter((link) => link.getAttribute("aria-current") === "page");
     await expect(marked).toHaveLength(1);
     await expect(marked[0]).toHaveAccessibleName("Settings");
+  },
+};
+
+/** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
+export const NamesReadTheBadge: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { items: BADGED_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Reviewers 2" }),
+    ).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
   },
 };
 
@@ -199,18 +226,6 @@ export const KeyboardWalksTheLinks: Story = {
     await expect(links[0]).toHaveFocus();
     await userEvent.tab();
     await expect(links[1]).toHaveFocus();
-  },
-};
-
-/** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
-export const BadgeIsReadWithTheName: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { items: BADGED_ITEMS },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Reviewers 2" }),
-    ).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
   },
 };
 

@@ -39,18 +39,24 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each variant: the tinted box, and the monospace font alone.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CODE_VARIANTS.map((variant) => (\n    <p key={variant}>\n      The <Code variant={variant}>tone</Code> prop sets the color.\n    </p>\n  ))}\n</div>"
+      "description": "Each look: a tinted box, or the monospace font alone.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CODE_VARIANTS.map((variant) => (\n    <p key={variant}>\n      A <Code variant={variant}>npx adire-ui add tag</Code> in the {variant}{\" \"}\n      look.\n    </p>\n  ))}\n</div>"
     },
     {
-      "name": "LongCodeWraps",
-      "kind": "behavior",
-      "description": "A long token wraps inside a narrow column rather than overflowing it."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the code, here in bold.",
+      "code": "<Code className=\"font-bold\">npx adire-ui add tag</Code>"
     },
     {
-      "name": "PlainHasNoBox",
+      "name": "StatesPlainHasNoBox",
       "kind": "behavior",
       "description": "`plain` drops the box: no background and no border, unlike the default."
+    },
+    {
+      "name": "LayoutLongCodeWraps",
+      "kind": "behavior",
+      "description": "A long token wraps inside a narrow column rather than overflowing it."
     }
   ]
 }

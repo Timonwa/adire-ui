@@ -300,7 +300,7 @@ describe("get_component", () => {
     expect(examples.every((example) => example.code === undefined)).toBe(true);
     expect(plain.files).toBeUndefined();
     expect(plain.guarantees).toContainEqual(
-      expect.objectContaining({ name: "KeyboardActivates" }),
+      expect.objectContaining({ name: "KeyboardPresses" }),
     );
 
     const full = (

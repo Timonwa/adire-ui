@@ -58,25 +58,31 @@
       "code": "<Collapsible trigger=\"Show the dyeing steps\">\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
-      "name": "OpenAtFirst",
-      "kind": "example",
-      "description": "Open at first, for content most readers want but some will hide.",
-      "code": "<Collapsible trigger=\"Show the dyeing steps\" defaultOpen>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
-    },
-    {
       "name": "WithoutTheChevron",
       "kind": "example",
       "description": "No chevron, for a trigger whose words already say it opens.",
       "code": "<Collapsible trigger=\"Show more\" hideChevron>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
     },
     {
-      "name": "Controlled",
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "Open at first, for content most readers want but some will hide.",
+      "code": "<Collapsible trigger=\"Show the dyeing steps\" defaultOpen>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+    },
+    {
+      "name": "KeptByTheApp",
       "kind": "example",
       "description": "Kept in your state, such as to open it from a link elsewhere on the page.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <button type=\"button\" onClick={() => setOpen(true)}>\n        Open the steps\n      </button>\n      <Collapsible\n        trigger=\"Show the dyeing steps\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n      >\n        <ol className=\"list-decimal space-y-1 ps-5\">\n          <li>Draw the pattern in cassava paste.</li>\n          <li>Dip the cloth in indigo four times.</li>\n          <li>Wash the paste out and dry the cloth in the sun.</li>\n        </ol>\n      </Collapsible>\n    </div>\n  );\n}"
     },
     {
-      "name": "OpensAndReports",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the box around the trigger and its content.",
+      "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  className=\"rounded-md border border-border p-4\"\n>\n  <ol className=\"list-decimal space-y-1 ps-5\">\n    <li>Draw the pattern in cassava paste.</li>\n    <li>Dip the cloth in indigo four times.</li>\n    <li>Wash the paste out and dry the cloth in the sun.</li>\n  </ol>\n</Collapsible>"
+    },
+    {
+      "name": "ActionsOpenAndReport",
       "kind": "behavior",
       "description": "A press on the trigger opens the content and reports it, and a second press closes it. Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses with the pointer, and the keys are checked by hand."
     },

@@ -59,8 +59,59 @@ type Story = StoryObj<typeof meta>;
 /** A site header: links of their own, and groups whose buttons show a panel of links. */
 export const Default: Story = {};
 
+/** Each size sets the bar and its panels together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <NavigationMenu {...args} size={size} label={`Main, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `currentHref` marks the link to the page the reader is on. */
+export const CurrentPage: Story = {
+  args: { currentHref: "#journal" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(
+      canvas.getByRole("link", { name: "Home" }),
+    ).not.toHaveAttribute("aria-current");
+  },
+};
+
+/** `className` styles the navigation. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-lg bg-bg-subtle p-2" },
+};
+
+/** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
+export const ActionsOpenOnePanelAtATime: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cloth = canvas.getByRole("button", { name: "Cloth" });
+    const dyers = canvas.getByRole("button", { name: "Dyers" });
+    await userEvent.click(cloth);
+    await userEvent.click(dyers);
+    await expect(dyers).toHaveAttribute("aria-expanded", "true");
+    await expect(cloth).toHaveAttribute("aria-expanded", "false");
+    /* Pressing the open group's button again closes it. */
+    await userEvent.click(dyers);
+    await expect(dyers).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 /** A group's button shows its panel, Tab moves into the links, and Escape closes and returns. */
-export const ButtonOpensThePanel: Story = {
+export const KeyboardOpensThePanel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -81,25 +132,8 @@ export const ButtonOpensThePanel: Story = {
   },
 };
 
-/** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
-export const OnePanelAtATime: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const cloth = canvas.getByRole("button", { name: "Cloth" });
-    const dyers = canvas.getByRole("button", { name: "Dyers" });
-    await userEvent.click(cloth);
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "true");
-    await expect(cloth).toHaveAttribute("aria-expanded", "false");
-    /* Pressing the open group's button again closes it. */
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
 /** Focus leaving the nav closes the open panel. */
-export const LeavingClosesThePanel: Story = {
+export const FocusLeavingClosesThePanel: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <>
@@ -115,21 +149,6 @@ export const LeavingClosesThePanel: Story = {
     await waitFor(() =>
       expect(dyers).toHaveAttribute("aria-expanded", "false"),
     );
-  },
-};
-
-/** The current page's link carries `aria-current="page"`, and no other does. */
-export const MarksTheCurrentPage: Story = {
-  args: { currentHref: "#journal" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(
-      canvas.getByRole("link", { name: "Home" }),
-    ).not.toHaveAttribute("aria-current");
   },
 };
 

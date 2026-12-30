@@ -71,22 +71,41 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A row of chips where pressing one lifts the one pressed before, with one pressed at first. */
+/** A row of chips where pressing one lifts the one pressed before. */
 export const Default: Story = {};
 
-/** A chip pressed at first, when you don't keep the value yourself. */
-export const PressedAtFirst: Story = {
+/** Each look, with one chip pressed. */
+export const Variants: Story = {
   args: { defaultValue: ["eleko"] },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {CHIP_VARIANTS.map((variant) => (
+        <ChipGroup {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
 };
 
-/** Several chips pressed at once, such as filters over a list of cloths. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["eleko", "batik"] },
+/** Each size sets the height and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <ChipGroup {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
 };
 
-/** The soft look, tinted while not pressed. */
-export const Soft: Story = {
-  args: { variant: "soft" },
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <ChipGroup {...args} key={radius} radius={radius} label={radius} />
+      ))}
+    </div>
+  ),
 };
 
 /** A label hidden from view, for chips a heading nearby already names. */
@@ -104,8 +123,23 @@ export const WithADisabledChip: Story = {
   },
 };
 
+/** A chip pressed at first, when you don't keep the value yourself. */
+export const PressedAtFirst: Story = {
+  args: { defaultValue: ["eleko"] },
+};
+
+/** Several chips pressed at once, such as filters over a list of cloths. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["eleko", "batik"] },
+};
+
+/** `className` styles the group, here as a box. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md border border-border p-4" },
+};
+
 /** Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it. */
-export const PressingOneLiftsTheOther: Story = {
+export const ActionsPressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...PressedAtFirst.args },
   play: async ({ args, canvasElement }) => {
@@ -127,7 +161,7 @@ export const PressingOneLiftsTheOther: Story = {
 };
 
 /** With `multiple`, every pressed chip stays pressed, reported in the options' order. */
-export const MultipleReportsInOrder: Story = {
+export const ActionsMultipleReportInOrder: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true, defaultValue: [] },
   play: async ({ args, canvasElement }) => {
@@ -147,8 +181,23 @@ export const MultipleReportsInOrder: Story = {
   },
 };
 
+/** The chips are reached with Tab and pressed with Space or Enter. */
+export const KeyboardPresses: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: [] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Eleko" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Oniko" })).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oniko"]);
+  },
+};
+
 /** Each pressed chip submits its value under the group's `name`, and a lifted one doesn't. */
-export const SubmitsEveryPressedValue: Story = {
+export const FormsSendEveryPressedValue: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
@@ -180,21 +229,6 @@ export const SubmitsEveryPressedValue: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^eleko$/,
     );
-  },
-};
-
-/** The chips are reached with Tab and pressed with Space or Enter. */
-export const PressesFromTheKeyboard: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { defaultValue: [] },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Eleko" })).toHaveFocus();
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Oniko" })).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oniko"]);
   },
 };
 

@@ -113,13 +113,43 @@
       ]
     }
   ],
-  "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_THICKNESSES,\n  SPINNER_TONES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_SPEEDS,\n  SPINNER_THICKNESSES,\n  SPINNER_TONES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "The bare spinner. On its own it is decoration: pass a label, or put it in a region that announces the wait.",
+      "description": "A spinner on its own is only a picture. Give it a label, or put it where something else says what's loading.",
       "code": "<Spinner />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each shape: a ring, dots and bars.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SPINNER_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Spinner size=\"xl\" variant={variant} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. `auto` takes the color of the text around it.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SPINNER_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Spinner tone={tone} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the spinner's width and its line together.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <Spinner size={size} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Thicknesses",
+      "kind": "example",
+      "description": "Each thickness of the ring.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SPINNER_THICKNESSES.map((thickness) => (\n    <div\n      key={thickness}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{thickness}</p>\n      <Spinner size=\"xl\" thickness={thickness} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Speeds",
+      "kind": "example",
+      "description": "Each speed.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SPINNER_SPEEDS.map((speed) => (\n    <div\n      key={speed}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{speed}</p>\n      <Spinner size=\"xl\" speed={speed} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithVisibleLabel",
@@ -131,37 +161,13 @@
       "name": "LabelPlacements",
       "kind": "example",
       "description": "Your own words, under the spinner or after it on one line.",
-      "code": "<div style={{ display: \"flex\", gap: \"3rem\", alignItems: \"center\" }}>\n  {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (\n    <Spinner\n      label=\"Loading swatches…\"\n      showLabel\n      key={labelPlacement}\n      labelPlacement={labelPlacement}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"3rem\", alignItems: \"center\" }}>\n  {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (\n    <div\n      key={labelPlacement}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{labelPlacement}</p>\n      <Spinner\n        label=\"Loading swatches…\"\n        showLabel\n        labelPlacement={labelPlacement}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "Labeled",
+      "name": "WithHiddenLabel",
       "kind": "example",
-      "description": "A label for screen readers only, announced as a status region.",
+      "description": "A label for screen readers only.",
       "code": "<Spinner label=\"Loading results\" />"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Every tone; `auto` takes the surrounding text color.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SPINNER_TONES.map((tone) => (\n    <Spinner key={tone} tone={tone} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Diameter and stroke together, so the circle stays even at every step, and a visible label grows with it.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Spinner key={size} size={size} />\n  ))}\n  {SIZES.map((size) => (\n    <Spinner key={size} size={size} showLabel label={size} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Variants",
-      "kind": "example",
-      "description": "Every shape: a ring, dots and bars.",
-      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  {SPINNER_VARIANTS.map((variant) => (\n    <Spinner key={variant} variant={variant} size=\"xl\" />\n  ))}\n</div>"
-    },
-    {
-      "name": "Thicknesses",
-      "kind": "example",
-      "description": "The ring at every thickness.",
-      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  {SPINNER_THICKNESSES.map((thickness) => (\n    <Spinner key={thickness} thickness={thickness} size=\"xl\" />\n  ))}\n</div>"
     },
     {
       "name": "FollowsTheText",
@@ -170,17 +176,23 @@
       "code": "<p style={{ fontSize: \"1.5rem\" }}>\n  Dyeing the cloth <Spinner size=\"text\" />\n</p>"
     },
     {
-      "name": "Decorative",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the spinner, here with its own color.",
+      "code": "<Spinner className=\"text-warning-text\" size=\"xl\" />"
+    },
+    {
+      "name": "NamesNothingWithoutALabel",
       "kind": "behavior",
       "description": "Without a label it is decoration, hidden from assistive technology, as inside a loading Button."
     },
     {
-      "name": "LabelArrivesAfterTheRegion",
+      "name": "AnnouncementsLabelArrivesAfterTheRegion",
       "kind": "behavior",
       "description": "A labeled spinner's status region mounts empty and its label arrives one commit later: a region that arrives already full is often read by no screen reader."
     },
     {
-      "name": "StandsInForContent",
+      "name": "StatesStandsInForContent",
       "kind": "behavior",
       "description": "With children, the spinner stands in until `loading` turns false, then the children show."
     },

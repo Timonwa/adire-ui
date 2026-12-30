@@ -4,6 +4,7 @@ import {
   TIMELINE_MARKERS,
   Timeline,
   TimelineItem,
+  TIMELINE_TONES,
 } from "@/ui/composites/timeline";
 
 function CheckIcon() {
@@ -68,11 +69,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The steps of a how-to, numbered, each holding a heading and paragraphs of its own. */
+/** The steps of a how-to, numbered, each with a heading and text of its own. */
 export const Default: Story = {};
 
-/** Dated events with a small dot each, such as a dye works' year. */
-export const Dots: Story = {
+/** Each tone an item's marker can take. */
+export const Tones: Story = {
+  args: { marker: "dot", "aria-label": "Tones" },
+  render: (args) => (
+    <Timeline {...args}>
+      {TIMELINE_TONES.map((tone) => (
+        <TimelineItem key={tone} tone={tone}>
+          <p className="font-semibold text-heading">{tone}</p>
+        </TimelineItem>
+      ))}
+    </Timeline>
+  ),
+};
+
+/** `marker="dot"` for events whose order needs no numbers, such as a year at a dye works. */
+export const WithDots: Story = {
   args: { marker: "dot", "aria-label": "Adeola's dye works" },
   render: (args) => (
     <Timeline {...args}>
@@ -112,8 +127,8 @@ export const WithIcons: Story = {
   ),
 };
 
-/** An item's `tone` colors its marker, such as a delivered order, with the same news in its words. */
-export const Tones: Story = {
+/** A tone on the items that need it, with the same news in their words. */
+export const OrderUpdates: Story = {
   args: { marker: "dot", "aria-label": "Order 1042" },
   render: (args) => (
     <Timeline {...args}>
@@ -144,11 +159,16 @@ export const Tones: Story = {
   },
 };
 
+/** `className` styles the list. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
+};
+
 /**
  * A plain list of three with real headings inside. The markers are hidden, since the
  * list gives the count, a number marker counts its item, and the rule stops at the last.
  */
-export const APlainList: Story = {
+export const NamesAPlainList: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -173,7 +193,7 @@ export const APlainList: Story = {
 };
 
 /** With dots, the marker shows no number and shrinks to a dot. */
-export const DotsHaveNoNumber: Story = {
+export const StatesDotsHaveNoNumber: Story = {
   tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   play: async ({ canvasElement }) => {

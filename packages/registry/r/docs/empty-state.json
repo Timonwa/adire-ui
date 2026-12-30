@@ -108,70 +108,70 @@
       ]
     }
   ],
-  "setup": "import { Button } from \"@/ui/base/button\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "What the component ships: an icon and wording, with nothing of your own.",
+      "description": "An icon and words of its own, before you add yours.",
       "code": "<EmptyState />"
     },
     {
-      "name": "CustomMessageAndIcon",
+      "name": "Variants",
       "kind": "example",
-      "description": "Name what is missing and match the icon to it, since the shipped wording and inbox can't know your domain. Any Lucide path works; the badge sets its tone and size.",
-      "code": "<EmptyState\n  title=\"No matches\"\n  description=\"Try a shorter search, or clear the filters.\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m21 21-4.34-4.34\" />\n      <circle cx=\"11\" cy=\"11\" r=\"8\" />\n    </svg>\n  }\n/>"
-    },
-    {
-      "name": "WithAction",
-      "kind": "example",
-      "description": "Give the reader the one action that fills the emptiness.",
-      "code": "<EmptyState\n  actions={\n    <>\n      <Button>Add item</Button>\n      <Button variant=\"ghost\" tone=\"neutral\">\n        Import\n      </Button>\n    </>\n  }\n/>"
-    },
-    {
-      "name": "TitleInThePageOutline",
-      "kind": "example",
-      "description": "`headingLevel` puts the title in the page outline, the list of headings a screen-reader user jumps between. Set it when the panel *is* the page or the section, with nothing else heading it: an empty inbox route, a whole dashboard tile. Leave it off inside a section that already has a heading, or every empty list in a dashboard adds another \"Nothing to show yet\" to that outline.",
-      "code": "<EmptyState headingLevel={3} />"
-    },
-    {
-      "name": "WithoutBadge",
-      "kind": "example",
-      "description": "Without the badge, for an empty region small enough that an icon would crowd it.",
-      "code": "<EmptyState icon={false} />"
-    },
-    {
-      "name": "Outlined",
-      "kind": "example",
-      "description": "A bordered box, so the empty region still reads as the shape of the thing that will fill it.",
-      "code": "<EmptyState variant=\"outline\" />"
-    },
-    {
-      "name": "DashedBox",
-      "kind": "example",
-      "description": "A dashed box reads as a placeholder waiting to be filled.",
-      "code": "<EmptyState variant=\"dashed\" />"
-    },
-    {
-      "name": "AnnouncedWhenItReplacesContent",
-      "kind": "example",
-      "description": "Set `live` when the panel replaces content after a fetch, so the reader hears that the search returned nothing.",
-      "code": "<EmptyState live=\"polite\" />"
+      "description": "Each look: no box, a border, or a dashed border that reads as a space waiting to be filled.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {STATE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <EmptyState variant={variant} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Icon, text and padding together. Match the region the panel is standing in for.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">size={size}</p>\n      <EmptyState size={size} variant=\"outline\" />\n    </div>\n  ))}\n</div>"
+      "description": "Each size sets the icon, the text and the padding together. Match the space the panel fills.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <EmptyState size={size} variant=\"outline\" />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Rounding of the box, so a panel matches the card or table it stands in for.",
-      "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"1rem\",\n    gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n  }}\n>\n  {RADIUS_STEPS.map((radius) => (\n    <EmptyState\n      key={radius}\n      radius={radius}\n      variant=\"outline\"\n      title={`radius=${radius}`}\n    />\n  ))}\n</div>"
+      "description": "The corners of the box, from square to round.",
+      "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"1rem\",\n    gridTemplateColumns: \"repeat(auto-fit, minmax(14rem, 1fr))\",\n  }}\n>\n  {RADIUS_STEPS.map((radius) => (\n    <EmptyState key={radius} radius={radius} variant=\"outline\" title={radius} />\n  ))}\n</div>"
     },
     {
-      "name": "WordsArriveAfterTheRegion",
+      "name": "WithYourOwnWordsAndIcon",
+      "kind": "example",
+      "description": "Say what's missing, with an icon to match.",
+      "code": "<EmptyState\n  title=\"No matches\"\n  description=\"Try a shorter search, or clear the filters.\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m21 21-4.34-4.34\" />\n      <circle cx=\"11\" cy=\"11\" r=\"8\" />\n    </svg>\n  }\n/>"
+    },
+    {
+      "name": "WithActions",
+      "kind": "example",
+      "description": "The one action that fills the space, and a lesser one beside it.",
+      "code": "<EmptyState\n  actions={\n    <>\n      <Button>Add item</Button>\n      <Button variant=\"ghost\" tone=\"neutral\">\n        Import\n      </Button>\n    </>\n  }\n/>"
+    },
+    {
+      "name": "WithoutIcon",
+      "kind": "example",
+      "description": "`icon={false}` drops the icon, for a space too small for one.",
+      "code": "<EmptyState icon={false} />"
+    },
+    {
+      "name": "TitleAsHeading",
+      "kind": "example",
+      "description": "`headingLevel` makes the title a real heading. Set it when the panel is the whole page or section, and leave it out under a heading that's already there.",
+      "code": "<EmptyState headingLevel={3} />"
+    },
+    {
+      "name": "AnnouncedPolitely",
+      "kind": "example",
+      "description": "`live` reads the panel aloud when it takes the place of something, such as a search that found nothing.",
+      "code": "<EmptyState live=\"polite\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel.",
+      "code": "<EmptyState className=\"mx-auto max-w-md bg-bg-subtle\" />"
+    },
+    {
+      "name": "AnnouncementsWordsArriveAfterTheRegion",
       "kind": "behavior",
       "description": "An announcing panel mounts its status empty and its words arrive one commit later, so screen readers announce them; its actions stay out of the region."
     },

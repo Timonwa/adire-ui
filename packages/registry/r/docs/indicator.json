@@ -84,8 +84,20 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A count of unread messages on a bell button.",
+      "description": "A dot on a bell button, for new messages.",
       "code": "<Indicator label=\"New messages\">\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Indicator tone={tone} count={3}>\n        <BellButton label={`Messages, ${tone}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Placements",
+      "kind": "example",
+      "description": "Each corner.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <div\n      key={placement}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{placement}</p>\n      <Indicator placement={placement} count={3}>\n        <BellButton label={`Messages, ${placement}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithCount",
@@ -100,29 +112,23 @@
       "code": "<Indicator label=\"140 unread messages\" count={140}>\n  <BellButton />\n</Indicator>"
     },
     {
-      "name": "Placements",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Each corner.",
-      "code": "<div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <Indicator key={placement} count={3} placement={placement}>\n      <BellButton label={`Messages, ${placement}`} />\n    </Indicator>\n  ))}\n</div>"
+      "description": "`className` styles the box around the button and its badge.",
+      "code": "<Indicator label=\"New messages\" className=\"rounded-lg bg-bg-subtle p-2\">\n  <BellButton />\n</Indicator>"
     },
     {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Each tone.",
-      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <Indicator key={tone} count={3} tone={tone}>\n      <BellButton label={`Messages, ${tone}`} />\n    </Indicator>\n  ))}\n</div>"
-    },
-    {
-      "name": "LabelIsRead",
+      "name": "NamesReadTheLabelNotTheBadge",
       "kind": "behavior",
       "description": "The badge is hidden from screen readers, and `label` is read in its place."
     },
     {
-      "name": "ZeroHidesTheBadge",
+      "name": "StatesZeroHidesTheBadge",
       "kind": "behavior",
       "description": "A count of 0 hides the badge and its label, unless `showZero` is set."
     },
     {
-      "name": "CapsAtMax",
+      "name": "StatesCountStopsAtMax",
       "kind": "behavior",
       "description": "Above `max`, the badge reads \"99+\", not the full count."
     },

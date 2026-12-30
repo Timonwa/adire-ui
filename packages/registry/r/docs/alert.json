@@ -145,126 +145,138 @@
       "code": "<Alert>Your changes were saved.</Alert>"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look in one tone, from the loudest to an outline.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {ALERT_VARIANTS.map((variant) => (\n    <Alert key={variant} variant={variant}>\n      {variant}\n    </Alert>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. The four that mean something bring an icon of their own; `primary`, `secondary` and `neutral` don't.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TONES.map((tone) => (\n    <Alert key={tone} tone={tone}>\n      {tone}\n    </Alert>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the padding, the icon and the text together. Match what the alert sits in.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} onOpenChange={() => {}}>\n      {size}\n    </Alert>\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round. `none` sits flush inside a card or a table.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Alert key={radius} radius={radius}>\n      {radius}\n    </Alert>\n  ))}\n</div>"
+    },
+    {
       "name": "WithTitle",
       "kind": "example",
-      "description": "A title carries the outcome and the body carries what to do about it.",
+      "description": "A title that says what happened, and words that say what to do about it.",
       "code": "<Alert title=\"Payment failed\" tone=\"danger\">\n  The card was declined. Try another card or contact your bank.\n</Alert>"
     },
     {
       "name": "TitleAsHeading",
       "kind": "example",
-      "description": "The title becomes a real heading only when asked, so an ordinary alert leaves the page's heading outline alone.",
+      "description": "`headingLevel` makes the title a real heading. Leave it out for an ordinary alert, which has no place in the page's outline.",
       "code": "<Alert title=\"Scheduled maintenance\" headingLevel={3} tone=\"warning\">\n  Your changes were saved.\n</Alert>"
-    },
-    {
-      "name": "AnnouncedPolitely",
-      "kind": "example",
-      "description": "Confirmations and results, announced without interrupting.",
-      "code": "<Alert live=\"polite\" tone=\"success\">\n  Profile updated.\n</Alert>"
-    },
-    {
-      "name": "AnnouncedAssertively",
-      "kind": "example",
-      "description": "Errors that must interrupt. Use it sparingly.",
-      "code": "<Alert live=\"assertive\" tone=\"danger\">\n  Session expired. Sign in again to continue.\n</Alert>"
-    },
-    {
-      "name": "Dismissible",
-      "kind": "example",
-      "description": "Dismissible only when the message is not load-bearing: nothing the reader must act on should be closable.",
-      "code": "<Alert onOpenChange={() => {}} title=\"Heads up\" tone=\"warning\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "WithActions",
       "kind": "example",
-      "description": "The way out, next to the problem. Two actions at most, or the message stops being scannable.",
+      "description": "The way out, next to the problem. Keep to two actions, so the message stays quick to read.",
       "code": "<Alert\n  tone=\"warning\"\n  title=\"Registry almost full\"\n  actions={\n    <>\n      <Button size=\"sm\" tone=\"warning\">\n        Upgrade\n      </Button>\n      <Button size=\"sm\" variant=\"ghost\" tone=\"warning\">\n        Manage palettes\n      </Button>\n    </>\n  }\n>\n  92% of your palette slots are used.\n</Alert>"
     },
     {
-      "name": "CustomIcon",
+      "name": "ActionsTakeTheTone",
       "kind": "example",
-      "description": "Any node can replace the icon; pass `icon={false}` to drop it entirely.",
+      "description": "Buttons take the alert's tone unless they set their own.",
+      "code": "<Alert\n  tone=\"danger\"\n  title=\"Payment failed\"\n  reveal={false}\n  actions={\n    <>\n      <Button size=\"sm\">Try again</Button>\n      <Button size=\"sm\" variant=\"ghost\">\n        Use another card\n      </Button>\n    </>\n  }\n>\n  The card was declined by the bank.\n</Alert>"
+    },
+    {
+      "name": "WithYourOwnIcon",
+      "kind": "example",
+      "description": "Anything can take the icon's place.",
       "code": "<Alert tone=\"primary\" icon={<span className=\"text-lg leading-none\">🎉</span>}>\n  You are on the early access list.\n</Alert>"
     },
     {
       "name": "WithoutIcon",
       "kind": "example",
-      "description": "Without the icon, for a short confirmation that does not need a glyph to be understood.",
+      "description": "`icon={false}` drops the icon, for a short message that's clear without one.",
       "code": "<Alert icon={false} tone=\"success\">\n  Saved.\n</Alert>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "AnnouncedPolitely",
       "kind": "example",
-      "description": "The full variant × tone matrix. Only the four semantic tones carry a default icon: primary, secondary and neutral have no meaning of their own to signal.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {ALERT_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      {TONES.map((tone) => (\n        <Alert key={tone} variant={variant} tone={tone}>\n          {`${variant} · ${tone}`}\n        </Alert>\n      ))}\n    </div>\n  ))}\n</div>"
+      "description": "Read by a screen reader when it's next free, for a result such as a saved change.",
+      "code": "<Alert live=\"polite\" tone=\"success\">\n  Profile updated.\n</Alert>"
     },
     {
-      "name": "Sizes",
+      "name": "AnnouncedAssertively",
       "kind": "example",
-      "description": "Padding, icon and text together. Match the density of what the alert sits inside.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} onOpenChange={() => {}}>\n      {`Size ${size}`}\n    </Alert>\n  ))}\n</div>"
+      "description": "Read at once, over whatever is being read. Use it rarely, for an error that can't wait.",
+      "code": "<Alert live=\"assertive\" tone=\"danger\">\n  Session expired. Sign in again to continue.\n</Alert>"
     },
     {
-      "name": "Radii",
+      "name": "Dismissible",
       "kind": "example",
-      "description": "Rounding; none makes it sit flush inside a card or a table.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Alert key={radius} radius={radius}>\n      {`Radius ${radius}`}\n    </Alert>\n  ))}\n</div>"
+      "description": "A close button, for a message the reader can do without. Leave it off when they need to act.",
+      "code": "<Alert onOpenChange={() => {}} title=\"Heads up\" tone=\"warning\">\n  Your changes were saved.\n</Alert>"
     },
     {
-      "name": "ActionsTakeTheTone",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Buttons in the actions take the alert's tone unless they set their own, so the actions read as part of the alert without repeating its tone on each.",
-      "code": "<Alert\n  tone=\"danger\"\n  title=\"Payment failed\"\n  reveal={false}\n  actions={\n    <>\n      <Button size=\"sm\">Try again</Button>\n      <Button size=\"sm\" variant=\"ghost\">\n        Use another card\n      </Button>\n    </>\n  }\n>\n  The card was declined by the bank.\n</Alert>"
+      "description": "`className` styles the alert.",
+      "code": "<Alert className=\"max-w-md shadow-2\">Your changes were saved.</Alert>"
     },
     {
-      "name": "NotAnnouncedByDefault",
-      "kind": "behavior",
-      "description": "\"off\" renders no live region, which is right for an alert already on the page."
-    },
-    {
-      "name": "KeyboardDismisses",
-      "kind": "behavior",
-      "description": "The dismiss control is reachable and fires from the keyboard, not just a click."
-    },
-    {
-      "name": "DangerScrollsOnlyWithReveal",
+      "name": "ActionsDangerScrollsOnlyWithReveal",
       "kind": "behavior",
       "description": "A danger alert stays where it is unless it has `reveal`, so an error already on the page at load, or on a navigation back, never jumps the page. With `reveal`, it scrolls itself into view."
     },
     {
-      "name": "OnlyRevealedAlertsScroll",
+      "name": "ActionsOnlyRevealedAlertsScroll",
       "kind": "behavior",
       "description": "Other tones stay where they are unless they ask to be revealed."
     },
     {
-      "name": "ButtonsOwnToneWins",
+      "name": "KeyboardCloses",
       "kind": "behavior",
-      "description": "A button that sets its own tone keeps it; one that doesn't takes the alert's."
+      "description": "The dismiss control is reachable and fires from the keyboard, not just a click."
     },
     {
-      "name": "RevealedDangerAnnouncesAssertively",
-      "kind": "behavior",
-      "description": "A danger alert with `reveal` and no `live` set interrupts, as an error after a submit should; without `reveal` it stays quiet, like any alert already on the page."
-    },
-    {
-      "name": "RefReachesTheAlert",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the alert, and a revealed alert still scrolls itself into view."
     },
     {
-      "name": "IconCentersOnTheFirstLine",
+      "name": "FocusMovesOnWhenItCloses",
       "kind": "behavior",
-      "description": "At every size the icon and the dismiss button center on the first line of text, and stay on it when the message wraps or a title leads."
+      "description": "Closing the alert takes its focused button with it, so focus moves to the next control after it rather than falling to the page."
     },
     {
-      "name": "WordsArriveAfterTheRegion",
+      "name": "AnnouncementsStayQuietByDefault",
+      "kind": "behavior",
+      "description": "\"off\" renders no live region, which is right for an alert already on the page."
+    },
+    {
+      "name": "AnnouncementsWordsArriveAfterTheRegion",
       "kind": "behavior",
       "description": "An announcing alert mounts its region empty and its words arrive one commit later: a region that arrives already full is often read by no screen reader."
     },
     {
-      "name": "ClosingKeepsFocusNearby",
+      "name": "AnnouncementsRevealedDangerInterrupts",
       "kind": "behavior",
-      "description": "Closing the alert takes its focused button with it, so focus moves to the next control after it rather than falling to the page."
+      "description": "A danger alert with `reveal` and no `live` set interrupts, as an error after a submit should; without `reveal` it stays quiet, like any alert already on the page."
+    },
+    {
+      "name": "StatesButtonsOwnToneWins",
+      "kind": "behavior",
+      "description": "A button that sets its own tone keeps it; one that doesn't takes the alert's."
+    },
+    {
+      "name": "LayoutIconCentersOnTheFirstLine",
+      "kind": "behavior",
+      "description": "At every size the icon and the dismiss button center on the first line of text, and stay on it when the message wraps or a title leads."
     },
     {
       "name": "RightToLeft",

@@ -38,15 +38,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A figure that rose since last month. */
+/** A figure and what it counts. */
 export const Default: Story = {};
 
-/** How it changed, which way, and over what time. */
+/** Each size sets the figure and the text around it together. */
+export const Sizes: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <Stat {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** How it changed, which way and over what time. */
 export const WithAChange: Story = {
   args: { change: "12%", trend: "up", description: "since last month" },
 };
 
-/** A rise, a fall and no change side by side. */
+/** A rise, a fall and no change, side by side. */
 export const Trends: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem", flexWrap: "wrap" }}>
@@ -63,7 +75,7 @@ export const Trends: Story = {
   ),
 };
 
-/** Returns, where a fall is good, so it shows in the success color. */
+/** `inverted` is for a figure where a fall is good news, such as returns. */
 export const Inverted: Story = {
   args: {
     label: "Returns",
@@ -74,20 +86,13 @@ export const Inverted: Story = {
   },
 };
 
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  args: { ...WithAChange.args },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <Stat key={size} {...args} label={`Cloths sold, ${size}`} size={size} />
-      ))}
-    </div>
-  ),
+/** `className` styles the box around the figure and its text. */
+export const CustomClasses: Story = {
+  args: { className: "w-fit rounded-md bg-bg-subtle p-4" },
 };
 
 /** The change reads with its direction in words, and the label is the term for the value. */
-export const DirectionIsWritten: Story = {
+export const NamesTheDirectionInWords: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithAChange.args },
   render: (args) => (
@@ -110,7 +115,7 @@ export const DirectionIsWritten: Story = {
 };
 
 /** A fall is colored as bad, unless `inverted` makes it good. */
-export const InvertedSwapsTheColor: Story = {
+export const StatesInvertedSwapsTheColor: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>

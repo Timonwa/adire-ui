@@ -87,40 +87,46 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A figure that rose since last month.",
+      "description": "A figure and what it counts.",
       "code": "<Stat label=\"Cloths sold\" value=\"1,284\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the figure and the text around it together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithAChange",
       "kind": "example",
-      "description": "How it changed, which way, and over what time.",
+      "description": "How it changed, which way and over what time.",
       "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  change=\"12%\"\n  trend=\"up\"\n  description=\"since last month\"\n/>"
     },
     {
       "name": "Trends",
       "kind": "example",
-      "description": "A rise, a fall and no change side by side.",
+      "description": "A rise, a fall and no change, side by side.",
       "code": "<div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n  <Stat label=\"Cloths sold\" value=\"1,284\" change=\"12%\" trend=\"up\" />\n  <Stat label=\"Orders\" value=\"312\" change=\"4%\" trend=\"down\" />\n  <Stat label=\"Dyers\" value=\"18\" change=\"0\" trend=\"flat\" />\n</div>"
     },
     {
       "name": "Inverted",
       "kind": "example",
-      "description": "Returns, where a fall is good, so it shows in the success color.",
+      "description": "`inverted` is for a figure where a fall is good news, such as returns.",
       "code": "<Stat label=\"Returns\" value=\"9\" change=\"3\" trend=\"down\" inverted />"
     },
     {
-      "name": "Sizes",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Stat\n      key={size}\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      label={`Cloths sold, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "description": "`className` styles the box around the figure and its text.",
+      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  className=\"w-fit rounded-md bg-bg-subtle p-4\"\n/>"
     },
     {
-      "name": "DirectionIsWritten",
+      "name": "NamesTheDirectionInWords",
       "kind": "behavior",
       "description": "The change reads with its direction in words, and the label is the term for the value."
     },
     {
-      "name": "InvertedSwapsTheColor",
+      "name": "StatesInvertedSwapsTheColor",
       "kind": "behavior",
       "description": "A fall is colored as bad, unless `inverted` makes it good."
     }

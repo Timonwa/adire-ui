@@ -78,8 +78,61 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A count of unread messages on a bell button. */
+/** A dot on a bell button, for new messages. */
 export const Default: Story = {};
+
+/** Each tone. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {INDICATOR_TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{tone}</p>
+          <Indicator {...args} tone={tone} count={3} label={undefined}>
+            <BellButton label={`Messages, ${tone}`} />
+          </Indicator>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each corner. */
+export const Placements: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {INDICATOR_PLACEMENTS.map((placement) => (
+        <div
+          key={placement}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{placement}</p>
+          <Indicator
+            {...args}
+            placement={placement}
+            count={3}
+            label={undefined}
+          >
+            <BellButton label={`Messages, ${placement}`} />
+          </Indicator>
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 /** A count in the badge, with a label that says it in words. */
 export const WithCount: Story = {
@@ -91,40 +144,13 @@ export const OverMax: Story = {
   args: { count: 140, label: "140 unread messages" },
 };
 
-/** Each corner. */
-export const Placements: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "2rem", padding: "1rem" }}>
-      {INDICATOR_PLACEMENTS.map((placement) => (
-        <Indicator
-          {...args}
-          key={placement}
-          count={3}
-          placement={placement}
-          label={undefined}
-        >
-          <BellButton label={`Messages, ${placement}`} />
-        </Indicator>
-      ))}
-    </div>
-  ),
-};
-
-/** Each tone. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
-      {INDICATOR_TONES.map((tone) => (
-        <Indicator {...args} key={tone} count={3} tone={tone} label={undefined}>
-          <BellButton label={`Messages, ${tone}`} />
-        </Indicator>
-      ))}
-    </div>
-  ),
+/** `className` styles the box around the button and its badge. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-lg bg-bg-subtle p-2" },
 };
 
 /** The badge is hidden from screen readers, and `label` is read in its place. */
-export const LabelIsRead: Story = {
+export const NamesReadTheLabelNotTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithCount.args },
   play: async ({ canvasElement }) => {
@@ -138,7 +164,7 @@ export const LabelIsRead: Story = {
 };
 
 /** A count of 0 hides the badge and its label, unless `showZero` is set. */
-export const ZeroHidesTheBadge: Story = {
+export const StatesZeroHidesTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
@@ -166,7 +192,7 @@ export const ZeroHidesTheBadge: Story = {
 };
 
 /** Above `max`, the badge reads "99+", not the full count. */
-export const CapsAtMax: Story = {
+export const StatesCountStopsAtMax: Story = {
   tags: ["behavior", "!autodocs"],
   args: { count: 140 },
   play: async ({ canvasElement }) => {

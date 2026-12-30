@@ -964,6 +964,24 @@
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/input"]
     },
     {
+      "name": "color-input-story",
+      "type": "registry:item",
+      "title": "Color input — Storybook story",
+      "description": "Optional: the ColorInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/color-input",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/color-input.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
@@ -1216,7 +1234,7 @@
       "title": "Copy button — Storybook story",
       "description": "Optional: the CopyButton story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/copy-button"],
+      "registryDependencies": ["@adire-ui/copy-button", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/copy-button.stories.tsx",

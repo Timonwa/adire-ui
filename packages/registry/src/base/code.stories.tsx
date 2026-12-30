@@ -29,42 +29,26 @@ export const Default: Story = {
   ),
 };
 
-/** Each variant: the tinted box, and the monospace font alone. */
+/** Each look: a tinted box, or the monospace font alone. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {CODE_VARIANTS.map((variant) => (
         <p key={variant}>
-          The{" "}
-          <Code {...args} variant={variant}>
-            tone
-          </Code>{" "}
-          prop sets the color.
+          A <Code {...args} variant={variant} /> in the {variant} look.
         </p>
       ))}
     </div>
   ),
 };
 
-/** A long token wraps inside a narrow column rather than overflowing it. */
-export const LongCodeWraps: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    children: "adire-ui-registry@0.1.0/packages/registry/r/swatch-picker.json",
-  },
-  render: (args) => (
-    <p style={{ width: "12rem" }} data-testid="column">
-      Fetched from <Code {...args} />.
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const column = canvasElement.querySelector('[data-testid="column"]')!;
-    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
-  },
+/** `className` styles the code, here in bold. */
+export const CustomClasses: Story = {
+  args: { className: "font-bold" },
 };
 
 /** `plain` drops the box: no background and no border, unlike the default. */
-export const PlainHasNoBox: Story = {
+export const StatesPlainHasNoBox: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <p>
@@ -77,5 +61,22 @@ export const PlainHasNoBox: Story = {
     );
     await expect(getComputedStyle(plain!).borderTopWidth).toBe("0px");
     await expect(getComputedStyle(soft!).borderTopWidth).not.toBe("0px");
+  },
+};
+
+/** A long token wraps inside a narrow column rather than overflowing it. */
+export const LayoutLongCodeWraps: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    children: "adire-ui-registry@0.1.0/packages/registry/r/swatch-picker.json",
+  },
+  render: (args) => (
+    <p style={{ width: "12rem" }} data-testid="column">
+      Fetched from <Code {...args} />.
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    const column = canvasElement.querySelector('[data-testid="column"]')!;
+    await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
   },
 };

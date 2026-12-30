@@ -83,12 +83,18 @@
       "code": "<DescriptionList>\n  <DescriptionListItem term=\"Dyer\">Adeola Lawal</DescriptionListItem>\n  <DescriptionListItem term=\"Colors\">\n    <span>Indigo</span>, <span>kola nut</span>\n  </DescriptionListItem>\n</DescriptionList>"
     },
     {
-      "name": "TermsAndDescriptionsPair",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the list, here as a box.",
+      "code": "<DescriptionList\n  items={ORDER}\n  className=\"rounded-md border border-border p-4\"\n/>"
+    },
+    {
+      "name": "NamesPairTermsWithDescriptions",
       "kind": "behavior",
       "description": "It's a native `<dl>`, so screen readers read each term with its description."
     },
     {
-      "name": "DescriptionsLineUp",
+      "name": "LayoutDescriptionsLineUp",
       "kind": "behavior",
       "description": "Horizontal lines every description up in one column, whatever each term's length."
     },

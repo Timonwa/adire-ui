@@ -86,6 +86,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const textareaRef = createRef<HTMLTextAreaElement>();
+
 /** Label, control and message in one field, wired together. */
 export const Default: Story = {
   play: async ({ args, canvasElement }) => {
@@ -97,7 +99,35 @@ export const Default: Story = {
   },
 };
 
-/** Guidance that is not an error, wired as a description. */
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <Textarea
+          {...args}
+          key={variant}
+          variant={variant}
+          label={variant}
+          rows={2}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the text and the space around it. The number of rows is yours to set. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", width: "24rem" }}>
+      {SIZES.map((size) => (
+        <Textarea {...args} key={size} size={size} label={size} rows={2} />
+      ))}
+    </div>
+  ),
+};
+
+/** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Markdown is supported." },
   play: async ({ canvasElement }) => {
@@ -105,19 +135,6 @@ export const WithDescription: Story = {
     await expect(
       canvas.getByRole("textbox", { name: "Release notes" }),
     ).toHaveAccessibleDescription("Markdown is supported.");
-  },
-};
-
-/** The message is announced and the control is marked invalid. */
-export const WithError: Story = {
-  args: { error: "Release notes cannot be empty." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "Release notes cannot be empty.",
-    );
   },
 };
 
@@ -148,6 +165,17 @@ export const AutoGrow: Story = {
   },
 };
 
+/** Which way the reader can drag the corner. */
+export const Resizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
+      {TEXTAREA_RESIZES.map((resize) => (
+        <Textarea {...args} key={resize} resize={resize} label={resize} />
+      ))}
+    </div>
+  ),
+};
+
 /** Required on the control, with the asterisk on the label as the visual echo. */
 export const Required: Story = {
   args: { required: true },
@@ -159,9 +187,22 @@ export const Required: Story = {
   },
 };
 
+/** The message is announced and the control is marked invalid. */
+export const WithError: Story = {
+  args: { error: "Release notes cannot be empty." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(
+      "Release notes cannot be empty.",
+    );
+  },
+};
+
 /**
- * Read-only, not disabled: the text still submits and stays selectable for copying, as a
- * generated changelog or a license block needs.
+ * The text can't be changed, but it's still sent with the form and can be reached by Tab
+ * and copied.
  */
 export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "Generated from the commit log." },
@@ -172,23 +213,6 @@ export const ReadOnly: Story = {
     field.focus();
     await expect(field).toHaveFocus();
   },
-};
-
-/** Text size and padding; the number of rows is yours to set. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", width: "24rem" }}>
-      {SIZES.map((size) => (
-        <Textarea
-          {...args}
-          key={size}
-          size={size}
-          label={`Size ${size}`}
-          rows={2}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** Not editable and skipped by Tab, with the content still readable. */
@@ -202,24 +226,13 @@ export const Disabled: Story = {
   },
 };
 
-/** Every `resize` side by side: vertical, none, horizontal and both. */
-export const Resize: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>
-      {TEXTAREA_RESIZES.map((resize) => (
-        <Textarea
-          {...args}
-          key={resize}
-          resize={resize}
-          label={`Resize ${resize}`}
-        />
-      ))}
-    </div>
-  ),
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
 };
 
 /** Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes. */
-export const KeyboardReaches: Story = {
+export const KeyboardReachesTheField: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -231,11 +244,25 @@ export const KeyboardReaches: Story = {
   },
 };
 
+/** A ref reaches the textarea, and the textarea's own ref still grows it. */
+export const FocusReachesItThroughARef: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { autoGrow: true, rows: 2 },
+  render: (args) => <Textarea {...args} ref={textareaRef} />,
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(textareaRef.current).toBe(field);
+    const before = field.clientHeight;
+    await userEvent.type(field, "One\nTwo\nThree\nFour");
+    await expect(field.clientHeight).toBeGreaterThan(before);
+  },
+};
+
 /**
  * Controlled, the count follows `value`, so text the app puts in without a keystroke
  * (a template, a reset) is counted too.
  */
-export const CountFollowsAControlledValue: Story = {
+export const StatesCountFollowsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],
   args: { showCount: true, maxLength: 40 },
   render: function Render(args) {
@@ -262,24 +289,8 @@ export const CountFollowsAControlledValue: Story = {
   },
 };
 
-const textareaRef = createRef<HTMLTextAreaElement>();
-
-/** A ref reaches the textarea, and the textarea's own ref still grows it. */
-export const RefReachesTheTextarea: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { autoGrow: true, rows: 2 },
-  render: (args) => <Textarea {...args} ref={textareaRef} />,
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("textbox");
-    await expect(textareaRef.current).toBe(field);
-    const before = field.clientHeight;
-    await userEvent.type(field, "One\nTwo\nThree\nFour");
-    await expect(field.clientHeight).toBeGreaterThan(before);
-  },
-};
-
 /** `resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says. */
-export const ResizeFollowsTheProp: Story = {
+export const LayoutResizeFollowsTheProp: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "24rem" }}>

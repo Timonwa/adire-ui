@@ -75,8 +75,37 @@ export const Horizontal: Story = {
   ),
 };
 
+/** Each scrollbar: a thin one, or the device's usual one. */
+export const Scrollbars: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+      {SCROLL_AREA_SCROLLBARS.map((scrollbar) => (
+        <div key={scrollbar} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{scrollbar}</p>
+          <ScrollArea
+            {...args}
+            scrollbar={scrollbar}
+            label={`Order history, ${scrollbar}`}
+          >
+            <ul role="list" style={{ display: "grid", gap: "0.5rem" }}>
+              {ORDERS.map((order) => (
+                <li key={order}>{order}</li>
+              ))}
+            </ul>
+          </ScrollArea>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `className` sets the box's size, and styles it. */
+export const CustomClasses: Story = {
+  args: { className: "h-32 w-80 rounded-md border border-border" },
+};
+
 /** It's a named region in the Tab order, and its content scrolls inside it. */
-export const RegionIsReachable: Story = {
+export const KeyboardReachesTheRegion: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const region = within(canvasElement).getByRole("region", {
@@ -89,7 +118,7 @@ export const RegionIsReachable: Story = {
 };
 
 /** Vertical scrolling hides sideways overflow; horizontal hides the other way. */
-export const OrientationSetsTheAxis: Story = {
+export const LayoutOrientationSetsTheAxis: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <>

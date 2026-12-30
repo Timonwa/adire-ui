@@ -99,53 +99,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A short description of the control it is attached to, on hover and on focus. */
+/** A short note about a control. Hover over it, or reach it with the Tab key. */
 export const Default: Story = {};
 
-/**
- * In a flex row the anchor hugs its child, so a `w-full` child collapses to its
- * content. `className="flex-1"` lets the anchor take its share, as the plain wrapper
- * beside it does. A grid track needs none of this, since it stretches the anchor already.
- */
-export const FillingAFlexRow: Story = {
+/** Each size sets the tip's padding and text together. Match it to the control. */
+export const Sizes: Story = {
   render: (args) => (
-    <div className="flex w-full max-w-2xl gap-4">
-      <Tooltip {...args} className="flex-1">
-        <button
-          type="button"
-          className="w-full rounded-md border border-border p-4"
-        >
-          Tooltipped
-        </button>
-      </Tooltip>
-      <div className="flex-1">
-        <button
-          type="button"
-          className="w-full rounded-md border border-border p-4"
-        >
-          Untooltipped
-        </button>
-      </div>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+      {SIZES.map((size) => (
+        <Tooltip {...args} key={size} size={size} content={size}>
+          <Button variant="outline" tone="neutral" size={size}>
+            {size}
+          </Button>
+        </Tooltip>
+      ))}
     </div>
   ),
-  parameters: { layout: "padded" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const width = (name: string) =>
-      canvas.getByRole("button", { name }).getBoundingClientRect().width;
-    await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
-  },
 };
 
-/**
- * Which edge it prefers. It still flips to the opposite side when there is no room, so
- * a tip near the viewport edge stays on screen.
- */
+/** Each side it can show on. With no room there, it shows on the opposite side. */
 export const Sides: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "2rem" }}>
       {ANCHOR_SIDES.map((side) => (
-        <Tooltip {...args} key={side} side={side} content={`Shown at ${side}`}>
+        <Tooltip {...args} key={side} side={side} content={side}>
           <Button variant="outline" tone="neutral">
             {side}
           </Button>
@@ -155,10 +132,7 @@ export const Sides: Story = {
   ),
 };
 
-/**
- * Where it sits along its edge. Spread across the row, since against one centered trigger
- * the three alignments land in nearly the same place.
- */
+/** Where it sits along that side. */
 export const Aligns: Story = {
   render: (args) => (
     <div
@@ -170,12 +144,7 @@ export const Aligns: Story = {
       }}
     >
       {ANCHOR_ALIGNS.map((align) => (
-        <Tooltip
-          {...args}
-          key={align}
-          align={align}
-          content={`Aligned ${align}`}
-        >
+        <Tooltip {...args} key={align} align={align} content={align}>
           <Button variant="outline" tone="neutral">
             {align}
           </Button>
@@ -185,30 +154,17 @@ export const Aligns: Story = {
   ),
 };
 
-/** The tip's text and padding. Match the control it describes rather than the page. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <Tooltip {...args} key={size} size={size} content={`Size ${size}`}>
-          <Button variant="outline" tone="neutral" size={size}>
-            {size}
-          </Button>
-        </Tooltip>
-      ))}
-    </div>
-  ),
+/** `arrow` adds a small arrow that points at the control. */
+export const WithArrow: Story = {
+  args: { arrow: true, defaultOpen: true },
 };
 
-/** No delay, for a control whose meaning is not obvious at a glance. */
-export const NoDelay: Story = {
+/** `delay={0}` shows it at once. */
+export const WithoutADelay: Story = {
   args: { delay: 0 },
 };
 
-/**
- * `asLabel` names an icon-only control rather than describing it, for the case
- * where the tip is the only name there is.
- */
+/** `asLabel` makes the tip the control's name, for a button with only an icon. */
 export const AsTheControlsName: Story = {
   args: {
     asLabel: true,
@@ -245,31 +201,49 @@ export const AsTheControlsName: Story = {
   },
 };
 
-/** An arrow on the tip's edge, pointing at the control. */
-export const WithArrow: Story = {
-  args: { arrow: true, defaultOpen: true },
+/** A control that fills its share of a row needs `className="flex-1"` on the Tooltip as well. */
+export const FillingAFlexRow: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-2xl gap-4">
+      <Tooltip {...args} className="flex-1">
+        <button
+          type="button"
+          className="w-full rounded-md border border-border p-4"
+        >
+          Tooltipped
+        </button>
+      </Tooltip>
+      <div className="flex-1">
+        <button
+          type="button"
+          className="w-full rounded-md border border-border p-4"
+        >
+          Untooltipped
+        </button>
+      </div>
+    </div>
+  ),
+  parameters: { layout: "padded" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const width = (name: string) =>
+      canvas.getByRole("button", { name }).getBoundingClientRect().width;
+    await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
+  },
 };
 
-/** Shown from the start, such as to point out a new control once. */
+/** `defaultOpen` shows it from the start, such as to point out something new. */
 export const OpenAtFirst: Story = {
   args: { defaultOpen: true },
 };
 
-/** Focus shows it at once: a reader who tabbed here has already asked for it. */
-export const FocusShowsItImmediately: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Pending" }).focus();
-    /* findBy, not getBy: showing it is a state change, so the query has to wait. */
-    await waitFor(async () =>
-      expect(await canvas.findByRole("tooltip")).toBeVisible(),
-    );
-  },
+/** `className` styles the box around the control, not the tip. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
 };
 
 /** It describes the control, so a screen reader reads the name and then the tip. */
-export const DescribesTheControl: Story = {
+export const NamesReadTheTipAfterTheControl: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -284,49 +258,10 @@ export const DescribesTheControl: Story = {
 };
 
 /**
- * Escape dismisses it without moving the pointer, so a tip covering the text under it
- * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
- */
-export const KeyboardEscapeDismisses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Pending" });
-    trigger.focus();
-    await waitFor(async () =>
-      expect(await canvas.findByRole("tooltip")).toBeVisible(),
-    );
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
-  },
-};
-
-/**
- * The pointer can move from the trigger onto the tip without it closing, so a reader
- * can hover the text to read it. WCAG 1.4.13 asks for hoverable content.
- */
-export const HoveringTheTipKeepsItOpen: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { delay: 0 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Pending" });
-    await userEvent.hover(trigger);
-    const tip = await canvas.findByRole("tooltip");
-    await waitFor(() => expect(tip).toBeVisible());
-    await userEvent.unhover(trigger);
-    await userEvent.hover(tip);
-    /* Past the grace period: the tip is still there because the pointer is on it. */
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await expect(canvas.getByRole("tooltip")).toBeVisible();
-  },
-};
-
-/**
  * The tip is wired while it is shut too: a control whose only name is the tip is never
  * nameless, and a described control reads its description in browse mode (4.1.2).
  */
-export const WiredWhileShut: Story = {
+export const NamesReadTheTipWhileItIsShut: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem" }}>
@@ -360,11 +295,26 @@ export const WiredWhileShut: Story = {
   },
 };
 
+/** `onOpenChange` reports the tip opening on focus and closing on blur. */
+export const ActionsReportOpenAndClose: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onOpenChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "Pending",
+    });
+    button.focus();
+    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(true));
+    button.blur();
+    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(false));
+  },
+};
+
 /**
  * Tooltip's `onClick` runs after the child's own, and not at all when the child's
  * calls `preventDefault()`, so a trigger can keep a wrapping Popover or Menu shut.
  */
-export const ChildCanStopTheClick: Story = {
+export const ActionsTheControlCanStopTheClick: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onClick: fn() },
   render: (args) => (
@@ -390,34 +340,29 @@ export const ChildCanStopTheClick: Story = {
   },
 };
 
-/** Forced colors drop the tip's fill, so a border keeps its edge there. */
-export const KeepsItsEdgeInForcedColors: Story = {
+/**
+ * The pointer can move from the trigger onto the tip without it closing, so a reader
+ * can hover the text to read it. WCAG 1.4.13 asks for hoverable content.
+ */
+export const ActionsHoveringTheTipKeepsItOpen: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { delay: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Pending" }).focus();
+    const trigger = canvas.getByRole("button", { name: "Pending" });
+    await userEvent.hover(trigger);
     const tip = await canvas.findByRole("tooltip");
-    const isForced = matchMedia("(forced-colors: active)").matches;
-    await expect(getComputedStyle(tip).borderTopWidth).toBe(
-      isForced ? "1px" : "0px",
-    );
-  },
-};
-
-/** A disabled tip never shows, even on focus; an enabled one does. */
-export const DisabledNeverShows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Pending" }).focus();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    await expect(canvas.queryByRole("tooltip")).toBeNull();
+    await waitFor(() => expect(tip).toBeVisible());
+    await userEvent.unhover(trigger);
+    await userEvent.hover(tip);
+    /* Past the grace period: the tip is still there because the pointer is on it. */
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(canvas.getByRole("tooltip")).toBeVisible();
   },
 };
 
 /** A tap focuses the control but shows no tip, since touch has no hover to end it. */
-export const TouchShowsNoTip: Story = {
+export const ActionsTouchShowsNoTip: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -442,18 +387,60 @@ export const TouchShowsNoTip: Story = {
   },
 };
 
-/** `onOpenChange` reports the tip opening on focus and closing on blur. */
-export const ReportsOpenAndClose: Story = {
+/**
+ * Escape dismisses it without moving the pointer, so a tip covering the text under it
+ * can be cleared. WCAG 1.4.13 requires this of any hover-triggered content.
+ */
+export const KeyboardEscapeCloses: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { onOpenChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const button = within(canvasElement).getByRole("button", {
-      name: "Pending",
-    });
-    button.focus();
-    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(true));
-    button.blur();
-    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(false));
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Pending" });
+    trigger.focus();
+    await waitFor(async () =>
+      expect(await canvas.findByRole("tooltip")).toBeVisible(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
+  },
+};
+
+/** Focus shows it at once: a reader who tabbed here has already asked for it. */
+export const FocusShowsItAtOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Pending" }).focus();
+    /* findBy, not getBy: showing it is a state change, so the query has to wait. */
+    await waitFor(async () =>
+      expect(await canvas.findByRole("tooltip")).toBeVisible(),
+    );
+  },
+};
+
+/** A disabled tip never shows, even on focus; an enabled one does. */
+export const StatesDisabledNeverShows: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Pending" }).focus();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(canvas.queryByRole("tooltip")).toBeNull();
+  },
+};
+
+/** Forced colors drop the tip's fill, so a border keeps its edge there. */
+export const StatesEdgeShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole("button", { name: "Pending" }).focus();
+    const tip = await canvas.findByRole("tooltip");
+    const isForced = matchMedia("(forced-colors: active)").matches;
+    await expect(getComputedStyle(tip).borderTopWidth).toBe(
+      isForced ? "1px" : "0px",
+    );
   },
 };
 

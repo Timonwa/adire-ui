@@ -40,7 +40,7 @@
       ]
     }
   ],
-  "setup": "import { Blockquote } from \"@/ui/base/blockquote\";",
+  "setup": "import { BLOCKQUOTE_VARIANTS, Blockquote } from \"@/ui/base/blockquote\";",
   "stories": [
     {
       "name": "Default",
@@ -49,18 +49,30 @@
       "code": "<Blockquote>Every cloth carries the hand of the dyer who made it.</Blockquote>"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a line at the start, or a tinted box.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {BLOCKQUOTE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Blockquote variant={variant}>\n        Every cloth carries the hand of the dyer who made it.\n      </Blockquote>\n    </div>\n  ))}\n</div>"
+    },
+    {
       "name": "WithAttribution",
       "kind": "example",
       "description": "With `attribution`, who said it shows under the quote, in a figure.",
       "code": "<Blockquote attribution=\"Adeola Lawal, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
     },
     {
-      "name": "AttributionCaptionsTheQuote",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the quote, and `wrapperClassName` the figure around it and its attribution.",
+      "code": "<Blockquote\n  attribution=\"Adeola Lawal, dyer at the night market\"\n  className=\"italic\"\n  wrapperClassName=\"max-w-sm\"\n>\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
+    },
+    {
+      "name": "NamesTheQuoteWithItsAttribution",
       "kind": "behavior",
       "description": "The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote."
     },
     {
-      "name": "NoFigureWithoutAttribution",
+      "name": "LayoutNoFigureWithoutAttribution",
       "kind": "behavior",
       "description": "Without an attribution there's no figure, only the quote."
     },

@@ -105,8 +105,65 @@ type Story = StoryObj<typeof meta>;
 /** An area that opens a menu of actions where the reader right-clicks or long-presses. */
 export const Default: Story = {};
 
+/** Each size sets the menu's padding and text. Right-click an area to see it. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <ContextMenu {...args} size={size}>
+            <Area />
+          </ContextMenu>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the menu, from square to round. Right-click an area to see it. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {MENU_RADII.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <ContextMenu {...args} radius={radius}>
+            <Area />
+          </ContextMenu>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `className` styles the menu. Right-click the area to see it. */
+export const CustomClasses: Story = {
+  args: { className: "border-2 border-accent" },
+};
+
+/** Choosing an item runs it and closes the menu. */
+export const ActionsChoosingRunsAndCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = canvasElement.querySelector(
+      '[data-slot="context-menu"]',
+    ) as HTMLElement;
+    fireEvent.contextMenu(area, { clientX: 40, clientY: 40 });
+    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Duplicate" }),
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "duplicate" }),
+    );
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+  },
+};
+
 /** A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own. */
-export const RightClickOpensAtThePointer: Story = {
+export const ActionsRightClickOpensAtThePointer: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -138,7 +195,7 @@ export const RightClickOpensAtThePointer: Story = {
 };
 
 /** Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back. */
-export const ShiftF10OpensFromTheKeyboard: Story = {
+export const KeyboardShiftF10OpensIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -157,28 +214,8 @@ export const ShiftF10OpensFromTheKeyboard: Story = {
   },
 };
 
-/** Choosing an item runs it and closes the menu. */
-export const ChoosingRunsAndCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const area = canvasElement.querySelector(
-      '[data-slot="context-menu"]',
-    ) as HTMLElement;
-    fireEvent.contextMenu(area, { clientX: 40, clientY: 40 });
-    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
-    await userEvent.click(
-      within(menu).getByRole("menuitem", { name: "Duplicate" }),
-    );
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "duplicate" }),
-    );
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-  },
-};
-
 /** `disabled` leaves the browser's own context menu, and opens nothing. */
-export const DisabledLeavesTheBrowsersMenu: Story = {
+export const StatesDisabledLeavesTheBrowsersMenu: Story = {
   tags: ["behavior", "!autodocs"],
   args: { disabled: true },
   play: async ({ args, canvasElement }) => {

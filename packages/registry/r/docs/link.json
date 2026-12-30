@@ -95,7 +95,7 @@
       ]
     }
   ],
-  "setup": "import { AnchorHTMLAttributes } from \"react\";\nimport { Link } from \"@/ui/base/link\";\n\nfunction FakeRouterLink({\n  href,\n  children,\n  ...props\n}: AnchorHTMLAttributes<HTMLAnchorElement>) {\n  return (\n    <a href={href} data-router=\"true\" {...props}>\n      {children}\n    </a>\n  );\n}",
+  "setup": "import { AnchorHTMLAttributes } from \"react\";\nimport { Link } from \"@/ui/base/link\";\nimport { LINK_VARIANTS } from \"@/lib/utils/scales\";\n\nfunction FakeRouterLink({\n  href,\n  children,\n  ...props\n}: AnchorHTMLAttributes<HTMLAnchorElement>) {\n  return (\n    <a href={href} data-router=\"true\" {...props}>\n      {children}\n    </a>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -104,9 +104,15 @@
       "code": "<Link href=\"/pricing\">Pricing</Link>"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look in a sentence. `plain`, the default, takes the look of the text around it; `underline` adds your theme's link color and an underline, so it isn't told apart by color alone.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {LINK_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <p>\n        Market days are on the{\" \"}\n        <Link href=\"/pricing\" variant={variant}>\n          events page\n        </Link>\n        .\n      </p>\n    </div>\n  ))}\n</div>"
+    },
+    {
       "name": "External",
       "kind": "example",
-      "description": "A link to another site: a new tab, a hardened `rel`, a trailing arrow, and \"opens in new tab\" in the accessible name.",
+      "description": "A link to another site: it opens a new tab, says so to screen readers and ends in an arrow.",
       "code": "<Link href=\"https://example.com/patterns\" external variant=\"underline\">\n  Pattern archive\n</Link>"
     },
     {
@@ -128,27 +134,15 @@
       "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  externalIcon={null}\n>\n  Pattern archive\n</Link>"
     },
     {
-      "name": "TranslatedNewTabNote",
+      "name": "WithYourOwnNewTabNote",
       "kind": "example",
       "description": "The new-tab note in the reader's language, through `newTabLabel`.",
       "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  newTabLabel=\"(يفتح في علامة تبويب جديدة)\"\n>\n  Pattern archive\n</Link>"
     },
     {
-      "name": "Plain",
-      "kind": "example",
-      "description": "The default: no classes of its own, so it takes the look of the text or the component around it.",
-      "code": "<p>\n  Market days are on the <Link href=\"/pricing\">events page</Link>.\n</p>"
-    },
-    {
-      "name": "Underline",
-      "kind": "example",
-      "description": "For a link in running text: your theme's link color with an underline, so it isn't told apart by color alone.",
-      "code": "<p>\n  Market days are on the{\" \"}\n  <Link href=\"/pricing\" variant=\"underline\">\n    events page\n  </Link>\n  .\n</p>"
-    },
-    {
       "name": "WithRouterComponent",
       "kind": "example",
-      "description": "One instance's `as` wins over the provider.",
+      "description": "`as` renders one link through your router, in place of the one LinkProvider sets.",
       "code": "<Link href=\"/pricing\" as={FakeRouterLink}>\n  Pricing\n</Link>"
     },
     {
@@ -164,22 +158,28 @@
       "code": "<nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  <Link variant=\"underline\" href=\"/markets/abeokuta\">\n    Abeokuta\n  </Link>\n  <Link variant=\"underline\" href=\"/markets/lagos\" aria-current=\"page\">\n    Lagos\n  </Link>\n</nav>"
     },
     {
-      "name": "KeyboardReaches",
-      "kind": "behavior",
-      "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the link.",
+      "code": "<Link href=\"/pricing\" className=\"font-semibold tracking-wide uppercase\">\n  Pricing\n</Link>"
     },
     {
-      "name": "WithLinkProvider",
+      "name": "ActionsFollowYourRouter",
       "kind": "behavior",
       "description": "Set once in the app's layout, and every Link inside renders through your router."
     },
     {
-      "name": "DisabledGoesNowhere",
+      "name": "KeyboardReachesTheLink",
+      "kind": "behavior",
+      "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+    },
+    {
+      "name": "StatesDisabledGoesNowhere",
       "kind": "behavior",
       "description": "A disabled link has the link role and `aria-disabled`, keeps no address and ignores a click, so it neither navigates nor runs a handler."
     },
     {
-      "name": "CurrentPageStandsApart",
+      "name": "StatesCurrentPageStandsApart",
       "kind": "behavior",
       "description": "The current page's link is set apart by weight as well as color, so it isn't marked by color alone, while its neighbor keeps the link look."
     },

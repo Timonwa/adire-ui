@@ -45,7 +45,7 @@ export const Focusable: Story = {
 };
 
 /** The hidden words name the button, and take no space on screen. */
-export const NamesTheControlUnseen: Story = {
+export const NamesTheControl: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <button type="button">
@@ -65,7 +65,7 @@ export const NamesTheControlUnseen: Story = {
 };
 
 /** A focusable one shows on keyboard focus and hides again once focus leaves. */
-export const ShowsWhileFocused: Story = {
+export const FocusShowsIt: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <>

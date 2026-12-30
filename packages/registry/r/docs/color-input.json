@@ -9,20 +9,20 @@
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The chosen color as `#rrggbb`, to control the field. Pair it with `onValueChange`. The browser can't show an empty color, so an empty string shows black."
+          "description": "The chosen color as #rrggbb, to control the field"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
           "default": "\"#000000\"",
-          "description": "The color shown at first as `#rrggbb`, when you don't pass `value`."
+          "description": "The color shown at first, as #rrggbb"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the new color as lowercase `#rrggbb`."
+          "description": "Called with the new color as lowercase #rrggbb"
         },
         {
           "name": "size",
@@ -38,7 +38,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sets the square's size and the label's and hints' text size, matching Input's height."
+          "description": "The square's size and the text around it"
         },
         {
           "name": "variant",
@@ -49,19 +49,25 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge."
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the field off"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`."
+          "description": "A hint under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message."
+          "description": "An error message under the hint"
         },
         {
           "name": "wrapperClassName",
@@ -73,7 +79,7 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label above the field. Required unless you pass `aria-label`."
+          "description": "The visible label above the field"
         },
         {
           "name": "aria-label",
@@ -85,6 +91,83 @@
       "passesThrough": [
         "input"
       ]
+    }
+  ],
+  "setup": "import { useState } from \"react\";\nimport { ColorInput } from \"@/ui/base/color-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A square that opens the browser's own color picker, black at first.",
+      "code": "<ColorInput label=\"Cloth color\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <ColorInput\n      defaultValue=\"#1f2a6b\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size matches the height of an Input at the same step, so the two line up.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <ColorInput defaultValue=\"#1f2a6b\" key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A color chosen at first, with a hint under the field.",
+      "code": "<ColorInput\n  label=\"Cloth color\"\n  defaultValue=\"#1f2a6b\"\n  description=\"The color buyers see beside the cloth's name.\"\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "A field with no label on screen, named through `aria-label`.",
+      "code": "<ColorInput aria-label=\"Border color\" />"
+    },
+    {
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "The app keeps the color, such as to show its code beside the field.",
+      "code": "function Example() {\n  const [color, setColor] = useState(\"#1f2a6b\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <ColorInput\n        label=\"Cloth color\"\n        value={color}\n        onValueChange={(next) => {\n          setColor(next);\n        }}\n      />\n      <p>{color}</p>\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the field, which marks it invalid.",
+      "code": "<ColorInput\n  label=\"Cloth color\"\n  error=\"Choose a color another cloth doesn't have.\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A field the reader can't change.",
+      "code": "<ColorInput label=\"Cloth color\" disabled defaultValue=\"#1f2a6b\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the square, and `wrapperClassName` the box around it and its label.",
+      "code": "<ColorInput\n  label=\"Cloth color\"\n  className=\"rounded-full\"\n  wrapperClassName=\"rounded-md bg-bg-subtle p-3\"\n/>"
+    },
+    {
+      "name": "NamesTheError",
+      "kind": "behavior",
+      "description": "The error reaches the field as its description, and marks it invalid."
+    },
+    {
+      "name": "ActionsReportTheColor",
+      "kind": "behavior",
+      "description": "The field is a native color input, and reports the color as lowercase `#rrggbb`."
+    },
+    {
+      "name": "KeyboardReachesTheField",
+      "kind": "behavior",
+      "description": "Tab reaches the field. The browser's own picker opens outside the page, so its keys are checked by hand."
+    },
+    {
+      "name": "FormsSendTheColor",
+      "kind": "behavior",
+      "description": "The color submits under its `name`, and a disabled field's is left out."
     }
   ]
 }

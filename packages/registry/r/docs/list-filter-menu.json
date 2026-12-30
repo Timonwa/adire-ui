@@ -112,12 +112,6 @@
       "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n/>"
     },
     {
-      "name": "Filtered",
-      "kind": "example",
-      "description": "Applied filters are out of sight inside the panel, so the trigger carries a dot and says so in its name, and Clear turns on.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
-    },
-    {
       "name": "OneFilter",
       "kind": "example",
       "description": "Any number of filters: a list with one passes one, a list with four passes four.",
@@ -136,46 +130,73 @@
       "code": "<ListFilterMenu\n  filters={[\n    {\n      key: \"dye\",\n      label: \"Dye\",\n      multiple: true,\n      options: [\n        { value: \"indigo\", label: \"Indigo\", count: 24 },\n        { value: \"kola\", label: \"Kola\", count: 9 },\n        { value: \"camwood\", label: \"Camwood\", count: 0 },\n      ],\n      values: [],\n      onValueChange: () => {},\n    },\n  ]}\n  defaultOpen\n/>"
     },
     {
-      "name": "Clearing",
+      "name": "WithATextTrigger",
       "kind": "example",
-      "description": "Clear works once there is something to clear.",
+      "description": "`triggerVariant=\"text\"` shows a word on the button, for a toolbar with one menu for each filter.",
+      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  triggerVariant=\"text\"\n  label=\"Status\"\n/>"
+    },
+    {
+      "name": "WithYourOwnWords",
+      "kind": "example",
+      "description": "`label` and `labels` replace every word, here in French.",
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n  label=\"Filtrer et trier\"\n  labels={{\n    applied: \"filtres appliqués\",\n    sortBy: \"Trier par\",\n    order: \"Ordre\",\n    ascending: \"Croissant\",\n    descending: \"Décroissant\",\n    clear: \"Effacer les filtres\",\n  }}\n/>"
+    },
+    {
+      "name": "Filtered",
+      "kind": "example",
+      "description": "`dirty` puts a dot on the button, says so in its name and turns Clear on.",
       "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
     },
     {
       "name": "Busy",
       "kind": "example",
-      "description": "Nothing inside can be touched while the list is fetching the next set.",
+      "description": "While the list is fetching, nothing in the panel can be pressed.",
       "code": "function Example() {\n  const [order, setOrder] = useState<SortDirection>(\"asc\");\n  return (\n    <ListFilterMenu\n      filters={FILTERS}\n      busy\n      dirty\n      sort={{\n        options: SORTS,\n        value: { columnId: \"name\", direction: order },\n        onValueChange: (next) => setOrder(next.direction),\n      }}\n    />\n  );\n}"
     },
     {
-      "name": "CustomWording",
+      "name": "Clearing",
       "kind": "example",
-      "description": "Every word it shows can be replaced, for a UI that isn't in English.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n  label=\"Filtrer et trier\"\n  labels={{\n    applied: \"filtres appliqués\",\n    sortBy: \"Trier par\",\n    order: \"Ordre\",\n    ascending: \"Croissant\",\n    descending: \"Décroissant\",\n    clear: \"Effacer les filtres\",\n  }}\n/>"
+      "description": "Clear works once there's something to clear.",
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
     },
     {
-      "name": "WithATextTrigger",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "A text trigger names what the panel holds, for a toolbar that shows each filter on its own: one menu per filter, and one for the sort. Leave out `onClear` where there is nothing to clear, as with the sort alone.",
-      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  triggerVariant=\"text\"\n  label=\"Status\"\n/>"
+      "description": "`className` styles the panel.",
+      "code": "<ListFilterMenu filters={FILTERS} className=\"border-2 border-accent\" />"
     },
     {
-      "name": "PanelIsNamed",
+      "name": "NamesThePanel",
       "kind": "behavior",
       "description": "The panel is a named group holding every control, so a screen reader is told what it has opened rather than being dropped into a run of loose selects."
     },
     {
-      "name": "TriggerNameIsReadOnce",
+      "name": "NamesTheButtonOnce",
       "kind": "behavior",
       "description": "The tip is the button's name, so a screen reader reads it once, not twice."
     },
     {
-      "name": "ClearStaysInPlace",
+      "name": "NamesTheTextButtonByItsWords",
       "kind": "behavior",
-      "description": "Clear is always in the panel, unavailable while nothing is applied, so it is found in the same place every time."
+      "description": "A text trigger's name starts with its visible text, and says when filters apply."
     },
     {
-      "name": "ClearingKeepsFocus",
+      "name": "ActionsReportOpening",
+      "kind": "behavior",
+      "description": "The panel's open state can be controlled, and every open and close is reported."
+    },
+    {
+      "name": "ActionsKeepEveryCheckedValue",
+      "kind": "behavior",
+      "description": "A multi-choice filter's checkboxes sit in a group named by the filter, so each is announced as \"Dye, Indigo\", and checking two keeps both."
+    },
+    {
+      "name": "KeyboardReachesEveryControl",
+      "kind": "behavior",
+      "description": "The whole panel works from the keyboard: Enter opens it with focus on the first control, Tab moves through the rest, Space checks a box, and Escape closes it and returns focus."
+    },
+    {
+      "name": "FocusStaysOnClear",
       "kind": "behavior",
       "description": "Clearing turns Clear off under the reader's focus, and focus stays on it (2.4.3)."
     },
@@ -185,24 +206,9 @@
       "description": "While the list refetches, the panel's controls are inert; focus waits on the panel's content instead of falling to the page, and goes back to the checkbox after (2.4.3)."
     },
     {
-      "name": "MultiChoiceKeepsEveryValue",
+      "name": "StatesClearStaysInPlace",
       "kind": "behavior",
-      "description": "A multi-choice filter's checkboxes sit in a group named by the filter, so each is announced as \"Dye, Indigo\", and checking two keeps both."
-    },
-    {
-      "name": "TextTriggerSaysWhatItHolds",
-      "kind": "behavior",
-      "description": "A text trigger's name starts with its visible text, and says when filters apply."
-    },
-    {
-      "name": "OpenCanBeControlled",
-      "kind": "behavior",
-      "description": "The panel's open state can be controlled, and every open and close is reported."
-    },
-    {
-      "name": "KeyboardReachesEveryControl",
-      "kind": "behavior",
-      "description": "The whole panel works from the keyboard: Enter opens it with focus on the first control, Tab moves through the rest, Space checks a box, and Escape closes it and returns focus."
+      "description": "Clear is always in the panel, unavailable while nothing is applied, so it is found in the same place every time."
     },
     {
       "name": "RightToLeft",

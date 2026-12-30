@@ -52,18 +52,24 @@
       ]
     }
   ],
-  "setup": "import { Timeline, TimelineItem } from \"@/ui/composites/timeline\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}",
+  "setup": "import {\n  Timeline,\n  TimelineItem,\n  TIMELINE_TONES,\n} from \"@/ui/composites/timeline\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "The steps of a how-to, numbered, each holding a heading and paragraphs of its own.",
+      "description": "The steps of a how-to, numbered, each with a heading and text of its own.",
       "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
     },
     {
-      "name": "Dots",
+      "name": "Tones",
       "kind": "example",
-      "description": "Dated events with a small dot each, such as a dye works' year.",
+      "description": "Each tone an item's marker can take.",
+      "code": "<Timeline aria-label=\"Tones\" marker=\"dot\">\n  {TIMELINE_TONES.map((tone) => (\n    <TimelineItem key={tone} tone={tone}>\n      <p className=\"font-semibold text-heading\">{tone}</p>\n    </TimelineItem>\n  ))}\n</Timeline>"
+    },
+    {
+      "name": "WithDots",
+      "kind": "example",
+      "description": "`marker=\"dot\"` for events whose order needs no numbers, such as a year at a dye works.",
       "code": "<Timeline aria-label=\"Adeola's dye works\" marker=\"dot\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03\">\n      March 2026\n    </time>\n    <p className=\"font-semibold text-heading\">Opened at the night market</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-07\">\n      July 2026\n    </time>\n    <p className=\"font-semibold text-heading\">First indigo harvest</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-11\">\n      November 2026\n    </time>\n    <p className=\"font-semibold text-heading\">A second stall</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
@@ -73,18 +79,24 @@
       "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem icon={<CheckIcon />}>\n    <p className=\"font-semibold text-heading\">Draw the pattern</p>\n  </TimelineItem>\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Dip in indigo</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
-      "name": "Tones",
+      "name": "OrderUpdates",
       "kind": "example",
-      "description": "An item's `tone` colors its marker, such as a delivered order, with the same news in its words.",
+      "description": "A tone on the items that need it, with the same news in their words.",
       "code": "<Timeline aria-label=\"Order 1042\" marker=\"dot\">\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Ordered, 2 March</p>\n  </TimelineItem>\n  <TimelineItem tone=\"warning\">\n    <p className=\"font-semibold text-heading\">\n      Delayed at the dye works, 4 March\n    </p>\n  </TimelineItem>\n  <TimelineItem tone=\"success\">\n    <p className=\"font-semibold text-heading\">Delivered, 9 March</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
-      "name": "APlainList",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the list.",
+      "code": "<Timeline aria-label=\"Dye a cloth\" className=\"rounded-md bg-bg-subtle p-4\">\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "NamesAPlainList",
       "kind": "behavior",
       "description": "A plain list of three with real headings inside. The markers are hidden, since the list gives the count, a number marker counts its item, and the rule stops at the last."
     },
     {
-      "name": "DotsHaveNoNumber",
+      "name": "StatesDotsHaveNoNumber",
       "kind": "behavior",
       "description": "With dots, the marker shows no number and shrinks to a dot."
     },

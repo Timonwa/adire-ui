@@ -111,49 +111,55 @@
       "code": "<ProgressCircle value={62} label=\"Uploading photos\" />"
     },
     {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {PROGRESS_CIRCLE_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <ProgressCircle value={62} tone={tone} label={tone} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <ProgressCircle value={62} size={size} label={size} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Thicknesses",
+      "kind": "example",
+      "description": "Each thickness of the ring.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {PROGRESS_CIRCLE_THICKNESSES.map((thickness) => (\n    <div\n      key={thickness}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{thickness}</p>\n      <ProgressCircle\n        value={62}\n        size=\"xl\"\n        thickness={thickness}\n        label={thickness}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
       "name": "WithValue",
       "kind": "example",
       "description": "The value in the middle, at a size with room for it.",
       "code": "<ProgressCircle value={62} label=\"Uploading photos\" showValue size=\"xl\" />"
     },
     {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Each size.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <ProgressCircle\n      value={62}\n      key={size}\n      size={size}\n      label={`Uploading, ${size}`}\n    />\n  ))}\n</div>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Each tone.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  {PROGRESS_CIRCLE_TONES.map((tone) => (\n    <ProgressCircle value={62} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Thicknesses",
-      "kind": "example",
-      "description": "Each thickness.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  {PROGRESS_CIRCLE_THICKNESSES.map((thickness) => (\n    <ProgressCircle\n      value={62}\n      size=\"xl\"\n      key={thickness}\n      thickness={thickness}\n      label={thickness}\n    />\n  ))}\n</div>"
-    },
-    {
-      "name": "CountedValue",
+      "name": "WithValueInWords",
       "kind": "example",
       "description": "The value in words, such as \"3 of 8 cloths\".",
       "code": "<ProgressCircle\n  value={3}\n  label=\"Dyeing the cloths\"\n  max={8}\n  showValue\n  size=\"2xl\"\n  valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}\n/>"
     },
     {
-      "name": "ReadsAsProgress",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the ring's box.",
+      "code": "<ProgressCircle\n  value={62}\n  label=\"Uploading photos\"\n  className=\"rounded-full bg-bg-subtle\"\n  size=\"xl\"\n/>"
+    },
+    {
+      "name": "NamesReadTheProgress",
       "kind": "behavior",
       "description": "It's a progressbar with its value, range and value text, and the value is clamped."
     },
     {
-      "name": "RingFollowsTheValue",
-      "kind": "behavior",
-      "description": "The ring's drawn length follows the value: 25 draws less than 75."
-    },
-    {
-      "name": "PercentFollowsTheLocale",
+      "name": "NamesFollowTheLocale",
       "kind": "behavior",
       "description": "`locale` puts the percent sign where the language puts it, here Turkish, which writes \"%62\"."
+    },
+    {
+      "name": "StatesRingFollowsTheValue",
+      "kind": "behavior",
+      "description": "The ring's drawn length follows the value: 25 draws less than 75."
     },
     {
       "name": "RightToLeft",

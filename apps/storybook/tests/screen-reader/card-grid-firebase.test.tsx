@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/card-grid-firebase.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Paginated, Empty } = composeStories(stories);
+const { Default, WithPagination, Empty } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -38,7 +38,7 @@ it("reads a named list with each card as an item", async () => {
 });
 
 it("reads the range after the list, then the pages by name", async () => {
-  const phrases = await readStory(<Paginated />);
+  const phrases = await readStory(<WithPagination />);
   await expect(phrases.indexOf("1–2 of 5")).toBeGreaterThan(
     phrases.indexOf("end of list, Orders"),
   );

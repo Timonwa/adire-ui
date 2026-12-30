@@ -43,7 +43,29 @@ type Story = StoryObj<typeof meta>;
 /** A single placeholder bone. Compose several to trace the shape of what is coming. */
 export const Default: Story = {};
 
-/** All three bone shapes. */
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <Skeleton {...args} radius={radius} className="size-16" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each shape: a circle, a box and lines of text. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
@@ -54,6 +76,11 @@ export const Shapes: Story = {
       </div>
     </div>
   ),
+};
+
+/** A still placeholder, with the shimmer turned off. */
+export const WithoutTheShimmer: Story = {
+  args: { animated: false },
 };
 
 /** A loading card built from several placeholders, inside a region marked `aria-busy`. */
@@ -96,13 +123,14 @@ export const WrapsContent: Story = {
   ),
 };
 
-/** A still placeholder, with the shimmer turned off. */
-export const Still: Story = {
-  args: { animated: false, className: "h-16 w-40" },
+/** `className` sets the size, and styles the placeholder. */
+export const CustomClasses: Story = {
+  args: { className: "h-8 w-80" },
+  render: (args) => <Skeleton {...args} />,
 };
 
 /** Every bone is hidden from assistive technology, so a screen reader reads nothing. */
-export const NothingIsRead: Story = {
+export const NamesNothingToAScreenReader: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div data-testid="bones" style={{ width: "10rem" }}>
@@ -124,7 +152,7 @@ export const NothingIsRead: Story = {
  * While loading, the wrapped content is in the page but invisible and hidden from screen
  * readers; once loading ends, the content shows and the placeholder is gone.
  */
-export const LoadingSwapsToContent: Story = {
+export const StatesLoadingSwapsToContent: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [loading, setLoading] = useState(true);
@@ -156,7 +184,7 @@ export const LoadingSwapsToContent: Story = {
 };
 
 /** `animated={false}` stops the shimmer. */
-export const StillHasNoAnimation: Story = {
+export const StatesStillHasNoAnimation: Story = {
   tags: ["behavior", "!autodocs"],
   args: { animated: false, className: "h-16 w-40" },
   play: async ({ canvasElement }) => {

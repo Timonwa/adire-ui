@@ -105,19 +105,31 @@
       ]
     }
   ],
-  "setup": "import {\n  CheckboxGroup,\n  type CheckboxGroupOption,\n} from \"@/ui/base/checkbox-group\";\n\nconst DYES: CheckboxGroupOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n];",
+  "setup": "import {\n  CheckboxGroup,\n  type CheckboxGroupOption,\n} from \"@/ui/base/checkbox-group\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: CheckboxGroupOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A fieldset of checkboxes that answer one question, with one ticked at first.",
+      "description": "A question and its checkboxes.",
       "code": "<CheckboxGroup label=\"Dyes\" options={DYES} />"
     },
     {
-      "name": "TickedAtFirst",
+      "name": "Tones",
       "kind": "example",
-      "description": "Options ticked at first, when you don't keep the values yourself.",
-      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} defaultValue={[\"indigo\"]} />"
+      "description": "Each tone a ticked box can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <CheckboxGroup\n      options={DYES}\n      defaultValue={[\"indigo\"]}\n      key={tone}\n      tone={tone}\n      label={tone}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the boxes and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <CheckboxGroup options={DYES} key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "A row that wraps, for short options.",
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} orientation=\"horizontal\" />"
     },
     {
       "name": "WithSelectAll",
@@ -132,29 +144,35 @@
       "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  description=\"The dyes the cloth goes into, in any order.\"\n  error=\"Choose at least one dye.\"\n/>"
     },
     {
-      "name": "Horizontal",
-      "kind": "example",
-      "description": "A row that wraps, for short options.",
-      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} orientation=\"horizontal\" />"
-    },
-    {
       "name": "WithADisabledOption",
       "kind": "example",
       "description": "One option the reader can't change, here a dye that's sold out.",
       "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={[\n    ...DYES,\n    { value: \"henna\", label: \"Henna (sold out)\", disabled: true },\n  ]}\n/>"
     },
     {
-      "name": "ReportsTheListInOrder",
+      "name": "TickedAtFirst",
+      "kind": "example",
+      "description": "Options ticked at first, when you don't keep the values yourself.",
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} defaultValue={[\"indigo\"]} />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here as a box.",
+      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  className=\"rounded-md border border-border p-4\"\n/>"
+    },
+    {
+      "name": "ActionsReportTheListInOrder",
       "kind": "behavior",
       "description": "Ticking reports the full list in the options' order, whatever order the reader ticked in."
     },
     {
-      "name": "SelectAllTicksTheRest",
+      "name": "ActionsSelectAllTicksTheRest",
       "kind": "behavior",
       "description": "Select-all ticks every changeable box, shows mixed while some are ticked, and leaves a disabled one alone."
     },
     {
-      "name": "SubmitsEveryTickedValue",
+      "name": "FormsSendEveryTickedValue",
       "kind": "behavior",
       "description": "Every ticked box submits its value under the group's `name`."
     },

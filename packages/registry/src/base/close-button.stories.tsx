@@ -37,24 +37,30 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
       {SIZES.map((size) => (
-        <CloseButton
-          {...args}
+        <div
           key={size}
-          size={size}
-          label={`Close, ${size}`}
-        />
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <CloseButton {...args} size={size} label={`Close, ${size}`} />
+        </div>
       ))}
     </div>
   ),
 };
 
 /** A label that says what closes, for a page with more than one panel open. */
-export const SpecificLabel: Story = {
+export const WithYourOwnLabel: Story = {
   args: { label: "Close the price list" },
 };
 
+/** `className` styles the button, here with a border. */
+export const CustomClasses: Story = {
+  args: { className: "border border-border" },
+};
+
 /** Tab reaches it, it's named "Close", and Enter presses it. */
-export const KeyboardCloses: Story = {
+export const KeyboardPresses: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Close" });
@@ -67,7 +73,7 @@ export const KeyboardCloses: Story = {
 };
 
 /** It never submits a form it sits in, since its type is "button". */
-export const DoesNotSubmit: Story = {
+export const FormsAreNotSent: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <form

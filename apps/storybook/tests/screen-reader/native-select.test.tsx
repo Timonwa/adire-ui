@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/native-select.stories";
 import { cleanup, render } from "./render";
 
-const { WithPlaceholder, WithError, Loading, Grouped } =
+const { WithPlaceholder, WithError, Loading, WithGroups } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -56,7 +56,7 @@ it("reads a loading field as busy and unavailable", async () => {
 });
 
 it("reads option groups by their labels", async () => {
-  const phrases = await readStory(<Grouped />);
+  const phrases = await readStory(<WithGroups />);
   await expect(phrases).toContain("group, Dyers");
   await expect(phrases).toContain("group, Curators");
 });

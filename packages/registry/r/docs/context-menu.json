@@ -98,7 +98,7 @@
       ]
     }
   ],
-  "setup": "import { ContextMenu } from \"@/ui/composites/context-menu\";\nimport { type MenuItem } from \"@/ui/composites/menu\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"open\", label: \"Open pattern\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", shortcut: \"⌘D\", onSelect: () => {} },\n  {\n    id: \"move\",\n    label: \"Move to\",\n    items: [\n      { id: \"indigo\", label: \"Indigo collection\" },\n      { id: \"kola\", label: \"Kola collection\" },\n    ],\n  },\n  {\n    id: \"delete\",\n    label: \"Delete pattern\",\n    tone: \"danger\",\n    separatorBefore: true,\n    onSelect: () => {},\n  },\n];\n\nfunction Area() {\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        placeItems: \"center\",\n        minHeight: \"10rem\",\n        border: \"1px dashed var(--border-strong)\",\n        borderRadius: \"0.75rem\",\n      }}\n    >\n      <button type=\"button\">Eleko pattern</button>\n    </div>\n  );\n}",
+  "setup": "import { ContextMenu } from \"@/ui/composites/context-menu\";\nimport { MENU_RADII, type MenuItem } from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"open\", label: \"Open pattern\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", shortcut: \"⌘D\", onSelect: () => {} },\n  {\n    id: \"move\",\n    label: \"Move to\",\n    items: [\n      { id: \"indigo\", label: \"Indigo collection\" },\n      { id: \"kola\", label: \"Kola collection\" },\n    ],\n  },\n  {\n    id: \"delete\",\n    label: \"Delete pattern\",\n    tone: \"danger\",\n    separatorBefore: true,\n    onSelect: () => {},\n  },\n];\n\nfunction Area() {\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        placeItems: \"center\",\n        minHeight: \"10rem\",\n        border: \"1px dashed var(--border-strong)\",\n        borderRadius: \"0.75rem\",\n      }}\n    >\n      <button type=\"button\">Eleko pattern</button>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -107,22 +107,40 @@
       "code": "<ContextMenu items={ITEMS} label=\"Pattern actions\">\n  <Area />\n</ContextMenu>"
     },
     {
-      "name": "RightClickOpensAtThePointer",
-      "kind": "behavior",
-      "description": "A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own."
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the menu's padding and text. Right-click an area to see it.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <ContextMenu items={ITEMS} label=\"Pattern actions\" size={size}>\n        <Area />\n      </ContextMenu>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "ShiftF10OpensFromTheKeyboard",
-      "kind": "behavior",
-      "description": "Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back."
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of the menu, from square to round. Right-click an area to see it.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {MENU_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <ContextMenu items={ITEMS} label=\"Pattern actions\" radius={radius}>\n        <Area />\n      </ContextMenu>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "ChoosingRunsAndCloses",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the menu. Right-click the area to see it.",
+      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"border-2 border-accent\"\n>\n  <Area />\n</ContextMenu>"
+    },
+    {
+      "name": "ActionsChoosingRunsAndCloses",
       "kind": "behavior",
       "description": "Choosing an item runs it and closes the menu."
     },
     {
-      "name": "DisabledLeavesTheBrowsersMenu",
+      "name": "ActionsRightClickOpensAtThePointer",
+      "kind": "behavior",
+      "description": "A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own."
+    },
+    {
+      "name": "KeyboardShiftF10OpensIt",
+      "kind": "behavior",
+      "description": "Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back."
+    },
+    {
+      "name": "StatesDisabledLeavesTheBrowsersMenu",
       "kind": "behavior",
       "description": "`disabled` leaves the browser's own context menu, and opens nothing."
     },

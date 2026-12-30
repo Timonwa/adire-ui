@@ -130,10 +130,28 @@
       "code": "<Badge>Badge</Badge>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "Variants",
       "kind": "example",
-      "description": "The full variant × tone matrix.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {BADGE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n    >\n      {TONES.map((tone) => (\n        <Badge key={tone} variant={variant} tone={tone}>\n          {`${variant} ${tone}`}\n        </Badge>\n      ))}\n    </div>\n  ))}\n</div>"
+      "description": "Each look in one tone, from the loudest to plain text.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {BADGE_VARIANTS.map((variant) => (\n    <Badge tone=\"primary\" key={variant} variant={variant}>\n      {variant}\n    </Badge>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. A status needs its word too, since color alone doesn't reach everyone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Badge key={tone} tone={tone}>\n      {tone}\n    </Badge>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the padding, text and icons together. Pick it by what the badge sits beside, not by how important the label is.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Badge key={size} size={size}>\n      {size}\n    </Badge>\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Badge key={radius} radius={radius}>\n      {radius}\n    </Badge>\n  ))}\n</div>"
     },
     {
       "name": "WithDot",
@@ -142,34 +160,22 @@
       "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Badge dot tone=\"success\">\n    Live\n  </Badge>\n  <Badge dot tone=\"warning\">\n    Pending\n  </Badge>\n  <Badge dot tone=\"danger\">\n    Failed\n  </Badge>\n  <Badge dot tone=\"neutral\">\n    Archived\n  </Badge>\n</div>"
     },
     {
-      "name": "Sizes",
+      "name": "WithIcons",
       "kind": "example",
-      "description": "Padding and text move together. Pick by what the badge sits beside, not by how important the label is.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Badge key={size} size={size}>\n      {size}\n    </Badge>\n  ))}\n</div>"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "Every corner the radius axis can take.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Badge key={radius} radius={radius}>\n      {radius}\n    </Badge>\n  ))}\n</div>"
+      "description": "An icon before or after the text, sized with the badge.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  <Badge tone=\"success\" start={<CheckIcon />}>\n    Dyed\n  </Badge>\n  <Badge end={<ArrowIcon />}>Night market</Badge>\n</div>"
     },
     {
       "name": "Count",
       "kind": "example",
-      "description": "A number, such as a count of unread messages.",
+      "description": "A count, such as unread messages.",
       "code": "<Badge tone=\"danger\" variant=\"solid\" size=\"sm\">\n  3\n</Badge>"
     },
     {
-      "name": "Circle",
+      "name": "Circles",
       "kind": "example",
       "description": "A count of one or two digits in a circle, as wide as it's tall at every size.",
       "code": "<div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Badge key={size} size={size} circle tone=\"primary\">\n      8\n    </Badge>\n  ))}\n</div>"
-    },
-    {
-      "name": "StartAndEnd",
-      "kind": "example",
-      "description": "An icon before or after the text, sized with the badge.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  <Badge tone=\"success\" start={<CheckIcon />}>\n    Dyed\n  </Badge>\n  <Badge end={<ArrowIcon />}>Night market</Badge>\n</div>"
     },
     {
       "name": "AsLink",
@@ -178,22 +184,28 @@
       "code": "<Badge href=\"/patterns/indigo\">Indigo</Badge>"
     },
     {
-      "name": "DotIsNotAnnounced",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the badge, here with capitals and wider letters.",
+      "code": "<Badge className=\"tracking-wide uppercase\">Badge</Badge>"
+    },
+    {
+      "name": "NamesLeaveOutTheDot",
       "kind": "behavior",
       "description": "The dot is decoration and carries no text, so the badge reads as its words alone. Whatever a dot's color means has to be in those words, since a screen reader can't pass on a color."
     },
     {
-      "name": "DotShowsInForcedColors",
-      "kind": "behavior",
-      "description": "The dot is a background color, which forced colors drops, so it takes the system text color there rather than vanishing."
-    },
-    {
-      "name": "LinkBadgeIsALink",
+      "name": "KeyboardReachesALink",
       "kind": "behavior",
       "description": "With `href`, the badge is a link named by its text that takes keyboard focus; without it, it's plain text that Tab skips."
     },
     {
-      "name": "CircleIsSquare",
+      "name": "StatesDotShowsInForcedColors",
+      "kind": "behavior",
+      "description": "The dot is a background color, which forced colors drops, so it takes the system text color there rather than vanishing."
+    },
+    {
+      "name": "LayoutCircleIsSquare",
       "kind": "behavior",
       "description": "A circle badge holding one digit is exactly as wide as it's tall."
     },

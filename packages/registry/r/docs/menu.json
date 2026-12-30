@@ -127,74 +127,80 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Actions, not choices: focus moves onto the items, which is what separates a menu from a select.",
+      "description": "A button that opens a list of actions.",
       "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
-      "name": "WithADangerousAction",
+      "name": "Sizes",
       "kind": "example",
-      "description": "A destructive item takes danger text, and a rule above it sets it apart.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"delete\",\n      label: \"Delete palette\",\n      tone: \"danger\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "description": "Each size sets the items' padding, their text and the panel's width together.",
+      "code": "function Example() {\n  const [open, setOpen] = useState<string>();\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Menu\n          items={ITEMS}\n          key={size}\n          size={size}\n          label={`Order actions at ${size}`}\n          open={open === size}\n          onOpenChange={(next) => setOpen(next ? size : undefined)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\" size={size}>\n              {size}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "WithASuccessAction",
+      "name": "Radii",
       "kind": "example",
-      "description": "A confirming item takes success text, and its label still says what it does.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve palette\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
-      "name": "WithIconsAndShortcuts",
-      "kind": "example",
-      "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
-      "code": "<Menu\n  items={ITEMS.map((action, index) => ({\n    ...action,\n    shortcut: [\"E\", \"D\", \"A\"][index],\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-[1em] shrink-0\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"10\" />\n      </svg>\n    ),\n  }))}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
-      "name": "WithASeparator",
-      "kind": "example",
-      "description": "A rule groups related actions without needing a heading for each group.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
-      "name": "WithAGroupLabel",
-      "kind": "example",
-      "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"indigo\",\n      label: \"Indigo\",\n      groupLabel: \"Dye the cloth in\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n    {\n      id: \"kola\",\n      label: \"Kola nut\",\n      groupLabel: \"Dye the cloth in\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
-      "name": "WithALink",
-      "kind": "example",
-      "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
-      "code": "<Menu\n  items={[\n    { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
-      "name": "WithADisabledAction",
-      "kind": "example",
-      "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "description": "The corners of the panel, from square to round.",
+      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof MENU_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {MENU_RADII.map((radius) => (\n        <Menu\n          items={ITEMS}\n          key={radius}\n          radius={radius}\n          label={`Actions at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Sides",
       "kind": "example",
-      "description": "Every edge it opens from. Each is a preference rather than a promise: the panel flips to the opposite edge when there is no room for it, so a story cannot assert where one lands without owning the space around it.",
+      "description": "Each side it can open from. With no room there, it opens on the opposite side.",
       "code": "function Example() {\n  const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Menu\n          items={ITEMS}\n          key={side}\n          side={side}\n          label={`Actions to the ${side}`}\n          open={openSide === side}\n          onOpenChange={(next) => setOpenSide(next ? side : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {side}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Aligns",
       "kind": "example",
-      "description": "Where it sits along that edge. Shown against triggers spread across the row, since against one centered trigger all three alignments look alike.",
+      "description": "Where it sits along that side.",
       "code": "function Example() {\n  const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n  return (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"32rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Menu\n          items={ITEMS}\n          key={align}\n          align={align}\n          label={`Actions aligned ${align}`}\n          open={openAlign === align}\n          onOpenChange={(next) => setOpenAlign(next ? align : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {align}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "Radii",
+      "name": "WithIconsAndShortcuts",
       "kind": "example",
-      "description": "The rounding the panel accepts. A menu is a small surface, so it stops short of round.",
-      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof MENU_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {MENU_RADII.map((radius) => (\n        <Menu\n          items={ITEMS}\n          key={radius}\n          radius={radius}\n          label={`Actions at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
+      "description": "An icon and a shortcut for each action. The menu shows the shortcut; your app has to listen for it.",
+      "code": "<Menu\n  items={ITEMS.map((action, index) => ({\n    ...action,\n    shortcut: [\"E\", \"D\", \"A\"][index],\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-[1em] shrink-0\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"10\" />\n      </svg>\n    ),\n  }))}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
-      "name": "Sizes",
+      "name": "WithDescriptions",
       "kind": "example",
-      "description": "Item padding, text and panel width together.",
-      "code": "function Example() {\n  const [open, setOpen] = useState<string>();\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Menu\n          items={ITEMS}\n          key={size}\n          size={size}\n          label={`Order actions at ${size}`}\n          open={open === size}\n          onOpenChange={(next) => setOpen(next ? size : undefined)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\" size={size}>\n              {size}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
+      "description": "A second line under an item's label, and its shortcut drawn as a key.",
+      "code": "<Menu\n  items={[\n    {\n      id: \"duplicate\",\n      label: \"Duplicate\",\n      description: \"A copy with the same colors\",\n      shortcut: \"⌘D\",\n    },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      description: \"Hidden from the market, kept for you\",\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  defaultOpen\n/>"
+    },
+    {
+      "name": "WithASeparator",
+      "kind": "example",
+      "description": "A line above an item sets it apart from the ones before.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
+      "name": "WithAGroupLabel",
+      "kind": "example",
+      "description": "Items with the same `groupLabel` form a group under that heading.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"indigo\",\n      label: \"Indigo\",\n      groupLabel: \"Dye the cloth in\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n    {\n      id: \"kola\",\n      label: \"Kola nut\",\n      groupLabel: \"Dye the cloth in\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
+      "name": "WithALink",
+      "kind": "example",
+      "description": "An item with `href` is a real link, so it can be opened in a new tab.",
+      "code": "<Menu\n  items={[\n    { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
+      "name": "WithADangerousAction",
+      "kind": "example",
+      "description": "`tone=\"danger\"` for what can't be undone, with a line above it.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"delete\",\n      label: \"Delete palette\",\n      tone: \"danger\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
+      "name": "WithASuccessAction",
+      "kind": "example",
+      "description": "`tone=\"success\"` for an action that confirms something.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve palette\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
+      "name": "WithADisabledAction",
+      "kind": "example",
+      "description": "An action that can't run now stays in the list, so the reader knows it exists.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "CheckboxAndRadioItems",
@@ -203,21 +209,51 @@
       "code": "function Example() {\n  const [showDyed, setShowDyed] = useState(true);\n  const [sort, setSort] = useState(\"newest\");\n  return (\n    <Menu\n      label=\"View options\"\n      defaultOpen\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          View\n        </Button>\n      }\n      items={[\n        {\n          id: \"dyed\",\n          label: \"Show dyed cloths\",\n          type: \"checkbox\",\n          checked: showDyed,\n          onSelect: () => setShowDyed(!showDyed),\n        },\n        {\n          id: \"newest\",\n          label: \"Newest first\",\n          type: \"radio\",\n          checked: sort === \"newest\",\n          groupLabel: \"Sort\",\n          separatorBefore: true,\n          onSelect: () => setSort(\"newest\"),\n        },\n        {\n          id: \"price\",\n          label: \"Price\",\n          type: \"radio\",\n          checked: sort === \"price\",\n          groupLabel: \"Sort\",\n          onSelect: () => setSort(\"price\"),\n        },\n      ]}\n    />\n  );\n}"
     },
     {
-      "name": "DescriptionsAndShortcuts",
-      "kind": "example",
-      "description": "A second line under an item's label, and its shortcut drawn as a key.",
-      "code": "<Menu\n  items={[\n    {\n      id: \"duplicate\",\n      label: \"Duplicate\",\n      description: \"A copy with the same colors\",\n      shortcut: \"⌘D\",\n    },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      description: \"Hidden from the market, kept for you\",\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  defaultOpen\n/>"
-    },
-    {
       "name": "WithASubmenu",
       "kind": "example",
       "description": "An item with `items` opens a submenu beside it, marked with an arrow.",
       "code": "<Menu\n  items={SHARE_ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
-      "name": "RunningAnAction",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel.",
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"border-2 border-accent\"\n/>"
+    },
+    {
+      "name": "ActionsRunAndClose",
       "kind": "behavior",
       "description": "A click runs the item's action and closes the menu."
+    },
+    {
+      "name": "ActionsTheMenuHearsEveryItem",
+      "kind": "behavior",
+      "description": "The menu's `onSelect` hears every item chosen, with the item."
+    },
+    {
+      "name": "ActionsTheButtonKeepsItsOwnClick",
+      "kind": "behavior",
+      "description": "The trigger keeps its own click handler: opening the menu runs beside it."
+    },
+    {
+      "name": "ActionsCheckboxItemStaysOpen",
+      "kind": "behavior",
+      "description": "A checkbox item toggles, stays open and reads as checked; an action closes the menu."
+    },
+    {
+      "name": "ActionsHoverOpensASubmenu",
+      "kind": "behavior",
+      "description": "The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it."
+    },
+    {
+      "name": "ActionsChoosingInASubmenuClosesAll",
+      "kind": "behavior",
+      "description": "Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu."
+    },
+    {
+      "name": "ActionsTextTriggerWarns",
+      "kind": "behavior",
+      "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
     },
     {
       "name": "KeyboardMovesFocusOntoItems",
@@ -235,19 +271,19 @@
       "description": "Home and End jump to the ends."
     },
     {
-      "name": "KeyboardSkipsTheGroupLabel",
-      "kind": "behavior",
-      "description": "Arrows and typing pass over a group's heading: it is text, never an item to land on."
-    },
-    {
-      "name": "KeyboardTypeaheadJumps",
+      "name": "KeyboardTypingFindsAnItem",
       "kind": "behavior",
       "description": "Typing jumps to a label."
     },
     {
-      "name": "KeyboardEscapeCloses",
+      "name": "KeyboardTypingAgainMovesOn",
       "kind": "behavior",
-      "description": "Escape closes and hands focus back to the trigger."
+      "description": "Typing the same letter again moves on to the next match, past a disabled one."
+    },
+    {
+      "name": "KeyboardSkipsTheGroupLabel",
+      "kind": "behavior",
+      "description": "Arrows and typing pass over a group's heading: it is text, never an item to land on."
     },
     {
       "name": "KeyboardRunsAnAction",
@@ -255,59 +291,29 @@
       "description": "Enter runs the focused item."
     },
     {
-      "name": "TriggerKeepsItsOwnClick",
-      "kind": "behavior",
-      "description": "The trigger keeps its own click handler: opening the menu runs beside it."
-    },
-    {
-      "name": "DisabledActionsTakeFocusButDoNotRun",
-      "kind": "behavior",
-      "description": "A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen reader user hears it is there; Enter and a click leave it unrun and the menu open."
-    },
-    {
-      "name": "SpaceFollowsALink",
+      "name": "KeyboardSpaceFollowsALink",
       "kind": "behavior",
       "description": "Space runs a link item too, as the menu pattern asks, though a link has no Space of its own."
     },
     {
-      "name": "CheckboxItemStaysOpen",
-      "kind": "behavior",
-      "description": "A checkbox item toggles, stays open and reads as checked; an action closes the menu."
-    },
-    {
-      "name": "TypeaheadCyclesMatches",
-      "kind": "behavior",
-      "description": "Typing the same letter again moves on to the next match, past a disabled one."
-    },
-    {
-      "name": "DisabledLinkHasNoAddress",
-      "kind": "behavior",
-      "description": "A disabled link has no address, so neither a click nor a middle-click opens it."
-    },
-    {
-      "name": "MenuOnSelectHearsEveryItem",
-      "kind": "behavior",
-      "description": "The menu's `onSelect` hears every item chosen, with the item."
-    },
-    {
-      "name": "SubmenuOpensAndClosesWithArrows",
+      "name": "KeyboardArrowsOpenAndCloseASubmenu",
       "kind": "behavior",
       "description": "The right arrow opens a submenu onto its first item; the left arrow closes it and returns to its item."
     },
     {
-      "name": "ChoosingInASubmenuClosesAll",
+      "name": "KeyboardEscapeCloses",
       "kind": "behavior",
-      "description": "Escape in a submenu closes only the submenu, and choosing an item there closes the whole menu."
+      "description": "Escape closes and hands focus back to the trigger."
     },
     {
-      "name": "HoverOpensASubmenu",
+      "name": "StatesDisabledItemTakesFocusButDoesNotRun",
       "kind": "behavior",
-      "description": "The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it."
+      "description": "A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen reader user hears it is there; Enter and a click leave it unrun and the menu open."
     },
     {
-      "name": "TextTriggerWarns",
+      "name": "StatesDisabledLinkHasNoAddress",
       "kind": "behavior",
-      "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
+      "description": "A disabled link has no address, so neither a click nor a middle-click opens it."
     },
     {
       "name": "RightToLeft",

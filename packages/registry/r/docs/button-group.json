@@ -56,12 +56,18 @@
       "code": "<ButtonGroup label=\"Pattern view\" orientation=\"vertical\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
-      "name": "NamedGroupOfTabStops",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here with more space between the buttons.",
+      "code": "<ButtonGroup label=\"Pattern view\" className=\"gap-6\">\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+    },
+    {
+      "name": "KeyboardStopsAtEachButton",
       "kind": "behavior",
       "description": "It's a named group, and each button keeps its own Tab stop."
     },
     {
-      "name": "AttachedSharesCorners",
+      "name": "LayoutAttachedButtonsShareCorners",
       "kind": "behavior",
       "description": "Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
     },

@@ -63,8 +63,13 @@ export const FromParts: Story = {
   ),
 };
 
+/** `className` styles the list, here as a box. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md border border-border p-4" },
+};
+
 /** It's a native `<dl>`, so screen readers read each term with its description. */
-export const TermsAndDescriptionsPair: Story = {
+export const NamesPairTermsWithDescriptions: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -78,7 +83,7 @@ export const TermsAndDescriptionsPair: Story = {
 };
 
 /** Horizontal lines every description up in one column, whatever each term's length. */
-export const DescriptionsLineUp: Story = {
+export const LayoutDescriptionsLineUp: Story = {
   tags: ["behavior", "!autodocs"],
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {

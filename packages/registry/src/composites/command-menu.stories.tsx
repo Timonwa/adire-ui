@@ -6,6 +6,7 @@ import {
   CommandMenu,
   type CommandMenuGroup,
   type CommandMenuProps,
+  type CommandMenuSize,
 } from "@/ui/composites/command-menu";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -113,36 +114,56 @@ export const Default: Story = {
   },
 };
 
-/** Opens from anywhere on the page with Ctrl and the key, or ⌘ and the key on a Mac. */
-export const WithShortcut: Story = {
-  args: { shortcut: "k" },
-};
-
-/** The menu open, with its commands in groups. */
-export const Open: Story = {
-  args: { open: true },
-};
-
-/** The shortcut opens a named dialog with focus in the search field. */
-export const ShortcutOpensWithFocusInSearch: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithShortcut.args },
-  play: async ({ args, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(body.queryByRole("dialog")).toBeNull();
-    await userEvent.keyboard("{Control>}k{/Control}");
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
-    const dialog = await body.findByRole("dialog", { name: "Command menu" });
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("combobox", { name: "Search commands" }),
-      ).toHaveFocus(),
+/** Each size sets the search text and the commands together. */
+export const Sizes: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<CommandMenuSize | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {SIZES.map((size) => (
+          <Button
+            key={size}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(size)}
+          >
+            {size}
+          </Button>
+        ))}
+        {open && (
+          <CommandMenu
+            {...args}
+            open
+            size={open}
+            label={`Command menu (${open})`}
+            onOpenChange={() => setOpen(null)}
+          />
+        )}
+      </div>
     );
   },
 };
 
+/**
+ * `shortcut` opens the menu from anywhere on the page, with ⌘ and the key on a Mac or
+ * Ctrl and the key elsewhere.
+ */
+export const WithShortcut: Story = {
+  args: { shortcut: "k" },
+};
+
+/** The menu as it opens, with its commands in groups. */
+export const Open: Story = {
+  args: { open: true },
+};
+
+/** `className` styles the panel. */
+export const CustomClasses: Story = {
+  args: { className: "border-2 border-accent" },
+};
+
 /** Typing narrows the commands by each word and their keywords; Enter runs the first and closes. */
-export const SearchNarrowsAndEnterRuns: Story = {
+export const ActionsSearchNarrowsAndEnterRuns: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
@@ -161,7 +182,7 @@ export const SearchNarrowsAndEnterRuns: Story = {
 };
 
 /** The arrows move the active command and skip a disabled one. */
-export const ArrowsMoveAndSkipDisabled: Story = {
+export const KeyboardArrowsSkipADisabledCommand: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
@@ -186,8 +207,26 @@ export const ArrowsMoveAndSkipDisabled: Story = {
   },
 };
 
+/** The shortcut opens a named dialog with focus in the search field. */
+export const FocusStartsInTheSearch: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithShortcut.args },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(body.queryByRole("dialog")).toBeNull();
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+    const dialog = await body.findByRole("dialog", { name: "Command menu" });
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("combobox", { name: "Search commands" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
 /** With nothing matching, the menu says so. */
-export const SaysWhenNothingMatches: Story = {
+export const AnnouncementsSayWhenNothingMatches: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ canvasElement }) => {

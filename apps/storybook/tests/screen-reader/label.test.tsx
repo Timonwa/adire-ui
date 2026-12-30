@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/label.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithHint, RequiredMarkerIsNotAnnounced } =
+const { Default, WithHint, NamesLeaveOutTheRequiredMarker } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -43,7 +43,7 @@ it("reads the hint as the field's description, never its name", async () => {
 });
 
 it("leaves the asterisk unread and reads required from the field", async () => {
-  await expect(readStory(<RequiredMarkerIsNotAnnounced />)).resolves.toEqual([
+  await expect(readStory(<NamesLeaveOutTheRequiredMarker />)).resolves.toEqual([
     "Display name",
     "textbox, Display name, required",
   ]);

@@ -139,7 +139,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Drag a thumb or type a bound; the two stay in step, and the group reads as one field. */
+const NAIRA = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+});
+
+/** Two ends to drag along a track, or to type. */
 export const Default: Story = {
   render: (args) => (
     <div style={{ width: "24rem", maxWidth: "100%" }}>
@@ -155,8 +160,43 @@ export const Default: Story = {
   },
 };
 
-/** Without the typed fields: the compact form for a filter rail. */
-export const TrackOnly: Story = {
+/** Each tone the track and the ends can take. */
+export const Tones: Story = {
+  args: { hideFields: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {BRAND_TONES.map((tone) => (
+        <ControlledRange
+          {...args}
+          key={tone}
+          tone={tone}
+          label={tone}
+          initial={args.value}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the track, the ends and the fields together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      {SIZES.map((size) => (
+        <ControlledRange
+          {...args}
+          key={size}
+          size={size}
+          label={size}
+          initial={args.value}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** `hideFields` leaves the track alone, for a narrow space such as a sidebar of filters. */
+export const WithoutFields: Story = {
   args: { hideFields: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -164,20 +204,7 @@ export const TrackOnly: Story = {
   },
 };
 
-/** The whole span selected, the state a filter opens in. */
-export const FullSpan: Story = {
-  args: { value: [0, 100] },
-};
-
-const NAIRA = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-});
-
-/**
- * Money, stored in minor units: the summary and screen readers get the formatted amount,
- * the typed fields work in the major unit, and a currency sign sits in each field.
- */
+/** Money kept in kobo and shown in naira, with the sign inside each field. */
 export const Money: Story = {
   args: {
     label: "Price",
@@ -206,10 +233,7 @@ export const Money: Story = {
   },
 };
 
-/**
- * A unit after the number instead of a sign before it. `formatValue` carries it into the
- * summary and each thumb's value text, so a screen reader hears "5 km", not "5".
- */
+/** A unit after each number, which a screen reader also hears. */
 export const WithUnit: Story = {
   args: {
     label: "Distance",
@@ -221,43 +245,39 @@ export const WithUnit: Story = {
   },
 };
 
-/** Every tone the fill and thumbs can take. */
-export const Tones: Story = {
-  args: { hideFields: true },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {BRAND_TONES.map((tone) => (
-        <ControlledRange
-          {...args}
-          key={tone}
-          tone={tone}
-          label={`Swatches (${tone})`}
-          initial={args.value}
-        />
-      ))}
-    </div>
-  ),
+/** `minStepsBetweenThumbs` keeps the two ends apart. */
+export const KeepsAGap: Story = {
+  args: { minStepsBetweenThumbs: 10 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    minimum.focus();
+    await userEvent.keyboard("{End}");
+    /* End stops ten steps short of the maximum thumb at 60. */
+    await expect(minimum).toHaveAttribute("aria-valuenow", "50");
+    await expect(minimum).toHaveAttribute("aria-valuemax", "50");
+  },
 };
 
-/** Track height, thumb size and the fields step together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "2rem" }}>
-      {SIZES.map((size) => (
-        <ControlledRange
-          {...args}
-          key={size}
-          size={size}
-          label={`Swatches (${size})`}
-          initial={args.value}
-        />
-      ))}
-    </div>
-  ),
+/** A range smaller than one still uses the whole track. */
+export const NarrowSpan: Story = {
+  args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    await expect(minimum.style.insetInlineStart).toBe("20%");
+    await expect(maximum.style.insetInlineStart).toBe("80%");
+  },
 };
 
-/** Uncontrolled: RangeSlider keeps the range itself, starting from `defaultValue`. */
-export const Uncontrolled: Story = {
+/** Everything chosen, as a filter starts. */
+export const FullSpan: Story = {
+  args: { value: [0, 100] },
+};
+
+/** `defaultValue` chooses the first range. */
+export const ChosenAtFirst: Story = {
   render: (args) => (
     <div style={{ width: "24rem", maxWidth: "100%" }}>
       <RangeSlider
@@ -277,32 +297,6 @@ export const Uncontrolled: Story = {
     await userEvent.keyboard("{PageUp}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "40");
     await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
-  },
-};
-
-/** The thumbs stay ten steps apart, so the range never closes up. */
-export const KeepsAGap: Story = {
-  args: { minStepsBetweenThumbs: 10 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    minimum.focus();
-    await userEvent.keyboard("{End}");
-    /* End stops ten steps short of the maximum thumb at 60. */
-    await expect(minimum).toHaveAttribute("aria-valuenow", "50");
-    await expect(minimum).toHaveAttribute("aria-valuemax", "50");
-  },
-};
-
-/** A span narrower than one still spreads its thumbs across the track. */
-export const NarrowSpan: Story = {
-  args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
-    await expect(minimum.style.insetInlineStart).toBe("20%");
-    await expect(maximum.style.insetInlineStart).toBe("80%");
   },
 };
 
@@ -336,31 +330,13 @@ export const Disabled: Story = {
   },
 };
 
-/** Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other. */
-export const OperatesByKeyboard: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    await expect(minimum).toHaveFocus();
-    /* The arrow toward the end follows the writing direction, as the slider does. */
-    const towardEnd = minimum.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
-    await userEvent.keyboard(`{${towardEnd}}`);
-    await expect(minimum).toHaveAttribute("aria-valuenow", "21");
-    await userEvent.keyboard("{PageUp}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "31");
-    await userEvent.keyboard("{End}");
-    /* End on the minimum thumb stops at the maximum thumb, not the span's end. */
-    await expect(minimum).toHaveAttribute("aria-valuenow", "60");
-    await userEvent.keyboard("{Home}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "0");
-    await expect(args.onValueChange).toHaveBeenCalled();
-  },
+/** `className` styles the group, here as a tinted box. */
+export const CustomClasses: Story = {
+  args: { className: "rounded-md bg-bg-subtle p-4" },
 };
 
 /** Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected. */
-export const TypedBoundMovesThumb: Story = {
+export const ActionsTypingANumberMovesItsEnd: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -381,92 +357,8 @@ export const TypedBoundMovesThumb: Story = {
   },
 };
 
-/** Given a `name`, both bounds are submitted with the form, low then high. */
-export const SubmitsWithAForm: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <form aria-label="Filter">
-      <RangeSlider {...args} name="swatches" defaultValue={[20, 60]} />
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const form = within(canvasElement).getByRole("form");
-    await expect(
-      new FormData(form as HTMLFormElement).getAll("swatches"),
-    ).toEqual(["20", "60"]);
-  },
-};
-
-/**
- * Forced colors drops the track and fill backgrounds, so the track keeps an edge and the
- * chosen span is painted in the system highlight; outside it the fill is the tone.
- */
-export const SpanShowsInForcedColors: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { hideFields: true },
-  play: async ({ canvasElement }) => {
-    const track = getComputedStyle(
-      canvasElement.querySelector('[data-slot="range-slider-track"]')!,
-    );
-    const fill = getComputedStyle(
-      canvasElement.querySelector('[data-slot="range-slider-fill"]')!,
-    );
-    await expect(fill.backgroundColor).not.toBe(track.backgroundColor);
-    if (!window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(track.borderTopWidth).not.toBe("0px");
-    /* A probe painted Highlight gives the color the fill must match. */
-    const probe = document.createElement("span");
-    probe.style.backgroundColor = "Highlight";
-    canvasElement.append(probe);
-    const highlight = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    await expect(fill.backgroundColor).toBe(highlight);
-  },
-};
-
-/**
- * Without the typed fields there is no other way to set a bound, so each thumb's hit
- * area is at least 24px across even at the smallest size: a press 11.5px from its
- * center still lands on it.
- */
-export const HitAreaIsAtLeast24Pixels: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { hideFields: true, size: "xs", value: [10, 90] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const name of ["Swatches minimum", "Swatches maximum"]) {
-      const thumb = canvas.getByRole("slider", { name });
-      const rect = thumb.getBoundingClientRect();
-      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
-      await expect(rect.width).toBeLessThan(24);
-      for (const [dx, dy] of [
-        [0, -11.5],
-        [0, 11.5],
-        [-11.5, 0],
-        [11.5, 0],
-      ] as const) {
-        await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
-      }
-    }
-  },
-};
-
-/** Commits on letting go of a key that moved a thumb; Tab alone commits nothing. */
-export const CommitsWhenLetGo: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(args.onValueCommit).not.toHaveBeenCalled();
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    await userEvent.keyboard("{PageUp}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
-    await expect(args.onValueCommit).toHaveBeenLastCalledWith([30, 60]);
-  },
-};
-
 /** A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging. */
-export const TrackPressDrags: Story = {
+export const ActionsPressingTheTrackDragsAnEnd: Story = {
   tags: ["behavior", "!autodocs"],
   args: { hideFields: true },
   play: async ({ args, canvasElement }) => {
@@ -507,6 +399,113 @@ export const TrackPressDrags: Story = {
       pointerId: 1,
     });
     await expect(args.onValueCommit).toHaveBeenCalledOnce();
+  },
+};
+
+/** Commits on letting go of a key that moved a thumb; Tab alone commits nothing. */
+export const ActionsReportWhenLetGo: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(args.onValueCommit).not.toHaveBeenCalled();
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
+    await expect(args.onValueCommit).toHaveBeenLastCalledWith([30, 60]);
+  },
+};
+
+/** Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other. */
+export const KeyboardMovesBothEnds: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await expect(minimum).toHaveFocus();
+    /* The arrow toward the end follows the writing direction, as the slider does. */
+    const towardEnd = minimum.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
+    await userEvent.keyboard(`{${towardEnd}}`);
+    await expect(minimum).toHaveAttribute("aria-valuenow", "21");
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "31");
+    await userEvent.keyboard("{End}");
+    /* End on the minimum thumb stops at the maximum thumb, not the span's end. */
+    await expect(minimum).toHaveAttribute("aria-valuenow", "60");
+    await userEvent.keyboard("{Home}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "0");
+    await expect(args.onValueChange).toHaveBeenCalled();
+  },
+};
+
+/**
+ * Forced colors drops the track and fill backgrounds, so the track keeps an edge and the
+ * chosen span is painted in the system highlight; outside it the fill is the tone.
+ */
+export const StatesRangeShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { hideFields: true },
+  play: async ({ canvasElement }) => {
+    const track = getComputedStyle(
+      canvasElement.querySelector('[data-slot="range-slider-track"]')!,
+    );
+    const fill = getComputedStyle(
+      canvasElement.querySelector('[data-slot="range-slider-fill"]')!,
+    );
+    await expect(fill.backgroundColor).not.toBe(track.backgroundColor);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(track.borderTopWidth).not.toBe("0px");
+    /* A probe painted Highlight gives the color the fill must match. */
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Highlight";
+    canvasElement.append(probe);
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(fill.backgroundColor).toBe(highlight);
+  },
+};
+
+/** Given a `name`, both bounds are submitted with the form, low then high. */
+export const FormsSendBothNumbers: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form aria-label="Filter">
+      <RangeSlider {...args} name="swatches" defaultValue={[20, 60]} />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(
+      new FormData(form as HTMLFormElement).getAll("swatches"),
+    ).toEqual(["20", "60"]);
+  },
+};
+
+/**
+ * Without the typed fields there is no other way to set a bound, so each thumb's hit
+ * area is at least 24px across even at the smallest size: a press 11.5px from its
+ * center still lands on it.
+ */
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { hideFields: true, size: "xs", value: [10, 90] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ["Swatches minimum", "Swatches maximum"]) {
+      const thumb = canvas.getByRole("slider", { name });
+      const rect = thumb.getBoundingClientRect();
+      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      await expect(rect.width).toBeLessThan(24);
+      for (const [dx, dy] of [
+        [0, -11.5],
+        [0, 11.5],
+        [-11.5, 0],
+        [11.5, 0],
+      ] as const) {
+        await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
+      }
+    }
   },
 };
 

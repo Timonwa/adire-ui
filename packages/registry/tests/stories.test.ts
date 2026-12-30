@@ -162,6 +162,7 @@ const NOTHING_MIRRORS = new Set([
   "avatar",
   "close-button",
   "code",
+  "color-input",
   "copy-button",
   "date-input",
   "fieldset",

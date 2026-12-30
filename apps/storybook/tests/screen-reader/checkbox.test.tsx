@@ -10,8 +10,8 @@ const {
   WithDescription,
   Required,
   Disabled,
-  NamedByAriaLabel,
-  DescriptionWithAriaLabel,
+  WithoutAVisibleLabel,
+  NamesLeaveOutAMissingDescription,
   ReadOnly,
   WithError,
 } = composeStories(stories);
@@ -64,14 +64,14 @@ it("reads a disabled checkbox with its state", async () => {
 });
 
 it("reads an aria-label as the name of a bare box, with nothing else", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "checkbox, Select row, not checked",
   ]);
   await virtual.stop();
   await cleanup();
-  await expect(readStory(<DescriptionWithAriaLabel />)).resolves.toEqual([
-    "checkbox, Standalone, not checked",
-  ]);
+  await expect(
+    readStory(<NamesLeaveOutAMissingDescription />),
+  ).resolves.toEqual(["checkbox, Standalone, not checked"]);
 });
 
 it("reads a read-only checkbox as read only", async () => {

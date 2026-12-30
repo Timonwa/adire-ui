@@ -74,23 +74,71 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A fieldset and legend, which is how a screen reader learns that several controls are
- * one question.
- */
+/** Several fields under one question. A screen reader reads the question with each field. */
 export const Default: Story = {};
 
-/** A border around the group, with the legend set into its top edge. */
-export const Outline: Story = {
-  args: { variant: "outline" },
+/** Each look: no box, or a border with the legend set into its top edge. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {FIELDSET_VARIANTS.map((variant) => (
+        <Fieldset {...args} key={variant} variant={variant} legend={variant} />
+      ))}
+    </div>
+  ),
   play: async ({ canvasElement }) => {
-    const group = within(canvasElement).getByRole("group");
-    /* A frame in every pass but forced colors, where borders keep the system color. */
-    await expect(getComputedStyle(group).borderTopStyle).toBe("solid");
+    const canvas = within(canvasElement);
+    const border = (name: string) =>
+      getComputedStyle(canvas.getByRole("group", { name })).borderTopWidth;
+    await expect(border("plain")).toBe("0px");
+    await expect(border("outline")).not.toBe("0px");
   },
 };
 
-/** The legend hidden from view, for a group a heading nearby already names. */
+/** Each size sets the legend and the hints. Each field keeps its own size. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem", maxWidth: "26rem" }}>
+      {SIZES.map((size) => (
+        <Fieldset {...args} key={size} size={size} legend={size}>
+          <Input label="Street" placeholder="12 Marina Road" />
+        </Fieldset>
+      ))}
+    </div>
+  ),
+};
+
+/** `layout="row"` puts short fields on one line. */
+export const RowLayout: Story = {
+  args: {
+    legend: "Date of birth",
+    layout: "row",
+    children: (
+      <>
+        <Input label="Day" placeholder="04" className="w-20" />
+        <Input label="Month" placeholder="08" className="w-20" />
+        <Input label="Year" placeholder="1994" className="w-24" />
+      </>
+    ),
+  },
+};
+
+/** `layout="columns"` fills the width, and drops to fewer columns as the space narrows. */
+export const ColumnsLayout: Story = {
+  args: {
+    layout: "columns",
+    children: (
+      <>
+        <Input label="Street" placeholder="12 Marina Road" />
+        <Input label="City" placeholder="Lagos" />
+        <Input label="State" placeholder="Lagos" />
+        <Input label="Postcode" placeholder="101241" />
+      </>
+    ),
+  },
+};
+
+/** The legend hidden on screen and still read, for a group that a heading nearby already names. */
 export const HiddenLegend: Story = {
   args: { hideLegend: true },
   play: async ({ canvasElement }) => {
@@ -106,21 +154,66 @@ export const HiddenLegend: Story = {
   },
 };
 
-/** Guidance for the whole group, above the controls. */
+/** A hint for the whole group, above its fields. */
 export const WithDescription: Story = {
   args: { description: "Where the palette gets published." },
 };
 
-/** An error on the group, for a rule that spans its controls rather than one. */
+/** Around a radio group, where the legend is the question the options answer. */
+export const AroundRadios: Story = {
+  args: {
+    legend: "Delivery speed",
+    description: "Standard arrives in three days.",
+    children: (
+      /* The legend already names the group, so the radios take an aria-label
+			   rather than a second visible one. */
+      <RadioGroup aria-label="Delivery speed">
+        <Radio value="standard" label="Standard" defaultChecked />
+        <Radio value="express" label="Express" />
+      </RadioGroup>
+    ),
+  },
+};
+
+/** An error on the group, for a rule about its fields together. */
 export const WithError: Story = {
   args: { error: "Enter a street and a city." },
 };
 
+/** Turning the group off turns off every field in it. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const field of canvas.getAllByRole("textbox")) {
+      await expect(field).toBeDisabled();
+    }
+  },
+};
+
+/** `className` styles the group. */
+export const CustomClasses: Story = {
+  args: { className: "max-w-sm rounded-md bg-bg-subtle p-4" },
+};
+
 /**
- * A describedby of the app's own is kept and read first, then the group's description
- * and error.
+ * A real fieldset and legend, which is the only way several controls share one
+ * name: the legend is announced with each control inside the group. A heading or a
+ * bold paragraph cannot do that, however much it looks the same.
  */
-export const WithItsOwnDescribedBy: Story = {
+export const NamesTheGroup: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("group", { name: /Delivery address/ }),
+    ).toBeVisible();
+  },
+};
+
+/** A description of your own is read first, then the group's hint and error. */
+export const NamesKeepYourOwnDescription: Story = {
+  tags: ["behavior", "!autodocs"],
   args: {
     "aria-describedby": "delivery-note",
     description: "Where the palette gets published.",
@@ -144,96 +237,8 @@ export const WithItsOwnDescribedBy: Story = {
   },
 };
 
-/** Short fields read better along a line than down a column. */
-export const RowLayout: Story = {
-  args: {
-    legend: "Date of birth",
-    layout: "row",
-    children: (
-      <>
-        <Input label="Day" placeholder="04" className="w-20" />
-        <Input label="Month" placeholder="08" className="w-20" />
-        <Input label="Year" placeholder="1994" className="w-24" />
-      </>
-    ),
-  },
-};
-
-/** Columns fill the width and drop to fewer as the space narrows. */
-export const ColumnsLayout: Story = {
-  args: {
-    layout: "columns",
-    children: (
-      <>
-        <Input label="Street" placeholder="12 Marina Road" />
-        <Input label="City" placeholder="Lagos" />
-        <Input label="State" placeholder="Lagos" />
-        <Input label="Postcode" placeholder="101241" />
-      </>
-    ),
-  },
-};
-
-/** Around a radio group, where the legend is the question the options answer. */
-export const AroundRadios: Story = {
-  args: {
-    legend: "Delivery speed",
-    description: "Standard arrives in three days.",
-    children: (
-      /* The legend already names the group, so the radios take an aria-label
-			   rather than a second visible one. */
-      <RadioGroup aria-label="Delivery speed">
-        <Radio value="standard" label="Standard" defaultChecked />
-        <Radio value="express" label="Express" />
-      </RadioGroup>
-    ),
-  },
-};
-
-/**
- * A disabled fieldset disables every control inside it, with one attribute instead of
- * one per field.
- */
-export const Disabled: Story = {
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const field of canvas.getAllByRole("textbox")) {
-      await expect(field).toBeDisabled();
-    }
-  },
-};
-
-/** The legend and helper text; each control keeps its own size. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem", maxWidth: "26rem" }}>
-      {SIZES.map((size) => (
-        <Fieldset {...args} key={size} size={size} legend={`Size ${size}`}>
-          <Input label="Street" placeholder="12 Marina Road" />
-        </Fieldset>
-      ))}
-    </div>
-  ),
-};
-
-/**
- * A real fieldset and legend, which is the only way several controls share one
- * name: the legend is announced with each control inside the group. A heading or a
- * bold paragraph cannot do that, however much it looks the same.
- */
-export const LegendNamesTheGroup: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("group", { name: /Delivery address/ }),
-    ).toBeVisible();
-  },
-};
-
 /** `error={true}` marks the group invalid with no empty message to point at. */
-export const ErrorWithoutAMessage: Story = {
+export const StatesErrorWithoutAMessage: Story = {
   tags: ["behavior", "!autodocs"],
   args: { error: true },
   play: async ({ canvasElement }) => {

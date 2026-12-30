@@ -139,7 +139,7 @@
       ]
     }
   ],
-  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -148,22 +148,16 @@
       "code": "<CodeInput label=\"Verification code\" />"
     },
     {
-      "name": "WithADescription",
+      "name": "Variants",
       "kind": "example",
-      "description": "A hint under the boxes, such as where the code was sent.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
+      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <CodeInput key={variant} variant={variant} label={variant} length={4} />\n  ))}\n</div>"
     },
     {
-      "name": "WithAnError",
+      "name": "Sizes",
       "kind": "example",
-      "description": "An error under the boxes, which marks every box invalid.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
-    },
-    {
-      "name": "MaskedPin",
-      "kind": "example",
-      "description": "A four-digit PIN, each digit shown as a dot.",
-      "code": "<CodeInput label=\"Stall PIN\" length={4} mask defaultValue=\"73\" />"
+      "description": "Each size sets the boxes and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput key={size} label={size} size={size} length={4} />\n  ))}\n</div>"
     },
     {
       "name": "Alphanumeric",
@@ -172,10 +166,22 @@
       "code": "<CodeInput label=\"Pickup reference\" type=\"alphanumeric\" length={5} />"
     },
     {
-      "name": "Sizes",
+      "name": "MaskedPin",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput\n      key={size}\n      label={`Verification code, ${size}`}\n      size={size}\n      length={4}\n    />\n  ))}\n</div>"
+      "description": "A four-digit PIN, each digit shown as a dot.",
+      "code": "<CodeInput label=\"Stall PIN\" length={4} mask defaultValue=\"73\" />"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A hint under the boxes, such as where the code was sent.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the boxes, which marks every box invalid.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
     },
     {
       "name": "Disabled",
@@ -184,12 +190,23 @@
       "code": "<CodeInput label=\"Verification code\" disabled defaultValue=\"4821\" />"
     },
     {
-      "name": "TypingAdvancesAndCompletes",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the box around the label, the boxes and the hints.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  className=\"w-fit rounded-md bg-bg-subtle p-4\"\n/>"
+    },
+    {
+      "name": "ActionsTypingAdvancesAndReportsTheCode",
       "kind": "behavior",
       "description": "Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once."
     },
     {
-      "name": "BackspaceWalksBack",
+      "name": "ActionsPasteFillsEveryBox",
+      "kind": "behavior",
+      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
+    },
+    {
+      "name": "KeyboardBackspaceWalksBack",
       "kind": "behavior",
       "description": "Backspace in an empty box clears the one before and moves back to it."
     },
@@ -199,12 +216,7 @@
       "description": "A click on a later empty box lands on the first empty one, so the code has no gaps."
     },
     {
-      "name": "PasteFillsEveryBox",
-      "kind": "behavior",
-      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
-    },
-    {
-      "name": "SubmitsTheCode",
+      "name": "FormsSendTheCode",
       "kind": "behavior",
       "description": "The whole code submits under `name`."
     },

@@ -52,6 +52,28 @@ type Story = StoryObj<typeof meta>;
 /** A date field with its label, empty at first. */
 export const Default: Story = {};
 
+/** Each look: an outline, or a tint with a line along the bottom. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <DateInput {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <DateInput key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
 /** A date chosen at first, inside the dates the market is open. */
 export const WithARange: Story = {
   args: {
@@ -64,24 +86,8 @@ export const WithARange: Story = {
 };
 
 /** An error under the field, which marks it invalid. */
-export const WithAnError: Story = {
+export const WithError: Story = {
   args: { error: "Choose a day after the cloth is waxed." },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <DateInput
-          key={size}
-          {...args}
-          label={`Dyeing day, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** A field the reader can't change. */
@@ -89,8 +95,13 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "2026-12-29" },
 };
 
+/** `className` styles the field, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: { className: "shadow-2", wrapperClassName: "max-w-xs" },
+};
+
 /** The field is a native date input named by its label, and reports the date as `YYYY-MM-DD`. */
-export const ReportsTheDate: Story = {
+export const ActionsReportTheDate: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByLabelText("Dyeing day");
@@ -104,7 +115,7 @@ export const ReportsTheDate: Story = {
 };
 
 /** A date before `min` fails the browser's own check, and one inside the range passes. */
-export const KeepsToTheRange: Story = {
+export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "2026-12-01", max: "2026-12-31" },
   play: async ({ canvasElement }) => {
@@ -118,7 +129,7 @@ export const KeepsToTheRange: Story = {
 };
 
 /** The date submits under its `name` as `YYYY-MM-DD`. */
-export const SubmitsTheDate: Story = {
+export const FormsSendTheDate: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

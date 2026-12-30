@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/meter.stories";
 import { cleanup, render } from "./render";
 
-const { WithAUnit, NamedByARichLabel, OverTheLimit, SeatCount } =
+const { WithAUnit, NamesItByItsLabel, OverTheLimit, WithCounts } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -36,7 +36,7 @@ it("reads a meter with its name, range and the numbers on screen", async () => {
 });
 
 it("names the meter by a label with markup in it", async () => {
-  await expect(readStory(<NamedByARichLabel />)).resolves.toContain(
+  await expect(readStory(<NamesItByItsLabel />)).resolves.toContain(
     "meter, Gallery storage, min value 0, max value 10, current value 4.2 GB of 10 GB",
   );
 });
@@ -48,7 +48,7 @@ it("reads the overage as the description and the real figure as the value", asyn
 });
 
 it("reads the description after the name", async () => {
-  await expect(readStory(<SeatCount />)).resolves.toContain(
+  await expect(readStory(<WithCounts />)).resolves.toContain(
     "meter, Seats, Add more galleries on a larger plan., min value 0, max value 20, current value 18 of 20",
   );
 });

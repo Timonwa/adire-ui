@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/separator.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Labeled, RichLabelNamesIt, AnnouncedAsSeparator } =
+const { Default, WithLabel, NamesItByItsLabel, AnnouncedAsSeparator } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -46,11 +46,11 @@ it("reads a meaningful rule as a separator", async () => {
 });
 
 it("names a labeled rule by its words", async () => {
-  const phrases = await readStory(<Labeled />);
+  const phrases = await readStory(<WithLabel />);
   await expect(phrases[3]).toMatch(/^separator, OR, /);
 });
 
 it("names a rule by a label with markup in it", async () => {
-  const phrases = await readStory(<RichLabelNamesIt />);
+  const phrases = await readStory(<NamesItByItsLabel />);
   await expect(phrases[3]).toMatch(/^separator, Or pay at the market, /);
 });
