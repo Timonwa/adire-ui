@@ -66,7 +66,7 @@ Checks that a theme declares every variable Adire UI needs, in light and dark, a
 
 ### `adire-ui theme tokens [theme]`
 
-Writes a theme as Figma variables: one file per mode (light, dark, light high contrast and dark high contrast) in `figma-tokens/<theme>/`, or in the folder `--output` names. With no theme, it writes the active one; any theme in your `adire-ui/themes/` folder works, your own included. In Figma, open the Variables view, create a new, empty collection and drag all four files into it together; each file becomes a mode. Figma's import takes colors, sizes in px, durations, numbers and one font name, so shadows, easing curves and letter spacing in `em` stay out.
+Writes a theme as Figma variables: one file per mode (light, dark, light high contrast and dark high contrast) in `figma-tokens/<theme>/`, or in the folder `--output` names. With no theme, it writes the active one; any theme in your `adire-ui/themes/` folder works, your own included. In Figma, open the Variables view, create a new, empty collection and drag all four files into it together; each file becomes a mode. The files follow the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/), version 2025.10. Figma's import takes colors, sizes in px, durations, numbers and one font name, so shadows, easing curves and letter spacing in `em` stay out.
 
 ### `adire-ui list`
 

@@ -47,7 +47,7 @@ packages/registry/        the library, package adire-ui-registry
   scripts/                manifest, theme, token and variable builds, the CSS check, the local registry server
   tests/                  registry, story, slot, theme, token, class and React Compiler checks
   app.css                 a stand-in app stylesheet for pnpm check:css
-  r/, tokens/             written by pnpm build; tokens/ holds each theme as DTCG and, in tokens/figma/, one Figma file per mode
+  r/, tokens/             written by pnpm build; tokens/ holds each theme in the W3C Design Tokens format (2025.10) and, in tokens/figma/, one Figma file per mode
 packages/cli/             Adire UI's CLI: TypeScript, no runtime dependencies
 packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireUiLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths

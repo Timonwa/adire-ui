@@ -50,10 +50,10 @@ Every source file in `packages/cli/src/` and what it does. Tests sit beside the 
 
 These take no Node.js imports, because the website's theme builder imports them from `adire-ui/dist/` and runs them in the browser (`apps/site/src/lib/utils/adire-ui-cli.utils.ts`, `contrast.utils.ts`). The registry's `scripts/build-tokens.mjs` imports `design-tokens.js` too.
 
-| File               | What it does                                                                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `preset.ts`        | Encodes and decodes theme builder preset codes. The byte format is documented at the top of the file.                                               |
-| `colors.ts`        | Generates a theme's colors section from a primary, a secondary and a base color.                                                                    |
-| `custom-theme.ts`  | `composeTheme` writes a theme file from a preset, a style and a base theme, whole or only some parts, and keeps the preset code in its header true. |
-| `contrast.ts`      | The contrast check's parts: parsing a theme's scopes, resolving colors, and the role pairs measured.                                                |
-| `design-tokens.ts` | A theme file as DTCG design tokens per mode, and the Figma files `theme tokens` writes.                                                             |
+| File               | What it does                                                                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preset.ts`        | Encodes and decodes theme builder preset codes. The byte format is documented at the top of the file.                                                                                                                            |
+| `colors.ts`        | Generates a theme's colors section from a primary, a secondary and a base color.                                                                                                                                                 |
+| `custom-theme.ts`  | `composeTheme` writes a theme file from a preset, a style and a base theme, whole or only some parts, and keeps the preset code in its header true.                                                                              |
+| `contrast.ts`      | The contrast check's parts: parsing a theme's scopes, resolving colors, and the role pairs measured.                                                                                                                             |
+| `design-tokens.ts` | A theme file as design tokens in the W3C format (2025.10), a set per mode, and the Figma files `theme tokens` writes. A value the format holds only part of keeps its CSS in `$extensions`; one it has no shape for is left out. |

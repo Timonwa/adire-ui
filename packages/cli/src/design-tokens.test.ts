@@ -6,6 +6,7 @@ import {
   flattenTokens,
   parseColor,
   themeTokenSets,
+  tokenDocument,
 } from "./design-tokens.js";
 
 /* A theme in the shape the build writes: light, dark and its system copy, high contrast in light and dark and its system copy. */
@@ -24,6 +25,7 @@ const THEME = `
   --heading-1: clamp(1.75rem, 1.45rem + 1.6vw, 2.375rem);
   --heading-1-tracking: -0.02em;
   --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-hue: 0, 0, 0;
 }
 [data-mode="dark"] { --border: #334155; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --border: #ff0000; } }
@@ -41,21 +43,156 @@ const value = (group: Parameters<typeof flattenTokens>[0], path: string) =>
 describe("themeTokenSets", () => {
   const sets = themeTokenSets(THEME);
 
+  const hex = (mode: (typeof TOKEN_MODES)[number], path: string) =>
+    (value(sets[mode], path) as { hex: string }).hex;
+
   it("layers each mode as the cascade does, reading the attribute blocks, not their system copies", () => {
-    expect(value(sets.light, "border")).toBe("#e2e8f0");
-    expect(value(sets.dark, "border")).toBe("#334155");
+    expect(hex("light", "border")).toBe("#e2e8f0");
+    expect(hex("dark", "border")).toBe("#334155");
     expect(value(sets["light-high-contrast"], "accent.base")).toBe(
       "{color.primary.700}",
     );
-    expect(value(sets["light-high-contrast"], "border")).toBe("#e2e8f0");
-    expect(value(sets["dark-high-contrast"], "border")).toBe("#94a3b8");
+    expect(hex("light-high-contrast", "border")).toBe("#e2e8f0");
+    expect(hex("dark-high-contrast", "border")).toBe("#94a3b8");
     expect(value(sets["dark-high-contrast"], "accent.base")).toBe(
       "{color.primary.700}",
     );
   });
 
   it("resolves an app's font hook to its fallback stack", () => {
-    expect(value(sets.light, "font.sans")).toBe("system-ui, sans-serif");
+    expect(value(sets.light, "font.sans")).toEqual(["system-ui", "sans-serif"]);
+  });
+
+  /* One :root of values, as the tokens they become. */
+  const tokensOf = (css: string) =>
+    flattenTokens(themeTokenSets(`:root { ${css} }`).light);
+
+  it("writes each type in the format's shape", () => {
+    const tokens = tokensOf(`
+      --accent: rgba(0, 146, 184, 0.5);
+      --radius: 0.75rem;
+      --gap: 0;
+      --duration-base: 200ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-weight-bold: 700;
+      --type-ratio: 1.15;
+      --font-sans: "Segoe UI", Roboto, sans-serif;
+    `);
+    expect(Object.fromEntries(tokens)).toEqual({
+      accent: {
+        $type: "color",
+        $value: {
+          colorSpace: "srgb",
+          components: [0, 0.5725, 0.7216],
+          alpha: 0.5,
+          hex: "#0092b8",
+        },
+      },
+      radius: { $type: "dimension", $value: { value: 0.75, unit: "rem" } },
+      gap: { $type: "number", $value: 0 },
+      "duration.base": {
+        $type: "duration",
+        $value: { value: 200, unit: "ms" },
+      },
+      "ease.out": { $type: "cubicBezier", $value: [0.16, 1, 0.3, 1] },
+      "font.weight.bold": { $type: "fontWeight", $value: 700 },
+      "type.ratio": { $type: "number", $value: 1.15 },
+      "font.sans": {
+        $type: "fontFamily",
+        $value: ["Segoe UI", "Roboto", "sans-serif"],
+      },
+    });
+  });
+
+  it("names a stack's first font once, and types a border's width as a size", () => {
+    const tokens = tokensOf(`
+      --font-mono: Menlo, Menlo, monospace;
+      --border-width: 2px;
+    `);
+    expect(tokens.get("font.mono")?.$value).toEqual(["Menlo", "monospace"]);
+    expect(tokens.get("border.width")).toEqual({
+      $type: "dimension",
+      $value: { value: 2, unit: "px" },
+    });
+  });
+
+  it("writes a shadow's layers and a gradient's stops", () => {
+    const tokens = tokensOf(`
+      --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --elevation-2: inset 0 1px 0 2px #ffffff, 0 4px 12px #000000;
+      --gradient-ambient: linear-gradient(135deg, #ff0000 10%, #00ff00, #0000ff 100%);
+    `);
+    const px = (amount: number) => ({ value: amount, unit: "px" });
+    expect(tokens.get("elevation.1")?.$value).toEqual({
+      color: {
+        colorSpace: "srgb",
+        components: [0, 0, 0],
+        alpha: 0.08,
+        hex: "#000000",
+      },
+      offsetX: px(0),
+      offsetY: px(1),
+      blur: px(3),
+      spread: px(0),
+    });
+    const layers = tokens.get("elevation.2")?.$value as {
+      inset?: boolean;
+      spread: unknown;
+    }[];
+    expect(layers.map((layer) => layer.inset)).toEqual([true, undefined]);
+    expect(layers[0]?.spread).toEqual(px(2));
+    const stops = tokens.get("gradient.ambient")?.$value as {
+      color: { hex: string };
+      position: number;
+    }[];
+    expect(stops.map((stop) => [stop.color.hex, stop.position])).toEqual([
+      ["#ff0000", 0.1],
+      ["#00ff00", 0.5],
+      ["#0000ff", 1],
+    ]);
+  });
+
+  it("keeps the CSS of a value the format holds only part of", () => {
+    const tokens = tokensOf(`
+      --heading-1: clamp(1.75rem, 1.45rem + 1.6vw, 2.375rem);
+      --heading-1-tracking: -0.02em;
+      --shadow-hue: 15, 23, 42;
+    `);
+    const css = (text: string) => ({ "com.adire-ui": { css: text } });
+    expect(tokens.get("heading.1.base")).toEqual({
+      $type: "dimension",
+      $value: { value: 2.375, unit: "rem" },
+      $extensions: css("clamp(1.75rem, 1.45rem + 1.6vw, 2.375rem)"),
+    });
+    expect(tokens.get("heading.1.tracking")).toEqual({
+      $type: "number",
+      $value: -0.02,
+      $extensions: css("-0.02em"),
+    });
+    expect(tokens.get("shadow.hue")).toMatchObject({
+      $value: { hex: "#0f172a" },
+      $extensions: css("15, 23, 42"),
+    });
+  });
+
+  it("leaves out a value the format has no shape for, and what points at it", () => {
+    const tokens = tokensOf(`
+      --border-style: dashed;
+      --border: oklch(0.7 0.1 200);
+      --link: var(--border);
+      --card-border: var(--link);
+      --accent: #0092b8;
+    `);
+    expect([...tokens.keys()]).toEqual(["accent"]);
+  });
+});
+
+describe("tokenDocument", () => {
+  it("names the mode in each alias, which the format reads from the top of the file", () => {
+    const document = tokenDocument(themeTokenSets(THEME), "Sea");
+    const dark = document.dark as Parameters<typeof flattenTokens>[0];
+    expect(document.$description).toBe("Sea");
+    expect(value(dark, "accent.base")).toBe("{dark.color.primary.500}");
   });
 });
 
@@ -115,6 +252,7 @@ describe("figmaTokenFiles", () => {
       const paths = [...flattenTokens(files[mode]).keys()];
       expect(paths).not.toContain("elevation.1");
       expect(paths).not.toContain("heading.1.tracking");
+      expect(paths).not.toContain("shadow.hue");
       expect(paths).toEqual([...flattenTokens(files.light).keys()]);
     }
   });
