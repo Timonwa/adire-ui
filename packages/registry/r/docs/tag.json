@@ -131,66 +131,67 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { TAG_VARIANTS, Tag } from \"@/ui/base/tag\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction FilterListDemo() {\n  const [tags, setTags] = useState([\"indigo\", \"resist\", \"starch\"]);\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {tags.map((tag) => (\n        <Tag\n          key={tag}\n          onRemove={() => setTags((all) => all.filter((t) => t !== tag))}\n        >\n          {tag}\n        </Tag>\n      ))}\n      {tags.length === 0 && (\n        <span style={{ color: \"var(--color-muted)\" }}>No filters</span>\n      )}\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A label for a thing the reader chose, such as a topic, a person or a saved filter.",
-      "code": "{}"
+      "code": "<Tag>indigo</Tag>"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "Every variant in every tone.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TAG_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Tag {...args} key={tone} variant={variant} tone={tone}>\n              {tone}\n            </Tag>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TAG_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n    >\n      {TONES.map((tone) => (\n        <Tag key={tone} variant={variant} tone={tone}>\n          {tone}\n        </Tag>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Height and text together. Tags usually sit in a row, so match the row rather than the page.",
-      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"0.5rem\",\n        alignItems: \"center\",\n        flexWrap: \"wrap\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Tag {...args} key={size} size={size}>\n          {size}\n        </Tag>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"0.5rem\",\n    alignItems: \"center\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {SIZES.map((size) => (\n    <Tag key={size} size={size}>\n      {size}\n    </Tag>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding; the theme moves every step except `full`, which is always a stadium.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Tag {...args} key={radius} radius={radius}>\n          {radius}\n        </Tag>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Tag key={radius} radius={radius}>\n      {radius}\n    </Tag>\n  ))}\n</div>"
     },
     {
       "name": "Removable",
       "kind": "example",
       "description": "Removable: the remove button's name ends with the tag's text.",
-      "code": "{\n  args: { onRemove: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove indigo\" }),\n    );\n    await expect(args.onRemove).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<Tag onRemove={() => {}}>indigo</Tag>"
     },
     {
       "name": "WithStartContent",
       "kind": "example",
       "description": "Leading icon or avatar.",
-      "code": "{\n  args: {\n    children: \"Ada Lovelace\",\n    tone: \"neutral\",\n    start: (\n      <svg viewBox=\"0 0 24 24\" fill=\"currentColor\">\n        <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z\" />\n      </svg>\n    ),\n  },\n}"
+      "code": "<Tag\n  start={\n    <svg viewBox=\"0 0 24 24\" fill=\"currentColor\">\n      <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z\" />\n    </svg>\n  }\n>\n  Ada Lovelace\n</Tag>"
     },
     {
       "name": "Truncated",
       "kind": "example",
       "description": "Long text truncates instead of breaking the layout.",
-      "code": "{\n  args: {\n    children: \"a very long tag value that will not fit in its container\",\n  },\n  render: (args) => (\n    <div style={{ width: \"12rem\" }}>\n      <Tag {...args} />\n    </div>\n  ),\n}"
+      "code": "<div style={{ width: \"12rem\" }}>\n  <Tag>a very long tag value that will not fit in its container</Tag>\n</div>"
     },
     {
       "name": "RemovingOneFromASet",
       "kind": "example",
       "description": "The real use: applied filters, each removable.",
-      "code": "{\n  render: () => <FilterListDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Remove resist\" }),\n    );\n    await expect(canvas.queryByText(\"resist\")).not.toBeInTheDocument();\n    await expect(canvas.getByText(\"indigo\")).toBeVisible();\n  },\n}"
+      "code": "<FilterListDemo />"
     },
     {
       "name": "AsLink",
       "kind": "example",
       "description": "A keyword whose text links to its page.",
-      "code": "{\n  args: { href: \"/patterns/indigo\" },\n}"
+      "code": "<Tag href=\"/patterns/indigo\">indigo</Tag>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
-      "code": "{\n  args: { disabled: true, onRemove: fn() },\n}"
+      "code": "<Tag disabled onRemove={() => {}}>\n  indigo\n</Tag>"
     },
     {
       "name": "KeyboardRemoves",

@@ -26,15 +26,14 @@ Before every commit, run `pnpm check:quick` (formatting, lint and types) and the
 
 `pnpm verify` runs everything. It runs these scripts in order and stops at the first failure. CI runs the same on every pull request for the packages and apps the change affects, with each extra pass in its own job, side by side. A pull request that changes only Markdown files runs no checks, and a push to `main` runs them all:
 
-| Script                | What it checks or does                                                                                                                        |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm typecheck`      | Type-checks every package                                                                                                                     |
-| `pnpm check:format`   | Checks formatting with Prettier; `pnpm format` fixes it                                                                                       |
-| `pnpm check:css`      | Compiles `index.css` and every theme with Tailwind CSS                                                                                        |
-| `pnpm check:theme`    | Runs `adire-ui check theme`: every theme declares every variable                                                                              |
-| `pnpm check:contrast` | Runs `adire-ui check contrast`: every theme's color pairs pass WCAG AA                                                                        |
-| `pnpm build`          | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/`                         |
-| `pnpm test`           | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, the screen-reader tests, and every story in every pass with Axe |
+| Script              | What it checks or does                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`    | Type-checks every package                                                                                                                     |
+| `pnpm check:format` | Checks formatting with Prettier; `pnpm format` fixes it                                                                                       |
+| `pnpm check:css`    | Compiles `index.css` and every theme with Tailwind CSS                                                                                        |
+| `pnpm check:theme`  | Runs `adire-ui theme check`: every theme declares every variable in each mode, and its color pairs pass WCAG AA                               |
+| `pnpm build`        | Builds the CLI, then the themes, the tokens, the theme variable list and the registry files in `packages/registry/r/`                         |
+| `pnpm test`         | Runs the CLI tests, the checks in `packages/registry/tests/`, the unit tests, the screen-reader tests, and every story in every pass with Axe |
 
 `pnpm build` writes `r/`, `tokens/` and `src/css/themes/` in `packages/registry/`. Don't edit them by hand. Rebuild, then commit the result with the change that caused it. CI fails a pull request when they differ from a fresh build.
 
@@ -128,11 +127,11 @@ Write story copy in the world of adire cloth: dyers, patterns, markets. `package
 
 Each theme is built from a style in `packages/registry/styles/` (corners, spacing, type, depth, motion) and the theme's colors and fonts in `packages/registry/themes/`, which names its style on its first line. `pnpm build` writes the result to `packages/registry/src/css/themes/`; edit the sources, not the built files. Each theme declares every variable, with light, dark and high-contrast blocks, so a new variable goes into every theme. `packages/registry/themes/default.css` (the default theme: the Soft style in cyan, yellow and slate) is the starting point for a new theme, and its header describes the file's shape. Every theme in `packages/registry/themes/` ships, so a new theme also needs a `theme-<name>` item in `packages/registry/registry.json` and a row in `docs/theming.md`. Each theme's header names the theme builder preset it was made from, and a test fails unless that preset writes the theme back exactly, so make a theme's colors and fonts in the builder rather than by hand.
 
-After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` and `pnpm check:contrast` run the same `adire-ui check` that apps run on their own themes.
+After a theme change, run `pnpm build` to regenerate the variable list and the tokens, then `pnpm verify`. `pnpm check:theme` runs the same `adire-ui theme check` that apps run on their own themes.
 
 ## Test an install against your changes
 
-When a change affects what an app installs, try it in a scratch app before you open the pull request. The published CLI installs from the registry on GitHub's `main` branch, so point your local build at your working copy instead.
+When a change affects what an app installs, try it in a scratch app before you open the pull request. The published CLI installs from the latest release, so point your local build at your working copy instead.
 
 1. Build the registry and the CLI:
 
@@ -154,4 +153,6 @@ When a change affects what an app installs, try it in a scratch app before you o
    node <path-to-adire-ui>/packages/cli/dist/index.js init --registry http://127.0.0.1:8765/r
    ```
 
-`init` saves the address in the app's `adire-ui.json`, so later `add` commands install from your local registry too. Setting `ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r` instead of `--registry` works the same way.
+`init` saves the address in the app's `adire-ui.json`, so later `add` commands install from your local registry too. Setting `ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r` does the same for one command, and saves nothing.
+
+To run your build in a small app of each kind Adire UI supports, run `pnpm test:samples`. It sets each app up, adds every component, switches the theme and builds the app. Name apps to run only those, such as `pnpm test:samples vite`. CI runs all of them when a change affects the CLI or the registry.

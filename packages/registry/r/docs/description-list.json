@@ -56,30 +56,31 @@
       ]
     }
   ],
+  "setup": "import {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\n\nconst ORDER = [\n  { term: \"Dyer\", description: \"Ada Lovelace\" },\n  { term: \"Cloth\", description: \"Indigo wax, 4 yards\" },\n  { term: \"Market\", description: \"Night market, stall 12\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "An order's details, each term above its description.",
-      "code": "{}"
+      "code": "<DescriptionList items={ORDER} />"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "Terms beside their descriptions, lined up in one column.",
-      "code": "{\n  args: { orientation: \"horizontal\" },\n}"
+      "code": "<DescriptionList items={ORDER} orientation=\"horizontal\" />"
     },
     {
       "name": "Divided",
       "kind": "example",
       "description": "A line between the entries.",
-      "code": "{\n  args: { divided: true },\n}"
+      "code": "<DescriptionList items={ORDER} divided />"
     },
     {
       "name": "FromParts",
       "kind": "example",
       "description": "Built from `DescriptionListItem`s, for a description that holds more than text.",
-      "code": "{\n  args: { items: undefined },\n  render: (args) => (\n    <DescriptionList {...args}>\n      <DescriptionListItem term=\"Dyer\">Ada Lovelace</DescriptionListItem>\n      <DescriptionListItem term=\"Colors\">\n        <span>Indigo</span>, <span>kola nut</span>\n      </DescriptionListItem>\n    </DescriptionList>\n  ),\n}"
+      "code": "<DescriptionList>\n  <DescriptionListItem term=\"Dyer\">Ada Lovelace</DescriptionListItem>\n  <DescriptionListItem term=\"Colors\">\n    <span>Indigo</span>, <span>kola nut</span>\n  </DescriptionListItem>\n</DescriptionList>"
     },
     {
       "name": "TermsAndDescriptionsPair",

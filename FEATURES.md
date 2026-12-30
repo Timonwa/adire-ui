@@ -60,7 +60,7 @@ Every component works right to left, mirroring its layout and its arrow keys, an
 
 The build enforces it. Every story is checked with Axe in light, dark, high contrast, right to left, forced colors and the Compact style, and in Chrome, Safari and Firefox. Every interactive component has a test that drives it by keyboard, and a test of what a screen reader announces.
 
-Every color pair a component paints is measured against its contrast ratio. Installing or switching a theme warns you about any pair that falls short, and your app can run the same check on its own theme and overrides.
+Every color pair a component paints is measured against its contrast ratio. Installing or switching a theme warns you about any pair that falls short, and your app can run the same check on its own theme and overrides. When your own CSS causes a failure, the check names the file.
 
 ## Built on the browser
 
@@ -80,11 +80,11 @@ Your app keeps control of the data. The table reports what the reader asked for,
 
 ## You own the code
 
-Adire UI has its own command-line tool. It sets Adire UI up, adds components with everything they need, updates them, removes them, switches themes, and shows what changed.
+Adire UI has its own command-line tool. It sets Adire UI up, adds components with everything they need, updates them, removes them, switches and checks themes, writes a theme as Figma variables, and shows what changed.
 
-Setup detects your framework, folders, import alias, stylesheet and package manager, including monorepos. It works in any React setup, such as a Next.js or Vite app.
+Setup detects your framework, folders, import alias, stylesheet and package manager, including monorepos. It works in any React setup, such as a Next.js or Vite app. Where your app is set up in a way it can't edit safely, it leaves the file alone and tells you what to add.
 
-A file you've changed is kept. The tool won't overwrite your edits unless you ask it to.
+A file you've changed is kept. The tool won't overwrite or delete your edits unless you ask it to, and a file of your own with a component's name is never replaced.
 
 Links and images go through your own router and image component, so Adire UI fits any React setup without depending on one framework.
 
@@ -100,12 +100,12 @@ Because each version is kept, updating knows exactly what you started from. It m
 
 The website serves an llms.txt file, and every docs page can be copied as Markdown or opened in an AI chat with one click.
 
-Adire UI's MCP server, `npx adire-ui mcp`, gives an AI coding tool the components, each prop with its allowed values and default, the examples, and your theme's tokens, read from the same registry the CLI installs from. `adire-ui init` sets it up for Claude Code, Cursor and VS Code when the project uses them.
+Adire UI's MCP server, `npx adire-ui mcp`, gives an AI coding tool the components, each prop with its allowed values and default, the examples, and your theme's tokens, read from the same registry the CLI installs from. `npx adire-ui mcp add` connects Claude Code, Cursor or VS Code to it.
 
 Because sizes, tones and parts are fixed words, an AI coding tool has a clear vocabulary to follow instead of inventing its own styles.
 
 ## Quality behind it
 
-Tests check that every file installs, every dependency resolves, every theme declares every value, and the published registry matches the source.
+Tests check that every file installs, every dependency resolves, every theme declares every value, and the published registry matches the source. The tool also sets up a real app of each kind Adire UI supports, adds every component and builds it.
 
 Every component compiles under the React Compiler, and the code uses standard formatting, so installing a component never shows up as a whitespace change.

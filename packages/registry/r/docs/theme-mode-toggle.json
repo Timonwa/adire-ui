@@ -170,78 +170,79 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { type ThemeMode } from \"@/ui/base/theme-mode-script\";\nimport { ThemeModeToggle } from \"@/ui/composites/theme-mode-toggle\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction AppKeepsTheMode() {\n  const [mode, setMode] = useState<ThemeMode>(\"system\");\n  return (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      <ThemeModeToggle mode={mode} onModeChange={setMode} />\n      <output style={{ fontSize: \"0.875rem\" }}>{mode}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Three real radios in a named group, reading and saving `ThemeModeProvider`'s mode.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"group\", { name: \"Theme\" })).toBeVisible();\n    await expect(canvas.getByRole(\"radio\", { name: \"System\" })).toBeChecked();\n    await userEvent.click(canvas.getByRole(\"radio\", { name: \"Dark\" }));\n    await expect(canvas.getByRole(\"radio\", { name: \"Dark\" })).toBeChecked();\n    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe(\"dark\");\n  },\n}"
+      "code": "<ThemeModeToggle />"
     },
     {
       "name": "WithVisibleLabel",
       "kind": "example",
       "description": "The legend shown, for a settings page where the row needs its name.",
-      "code": "{\n  args: { showGroupLabel: true },\n}"
+      "code": "<ThemeModeToggle showGroupLabel />"
     },
     {
       "name": "CustomLabels",
       "kind": "example",
       "description": "Wording of your own.",
-      "code": "{\n  args: { labels: { light: \"Day\", dark: \"Night\", system: \"Auto\" } },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"radio\", { name: \"Auto\" })).toBeChecked();\n  },\n}"
+      "code": "<ThemeModeToggle labels={{ light: \"Day\", dark: \"Night\", system: \"Auto\" }} />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every step of the ladder.",
-      "code": "{\n  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n      {SIZES.map((size) => (\n        <ThemeModeToggle\n          {...args}\n          key={size}\n          size={size}\n          label={`Theme ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ThemeModeToggle key={size} size={size} label={`Theme ${size}`} />\n  ))}\n</div>"
     },
     {
       "name": "FullWidth",
       "kind": "example",
       "description": "Stretched across a settings row.",
-      "code": "{\n  args: { fullWidth: true },\n  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (\n    <div style={{ width: \"24rem\" }}>\n      <ThemeModeToggle {...args} />\n    </div>\n  ),\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <ThemeModeToggle fullWidth />\n</div>"
     },
     {
       "name": "KeptByTheApp",
       "kind": "example",
       "description": "Kept by the app: with `mode` and `onModeChange`, the checked option follows the app's state.",
-      "code": "{\n  render: () => <AppKeepsTheMode />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"radio\", { name: \"Light\" }));\n    await expect(canvas.getByText(\"light\")).toBeVisible();\n    await expect(canvas.getByRole(\"radio\", { name: \"Light\" })).toBeChecked();\n    /* The app's state, not the provider's storage. */\n    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();\n  },\n}"
+      "code": "<AppKeepsTheMode />"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
       "description": "Icons alone in the segmented shape, for a tight toolbar; each radio still has its name.",
-      "code": "{\n  args: { hideOptionLabels: true, mode: \"light\", onModeChange: fn() },\n  play: async ({ canvasElement }) => {\n    await expect(\n      within(canvasElement).getByRole(\"radio\", { name: \"Dark\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "<ThemeModeToggle hideOptionLabels mode=\"light\" onModeChange={() => {}} />"
     },
     {
       "name": "MenuShape",
       "kind": "example",
       "description": "One button that opens a menu of the modes, showing the current one as its icon.",
-      "code": "{\n  args: { variant: \"menu\", mode: \"light\", onModeChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Theme: Light\" }));\n    const dark = await within(document.body).findByRole(\"menuitemradio\", {\n      name: \"Dark\",\n    });\n    await expect(\n      within(document.body).getByRole(\"menuitemradio\", { name: \"Light\" }),\n    ).toHaveAttribute(\"aria-checked\", \"true\");\n    await userEvent.click(dark);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
+      "code": "<ThemeModeToggle variant=\"menu\" mode=\"light\" onModeChange={() => {}} />"
     },
     {
       "name": "ButtonShape",
       "kind": "example",
       "description": "One button for a navbar: the icon shows the mode in force, and a press moves to the next (light, dark, system, then round again). Its name says both.",
-      "code": "{\n  args: { variant: \"button\", mode: \"light\", onModeChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", {\n      name: \"Theme: Light. Switch to Dark\",\n    });\n    await userEvent.click(button);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
+      "code": "<ThemeModeToggle variant=\"button\" mode=\"light\" onModeChange={() => {}} />"
     },
     {
       "name": "ButtonShapeWithLabel",
       "kind": "example",
       "description": "The same button with the mode's name beside the icon, for a navbar with the room.",
-      "code": "{\n  args: {\n    variant: \"button\",\n    showModeLabel: true,\n    mode: \"dark\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Dark\")).toBeVisible();\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Theme: Dark. Switch to System\" }),\n    );\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"system\");\n  },\n}"
+      "code": "<ThemeModeToggle\n  variant=\"button\"\n  showModeLabel\n  mode=\"dark\"\n  onModeChange={() => {}}\n/>"
     },
     {
       "name": "ButtonShowingTheNextMode",
       "kind": "example",
       "description": "The button drawn as its action: in light mode it shows a moon and \"Dark mode\", and its name says \"Switch to Dark mode\". For a menu, where a control reads as what it does.",
-      "code": "{\n  args: {\n    variant: \"button\",\n    showModeLabel: true,\n    showNextMode: true,\n    modes: [\"light\", \"dark\"],\n    labels: { light: \"Light mode\", dark: \"Dark mode\" },\n    mode: \"light\",\n    onModeChange: fn(),\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Switch to Dark mode\" });\n    await expect(button).toHaveTextContent(\"Dark mode\");\n    /* The mode in force is neither shown nor named. */\n    await expect(button).not.toHaveTextContent(\"Light mode\");\n    await expect(button).not.toHaveAccessibleName(/Light/);\n    await userEvent.click(button);\n    await expect(args.onModeChange).toHaveBeenCalledWith(\"dark\");\n  },\n}"
+      "code": "<ThemeModeToggle\n  variant=\"button\"\n  showModeLabel\n  showNextMode\n  modes={[\"light\", \"dark\"]}\n  labels={{ light: \"Light mode\", dark: \"Dark mode\" }}\n  mode=\"light\"\n  onModeChange={() => {}}\n/>"
     },
     {
       "name": "TwoModes",
       "kind": "example",
       "description": "An app that offers light and dark only; \"system\" is never named.",
-      "code": "{\n  args: { variant: \"button\", modes: [\"light\", \"dark\"] },\n}"
+      "code": "<ThemeModeToggle variant=\"button\" modes={[\"light\", \"dark\"]} />"
     },
     {
       "name": "ArrowKeysMoveTheChoice",

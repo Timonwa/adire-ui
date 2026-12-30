@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Color picker — Storybook story",
   "description": "Optional: the ColorPicker story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/button",
     "@adire-ui/color-picker",

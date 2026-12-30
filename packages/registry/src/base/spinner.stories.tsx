@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
+  SPINNER_LABEL_PLACEMENTS,
   SPINNER_SIZES,
   SPINNER_SPEEDS,
   SPINNER_THICKNESSES,
@@ -57,6 +58,15 @@ const meta = {
       description:
         'Words a screen reader announces for the wait, in a `role="status"` region; leave it out inside a component that already announces',
     },
+    showLabel: {
+      control: "boolean",
+      description: "Shows the label on screen, or “Loading…” with no label",
+    },
+    labelPlacement: {
+      control: "inline-radio",
+      options: [...SPINNER_LABEL_PLACEMENTS],
+      description: "Where a visible label sits: under the spinner or after it",
+    },
   },
 } satisfies Meta<typeof Spinner>;
 
@@ -69,7 +79,41 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {};
 
-/** On its own with a label, announced as a status region. */
+/** The label on screen, under the spinner. With no words of your own, it reads “Loading…”. */
+export const WithVisibleLabel: Story = {
+  args: { showLabel: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("status");
+    const label = status.querySelector('[data-slot="spinner-label"]');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveTextContent("Loading…");
+    /* One announced copy: the visible one is hidden from screen readers. */
+    await expect(label).toHaveAttribute("aria-hidden", "true");
+    const drawing = status.querySelector('[data-slot="spinner"]');
+    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      drawing!.getBoundingClientRect().bottom,
+    );
+  },
+};
+
+/** Your own words, under the spinner or after it on one line. */
+export const LabelPlacements: Story = {
+  args: { label: "Loading swatches…", showLabel: true },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "3rem", alignItems: "center" }}>
+      {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (
+        <Spinner
+          {...args}
+          key={labelPlacement}
+          labelPlacement={labelPlacement}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** A label for screen readers only, announced as a status region. */
 export const Labeled: Story = {
   args: { label: "Loading results" },
   play: async ({ canvasElement }) => {
@@ -79,6 +123,9 @@ export const Labeled: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent(
       "Loading results",
     );
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner-label"]'),
+    ).toBeNull();
   },
 };
 
@@ -96,12 +143,15 @@ export const Tones: Story = {
   ),
 };
 
-/** Diameter and stroke together, so the circle stays even at every step. */
+/** Diameter and stroke together, so the circle stays even at every step, and a visible label grows with it. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
       {SIZES.map((size) => (
         <Spinner {...args} key={size} size={size} />
+      ))}
+      {SIZES.map((size) => (
+        <Spinner {...args} key={size} size={size} showLabel label={size} />
       ))}
     </div>
   ),
@@ -225,5 +275,20 @@ export const StandsInForContent: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="spinner"]'),
     ).toBeNull();
+  },
+};
+
+/** In right-to-left, a label placed at the end sits left of the spinner. */
+export const RightToLeft: Story = {
+  tags: ["behavior", "!autodocs"],
+  globals: { dir: "rtl" },
+  args: { showLabel: true, labelPlacement: "end" },
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    const drawing = canvasElement.querySelector('[data-slot="spinner"]');
+    const label = canvasElement.querySelector('[data-slot="spinner-label"]');
+    await expect(label!.getBoundingClientRect().right).toBeLessThanOrEqual(
+      drawing!.getBoundingClientRect().left,
+    );
   },
 };

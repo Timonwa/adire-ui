@@ -7,7 +7,10 @@ import {
   figmaTokenFiles,
   themeTokenSets,
 } from "@/lib/utils/adire-ui-cli.utils";
-import { defaultPreset } from "@/lib/utils/builder-preset.utils";
+import {
+  defaultPreset,
+  toThemeFileName,
+} from "@/lib/utils/builder-preset.utils";
 
 /* The workspace's built default theme, the one the builder starts from. */
 const theme = readFileSync(
@@ -79,5 +82,16 @@ describe("the builder's Figma tokens", () => {
       expect(JSON.stringify(files[mode]).length).toBeGreaterThan(10_000);
     }
     expect(files.dark).not.toEqual(files.light);
+  });
+});
+
+describe("toThemeFileName", () => {
+  it("makes a name the CLI takes", () => {
+    expect(toThemeFileName(" Night Market! ")).toBe("night-market");
+    expect(toThemeFileName("2 Tone")).toBe("tone");
+    expect(toThemeFileName("")).toBe("custom");
+    /* `theme check` and `theme tokens` are commands. */
+    expect(toThemeFileName("Check")).toBe("check-theme");
+    expect(toThemeFileName("checks")).toBe("checks");
   });
 });

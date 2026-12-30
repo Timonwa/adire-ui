@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Timeline — Storybook story",
   "description": "Optional: the Timeline story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/timeline"
   ],

@@ -2,7 +2,7 @@
   "name": "style-crisp",
   "type": "registry:item",
   "title": "Style: Crisp",
-  "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+  "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
   "files": [
     {
       "path": "styles/crisp.css",

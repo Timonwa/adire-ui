@@ -206,7 +206,7 @@ export function Image({
   const image = useImageLoadingStatus(src);
   const imageRef = useMergedRefs(image.ref, ref);
   const showFallback = image.status === "idle" || image.status === "error";
-  const presetAspect = Object.hasOwn(ASPECTS, aspect)
+  const presetAspect = Object.prototype.hasOwnProperty.call(ASPECTS, aspect)
     ? ASPECTS[aspect as ImageAspectPreset]
     : undefined;
   /* Custom "w/h" ratios apply as an inline style; presets stay utilities. */

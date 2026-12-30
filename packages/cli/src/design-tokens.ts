@@ -1,6 +1,6 @@
-/* A theme file as design tokens in the DTCG format: a complete set per mode, and the same
-   sets in the shape Figma's own variables import takes. Pure, with no Node.js imports, so the
-   registry's build, `adire-ui tokens` and the website's theme builder all run this one copy. */
+/* A theme file as design tokens in the stable W3C format, 2025.10
+   (designtokens.org/tr/2025.10/format): a complete set per mode, and the same sets in the shape Figma's own variables import takes. Pure, with no Node.js imports, so the
+   registry's build, `adire-ui theme tokens` and the website's theme builder all run this one copy. */
 
 /** The modes a theme writes, in the order the cascade layers them. */
 export const TOKEN_MODES = [
@@ -14,10 +14,14 @@ export type TokenMode = (typeof TOKEN_MODES)[number];
 export interface DesignToken {
   $type?: string;
   $value: unknown;
+  /** The CSS a value was written as, when the format can only hold part of it. */
+  $extensions?: { [EXTENSION]: { css: string } };
 }
 export interface TokenGroup {
   [key: string]: TokenGroup | DesignToken;
 }
+
+const EXTENSION = "com.adire-ui";
 
 type Pair = [name: string, value: string];
 
@@ -25,7 +29,8 @@ const COLOR =
   /^--(color|bg|text$|accent|secondary|on-|heading$|muted|subtle|link|nav-item|disabled|overlay|glass-bg|glass-border|media-scrim|surface|field$|card-|neutral|success|warning|danger|info|primary|tint|border|shadow-hue)/;
 
 function typeOf(name: string, value: string): string {
-  if (COLOR.test(name)) return "color";
+  const isAmount = /^-?[\d.]+(rem|px|em|ms|s)?$/.test(value);
+  if (COLOR.test(name) && !isAmount) return "color";
   /* The heading scale shares its prefix with the heading color. */
   if (/^--heading-\d(-tracking)?$/.test(name)) return "dimension";
   if (/^--heading-weight$/.test(name)) return "fontWeight";
@@ -135,8 +140,8 @@ function resolve(value: string, values: Map<string, string>): string {
 }
 
 /**
- * A dashed custom-property name becomes the dotted path DTCG aliases use. The paired line
- * height goes to its own group rather than under the size it belongs to, because a DTCG
+ * A dashed custom-property name becomes the dotted path the format's aliases use. The paired line
+ * height goes to its own group rather than under the size it belongs to, because a
  * group holds tokens and a token holds a value; one node can't be both.
  */
 function dotted(name: string, prefixes: Set<string>): string {
@@ -174,29 +179,56 @@ function buildSet(pairs: Pair[]): TokenGroup {
       ),
     ),
   );
-  const group: TokenGroup = {};
+  const tokens = new Map<string, DesignToken>();
   for (const [name, raw] of pairs) {
     const alias = raw.match(/^var\((--[a-z0-9-]+)\)$/);
     if (alias?.[1] && values.has(alias[1])) {
-      /* An alias carries no $type: DTCG takes it from what it points at. */
-      place(group, dotted(name, prefixes), {
+      /* An alias carries no $type: the format takes it from what it points at. */
+      tokens.set(dotted(name, prefixes), {
         $value: `{${dotted(alias[1], prefixes)}}`,
       });
       continue;
     }
-    let value = resolve(raw, values);
-    const type = typeOf(name, value);
-    /* A stack names its first family twice: once as the app hook's fallback and again
-       at the head of the stack itself. */
-    if (type === "fontFamily") {
-      const families = value.split(",").map((one) => one.trim());
-      value = families
-        .filter((one, at) => at === 0 || one !== families[at - 1])
-        .join(", ");
-    }
-    place(group, dotted(name, prefixes), { $type: type, $value: value });
+    const value = resolve(raw, values);
+    const token = toToken(typeOf(name, value), value);
+    if (token) tokens.set(dotted(name, prefixes), token);
   }
+  /* An alias to a value the format can't hold would point at nothing, so it goes too. */
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [path, token] of tokens) {
+      const target = aliasTarget(token.$value);
+      if (target !== null && !tokens.has(target))
+        changed = tokens.delete(path) || changed;
+    }
+  }
+  const group: TokenGroup = {};
+  for (const [path, token] of tokens) place(group, path, token);
   return group;
+}
+
+/**
+ * The sets as one file. The format reads a reference from the top of its file, so each
+ * alias names its mode first.
+ */
+export function tokenDocument(
+  sets: Record<TokenMode, TokenGroup>,
+  description: string,
+): Record<string, unknown> {
+  const document: Record<string, unknown> = { $description: description };
+  for (const mode of TOKEN_MODES) {
+    const group: TokenGroup = {};
+    for (const [path, token] of flattenTokens(sets[mode])) {
+      const target = aliasTarget(token.$value);
+      place(
+        group,
+        path,
+        target === null ? token : { ...token, $value: `{${mode}.${target}}` },
+      );
+    }
+    document[mode] = group;
+  }
+  return document;
 }
 
 /**
@@ -250,6 +282,158 @@ export function themeTokenSets(css: string): Record<TokenMode, TokenGroup> {
       layer(light, dark, contrastLight, contrastDark),
     ),
   };
+}
+
+const round = (n: number, places = 4) => Number(n.toFixed(places));
+
+const toHex = ([r, g, b]: Rgba) =>
+  `#${[r, g, b]
+    .map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+
+interface Amount<Unit extends string = string> {
+  value: number;
+  unit: Unit;
+}
+
+const fromRgba = (color: Rgba) => ({
+  colorSpace: "srgb",
+  components: color.slice(0, 3).map((c) => round(c)),
+  alpha: round(color[3]),
+  hex: toHex(color),
+});
+
+function toColor(text: string) {
+  const color = parseColor(text);
+  return color && fromRgba(color);
+}
+
+/* The format takes px and rem, and asks for a unit on 0 too. */
+function toDimension(text: string): Amount<"px" | "rem"> | null {
+  const match = text.match(/^(-?[\d.]+)(rem|px)$/);
+  if (match) return { value: Number(match[1]), unit: match[2] as "px" | "rem" };
+  return /^-?0(em)?$/.test(text) ? { value: 0, unit: "px" } : null;
+}
+
+/* Splits on spaces outside parentheses, so a color stays whole. */
+const splitWords = (text: string): string[] =>
+  text.match(/(?:[^\s(]|\([^)]*\))+/g) ?? [];
+
+function toShadowLayer(text: string) {
+  const words = splitWords(text);
+  const lengths = words.map(toDimension).filter((one) => one !== null);
+  const color = words.map(toColor).find((one) => one !== null);
+  const inset = words.includes("inset");
+  const [offsetX, offsetY, blur, spread] = lengths;
+  if (!offsetX || !offsetY || !color) return null;
+  if (words.length !== lengths.length + 1 + (inset ? 1 : 0)) return null;
+  const zero = { value: 0, unit: "px" } as const;
+  return {
+    color,
+    offsetX,
+    offsetY,
+    blur: blur ?? zero,
+    spread: spread ?? zero,
+    ...(inset ? { inset } : {}),
+  };
+}
+
+function toShadow(text: string) {
+  const layers = splitArgs(text).map(toShadowLayer);
+  if (layers.some((layer) => layer === null)) return null;
+  return layers.length === 1 ? layers[0] : layers;
+}
+
+/* The stops alone; the format has no place for a gradient's shape or angle. */
+function toGradient(text: string) {
+  const inner = text.match(/^[a-z-]+-gradient\((.+)\)$/)?.[1];
+  if (!inner) return null;
+  const args = splitArgs(inner);
+  const stops = (readStop(args[0]) ? args : args.slice(1)).map(readStop);
+  if (stops.length < 2) return null;
+  const out = [];
+  for (const [at, stop] of stops.entries()) {
+    if (!stop) return null;
+    const { percent = (at / (stops.length - 1)) * 100 } = stop;
+    out.push({ color: fromRgba(stop.color), position: round(percent / 100) });
+  }
+  return out;
+}
+
+/** A value in the format's shape for its type, or null when the format has none for it. */
+function toToken(type: string, value: string): DesignToken | null {
+  const token = ($type: string, $value: unknown, isPartial = false) =>
+    $value === null || $value === undefined
+      ? null
+      : {
+          $type,
+          $value,
+          ...(isPartial
+            ? { $extensions: { [EXTENSION]: { css: value } } }
+            : {}),
+        };
+  switch (type) {
+    case "color": {
+      /* --shadow-hue holds a color's three channels, for rgba() to add the alpha to. */
+      const isChannels = /^\d+\s*,\s*\d+\s*,\s*\d+$/.test(value);
+      return token(
+        type,
+        toColor(isChannels ? `rgb(${value})` : value),
+        isChannels,
+      );
+    }
+    case "dimension": {
+      /* A size that follows the window is given at its largest, the desktop size. */
+      const clamp = value.match(/^clamp\((.+)\)$/)?.[1];
+      if (clamp)
+        return token(type, toDimension(splitArgs(clamp).at(-1) ?? ""), true);
+      /* em isn't a unit of the format, and is a multiple of the font size, so it's a number. */
+      const em = value.match(/^(-?[\d.]+)em$/)?.[1];
+      return em === undefined
+        ? token(type, toDimension(value))
+        : token("number", Number(em), true);
+    }
+    case "duration": {
+      const match = value.match(/^([\d.]+)(ms|s)$/);
+      return token(type, match && { value: Number(match[1]), unit: match[2] });
+    }
+    case "cubicBezier": {
+      const points = value
+        .match(/^cubic-bezier\(([^)]+)\)$/)?.[1]
+        ?.split(",")
+        .map(Number);
+      return token(
+        type,
+        points?.length === 4 && points.every(Number.isFinite) ? points : null,
+      );
+    }
+    case "number":
+    case "fontWeight": {
+      const number = Number(value);
+      return token(type, Number.isFinite(number) ? number : null);
+    }
+    case "fontFamily": {
+      const names = value
+        .split(",")
+        .map((name) => name.trim().replace(/^["']|["']$/g, ""));
+      /* A stack names its first family twice: once as the app hook's fallback and again
+         at the head of the stack itself. */
+      return token(
+        type,
+        names.filter((name, at) => at === 0 || name !== names[at - 1]),
+      );
+    }
+    case "shadow":
+      return token(type, toShadow(value));
+    case "gradient":
+      return token(type, toGradient(value), true);
+    default:
+      return null;
+  }
 }
 
 /* Figma's import: "Modes for variables" → "Import modes" on help.figma.com. Colors as sRGB
@@ -347,68 +531,36 @@ export function parseColor(value: string): Rgba | null {
   return null;
 }
 
-const round = (n: number, places = 4) => Number(n.toFixed(places));
-
-const toHex = ([r, g, b]: Rgba) =>
-  `#${[r, g, b]
-    .map((c) =>
-      Math.round(c * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-
-/* A size in px: rem at the browser's 16px root, and a clamp() at its largest, the desktop size. */
-function toPx(value: string): number | null {
-  const text = value.trim();
-  const clamp = text.match(/^clamp\((.+)\)$/);
-  if (clamp?.[1]) return toPx(splitArgs(clamp[1]).at(-1) ?? "");
-  const match = text.match(/^(-?[\d.]+)(rem|px)$/);
-  if (!match) return text === "0" ? 0 : null;
-  return round(Number(match[1]) * (match[2] === "rem" ? ROOT_PX : 1), 3);
-}
-
 /** One token as Figma's import takes it, or null when Figma has no variable for it. */
-function toFigma(token: DesignToken): DesignToken | null {
-  const type = token.$type;
-  const value = typeof token.$value === "string" ? token.$value : "";
-  if (type === "color") {
-    const color = parseColor(value);
-    if (!color) return null;
-    return {
-      $type: "color",
-      $value: {
-        colorSpace: "srgb",
-        components: color.slice(0, 3).map((c) => round(c)),
-        alpha: round(color[3]),
-        hex: toHex(color),
-      },
-    };
+function toFigma({
+  $type,
+  $value,
+  $extensions,
+}: DesignToken): DesignToken | null {
+  switch ($type) {
+    case "color":
+      /* A value the format holds in part is left out, but for a size at its largest. */
+      return $extensions ? null : { $type, $value };
+    case "dimension": {
+      const { value, unit } = $value as Amount;
+      const px = round(value * (unit === "rem" ? ROOT_PX : 1), 3);
+      return { $type, $value: { value: px, unit: "px" } };
+    }
+    case "duration": {
+      const { value, unit } = $value as Amount;
+      const seconds = round(value / (unit === "ms" ? 1000 : 1));
+      return { $type, $value: { value: seconds, unit: "s" } };
+    }
+    case "number":
+    case "fontWeight":
+      return $extensions ? null : { $type: "number", $value };
+    case "fontFamily": {
+      const [first] = $value as string[];
+      return first ? { $type, $value: first } : null;
+    }
+    default:
+      return null;
   }
-  if (type === "dimension") {
-    const px = toPx(value);
-    return px === null
-      ? null
-      : { $type: "dimension", $value: { value: px, unit: "px" } };
-  }
-  if (type === "duration") {
-    const match = value.match(/^([\d.]+)(ms|s)$/);
-    if (!match) return null;
-    const seconds = Number(match[1]) / (match[2] === "ms" ? 1000 : 1);
-    return { $type: "duration", $value: { value: round(seconds), unit: "s" } };
-  }
-  if (type === "number" || type === "fontWeight") {
-    const number = Number(value);
-    return Number.isFinite(number) ? { $type: "number", $value: number } : null;
-  }
-  if (type === "fontFamily") {
-    const first = value
-      .split(",")[0]
-      ?.trim()
-      .replace(/^["']|["']$/g, "");
-    return first ? { $type: "fontFamily", $value: first } : null;
-  }
-  return null;
 }
 
 /** Every token in a set, by its dotted path. */

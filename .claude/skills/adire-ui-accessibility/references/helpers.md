@@ -30,7 +30,7 @@ Use these instead of writing the behavior again:
 | `TARGET_FLOOR`           | `lib/scales.ts`                    | Grows the hit area to 24 by 24 CSS pixels with an invisible `::before`                         |
 | `DISABLED`               | `lib/scales.ts`                    | Dims `disabled` and `aria-disabled`; only `disabled` drops pointer events                      |
 | `LIVE_ROLES`             | `lib/scales.ts`                    | Maps `off`, `polite` and `assertive` to no role, `status` and `alert`                          |
-| `LINK_VARIANT_CLASSES`   | `lib/scales.ts`                    | Link styles; `primary` and `secondary` are underlined                                          |
+| `LINK_VARIANT_CLASSES`   | `lib/scales.ts`                    | Link styles; `underline` is for a link in running text                                         |
 | `keepFocusNearby`        | `lib/focus.ts`                     | Moves focus to a neighbor when a focused element is removed                                    |
 | `joinIds`                | `lib/dom.ts`                       | Joins `aria-describedby` ids, leaving the attribute off when none is left                      |
 | `isFocusable`            | `lib/dom.ts`                       | Whether an element can take keyboard focus now: enabled, shown and not inert                   |

@@ -30,7 +30,11 @@ export {
   type Style,
   type ThemePart,
 } from "./adire-ui-cli.utils";
-export { defaultPreset, shufflePreset } from "./builder-preset.utils";
+export {
+  defaultPreset,
+  shufflePreset,
+  toThemeFileName,
+} from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
 export { formatStarCount } from "./github.utils";

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Fieldset — Storybook story",
   "description": "Optional: the Fieldset story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/fieldset",
     "@adire-ui/input",

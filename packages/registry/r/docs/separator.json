@@ -78,48 +78,49 @@
       ]
     }
   ],
+  "setup": "import {\n  SEPARATOR_LABEL_PLACEMENTS,\n  SEPARATOR_THICKNESSES,\n  SEPARATOR_VARIANTS,\n  Separator,\n} from \"@/ui/base/separator\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A plain rule between two blocks of content.",
-      "code": "{}"
+      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "Labeled",
       "kind": "example",
       "description": "A rule with words in it, such as the \"OR\" between two ways of signing in. The text is real content, so it stays readable to assistive tech.",
-      "code": "{\n  args: { label: \"OR\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider\n\t\t   carries visible text and must not be hidden from assistive tech. */\n    await expect(canvas.getByRole(\"separator\", { name: \"OR\" })).toBeVisible();\n  },\n}"
+      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator label=\"OR\" className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A vertical rule, dividing items in a row such as toolbar groups.",
-      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"0.75rem\",\n        alignItems: \"center\",\n        height: \"2rem\",\n      }}\n    >\n      <span>Cut</span>\n      <Separator {...args} orientation=\"vertical\" />\n      <span>Copy</span>\n      <Separator {...args} orientation=\"vertical\" />\n      <span>Paste</span>\n    </div>\n  ),\n}"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"0.75rem\",\n    alignItems: \"center\",\n    height: \"2rem\",\n  }}\n>\n  <span>Cut</span>\n  <Separator orientation=\"vertical\" />\n  <span>Copy</span>\n  <Separator orientation=\"vertical\" />\n  <span>Paste</span>\n</div>"
     },
     {
       "name": "AnnouncedAsSeparator",
       "kind": "example",
       "description": "A rule that marks real structure: `semantic` exposes the separator role.",
-      "code": "{\n  args: { semantic: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"separator\")).toBeVisible();\n  },\n}"
+      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator semantic className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "StylesAndThicknesses",
       "kind": "example",
       "description": "Every line style and thickness, one under another.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n      {SEPARATOR_VARIANTS.map((variant) =>\n        SEPARATOR_THICKNESSES.map((thickness) => (\n          <Separator\n            {...args}\n            key={`${variant}-${thickness}`}\n            variant={variant}\n            thickness={thickness}\n          />\n        )),\n      )}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n  {SEPARATOR_VARIANTS.map((variant) =>\n    SEPARATOR_THICKNESSES.map((thickness) => (\n      <Separator\n        key={`${variant}-${thickness}`}\n        variant={variant}\n        thickness={thickness}\n      />\n    )),\n  )}\n</div>"
     },
     {
       "name": "LabelPlacements",
       "kind": "example",
       "description": "The label at the start, the center and the end of the line.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n      {SEPARATOR_LABEL_PLACEMENTS.map((placement) => (\n        <Separator\n          {...args}\n          key={placement}\n          label={`Dye works, ${placement}`}\n          labelPlacement={placement}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n  {SEPARATOR_LABEL_PLACEMENTS.map((placement) => (\n    <Separator\n      key={placement}\n      label={`Dye works, ${placement}`}\n      labelPlacement={placement}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Inset",
       "kind": "example",
       "description": "Pulled in from both ends, as between items in a padded list.",
-      "code": "{\n  args: { inset: true },\n  render: (args) => (\n    <div style={{ width: \"20rem\", border: \"1px solid var(--color-border)\" }}>\n      <p style={{ padding: \"0.5rem 1rem\" }}>Indigo</p>\n      <Separator {...args} />\n      <p style={{ padding: \"0.5rem 1rem\" }}>Kola nut brown</p>\n    </div>\n  ),\n}"
+      "code": "<div style={{ width: \"20rem\", border: \"1px solid var(--color-border)\" }}>\n  <p style={{ padding: \"0.5rem 1rem\" }}>Indigo</p>\n  <Separator inset />\n  <p style={{ padding: \"0.5rem 1rem\" }}>Kola nut brown</p>\n</div>"
     },
     {
       "name": "Decorative",

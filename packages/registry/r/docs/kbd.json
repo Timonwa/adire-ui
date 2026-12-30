@@ -23,24 +23,25 @@
       ]
     }
   ],
+  "setup": "import { Kbd } from \"@/ui/base/kbd\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "One key, drawn as a keycap.",
-      "code": "{}"
+      "code": "<Kbd>Enter</Kbd>"
     },
     {
       "name": "Shortcut",
       "kind": "example",
       "description": "A shortcut: keycaps inside an outer `<kbd>`, which is how HTML marks a key combination.",
-      "code": "{\n  render: () => (\n    <p>\n      Press{\" \"}\n      <kbd>\n        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>\n      </kbd>{\" \"}\n      to search the patterns.\n    </p>\n  ),\n}"
+      "code": "<p>\n  Press{\" \"}\n  <kbd>\n    <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>\n  </kbd>{\" \"}\n  to search the patterns.\n</p>"
     },
     {
       "name": "KeySymbol",
       "kind": "example",
       "description": "A symbol with `label`, so a screen reader says \"Command\" in place of the symbol.",
-      "code": "{\n  args: { children: \"⌘\", label: \"Command\" },\n}"
+      "code": "<Kbd label=\"Command\">⌘</Kbd>"
     },
     {
       "name": "LabelReplacesTheSymbol",

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Avatar group — Storybook story",
   "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/avatar",
     "@adire-ui/avatar-group",

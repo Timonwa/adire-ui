@@ -77,7 +77,7 @@ export function NotFoundPageContent() {
               Followed a link here?{" "}
               <Link
                 external
-                variant="none"
+                variant="plain"
                 href={REPORT_URL}
                 externalIcon={null}
                 className="font-medium text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text"

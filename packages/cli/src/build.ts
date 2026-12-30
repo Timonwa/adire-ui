@@ -21,6 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   dependencies?: string[];
+  devDependencies?: string[];
   registryDependencies?: string[];
   files: RegistryFile[];
   [field: string]: unknown;
@@ -49,7 +50,7 @@ export interface BuildResult {
 export class BuildError extends Error {
   constructor(readonly problems: string[]) {
     super(
-      `The registry has ${problems.length} problem(s):\n${problems.map((p) => `  - ${p}`).join("\n")}`,
+      `The registry has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n${problems.map((p) => `  - ${p}`).join("\n")}`,
     );
   }
 }
@@ -76,6 +77,7 @@ const FIELD_ORDER = [
   "title",
   "description",
   "dependencies",
+  "devDependencies",
   "registryDependencies",
   "files",
 ];
@@ -120,7 +122,11 @@ export function validateManifest(value: unknown, root: string): string[] {
         problems.push(`${label}: "${field}" is missing.`);
       }
     }
-    for (const field of ["dependencies", "registryDependencies"]) {
+    for (const field of [
+      "dependencies",
+      "devDependencies",
+      "registryDependencies",
+    ]) {
       if (item[field] !== undefined && !isStringArray(item[field])) {
         problems.push(`${label}: "${field}" must be a list of names.`);
       }
@@ -194,6 +200,22 @@ function packageVersion(dir: string, root: string): string | null {
   }
 }
 
+/* The items an earlier build's index lists; none when there was no build, or the file isn't one. */
+function builtItems(indexPath: string): string[] {
+  if (!existsSync(indexPath)) return [];
+  try {
+    const index: unknown = JSON.parse(readFileSync(indexPath, "utf8"));
+    if (!isRecord(index) || !Array.isArray(index.items)) return [];
+    return index.items.flatMap((item) =>
+      isRecord(item) && typeof item.name === "string" && NAME.test(item.name)
+        ? [item.name]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Builds r/<name>.json per item (file contents embedded) and the r/registry.json index. */
 export function buildRegistry(options: BuildOptions): BuildResult {
   const root = resolve(options.root);
@@ -211,12 +233,18 @@ export function buildRegistry(options: BuildOptions): BuildResult {
   const manifest = parsed as Manifest;
 
   const outputDir = resolve(root, options.output);
+  if (
+    outputDir === dirname(manifestPath) ||
+    existsSync(join(outputDir, "package.json"))
+  ) {
+    throw new BuildError([
+      `${options.output} holds your project's own files. Build into a folder of its own, such as --output r.`,
+    ]);
+  }
   mkdirSync(outputDir, { recursive: true });
   /* Clear the previous build's items, so a removed item stops being served; sub-folders are other builds. */
-  for (const entry of readdirSync(outputDir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith(".json"))
-      rmSync(join(outputDir, entry.name));
-  }
+  for (const name of builtItems(join(outputDir, "registry.json")))
+    rmSync(join(outputDir, `${name}.json`), { force: true });
 
   for (const item of manifest.items) {
     const files = item.files.map((file) => ({

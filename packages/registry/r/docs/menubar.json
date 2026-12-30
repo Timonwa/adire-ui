@@ -59,12 +59,13 @@
       ]
     }
   ],
+  "setup": "import { Menubar, type MenubarMenu } from \"@/ui/composites/menubar\";\n\nconst MENUS: MenubarMenu[] = [\n  {\n    id: \"file\",\n    label: \"File\",\n    items: [\n      { id: \"new\", label: \"New pattern\", shortcut: \"⌘N\" },\n      { id: \"open\", label: \"Open\" },\n      {\n        id: \"export\",\n        label: \"Export\",\n        items: [\n          { id: \"png\", label: \"As an image\" },\n          { id: \"pdf\", label: \"As a print sheet\" },\n        ],\n      },\n    ],\n  },\n  {\n    id: \"edit\",\n    label: \"Edit\",\n    items: [\n      { id: \"undo\", label: \"Undo\", shortcut: \"⌘Z\" },\n      { id: \"redo\", label: \"Redo\" },\n    ],\n  },\n  {\n    id: \"dye\",\n    label: \"Dye\",\n    disabled: true,\n    items: [{ id: \"indigo\", label: \"Indigo\" }],\n  },\n  {\n    id: \"view\",\n    label: \"View\",\n    items: [\n      { id: \"grid\", label: \"Show the grid\", type: \"checkbox\", checked: true },\n      { id: \"zoom\", label: \"Zoom to fit\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A bar of menus, as at the top of a pattern editor, with one turned off.",
-      "code": "{}"
+      "code": "<Menubar menus={MENUS} label=\"Pattern editor\" onSelect={() => {}} />"
     },
     {
       "name": "ArrowsMoveAlongTheBar",

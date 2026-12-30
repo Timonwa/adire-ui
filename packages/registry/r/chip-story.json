@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Chip — Storybook story",
   "description": "Optional: the Chip story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/chip",
     "@adire-ui/scales"

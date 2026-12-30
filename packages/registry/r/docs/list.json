@@ -123,60 +123,61 @@
       ]
     }
   ],
+  "setup": "import { LIST_MARKERS, List, ListItem } from \"@/ui/base/list\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction CrossIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M18 6 6 18M6 6l12 12\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The browser's own bullets, in a real list, so a screen reader counts the items.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\");\n    await expect(list.tagName).toBe(\"UL\");\n    await expect(canvas.getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+      "code": "<List>\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
     },
     {
       "name": "Markers",
       "kind": "example",
       "description": "Every marker, from the browser's bullets and numbers to the tone dot and none.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div className=\"grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6\">\n      {LIST_MARKERS.map((marker) => (\n        <List {...args} key={marker} marker={marker}>\n          <ListItem>{marker}, first</ListItem>\n          <ListItem>{marker}, second</ListItem>\n        </List>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6\">\n  {LIST_MARKERS.map((marker) => (\n    <List key={marker} marker={marker}>\n      <ListItem>{marker}, first</ListItem>\n      <ListItem>{marker}, second</ListItem>\n    </List>\n  ))}\n</div>"
     },
     {
       "name": "Dots",
       "kind": "example",
       "description": "The tone dot, for a plan's features or a pattern's details.",
-      "code": "{\n  args: { marker: \"dot\", tone: \"primary\" },\n}"
+      "code": "<List marker=\"dot\" tone=\"primary\">\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
     },
     {
       "name": "Numbered",
       "kind": "example",
       "description": "A numbered list that starts at 4 and counts down.",
-      "code": "{\n  args: { marker: \"decimal\", start: 4, reversed: true },\n  play: async ({ canvasElement }) => {\n    const list = within(canvasElement).getByRole(\"list\");\n    await expect(list.tagName).toBe(\"OL\");\n    await expect(list).toHaveAttribute(\"start\", \"4\");\n    await expect(list).toHaveAttribute(\"reversed\");\n  },\n}"
+      "code": "<List marker=\"decimal\" start={4} reversed>\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
     },
     {
       "name": "Icons",
       "kind": "example",
       "description": "An icon before every item, with one item setting its own icon and tone.",
-      "code": "{\n  args: { icon: <CheckIcon />, tone: \"success\" },\n  render: (args) => (\n    <List {...args}>\n      <ListItem>Dyed by hand in natural indigo</ListItem>\n      <ListItem>Cut to any length at the market</ListItem>\n      <ListItem icon={<CrossIcon />} tone=\"danger\">\n        Not for hot washes\n      </ListItem>\n    </List>\n  ),\n}"
+      "code": "<List tone=\"success\" icon={<CheckIcon />}>\n  <ListItem>Dyed by hand in natural indigo</ListItem>\n  <ListItem>Cut to any length at the market</ListItem>\n  <ListItem icon={<CrossIcon />} tone=\"danger\">\n    Not for hot washes\n  </ListItem>\n</List>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the markers can take.",
-      "code": "{\n  args: { marker: \"dot\" },\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div className=\"grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6\">\n      {TONES.map((tone) => (\n        <List {...args} key={tone} tone={tone}>\n          <ListItem>First {tone} point</ListItem>\n          <ListItem>Second {tone} point</ListItem>\n        </List>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6\">\n  {TONES.map((tone) => (\n    <List marker=\"dot\" key={tone} tone={tone}>\n      <ListItem>First {tone} point</ListItem>\n      <ListItem>Second {tone} point</ListItem>\n    </List>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Text, marker and spacing scale together.",
-      "code": "{\n  args: { marker: \"dot\", tone: \"primary\" },\n  render: (args) => (\n    <div className=\"grid gap-6\">\n      {SIZES.map((size) => (\n        <List {...args} key={size} size={size}>\n          <ListItem>Size {size}, first line</ListItem>\n          <ListItem>\n            Size {size}, a longer point that wraps onto a second line, with its\n            dot beside the first line\n          </ListItem>\n        </List>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div className=\"grid gap-6\">\n  {SIZES.map((size) => (\n    <List marker=\"dot\" tone=\"primary\" key={size} size={size}>\n      <ListItem>Size {size}, first line</ListItem>\n      <ListItem>\n        Size {size}, a longer point that wraps onto a second line, with its dot\n        beside the first line\n      </ListItem>\n    </List>\n  ))}\n</div>"
     },
     {
       "name": "CenteredMarkers",
       "kind": "example",
       "description": "`markerAlign=\"center\"` sets the icon beside the middle of an item that wraps.",
-      "code": "{\n  args: { icon: <CheckIcon />, tone: \"primary\", markerAlign: \"center\" },\n  render: (args) => (\n    <List {...args} className=\"max-w-64\">\n      <ListItem>\n        Every cloth is washed cold and dried in the shade before it goes to\n        market\n      </ListItem>\n    </List>\n  ),\n}"
+      "code": "<List\n  tone=\"primary\"\n  markerAlign=\"center\"\n  icon={<CheckIcon />}\n  className=\"max-w-64\"\n>\n  <ListItem>\n    Every cloth is washed cold and dried in the shade before it goes to market\n  </ListItem>\n</List>"
     },
     {
       "name": "Nested",
       "kind": "example",
       "description": "A List inside a ListItem, for sub-points.",
-      "code": "{\n  args: { marker: \"decimal\" },\n  render: (args) => (\n    <List {...args}>\n      <ListItem>\n        Prepare the cloth\n        <List marker=\"lower-alpha\" size={args.size}>\n          <ListItem>Wash it</ListItem>\n          <ListItem>Dry it flat</ListItem>\n        </List>\n      </ListItem>\n      <ListItem>Dye the cloth</ListItem>\n    </List>\n  ),\n}"
+      "code": "<List marker=\"decimal\">\n  <ListItem>\n    Prepare the cloth\n    <List marker=\"lower-alpha\" size={\"md\"}>\n      <ListItem>Wash it</ListItem>\n      <ListItem>Dry it flat</ListItem>\n    </List>\n  </ListItem>\n  <ListItem>Dye the cloth</ListItem>\n</List>"
     },
     {
       "name": "DrawnMarkersKeepTheListRole",

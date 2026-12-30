@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from "react";
 import { Kbd } from "@/ui/base/kbd";
 import { Link } from "@/ui/base/link";
@@ -169,7 +162,7 @@ export interface MenuItem {
 function getItemRuns(items: MenuItem[]) {
   const runs: { groupLabel?: string; start: number; items: MenuItem[] }[] = [];
   items.forEach((item, index) => {
-    const last = runs.at(-1);
+    const last = runs[runs.length - 1];
     if (
       last &&
       item.groupLabel !== undefined &&

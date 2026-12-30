@@ -102,42 +102,43 @@
       ]
     }
   ],
+  "setup": "import {\n  PROGRESS_CIRCLE_THICKNESSES,\n  PROGRESS_CIRCLE_TONES,\n  ProgressCircle,\n} from \"@/ui/base/progress-circle\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A ring that's 62% full.",
-      "code": "{}"
+      "code": "<ProgressCircle value={62} label=\"Uploading photos\" />"
     },
     {
       "name": "WithValue",
       "kind": "example",
       "description": "The value in the middle, at a size with room for it.",
-      "code": "{\n  args: { showValue: true, size: \"xl\" },\n}"
+      "code": "<ProgressCircle value={62} label=\"Uploading photos\" size=\"xl\" showValue />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <ProgressCircle\n          {...args}\n          key={size}\n          size={size}\n          label={`Uploading, ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <ProgressCircle\n      value={62}\n      key={size}\n      size={size}\n      label={`Uploading, ${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      {PROGRESS_CIRCLE_TONES.map((tone) => (\n        <ProgressCircle {...args} key={tone} tone={tone} label={tone} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  {PROGRESS_CIRCLE_TONES.map((tone) => (\n    <ProgressCircle value={62} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Thicknesses",
       "kind": "example",
       "description": "Each thickness.",
-      "code": "{\n  args: { size: \"xl\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      {PROGRESS_CIRCLE_THICKNESSES.map((thickness) => (\n        <ProgressCircle\n          {...args}\n          key={thickness}\n          thickness={thickness}\n          label={thickness}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  {PROGRESS_CIRCLE_THICKNESSES.map((thickness) => (\n    <ProgressCircle\n      value={62}\n      size=\"xl\"\n      key={thickness}\n      thickness={thickness}\n      label={thickness}\n    />\n  ))}\n</div>"
     },
     {
       "name": "CountedValue",
       "kind": "example",
       "description": "The value in words, such as \"3 of 8 cloths\".",
-      "code": "{\n  args: {\n    value: 3,\n    max: 8,\n    label: \"Dyeing the cloths\",\n    showValue: true,\n    size: \"2xl\",\n    valueLabel: (_percent, value, _min, max) => `${value} of ${max}`,\n  },\n}"
+      "code": "<ProgressCircle\n  value={3}\n  label=\"Dyeing the cloths\"\n  size=\"2xl\"\n  max={8}\n  showValue\n  valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}\n/>"
     },
     {
       "name": "ReadsAsProgress",

@@ -109,66 +109,67 @@
       ]
     }
   ],
+  "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Label, control and message in one field, wired together.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Release notes\" });\n    await userEvent.type(field, \"Fixed the thing.\");\n    await expect(field).toHaveValue(\"Fixed the thing.\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n  />\n</div>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance that is not an error, wired as a description.",
-      "code": "{\n  args: { description: \"Markdown is supported.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Release notes\" }),\n    ).toHaveAccessibleDescription(\"Markdown is supported.\");\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    description=\"Markdown is supported.\"\n  />\n</div>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced and the control is marked invalid.",
-      "code": "{\n  args: { error: \"Release notes cannot be empty.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: \"Release notes\" });\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\n      \"Release notes cannot be empty.\",\n    );\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    error=\"Release notes cannot be empty.\"\n  />\n</div>"
     },
     {
       "name": "WithCount",
       "kind": "example",
       "description": "The count, which turns to the danger color at the limit.",
-      "code": "{\n  args: { showCount: true, maxLength: 40, description: \"Keep it short.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.type(canvas.getByRole(\"textbox\"), \"Twelve chars\");\n    await expect(canvas.getByText(\"12/40\")).toBeVisible();\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n  />\n</div>"
     },
     {
       "name": "AutoGrow",
       "kind": "example",
       "description": "Grows as you type instead of scrolling.",
-      "code": "{\n  args: {\n    autoGrow: true,\n    maxRows: 8,\n    rows: 2,\n    description: \"Grows up to 8 rows.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\");\n    const before = field.clientHeight;\n    await userEvent.type(field, \"One\\nTwo\\nThree\\nFour\");\n    await expect(field.clientHeight).toBeGreaterThan(before);\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    rows={2}\n    onChange={() => {}}\n    autoGrow\n    maxRows={8}\n    description=\"Grows up to 8 rows.\"\n  />\n</div>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk on the label as the visual echo.",
-      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: /Release notes/ }),\n    ).toBeRequired();\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    required\n  />\n</div>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "Read-only, not disabled: the text still submits and stays selectable for copying, as a generated changelog or a license block needs.",
-      "code": "{\n  args: { readOnly: true, defaultValue: \"Generated from the commit log.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"textbox\", { name: /Release notes/ });\n    await expect(field).toHaveAttribute(\"readonly\");\n    field.focus();\n    await expect(field).toHaveFocus();\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    readOnly\n    defaultValue=\"Generated from the commit log.\"\n  />\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Text size and padding; the number of rows is yours to set.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n      {SIZES.map((size) => (\n        <Textarea\n          {...args}\n          key={size}\n          size={size}\n          label={`Size ${size}`}\n          rows={2}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea\n      placeholder=\"What changed in this version?\"\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n      rows={2}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not editable and skipped by Tab, with the content still readable.",
-      "code": "{\n  args: { disabled: true, defaultValue: \"Locked content\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Release notes\" }),\n    ).toBeDisabled();\n  },\n}"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    disabled\n    defaultValue=\"Locked content\"\n  />\n</div>"
     },
     {
       "name": "Resize",
       "kind": "example",
       "description": "Every `resize` side by side: vertical, none, horizontal and both.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n      {TEXTAREA_RESIZES.map((resize) => (\n        <Textarea\n          {...args}\n          key={resize}\n          resize={resize}\n          label={`Resize ${resize}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {TEXTAREA_RESIZES.map((resize) => (\n    <Textarea\n      placeholder=\"What changed in this version?\"\n      onChange={() => {}}\n      key={resize}\n      resize={resize}\n      label={`Resize ${resize}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "KeyboardReaches",

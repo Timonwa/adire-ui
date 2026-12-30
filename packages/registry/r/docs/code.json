@@ -28,18 +28,19 @@
       ]
     }
   ],
+  "setup": "import { CODE_VARIANTS, Code } from \"@/ui/base/code\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Code inside a line of text, in a tinted box.",
-      "code": "{\n  render: (args) => (\n    <p>\n      Run <Code {...args} /> to add the tag to your app.\n    </p>\n  ),\n}"
+      "code": "<p>\n  Run <Code>npx adire-ui add tag</Code> to add the tag to your app.\n</p>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each variant: the tinted box, and the monospace font alone.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {CODE_VARIANTS.map((variant) => (\n        <p key={variant}>\n          The{\" \"}\n          <Code {...args} variant={variant}>\n            tone\n          </Code>{\" \"}\n          prop sets the color.\n        </p>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CODE_VARIANTS.map((variant) => (\n    <p key={variant}>\n      The <Code variant={variant}>tone</Code> prop sets the color.\n    </p>\n  ))}\n</div>"
     },
     {
       "name": "LongCodeWraps",

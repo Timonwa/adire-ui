@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Stat — Storybook story",
   "description": "Optional: the Stat story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/scales",
     "@adire-ui/stat"

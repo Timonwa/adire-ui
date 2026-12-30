@@ -80,30 +80,31 @@
       ]
     }
   ],
+  "setup": "import { ICON_TILE_VARIANTS, IconTile } from \"@/ui/base/icon-tile\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction SparkIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "An icon in a tinted box, for a status or category marker that carries no text of its own.",
-      "code": "{}"
+      "code": "<IconTile>\n  <SparkIcon />\n</IconTile>"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {ICON_TILE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconTile {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {ICON_TILE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <IconTile key={tone} variant={variant} tone={tone}>\n          <SparkIcon />\n        </IconTile>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The box and the icon inside it scale together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <IconTile {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <IconTile key={size} size={size}>\n      <SparkIcon />\n    </IconTile>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "From a square tile to a circle. A circle reads as an avatar, so prefer it when the badge stands for a person.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <IconTile {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <IconTile key={radius} radius={radius}>\n      <SparkIcon />\n    </IconTile>\n  ))}\n</div>"
     },
     {
       "name": "OnlyLabeledIsAnnounced",

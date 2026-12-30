@@ -122,96 +122,97 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Menu, MENU_RADII, type MenuItem } from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n  { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  { id: \"delete\", label: \"Delete palette\", onSelect: () => {} },\n];\n\nconst SHARE_ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  {\n    id: \"share\",\n    label: \"Share\",\n    items: [\n      { id: \"link\", label: \"Copy link\", onSelect: () => {} },\n      { id: \"email\", label: \"Email\", onSelect: () => {} },\n      { id: \"dyers\", label: \"Send to dyers\", disabled: true },\n    ],\n  },\n  { id: \"delete\", label: \"Delete palette\", onSelect: () => {} },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Actions, not choices: focus moves onto the items, which is what separates a menu from a select.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\", { name: \"Palette actions\" });\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(4);\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={ITEMS}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithADangerousAction",
       "kind": "example",
       "description": "A destructive item takes danger text, and a rule above it sets it apart.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"delete\",\n        label: \"Delete palette\",\n        tone: \"danger\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Delete palette\" }),\n    ).toHaveClass(\"text-danger-text\");\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"delete\",\n          label: \"Delete palette\",\n          tone: \"danger\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithASuccessAction",
       "kind": "example",
       "description": "A confirming item takes success text, and its label still says what it does.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"approve\",\n        label: \"Approve palette\",\n        tone: \"success\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    await expect(\n      within(menu).getByRole(\"menuitem\", { name: \"Approve palette\" }),\n    ).toHaveClass(\"text-success-text\");\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"approve\",\n          label: \"Approve palette\",\n          tone: \"success\",\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithIconsAndShortcuts",
       "kind": "example",
       "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
-      "code": "{\n  args: {\n    items: ITEMS.map((action, index) => ({\n      ...action,\n      shortcut: [\"E\", \"D\", \"A\"][index],\n      icon: (\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n          className=\"size-[1em] shrink-0\"\n        >\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n        </svg>\n      ),\n    })),\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={ITEMS.map((action, index) => ({\n        ...action,\n        shortcut: [\"E\", \"D\", \"A\"][index],\n        icon: (\n          <svg\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"2\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n            aria-hidden=\"true\"\n            className=\"size-[1em] shrink-0\"\n          >\n            <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          </svg>\n        ),\n      }))}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithASeparator",
       "kind": "example",
       "description": "A rule groups related actions without needing a heading for each group.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"duplicate\", label: \"Duplicate\", onSelect: fn() },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    /* A separator, and it is not announced as one of the actions. */\n    await expect(within(menu).getByRole(\"separator\")).toBeInTheDocument();\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n        {\n          id: \"archive\",\n          label: \"Archive\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithAGroupLabel",
       "kind": "example",
       "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      {\n        id: \"indigo\",\n        label: \"Indigo\",\n        groupLabel: \"Dye the cloth in\",\n        separatorBefore: true,\n        onSelect: fn(),\n      },\n      {\n        id: \"kola\",\n        label: \"Kola nut\",\n        groupLabel: \"Dye the cloth in\",\n        onSelect: fn(),\n      },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const menu = await canvas.findByRole(\"menu\");\n    const group = within(menu).getByRole(\"group\", { name: \"Dye the cloth in\" });\n    await expect(within(group).getAllByRole(\"menuitem\")).toHaveLength(2);\n    /* The heading is not one of the actions. */\n    await expect(within(menu).getAllByRole(\"menuitem\")).toHaveLength(3);\n    await expect(\n      within(menu).queryByRole(\"menuitem\", { name: /Dye the cloth in/ }),\n    ).toBeNull();\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"indigo\",\n          label: \"Indigo\",\n          groupLabel: \"Dye the cloth in\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n        {\n          id: \"kola\",\n          label: \"Kola nut\",\n          groupLabel: \"Dye the cloth in\",\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithALink",
       "kind": "example",
       "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Actions\" }));\n    const item = await canvas.findByRole(\"menuitem\", { name: \"View palette\" });\n    await expect(item).toHaveAttribute(\"href\", \"#/palettes/indigo-wax\");\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithADisabledAction",
       "kind": "example",
       "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
-      "code": "{\n  args: {\n    items: [\n      { id: \"edit\", label: \"Edit palette\", onSelect: fn() },\n      { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n      { id: \"archive\", label: \"Archive\", onSelect: fn() },\n    ],\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n        { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "Sides",
       "kind": "example",
       "description": "Every edge it opens from. Each is a preference rather than a promise: the panel flips to the opposite edge when there is no room for it, so a story cannot assert where one lands without owning the space around it.",
-      "code": "{\n  render: function Render(args) {\n    const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {ANCHOR_SIDES.map((side) => (\n          <Menu\n            {...args}\n            key={side}\n            side={side}\n            label={`Actions to the ${side}`}\n            open={openSide === side}\n            onOpenChange={(next) => setOpenSide(next ? side : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {side}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+      "code": "function Example() {\n  const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Menu\n          items={ITEMS}\n          key={side}\n          side={side}\n          label={`Actions to the ${side}`}\n          open={openSide === side}\n          onOpenChange={(next) => setOpenSide(next ? side : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {side}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Aligns",
       "kind": "example",
       "description": "Where it sits along that edge. Shown against triggers spread across the row, since against one centered trigger all three alignments look alike.",
-      "code": "{\n  render: function Render(args) {\n    const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n    return (\n      <div\n        style={{\n          display: \"flex\",\n          justifyContent: \"space-between\",\n          gap: \"1rem\",\n          width: \"32rem\",\n        }}\n      >\n        {ANCHOR_ALIGNS.map((align) => (\n          <Menu\n            {...args}\n            key={align}\n            align={align}\n            label={`Actions aligned ${align}`}\n            open={openAlign === align}\n            onOpenChange={(next) => setOpenAlign(next ? align : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {align}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+      "code": "function Example() {\n  const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n  return (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"32rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Menu\n          items={ITEMS}\n          key={align}\n          align={align}\n          label={`Actions aligned ${align}`}\n          open={openAlign === align}\n          onOpenChange={(next) => setOpenAlign(next ? align : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {align}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The rounding the panel accepts. A menu is a small surface, so it stops short of round.",
-      "code": "{\n  render: function Render(args) {\n    const [openRadius, setOpenRadius] = useState<\n      (typeof MENU_RADII)[number] | null\n    >(null);\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n        {MENU_RADII.map((radius) => (\n          <Menu\n            {...args}\n            key={radius}\n            radius={radius}\n            label={`Actions at ${radius}`}\n            open={openRadius === radius}\n            onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\">\n                {radius}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof MENU_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {MENU_RADII.map((radius) => (\n        <Menu\n          items={ITEMS}\n          key={radius}\n          radius={radius}\n          label={`Actions at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Item padding, text and panel width together.",
-      "code": "{\n  render: function Render(args) {\n    const [open, setOpen] = useState<string>();\n    return (\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n        {SIZES.map((size) => (\n          <Menu\n            {...args}\n            key={size}\n            size={size}\n            label={`Order actions at ${size}`}\n            open={open === size}\n            onOpenChange={(next) => setOpen(next ? size : undefined)}\n            trigger={\n              <Button variant=\"outline\" tone=\"neutral\" size={size}>\n                {size}\n              </Button>\n            }\n          />\n        ))}\n      </div>\n    );\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState<string>();\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Menu\n          items={ITEMS}\n          key={size}\n          size={size}\n          label={`Order actions at ${size}`}\n          open={open === size}\n          onOpenChange={(next) => setOpen(next ? size : undefined)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\" size={size}>\n              {size}\n            </Button>\n          }\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "CheckboxAndRadioItems",
       "kind": "example",
       "description": "Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open.",
-      "code": "{\n  render: function Render() {\n    const [showDyed, setShowDyed] = useState(true);\n    const [sort, setSort] = useState(\"newest\");\n    return (\n      <Menu\n        label=\"View options\"\n        defaultOpen\n        trigger={\n          <Button variant=\"outline\" tone=\"neutral\">\n            View\n          </Button>\n        }\n        items={[\n          {\n            id: \"dyed\",\n            label: \"Show dyed cloths\",\n            type: \"checkbox\",\n            checked: showDyed,\n            onSelect: () => setShowDyed(!showDyed),\n          },\n          {\n            id: \"newest\",\n            label: \"Newest first\",\n            type: \"radio\",\n            checked: sort === \"newest\",\n            groupLabel: \"Sort\",\n            separatorBefore: true,\n            onSelect: () => setSort(\"newest\"),\n          },\n          {\n            id: \"price\",\n            label: \"Price\",\n            type: \"radio\",\n            checked: sort === \"price\",\n            groupLabel: \"Sort\",\n            onSelect: () => setSort(\"price\"),\n          },\n        ]}\n      />\n    );\n  },\n}"
+      "code": "function Example() {\n  const [showDyed, setShowDyed] = useState(true);\n  const [sort, setSort] = useState(\"newest\");\n  return (\n    <Menu\n      label=\"View options\"\n      defaultOpen\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          View\n        </Button>\n      }\n      items={[\n        {\n          id: \"dyed\",\n          label: \"Show dyed cloths\",\n          type: \"checkbox\",\n          checked: showDyed,\n          onSelect: () => setShowDyed(!showDyed),\n        },\n        {\n          id: \"newest\",\n          label: \"Newest first\",\n          type: \"radio\",\n          checked: sort === \"newest\",\n          groupLabel: \"Sort\",\n          separatorBefore: true,\n          onSelect: () => setSort(\"newest\"),\n        },\n        {\n          id: \"price\",\n          label: \"Price\",\n          type: \"radio\",\n          checked: sort === \"price\",\n          groupLabel: \"Sort\",\n          onSelect: () => setSort(\"price\"),\n        },\n      ]}\n    />\n  );\n}"
     },
     {
       "name": "DescriptionsAndShortcuts",
       "kind": "example",
       "description": "A second line under an item's label, and its shortcut drawn as a key.",
-      "code": "{\n  args: {\n    defaultOpen: true,\n    open: undefined,\n    items: [\n      {\n        id: \"duplicate\",\n        label: \"Duplicate\",\n        description: \"A copy with the same colors\",\n        shortcut: \"⌘D\",\n      },\n      {\n        id: \"archive\",\n        label: \"Archive\",\n        description: \"Hidden from the market, kept for you\",\n      },\n    ],\n  },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        {\n          id: \"duplicate\",\n          label: \"Duplicate\",\n          description: \"A copy with the same colors\",\n          shortcut: \"⌘D\",\n        },\n        {\n          id: \"archive\",\n          label: \"Archive\",\n          description: \"Hidden from the market, kept for you\",\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      defaultOpen\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "WithASubmenu",
       "kind": "example",
       "description": "An item with `items` opens a submenu beside it, marked with an arrow.",
-      "code": "{\n  args: { items: SHARE_ITEMS },\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={SHARE_ITEMS}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
     },
     {
       "name": "RunningAnAction",
@@ -302,6 +303,11 @@
       "name": "HoverOpensASubmenu",
       "kind": "behavior",
       "description": "The pointer opens a submenu without moving focus into it, and moving to a sibling item closes it."
+    },
+    {
+      "name": "TextTriggerWarns",
+      "kind": "behavior",
+      "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
     },
     {
       "name": "RightToLeft",

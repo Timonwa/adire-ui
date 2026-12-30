@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Toolbar — Storybook story",
   "description": "Optional: the Toolbar story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/button",
     "@adire-ui/icon-button",

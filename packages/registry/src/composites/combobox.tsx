@@ -409,7 +409,7 @@ export function Combobox(props: ComboboxProps) {
         break;
       case "Backspace": {
         /* In an empty field, Backspace takes off the last tag. */
-        const last = chosen.at(-1);
+        const last = chosen[chosen.length - 1];
         if (multiple && text === "" && last !== undefined) {
           event.preventDefault();
           remove(last);

@@ -1,8 +1,8 @@
-// Writes every theme out as design tokens in the DTCG format: one file per theme with a
+// Writes every theme out as design tokens in the W3C format, 2025.10: one file per theme with a
 // set per mode (light, dark, and each in high contrast), which Style Dictionary and other
 // token tools read, and a folder per theme of Figma files, one per mode, in the shape
 // Figma's own variables import takes. The CSS stays the source of truth; the conversion
-// is the CLI's, so `adire-ui tokens` and the theme builder write the same files.
+// is the CLI's, so `adire-ui theme tokens` and the theme builder write the same files.
 import {
   mkdirSync,
   readdirSync,
@@ -16,6 +16,7 @@ import {
   TOKEN_MODES,
   figmaTokenFiles,
   themeTokenSets,
+  tokenDocument,
 } from "../../cli/dist/design-tokens.js";
 
 const THEMES = fileURLToPath(new URL("../src/css/themes", import.meta.url));
@@ -34,10 +35,12 @@ for (const file of readdirSync(THEMES).sort()) {
 
   writeFileSync(
     join(OUT, `${name}.tokens.json`),
-    json({
-      $description: `Adire UI — the ${name} theme. Generated from themes/${file} and its style in styles/; edit the CSS, not this. Each set is complete, so each can be a mode.`,
-      ...sets,
-    }),
+    json(
+      tokenDocument(
+        sets,
+        `Adire UI's ${name} theme in the W3C Design Tokens format, 2025.10. Generated from themes/${file} and its style in styles/; edit the CSS, not this. Each top-level group is one mode, complete. Where the format holds only part of a value, such as a heading size that follows the window, $extensions has its CSS.`,
+      ),
+    ),
   );
   written.push(`tokens/${name}.tokens.json`);
 

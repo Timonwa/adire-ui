@@ -34,6 +34,11 @@ export {
   type MenuSize,
 };
 
+/* Declared here because an app without Node.js's types, such as a Vite one, has none for it.
+   Read it with no `typeof process` check: bundlers replace only `process.env.NODE_ENV`, so in
+   the browser the check finds no `process` and would hide the warning. */
+declare const process: { env: { NODE_ENV?: string } };
+
 /** Menu's props, plus the menu panel's `<div>` attributes. */
 export interface MenuProps extends Omit<
   ComponentProps<"div">,
@@ -117,8 +122,7 @@ export function Menu({
   const isTriggerElement = isValidElement(trigger);
   useEffect(() => {
     if (isTriggerElement) return;
-    if (typeof process === "undefined" || process.env.NODE_ENV === "production")
-      return;
+    if (process.env.NODE_ENV === "production") return;
     console.warn(
       "Menu: `trigger` must be an element, such as a Button, so it can open the menu.",
     );

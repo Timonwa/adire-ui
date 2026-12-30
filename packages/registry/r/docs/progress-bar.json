@@ -133,60 +133,61 @@
       ]
     }
   ],
+  "setup": "import { ProgressBar } from \"@/ui/base/progress-bar\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Determinate progress, reported as numbers a screen reader can read out.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const bar = canvas.getByRole(\"progressbar\", { name: \"Uploading photos\" });\n    /* Real progress semantics — a screen reader hears the numbers. */\n    await expect(bar).toHaveAttribute(\"aria-valuenow\", \"62\");\n    await expect(bar).toHaveAttribute(\"aria-valuemax\", \"100\");\n  },\n}"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" />\n</div>"
     },
     {
       "name": "WithValue",
       "kind": "example",
       "description": "Shows the percentage on screen as well, for a wait long enough that the reader wants a figure.",
-      "code": "{\n  args: { showValue: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"62%\")).toBeVisible();\n  },\n}"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" showValue />\n</div>"
     },
     {
       "name": "Indeterminate",
       "kind": "example",
       "description": "No `value`: a bar sweeps the track while the length of the wait is unknown.",
-      "code": "{\n  args: { value: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const bar = canvas.getByRole(\"progressbar\", { name: \"Uploading photos\" });\n    await expect(bar).not.toHaveAttribute(\"aria-valuenow\");\n  },\n}"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar label=\"Uploading photos\" />\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone, with the track and fill changing together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {TONES.map((tone) => (\n        <ProgressBar\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`${tone} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n  {TONES.map((tone) => (\n    <ProgressBar value={62} key={tone} tone={tone} label={`${tone} progress`} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The bar's thickness. Thicker reads as more important, not as further along.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <ProgressBar\n          {...args}\n          key={size}\n          size={size}\n          label={`${size} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <ProgressBar value={62} key={size} size={size} label={`${size} progress`} />\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of both track and fill; visible only once the bar is thick enough to have corners.",
-      "code": "{\n  args: { size: \"2xl\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <ProgressBar\n          {...args}\n          key={radius}\n          radius={radius}\n          label={`${radius} progress`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <ProgressBar\n      value={62}\n      size=\"2xl\"\n      key={radius}\n      radius={radius}\n      label={`${radius} progress`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "LabelAndValueText",
       "kind": "example",
       "description": "The label shown above the bar, and the value in words: \"8 of 12 photos\".",
-      "code": "{\n  args: {\n    value: 8,\n    max: 12,\n    showLabel: true,\n    showValue: true,\n    valueLabel: (_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`,\n  },\n}"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Uploading photos\"\n    showValue\n    max={12}\n    showLabel\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`\n    }\n  />\n</div>"
     },
     {
       "name": "Striped",
       "kind": "example",
       "description": "Diagonal stripes on the fill.",
-      "code": "{\n  args: { striped: true },\n}"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" striped />\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "Upright, filling from the bottom, as in a column of stock levels.",
-      "code": "{\n  args: { orientation: \"vertical\", showValue: true },\n  render: (args) => (\n    <div style={{ height: \"10rem\" }}>\n      <ProgressBar {...args} />\n    </div>\n  ),\n}"
+      "code": "<div style={{ height: \"10rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    showValue\n    orientation=\"vertical\"\n  />\n</div>"
     },
     {
       "name": "Clamped",

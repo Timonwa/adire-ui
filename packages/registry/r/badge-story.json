@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Badge — Storybook story",
   "description": "Optional: the Badge story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/badge",
     "@adire-ui/scales"

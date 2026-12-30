@@ -1,23 +1,23 @@
 ---
 title: "Start a new TanStack Start app with Adire UI"
 sidebarTitle: "TanStack Start"
-description: "Create a TanStack Start app, set Adire UI up with `init`, replace the starter's own mode switch, and connect TanStack Router's Link."
+description: "Create a TanStack Start app, set Adire UI up with `init`, then add a button, a light and dark toggle and TanStack Router's Link."
 ---
 
-This page takes you from an empty folder to a TanStack Start app that renders Adire UI's components. The app switches between light and dark mode and navigates through TanStack Router's `Link`. You need Node.js 22 or later.
+Go from an empty folder to a TanStack Start app with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
 
 <Steps>
 <Step>
 
 ### Create the app
 
-Create the app with TanStack's own CLI. Its standard scaffold renders on the server and sets up Tailwind CSS, file routes and the `@/*` import alias:
+TanStack's own CLI sets up Tailwind CSS and the `#/*` import alias:
 
 ```bash
 npx @tanstack/cli@latest create my-app --framework React --package-manager npm
 ```
 
-Then move into its folder:
+Move into its folder:
 
 ```bash
 cd my-app
@@ -28,99 +28,97 @@ cd my-app
 
 ### Set Adire UI up
 
-Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
 
 ```bash
 npx adire-ui init
 ```
 
-`init` writes Adire UI's stylesheets and the default theme to `src/adire-ui/`, and [`adire-ui.json`](/docs/cli/adire-ui-json) to the app's folder. Components install to `src/ui/` and helpers to `src/lib/`. It adds Adire UI's import to `src/styles.css`, after the scaffold's font import and Tailwind CSS's line:
-
-```css title="src/styles.css"
-@import "tailwindcss";
-@import "./adire-ui/index.css";
-```
-
-It also installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `src/routes/__root.tsx`, before `<HeadContent />`, and adds `suppressHydrationWarning` to `<html>`.
-
-The scaffold makes a `.vscode/` folder, so `init` also writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp) for VS Code. It's part of the same plan, so you see it before you answer. Delete the file if you don't want it.
+It writes Adire UI's stylesheets and the default theme to `src/adire-ui/`, and imports them in `src/styles.css`. In `src/routes/__root.tsx`, it renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints.
 
 </Step>
 <Step>
 
-### Remove the starter's mode switch
+### Clear the starter's styles and mode switch
 
-The standard scaffold has its own light and dark mode: a `THEME_INIT_SCRIPT` in `src/routes/__root.tsx`, rendered through `<ScriptOnce>`, and a theme toggle in its header. It saves the choice under another key and sets a class rather than Adire UI's `data-mode`, so the two systems would fight.
+The starter has its own look, and its own light and dark switch that would work against Adire UI's. `init` lists the parts that clash under `Left for you to do`. Take them all out:
 
-1. In `src/routes/__root.tsx`, delete `THEME_INIT_SCRIPT` and the `<ScriptOnce>` that renders it. Keep Adire UI's `<ThemeModeScript />`.
-2. Remove the scaffold's theme toggle from its header. Adire UI's `ThemeModeToggle` replaces it in a later step.
+1. Replace `src/styles.css` with the two imports:
 
-</Step>
-<Step>
+   ```css title="src/styles.css"
+   @import "tailwindcss";
+   @import "./adire-ui/index.css";
+   ```
 
-### Remove the starter's link color
-
-The scaffold's `src/styles.css` has an `a { color: … }` rule outside any CSS layer. It wins over Tailwind CSS's utilities, so a Button with `href`, which renders an `<a>`, takes the starter's link color instead of its own. Delete the rule, or give it a selector that only matches your own links.
+2. In `src/routes/__root.tsx`, delete `THEME_INIT_SCRIPT` and the `<ScriptOnce>` line that renders it.
+3. In the same file, delete `<Header />`, `<Footer />` and the imports nothing uses now: `ScriptOnce`, `Header` and `Footer`.
+4. Delete the `src/components/` folder. It holds the starter's header, footer and mode switch.
 
 </Step>
 <Step>
 
 ### Add components
 
-Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
+Add a button and a light and dark toggle:
 
 ```bash
 npx adire-ui add button theme-mode-toggle
 ```
 
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+
 </Step>
 <Step>
 
-### Wire the providers
+### Add the providers
 
-Add the providers to the root document in `src/routes/__root.tsx`, inside `<body>`. `ThemeModeProvider` keeps the mode in step for the toggle. `LinkProvider` makes every Adire UI link navigate through TanStack Router's `Link`.
+`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through TanStack Router's `Link`, so following one doesn't reload the page. That `Link` takes `to` where Adire UI passes `href`, so `AppLink` turns one into the other.
 
-Adire UI's `Link` passes `href`, and TanStack Router's `Link` takes `to`, so a two-line wrapper passes one as the other:
+In `src/routes/__root.tsx`, add these imports and `AppLink`:
 
 ```tsx title="src/routes/__root.tsx"
 import type { ComponentProps } from "react";
 import { Link as RouterLink } from "@tanstack/react-router";
-import { LinkProvider } from "@/ui/base/link";
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import { LinkProvider } from "#/ui/base/link";
+import { ThemeModeProvider } from "#/ui/base/theme-mode-provider";
 
-// Adire UI's Link passes `href`; TanStack Router's Link takes `to`.
 function AppLink({
   href,
   ...props
 }: Omit<ComponentProps<"a">, "href"> & { href: string }) {
   return <RouterLink to={href} {...props} />;
 }
-
-// In the root document's return, inside <body>:
-<ThemeModeProvider>
-  <LinkProvider component={AppLink}>{children}</LinkProvider>
-</ThemeModeProvider>;
 ```
 
-Keep the scaffold's devtools and `<Scripts />` after the providers, as they are. TanStack Router's `to` accepts the `href` string, but links through Adire UI aren't checked against your route tree. [Connect your router](/docs/guides/connect-your-router) covers `LinkProvider` in more depth.
+Then wrap `children` in `RootDocument`:
+
+```tsx title="src/routes/__root.tsx"
+<body>
+  <ThemeModeProvider>
+    <LinkProvider component={AppLink}>{children}</LinkProvider>
+  </ThemeModeProvider>
+  {/* the devtools */}
+  <Scripts />
+</body>
+```
 
 </Step>
 <Step>
 
 ### Use the components
 
-Replace the home route's component in `src/routes/index.tsx` with one that uses them:
+Replace the starter's home page:
 
 ```tsx title="src/routes/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/ui/base/button";
-import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+import { Button } from "#/ui/base/button";
+import { ThemeModeToggle } from "#/ui/composites/theme-mode-toggle";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   return (
-    <main className="flex flex-col gap-4 p-8">
+    <main className="flex flex-col items-start gap-4 p-8">
       <ThemeModeToggle />
       <Button href="/patterns">See the patterns</Button>
     </main>
@@ -128,24 +126,25 @@ function Home() {
 }
 ```
 
+`/patterns` stands for a page of your own, so change `href` to one you have.
+
 </Step>
 <Step>
 
 ### Run the app
 
-Start the dev server:
-
 ```bash
 npm run dev
 ```
 
-Open the address it prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light. A Button whose `href` is the current page gets `aria-current="page"` from TanStack Router's `Link`.
+Open the address it prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
 
 </Step>
 </Steps>
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
-- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [init](/docs/cli/init): every option it takes and every message it can stop with.

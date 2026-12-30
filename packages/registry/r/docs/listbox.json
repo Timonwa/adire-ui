@@ -101,36 +101,37 @@
       ]
     }
   ],
+  "setup": "import { Listbox } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A list of markets shown in place, where the reader chooses one.",
-      "code": "{\n  args: { defaultValue: \"itoku\" },\n}"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  defaultValue=\"itoku\"\n/>"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several markets chosen at once.",
-      "code": "{\n  args: { multiple: true, defaultValue: [\"oje\", \"bodija\"] },\n}"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
     },
     {
       "name": "Groups",
       "kind": "example",
       "description": "Options under group headings.",
-      "code": "{\n  args: { options: GROUPED },\n}"
+      "code": "<Listbox label=\"Market\" options={GROUPED} onValueChange={() => {}} />"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the list.",
-      "code": "{\n  args: {\n    description: \"The market the cloth ships from.\",\n    error: \"Choose a market.\",\n  },\n}"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A list the reader can't change.",
-      "code": "{\n  args: { disabled: true, defaultValue: \"oje\" },\n}"
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  onValueChange={() => {}}\n  disabled\n  defaultValue=\"oje\"\n/>"
     },
     {
       "name": "KeysMoveAndChoose",

@@ -1614,16 +1614,6 @@
     "hover": {
       "$type": "color",
       "$value": "{accent.strong}"
-    },
-    "secondary": {
-      "base": {
-        "$type": "color",
-        "$value": "{secondary.base}"
-      },
-      "hover": {
-        "$type": "color",
-        "$value": "{secondary.strong}"
-      }
     }
   },
   "media": {

@@ -26,7 +26,6 @@
     "typecheck": { "dependsOn": ["transit"] },
     "check:css": {},
     "check:theme": { "dependsOn": ["^build"] },
-    "check:contrast": { "dependsOn": ["^build"] },
     "test": {
       "dependsOn": ["^build", "build"],
       "env": ["ADIRE_UI_PASS", "ADIRE_UI_SKIP_PASSES"],

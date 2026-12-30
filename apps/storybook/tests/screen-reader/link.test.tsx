@@ -7,7 +7,7 @@ import { cleanup, render } from "./render";
 
 const {
   Default,
-  Primary,
+  Underline,
   External,
   ExternalWithoutIcon,
   Disabled,
@@ -21,11 +21,6 @@ afterEach(async () => {
 
 it("reads a link by its text", async () => {
   await virtual.start({ container: await render(<Default />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Pricing");
-});
-
-it("reads a styled link the same way, since the variant is only a look", async () => {
-  await virtual.start({ container: await render(<Primary />) });
   await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Pricing");
 });
 
@@ -71,4 +66,10 @@ it("reads a disabled link as a link that's unavailable", async () => {
 it("reads the current page's link as the current page", async () => {
   const phrases = await readStory(<CurrentPage />);
   await expect(phrases).toContain("link, Lagos, current page");
+});
+
+it("reads an underlined link in a sentence as a link, since the variant is only a look", async () => {
+  await expect(readStory(<Underline />)).resolves.toContain(
+    "link, events page",
+  );
 });

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Checkbox — Storybook story",
   "description": "Optional: the Checkbox story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/checkbox",
     "@adire-ui/scales"

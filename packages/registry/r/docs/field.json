@@ -88,66 +88,67 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Select, type SelectSize } from \"@/ui/composites/select\";\nimport { Field } from \"@/ui/composites/field\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ROWS = [\n  { value: \"10\", label: \"10\" },\n  { value: \"25\", label: \"25\" },\n  { value: \"50\", label: \"50\" },\n];\n\nfunction RowsSelect(props: {\n  id?: string;\n  size?: SelectSize;\n  disabled?: boolean;\n  \"aria-describedby\"?: string;\n}) {\n  const [value, setValue] = useState(\"25\");\n  return (\n    <Select\n      {...props}\n      aria-label=\"Rows per page\"\n      options={ROWS}\n      value={value}\n      onValueChange={setValue}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Wraps a control that has no label of its own and wires the two together.",
-      "code": "{}"
+      "code": "<Field label=\"Rows per page\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance under the control, wired as a description so it never joins the name.",
-      "code": "{\n  args: { description: \"Applies to every list of palettes.\" },\n}"
+      "code": "<Field label=\"Rows per page\" description=\"Applies to every list of palettes.\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced, and both description and error reach the control together.",
-      "code": "{\n  args: { error: \"Choose a page size.\" },\n}"
+      "code": "<Field label=\"Rows per page\" error=\"Choose a page size.\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Marks the label with an asterisk and sets `aria-required` on the control. Set `required` on the control too for the browser's own validation.",
-      "code": "{\n  args: { required: true, description: \"We need this to size your pages.\" },\n}"
+      "code": "<Field\n  label=\"Rows per page\"\n  required\n  description=\"We need this to size your pages.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "RespectsExistingWiring",
       "kind": "example",
       "description": "A control that already has an id or describedby of its own keeps them: its id stays, and its describedby is read first, then the field's description.",
-      "code": "{\n  args: {\n    description: \"Applies everywhere.\",\n    children: <RowsSelect id=\"my-own-id\" aria-describedby=\"rows-note\" />,\n  },\n  render: (args) => (\n    <div>\n      <p id=\"rows-note\" className=\"mb-2 text-muted text-sm\">\n        Counted in bolts of cloth.\n      </p>\n      <Field {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const control = canvas.getByRole(\"combobox\");\n    await expect(control).toHaveAttribute(\"id\", \"my-own-id\");\n    await expect(control).toHaveAccessibleDescription(\n      \"Counted in bolts of cloth. Applies everywhere.\",\n    );\n  },\n}"
+      "code": "<div>\n  <p id=\"rows-note\" className=\"mb-2 text-muted text-sm\">\n    Counted in bolts of cloth.\n  </p>\n  <Field label=\"Rows per page\" description=\"Applies everywhere.\">\n    <RowsSelect id=\"my-own-id\" aria-describedby=\"rows-note\" />\n  </Field>\n</div>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Both lines show when both are given: the hint states the rule, and that rule is what a reader needs most while fixing the error it broke. `aria-describedby` points at the two of them, in reading order.",
-      "code": "{\n  args: {\n    description: \"Applies to every list of palettes.\",\n    error: \"Choose a page size.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByText(/Applies to every list of palettes/),\n    ).toBeVisible();\n    /* Described, not live: the app moves focus to the field on submit (#142). */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    await expect(canvas.getByText(\"Choose a page size.\")).toBeVisible();\n    const described = canvas\n      .getByRole(\"combobox\")\n      .getAttribute(\"aria-describedby\");\n    await expect(described?.split(\" \")).toHaveLength(2);\n  },\n}"
+      "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of palettes.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Optional",
       "kind": "example",
       "description": "Marks a field that isn't required, beside the label and outside its name.",
-      "code": "{\n  args: { optionalLabel: \"Optional\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Optional\")).toBeVisible();\n    /* Outside the label, so it never joins the control's name. */\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Rows per page\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "<Field label=\"Rows per page\" optionalLabel=\"Optional\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "The label beside the control, for a settings page laid out in two columns.",
-      "code": "{\n  args: {\n    orientation: \"horizontal\",\n    description: \"Applies to every list of palettes.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const label = canvas.getByText(\"Rows per page\", { selector: \"label\" });\n    const control = canvas.getByRole(\"combobox\");\n    const isRightToLeft = document.documentElement.dir === \"rtl\";\n    const labelBox = label.getBoundingClientRect();\n    const controlBox = control.getBoundingClientRect();\n    /* Beside, not above: the control starts past the label's far edge. */\n    await expect(\n      isRightToLeft\n        ? controlBox.right <= labelBox.left\n        : controlBox.left >= labelBox.right,\n    ).toBe(true);\n  },\n}"
+      "code": "<Field\n  label=\"Rows per page\"\n  orientation=\"horizontal\"\n  description=\"Applies to every list of palettes.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Turned off: the control is disabled and the label dims with it.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"combobox\")).toBeDisabled();\n    await expect(\n      canvasElement.querySelector('[data-slot=\"field\"]'),\n    ).toHaveAttribute(\"data-disabled\");\n  },\n}"
+      "code": "<Field label=\"Rows per page\" disabled>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The field's own label and helper text. Pass size to the control as well, because Field does not size what it wraps.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n      {SIZES.map((size) => (\n        <Field {...args} key={size} size={size} label={`Size ${size}`}>\n          <RowsSelect size={size} />\n        </Field>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n  {SIZES.map((size) => (\n    <Field key={size} size={size} label={`Size ${size}`}>\n      <RowsSelect size={size} />\n    </Field>\n  ))}\n</div>"
     },
     {
       "name": "LabelIsTiedToTheControl",

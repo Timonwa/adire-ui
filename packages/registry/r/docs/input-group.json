@@ -205,72 +205,73 @@
       ]
     }
   ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport {\n  InputGroup,\n  InputGroupSelect,\n  InputGroupText,\n} from \"@/ui/composites/input-group\";\nimport { SelectOption } from \"@/ui/composites/select\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst CURRENCIES: SelectOption[] = [\n  { value: \"USD\", label: \"USD\" },\n  { value: \"EUR\", label: \"EUR\" },\n  { value: \"NGN\", label: \"NGN\" },\n];\n\nconst DIAL_CODES: SelectOption[] = [\n  { value: \"+1\", label: \"+1\" },\n  { value: \"+44\", label: \"+44\" },\n  { value: \"+234\", label: \"+234\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "An amount and its currency in one frame: two real controls that read as one field.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    await userEvent.type(amount, \"5000\");\n    await expect(amount).toHaveValue(\"5000\");\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toHaveTextContent(\"NGN\");\n  },\n}"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n/>"
     },
     {
       "name": "TextAddons",
       "kind": "example",
       "description": "Text before and after the input, such as a scheme and a domain around a shop name.",
-      "code": "{\n  args: {\n    label: \"Shop address\",\n    placeholder: \"ada-dye-works\",\n    inputMode: \"text\",\n    name: \"shop\",\n    start: <InputGroupText>https://</InputGroupText>,\n    end: <InputGroupText>.example.com</InputGroupText>,\n  },\n}"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  onChange={() => {}}\n  end={<InputGroupText>.example.com</InputGroupText>}\n  start={<InputGroupText>https://</InputGroupText>}\n/>"
     },
     {
       "name": "Attached",
       "kind": "example",
       "description": "`attached` fills each addon, so it reads as a box joined to the input.",
-      "code": "{\n  args: { ...TextAddons.args, attached: true },\n}"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  attached\n  onChange={() => {}}\n  end={<InputGroupText>.example.com</InputGroupText>}\n  start={<InputGroupText>https://</InputGroupText>}\n/>"
     },
     {
       "name": "WithButton",
       "kind": "example",
       "description": "A button after the input, such as one that copies its value.",
-      "code": "{\n  args: {\n    label: \"Share link\",\n    defaultValue: \"https://example.com/patterns/olokun\",\n    readOnly: true,\n    inputMode: \"url\",\n    name: \"link\",\n    end: (\n      <Button variant=\"ghost\" tone=\"neutral\">\n        Copy\n      </Button>\n    ),\n  },\n}"
+      "code": "<InputGroup\n  label=\"Share link\"\n  placeholder=\"0.00\"\n  inputMode=\"url\"\n  name=\"link\"\n  onChange={() => {}}\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n/>"
     },
     {
       "name": "SelectAtStart",
       "kind": "example",
       "description": "The select at the reading start, for a phone number's dial code.",
-      "code": "{\n  args: {\n    label: \"Phone number\",\n    placeholder: \"555 0100\",\n    inputMode: \"tel\",\n    name: \"phone\",\n    end: undefined,\n    start: (\n      <InputGroupSelect\n        aria-label=\"Dial code\"\n        name=\"dial\"\n        options={DIAL_CODES}\n        defaultValue=\"+234\"\n      />\n    ),\n  },\n}"
+      "code": "<InputGroup\n  label=\"Phone number\"\n  placeholder=\"555 0100\"\n  inputMode=\"tel\"\n  name=\"phone\"\n  onChange={() => {}}\n  start={\n    <InputGroupSelect\n      aria-label=\"Dial code\"\n      name=\"dial\"\n      options={DIAL_CODES}\n      defaultValue=\"+234\"\n    />\n  }\n/>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the frame, read with the input and with the select.",
-      "code": "{\n  args: { description: \"Before delivery to the market.\" },\n}"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  description=\"Before delivery to the market.\"\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error marks the input and the select invalid and draws the frame in danger.",
-      "code": "{\n  args: { error: \"Enter a price above zero.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const amount = canvas.getByRole(\"textbox\", { name: \"Price\" });\n    const currency = canvas.getByRole(\"combobox\", { name: \"Currency\" });\n    await expect(amount).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(currency).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(amount).toHaveAccessibleDescription(\n      \"Enter a price above zero.\",\n    );\n    await expect(currency).toHaveAccessibleDescription(\n      \"Enter a price above zero.\",\n    );\n  },\n}"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  error=\"Enter a price above zero.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Disabled: the input and the select inside both stop taking input.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"textbox\", { name: \"Price\" })).toBeDisabled();\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Currency\" }),\n    ).toBeDisabled();\n  },\n}"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  disabled\n/>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required: an asterisk after the label, and the browser's own check on the input.",
-      "code": "{\n  args: { required: true },\n}"
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  required\n/>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, each lined up with an Input or Button of the same size.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n      {SIZES.map((size) => (\n        <InputGroup\n          {...args}\n          key={size}\n          size={size}\n          label={`Price, ${size}`}\n          name={`price-${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      placeholder=\"0.00\"\n      inputMode=\"decimal\"\n      onChange={() => {}}\n      end={\n        <InputGroupSelect\n          aria-label=\"Currency\"\n          name=\"currency\"\n          options={CURRENCIES}\n          defaultValue=\"NGN\"\n        />\n      }\n      key={size}\n      size={size}\n      label={`Price, ${size}`}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "Named by `aria-label` when the row has no room for a visible label.",
-      "code": "{\n  args: { label: undefined, \"aria-label\": \"Price\" },\n}"
+      "code": "<InputGroup\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  onChange={() => {}}\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  aria-label=\"Price\"\n/>"
     },
     {
       "name": "KeyboardReachesEachPart",

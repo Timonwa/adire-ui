@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Action bar — Storybook story",
   "description": "Optional: the ActionBar story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/action-bar",
     "@adire-ui/button",

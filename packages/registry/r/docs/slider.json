@@ -171,72 +171,73 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Slider, type SliderProps } from \"@/ui/composites/slider\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledSlider(props: Partial<SliderProps>) {\n  const [opacity, setOpacity] = useState(0.6);\n  return (\n    <Slider\n      label=\"Wax opacity\"\n      min={0}\n      max={1}\n      step={0.05}\n      {...props}\n      value={opacity}\n      onValueChange={setOpacity}\n      formatValue={(value) => `${Math.round(value * 100)}%`}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "One value on a track that fills up to the thumb.",
-      "code": "{}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n/>"
     },
     {
       "name": "Controlled",
       "kind": "example",
       "description": "Controlled by the app, with the value read as a percentage.",
-      "code": "{\n  render: () => <ControlledSlider />,\n}"
+      "code": "<ControlledSlider />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone, each filling up to its thumb.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <Slider {...args} key={tone} tone={tone} label={tone} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Slider\n      max={12}\n      defaultValue={4}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      key={tone}\n      tone={tone}\n      label={tone}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size on the ladder, from the track and thumb to the label.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <Slider {...args} key={size} size={size} label={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider\n      max={12}\n      defaultValue={4}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithoutTheValue",
       "kind": "example",
       "description": "The value beside the label left out, for a row that shows it elsewhere.",
-      "code": "{\n  args: { hideValue: true },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  hideValue\n/>"
     },
     {
       "name": "WithSomethingBesideTheValue",
       "kind": "example",
       "description": "Something beside the value, here a button that keeps the depth from changing.",
-      "code": "{\n  args: {\n    end: (\n      <button type=\"button\" aria-pressed=\"false\">\n        Lock\n      </button>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const lock = canvas.getByRole(\"button\", { name: \"Lock\" });\n    const value = canvasElement\n      .querySelector('[data-slot=\"slider-value\"]')!\n      .getBoundingClientRect();\n    /* After the value in reading order, on the same line above the track. */\n    const box = lock.getBoundingClientRect();\n    if (lock.matches(\":dir(rtl)\")) {\n      await expect(box.right).toBeLessThanOrEqual(value.left);\n    } else {\n      await expect(box.left).toBeGreaterThanOrEqual(value.right);\n    }\n    await expect(box.bottom).toBeLessThanOrEqual(\n      canvas.getByRole(\"slider\").getBoundingClientRect().top + 1,\n    );\n  },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  end={\n    <button type=\"button\" aria-pressed=\"false\">\n      Lock\n    </button>\n  }\n/>"
     },
     {
       "name": "WithMarks",
       "kind": "example",
       "description": "Labeled points under the track, such as the number of dips.",
-      "code": "{\n  args: {\n    marks: [\n      { value: 0, label: \"Pale\" },\n      { value: 6, label: \"Mid\" },\n      { value: 12, label: \"Deep\" },\n    ],\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Deep\")).toBeVisible();\n    /* Shown, not read: the slider's value already says where it is. */\n    await expect(\n      canvasElement.querySelector('[data-slot=\"slider-marks\"]'),\n    ).toHaveAttribute(\"aria-hidden\", \"true\");\n  },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  marks={[\n    { value: 0, label: \"Pale\" },\n    { value: 6, label: \"Mid\" },\n    { value: 12, label: \"Deep\" },\n  ]}\n/>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A track that runs up, filling from the bottom, such as a level.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n  play: async ({ canvasElement }) => {\n    const slider = within(canvasElement).getByRole(\"slider\");\n    const box = slider.getBoundingClientRect();\n    await expect(box.height).toBeGreaterThan(box.width);\n    await expect(slider).toHaveAttribute(\"aria-orientation\", \"vertical\");\n  },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  orientation=\"vertical\"\n/>"
     },
     {
       "name": "FillFromTheMiddle",
       "kind": "example",
       "description": "The fill runs from `origin` toward the thumb, here from the middle of a track that goes below zero.",
-      "code": "{\n  args: {\n    label: \"Shade\",\n    min: -6,\n    max: 6,\n    origin: 0,\n    defaultValue: -3,\n  },\n  play: async ({ canvasElement }) => {\n    const slider = within(canvasElement).getByRole(\"slider\");\n    /* Below the origin, the fill runs from the thumb up to the middle. */\n    await expect(slider.style.getPropertyValue(\"--fill-start\")).toBe(\"25%\");\n    await expect(slider.style.getPropertyValue(\"--fill\")).toBe(\"50%\");\n  },\n}"
+      "code": "<Slider\n  label=\"Shade\"\n  min={-6}\n  max={6}\n  defaultValue={-3}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  origin={0}\n/>"
     },
     {
       "name": "HiddenLabel",
       "kind": "example",
       "description": "The label hidden from view, still the slider's name.",
-      "code": "{\n  args: { hideLabel: true },\n  play: async ({ canvasElement }) => {\n    await expect(\n      within(canvasElement).getByRole(\"slider\", { name: \"Dye depth\" }),\n    ).toBeInTheDocument();\n  },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  hideLabel\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Disabled: dimmed, and neither the keys nor a press move it.",
-      "code": "{\n  args: { disabled: true },\n}"
+      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  disabled\n/>"
     },
     {
       "name": "FillFollowsTheValue",

@@ -45,7 +45,7 @@ function NavItem({
       {link.external ? (
         <Link
           external
-          variant="none"
+          variant="plain"
           href={link.href}
           externalIcon={null}
           className={ITEM}

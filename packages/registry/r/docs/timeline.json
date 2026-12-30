@@ -52,30 +52,31 @@
       ]
     }
   ],
+  "setup": "import { Timeline, TimelineItem } from \"@/ui/composites/timeline\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The steps of a how-to, numbered, each holding a heading and paragraphs of its own.",
-      "code": "{}"
+      "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "name": "Dots",
       "kind": "example",
       "description": "Dated events with a small dot each, such as a dye works' year.",
-      "code": "{\n  args: { marker: \"dot\", \"aria-label\": \"Ada's dye works\" },\n  render: (args) => (\n    <Timeline {...args}>\n      <TimelineItem>\n        <time className=\"text-sm text-muted\" dateTime=\"2026-03\">\n          March 2026\n        </time>\n        <p className=\"font-semibold text-heading\">Opened at the night market</p>\n      </TimelineItem>\n      <TimelineItem>\n        <time className=\"text-sm text-muted\" dateTime=\"2026-07\">\n          July 2026\n        </time>\n        <p className=\"font-semibold text-heading\">First indigo harvest</p>\n      </TimelineItem>\n      <TimelineItem>\n        <time className=\"text-sm text-muted\" dateTime=\"2026-11\">\n          November 2026\n        </time>\n        <p className=\"font-semibold text-heading\">A second stall</p>\n      </TimelineItem>\n    </Timeline>\n  ),\n}"
+      "code": "<Timeline marker=\"dot\" aria-label=\"Ada's dye works\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03\">\n      March 2026\n    </time>\n    <p className=\"font-semibold text-heading\">Opened at the night market</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-07\">\n      July 2026\n    </time>\n    <p className=\"font-semibold text-heading\">First indigo harvest</p>\n  </TimelineItem>\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-11\">\n      November 2026\n    </time>\n    <p className=\"font-semibold text-heading\">A second stall</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "name": "WithIcons",
       "kind": "example",
       "description": "An item's own icon in place of its number, such as a tick on a step already done.",
-      "code": "{\n  render: (args) => (\n    <Timeline {...args}>\n      <TimelineItem icon={<CheckIcon />}>\n        <p className=\"font-semibold text-heading\">Draw the pattern</p>\n      </TimelineItem>\n      <TimelineItem>\n        <p className=\"font-semibold text-heading\">Dip in indigo</p>\n      </TimelineItem>\n    </Timeline>\n  ),\n}"
+      "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem icon={<CheckIcon />}>\n    <p className=\"font-semibold text-heading\">Draw the pattern</p>\n  </TimelineItem>\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Dip in indigo</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "An item's `tone` colors its marker, such as a delivered order, with the same news in its words.",
-      "code": "{\n  args: { marker: \"dot\", \"aria-label\": \"Order 1042\" },\n  render: (args) => (\n    <Timeline {...args}>\n      <TimelineItem>\n        <p className=\"font-semibold text-heading\">Ordered, 2 March</p>\n      </TimelineItem>\n      <TimelineItem tone=\"warning\">\n        <p className=\"font-semibold text-heading\">\n          Delayed at the dye works, 4 March\n        </p>\n      </TimelineItem>\n      <TimelineItem tone=\"success\">\n        <p className=\"font-semibold text-heading\">Delivered, 9 March</p>\n      </TimelineItem>\n    </Timeline>\n  ),\n  play: async ({ canvasElement }) => {\n    const markers = canvasElement.querySelectorAll<HTMLElement>(\n      '[data-slot=\"timeline-marker\"]',\n    );\n    const [plain, , delivered] = [...markers].map(\n      (marker) => getComputedStyle(marker).backgroundColor,\n    );\n    /* Forced colors paints every dot the system color, by design. */\n    if (!matchMedia(\"(forced-colors: active)\").matches) {\n      await expect(delivered).not.toBe(plain);\n    }\n  },\n}"
+      "code": "<Timeline marker=\"dot\" aria-label=\"Order 1042\">\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Ordered, 2 March</p>\n  </TimelineItem>\n  <TimelineItem tone=\"warning\">\n    <p className=\"font-semibold text-heading\">\n      Delayed at the dye works, 4 March\n    </p>\n  </TimelineItem>\n  <TimelineItem tone=\"success\">\n    <p className=\"font-semibold text-heading\">Delivered, 9 March</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "name": "APlainList",

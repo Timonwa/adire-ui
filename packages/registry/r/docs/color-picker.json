@@ -88,24 +88,25 @@
       ]
     }
   ],
+  "setup": "import { ColorPicker } from \"@/ui/composites/color-picker\";\n\nconst DYES = [\n  { color: \"#1e3a8a\", label: \"Indigo\" },\n  { color: \"#9a3412\", label: \"Camwood\" },\n  { color: \"#a16207\", label: \"Kola nut\" },\n  { color: \"#14532d\", label: \"Leaf green\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The browser's picker, a hex field and swatches of the dyes, all on indigo.",
-      "code": "{}"
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "WithoutSwatches",
       "kind": "example",
       "description": "The picker and hex field alone, with no swatches.",
-      "code": "{\n  args: { swatches: undefined },\n}"
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the fields.",
-      "code": "{\n  args: {\n    description: \"The color the pattern is stitched in.\",\n    error: \"Choose a darker thread.\",\n  },\n}"
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
     },
     {
       "name": "TypingAHexCommits",

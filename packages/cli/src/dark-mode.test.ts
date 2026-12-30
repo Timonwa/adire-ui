@@ -9,7 +9,7 @@ import { addThemeScript, addToHead, planDarkMode } from "./dark-mode.js";
 const IMPORT = "@/ui/base/theme-mode-script";
 
 describe("addThemeScript", () => {
-  it("adds a <head> with ThemeModeScript when the layout has none, and imports it after the last import", () => {
+  it("adds a <head> with ThemeModeScript when the layout has none, and imports it before the relative ones", () => {
     const layout = `import type { Metadata } from "next";
 import "./globals.css";
 
@@ -26,8 +26,8 @@ export default function RootLayout({ children }) {
 `;
     expect(addThemeScript(layout, IMPORT))
       .toBe(`import type { Metadata } from "next";
-import "./globals.css";
 import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import "./globals.css";
 
 export default function RootLayout({ children }) {
   return (
@@ -61,6 +61,12 @@ export default function RootLayout({ children }) {
     ).toBeNull();
   });
 
+  it("opens a self-closing <head />, keeping the script inside it", () => {
+    expect(
+      addThemeScript(`<html>\n  <head />\n  <body />\n</html>\n`, IMPORT),
+    ).toContain(`  <head>\n    <ThemeModeScript />\n  </head>\n  <body />`);
+  });
+
   it("isn't fooled by > inside an attribute's expression", () => {
     const layout = `<html className={a > b ? "x" : "y"}>\n  <body />\n</html>\n`;
     expect(addThemeScript(layout, IMPORT)).toContain(
@@ -88,7 +94,6 @@ describe("addToHead", () => {
 });
 
 describe("planDarkMode", () => {
-  const SCRIPT = "/* mode */\n(function(){})()\n";
   const app = (files: Record<string, string>) => {
     const root = mkdtempSync(join(tmpdir(), "adire-ui-dark-"));
     for (const [path, content] of Object.entries(files)) {
@@ -98,27 +103,22 @@ describe("planDarkMode", () => {
     return root;
   };
 
-  it("gives a client-only app the script file in public/ and a tag in index.html", () => {
+  it("loads the script file from a client-only app's index.html", () => {
     const root = app({
       "index.html": `<html>\n  <head>\n    <title>x</title>\n  </head>\n</html>\n`,
     });
-    const plan = planDarkMode(
-      root,
-      "vite",
-      IMPORT,
-      "/* mode */\n(function(){})()\n",
-    );
-    expect(plan.manual).toBeNull();
+    const plan = planDarkMode(root, "vite", IMPORT);
+    expect(plan.manual).toEqual([]);
     expect(
       plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
-    ).toEqual(["public/adire-ui-mode.js", "index.html"]);
-    expect(plan.writes[1]?.content).toContain(
+    ).toEqual(["index.html"]);
+    expect(plan.writes[0]?.content).toContain(
       `<head>\n    <script src="/adire-ui-mode.js"></script>`,
     );
   });
 
   it("falls back to a manual step for a layout it can't find or edit", () => {
-    expect(planDarkMode(app({}), "next", IMPORT, null).manual).toContain(
+    expect(planDarkMode(app({}), "next", IMPORT).manual.join()).toContain(
       "<ThemeModeScript />",
     );
     expect(
@@ -126,33 +126,115 @@ describe("planDarkMode", () => {
         app({ "app/root.tsx": "export {}" }),
         "react-router",
         IMPORT,
-        null,
-      ).manual,
+      ).manual.join(),
     ).toContain("<ThemeModeScript />");
   });
 
-  it("gives a setup it doesn't recognize the script file, and a step to load it when there's no index.html", () => {
+  it("gives a setup it doesn't recognize a step to load the script file when there's no index.html", () => {
     const root = app({});
-    const plan = planDarkMode(root, "unknown", IMPORT, SCRIPT);
-    expect(
-      plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
-    ).toEqual(["public/adire-ui-mode.js"]);
-    expect(plan.manual).toContain(`<script src="/adire-ui-mode.js"></script>`);
-    expect(plan.manual).not.toContain("ThemeModeScript");
+    const plan = planDarkMode(root, "unknown", IMPORT);
+    expect(plan.writes).toEqual([]);
+    expect(plan.manual.join()).toContain(
+      `<script src="/adire-ui-mode.js"></script>`,
+    );
+    expect(plan.manual.join()).not.toContain("ThemeModeScript");
   });
 
-  it("writes the script file for a client-only app whose page it can't edit, such as one with no index.html", () => {
+  it("gives a client-only app whose page it can't edit the same step, such as one with no index.html", () => {
     const root = app({});
-    const plan = planDarkMode(root, "vite", IMPORT, SCRIPT);
-    expect(
-      plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
-    ).toEqual(["public/adire-ui-mode.js"]);
-    expect(plan.manual).toContain("<head>");
+    const plan = planDarkMode(root, "vite", IMPORT);
+    expect(plan.writes).toEqual([]);
+    expect(plan.manual.join()).toContain("<head>");
   });
 
   it("keeps ThemeModeScript, and no script file, for a server-rendered framework", () => {
-    const plan = planDarkMode(app({}), "next", IMPORT, SCRIPT);
+    const plan = planDarkMode(app({}), "next", IMPORT);
     expect(plan.writes).toEqual([]);
-    expect(plan.manual).toContain("<ThemeModeScript />");
+    expect(plan.manual.join()).toContain("<ThemeModeScript />");
+  });
+
+  const plan = (files: Record<string, string>) => {
+    const root = app(files);
+    const { writes, manual } = planDarkMode(root, "next", IMPORT);
+    return {
+      manual,
+      written: Object.fromEntries(
+        writes.map(({ path, content }) => [
+          toPosix(path.slice(root.length + 1)),
+          content,
+        ]),
+      ),
+    };
+  };
+  const HTML = "<html>\n  <body />\n</html>\n";
+
+  it("edits every Next.js layout that renders <html>, such as one per locale or route group", () => {
+    const locale = plan({
+      "src/app/layout.tsx": "export default ({ children }) => children;\n",
+      "src/app/[locale]/layout.tsx": HTML,
+    });
+    expect(Object.keys(locale.written)).toEqual([
+      "src/app/[locale]/layout.tsx",
+    ]);
+    expect(locale.manual).toEqual([]);
+
+    const groups = plan({
+      "app/(admin)/layout.tsx": HTML,
+      "app/(site)/layout.jsx": HTML,
+      "app/(site)/about/layout.tsx": "<section />\n",
+    });
+    expect(Object.keys(groups.written)).toEqual([
+      "app/(admin)/layout.tsx",
+      "app/(site)/layout.jsx",
+    ]);
+    for (const content of Object.values(groups.written))
+      expect(content).toContain("<ThemeModeScript />");
+  });
+
+  it("names the layout whose <html> is in another file", () => {
+    const { written, manual } = plan({
+      "app/layout.tsx": "<Shell>{children}</Shell>\n",
+    });
+    expect(written).toEqual({});
+    expect(manual).toHaveLength(1);
+    expect(manual[0]).toContain(
+      "in the file that renders <html> for app/layout.tsx",
+    );
+  });
+
+  it("works in the Pages Router's _document, or says to create it", () => {
+    const { written, manual } = plan({
+      "pages/_app.tsx": "",
+      "pages/_document.tsx": "<Html>\n  <Head />\n  <body />\n</Html>\n",
+    });
+    expect(written["pages/_document.tsx"]).toContain(
+      "<Html suppressHydrationWarning>\n  <Head>\n    <ThemeModeScript />\n  </Head>",
+    );
+    expect(manual).toEqual([]);
+
+    expect(plan({ "src/pages/_app.tsx": "" }).manual).toEqual([
+      expect.stringContaining("Create src/pages/_document.tsx"),
+    ]);
+    /* A pages folder with only API routes renders no page. */
+    expect(
+      plan({ "app/layout.tsx": HTML, "pages/api/x.ts": "" }).manual,
+    ).toEqual([]);
+  });
+
+  it("finds an Astro layout by its <head>, whatever its name, and a root layout in .jsx", () => {
+    const astro = app({
+      "src/layouts/Base.astro":
+        "---\n---\n<html>\n  <head>\n  </head>\n</html>\n",
+      "src/components/Header.astro": "<header />\n",
+    });
+    const { writes, manual } = planDarkMode(astro, "astro", IMPORT);
+    expect(writes.map(({ path }) => path)).toEqual([
+      join(astro, "src/layouts/Base.astro"),
+    ]);
+    expect(manual).toEqual([]);
+    const start = app({ "app/routes/__root.jsx": HTML });
+    expect(planDarkMode(start, "tanstack-start", IMPORT).writes).toHaveLength(
+      1,
+    );
   });
 });

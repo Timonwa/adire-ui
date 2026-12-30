@@ -103,54 +103,55 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Design\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Design\", \"Engineering\", \"Marketing\", \"Research\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A filter that is not currently applied.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const chip = canvas.getByRole(\"button\", { name: \"Filter\", pressed: false });\n    await userEvent.click(chip);\n    await expect(args.onClick).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<Chip selected={false} onClick={() => {}}>\n  Filter\n</Chip>"
     },
     {
       "name": "Selected",
       "kind": "example",
       "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
-      "code": "{\n  args: { selected: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* pressed: true — the state is announced, not just painted. */\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Filter\", pressed: true }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<Chip selected onClick={() => {}}>\n  Filter\n</Chip>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone in its selected state, next to one quiet unselected chip.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      <Chip {...args} selected={false}>\n        unselected\n      </Chip>\n      {TONES.map((tone) => (\n        <Chip {...args} key={tone} tone={tone} selected>\n          {tone}\n        </Chip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  <Chip onClick={() => {}} selected={false}>\n    unselected\n  </Chip>\n  {TONES.map((tone) => (\n    <Chip onClick={() => {}} key={tone} tone={tone} selected>\n      {tone}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Height and text together. Chips usually sit in a row above a list, so pick the step that matches that row.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Chip {...args} key={size} size={size} selected>\n          {size}\n        </Chip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip onClick={() => {}} key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Toggling",
       "kind": "example",
       "description": "Each chip owns its own pressed state, so a set toggles independently.",
-      "code": "{\n  render: () => <TogglingDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Design\", pressed: true }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Engineering\" }));\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Engineering\", pressed: true }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Design\" }));\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Design\", pressed: false }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<TogglingDemo />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A filter that cannot be changed right now: a facet with no matches, or one your plan does not include.",
-      "code": "{\n  args: { disabled: true, selected: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\")).toBeDisabled();\n  },\n}"
+      "code": "<Chip selected onClick={() => {}} disabled>\n  Filter\n</Chip>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Both variants side by side, each unselected and selected.",
-      "code": "{\n  args: { selected: undefined },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      {CHIP_VARIANTS.map((variant) => (\n        <Chip {...args} key={variant} variant={variant}>\n          {variant}\n        </Chip>\n      ))}\n      {CHIP_VARIANTS.map((variant) => (\n        <Chip {...args} key={`${variant}-on`} variant={variant} defaultSelected>\n          {`${variant}, pressed`}\n        </Chip>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip onClick={() => {}} key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip\n      onClick={() => {}}\n      key={`${variant}-on`}\n      variant={variant}\n      defaultSelected\n    >\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "WithStartIcon",
       "kind": "example",
       "description": "An icon before the text, such as a dye color.",
-      "code": "{\n  args: {\n    selected: undefined,\n    children: \"Indigo\",\n    start: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"6\" />\n      </svg>\n    ),\n  },\n}"
+      "code": "<Chip\n  onClick={() => {}}\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
     },
     {
       "name": "KeyboardToggles",

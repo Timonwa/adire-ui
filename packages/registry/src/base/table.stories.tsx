@@ -86,7 +86,23 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {TABLE_SIZES.map((size) => (
-        <div key={size}>{meta.render({ ...args, size })}</div>
+        <Table {...args} key={size} size={size}>
+          <TableCaption>Size {size}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Cloth</TableHead>
+              <TableHead className="text-end">Price</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {PRICES.map((row) => (
+              <TableRow key={row.cloth}>
+                <TableCell>{row.cloth}</TableCell>
+                <TableCell className="text-end">{row.price}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ))}
     </div>
   ),

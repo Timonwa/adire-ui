@@ -115,66 +115,67 @@
       ]
     }
   ],
+  "setup": "import {\n  AvatarGroup,\n  type AvatarGroupPerson,\n} from \"@/ui/composites/avatar-group\";\nimport { Card, CardDescription, CardTitle } from \"@/ui/composites/card\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst portrait = (from: string, to: string) =>\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"${from}\"/><stop offset=\"1\" stop-color=\"${to}\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );\n\nconst PEOPLE: AvatarGroupPerson[] = [\n  { name: \"Ada Lovelace\", src: portrait(\"#c9b3d1\", \"#7c5b83\") },\n  { name: \"Grace Hopper\", src: portrait(\"#b3c6d1\", \"#2f5f7c\") },\n  { name: \"Katherine Johnson\" },\n  { name: \"Annie Easley\", src: portrait(\"#d1c2b3\", \"#7c5f2f\") },\n  { name: \"Mary Jackson\" },\n  { name: \"Dorothy Vaughan\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Four faces and a count for the rest.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Attendees\" });\n    /* Four faces plus the count, each its own list item. */\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(5);\n  },\n}"
+      "code": "<AvatarGroup people={PEOPLE} label=\"Attendees\" />"
     },
     {
       "name": "CustomRemainingLabel",
       "kind": "example",
       "description": "Translate or reword the count without replacing the component.",
-      "code": "{\n  args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"and 3 others\")).toBeInTheDocument();\n  },\n}"
+      "code": "<AvatarGroup\n  people={PEOPLE}\n  label=\"Attendees\"\n  maxVisible={3}\n  remainingLabel={(count) => `and ${count} others`}\n/>"
     },
     {
       "name": "FewerThanMaxVisible",
       "kind": "example",
       "description": "Fewer people than maxVisible, so there is no count to show.",
-      "code": "{\n  args: { people: PEOPLE.slice(0, 3) },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Attendees\" });\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(3);\n  },\n}"
+      "code": "<AvatarGroup people={PEOPLE.slice(0, 3)} label=\"Attendees\" />"
     },
     {
       "name": "SinglePerson",
       "kind": "example",
       "description": "One person still renders as a group, so a list that grows does not change component.",
-      "code": "{\n  args: { people: PEOPLE.slice(0, 1) },\n}"
+      "code": "<AvatarGroup people={PEOPLE.slice(0, 1)} label=\"Attendees\" />"
     },
     {
       "name": "OnACard",
       "kind": "example",
       "description": "On a card the ring has to match that surface, not the page. Otherwise the cut-out is a visible halo in the wrong color.",
-      "code": "{\n  args: { ringClassName: \"ring-card-bg\" },\n  render: (args) => (\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>Saturday workshop</CardTitle>\n      <CardDescription>Six places taken, two left.</CardDescription>\n      <AvatarGroup {...args} />\n    </Card>\n  ),\n}"
+      "code": "<Card size=\"lg\">\n  <CardTitle headingLevel={3}>Saturday workshop</CardTitle>\n  <CardDescription>Six places taken, two left.</CardDescription>\n  <AvatarGroup people={PEOPLE} label=\"Attendees\" ringClassName=\"ring-card-bg\" />\n</Card>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every avatar and the overflow chip scale as one, and the overlap scales with them.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <AvatarGroup {...args} size={size} label={`Attendees at ${size}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">size={size}</p>\n      <AvatarGroup people={PEOPLE} size={size} label={`Attendees at ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding of every avatar in the stack; full is the shape a stack usually takes.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">radius={radius}</p>\n          <AvatarGroup\n            {...args}\n            radius={radius}\n            label={`Attendees with ${radius} corners`}\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">radius={radius}</p>\n      <AvatarGroup\n        people={PEOPLE}\n        radius={radius}\n        label={`Attendees with ${radius} corners`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Initials-only members take a tone. With auto, each name keeps its own color.",
-      "code": "{\n  args: { people: PEOPLE.filter((person) => !person.src) },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {(\n        [\n          \"auto\",\n          \"primary\",\n          \"secondary\",\n          \"neutral\",\n          \"success\",\n          \"warning\",\n          \"danger\",\n          \"info\",\n        ] as const\n      ).map((tone) => (\n        <div key={tone} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">tone={tone}</p>\n          <AvatarGroup {...args} tone={tone} label={`Attendees in ${tone}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {(\n    [\n      \"auto\",\n      \"primary\",\n      \"secondary\",\n      \"neutral\",\n      \"success\",\n      \"warning\",\n      \"danger\",\n      \"info\",\n    ] as const\n  ).map((tone) => (\n    <div key={tone} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">tone={tone}</p>\n      <AvatarGroup\n        people={PEOPLE.filter((person) => !person.src)}\n        tone={tone}\n        label={`Attendees in ${tone}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "TotalFromTheServer",
       "kind": "example",
       "description": "`total` counts everyone, when `people` is only the first page from your server.",
-      "code": "{\n  args: { total: 48 },\n}"
+      "code": "<AvatarGroup people={PEOPLE} label=\"Attendees\" total={48} />"
     },
     {
       "name": "RemainingNames",
       "kind": "example",
       "description": "The hidden names on the count, as a tooltip on hover and in the words screen readers hear.",
-      "code": "{\n  args: { showRemainingNames: true },\n}"
+      "code": "<AvatarGroup people={PEOPLE} label=\"Attendees\" showRemainingNames />"
     },
     {
       "name": "NamesAreAnnounced",

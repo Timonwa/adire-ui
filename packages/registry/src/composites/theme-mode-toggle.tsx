@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useId, useState } from "react";
+import { useId, useState } from "react";
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";

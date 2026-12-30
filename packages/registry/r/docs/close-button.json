@@ -110,24 +110,25 @@
       ]
     }
   ],
+  "setup": "import { CloseButton } from \"@/ui/base/close-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The ✕ button that closes a panel, named \"Close\".",
-      "code": "{}"
+      "code": "<CloseButton onClick={() => {}} />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, matching IconButton's steps.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <CloseButton\n          {...args}\n          key={size}\n          size={size}\n          label={`Close, ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <CloseButton\n      onClick={() => {}}\n      key={size}\n      size={size}\n      label={`Close, ${size}`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "SpecificLabel",
       "kind": "example",
       "description": "A label that says what closes, for a page with more than one panel open.",
-      "code": "{\n  args: { label: \"Close the price list\" },\n}"
+      "code": "<CloseButton onClick={() => {}} label=\"Close the price list\" />"
     },
     {
       "name": "KeyboardCloses",

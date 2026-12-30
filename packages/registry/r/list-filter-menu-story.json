@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "List filter menu — Storybook story",
   "description": "Optional: the ListFilterMenu story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/list-filter-menu",
     "@adire-ui/scales"

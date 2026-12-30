@@ -18,10 +18,10 @@ pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
 pnpm check:quick      # formatting, lint and types: what the pre-push hook runs
 pnpm check:css        # compile index.css and every theme with Tailwind CSS
-pnpm check:theme      # every theme declares every variable (adire-ui check theme)
-pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire-ui check contrast)
+pnpm check:theme      # every theme declares every variable in each mode and passes WCAG AA (adire-ui theme check)
 pnpm test             # every package's Vitest projects, then the stories in every pass
 pnpm test:passes      # the stories in every pass but light; name passes to run only those (pnpm test:passes rtl dark)
+pnpm test:samples     # the built CLI in a real app of each kind: setup, every component, a theme, then the app's build
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes
 pnpm generate:brand   # render the logo and icon rasters from packages/brand/svg
 pnpm changeset        # add a release note for this change
@@ -48,8 +48,9 @@ packages/registry/        the library, package adire-ui-registry
   scripts/                manifest, theme, token and variable builds, the CSS check, the local registry server
   tests/                  registry, story, slot, theme, token, class and React Compiler checks
   app.css                 a stand-in app stylesheet for pnpm check:css
-  r/, tokens/             written by pnpm build; tokens/ holds each theme as DTCG and, in tokens/figma/, one Figma file per mode
+  r/, tokens/             written by pnpm build; tokens/ holds each theme in the W3C Design Tokens format (2025.10) and, in tokens/figma/, one Figma file per mode
 packages/cli/             Adire UI's CLI: TypeScript, no runtime dependencies
+  sample-apps/            one small app per kind of project, set up and built by pnpm test:samples
 packages/brand/           the logo and icon: authored SVGs, rasters rendered from them, AdireUiLogo
 packages/typescript-config/ the tsconfig presets every package extends, with the registry's import paths
 apps/site/                the website: Next.js, exported as static files, rendering Adire UI from packages/registry/src
@@ -95,7 +96,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
 - A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. A prop whose default is set anywhere but the component's own destructuring, such as in a part it's passed to, or whose destructured default is a name that doesn't show the value, carries a `@default` tag, which the props table and the MCP docs read and prefer. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
 - Import order: React, external packages, internal aliases, then relative paths.
-- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeModeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
+- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeModeScript`'s fixed inline script. The CLI fetches registry files from the address it was given, GitHub's tag list to find the newest release, and npm's version list for its update notice, which sends nothing about the app or the person (30 December 2026).
 
 ## Naming
 
@@ -165,7 +166,7 @@ These are Adire UI's naming decisions.
 - Group a change into a few commits by purpose, never one per component. Keep each file whole in one commit, and a component with its story and registry entries.
 - Before grouping, run `git reset` and confirm `git diff --cached --name-only` prints nothing. A coding agent stages one group, shows it, and commits, pushes or opens a pull request only when the person it works for asks.
 - A PR that changes `src/`, `styles/`, `themes/`, `registry.json` or `firebase/` in `packages/registry/`, or `packages/cli/src/`, adds a changeset (`pnpm changeset`); CI's `changeset` job checks it, and `pnpm changeset --empty` covers an internal-only change. Bump by semver: patch for a fix, minor for a feature, major for a breaking change, and minor instead of major while a package is below 1.0.
-- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check and the CLI tests on Windows. On a pull request, its `changes` job (`scripts/ci-affected.mjs`) limits them to the packages and apps the change affects, through Turborepo's `--affected`: a change to Markdown alone runs none, and a change outside `packages/` and `apps/` runs everything. A push to `main` runs everything. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
+- PR titles are Conventional Commits (`pr-title.yml`); bodies follow `.github/pull_request_template.md`. CI (`ci.yml`) runs `verify` (every check, the build and every test once, with the canary), one `passes` job per extra pass side by side, the committed-build check, the CLI tests on Windows and one `samples` job per app in `packages/cli/sample-apps/`. On a pull request, its `changes` job (`scripts/ci-affected.mjs`) limits them to the packages and apps the change affects, through Turborepo's `--affected`: a change to Markdown alone runs none, and a change outside `packages/` and `apps/` runs everything. A push to `main` runs everything. `apps/storybook/tests/ci-passes.test.ts` fails when the `passes` matrix and `passes.ts` disagree.
 - A maintainer merges with a merge commit, `gh pr merge <n> --merge`, once CI passes and the branch is done. Never squash or rebase. A contributor's part ends at a pull request with CI passing.
 - On `main`, `release.yml` opens a "chore(release): version packages" PR from the pending changesets. Merging it versions `adire-ui-registry` (private, tagged `adire-ui-registry@x.y.z`) and `adire-ui` (published to npm through Trusted Publishing) separately. The version PR rebuilds `r/`, so the registry's index records the new `adire-ui-registry` version, and the CLI installs from the newest `adire-ui-registry@x.y.z` tag (`main` only before the first release); `adire-ui update` reads the recorded version's tag as its merge base. A maintainer decides when to merge the version PR and release, and runs `pnpm check:docs` first to see which pages are still to write. A transient `npm publish` failure is retried by `scripts/release.mjs`. There are no per-release registry folders; from 1.0, each major gets its own. `scripts/release.mjs` publishes nothing while the CLI is still 0.0.0, so no push to `main` publishes before the first version PR merges.
 - Vercel deploys Storybook and the website as two projects from this repo, each with its app folder as its Root Directory and its own `vercel.json` there: `apps/storybook/vercel.json` builds into `storybook-static/`, and `apps/site/vercel.json` builds the static export into `out/`. The repo root has no `vercel.json`, because Vercel applies a root one to every project. Each file's `ignoreCommand` runs `scripts/vercel-ignore.sh` with the paths that app reads: it skips a preview of the owner's own commits, so only contributors' pull requests get one (fork protection holds those until the owner approves), and otherwise skips the build when a commit touches none of those paths; add a path there when the app starts reading it. Each file's `git.deploymentEnabled` turns off deployments for the bot branches (`changeset-release/**`, `changesets-ghcommit-temp/**`, `dependabot/**`), whose previews nobody opens.

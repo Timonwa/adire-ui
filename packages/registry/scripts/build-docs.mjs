@@ -11,6 +11,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { exampleCode, exampleSetup } from "./example-code.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -248,9 +249,24 @@ function storiesIn(file) {
         name: declaration.name.getText(),
         kind: behavior ? "behavior" : "example",
         description: docComment(node),
-        ...(behavior ? {} : { code: declaration.initializer?.getText() ?? "" }),
       };
     });
+}
+
+/* Each example gets the code an app would write, and all of them share one block of imports and sample data. */
+async function withCode(file, stories, props) {
+  const written = await Promise.all(
+    stories.map(async (story) =>
+      story.kind === "example"
+        ? { ...story, code: await exampleCode(file, story.name, props) }
+        : story,
+    ),
+  );
+  const codes = written.flatMap((story) => story.code ?? []);
+  return {
+    ...(codes.length ? { setup: await exampleSetup(file, codes) } : {}),
+    stories: written,
+  };
 }
 
 function wordSetsIn(checker, file) {
@@ -283,7 +299,7 @@ function wordSetsIn(checker, file) {
 }
 
 /** Every docs file, keyed by its path under packages/registry, and any argTypes entry that names no prop. */
-export function buildDocs() {
+export async function buildDocs() {
   const builds = DOCS_BUILDS.map(({ manifest, out }) => ({
     out,
     items: readJson(join(ROOT, manifest)).items,
@@ -358,7 +374,9 @@ export function buildDocs() {
       const docs = {
         name: item.name,
         ...(components.length ? { components } : {}),
-        ...(story ? { stories: storiesIn(story) } : {}),
+        ...(story
+          ? await withCode(story, storiesIn(story), target?.props ?? [])
+          : {}),
         ...(Object.keys(wordSets).length ? { wordSets } : {}),
       };
       if (Object.keys(docs).length > 1)
@@ -372,7 +390,7 @@ export function buildDocs() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { output } = buildDocs();
+  const { output } = await buildDocs();
   for (const { out } of DOCS_BUILDS) {
     const dir = join(ROOT, out);
     mkdirSync(dir, { recursive: true });

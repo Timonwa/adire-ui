@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Progress bar — Storybook story",
   "description": "Optional: the ProgressBar story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/progress-bar",
     "@adire-ui/scales"

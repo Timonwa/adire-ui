@@ -50,6 +50,14 @@ Name stories in whole words without repeating the kind: `Sizes` and `Small`, not
 
 Give every story a `/** … */` doc comment that says what it shows and, where it helps, when to use it. Storybook shows it as the story's description. A `//` comment isn't picked up, and `stories.test.ts` fails on a story without a doc comment.
 
+## Remember that stories become example code
+
+`packages/registry/scripts/example-code.mjs` turns every variation story into the code an app would write, for the MCP server's `get_component`: the args become props, a `render` function becomes a component, and `args`, `play` and `fn()` are taken out. `packages/registry/tests/example-code.test.ts` compiles each one against the components.
+
+- **Write a `render` that reads well as an example.** Keep state only a behavior story needs out of the meta's `render`, or every example carries it.
+- **Import what you use.** `React.ComponentProps` works in a story but not in the example; import `ComponentProps`.
+- **When that test fails, simplify the story** rather than teach the converter one story's pattern.
+
 ## Hold state in controlled and overlay stories
 
 A spy doesn't update the arg it replaces, so a controlled component would never change. Hold the state in a named render function, `render: function Render(args) { … }`, and call both the spy and the setter:

@@ -55,12 +55,23 @@ const TONE_ORDER = AVATAR_TONES.filter(
 );
 
 /* Ported from @timonwa/app-utilities (string/get-initials-from-name): keep in step. */
-let graphemeSegmenter: Intl.Segmenter | undefined;
+interface GraphemeSegmenter {
+  segment: (value: string) => Iterable<{ segment: string }>;
+}
+let graphemeSegmenter: GraphemeSegmenter | undefined;
+
+/* Typed here, because an app whose tsconfig stops at ES2020 has no type for it. */
+const { Segmenter } = Intl as {
+  Segmenter?: new (
+    locale: undefined,
+    options: { granularity: "grapheme" },
+  ) => GraphemeSegmenter;
+};
 
 /* The first user-perceived character: an emoji or an accented letter stays whole. */
 function getFirstGrapheme(value: string): string {
-  if (typeof Intl.Segmenter !== "function") return [...value][0] ?? "";
-  graphemeSegmenter ??= new Intl.Segmenter(undefined, {
+  if (!Segmenter) return [...value][0] ?? "";
+  graphemeSegmenter ??= new Segmenter(undefined, {
     granularity: "grapheme",
   });
   for (const { segment } of graphemeSegmenter.segment(value)) return segment;

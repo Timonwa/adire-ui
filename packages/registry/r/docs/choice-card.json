@@ -114,36 +114,37 @@
       ]
     }
   ],
+  "setup": "import { ChoiceCard } from \"@/ui/base/choice-card\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction Truck() {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" />\n    </svg>\n  );\n}\n\nconst DELIVERY = [\n  {\n    value: \"pickup\",\n    label: \"Pick up at the stall\",\n    description: \"Free, from the Oje market\",\n  },\n  {\n    value: \"rider\",\n    label: \"Rider delivery\",\n    description: \"Same day in Ibadan, ₦2,000\",\n  },\n  { value: \"post\", label: \"Post\", description: \"Three to five days, ₦4,500\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "One checkbox card with a title and a line under it.",
-      "code": "{}"
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  description=\"Folded in kraft paper with a printed tag\"\n  onChange={() => {}}\n/>"
     },
     {
       "name": "RadioSet",
       "kind": "example",
       "description": "A set of radio cards sharing a `name` inside a fieldset, one chosen at first.",
-      "code": "{\n  render: (args) => (\n    <fieldset style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <legend style={{ marginBlockEnd: \"0.5rem\", fontWeight: 500 }}>\n        Delivery\n      </legend>\n      {DELIVERY.map((option) => (\n        <ChoiceCard\n          key={option.value}\n          {...args}\n          type=\"radio\"\n          name=\"delivery\"\n          value={option.value}\n          label={option.label}\n          description={option.description}\n          icon={<Truck />}\n          defaultChecked={option.value === \"rider\"}\n        />\n      ))}\n    </fieldset>\n  ),\n}"
+      "code": "<fieldset style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  <legend style={{ marginBlockEnd: \"0.5rem\", fontWeight: 500 }}>\n    Delivery\n  </legend>\n  {DELIVERY.map((option) => (\n    <ChoiceCard\n      key={option.value}\n      onChange={() => {}}\n      type=\"radio\"\n      name=\"delivery\"\n      value={option.value}\n      label={option.label}\n      description={option.description}\n      icon={<Truck />}\n      defaultChecked={option.value === \"rider\"}\n    />\n  ))}\n</fieldset>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone on a chosen card.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <ChoiceCard\n          key={tone}\n          {...args}\n          label={`Gift wrap, ${tone}`}\n          tone={tone}\n          defaultChecked\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <ChoiceCard\n      key={tone}\n      description=\"Folded in kraft paper with a printed tag\"\n      onChange={() => {}}\n      label={`Gift wrap, ${tone}`}\n      tone={tone}\n      defaultChecked\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <ChoiceCard\n          key={size}\n          {...args}\n          label={`Gift wrap, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <ChoiceCard\n      key={size}\n      description=\"Folded in kraft paper with a printed tag\"\n      onChange={() => {}}\n      label={`Gift wrap, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A card the reader can't choose.",
-      "code": "{\n  args: { disabled: true, description: \"Not available for indigo cloth\" },\n}"
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  description=\"Not available for indigo cloth\"\n  onChange={() => {}}\n  disabled\n/>"
     },
     {
       "name": "TheWholeCardChooses",

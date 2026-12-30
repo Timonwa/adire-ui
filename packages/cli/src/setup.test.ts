@@ -9,8 +9,8 @@ import {
   addCompilerOption,
   addPathsAlias,
   addToFrontmatter,
-  addTsconfigPaths,
   addVitePlugin,
+  addViteResolve,
   planSetup,
 } from "./setup.js";
 
@@ -39,22 +39,105 @@ describe("addVitePlugin", () => {
     );
     expect(edited).toContain(`import tailwindcss from "@tailwindcss/vite";`);
     expect(addVitePlugin(edited)).toBe(edited);
-    expect(addVitePlugin("export default {}")).toBeNull();
+  });
+
+  const wrap = (body: string) => `export default defineConfig(${body});\n`;
+
+  it("creates plugins in a config without any, in every shape init can read", () => {
+    const shapes = [
+      wrap("{}"),
+      "export default {};\n",
+      "module.exports = {};\n",
+      wrap("({ mode }) => ({})"),
+      wrap("async () => {\n  const a = 1;\n  return {};\n}"),
+    ];
+    for (const shape of shapes)
+      expect(addVitePlugin(shape), shape).toContain(
+        "plugins: [tailwindcss()],",
+      );
+    expect(addVitePlugin(wrap("{\n  server: { port: 3000 },\n}"))).toContain(
+      "{\n  plugins: [tailwindcss()],\n  server: { port: 3000 },\n}",
+    );
+  });
+
+  it("adds to the config's own plugins, never a nested list", () => {
+    const edited = addVitePlugin(
+      wrap(
+        "{\n  build: { rollupOptions: { plugins: [stats()] } },\n  plugins: [react()],\n}",
+      ),
+    );
+    expect(edited).toContain("rollupOptions: { plugins: [stats()] }");
+    expect(edited).toContain("\n  plugins: [react(), tailwindcss()],");
+  });
+
+  it("reads past brackets in strings, comments and regular expressions", () => {
+    const list = `react({ include: "[)", x: \`}\` }), /* ] */ y(/[)\\]/]/)`;
+    expect(addVitePlugin(wrap(`{ plugins: [${list}] }`))).toContain(
+      `plugins: [${list}, tailwindcss()]`,
+    );
+    expect(
+      addVitePlugin(
+        `// defineConfig({ plugins: [] })\n${wrap("{ plugins: [] }")}`,
+      ),
+    ).toContain("export default defineConfig({ plugins: [tailwindcss()] })");
+  });
+
+  it("puts the comma before a comment that ends the list", () => {
+    expect(
+      addVitePlugin(wrap("{\n  plugins: [\n    react() // fast\n  ],\n}")),
+    ).toContain("react(), // fast\n    tailwindcss(),\n  ]");
+  });
+
+  it("leaves a config it would have to guess at alone", () => {
+    const unsafe = [
+      wrap("{ plugins }"),
+      wrap("{ plugins: getPlugins() }"),
+      wrap("{ ...shared }"),
+      wrap("config"),
+      "export default config;\n",
+      wrap("() => {\n  if (a) return {};\n  return {};\n}"),
+      `${wrap("{}")}defineConfig({});\n`,
+    ];
+    for (const config of unsafe)
+      expect(addVitePlugin(config), config).toBeNull();
   });
 });
 
-describe("addTsconfigPaths", () => {
+describe("addViteResolve", () => {
   it("switches on Vite's tsconfig paths after the plugins list", () => {
     expect(
-      addTsconfigPaths(
+      addViteResolve(
         `export default defineConfig({\n  plugins: [react()],\n})\n`,
+        ["tsconfigPaths", "true"],
       ),
     ).toBe(
       `export default defineConfig({\n  plugins: [react()],\n  resolve: { tsconfigPaths: true },\n})\n`,
     );
-    expect(addTsconfigPaths(`defineConfig({\n  plugins: [react()]\n})`)).toBe(
+    expect(
+      addViteResolve(`defineConfig({\n  plugins: [react()]\n})`, [
+        "tsconfigPaths",
+        "true",
+      ]),
+    ).toBe(
       `defineConfig({\n  plugins: [react()],\n  resolve: { tsconfigPaths: true }\n})`,
     );
+  });
+
+  it("adds to the app's own resolve, and never a key it already sets", () => {
+    expect(
+      addViteResolve(
+        `defineConfig({\n  resolve: {\n    alias: { x: "/x" },\n  },\n})`,
+        ["tsconfigPaths", "true"],
+      ),
+    ).toBe(
+      `defineConfig({\n  resolve: {\n    tsconfigPaths: true,\n    alias: { x: "/x" },\n  },\n})`,
+    );
+    expect(
+      addViteResolve(`defineConfig({ resolve: { alias: aliases } })`, [
+        "alias",
+        "{}",
+      ]),
+    ).toBeNull();
   });
 });
 
@@ -92,12 +175,19 @@ describe("Astro edits", () => {
     expect(addAstroConfig(config, { react: true, tailwind: true })).toBe(
       `// @ts-check\nimport { defineConfig } from 'astro/config';\nimport react from '@astrojs/react';\nimport tailwindcss from '@tailwindcss/vite';\n\nexport default defineConfig({\n  integrations: [react()],\n  vite: {\n    plugins: [tailwindcss()],\n  },\n});\n`,
     );
-    expect(
-      addAstroConfig(`defineConfig({ integrations: [mdx()] })`, {
-        react: true,
-        tailwind: false,
-      }),
-    ).toBeNull();
+  });
+
+  it("adds to the integrations and vite settings an app already has, and leaves the rest alone", () => {
+    const both = { react: true, tailwind: true };
+    const edited = addAstroConfig(
+      `defineConfig({\n  integrations: [mdx()],\n  vite: { ssr: {} },\n})`,
+      both,
+    );
+    expect(edited).toContain("integrations: [mdx(), react()],");
+    expect(edited).toContain("vite: { plugins: [tailwindcss()], ssr: {} },");
+    expect(addAstroConfig("defineConfig(config)", both)).toBeNull();
+    expect(addAstroConfig("defineConfig({ vite })", both)).toBeNull();
+    expect(addAstroConfig("defineConfig({ integrations })", both)).toBeNull();
   });
 
   it("imports inside the frontmatter, creating it when missing", () => {
@@ -115,6 +205,9 @@ describe("Astro edits", () => {
     expect(addToFrontmatter(`<html></html>\n`, `import "../a.css";`)).toBe(
       `---\nimport "../a.css";\n---\n<html></html>\n`,
     );
+    /* The app may quote the same import its own way. */
+    const quoted = "---\nimport { A } from '@/a'\n---\n<html />\n";
+    expect(addToFrontmatter(quoted, `import { A } from "@/a";`)).toBe(quoted);
   });
 });
 
@@ -136,7 +229,8 @@ describe("planSetup", () => {
       tailwind: 4,
       sourceAlias: { prefix: "@/", dir: "src" },
       stylesheets: [join(dir, "src/index.css")],
-      dependencies: ["tailwindcss", "@tailwindcss/vite"],
+      dependencies: [],
+      devDependencies: ["tailwindcss", "@tailwindcss/vite"],
       manual: [],
     });
     const changed = Object.fromEntries(
@@ -180,7 +274,8 @@ describe("planSetup", () => {
         c.content,
       ]),
     );
-    expect(result.dependencies).toEqual([
+    expect(result.dependencies).toEqual([]);
+    expect(result.devDependencies).toEqual([
       "tailwindcss",
       "@tailwindcss/postcss",
       "postcss",
@@ -207,6 +302,13 @@ describe("planSetup", () => {
       hasReact: true,
       tailwind: 4,
       sourceAlias: { prefix: "@/", dir: "src" },
+      dependencies: ["@astrojs/react", "react", "react-dom"],
+      devDependencies: [
+        "@types/react",
+        "@types/react-dom",
+        "tailwindcss",
+        "@tailwindcss/vite",
+      ],
     });
     expect(pending.read(join(dir, "src/pages/index.astro"))).toBe(
       `---\nimport "../styles/global.css";\n---\n\n<html lang="en">\n\t<head></head>\n</html>\n`,
@@ -262,7 +364,7 @@ describe("planSetup", () => {
     const changed = changedFiles(dir, pending);
     expect(changed["src/styles.css"]).toBe(`@import "tailwindcss";\n`);
     expect(changed["src/routes/__root.tsx"]).toContain(
-      `import "../styles.css";`,
+      `import '../styles.css'\n`,
     );
     expect(changed["src/routes/__root.tsx"]).not.toContain(
       `import "./styles.css";`,
@@ -280,7 +382,7 @@ describe("planSetup", () => {
     const vitePending = new PendingFiles();
     planSetup(detectProject(vite), vitePending);
     expect(changedFiles(vite, vitePending)["src/main.tsx"]).toBe(
-      `import App from './App.tsx'\nimport "./index.css";\n`,
+      `import App from './App.tsx'\nimport './index.css'\n`,
     );
   });
 
@@ -294,5 +396,153 @@ describe("planSetup", () => {
     const pending = new PendingFiles();
     planSetup(detectProject(ready), pending);
     expect(pending.changes()).toEqual([]);
+  });
+
+  const setUp = (files: Record<string, string>) => {
+    const dir = makeProject(files);
+    const pending = new PendingFiles();
+    const result = planSetup(detectProject(dir), pending);
+    return { dir, result, changed: changedFiles(dir, pending) };
+  };
+  const manifest = (dependencies: Record<string, string>, more = {}) =>
+    JSON.stringify({ dependencies: { react: "19", ...dependencies }, ...more });
+  const paths = `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`;
+  const page = (entry: string) =>
+    `<html>\n  <head></head>\n  <body><script type="module" src="${entry}"></script></body>\n</html>\n`;
+  const viteConfig = `export default defineConfig({\n  plugins: [react()],\n});\n`;
+
+  it("follows index.html to a renamed Vite entry and the stylesheet it imports", () => {
+    const { changed, result } = setUp({
+      "package.json": manifest({ vite: "8" }),
+      "tsconfig.json": paths,
+      "vite.config.ts": viteConfig,
+      "index.html": page("/src/bootstrap.tsx"),
+      "src/bootstrap.tsx": `import "./theme.css";\n`,
+      "src/theme.css": "",
+    });
+    expect(result.manual).toEqual([]);
+    expect(changed["src/theme.css"]).toContain(`@import "tailwindcss";`);
+    expect(changed["src/index.css"]).toBeUndefined();
+  });
+
+  it("adds Tailwind CSS to the stylesheet of a Vite app with no index.html", () => {
+    const { changed } = setUp({
+      "package.json": manifest({ vite: "8" }),
+      "tsconfig.json": paths,
+      "vite.config.ts": viteConfig,
+      "src/index.css": "body {}\n",
+    });
+    expect(changed["src/index.css"]).toBe(
+      `@import "tailwindcss";\n\nbody {}\n`,
+    );
+  });
+
+  it("names the config it can't edit, or the one to create", () => {
+    const files = {
+      "package.json": manifest({ vite: "8" }),
+      "tsconfig.json": `{ "compilerOptions": {} }`,
+      "src/main.tsx": "",
+    };
+    const { result, changed } = setUp({
+      ...files,
+      "vite.config.mts": "export default config;\n",
+    });
+    expect(result.manual).toHaveLength(2);
+    for (const step of result.manual) expect(step).toContain("vite.config.mts");
+    expect(changed["vite.config.mts"]).toBeUndefined();
+    for (const step of setUp(files).result.manual)
+      expect(step).toContain("a vite.config.ts");
+  });
+
+  it("writes the alias itself for Vite before 8, which can't read tsconfig paths", () => {
+    const config = (vite: string, source = viteConfig) =>
+      setUp({
+        "package.json": manifest({ vite }),
+        "tsconfig.json": `{ "compilerOptions": {} }`,
+        "vite.config.ts": source,
+        "src/main.tsx": "",
+      });
+    expect(config("^7.1.0").changed["vite.config.ts"]).toContain(
+      `resolve: { alias: { "@": "/src" } },`,
+    );
+    expect(config("^8.0.0").changed["vite.config.ts"]).toContain(
+      "resolve: { tsconfigPaths: true },",
+    );
+    const own = config(
+      "^7.1.0",
+      "export default { plugins: [], resolve: { alias } };\n",
+    );
+    expect(own.result.manual).toEqual([
+      expect.stringContaining(`resolve: { alias: { "@": "/src" } }`),
+    ]);
+  });
+
+  it("creates a Next.js stylesheet beside the layout or pages that import it", () => {
+    const next = {
+      "package.json": manifest({ next: "16" }),
+      "tsconfig.json": paths,
+    };
+    const src = setUp({ ...next, "src/app/layout.tsx": "<html />\n" }).changed;
+    expect(src["src/app/globals.css"]).toBe(`@import "tailwindcss";\n`);
+    expect(src["src/app/layout.tsx"]).toContain(`import "./globals.css";`);
+
+    const pages = setUp({ ...next, "src/pages/_app.tsx": "" }).changed;
+    expect(pages["src/styles/globals.css"]).toBe(`@import "tailwindcss";\n`);
+    expect(pages["src/pages/_app.tsx"]).toContain(
+      `import "../styles/globals.css";`,
+    );
+    expect(Object.keys(pages).join()).not.toContain("app/globals.css");
+
+    const groups = setUp({
+      ...next,
+      "app/(a)/layout.tsx": "<html />\n",
+      "app/(b)/layout.tsx": "<html />\n",
+    }).changed;
+    expect(groups["app/(a)/layout.tsx"]).toContain(`"../globals.css"`);
+    expect(groups["app/(b)/layout.tsx"]).toContain(`"../globals.css"`);
+  });
+
+  it("never writes a second PostCSS config, and names the one to change", () => {
+    const next = (files: Record<string, string>, more = {}) =>
+      setUp({
+        "package.json": manifest({ next: "16" }, more),
+        "tsconfig.json": paths,
+        "src/app/layout.tsx": "<html />\n",
+        ...files,
+      });
+    for (const file of ["postcss.config.js", ".postcssrc.json"]) {
+      const { result, changed } = next({ [file]: "{}" });
+      expect(changed["postcss.config.mjs"]).toBeUndefined();
+      expect(result.manual).toEqual([
+        expect.stringContaining(`the PostCSS plugins in ${file}`),
+      ]);
+    }
+    expect(next({}, { postcss: { plugins: {} } }).result.manual).toEqual([
+      expect.stringContaining("the PostCSS plugins in package.json"),
+    ]);
+    expect(
+      next({ "postcss.config.js": `"@tailwindcss/postcss"` }).result.manual,
+    ).toEqual([]);
+  });
+
+  it("imports the stylesheet in a React Router root.jsx", () => {
+    const { changed } = setUp({
+      "package.json": manifest({ "@react-router/dev": "8", vite: "8" }),
+      "tsconfig.json": paths,
+      "vite.config.ts": viteConfig,
+      "app/root.jsx": "<html />\n",
+    });
+    expect(changed["app/root.jsx"]).toContain(`import "./app.css";`);
+  });
+
+  it("stops an Astro app whose config it can't edit, with the command to run", () => {
+    const { result, changed } = setUp({
+      "package.json": JSON.stringify({ dependencies: { astro: "7" } }),
+      "astro.config.mjs": "export default defineConfig(config);\n",
+      "tsconfig.json": paths,
+    });
+    expect(result.blocked).toContain("astro.config.mjs");
+    expect(result.blocked).toContain("npx astro add react tailwind");
+    expect(changed["astro.config.mjs"]).toBeUndefined();
   });
 });

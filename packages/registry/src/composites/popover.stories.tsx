@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Popover, POPOVER_RADII } from "@/ui/composites/popover";
@@ -729,6 +729,23 @@ export const InitialFocusWins: Story = {
     await expect(
       canvas.getByRole("textbox", { name: "Author" }),
     ).not.toHaveFocus();
+  },
+};
+
+/** A trigger that isn't an element can't open the panel, so the console says so while you develop. */
+export const TextTriggerWarns: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { trigger: "Actions" },
+  beforeEach: () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mockRestore();
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("Popover: `trigger` must be an element"),
+      ),
+    );
   },
 };
 

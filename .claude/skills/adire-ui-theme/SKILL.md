@@ -22,7 +22,7 @@ Use this skill when you change how Adire UI looks: a value in a style, a theme's
 
 - Edit `styles/`, `themes/` and `packages/cli/src/colors.ts`. Never edit `src/css/themes/`, `tokens/` or `src/css/theme-variables.json`: `pnpm build` writes them (AGENTS.md, Never).
 - **Every theme's values come from its preset, never from hand edits.** `packages/cli/src/custom-theme.test.ts` rebuilds each shipped theme from `default.css` and the preset in its header, and fails on any difference. Write a theme file from its preset, as Write a theme file from its preset describes.
-- The token files in `tokens/` follow the stable W3C design token format (2025.10): structured color, dimension and duration values, not CSS strings.
+- The token files in `tokens/` follow the stable W3C design token format (2025.10): structured color, dimension and duration values, not CSS strings. A value the format holds only part of, such as a `clamp()` size or `em` letter spacing, keeps its CSS in `$extensions`.
 - Color roles are generated: `generateColors` in `colors.ts` writes every ramp and every color role in every mode. Everything else in a theme, such as shadows, comments and the `@theme inline` block, is a copy of `themes/default.css`.
 - **Name tokens so they never collide with Tailwind CSS's own names.** A token or utility named like one of Tailwind CSS's palettes or utilities replaces it in every app, which is why the gray ramp is `base`, not `neutral`. A font-size token never shares a name with a color token, because Tailwind CSS builds `text-<name>` from both and the color wins (`packages/registry/tests/classes.test.ts`).
 - When you add a custom utility, register it in `packages/registry/src/lib/cn.ts` so `cn()` merges it by its kind.
@@ -86,7 +86,7 @@ A theme file is what the theme builder's code writes from a preset. Get it from 
    ```bash
    pnpm --filter adire-ui exec vitest run src/custom-theme.test.ts
    pnpm --filter adire-ui-registry exec vitest run tests/themes.test.ts tests/tokens.test.ts tests/registry.test.ts
-   pnpm check:theme && pnpm check:contrast && pnpm check:css
+   pnpm check:theme && pnpm check:css
    ```
 
 3. Run the stories in the passes the change touches, such as `pnpm test:passes dark contrast contrast-dark compact`.

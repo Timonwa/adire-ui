@@ -139,48 +139,49 @@
       ]
     }
   ],
+  "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A number between 1 and 40, with buttons that step it down and up.",
-      "code": "{}"
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  min={1}\n  max={40}\n  locale=\"en-US\"\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "Currency",
       "kind": "example",
       "description": "A price in naira, shown with its currency sign and grouped digits.",
-      "code": "{\n  args: {\n    label: \"Price per yard\",\n    defaultValue: 12500,\n    min: 0,\n    max: undefined,\n    step: 500,\n    formatOptions: { style: \"currency\", currency: \"NGN\" },\n  },\n}"
+      "code": "<NumberInput\n  label=\"Price per yard\"\n  defaultValue={12500}\n  min={0}\n  step={500}\n  locale=\"en-US\"\n  onValueChange={() => {}}\n  formatOptions={{ style: \"currency\", currency: \"NGN\" }}\n/>"
     },
     {
       "name": "InAnotherLocale",
       "kind": "example",
       "description": "A number in German, where the comma is the decimal mark and the dot groups thousands.",
-      "code": "{\n  args: {\n    label: \"Länge in Metern\",\n    locale: \"de-DE\",\n    defaultValue: 1500.5,\n    min: undefined,\n    max: undefined,\n    step: 0.5,\n  },\n}"
+      "code": "<NumberInput\n  label=\"Länge in Metern\"\n  defaultValue={1500.5}\n  step={0.5}\n  locale=\"de-DE\"\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the field.",
-      "code": "{\n  args: {\n    description: \"Up to 40 yards per order.\",\n    error: \"Order at least one yard.\",\n  },\n}"
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  min={1}\n  max={40}\n  locale=\"en-US\"\n  onValueChange={() => {}}\n  description=\"Up to 40 yards per order.\"\n  error=\"Order at least one yard.\"\n/>"
     },
     {
       "name": "WithoutStepButtons",
       "kind": "example",
       "description": "The field alone, changed by typing and the arrow keys.",
-      "code": "{\n  args: { hideStepButtons: true },\n}"
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  min={1}\n  max={40}\n  locale=\"en-US\"\n  onValueChange={() => {}}\n  hideStepButtons\n/>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <NumberInput\n          key={size}\n          {...args}\n          label={`Yards of cloth, ${size}`}\n          size={size}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NumberInput\n      key={size}\n      defaultValue={4}\n      min={1}\n      max={40}\n      locale=\"en-US\"\n      onValueChange={() => {}}\n      label={`Yards of cloth, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A field the reader can't change.",
-      "code": "{\n  args: { disabled: true },\n}"
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  min={1}\n  max={40}\n  locale=\"en-US\"\n  onValueChange={() => {}}\n  disabled\n/>"
     },
     {
       "name": "KeysStepTheNumber",

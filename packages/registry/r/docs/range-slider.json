@@ -212,78 +212,79 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Swatches\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Drag a thumb or type a bound; the two stay in step, and the group reads as one field.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"group\", { name: \"Swatches\" })).toBeVisible();\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Swatches minimum\" }),\n    ).toHaveAttribute(\"aria-valuetext\", \"20\");\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[20, 60]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  initial={[20, 60]}\n/>"
     },
     {
       "name": "TrackOnly",
       "kind": "example",
       "description": "Without the typed fields: the compact form for a filter rail.",
-      "code": "{\n  args: { hideFields: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.queryByRole(\"textbox\")).not.toBeInTheDocument();\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[20, 60]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields\n  initial={[20, 60]}\n/>"
     },
     {
       "name": "FullSpan",
       "kind": "example",
       "description": "The whole span selected, the state a filter opens in.",
-      "code": "{\n  args: { value: [0, 100] },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[0, 100]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  initial={[0, 100]}\n/>"
     },
     {
       "name": "Money",
       "kind": "example",
       "description": "Money, stored in minor units: the summary and screen readers get the formatted amount, the typed fields work in the major unit, and a currency sign sits in each field.",
-      "code": "{\n  args: {\n    label: \"Price\",\n    min: 0,\n    max: 10_000_000,\n    step: 50_000,\n    value: [500_000, 2_500_000],\n    formatValue: (kobo: number) => NAIRA.format(kobo / 100),\n    formatFieldValue: (kobo: number) => String(kobo / 100),\n    parseFieldValue: (text: string) => {\n      const naira = Number(text.replace(/[^\\d.]/g, \"\"));\n      return text.trim() === \"\" || Number.isNaN(naira)\n        ? null\n        : Math.round(naira * 100);\n    },\n    fieldStart: <span>₦</span>,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Price minimum\" }),\n    ).toHaveAttribute(\"aria-valuetext\", \"₦5,000.00\");\n    await expect(canvas.getByRole(\"textbox\", { name: \"Minimum\" })).toHaveValue(\n      \"5000\",\n    );\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Price\"\n  min={0}\n  max={10_000_000}\n  step={50_000}\n  value={[500_000, 2_500_000]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  formatValue={(kobo: number) => NAIRA.format(kobo / 100)}\n  formatFieldValue={(kobo: number) => String(kobo / 100)}\n  parseFieldValue={(text: string) => {\n    const naira = Number(text.replace(/[^\\d.]/g, \"\"));\n    return text.trim() === \"\" || Number.isNaN(naira)\n      ? null\n      : Math.round(naira * 100);\n  }}\n  fieldStart={<span>₦</span>}\n  initial={[500_000, 2_500_000]}\n/>"
     },
     {
       "name": "WithUnit",
       "kind": "example",
       "description": "A unit after the number instead of a sign before it. `formatValue` carries it into the summary and each thumb's value text, so a screen reader hears \"5 km\", not \"5\".",
-      "code": "{\n  args: {\n    label: \"Distance\",\n    min: 0,\n    max: 50,\n    value: [5, 20],\n    formatValue: (km: number) => `${km} km`,\n    fieldEnd: <span>km</span>,\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Distance\"\n  min={0}\n  max={50}\n  step={1}\n  value={[5, 20]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  formatValue={(km: number) => `${km} km`}\n  fieldEnd={<span>km</span>}\n  initial={[5, 20]}\n/>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the fill and thumbs can take.",
-      "code": "{\n  args: { hideFields: true },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {TONES.map((tone) => (\n        <ControlledRange\n          {...args}\n          key={tone}\n          tone={tone}\n          label={`Swatches (${tone})`}\n          initial={args.value}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TONES.map((tone) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      step={1}\n      value={[20, 60]}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      size=\"md\"\n      hideFields\n      key={tone}\n      tone={tone}\n      label={`Swatches (${tone})`}\n      initial={[20, 60]}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Track height, thumb size and the fields step together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"2rem\" }}>\n      {SIZES.map((size) => (\n        <ControlledRange\n          {...args}\n          key={size}\n          size={size}\n          label={`Swatches (${size})`}\n          initial={args.value}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      step={1}\n      value={[20, 60]}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      tone=\"primary\"\n      hideFields={false}\n      key={size}\n      size={size}\n      label={`Swatches (${size})`}\n      initial={[20, 60]}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Uncontrolled",
       "kind": "example",
       "description": "Uncontrolled: RangeSlider keeps the range itself, starting from `defaultValue`.",
-      "code": "{\n  render: (args) => (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label={args.label}\n        min={0}\n        max={100}\n        defaultValue={[30, 70]}\n        onValueChange={args.onValueChange}\n      />\n    </div>\n  ),\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const minimum = canvas.getByRole(\"slider\", { name: \"Swatches minimum\" });\n    await expect(minimum).toHaveAttribute(\"aria-valuenow\", \"30\");\n    minimum.focus();\n    await userEvent.keyboard(\"{PageUp}\");\n    await expect(minimum).toHaveAttribute(\"aria-valuenow\", \"40\");\n    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);\n  },\n}"
+      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Swatches\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
     },
     {
       "name": "KeepsAGap",
       "kind": "example",
       "description": "The thumbs stay ten steps apart, so the range never closes up.",
-      "code": "{\n  args: { minStepsBetweenThumbs: 10 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const minimum = canvas.getByRole(\"slider\", { name: \"Swatches minimum\" });\n    minimum.focus();\n    await userEvent.keyboard(\"{End}\");\n    /* End stops ten steps short of the maximum thumb at 60. */\n    await expect(minimum).toHaveAttribute(\"aria-valuenow\", \"50\");\n    await expect(minimum).toHaveAttribute(\"aria-valuemax\", \"50\");\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[20, 60]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  minStepsBetweenThumbs={10}\n  initial={[20, 60]}\n/>"
     },
     {
       "name": "NarrowSpan",
       "kind": "example",
       "description": "A span narrower than one still spreads its thumbs across the track.",
-      "code": "{\n  args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const minimum = canvas.getByRole(\"slider\", { name: \"Swatches minimum\" });\n    const maximum = canvas.getByRole(\"slider\", { name: \"Swatches maximum\" });\n    await expect(minimum.style.insetInlineStart).toBe(\"20%\");\n    await expect(maximum.style.insetInlineStart).toBe(\"80%\");\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={0.5}\n  step={0.05}\n  value={[0.1, 0.4]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields\n  initial={[0.1, 0.4]}\n/>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Guidance and a group-level error, wired through the fieldset.",
-      "code": "{\n  args: {\n    description: \"Palettes with this many swatches are shown.\",\n    error: \"Choose a range that includes at least one palette.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Described, not live: Fieldset's errors dropped role=\"alert\" (#142). */\n    await expect(canvas.queryByRole(\"alert\")).toBeNull();\n    await expect(canvas.getByRole(\"group\")).toHaveAccessibleDescription(\n      /at least one palette/,\n    );\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[20, 60]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  description=\"Palettes with this many swatches are shown.\"\n  error=\"Choose a range that includes at least one palette.\"\n  initial={[20, 60]}\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Nothing moves and nothing takes focus.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"slider\", { name: \"Swatches minimum\" }),\n    ).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(\n      canvas.getByRole(\"textbox\", { name: \"Minimum\" }),\n    ).toBeDisabled();\n  },\n}"
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  step={1}\n  value={[20, 60]}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  size=\"md\"\n  tone=\"primary\"\n  hideFields={false}\n  disabled\n  initial={[20, 60]}\n/>"
     },
     {
       "name": "OperatesByKeyboard",

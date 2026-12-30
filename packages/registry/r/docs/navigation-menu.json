@@ -46,12 +46,13 @@
       ]
     }
   ],
+  "setup": "import {\n  NavigationMenu,\n  type NavigationMenuItem,\n} from \"@/ui/composites/navigation-menu\";\n\nconst ITEMS: NavigationMenuItem[] = [\n  { id: \"home\", label: \"Home\", href: \"#\" },\n  {\n    id: \"cloth\",\n    label: \"Cloth\",\n    links: [\n      {\n        label: \"Indigo cloth\",\n        href: \"#indigo\",\n        description: \"Dyed in Abeokuta\",\n      },\n      { label: \"Kola cloth\", href: \"#kola\" },\n      { label: \"Starch resist\", href: \"#starch\" },\n    ],\n  },\n  {\n    id: \"dyers\",\n    label: \"Dyers\",\n    links: [\n      { label: \"Meet the dyers\", href: \"#meet\" },\n      { label: \"Visit a workshop\", href: \"#visit\" },\n    ],\n  },\n  { id: \"journal\", label: \"Journal\", href: \"#journal\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A site header: links of their own, and groups whose buttons show a panel of links.",
-      "code": "{}"
+      "code": "<NavigationMenu items={ITEMS} currentHref=\"#kola\" />"
     },
     {
       "name": "ButtonOpensThePanel",

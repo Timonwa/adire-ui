@@ -139,72 +139,73 @@
       ]
     }
   ],
+  "setup": "import { Avatar } from \"@/ui/base/avatar\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "With no image, the name becomes an initials chip in a tone derived from it.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const avatar = canvas.getByRole(\"img\", { name: \"Ada Lovelace\" });\n    /* First + last word initials — middle names never leak in. */\n    await expect(avatar).toHaveTextContent(\"AL\");\n  },\n}"
+      "code": "<Avatar name=\"Ada Lovelace\" />"
     },
     {
       "name": "WithImage",
       "kind": "example",
       "description": "A real portrait wins over the initials.",
-      "code": "{\n  args: {\n    src: PORTRAIT,\n    name: \"Ada Lovelace\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByAltText(\"Ada Lovelace\")).toBeVisible();\n  },\n}"
+      "code": "<Avatar name=\"Ada Lovelace\" src={PORTRAIT} />"
     },
     {
       "name": "NoNameSilhouette",
       "kind": "example",
       "description": "Without a name there is nothing to abbreviate, so a silhouette stands in.",
-      "code": "{\n  args: { name: undefined },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"img\", { name: \"Avatar\" })).toBeVisible();\n  },\n}"
+      "code": "<Avatar />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size on the ladder, which is also every avatar diameter.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Avatar {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Avatar name=\"Ada Lovelace\" key={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "AutoTones",
       "kind": "example",
       "description": "With tone=\"auto\" the chip color is derived from the name, so the same person keeps the same color everywhere without anyone storing one.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {[\n        \"Ada Lovelace\",\n        \"Grace Hopper\",\n        \"Alan Turing\",\n        \"Katherine Johnson\",\n        \"Tim Berners-Lee\",\n        \"Margaret Hamilton\",\n      ].map((name) => (\n        <Avatar {...args} key={name} name={name} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Ada Lovelace\",\n    \"Grace Hopper\",\n    \"Alan Turing\",\n    \"Katherine Johnson\",\n    \"Tim Berners-Lee\",\n    \"Margaret Hamilton\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The seven explicit tones (auto derives one of these from the name).",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {TONES.map((tone) => (\n        <Avatar {...args} key={tone} tone={tone} name={tone} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <Avatar key={tone} tone={tone} name={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Every corner the radius axis can take.",
-      "code": "{\n  args: { size: \"xl\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Avatar {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Avatar name=\"Ada Lovelace\" size=\"xl\" key={radius} radius={radius} />\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each variant, with the same tone: a fill, a tint or an outline.",
-      "code": "{\n  args: { tone: \"primary\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <Avatar {...args} key={variant} variant={variant} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Avatar\n      name=\"Ada Lovelace\"\n      tone=\"primary\"\n      key={variant}\n      variant={variant}\n    />\n  ))}\n</div>"
     },
     {
       "name": "CustomFallback",
       "kind": "example",
       "description": "Your own fallback, such as a dyer's icon, in place of the initials.",
-      "code": "{\n  args: {\n    fallback: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n        className=\"size-1/2\"\n      >\n        <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n      </svg>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const avatar = canvas.getByRole(\"img\", { name: \"Ada Lovelace\" });\n    await expect(avatar.querySelector(\"svg\")).not.toBeNull();\n    await expect(avatar).not.toHaveTextContent(\"AL\");\n  },\n}"
+      "code": "<Avatar\n  name=\"Ada Lovelace\"\n  fallback={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n      className=\"size-1/2\"\n    >\n      <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "AllowedTones",
       "kind": "example",
       "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones.",
-      "code": "{\n  args: { allowedTones: [\"primary\", \"secondary\"] },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {[\"Ada Lovelace\", \"Grace Hopper\", \"Alan Turing\", \"Mary Jackson\"].map(\n        (name) => (\n          <Avatar {...args} key={name} name={name} />\n        ),\n      )}\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Every avatar paints a brand tint, not a status color. */\n    for (const avatar of canvas.getAllByRole(\"img\")) {\n      await expect(avatar.className).toMatch(/bg-(accent|secondary)-soft/);\n    }\n  },\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Ada Lovelace\", \"Grace Hopper\", \"Alan Turing\", \"Mary Jackson\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
     },
     {
       "name": "AsALink",
       "kind": "example",
       "description": "With `href`, the avatar is a link, such as to the person's profile page.",
-      "code": "{\n  args: { href: \"/dyers/ada\", name: \"Ada Lovelace\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Ada Lovelace\" });\n    await expect(link).toHaveAttribute(\"href\", \"/dyers/ada\");\n    await expect(link).toHaveTextContent(\"AL\");\n    /* A link, not an image inside one. */\n    await expect(canvas.queryByRole(\"img\")).toBeNull();\n  },\n}"
+      "code": "<Avatar name=\"Ada Lovelace\" href=\"/dyers/ada\" />"
     },
     {
       "name": "BrokenImageFallsBack",

@@ -1,7 +1,21 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import type { Framework, ProjectInfo, SourceAlias } from "./detect.js";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, join, sep } from "node:path";
+import {
+  addListEntry,
+  addNestedListEntry,
+  addObjectEntry,
+  findConfigObject,
+} from "./config-object.js";
+import {
+  type Framework,
+  type ProjectInfo,
+  type SourceAlias,
+  detectVite,
+  findFiles,
+  importsTailwind,
+} from "./detect.js";
 import type { FileChange } from "./install.js";
+import { addImport } from "./imports.js";
 import { toCssPath } from "./stylesheet.js";
 
 /** Files edited in memory before anything is written, so later steps see earlier ones. */
@@ -30,6 +44,8 @@ export class PendingFiles {
 export interface SetupResult {
   /** npm packages the setup needs in the app. */
   dependencies: string[];
+  /** The ones only the build uses: Tailwind CSS, its plugins and types. */
+  devDependencies: string[];
   /** Tailwind CSS's major version once set up. */
   tailwind: number | null;
   sourceAlias: SourceAlias | null;
@@ -37,6 +53,8 @@ export interface SetupResult {
   stylesheets: string[];
   /** Steps the setup couldn't do safely, for the user. */
   manual: string[];
+  /** Why init has to stop here, with what to run first. */
+  blocked?: string;
   hasReact: boolean;
 }
 
@@ -49,40 +67,142 @@ const VITE_CONFIGS = [
 ];
 const TAILWIND_IMPORT = `@import "tailwindcss";`;
 
-/* Where each framework's starter imports its stylesheet from, and where a new one goes. */
-const STYLESHEET_HOSTS: Partial<
-  Record<Framework, { files: string[]; fallback: string }>
-> = {
-  vite: { files: ["src/main.tsx", "src/main.jsx"], fallback: "src/index.css" },
-  "react-router": { files: ["app/root.tsx"], fallback: "app/app.css" },
-  "tanstack-start": {
-    files: ["src/routes/__root.tsx"],
-    fallback: "src/styles.css",
-  },
-  next: {
-    files: ["src/app/layout.tsx", "app/layout.tsx"],
-    fallback: "app/globals.css",
-  },
-};
+/* What Next.js reads its PostCSS plugins from; a second file beside one of these would be ignored, or replace it. */
+const POSTCSS_CONFIG =
+  /^(?:postcss\.config\.(?:[cm]?[jt]s|json)|\.postcssrc(?:\.\w+)?)$/;
+
+type ReadFile = (path: string) => string | null;
+
+const isPage = (name: string) => /^layout\.[jt]sx?$/.test(name);
+
+/** Every App Router layout that renders <html>: the root one, or one per locale or route group. */
+export function findNextLayouts(dir: string, read: ReadFile): string[] {
+  return ["src/app", "app"]
+    .flatMap((folder) => findFiles(join(dir, folder), isPage))
+    .filter((path) => /<html\b/.test(read(path) ?? ""));
+}
+
+/** Every Astro layout or page that holds <head>: where the stylesheet and ThemeModeScript are imported. */
+export function findAstroHosts(dir: string, read: ReadFile): string[] {
+  return findFiles(join(dir, "src"), (name) => name.endsWith(".astro")).filter(
+    (path) => /<head(\s[^>]*)?>/i.test(read(path) ?? ""),
+  );
+}
+
+/** The first of the paths, without their extension, that exists as a component file. */
+export function findSource(
+  dir: string,
+  names: string[],
+  read: ReadFile,
+): string | null {
+  return (
+    names
+      .flatMap((name) =>
+        [".tsx", ".jsx", ".ts", ".js"].map((extension) =>
+          join(dir, `${name}${extension}`),
+        ),
+      )
+      .find((path) => read(path) !== null) ?? null
+  );
+}
+
+/* The module index.html loads, whatever its name; Vite's starter calls it src/main.tsx. */
+function findViteEntry(dir: string, read: ReadFile): string | null {
+  const html = read(join(dir, "index.html")) ?? "";
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
+    const src = /\bsrc\s*=\s*["']([^"':?]+)/i.exec(tag)?.[1];
+    if (!src || !/\btype\s*=\s*["']module["']/i.test(tag)) continue;
+    const path = join(dir, src);
+    if (read(path) !== null) return path;
+  }
+  return findSource(dir, ["src/main"], read);
+}
+
+/* The files that load the app's stylesheet in each framework, and where a new stylesheet goes. */
+function findStylesheetHosts(
+  dir: string,
+  framework: Framework,
+  read: ReadFile,
+): { hosts: string[]; fallback: string } | null {
+  const only = (host: string | null) => (host ? [host] : []);
+  switch (framework) {
+    case "vite": {
+      const host = findViteEntry(dir, read);
+      return {
+        hosts: only(host),
+        fallback: host
+          ? join(host, "../index.css")
+          : join(dir, "src/index.css"),
+      };
+    }
+    case "react-router":
+      return {
+        hosts: only(findSource(dir, ["app/root"], read)),
+        fallback: join(dir, "app/app.css"),
+      };
+    case "tanstack-start": {
+      const host = findSource(
+        dir,
+        ["src/routes/__root", "app/routes/__root"],
+        read,
+      );
+      return {
+        hosts: only(host),
+        fallback: host
+          ? join(host, "../../styles.css")
+          : join(dir, "src/styles.css"),
+      };
+    }
+    case "next": {
+      const layout = findSource(dir, ["src/app/layout", "app/layout"], read);
+      const layouts = layout ? [layout] : findNextLayouts(dir, read);
+      const [first] = layouts;
+      if (first) {
+        const app = first.slice(0, first.lastIndexOf(`${sep}app${sep}`));
+        return { hosts: layouts, fallback: join(app, "app/globals.css") };
+      }
+      const page = findSource(dir, ["src/pages/_app", "pages/_app"], read);
+      const isInSrc = existsSync(join(dir, "src"));
+      return {
+        hosts: only(page),
+        fallback: page
+          ? join(page, "../../styles/globals.css")
+          : join(dir, isInSrc ? "src" : "", "app/globals.css"),
+      };
+    }
+    default:
+      return null;
+  }
+}
 
 /**
  * Fills in what a fresh starter lacks for Adire UI: Tailwind CSS v4 (with the framework's
  * plugin and a stylesheet importing it) and an "@/" alias. Writes into `pending`;
- * a monorepo is left as it is, since its Tailwind CSS lives in the shared package.
+ * a monorepo with a shared UI package is left as it is, since its Tailwind CSS lives there.
  */
 export function planSetup(
   project: ProjectInfo,
   pending: PendingFiles,
+  /** Whether --ui-package names the package Adire UI goes in. */
+  hasUiPackage = false,
 ): SetupResult {
   const result: SetupResult = {
     dependencies: [],
+    devDependencies: [],
     tailwind: project.tailwind,
     sourceAlias: project.sourceAlias,
     stylesheets: project.stylesheets,
     manual: [],
     hasReact: project.hasReact,
   };
-  if (project.workspace) return result;
+  const { workspace } = project;
+  if (
+    workspace &&
+    (hasUiPackage ||
+      workspace.role !== "app" ||
+      workspace.uiCandidates.length > 0)
+  )
+    return result;
   const dir = project.dir;
   const isViteBased = VITE_BASED.includes(project.framework);
   const viteConfig = isViteBased
@@ -102,22 +222,27 @@ export function planSetup(
       if (viteConfig && edited !== null) pending.write(viteConfig, edited);
       else
         result.manual.push(
-          `Add Tailwind CSS's Vite plugin to your Vite config: import tailwindcss from "@tailwindcss/vite", then tailwindcss() in plugins.`,
+          `Add Tailwind CSS's plugin to ${viteConfig ? basename(viteConfig) : "a vite.config.ts"}: import tailwindcss from "@tailwindcss/vite", then put tailwindcss() in plugins.`,
         );
-      result.dependencies.push("tailwindcss", "@tailwindcss/vite");
+      result.devDependencies.push("tailwindcss", "@tailwindcss/vite");
     } else {
-      const config = join(dir, "postcss.config.mjs");
-      if (pending.read(config) === null) {
+      const config = readdirSync(dir).find((name) => POSTCSS_CONFIG.test(name));
+      const manifest = pending.read(join(dir, "package.json")) ?? "";
+      const current =
+        config ?? (/"postcss"\s*:\s*\{/.test(manifest) ? "package.json" : null);
+      if (current === null) {
         pending.write(
-          config,
+          join(dir, "postcss.config.mjs"),
           `export default {\n  plugins: {\n    "@tailwindcss/postcss": {},\n  },\n};\n`,
         );
-      } else {
+      } else if (
+        !pending.read(join(dir, current))?.includes("@tailwindcss/postcss")
+      ) {
         result.manual.push(
-          `Add "@tailwindcss/postcss": {} to the plugins in postcss.config.mjs.`,
+          `Add Tailwind CSS to the PostCSS plugins in ${current}: "@tailwindcss/postcss": {}. Without it, nothing is styled.`,
         );
       }
-      result.dependencies.push(
+      result.devDependencies.push(
         "tailwindcss",
         "@tailwindcss/postcss",
         "postcss",
@@ -144,20 +269,39 @@ export function planSetup(
     if (tsconfig && edited !== null) {
       pending.write(tsconfig, edited);
       result.sourceAlias = { prefix: "@/", dir: srcDir };
-      /* Vite resolves imports itself; this makes it read the alias from tsconfig. */
-      if (isViteBased) {
-        const source = viteConfig ? pending.read(viteConfig) : null;
-        const withPaths = source === null ? null : addTsconfigPaths(source);
-        if (viteConfig && withPaths !== null)
-          pending.write(viteConfig, withPaths);
-        else
-          result.manual.push(
-            "Set resolve: { tsconfigPaths: true } in your Vite config so it reads the @/ alias.",
-          );
-      }
+      if (isViteBased)
+        addViteAlias(dir, srcDir, viteConfig, project, pending, result);
     }
   }
   return result;
+}
+
+/* Vite resolves imports itself, so it needs telling about the alias: from version 8 it can read it from tsconfig. */
+function addViteAlias(
+  dir: string,
+  srcDir: string,
+  viteConfig: string | undefined,
+  project: ProjectInfo,
+  pending: PendingFiles,
+  result: SetupResult,
+): void {
+  const source = viteConfig ? pending.read(viteConfig) : null;
+  const readsTsconfig = (detectVite(dir, project.workspace?.root) ?? 8) >= 8;
+  /* Told already: by either way of reading tsconfig, or an "@" of its own. */
+  if (source && /tsconfigPaths|tsconfig-paths|["']@["']\s*[:,]/.test(source))
+    return;
+  const entry: [string, string] = readsTsconfig
+    ? ["tsconfigPaths", "true"]
+    : ["alias", `{ "@": "/${srcDir}" }`];
+  const edited =
+    source === null || (!readsTsconfig && srcDir === "")
+      ? null
+      : addViteResolve(source, entry);
+  if (viteConfig && edited !== null) pending.write(viteConfig, edited);
+  else
+    result.manual.push(
+      `Tell Vite about the @/ import alias in ${viteConfig ? basename(viteConfig) : "a vite.config.ts"}: ${readsTsconfig || srcDir ? `resolve: { ${entry[0]}: ${entry[1]} }` : `in resolve.alias, "@" is the project's folder`}.`,
+    );
 }
 
 /* The app's stylesheet gets Tailwind CSS's import at the top; without one, a new stylesheet is created and imported. */
@@ -165,100 +309,59 @@ function addTailwindStylesheet(
   project: ProjectInfo,
   pending: PendingFiles,
 ): string | null {
-  const host = STYLESHEET_HOSTS[project.framework];
-  if (!host) return null;
-  const file = host.files
-    .map((path) => join(project.dir, path))
-    .find((path) => pending.read(path) !== null);
-  const source = file ? (pending.read(file) ?? "") : null;
-  /* A side-effect import, or a default or named one with a query, as TanStack Start's `import appCss from "../styles.css?url"`. */
-  const imported = source?.match(
-    /^import\s+(?:[^"';]+?\s+from\s+)?["'](\.\.?\/[^"'?]+\.css)(?:\?[^"']*)?["'];?/m,
-  )?.[1];
-  if (file && imported) {
-    const stylesheet = join(file, "..", imported);
-    const css = pending.read(stylesheet);
-    if (css !== null) {
-      if (!/@import\s+["']tailwindcss["']/.test(css))
-        pending.write(stylesheet, `${TAILWIND_IMPORT}\n\n${css}`);
+  const found = findStylesheetHosts(project.dir, project.framework, (path) =>
+    pending.read(path),
+  );
+  if (!found) return null;
+  const { hosts, fallback } = found;
+  for (const file of hosts) {
+    /* A side-effect import, or a default or named one with a query, as TanStack Start's `import appCss from "../styles.css?url"`. */
+    const imported = (pending.read(file) ?? "").match(
+      /^import\s+(?:[^"';]+?\s+from\s+)?["'](\.\.?\/[^"'?]+\.css)(?:\?[^"']*)?["'];?/m,
+    )?.[1];
+    const stylesheet = imported ? join(file, "..", imported) : null;
+    if (stylesheet && pending.read(stylesheet) !== null) {
+      addTailwindImport(stylesheet, pending);
       return stylesheet;
     }
   }
-  const stylesheet = join(project.dir, host.fallback);
-  if (pending.read(stylesheet) === null)
-    pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);
-  if (file && source !== null) {
-    const importLine = `import "${toCssPath(file, stylesheet)}";`;
-    pending.write(file, insertAfterImports(source, importLine));
+  addTailwindImport(fallback, pending);
+  for (const file of hosts) {
+    const importLine = `import "${toCssPath(file, fallback)}";`;
+    pending.write(file, addImport(pending.read(file) ?? "", importLine));
   }
-  return stylesheet;
+  return fallback;
 }
 
-/** Adds a line after a file's last import, or at the top when it has none. */
-export function insertAfterImports(source: string, line: string): string {
-  const imports = [
-    ...source.matchAll(/^import\s[\s\S]*?["'][^"']+["'];?[ \t]*$/gm),
-  ];
-  const last = imports.at(-1);
-  if (!last) return `${line}\n${source}`;
-  const end = last.index + last[0].length;
-  return `${source.slice(0, end)}\n${line}${source.slice(end)}`;
+function addTailwindImport(stylesheet: string, pending: PendingFiles): void {
+  const css = pending.read(stylesheet);
+  if (css === null) pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);
+  else if (!importsTailwind(css))
+    pending.write(stylesheet, `${TAILWIND_IMPORT}\n\n${css}`);
 }
 
-/* The index of the bracket that closes the one at `open`. */
-function findClosing(source: string, open: number): number {
-  let depth = 0;
-  for (let index = open; index < source.length; index++) {
-    const char = source[index];
-    if (char === "[" || char === "{" || char === "(") depth++;
-    else if (char === "]" || char === "}" || char === ")") {
-      depth--;
-      if (depth === 0) return index;
-    }
-  }
-  return -1;
-}
-
-/** Imports Tailwind CSS's Vite plugin and adds it to `plugins`; null when there's no plugins list to extend. */
+/** Imports Tailwind CSS's Vite plugin and adds it to the config's own `plugins`; null when the config isn't an object init can read. */
 export function addVitePlugin(source: string): string | null {
   if (source.includes("@tailwindcss/vite")) return source;
-  const plugins = /plugins\s*:\s*\[/.exec(source);
-  if (!plugins) return null;
-  const open = plugins.index + plugins[0].length - 1;
-  const close = findClosing(source, open);
-  if (close === -1) return null;
-  const inner = source.slice(open + 1, close);
-  let list: string;
-  if (inner.includes("\n")) {
-    const indent = inner.match(/\n([ \t]+)\S/)?.[1] ?? "    ";
-    const trimmed = inner.replace(/\s*$/, "");
-    const comma = trimmed.endsWith(",") || trimmed === "" ? "" : ",";
-    list = `${trimmed}${comma}\n${indent}tailwindcss(),${inner.slice(trimmed.length)}`;
-  } else {
-    list =
-      inner.trim() === ""
-        ? "tailwindcss()"
-        : `${inner.replace(/,?\s*$/, "")}, tailwindcss()`;
-  }
-  const edited = `${source.slice(0, open + 1)}${list}${source.slice(close)}`;
-  const quote = /from\s+'/.test(source) ? "'" : '"';
-  const semi = /from\s+["'][^"']+["'];/.test(source) ? ";" : "";
-  return insertAfterImports(
-    edited,
-    `import tailwindcss from ${quote}@tailwindcss/vite${quote}${semi}`,
+  const open = findConfigObject(source);
+  const edited =
+    open === null
+      ? null
+      : addListEntry(source, open, "plugins", "tailwindcss()");
+  return (
+    edited && addImport(edited, `import tailwindcss from "@tailwindcss/vite";`)
   );
 }
 
-/** Adds resolve.tsconfigPaths after the plugins list; null without one to follow. */
-export function addTsconfigPaths(source: string): string | null {
-  if (/tsconfigPaths/.test(source)) return source;
-  const plugins = /^([ \t]*)plugins\s*:\s*\[/m.exec(source);
-  if (!plugins) return null;
-  const open = plugins.index + plugins[0].length - 1;
-  const close = findClosing(source, open);
-  if (close === -1) return null;
-  /* Any comma that followed the plugins list now follows the new property instead. */
-  return `${source.slice(0, close + 1)},\n${plugins[1]}resolve: { tsconfigPaths: true }${source.slice(close + 1)}`;
+/** Adds an entry to the config's `resolve`; null when the config isn't an object init can read, or sets the entry already. */
+export function addViteResolve(
+  source: string,
+  entry: [key: string, value: string],
+): string | null {
+  const open = findConfigObject(source);
+  return open === null
+    ? null
+    : addObjectEntry(source, open, "resolve", entry, "plugins");
 }
 
 /** Adds a paths entry to compilerOptions in a tsconfig (comments and all); null without compilerOptions. */
@@ -301,65 +404,46 @@ export function addCompilerOption(
 
 /** Adds an import inside an .astro file's frontmatter, creating the frontmatter when there is none. */
 export function addToFrontmatter(source: string, line: string): string {
-  if (source.includes(line)) return source;
+  /* Matched by what it imports, since the file may quote it its own way. */
+  const specifier = /["']([^"']+)["']/.exec(line)?.[1] ?? line;
+  if (source.includes(`"${specifier}"`) || source.includes(`'${specifier}'`))
+    return source;
   const open = source.match(/^---\r?\n/);
   if (!open) return `---\n${line}\n---\n${source}`;
   const close = source.indexOf("\n---", open[0].length - 1);
   if (close === -1) return `---\n${line}\n---\n${source}`;
   const body = source.slice(open[0].length, close + 1);
-  const withLine =
-    body.trim() === "" ? `${line}\n` : insertAfterImports(body, line);
+  const withLine = body.trim() === "" ? `${line}\n` : addImport(body, line);
   return `${source.slice(0, open[0].length)}${withLine}${source.slice(close + 1)}`;
 }
 
-/** Adds React's integration and Tailwind CSS's Vite plugin to astro.config; null when its shape isn't the starter's. */
+/** Adds React's integration and Tailwind CSS's Vite plugin to astro.config; null when it isn't an object init can read. */
 export function addAstroConfig(
   source: string,
   { react, tailwind }: { react: boolean; tailwind: boolean },
 ): string | null {
-  const config = /defineConfig\(\s*\{/.exec(source);
-  if (!config) return null;
-  const open = config.index + config[0].length - 1;
-  const close = findClosing(source, open);
-  if (close === -1) return null;
-  if (
-    (react && /integrations\s*:/.test(source)) ||
-    (tailwind && /\bvite\s*:/.test(source))
-  )
-    return null;
-  const lines = [
-    ...(react ? ["integrations: [react()],"] : []),
-    ...(tailwind ? ["vite: {", "\tplugins: [tailwindcss()],", "},"] : []),
-  ];
-  if (lines.length === 0) return source;
-  const inner = source.slice(open + 1, close);
-  const indent = inner.match(/\n([ \t]+)\S/)?.[1] ?? "  ";
-  const step = indent.includes("\t") ? "\t" : indent;
-  const block = lines
-    .map((line) => `${indent}${line.replace("\t", step)}`)
-    .join("\n");
-  const body = inner.trim() === "" ? `\n${block}\n` : `\n${block}${inner}`;
-  let edited = `${source.slice(0, open + 1)}${body}${source.slice(close)}`;
-  const quote = /from\s+'/.test(source) ? "'" : '"';
-  const semi = /from\s+["'][^"']+["'];/.test(source) ? ";" : "";
-  if (react)
-    edited = insertAfterImports(
-      edited,
-      `import react from ${quote}@astrojs/react${quote}${semi}`,
-    );
+  let edited: string | null = source;
+  /* Each is added first in the config, so the last one added comes first. */
+  if (tailwind) {
+    const open = findConfigObject(edited);
+    edited =
+      open === null
+        ? null
+        : addNestedListEntry(edited, open, "vite", "plugins", "tailwindcss()");
+  }
+  if (react && edited !== null) {
+    const open = findConfigObject(edited);
+    edited =
+      open === null
+        ? null
+        : addListEntry(edited, open, "integrations", "react()");
+  }
+  if (edited === null) return null;
+  if (react) edited = addImport(edited, `import react from "@astrojs/react";`);
   if (tailwind)
-    edited = insertAfterImports(
-      edited,
-      `import tailwindcss from ${quote}@tailwindcss/vite${quote}${semi}`,
-    );
+    edited = addImport(edited, `import tailwindcss from "@tailwindcss/vite";`);
   return edited;
 }
-
-/* Astro's page or layout that holds <head>: where the stylesheet and ThemeModeScript are imported. */
-export const ASTRO_HOSTS = [
-  "src/layouts/Layout.astro",
-  "src/pages/index.astro",
-];
 
 function setUpAstro(
   project: ProjectInfo,
@@ -382,21 +466,18 @@ function setUpAstro(
       })
     : null;
   if (!configPath || edited === null) {
-    result.manual.push(
-      `Run npx astro add${needsReact ? " react" : ""}${needsTailwind ? " tailwind" : ""}, then adire-ui init again.`,
-    );
+    const missing = [
+      ...(needsReact ? ["React"] : []),
+      ...(needsTailwind ? ["Tailwind CSS"] : []),
+    ];
+    result.blocked = `Adire UI needs ${missing.join(" and ")} in your Astro app, and init can't add ${missing.length > 1 ? "them" : "it"} to ${configPath ? `${basename(configPath)} safely: its settings aren't one plain object` : "an app with no astro.config file"}. Run this first, then init again: npx astro add${needsReact ? " react" : ""}${needsTailwind ? " tailwind" : ""}`;
     return;
   }
   pending.write(configPath, edited);
 
   if (needsReact) {
-    result.dependencies.push(
-      "@astrojs/react",
-      "react",
-      "react-dom",
-      "@types/react",
-      "@types/react-dom",
-    );
+    result.dependencies.push("@astrojs/react", "react", "react-dom");
+    result.devDependencies.push("@types/react", "@types/react-dom");
     const tsconfig = join(dir, "tsconfig.json");
     let text = pending.read(tsconfig);
     if (text !== null) {
@@ -406,24 +487,19 @@ function setUpAstro(
     }
   }
   if (needsTailwind) {
-    result.dependencies.push("tailwindcss", "@tailwindcss/vite");
+    result.devDependencies.push("tailwindcss", "@tailwindcss/vite");
     const stylesheet = join(dir, "src/styles/global.css");
     if (pending.read(stylesheet) === null)
       pending.write(stylesheet, `${TAILWIND_IMPORT}\n`);
-    const host = ASTRO_HOSTS.map((path) => join(dir, path)).find(
-      (path) => pending.read(path) !== null,
-    );
-    if (host) {
-      const relativePath = toCssPath(host, stylesheet);
+    /* With no <head> to work from, init says at the end that nothing loads it. */
+    for (const host of findAstroHosts(dir, (path) => pending.read(path)))
       pending.write(
         host,
-        addToFrontmatter(pending.read(host) ?? "", `import "${relativePath}";`),
+        addToFrontmatter(
+          pending.read(host) ?? "",
+          `import "${toCssPath(host, stylesheet)}";`,
+        ),
       );
-    } else {
-      result.manual.push(
-        `Import src/styles/global.css in the layout or page that holds <head>.`,
-      );
-    }
     result.tailwind = 4;
     result.stylesheets = [stylesheet];
   }

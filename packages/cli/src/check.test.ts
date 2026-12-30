@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,6 +34,7 @@ function makeIo() {
     select: async () => {
       throw new Error("no questions in check");
     },
+    pickMany: async () => null,
     confirm: async () => false,
   };
   return { io, logs };
@@ -42,8 +49,6 @@ const COLORS = [
   "--subtle",
   "--link",
   "--link-hover",
-  "--link-secondary",
-  "--link-secondary-hover",
   "--nav-item",
   "--nav-item-hover",
   "--nav-item-current",
@@ -155,23 +160,73 @@ function theme(overrides: Record<string, string> = {}): string {
         ? "#000000"
         : "#000000");
   const block = COLORS.map((name) => `\t${name}: ${value(name)};`).join("\n");
-  return `:root {\n${block}\n}\n[data-mode="dark"] {\n${block}\n}\n@theme inline {\n\t--color-bg: var(--bg);\n}\n`;
+  return `:root {\n${block}\n}\n[data-mode="dark"] {\n${block}\n}\n@media (prefers-color-scheme: dark) {\n:root:not([data-mode="light"]) {\n${block}\n}\n}\n@theme inline {\n\t--color-bg: var(--bg);\n}\n`;
 }
 
 describe("findThemeProblems", () => {
+  const dark = `[data-mode="dark"] { --bg: #000; }\n`;
+  const system = `@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --bg: #000; } }\n`;
+  const inline = "@theme inline { --color-bg: var(--bg); }\n";
+  const required = { light: ["--bg", "--text"], dark: ["--bg"] };
+
   it("finds a variable left out, one read but never declared, and a missing block", () => {
     const css = `:root { --bg: #fff; --x: var(--typo); }\n`;
-    expect(findThemeProblems(css, ["--bg", "--text"])).toEqual([
+    expect(findThemeProblems(css, required)).toEqual([
       "--text is not declared",
-      "reads --typo, which nothing declares",
       'no [data-mode="dark"] block',
+      "no @media (prefers-color-scheme: dark) block",
       "no @theme inline block",
+      "reads --typo, which nothing declares",
     ]);
   });
 
   it("accepts variables the app declares itself, and the font variables the app sets", () => {
-    const css = `:root { --a: var(--brand); --f: var(--font-family); }\n[data-mode="dark"] {}\n@theme inline {}\n`;
-    expect(findThemeProblems(css, [], new Set(["--brand"]))).toEqual([]);
+    const css = `:root { --a: var(--brand); --f: var(--font-family); }\n${dark}${system}${inline}`;
+    expect(
+      findThemeProblems(
+        css,
+        { light: [], dark: [] },
+        new Set(["--brand", "--bg"]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("finds a variable left out of one mode only", () => {
+    const light = ":root { --bg: #fff; --text: #000; }\n";
+    const whole = `${light}${dark}${system}${inline}`;
+    expect(findThemeProblems(whole, required)).toEqual([]);
+
+    expect(
+      findThemeProblems(whole.replace("--bg: #fff;", ""), required),
+    ).toEqual(["--bg is not declared for light mode"]);
+    expect(
+      findThemeProblems(
+        `${light}[data-mode="dark"] {}\n${system}${inline}`,
+        required,
+      ),
+    ).toEqual(['--bg is not declared in [data-mode="dark"]']);
+    /* The system copy also needs what the dark block adds beyond Adire UI's list. */
+    expect(
+      findThemeProblems(
+        whole.replace("--bg: #000; }", "--bg: #000; --text: #fff; }"),
+        required,
+      ),
+    ).toEqual([
+      "--text is not declared in @media (prefers-color-scheme: dark)",
+    ]);
+  });
+
+  it("compares the two dark blocks of high contrast, when a theme has them", () => {
+    const whole = `:root { --bg: #fff; --text: #000; }\n${dark}${system}${inline}`;
+    const more = `@media (prefers-contrast: more) { :root { --text: #000; } [data-mode="dark"] { --text: #fff; } }\n`;
+    const copy = (body: string) =>
+      `@media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { ${body} } }\n`;
+    expect(
+      findThemeProblems(`${whole}${more}${copy("--text: #fff;")}`, required),
+    ).toEqual([]);
+    expect(findThemeProblems(`${whole}${more}${copy("")}`, required)).toEqual([
+      "--text is not declared in @media (prefers-contrast: more) and (prefers-color-scheme: dark)",
+    ]);
   });
 });
 
@@ -242,8 +297,8 @@ describe("warnContrast", () => {
     const { io, logs } = makeIo();
     warnContrast(join(dir, "themes/weak.css"), io);
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toContain("Contrast warning");
-    expect(logs[0]).toContain("The theme is installed and works");
+    expect(logs[0]).toContain("color pairs in weak.css are below WCAG AA");
+    expect(logs[0]).toContain("npx adire-ui theme check weak");
     expect(logs[0]).toContain("weak/light muted text: 1.92 < 4.5");
   });
 
@@ -269,10 +324,10 @@ describe("runCheck", () => {
       }),
       "src/app/globals.css": `@import "tailwindcss";\n@import "./adire-ui/index.css";\n@import "./overrides.css";\n`,
       "src/app/overrides.css": ":root { --brand: #000; }\n",
-      "src/app/adire-ui/theme-variables.json": JSON.stringify([
-        "--bg",
-        "--text",
-      ]),
+      "src/app/adire-ui/theme-variables.json": JSON.stringify({
+        light: ["--bg", "--text"],
+        dark: ["--bg"],
+      }),
       "src/app/adire-ui/themes/mine.css": themeCss,
     });
 
@@ -298,47 +353,138 @@ describe("runCheck", () => {
       ":root { --muted: #bbbbbb; }\n",
     );
     const { io, logs } = makeIo();
-    expect(await runCheck({ cwd: dir, kind: "contrast" }, io)).toBe(1);
+    expect(await runCheck({ cwd: dir }, io)).toBe(1);
     expect(logs).toContain("FAIL mine/light muted text: 1.92 < 4.5");
+    expect(logs.at(-1)).toBe(
+      "src/app/overrides.css sets --muted over your theme's. Remove it, or change the colors there.",
+    );
+    expect(logs.join("\n")).not.toContain("in the theme file");
 
     const alone = makeIo();
     expect(
       await runCheck(
         {
           cwd: dir,
-          kind: "contrast",
-          paths: ["src/app/adire-ui/themes/mine.css"],
+          themes: ["src/app/adire-ui/themes/mine.css"],
         },
         alone.io,
       ),
     ).toBe(0);
   });
 
-  it("fails with the reason, and checks only what was asked", async () => {
-    const dir = project(":root { --bg: #fff; }\n");
-    const { io, logs } = makeIo();
-    expect(await runCheck({ cwd: dir, kind: "theme" }, io)).toBe(1);
-    expect(logs).toContain("FAIL mine: --text is not declared");
-    expect(logs.some((line) => line.includes("contrast"))).toBe(false);
+  it("reads an app's rules without a last semicolon, and its dark media query as dark", async () => {
+    const dir = project(theme());
+    const overrides = join(dir, "src/app/overrides.css");
+    writeFileSync(overrides, ":root{--muted:#bbbbbb}");
+    const short = makeIo();
+    expect(await runCheck({ cwd: dir }, short.io)).toBe(1);
+    expect(short.logs).toContain("FAIL mine/light muted text: 1.92 < 4.5");
+
+    writeFileSync(
+      overrides,
+      "@media (prefers-color-scheme: dark) { :root { --muted: #bbbbbb; } }\n.card { color: red; }\n:root { --brand: #000; }\n",
+    );
+    const media = makeIo();
+    expect(await runCheck({ cwd: dir }, media.io)).toBe(1);
+    const failures = media.logs.filter((line) => line.startsWith("FAIL"));
+    expect(failures.length).toBeGreaterThan(0);
+    expect(failures.every((line) => line.includes("/dark "))).toBe(true);
   });
 
-  it("explains what's missing without adire-ui.json or theme-variables.json", async () => {
-    const bare = makeIo();
-    expect(await runCheck({ cwd: write({}) }, bare.io)).toBe(1);
-    expect(bare.logs[0]).toContain("Run npx adire-ui init first");
+  it("blames the theme when it fails without the app's CSS too", async () => {
+    const dir = project(theme({ "--muted": "#bbbbbb" }));
+    writeFileSync(
+      join(dir, "src/app/overrides.css"),
+      ":root { --text: #000000; }\n",
+    );
+    const { io, logs } = makeIo();
+    expect(await runCheck({ cwd: dir }, io)).toBe(1);
+    expect(logs.at(-1)).toContain("Change its colors in the theme file.");
+    expect(logs.join("\n")).not.toContain("overrides.css sets");
+  });
 
-    const dir = write({ "themes/x.css": theme() });
-    const noList = makeIo();
+  it("fails with the reason, and says where to copy the line from", async () => {
+    const dir = project(theme().replace(/--text: #000000;/g, ""));
+    const { io, logs } = makeIo();
+    expect(await runCheck({ cwd: dir }, io)).toBe(1);
+    expect(logs).toContain("FAIL mine: --text is not declared");
+    expect(logs.join("\n")).toContain("same block of the default theme");
+  });
+
+  it("checks one theme by its name, with the app's stylesheets on top", async () => {
+    const dir = project(theme({ "--muted": "#bbbbbb" }));
+    writeFileSync(
+      join(dir, "src/app/adire-ui/themes/river.css"),
+      theme({ "--heading": "var(--brand)" }),
+    );
+    const { io, logs } = makeIo();
+    expect(await runCheck({ cwd: dir, themes: ["river"] }, io)).toBe(0);
+    expect(logs).toEqual([
+      "river: every variable declared",
+      "river: contrast passes WCAG AA, light and dark",
+    ]);
+    /* Negative check: without a name, the weak theme is checked too. */
+    expect(await runCheck({ cwd: dir }, makeIo().io)).toBe(1);
+
+    const unknown = makeIo();
+    expect(await runCheck({ cwd: dir, themes: ["rust"] }, unknown.io)).toBe(1);
+    expect(unknown.logs).toEqual([
+      'You have no theme called "rust". Yours: mine, river.',
+    ]);
+  });
+
+  it("checks a file outside the app's themes against the app's list, or the registry's", async () => {
+    const dir = project(theme());
+    const file = write({
+      "loose.css": theme().replaceAll("--text: #000000;", ""),
+      "whole.css": theme(),
+    });
+    const inApp = makeIo();
+    await runCheck({ cwd: dir, themes: [join(file, "loose.css")] }, inApp.io);
+    expect(inApp.logs[0]).toBe("FAIL loose: --text is not declared");
+
+    /* A registry whose list has one more variable, so its use shows. */
+    const registry = write({
+      "css.json": JSON.stringify({
+        name: "css",
+        type: "registry:item",
+        files: [
+          {
+            path: "src/css/theme-variables.json",
+            type: "registry:file",
+            content: JSON.stringify({
+              light: ["--bg", "--only-here"],
+              dark: [],
+            }),
+          },
+        ],
+      }),
+    });
+    const noApp = makeIo();
     expect(
       await runCheck(
-        { cwd: dir, kind: "theme", paths: ["themes/x.css"] },
-        noList.io,
+        { cwd: file, themes: ["./whole.css"], registry },
+        noApp.io,
       ),
     ).toBe(1);
-    expect(noList.logs[0]).toContain("theme-variables.json is missing");
+    expect(noApp.logs[0]).toBe("FAIL whole: --only-here is not declared");
   });
 
-  it("tells the user to reinstall an item that exists and ships theme-variables.json", async () => {
+  it("explains what's missing", async () => {
+    const bare = write({});
+    for (const themes of [undefined, ["river"]]) {
+      const { io, logs } = makeIo();
+      expect(
+        await runCheck({ cwd: bare, ...(themes ? { themes } : {}) }, io),
+      ).toBe(1);
+      expect(logs[0]).toContain("Run npx adire-ui init first");
+    }
+    const { io, logs } = makeIo();
+    expect(await runCheck({ cwd: bare, themes: ["nope.css"] }, io)).toBe(1);
+    expect(logs).toEqual(["nope.css doesn't exist."]);
+  });
+
+  it("names the item that puts a missing or unreadable variable list back", async () => {
     const manifest = JSON.parse(
       readFileSync(
         join(import.meta.dirname, "../../registry/registry.json"),
@@ -353,19 +499,17 @@ describe("runCheck", () => {
             file.path.endsWith("/theme-variables.json"),
           ),
       );
-
-    const { io, logs } = makeIo();
-    await runCheck(
-      {
-        cwd: write({ "themes/x.css": theme() }),
-        kind: "theme",
-        paths: ["themes/x.css"],
-      },
-      io,
-    );
-    const named = /npx adire-ui add (\S+) --overwrite/.exec(logs[0] ?? "")?.[1];
-    expect(named).toBeDefined();
-    expect(ships(named)).toBe(true);
+    const dir = project(theme());
+    const list = join(dir, "src/app/adire-ui/theme-variables.json");
+    for (const spoil of [() => writeFileSync(list, "[]"), () => rmSync(list)]) {
+      spoil();
+      const { io, logs } = makeIo();
+      expect(await runCheck({ cwd: dir }, io)).toBe(1);
+      const named = /npx adire-ui update (\S+) --overwrite/.exec(
+        logs[0] ?? "",
+      )?.[1];
+      expect(ships(named)).toBe(true);
+    }
     // A name the manifest lacks fails the same check.
     expect(ships("styles")).toBe(false);
   });

@@ -95,48 +95,49 @@
       ]
     }
   ],
+  "setup": "import { type ComponentProps, useState } from \"react\";\nimport { ChoiceSwitch } from \"@/ui/base/choice-switch\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst BILLING: [\n  { value: string; label: string },\n  { value: string; label: string },\n] = [\n  { value: \"grid\", label: \"Grid\" },\n  { value: \"list\", label: \"List\" },\n];\n\nfunction BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {\n  const [period, setPeriod] = useState(\"grid\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <ChoiceSwitch\n        label=\"View\"\n        options={BILLING}\n        value={period}\n        onValueChange={setPeriod}\n        {...props}\n      />\n      <output>Selected: {period}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Click either label or the track: all three choose an option.",
-      "code": "{\n  render: (args) => <BillingDemo tone={args.tone} size={args.size} />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"List\"));\n    await expect(canvas.getByText(\"Selected: list\")).toBeVisible();\n    await userEvent.click(canvas.getByText(\"Grid\"));\n    await expect(canvas.getByText(\"Selected: grid\")).toBeVisible();\n  },\n}"
+      "code": "<BillingDemo tone={\"primary\"} size={\"md\"} />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The tone paints the selected half only; the unselected half stays neutral so the choice reads at a glance.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {TONES.map((tone) => (\n        <ChoiceSwitch\n          {...args}\n          key={tone}\n          tone={tone}\n          value=\"list\"\n          label={`${tone} billing period`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ChoiceSwitch\n      options={BILLING}\n      onValueChange={() => {}}\n      key={tone}\n      tone={tone}\n      value=\"list\"\n      label={`${tone} billing period`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Both halves scale as one control, which keeps the switch from splitting into two buttons.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      {SIZES.map((size) => (\n        <ChoiceSwitch\n          {...args}\n          key={size}\n          size={size}\n          value=\"list\"\n          label={`${size} billing period`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ChoiceSwitch\n      options={BILLING}\n      onValueChange={() => {}}\n      key={size}\n      size={size}\n      value=\"list\"\n      label={`${size} billing period`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Neither half can be chosen, and both stay announced so the current one is still readable.",
-      "code": "{\n  args: { disabled: true, value: \"list\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    for (const radio of canvas.getAllByRole(\"radio\")) {\n      await expect(radio).toBeDisabled();\n    }\n  },\n}"
+      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  disabled\n  value=\"list\"\n/>"
     },
     {
       "name": "Uncontrolled",
       "kind": "example",
       "description": "No state of your own: the switch keeps its choice, starting from `defaultValue`.",
-      "code": "{\n  args: { defaultValue: \"list\" },\n}"
+      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  defaultValue=\"list\"\n/>"
     },
     {
       "name": "OneOptionDisabled",
       "kind": "example",
       "description": "One option unavailable while the other stays open, such as a view a plan doesn't include.",
-      "code": "{\n  args: {\n    options: [\n      { value: \"grid\", label: \"Grid\" },\n      { value: \"list\", label: \"List\", disabled: true },\n    ],\n  },\n}"
+      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\" },\n    { value: \"list\", label: \"List\", disabled: true },\n  ]}\n  onValueChange={() => {}}\n/>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A choice the reader can see but not change.",
-      "code": "{\n  args: { readOnly: true, defaultValue: \"list\" },\n}"
+      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  readOnly\n  defaultValue=\"list\"\n/>"
     },
     {
       "name": "AnnouncedAsARadioGroup",

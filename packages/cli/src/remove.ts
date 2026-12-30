@@ -1,16 +1,12 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, hashContent, readConfig } from "./config.js";
 import { applyWrites, configChange } from "./init.js";
+import { findImporters, MODE_ITEM } from "./install.js";
 import type { Io } from "./prompt.js";
-import {
-  chooseRegistry,
-  type FetchedItem,
-  RegistryError,
-  fetchItem,
-  recordedName,
-} from "./registry.js";
+import { chooseRegistry, fetchItems, recordedName } from "./registry.js";
 import { compareItem } from "./status.js";
 
 export interface RemoveOptions {
@@ -19,12 +15,25 @@ export interface RemoveOptions {
   registry?: string;
   yes?: boolean;
   dryRun?: boolean;
+  /** With `yes`: delete the files you edited too. */
+  deleteEdited?: boolean;
 }
 
-class RemoveError extends Error {}
+class RemoveError extends UserError {}
 
-/* Styles and themes are Adire UI's setup, not components; removing them would break every component. */
-const SETUP = new Set(["css"]);
+/* The item init puts in a server-rendered app's root layout. */
+const MODE_SCRIPT = "theme-mode-script";
+
+/* The stylesheets, the theme files and the mode script: every component reads them. */
+function isSetup(name: string, config: AdireUiConfig): boolean {
+  if (name === "css" || name === MODE_ITEM) return true;
+  if (!name.startsWith("theme-")) return false;
+  const files = Object.keys(config.installed[name]?.files ?? {});
+  /* theme-mode-toggle and its like share the prefix; an item recorded with no files is told by name. */
+  return files.length > 0
+    ? files.some((path) => path.startsWith(`${config.css}/themes/`))
+    : !name.startsWith("theme-mode-");
+}
 
 /**
  * Removes items and the files adire-ui.json records for them, so an item the registry has
@@ -39,7 +48,7 @@ export async function runRemove(
   try {
     return await remove(options, io);
   } catch (error) {
-    if (error instanceof RemoveError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }
@@ -61,31 +70,25 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     );
   }
   const registry = await chooseRegistry(
-    options.registry ?? process.env.ADIRE_UI_REGISTRY ?? config.registry,
+    options.registry,
     options.cwd,
     (message) => io.log(message),
+    { registry: config.registry, root },
   );
 
   const removing = new Set(options.items.map(recordedName));
   for (const name of removing) {
     if (!(name in config.installed))
       throw new RemoveError(`${name} isn't installed.`);
-    if (SETUP.has(name) || name.startsWith("theme-")) {
+    if (isSetup(name, config)) {
       throw new RemoveError(
-        `${name} is part of Adire UI's setup, not a component; switch themes with npx adire-ui theme instead.`,
+        `${name} can't be removed: it's part of Adire UI's setup.`,
       );
     }
   }
 
   /* Every installed item the registry still has, fetched once, to know what each one needs. */
-  const fetched = new Map<string, FetchedItem>();
-  for (const name of Object.keys(config.installed)) {
-    try {
-      fetched.set(name, await fetchItem(registry, name));
-    } catch (error) {
-      if (!(error instanceof RegistryError)) throw error;
-    }
-  }
+  const fetched = await fetchItems(registry, Object.keys(config.installed));
   const keeping = Object.keys(config.installed).filter(
     (name) => !removing.has(name),
   );
@@ -123,23 +126,63 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
   const keptFiles = new Set(
     keeping.flatMap((name) => Object.keys(filesOf(name))),
   );
-  const deletable: { path: string; edited: boolean }[] = [];
+  const deletable: { path: string; item: string; edited: boolean }[] = [];
+  const gone: string[] = [];
   for (const name of removing) {
-    for (const [path, hash] of Object.entries(filesOf(name))) {
+    const files = Object.entries(filesOf(name));
+    if (files.every(([path]) => !existsSync(join(root, path)))) gone.push(name);
+    for (const [path, hash] of files) {
       const full = join(root, path);
       if (keptFiles.has(path) || !existsSync(full)) continue;
       deletable.push({
         path,
+        item: name,
         edited: hashContent(readFileSync(full, "utf8")) !== hash,
       });
     }
   }
   const edited = deletable.filter((file) => file.edited);
 
-  io.log(
-    `Delete:\n${deletable.map((file) => `  ${file.path}${file.edited ? " (edited by you)" : ""}`).join("\n") || "  nothing: every file is still needed"}`,
+  const importers = findImporters(
+    deletable.map(({ path }) => ({ path: join(root, path), target: path })),
+    root,
+    config,
+    new Map(),
   );
+  const importersOf = (path: string) => importers.get(join(root, path)) ?? [];
+  const layouts = deletable
+    .filter((file) => file.item === MODE_SCRIPT)
+    .flatMap((file) => importersOf(file.path));
+  if (layouts.length > 0) {
+    throw new RemoveError(
+      `${MODE_SCRIPT} can't be removed: ${layouts.join(", ")} uses it to set light or dark mode before the page shows.`,
+    );
+  }
+
+  if (deletable.length > 0) {
+    io.log(
+      `Delete:\n${deletable.map((file) => `  ${file.path}${file.edited ? " (edited by you)" : ""}`).join("\n")}`,
+    );
+  }
+  if (gone.length > 0) {
+    io.log(
+      `Already deleted: ${gone.join(", ")}. This takes ${gone.length === 1 ? "it" : "them"} out of adire-ui.json.`,
+    );
+  } else if (deletable.length === 0) {
+    io.log("Nothing to delete: other items still need these files.");
+  }
+  const broken = deletable.filter((file) => importersOf(file.path).length > 0);
+  if (broken.length > 0) {
+    io.log(
+      `Still imported, so remove these imports too:\n${broken.map((file) => `  ${file.path}: ${importersOf(file.path).join(", ")}`).join("\n")}`,
+    );
+  }
   if (options.dryRun) return 0;
+  if (options.yes && edited.length > 0 && !options.deleteEdited) {
+    throw new RemoveError(
+      "Nothing was deleted, because some of these files have your edits. To delete them too, add --delete-edited.",
+    );
+  }
   if (!options.yes) {
     if (!io.interactive)
       throw new RemoveError(
@@ -148,7 +191,9 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
     const question =
       edited.length > 0
         ? `${edited.length} of these files have your edits. Delete them anyway?`
-        : "Delete these files?";
+        : deletable.length > 0
+          ? "Delete these files?"
+          : "Update adire-ui.json?";
     if (!(await io.confirm(question, edited.length === 0))) return 1;
   }
 

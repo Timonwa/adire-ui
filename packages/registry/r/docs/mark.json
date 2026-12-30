@@ -29,18 +29,19 @@
       ]
     }
   ],
+  "setup": "import { MARK_TONES, Mark } from \"@/ui/base/mark\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The words that matched a search, highlighted in a result.",
-      "code": "{\n  render: (args) => (\n    <p>\n      Adire cloth dyed in <Mark {...args} /> with a cassava starch pattern.\n    </p>\n  ),\n}"
+      "code": "<p>\n  Adire cloth dyed in <Mark>indigo</Mark> with a cassava starch pattern.\n</p>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone. Status tones are left out, since a highlight isn't a status.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {MARK_TONES.map((tone) => (\n        <p key={tone}>\n          Dyed in <Mark {...args} tone={tone} /> at the night market.\n        </p>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {MARK_TONES.map((tone) => (\n    <p key={tone}>\n      Dyed in <Mark tone={tone}>indigo</Mark> at the night market.\n    </p>\n  ))}\n</div>"
     },
     {
       "name": "IsANativeMark",

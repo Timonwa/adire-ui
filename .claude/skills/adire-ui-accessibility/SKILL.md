@@ -125,7 +125,7 @@ Run the automatic checks and the checks by hand together. Neither replaces the o
 - **Every interactive component has keyboard `play` stories** that tab to it, use its keys, assert focus with `toHaveFocus()` and assert state by role and name. Back each with a negative check, such as focus returning or only the inner layer closing. The `adire-ui-stories` skill covers writing them.
 - **Reflow and text spacing run as passes:** every story at 320px wide with nothing scrolling sideways (1.4.10), and with WCAG's text spacing values applied with nothing cut off (1.4.12).
 - **A component where something mirrors ends its story file with a `RightToLeft` story, and every story file has a screen-reader test** in `apps/storybook/tests/screen-reader/`, which records what Guidepup's virtual screen reader says (the `adire-ui-stories` skill).
-- **`pnpm check:contrast` and `pnpm check:theme`** run `adire-ui check` over every theme, the same check apps run on theirs.
+- **`pnpm check:theme`** runs `adire-ui theme check` over every theme, the same check apps run on theirs.
 - **Check by hand** with the steps in `CONTRIBUTING.md`, Check accessibility:
   - VoiceOver on a Mac with `pnpm --filter @adire-ui/storybook screen-reader voiceover`, and NVDA through the Screen readers workflow;
   - TalkBack on Android, for touch gestures;

@@ -30,8 +30,8 @@
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Run `npx adire-ui check` after editing: it fails on a token you left out and on a
-   color pair that drops below WCAG AA, or below the high-contrast targets. */
+   Run `npx adire-ui theme check` after editing: it fails on a token you left out of any
+   mode, and on a color pair below WCAG AA or the high-contrast targets. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is
@@ -195,8 +195,6 @@
   --disabled: var(--color-base-400);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--color-secondary-800);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -336,8 +334,6 @@
   --disabled: var(--color-base-700);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--secondary);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -449,8 +445,6 @@
     --disabled: var(--color-base-700);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
 
     /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 			   two components can never drift to different grays. */
@@ -570,8 +564,6 @@
     --info-text: var(--color-info-950);
     --link: var(--color-primary-900);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -604,8 +596,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -643,8 +633,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -688,8 +676,6 @@
   --color-on-danger: var(--on-danger);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
-  --color-link-secondary: var(--link-secondary);
-  --color-link-secondary-hover: var(--link-secondary-hover);
   --color-nav-item: var(--nav-item);
   --color-nav-item-hover: var(--nav-item-hover);
   --color-nav-item-current: var(--nav-item-current);

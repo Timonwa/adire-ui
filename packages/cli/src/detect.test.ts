@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,8 +6,10 @@ import {
   detectFramework,
   detectPackageManager,
   detectProject,
+  allowsReact192,
   detectSourceAlias,
   detectTailwind,
+  isStylesheetLoaded,
   detectWorkspace,
   findTailwindStylesheets,
   readJsonc,
@@ -131,6 +133,20 @@ describe("detectSourceAlias", () => {
     expect(detectSourceAlias(dir)?.prefix).toBe("@/");
   });
 
+  it("prefers the one the app declares in package.json too, as TanStack Start does", () => {
+    const dir = makeProject({
+      "package.json": JSON.stringify({ imports: { "#/*": "./src/*" } }),
+      "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"], "#/*": ["./src/*"] } } }`,
+    });
+    expect(detectSourceAlias(dir)).toEqual({ prefix: "#/", dir: "src" });
+    /* In package.json alone, imports without an extension wouldn't resolve. */
+    const only = makeProject({
+      "package.json": JSON.stringify({ imports: { "#/*": "./src/*" } }),
+      "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
+    });
+    expect(detectSourceAlias(only)?.prefix).toBe("@/");
+  });
+
   it("follows references, as Vite's tsconfig.app.json needs", () => {
     const dir = makeProject({
       "tsconfig.json": `{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }`,
@@ -214,6 +230,87 @@ describe("detectTailwind", () => {
       "app/package.json": manifest({ react: "19" }),
     });
     expect(detectTailwind([join(outer, "app")])).toBeNull();
+  });
+
+  it("goes by the declared range when it isn't installed in the project or its workspace", () => {
+    const outer = makeProject({
+      "node_modules/tailwindcss/package.json": `{ "version": "3.4.1" }`,
+      "app/package.json": manifest({ tailwindcss: "^4.1.0" }),
+    });
+    expect(detectTailwind([join(outer, "app")])).toBe(4);
+    expect(detectTailwind([join(outer, "app")], outer)).toBe(3);
+  });
+
+  it("takes a range that names no version as v4", () => {
+    for (const range of ["latest", "catalog:", "catalog:tw3"])
+      expect(
+        detectTailwind([
+          makeProject({ "package.json": manifest({ tailwindcss: range }) }),
+        ]),
+      ).toBe(4);
+  });
+});
+
+describe("allowsReact192", () => {
+  it("takes a version from 19.2 up, and any range that reaches one", () => {
+    for (const range of [
+      "19.2.0",
+      "20.0.0",
+      "^19.0.0",
+      "~19.2.1",
+      "19",
+      "19.x",
+      ">=18",
+      ">= 18 < 20",
+      "^18.0.0 || ^19.0.0",
+      "18 - 19",
+      "<=19",
+      "npm:react@^19.2.0",
+      "latest",
+      "*",
+      "catalog:react18",
+    ])
+      expect(allowsReact192(range), range).toBe(true);
+  });
+
+  it("refuses one that stops short of it", () => {
+    for (const range of [
+      "18.3.1",
+      "^18.2.0",
+      "19.1.0",
+      "~19.1.0",
+      "19.0.0-rc-66855b96",
+      ">=18 <19",
+      ">=18 <19.2",
+      "17 - 18",
+      "^17 || ^18",
+    ])
+      expect(allowsReact192(range), range).toBe(false);
+  });
+});
+
+describe("isStylesheetLoaded", () => {
+  const loaded = (files: Record<string, string>) => {
+    const dir = makeProject({ "src/app.css": "", ...files });
+    return isStylesheetLoaded(join(dir, "src/app.css"), dir, (path) =>
+      readFileSync(path, "utf8"),
+    );
+  };
+
+  it("finds the stylesheet by name in a module, page, stylesheet or config", () => {
+    expect(loaded({ "src/main.tsx": `import './app.css'` })).toBe(true);
+    expect(loaded({ "src/root.tsx": `import css from "~/app.css?url"` })).toBe(
+      true,
+    );
+    expect(loaded({ "index.html": `<link href="/src/app.css">` })).toBe(true);
+    expect(loaded({ "src/all.css": `@import url(./app.css);` })).toBe(true);
+  });
+
+  it("isn't fooled by another file's name, or a package's own files", () => {
+    expect(loaded({})).toBe(false);
+    expect(loaded({ "src/app.css": `/* "app.css" */` })).toBe(false);
+    expect(loaded({ "src/main.tsx": `import "./my-app.css"` })).toBe(false);
+    expect(loaded({ "node_modules/x/i.js": `import "./app.css"` })).toBe(false);
   });
 });
 

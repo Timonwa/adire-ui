@@ -34,25 +34,12 @@
           "name": "variant",
           "type": "LinkVariant",
           "values": [
-            "primary",
-            "secondary",
-            "none"
+            "plain",
+            "underline"
           ],
           "required": false,
-          "default": "\"none\"",
-          "description": "How the link looks: none adds no classes, primary and secondary color and underline it"
-        },
-        {
-          "name": "underline",
-          "type": "LinkUnderline",
-          "values": [
-            "none",
-            "always",
-            "hover"
-          ],
-          "required": false,
-          "default": "The variant's: always for `primary` and `secondary`",
-          "description": "When the link shows an underline, in place of its variant's; keep it on links in running text"
+          "default": "\"plain\"",
+          "description": "How the link looks: plain takes the look of the text around it, underline colors and underlines it"
         },
         {
           "name": "disabled",
@@ -88,6 +75,19 @@
           "required": false,
           "default": "An arrow pointing up and out",
           "description": "The mark after an external link's text, or `null` for none"
+        },
+        {
+          "name": "target",
+          "type": "HTMLAttributeAnchorTarget",
+          "required": false,
+          "default": "external ? \"_blank\" : undefined",
+          "description": "Where the link opens; an external link uses `_blank` until you set it"
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "The link's relationship to the page; an external link uses `noopener noreferrer` until you set it"
         }
       ],
       "passesThrough": [
@@ -95,72 +95,73 @@
       ]
     }
   ],
+  "setup": "import { AnchorHTMLAttributes } from \"react\";\nimport { Link } from \"@/ui/base/link\";\n\nfunction FakeRouterLink({\n  href,\n  children,\n  ...props\n}: AnchorHTMLAttributes<HTMLAnchorElement>) {\n  return (\n    <a href={href} data-router=\"true\" {...props}>\n      {children}\n    </a>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A plain `<a>` until LinkProvider sets your router's link.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link.tagName).toBe(\"A\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n    /* Internal: same tab, no arrow. */\n    await expect(link).not.toHaveAttribute(\"target\");\n    await expect(link.querySelector('[data-slot=\"link-icon\"]')).toBeNull();\n  },\n}"
+      "code": "<Link href=\"/pricing\">Pricing</Link>"
     },
     {
       "name": "External",
       "kind": "example",
       "description": "A link to another site: a new tab, a hardened `rel`, a trailing arrow, and \"opens in new tab\" in the accessible name.",
-      "code": "{\n  args: {\n    href: \"https://example.com/patterns\",\n    children: \"Pattern archive\",\n    external: true,\n    variant: \"primary\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The accessible name includes the new-tab note; the visible text doesn't. */\n    const link = canvas.getByRole(\"link\", {\n      name: \"Pattern archive (opens in new tab)\",\n    });\n    await expect(link).toHaveAttribute(\"target\", \"_blank\");\n    await expect(link).toHaveAttribute(\"rel\", \"noopener noreferrer\");\n    await expect(link.querySelector('[data-slot=\"link-icon\"]')).not.toBeNull();\n  },\n}"
+      "code": "<Link href=\"https://example.com/patterns\" external variant=\"underline\">\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "ExternalInTheSameTab",
+      "kind": "example",
+      "description": "Your own `target` and `rel` replace the defaults. A link kept in the same tab drops the new-tab note, since it would no longer be true, and keeps the arrow.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  target=\"_self\"\n  rel=\"nofollow\"\n>\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "ExternalWithReferrer",
+      "kind": "example",
+      "description": "Your own `rel` replaces the default. `noopener` alone lets the other site see where the reader came from; the link still opens in a new tab and says so.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  rel=\"noopener\"\n>\n  Pattern archive\n</Link>"
     },
     {
       "name": "ExternalWithoutIcon",
       "kind": "example",
       "description": "Without the arrow, for a row where every link is external and repeating it turns the mark into noise. The accessible name still says it opens a new tab.",
-      "code": "{\n  args: { ...External.args, externalIcon: null },\n  play: async ({ canvasElement }) => {\n    const link = within(canvasElement).getByRole(\"link\", {\n      name: \"Pattern archive (opens in new tab)\",\n    });\n    await expect(link.querySelector('[data-slot=\"link-icon\"]')).toBeNull();\n  },\n}"
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  externalIcon={null}\n>\n  Pattern archive\n</Link>"
     },
     {
       "name": "TranslatedNewTabNote",
       "kind": "example",
       "description": "The new-tab note in the reader's language, through `newTabLabel`.",
-      "code": "{\n  args: { ...External.args, newTabLabel: \"(يفتح في علامة تبويب جديدة)\" },\n  play: async ({ canvasElement }) => {\n    await expect(\n      within(canvasElement).getByRole(\"link\", {\n        name: \"Pattern archive (يفتح في علامة تبويب جديدة)\",\n      }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  newTabLabel=\"(يفتح في علامة تبويب جديدة)\"\n>\n  Pattern archive\n</Link>"
     },
     {
-      "name": "Primary",
+      "name": "Plain",
       "kind": "example",
-      "description": "The look for a link in running text: the link color with an underline. The default variant, none, adds no classes, because Button and Card pass their own className and a styled default would underline every Button with an href.",
-      "code": "{\n  args: { variant: \"primary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link\");\n  },\n}"
+      "description": "The default: no classes of its own, so it takes the look of the text or the component around it.",
+      "code": "<p>\n  Market days are on the <Link href=\"/pricing\">events page</Link>.\n</p>"
     },
     {
-      "name": "Secondary",
+      "name": "Underline",
       "kind": "example",
-      "description": "The alternative, for a link that is an action rather than prose.",
-      "code": "{\n  args: { variant: \"secondary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link-secondary\");\n  },\n}"
-    },
-    {
-      "name": "PrimaryAndSecondary",
-      "kind": "example",
-      "description": "The two side by side: the primary link in the primary color, the secondary in the secondary color.",
-      "code": "{\n  render: (args) => (\n    <p className=\"flex gap-4\">\n      <Link {...args} variant=\"primary\">\n        Pricing\n      </Link>\n      <Link {...args} variant=\"secondary\">\n        Contact the dyers\n      </Link>\n    </p>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const color = (name: string) =>\n      getComputedStyle(canvas.getByRole(\"link\", { name })).color;\n    /* Forced colors paints every link in the system's link color, so the variants\n       differ only outside it. */\n    if (window.matchMedia(\"(forced-colors: active)\").matches) return;\n    await expect(color(\"Pricing\")).not.toBe(color(\"Contact the dyers\"));\n  },\n}"
+      "description": "For a link in running text: your theme's link color with an underline, so it isn't told apart by color alone.",
+      "code": "<p>\n  Market days are on the{\" \"}\n  <Link href=\"/pricing\" variant=\"underline\">\n    events page\n  </Link>\n  .\n</p>"
     },
     {
       "name": "WithRouterComponent",
       "kind": "example",
       "description": "One instance's `as` wins over the provider.",
-      "code": "{\n  args: { as: FakeRouterLink },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveAttribute(\"data-router\", \"true\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
-    },
-    {
-      "name": "Underlines",
-      "kind": "example",
-      "description": "Each `underline` on a `primary` link: always, only under the pointer, or never.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      {LINK_UNDERLINES.map((underline) => (\n        <Link\n          {...args}\n          key={underline}\n          variant=\"primary\"\n          underline={underline}\n          href={`/patterns/${underline}`}\n        >\n          {`Underline ${underline}`}\n        </Link>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<Link href=\"/pricing\" as={FakeRouterLink}>\n  Pricing\n</Link>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
-      "code": "{\n  args: { disabled: true, variant: \"primary\", children: \"Night market\" },\n}"
+      "code": "<Link href=\"/pricing\" disabled variant=\"underline\">\n  Night market\n</Link>"
     },
     {
       "name": "CurrentPage",
       "kind": "example",
       "description": "The link to the page you're on, marked with `aria-current=\"page\"`, reads as where you are.",
-      "code": "{\n  render: (args) => (\n    <nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n      <Link {...args} variant=\"primary\" href=\"/markets/abeokuta\">\n        Abeokuta\n      </Link>\n      <Link\n        {...args}\n        variant=\"primary\"\n        href=\"/markets/lagos\"\n        aria-current=\"page\"\n      >\n        Lagos\n      </Link>\n    </nav>\n  ),\n}"
+      "code": "<nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  <Link variant=\"underline\" href=\"/markets/abeokuta\">\n    Abeokuta\n  </Link>\n  <Link variant=\"underline\" href=\"/markets/lagos\" aria-current=\"page\">\n    Lagos\n  </Link>\n</nav>"
     },
     {
       "name": "KeyboardReaches",

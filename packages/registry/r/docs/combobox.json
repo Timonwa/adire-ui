@@ -157,42 +157,43 @@
       ]
     }
   ],
+  "setup": "import { Combobox } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A field that narrows a list of patterns as the reader types.",
-      "code": "{}"
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  placeholder=\"Search patterns\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n/>"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several patterns chosen, each shown as a tag.",
-      "code": "{\n  args: { multiple: true, defaultValue: [\"eleko\", \"oniko\"] },\n}"
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  placeholder=\"Search patterns\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n  multiple\n  defaultValue={[\"eleko\", \"oniko\"]}\n/>"
     },
     {
       "name": "Groups",
       "kind": "example",
       "description": "Options under group headings.",
-      "code": "{\n  args: { options: GROUPED },\n}"
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={GROUPED}\n  placeholder=\"Search patterns\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n/>"
     },
     {
       "name": "AllowCustomValue",
       "kind": "example",
       "description": "Free text: the reader can add a pattern that isn't in the list.",
-      "code": "{\n  args: {\n    multiple: true,\n    allowCustomValue: true,\n    label: \"Keywords\",\n    placeholder: \"Add a keyword\",\n  },\n}"
+      "code": "<Combobox\n  label=\"Keywords\"\n  options={PATTERNS}\n  placeholder=\"Add a keyword\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n  multiple\n  allowCustomValue\n/>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "While results arrive, a spinner shows in the field and a message in the list.",
-      "code": "{\n  args: { loading: true, options: [] },\n}"
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={[]}\n  placeholder=\"Search patterns\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n  loading\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the field.",
-      "code": "{\n  args: {\n    description: \"The pattern on the cloth.\",\n    error: \"Choose a pattern.\",\n  },\n}"
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  placeholder=\"Search patterns\"\n  onValueChange={() => {}}\n  onInputValueChange={() => {}}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
     },
     {
       "name": "TypingNarrowsAndEnterChooses",

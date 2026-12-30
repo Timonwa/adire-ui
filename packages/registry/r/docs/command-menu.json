@@ -81,18 +81,19 @@
       "passesThrough": []
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuProps,\n} from \"@/ui/composites/command-menu\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A button that opens the menu, which Cmd+K or Ctrl+K also opens.",
-      "code": "{}"
+      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
     },
     {
       "name": "Open",
       "kind": "example",
       "description": "The menu open, with its commands in groups.",
-      "code": "{\n  args: { open: true },\n}"
+      "code": "<Demo\n  open\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
     },
     {
       "name": "ShortcutOpensWithFocusInSearch",

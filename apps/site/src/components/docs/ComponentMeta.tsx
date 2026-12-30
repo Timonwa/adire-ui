@@ -19,7 +19,7 @@ export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
       <Link
         external
         href={`${GITHUB_URL}/blob/main/packages/registry/${entry.path}`}
-        variant="none"
+        variant="plain"
         className={LINK}
       >
         <FileCode aria-hidden="true" className="size-4" />
@@ -29,7 +29,7 @@ export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
         <Link
           external
           href={`${STORYBOOK_URL}?path=/docs/${storybookPath}--docs`}
-          variant="none"
+          variant="plain"
           className={LINK}
         >
           <BookOpen aria-hidden="true" className="size-4" />

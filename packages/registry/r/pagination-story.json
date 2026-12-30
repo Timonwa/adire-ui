@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Pagination — Storybook story",
   "description": "Optional: the Pagination story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/pagination",
     "@adire-ui/scales"

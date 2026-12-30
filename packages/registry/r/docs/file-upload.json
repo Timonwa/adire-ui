@@ -125,24 +125,25 @@
       ]
     }
   ],
+  "setup": "import { FileUpload } from \"@/ui/composites/file-upload\";\n\nfunction makeFile(name: string, bytes: number, type: string) {\n  return new File([new Uint8Array(bytes)], name, { type });\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A drop zone with a file button, taking up to three photos.",
-      "code": "{}"
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n/>"
     },
     {
       "name": "WithFiles",
       "kind": "example",
       "description": "Two files already chosen, each with its size and a remove button.",
-      "code": "{\n  args: {\n    defaultFiles: [\n      makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n      makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n    ],\n  },\n}"
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "An error under the drop zone.",
-      "code": "{\n  args: { error: \"Add at least one photo.\" },\n}"
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n  error=\"Add at least one photo.\"\n/>"
     },
     {
       "name": "ChecksEachFile",

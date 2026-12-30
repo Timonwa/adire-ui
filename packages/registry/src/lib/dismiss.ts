@@ -45,7 +45,7 @@ function handleEscapeKey(event: KeyboardEvent) {
   if (event.key !== "Escape") return;
   /* Already handled inside (a menu closing itself), or Escape is canceling an IME composition. */
   if (event.defaultPrevented || event.isComposing) return;
-  const top = escapeLayers.at(-1);
+  const top = escapeLayers[escapeLayers.length - 1];
   if (!top) return;
   /* Claimed, so an enclosing <dialog> doesn't cancel on the same press. */
   event.preventDefault();

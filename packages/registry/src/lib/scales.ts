@@ -569,17 +569,12 @@ export const ACCENT_TONE_CLASSES: Record<Tone, string> = {
   info: "accent-info",
 };
 
-/**
- * The classes for each link `variant`: `primary` is an underlined link in the theme's
- * link color, `secondary` the alternative in its secondary link color, and `none` adds
- * nothing. A link in running text wants `primary`.
- */
-/** The link styles, in the docs' order: `none` is plain text, and the other two are underlined. */
-export const LINK_VARIANTS = ["none", "primary", "secondary"] as const;
-/** A link variant: `none`, `primary` or `secondary`. */
+/** The kinds of link: `plain` adds no classes, and `underline` is for a link in running text. */
+export const LINK_VARIANTS = ["plain", "underline"] as const;
+/** A link variant: `plain` or `underline`. */
 export type LinkVariant = (typeof LINK_VARIANTS)[number];
 
-/* `none` is Link's default because the components that render it pass their own complete
+/* `plain` is Link's default because the components that render it pass their own complete
    className: a styled default would underline every link-shaped Button. It is also why
    base resets anchors: a link inside a button must look like a button. */
 /* The current page reads as where you are, not somewhere to go: heading color and weight, so it
@@ -589,7 +584,6 @@ const CURRENT_PAGE =
 
 /** The classes for each link variant. A link with `aria-current="page"` drops its link color and underline. */
 export const LINK_VARIANT_CLASSES: Record<LinkVariant, string> = {
-  none: "",
-  primary: `text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover ${CURRENT_PAGE}`,
-  secondary: `text-link-secondary underline decoration-link-secondary/40 underline-offset-2 transition-colors hover:text-link-secondary-hover hover:decoration-2 hover:decoration-link-secondary-hover ${CURRENT_PAGE}`,
+  plain: "",
+  underline: `text-link underline decoration-link/40 underline-offset-2 transition-colors hover:text-link-hover hover:decoration-2 hover:decoration-link-hover ${CURRENT_PAGE}`,
 };

@@ -2,7 +2,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkContrast, findThemeProblems } from "./check.js";
+import {
+  type ThemeVariables,
+  checkContrast,
+  findThemeProblems,
+} from "./check.js";
 import {
   type ColorInput,
   GRAY_PRESETS,
@@ -22,7 +26,7 @@ const template = readFileSync(
 );
 const required = JSON.parse(
   readFileSync(join(root, "src", "css", "theme-variables.json"), "utf8"),
-) as string[];
+) as ThemeVariables;
 
 type BlockName =
   | "theme"

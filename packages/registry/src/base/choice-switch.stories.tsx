@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
@@ -68,9 +68,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function BillingDemo(
-  props: Partial<React.ComponentProps<typeof ChoiceSwitch>>,
-) {
+function BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {
   const [period, setPeriod] = useState("grid");
   return (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>

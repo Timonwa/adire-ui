@@ -74,7 +74,7 @@ const DEMOS: Demo[] = [
   },
   {
     value: "check",
-    command: "npx adire-ui check",
+    command: "npx adire-ui theme check",
     lines: [
       { text: "mine: every variable declared", tone: "ok" },
       {

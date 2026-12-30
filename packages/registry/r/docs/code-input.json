@@ -128,48 +128,49 @@
       ]
     }
   ],
+  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Six boxes for a code sent by text message.",
-      "code": "{}"
+      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n/>"
     },
     {
       "name": "WithADescription",
       "kind": "example",
       "description": "A hint under the boxes, such as where the code was sent.",
-      "code": "{\n  args: { description: \"We sent a code to the number ending in 4821.\" },\n}"
+      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "An error under the boxes, which marks every box invalid.",
-      "code": "{\n  args: {\n    defaultValue: \"482193\",\n    error: \"That code has expired. Ask for a new one.\",\n  },\n}"
+      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
     },
     {
       "name": "MaskedPin",
       "kind": "example",
       "description": "A four-digit PIN, each digit shown as a dot.",
-      "code": "{\n  args: { label: \"Stall PIN\", length: 4, mask: true, defaultValue: \"73\" },\n}"
+      "code": "<CodeInput\n  label=\"Stall PIN\"\n  length={4}\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  mask\n  defaultValue=\"73\"\n/>"
     },
     {
       "name": "Alphanumeric",
       "kind": "example",
       "description": "Letters and digits, for a code such as a pickup reference.",
-      "code": "{\n  args: { label: \"Pickup reference\", type: \"alphanumeric\", length: 5 },\n}"
+      "code": "<CodeInput\n  label=\"Pickup reference\"\n  length={5}\n  type=\"alphanumeric\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n/>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <CodeInput\n          key={size}\n          {...args}\n          label={`Verification code, ${size}`}\n          size={size}\n          length={4}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput\n      key={size}\n      onValueChange={() => {}}\n      onComplete={() => {}}\n      label={`Verification code, ${size}`}\n      size={size}\n      length={4}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Boxes the reader can't change.",
-      "code": "{\n  args: { disabled: true, defaultValue: \"4821\" },\n}"
+      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  disabled\n  defaultValue=\"4821\"\n/>"
     },
     {
       "name": "TypingAdvancesAndCompletes",

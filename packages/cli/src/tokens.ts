@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { UserError } from "./errors.js";
 import { findConfigRoot } from "./add.js";
 import { readConfig } from "./config.js";
 import {
@@ -10,6 +11,7 @@ import {
 import { applyWrites, describePlan } from "./init.js";
 import type { FileChange } from "./install.js";
 import type { Io } from "./prompt.js";
+import { localThemes, themeTarget } from "./theme-file.js";
 
 export interface TokensOptions {
   cwd: string;
@@ -21,11 +23,11 @@ export interface TokensOptions {
   dryRun?: boolean;
 }
 
-class TokensError extends Error {}
+class TokensError extends UserError {}
 
 export const DEFAULT_TOKENS_FOLDER = "figma-tokens";
 
-/** Runs tokens; returns the exit code. Everything it says goes through `io`. */
+/** Runs theme tokens; returns the exit code. Everything it says goes through `io`. */
 export async function runTokens(
   options: TokensOptions,
   io: Io,
@@ -33,7 +35,7 @@ export async function runTokens(
   try {
     return await tokens(options, io);
   } catch (error) {
-    if (error instanceof TokensError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }
@@ -54,14 +56,9 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
     );
   }
   const theme = options.theme ?? config.theme;
-  const themesDir = join(root, config.css, "themes");
-  const themePath = join(themesDir, `${theme}.css`);
+  const themePath = join(root, themeTarget(config, theme));
   if (!existsSync(themePath)) {
-    const themes = existsSync(themesDir)
-      ? readdirSync(themesDir)
-          .filter((file) => file.endsWith(".css"))
-          .map((file) => file.slice(0, -".css".length))
-      : [];
+    const themes = localThemes(root, config);
     throw new TokensError(
       `There's no theme called "${theme}" in ${config.css}/themes.${themes.length > 0 ? ` Themes: ${themes.join(", ")}.` : ""}`,
     );
@@ -96,6 +93,7 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
       deletes: [],
       leftovers: [],
       dependencies: [],
+      devDependencies: [],
       unplaced: [],
       installed: {},
     },
@@ -113,7 +111,7 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
   }
   applyWrites(writes);
   io.log(
-    `Wrote the ${theme} theme's Figma tokens. In Figma, open the Variables view, create a new, empty collection, and drag all four files into it together: each becomes a mode. (The Import button updates one mode, so it doesn't make modes.)`,
+    `Wrote the ${theme} theme's Figma tokens.\nIn Figma's Variables view, create an empty collection and drag all four files into it together. Each becomes a mode.`,
   );
   return 0;
 }

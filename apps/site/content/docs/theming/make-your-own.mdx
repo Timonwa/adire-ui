@@ -23,7 +23,7 @@ The page's address holds the whole theme, so bookmark it or share it to come bac
 
 ## Write the theme into your app
 
-In the builder, select **Get code** and copy the command. What you run depends on whether your app has Adire UI yet.
+In the builder, select **Get code** and say whether your app has Adire UI. The builder fills in the command for you to copy, with your preset code: a short text that records every setting.
 
 ### In an app without Adire UI
 
@@ -33,34 +33,31 @@ Run the command in your app's folder. It sets Adire UI up with your theme active
 npx adire-ui init --preset <code> --name brand
 ```
 
-`<code>` is the preset code, a short text that records every setting in the builder. [Install Adire UI](/docs/get-started/installation) covers what else `init` does.
+[Install Adire UI](/docs/get-started/installation) covers what else `init` does.
 
 ### In an app with Adire UI
 
-Run the same command to write the theme's file, then make it active:
+Run the command in your app's folder. It writes `adire-ui/themes/brand.css` and makes it the active theme:
 
 ```bash
-npx adire-ui init --preset <code> --name brand
-npx adire-ui theme brand
+npx adire-ui theme brand --preset <code>
 ```
 
-Run both. The first one writes `adire-ui/themes/brand.css`, but your app keeps importing its previous theme until you run the second.
-
-If your app already has a different theme file with that name, `init` stops and leaves it alone. Pick another name, or add `--overwrite` to replace the file.
+If your app already has a theme file with that name, the command stops and leaves it alone. Pick another name, or add `--overwrite` to replace the file.
 
 ### Take only the colors, fonts or style
 
-To keep the rest of your active theme, clear the parts you don't want under **Apply** in **Get code**. The command then edits your active theme file in place, so there's nothing to switch:
+To keep the rest of your active theme, clear the parts you don't want under **Apply**. The command then edits your active theme's file in place, and what you changed by hand in the other parts stays:
 
 ```bash
-npx adire-ui init --preset <code> --only colors,fonts
+npx adire-ui theme --preset <code> --only colors,fonts
 ```
 
 ### Other ways to take the theme
 
 **Get code** has three more tabs:
 
-- **Prompt** wraps the command in instructions for an AI coding tool, for an app you have or a new one. In an app that already has Adire UI, check afterwards that the theme is active: run `npx adire-ui theme`.
+- **Prompt** wraps the command in instructions for an AI coding tool, for an app you have or a new one.
 - **Theme CSS** is the file itself. Save it as `adire-ui/themes/brand.css`, then run `npx adire-ui theme brand`.
 - **Figma tokens** downloads the theme as [Figma variables](/docs/resources/figma-tokens).
 
@@ -69,10 +66,10 @@ npx adire-ui init --preset <code> --only colors,fonts
 In your app's folder, run:
 
 ```bash
-npx adire-ui check
+npx adire-ui theme check
 ```
 
-It checks every theme in `adire-ui/themes/` for two things: that no variable is missing, and that text and controls have enough contrast in every mode. It counts your own stylesheet and `overrides.css` as well. Run it again after any edit, because a missing variable shows up in your app as a missing color, not as an error. [`check`](/docs/cli/check) explains its output.
+It checks every theme in `adire-ui/themes/` for two things: that no variable is missing, and that text and controls have enough contrast in every mode. It counts your own stylesheet and `overrides.css` as well. Run it again after any edit, because a missing variable shows up in your app as a missing color, not as an error. [`theme`](/docs/cli/theme#check-your-themes) explains its output.
 
 ## Edit the theme by hand
 

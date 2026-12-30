@@ -68,18 +68,19 @@
       ]
     }
   ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ActionBar } from \"@/ui/composites/action-bar\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Two of four patterns selected, with their actions and a clear button.",
-      "code": "{}"
+      "code": "<ActionBar count={2} total={4} placement=\"inline\" onClear={() => {}}>\n  <>\n    <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n      Move to collection\n    </Button>\n    <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n      Delete\n    </Button>\n  </>\n</ActionBar>"
     },
     {
       "name": "Floating",
       "kind": "example",
       "description": "Floating at the bottom of the window, over the page.",
-      "code": "{\n  args: { placement: \"floating\" },\n}"
+      "code": "<ActionBar count={2} total={4} onClear={() => {}}>\n  <>\n    <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n      Move to collection\n    </Button>\n    <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n      Delete\n    </Button>\n  </>\n</ActionBar>"
     },
     {
       "name": "ShowsWithASelection",

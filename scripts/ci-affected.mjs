@@ -5,7 +5,13 @@
 // apps affected, dependents included. TURBO_SCM_BASE (and TURBO_SCM_HEAD) set the range.
 import { execFileSync } from "node:child_process";
 
-const all = { any: true, everything: true, storybook: true, cli: true };
+const all = {
+  any: true,
+  everything: true,
+  storybook: true,
+  cli: true,
+  samples: true,
+};
 
 function print(outputs) {
   for (const [name, value] of Object.entries(outputs)) {
@@ -30,7 +36,13 @@ const changed = execFileSync(
   .filter((file) => !file.endsWith(".md"));
 
 if (changed.length === 0) {
-  print({ any: false, everything: false, storybook: false, cli: false });
+  print({
+    any: false,
+    everything: false,
+    storybook: false,
+    cli: false,
+    samples: false,
+  });
   process.exit(0);
 }
 
@@ -50,4 +62,5 @@ print({
   everything: false,
   storybook: names.has("@adire-ui/storybook"),
   cli: names.has("adire-ui"),
+  samples: names.has("adire-ui") || names.has("adire-ui-registry"),
 });

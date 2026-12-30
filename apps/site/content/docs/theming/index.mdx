@@ -79,7 +79,7 @@ The style's values sit between `Style:` and `End of style` comments, once in `@t
 
 Your app holds all of Adire UI's CSS, but only two files are meant for your changes:
 
-- **Your theme file.** Edit any value in it. The CLI doesn't overwrite a theme file you've changed unless you pass `--overwrite`, and only `init --preset <code> --only <parts>` edits one in place.
+- **Your theme file.** Edit any value in it. The CLI doesn't overwrite a theme file you've changed unless you pass `--overwrite`, and only `theme --preset <code> --only <parts>` edits one in place.
 - **`overrides.css`**, a file you create for changes to one component or one area. No Adire UI command writes to it.
 
 The other files in `adire-ui/`, such as `index.css` and `base.css`, are Adire UI's. You can edit them, but [`update`](/docs/cli/update) then has to merge each release into your edits.

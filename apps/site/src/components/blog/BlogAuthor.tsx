@@ -15,7 +15,7 @@ export function AuthorByline({ author }: { author: Author }) {
         <Link
           external
           href={`https://x.com/${author.x}`}
-          variant="none"
+          variant="plain"
           externalIcon={null}
           className="text-muted hover:text-heading hover:underline hover:underline-offset-4"
         >

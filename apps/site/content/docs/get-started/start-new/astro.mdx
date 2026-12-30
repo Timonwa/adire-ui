@@ -1,31 +1,26 @@
 ---
-title: "Start a new Astro app with Adire UI"
+title: "Start a new Astro site with Adire UI"
 sidebarTitle: "Astro"
-description: "Create an Astro app with React and Tailwind CSS, set Adire UI up with `init`, import its stylesheet in your layout, and render components as islands."
+description: "Create an Astro site with React and Tailwind CSS, set Adire UI up with `init`, then add a button and a light and dark toggle."
 ---
 
-This page takes you from an empty folder to an Astro site that renders Adire UI's components and switches between light and dark mode. Astro renders React components to HTML, and only the ones you mark with a `client:` directive run in the browser. You need Node.js 22 or later.
+Go from an empty folder to an Astro site with an Adire UI button and a light and dark toggle. Astro turns React components into plain HTML, and runs in the browser only the ones you ask it to. You need Node.js 22 or later.
 
 <Steps>
 <Step>
 
-### Create the app
+### Create the site
 
-Create the site with Astro's own scaffolder, from its basics template:
+Start from Astro's basics template:
 
 ```bash
 npm create astro@latest my-app -- --template basics --install --yes
 ```
 
-Move into its folder:
+Move into its folder, then add React and Tailwind CSS:
 
 ```bash
 cd my-app
-```
-
-Then add React and Tailwind CSS with Astro's own command. It writes `src/styles/global.css` with Tailwind CSS's import:
-
-```bash
 npx astro add react tailwind --yes
 ```
 
@@ -34,59 +29,38 @@ npx astro add react tailwind --yes
 
 ### Set Adire UI up
 
-Run [`init`](/docs/cli/init). It lists every file it plans to create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd> to apply them:
+Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
 
 ```bash
 npx adire-ui init
 ```
 
-`init` makes these changes:
-
-- **Adire UI's stylesheets:** it writes them and the default theme to `src/styles/adire-ui/`, and adds Adire UI's import to `src/styles/global.css`, after Tailwind CSS's.
-- **The import alias:** it adds `"@/*": ["./src/*"]` to `paths` in `tsconfig.json`. Components install to `src/ui/` and helpers to `src/lib/`.
-- **Modes:** it installs [ThemeModeScript](/docs/theme-modes/theme-mode-script) and renders it first in the `<head>` of `src/layouts/Layout.astro`. Each page then has its light or dark mode before it paints. Astro renders it at build time.
-- **AI tools:** the template has a `.vscode/` folder, so `init` writes `.vscode/mcp.json` with Adire UI's [MCP server](/docs/cli/mcp) for VS Code, in the same plan. Delete it if you don't want it.
-- **adire-ui.json:** it records your folders, aliases and theme in [`adire-ui.json`](/docs/cli/adire-ui-json).
-
-</Step>
-<Step>
-
-### Import the stylesheet in your layout
-
-`astro add tailwind` writes `src/styles/global.css` but doesn't import it anywhere, and `init` doesn't either. Without the import, the site ships no CSS and every component renders unstyled. Import it at the top of the frontmatter in `src/layouts/Layout.astro`, beside the `ThemeModeScript` import `init` added:
-
-```astro title="src/layouts/Layout.astro"
----
-import '../styles/global.css';
-import { ThemeModeScript } from "@/ui/base/theme-mode-script";
----
-```
-
-Every page that uses this layout then gets Adire UI's styles and `ThemeModeScript`.
+It writes Adire UI's stylesheets and the default theme to `src/styles/adire-ui/`, and adds the `@/*` import alias to `tsconfig.json`. In `src/layouts/Layout.astro`, it imports your stylesheet and renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints. Every page that uses the layout gets both.
 
 </Step>
 <Step>
 
 ### Add components
 
-Add a button and a light and dark toggle. [`add`](/docs/cli/add) installs each one with everything it needs, including [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) for the toggle, and installs `clsx` and `tailwind-merge`:
+Add a button and a light and dark toggle:
 
 ```bash
 npx adire-ui add button theme-mode-toggle
 ```
 
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+
 </Step>
 <Step>
 
-### Put interactive components in an island
+### Put the toggle in an island
 
-Each Astro island is its own React root, so a provider in an `.astro` page can't reach inside one. Put `ThemeModeProvider` inside the island, around the components that need it. Create `src/composites/ModeControls.tsx`:
+Astro renders each component you mark with a `client:` directive as its own React root, called an _island_. A provider outside an island can't reach inside it, so the toggle and `ThemeModeProvider` go in one component:
 
-```tsx title="src/composites/ModeControls.tsx"
+```tsx title="src/components/ModeControls.tsx"
 import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
 import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
-// Each Astro island is its own React root, so the provider goes inside the island.
 export function ModeControls() {
   return (
     <ThemeModeProvider>
@@ -96,69 +70,51 @@ export function ModeControls() {
 }
 ```
 
-Without the provider inside, `ThemeModeToggle` stops with `ThemeModeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.` Keep any component with state in one island with what controls it, such as a AlertDialog and the button that opens it.
+Do the same for any component whose state another one controls, such as an AlertDialog and the button that opens it.
 
 </Step>
 <Step>
 
 ### Use the components
 
-Render the island with `client:load`, so it runs in the browser. A Button with `href` needs no directive: it renders as static HTML with no JavaScript. Replace the content of `src/pages/index.astro`:
+Replace the template's home page. `client:load` runs the toggle in the browser. The button needs no directive, because a link works as plain HTML:
 
 ```astro title="src/pages/index.astro"
 ---
-import Layout from '../layouts/Layout.astro';
 import { Button } from "@/ui/base/button";
 import { ModeControls } from "../components/ModeControls";
+import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-  <main class="flex flex-col gap-4 p-8">
+  <main class="flex flex-col items-start gap-4 p-8">
     <ModeControls client:load />
     <Button href="/patterns">See the patterns</Button>
   </main>
 </Layout>
 ```
 
-</Step>
-<Step>
+`/patterns` stands for a page of your own, so change `href` to one you have.
 
-### Optional: show an optimized image
-
-`astro:assets`' `<Image>` is an Astro component, so it can't render inside React or go into `ImageProvider`. Run `getImage()` in the frontmatter and pass its `src` to Adire UI's `Image` instead. Add `image` first with `npx adire-ui add image`:
-
-```astro title="src/pages/index.astro"
----
-import { getImage } from "astro:assets";
-import cloth from "../assets/cloth.png";
-import { Image } from "@/ui/base/image";
-const optimized = await getImage({ src: cloth, width: 384, format: "webp" });
----
-
-<Image src={optimized.src} alt="Indigo cloth" aspect="square" wrapperClassName="w-48" shimmer={false} />
-```
-
-Set `shimmer={false}` on an `Image` with no `client:` directive. Its shimmer stops when the image loads, which needs JavaScript, so a static `Image` would otherwise keep shimmering. Put an image named `cloth.png` in `src/assets/`, or change the import to one you have.
+To show an Adire UI [Image](/docs/base/image) without a `client:` directive, set `shimmer={false}`: its loading shimmer needs JavaScript to stop. [Use your image component](/docs/guides/images#in-astro) shows it with a resized file.
 
 </Step>
 <Step>
 
-### Run the app
-
-Start Astro's dev server:
+### Run the site
 
 ```bash
 npm run dev
 ```
 
-Open the address it prints. The page shows the toggle and a button in Adire UI's default theme. Choose dark in the toggle and the page switches to dark mode. Reload, and it opens in dark mode with no flash of light.
+Open the address it prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
 
 </Step>
 </Steps>
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component) walks through choosing and using a component.
-- [Set up modes](/docs/theme-modes) covers light, dark and high contrast, and keeping the reader's choice.
-- [Images](/docs/guides/images) covers Adire UI's `Image` and your own image component.
-- [init](/docs/cli/init) lists every option, such as starting from your own theme with `--preset`.
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [init](/docs/cli/init): every option it takes and every message it can stop with.

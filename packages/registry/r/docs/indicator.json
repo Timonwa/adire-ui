@@ -79,36 +79,37 @@
       ]
     }
   ],
+  "setup": "import {\n  INDICATOR_PLACEMENTS,\n  INDICATOR_TONES,\n  Indicator,\n} from \"@/ui/base/indicator\";\n\nfunction BellButton({ label = \"Messages\" }: { label?: string }) {\n  return (\n    <button\n      type=\"button\"\n      aria-label={label}\n      style={{\n        display: \"inline-grid\",\n        placeItems: \"center\",\n        width: \"2.5rem\",\n        height: \"2.5rem\",\n        borderRadius: \"0.5rem\",\n        border: \"1px solid var(--color-border)\",\n      }}\n    >\n      <svg\n        viewBox=\"0 0 24 24\"\n        width=\"18\"\n        height=\"18\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\" />\n      </svg>\n    </button>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A count of unread messages on a bell button.",
-      "code": "{}"
+      "code": "<Indicator count={3} label=\"3 unread messages\">\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "Dot",
       "kind": "example",
       "description": "Without `count`, a dot that says something new is there.",
-      "code": "{\n  args: { count: undefined, label: \"New messages\" },\n}"
+      "code": "<Indicator label=\"New messages\">\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "OverMax",
       "kind": "example",
       "description": "Above `max`, the count shows `max` and a plus.",
-      "code": "{\n  args: { count: 140, label: \"140 unread messages\" },\n}"
+      "code": "<Indicator count={140} label=\"140 unread messages\">\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "Placements",
       "kind": "example",
       "description": "Each corner.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n      {INDICATOR_PLACEMENTS.map((placement) => (\n        <Indicator\n          {...args}\n          key={placement}\n          placement={placement}\n          label={undefined}\n        >\n          <BellButton label={`Messages, ${placement}`} />\n        </Indicator>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <Indicator count={3} key={placement} placement={placement}>\n      <BellButton label={`Messages, ${placement}`} />\n    </Indicator>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n      {INDICATOR_TONES.map((tone) => (\n        <Indicator {...args} key={tone} tone={tone} label={undefined}>\n          <BellButton label={`Messages, ${tone}`} />\n        </Indicator>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <Indicator count={3} key={tone} tone={tone}>\n      <BellButton label={`Messages, ${tone}`} />\n    </Indicator>\n  ))}\n</div>"
     },
     {
       "name": "LabelIsRead",

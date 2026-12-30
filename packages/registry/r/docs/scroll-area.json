@@ -40,18 +40,19 @@
       ]
     }
   ],
+  "setup": "import { ScrollArea } from \"@/ui/base/scroll-area\";\n\nconst ORDERS = Array.from(\n  { length: 20 },\n  (_, index) => `Order ${4800 + index}: indigo wax, ${(index % 5) + 1} yards`,\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A list taller than its box, scrolling inside it.",
-      "code": "{}"
+      "code": "<ScrollArea label=\"Order history\" className=\"h-48 w-72\">\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "A row wider than its box, scrolling sideways.",
-      "code": "{\n  args: { orientation: \"horizontal\", className: \"w-72\" },\n  render: (args) => (\n    <ScrollArea {...args}>\n      <div\n        style={{\n          display: \"flex\",\n          gap: \"0.5rem\",\n          padding: \"0.5rem\",\n          width: \"max-content\",\n        }}\n      >\n        {ORDERS.slice(0, 8).map((order) => (\n          <span key={order}>{order}</span>\n        ))}\n      </div>\n    </ScrollArea>\n  ),\n}"
+      "code": "<ScrollArea label=\"Order history\" orientation=\"horizontal\" className=\"w-72\">\n  <div\n    style={{\n      display: \"flex\",\n      gap: \"0.5rem\",\n      padding: \"0.5rem\",\n      width: \"max-content\",\n    }}\n  >\n    {ORDERS.slice(0, 8).map((order) => (\n      <span key={order}>{order}</span>\n    ))}\n  </div>\n</ScrollArea>"
     },
     {
       "name": "RegionIsReachable",

@@ -31,7 +31,14 @@ const PART_LABELS: Record<ThemePart, { title: string }> = {
 };
 
 type Output = "command" | "prompt" | "css" | "figma";
-type Project = "existing" | "new";
+type Project = "setUp" | "existing" | "new";
+
+/* An app with Adire UI switches its theme; any other is set up with this one. */
+const PROJECTS: { value: Project; label: string }[] = [
+  { value: "existing", label: "Without Adire UI" },
+  { value: "setUp", label: "With Adire UI" },
+];
+const NEW_PROJECT = { value: "new", label: "New app" } as const;
 
 const OUTPUTS: { value: Output; label: string }[] = [
   { value: "command", label: "Command" },
@@ -50,28 +57,21 @@ const COPY_LABELS: Record<Output, string> = {
 const isOutput = (value: string): value is Output =>
   OUTPUTS.some((output) => output.value === value);
 
-/* A name init's --name takes: lowercase letters, digits and hyphens, starting with a letter. */
-const toFileName = (name: string) =>
-  name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^[^a-z]+|-$/g, "") || "custom";
-
-/** The preset as an init command, a prompt for an AI tool, or the theme file itself, ready to copy. */
+/** The preset as a command, a prompt for an AI tool, or the theme file itself, ready to copy. */
 export function GetCodeDialog({
   open,
   onOpenChange,
   code,
   css,
-  name,
+  file,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   code: string;
   /** The theme file the preset makes, for pasting in by hand. */
   css: string;
-  name: string;
+  /** The theme file's name, without its extension. */
+  file: string;
 }) {
   const [parts, setParts] = useState<ThemePart[]>([...THEME_PARTS]);
   const [output, setOutput] = useState<Output>("command");
@@ -80,27 +80,31 @@ export function GetCodeDialog({
   const textCopy = useCopyToClipboard();
   const linkCopy = useCopyToClipboard();
 
-  const file = toFileName(name);
-  /* A new app and the theme file always take the whole preset; only an existing app can take
-     some parts, which init lays onto the theme the app already has. */
-  const isWholePreset =
-    output === "css" || output === "figma" || project === "new";
+  const isAddressed = output === "command" || output === "prompt";
+  /* Only a prompt can ask for a new app. */
+  const app = output === "command" && project === "new" ? "existing" : project;
+  /* Only an app that has a theme can take some parts of a preset onto it. */
+  const isWholePreset = !isAddressed || app !== "setUp";
   const chosen = isWholePreset ? [...THEME_PARTS] : parts;
   const isPartial = chosen.length < THEME_PARTS.length;
   const run = PACKAGE_RUNNERS[runner].run;
-  const init = isPartial
-    ? `${run} adire-ui init --preset ${code} --only ${chosen.join(",")}`
-    : `${run} adire-ui init --preset ${code} --name ${file}`;
-  const check = `${run} adire-ui check`;
+  const apply =
+    app !== "setUp"
+      ? `${run} adire-ui init --preset ${code} --name ${file}`
+      : isPartial
+        ? `${run} adire-ui theme --preset ${code} --only ${chosen.join(",")}`
+        : `${run} adire-ui theme ${file} --preset ${code}`;
+  const check = `${run} adire-ui theme check`;
 
   const prompts: Record<Project, string> = {
-    existing: isPartial
-      ? `In this React app, apply the ${joinParts(chosen)} of an Adire UI theme preset to the app's active Adire UI theme by running \`${init}\`. Then run \`${check}\` and fix anything it reports.`
-      : `In this React app, set up Adire UI with my theme by running \`${init}\`. If Adire UI isn't set up yet, this installs its stylesheets and writes the theme to adire-ui/themes/${file}.css; if it is, it adds the theme and makes it active. Then run \`${check}\` and fix anything it reports.`,
-    new: `Create a new React app with Tailwind CSS v4, using the framework I ask for (such as Next.js, Vite or React Router). Then, in the new app, set up Adire UI with my theme by running \`${init}\`, and run \`${check}\` and fix anything it reports.`,
+    setUp: isPartial
+      ? `In this React app, apply the ${joinParts(chosen)} of an Adire UI theme preset to the app's active Adire UI theme by running \`${apply}\`. Then run \`${check}\` and fix anything it reports.`
+      : `In this React app, which already uses Adire UI, add my theme and switch to it by running \`${apply}\`. Then run \`${check}\` and fix anything it reports.`,
+    existing: `In this React app, set up Adire UI with my theme by running \`${apply}\`. It installs Adire UI's stylesheets and writes the theme to adire-ui/themes/${file}.css. Then run \`${check}\` and fix anything it reports.`,
+    new: `Create a new React app with Tailwind CSS v4, using the framework I ask for (such as Next.js, Vite or React Router). Then, in the new app, set up Adire UI with my theme by running \`${apply}\`, and run \`${check}\` and fix anything it reports.`,
   };
   /* The box shows only the tokens, so the file reads at a glance; Copy takes the whole file,
-     comments included, as init would write it. */
+     comments included, as the CLI would write it. */
   const tokens = css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/[ \t]+$/gm, "")
@@ -108,10 +112,10 @@ export function GetCodeDialog({
     .replace(/\{\n\n+/g, "{\n")
     .trim();
   const text =
-    output === "command" ? init : output === "prompt" ? prompts[project] : css;
+    output === "command" ? apply : output === "prompt" ? prompts[project] : css;
 
   const titleId = useId();
-  /* The same conversion as `npx adire-ui tokens`, run on this theme file: one file per mode,
+  /* The same conversion as `npx adire-ui theme tokens`, run on this theme file: one file per mode,
      zipped, because a browser asks before a page saves several files at once. */
   const download = () => {
     const files = figmaTokenFiles(themeTokenSets(css));
@@ -205,19 +209,16 @@ export function GetCodeDialog({
             {linkCopy.isCopied ? "Copied" : "Copy link"}
           </Button>
         </div>
-        {output === "prompt" && (
+        {isAddressed && (
           <SegmentedControl
-            label="Project"
+            label="Your app"
             name="get-code-project"
             size="xs"
-            value={project}
-            onValueChange={(value) =>
-              setProject(value === "new" ? "new" : "existing")
+            value={app}
+            onValueChange={(value) => setProject(value as Project)}
+            options={
+              output === "prompt" ? [...PROJECTS, NEW_PROJECT] : PROJECTS
             }
-            options={[
-              { value: "existing", label: "Existing app" },
-              { value: "new", label: "New app" },
-            ]}
           />
         )}
         {!isWholePreset && (

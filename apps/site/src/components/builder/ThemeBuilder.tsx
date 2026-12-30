@@ -25,6 +25,7 @@ import {
   defaultPreset,
   shufflePreset,
   checkThemeContrast,
+  toThemeFileName,
 } from "@/lib/utils";
 import { PREVIEW_WIDTHS, type PreviewWidth } from "@/lib/constants";
 import { ROUTES } from "@/lib/config";
@@ -86,6 +87,21 @@ export function ThemeBuilder({
           })
         : sources.baseTheme,
     [isEdited, preset, sources],
+  );
+  /* The file to take away has its own name and preset in its header. */
+  const file = toThemeFileName(name);
+  const isCodeOpen = dialog === "code";
+  const namedCss = useMemo(
+    () =>
+      isCodeOpen
+        ? composeTheme({
+            base: sources.baseTheme,
+            style: sources.styles[preset.style].css,
+            preset,
+            name: file,
+          })
+        : "",
+    [isCodeOpen, file, preset, sources],
   );
   /* The frame is a page of its own, so the theme applies to its :root. */
   const scoped = useMemo(() => scopeTheme(css, ":root"), [css]);
@@ -244,11 +260,11 @@ export function ThemeBuilder({
         onOpen={setPreset}
       />
       <GetCodeDialog
-        open={dialog === "code"}
+        open={isCodeOpen}
         onOpenChange={() => setDialog(null)}
         code={code}
-        css={css}
-        name={name}
+        css={namedCss}
+        file={file}
       />
     </div>
   );

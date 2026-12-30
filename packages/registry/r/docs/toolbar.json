@@ -65,18 +65,19 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { Toolbar, ToolbarSeparator } from \"@/ui/composites/toolbar\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nfunction Formatting() {\n  const [bold, setBold] = useState(true);\n  const [italic, setItalic] = useState(false);\n  return (\n    <>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={bold}\n        onClick={() => setBold(!bold)}\n      >\n        Bold\n      </Button>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        size=\"sm\"\n        pressed={italic}\n        onClick={() => setItalic(!italic)}\n      >\n        Italic\n      </Button>\n      <ToolbarSeparator />\n      <IconButton label=\"Undo\" size=\"sm\">\n        <Icon d=\"M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1\" />\n      </IconButton>\n      <IconButton label=\"Redo\" size=\"sm\" disabled>\n        <Icon d=\"m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h1\" />\n      </IconButton>\n      <Button variant=\"ghost\" tone=\"neutral\" size=\"sm\">\n        Save pattern\n      </Button>\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A row of formatting toggles and actions, with a separator between the groups.",
-      "code": "{}"
+      "code": "<Toolbar label=\"Text formatting\" onKeyDown={() => {}}>\n  <Formatting />\n</Toolbar>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A column, where the up and down arrows move focus.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n}"
+      "code": "<Toolbar label=\"Text formatting\" orientation=\"vertical\" onKeyDown={() => {}}>\n  <Formatting />\n</Toolbar>"
     },
     {
       "name": "ArrowsMoveWithinOneTabStop",

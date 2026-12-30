@@ -2,7 +2,7 @@
   "name": "style-calm",
   "type": "registry:item",
   "title": "Style: Calm",
-  "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+  "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
   "files": [
     {
       "path": "styles/calm.css",

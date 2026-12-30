@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Icon tile — Storybook story",
   "description": "Optional: the IconTile story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/icon-tile",
     "@adire-ui/scales"

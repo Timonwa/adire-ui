@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/loading-state.stories";
 import { cleanup, render } from "./render";
 
-const { AppearsImmediately, LabelHidden } = composeStories(stories);
+const { AppearsImmediately, LabelHidden, OverContent } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -43,6 +44,16 @@ it("reads a hidden label the same way", async () => {
     "status",
     "paragraph",
     "Loading\u2026",
+    "end of paragraph",
+    "end of status",
+  ]);
+});
+
+it("reads only the label while the content is covered", async () => {
+  await expect(readStory(<OverContent />)).resolves.toEqual([
+    "status",
+    "paragraph",
+    "Saving the pattern\u2026",
     "end of paragraph",
     "end of status",
   ]);

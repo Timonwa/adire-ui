@@ -94,66 +94,67 @@
       ]
     }
   ],
+  "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The native select: the platform's own menu, which on a phone means the system picker.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    await userEvent.selectOptions(field, \"abuja\");\n    await expect(field).toHaveValue(\"abuja\");\n    await expect(args.onChange).toHaveBeenCalled();\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance that is not an error, wired as a description so the name stays the label.",
-      "code": "{\n  args: { description: \"Where you'll attend the workshop.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Workshop city\" }),\n    ).toHaveAccessibleDescription(\"Where you'll attend the workshop.\");\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  description=\"Where you'll attend the workshop.\"\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced and the control is marked invalid.",
-      "code": "{\n  args: { error: \"Pick a city to continue.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    await expect(field).toHaveAttribute(\"aria-invalid\", \"true\");\n    await expect(field).toHaveAccessibleDescription(\"Pick a city to continue.\");\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  error=\"Pick a city to continue.\"\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "Grouped",
       "kind": "example",
       "description": "Grouped options, through the native `<optgroup>`.",
-      "code": "{\n  args: {\n    label: \"Reviewer\",\n    placeholder: \"Assign to…\",\n    children: (\n      <>\n        <optgroup label=\"Dyers\">\n          <option value=\"ada\">Ada</option>\n          <option value=\"grace\">Grace</option>\n        </optgroup>\n        <optgroup label=\"Curators\">\n          <option value=\"alan\">Alan</option>\n          <option value=\"kat\">Katherine</option>\n        </optgroup>\n      </>\n    ),\n  },\n}"
+      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\" onChange={() => {}}>\n  <>\n    <optgroup label=\"Dyers\">\n      <option value=\"ada\">Ada</option>\n      <option value=\"grace\">Grace</option>\n    </optgroup>\n    <optgroup label=\"Curators\">\n      <option value=\"alan\">Alan</option>\n      <option value=\"kat\">Katherine</option>\n    </optgroup>\n  </>\n</NativeSelect>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk as the visual echo. Pair it with a placeholder option that has an empty value, or the first real option counts as chosen.",
-      "code": "{\n  args: { required: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: /Workshop city/ }),\n    ).toBeRequired();\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  required\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Heights from the shared field ladder, so a select and an input at the same step match.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n      {SIZES.map((size) => (\n        <NativeSelect {...args} key={size} size={size} label={`Size ${size}`} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect\n      placeholder=\"Choose a city…\"\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    >\n      <>\n        <option value=\"lagos\">Lagos</option>\n        <option value=\"abuja\">Abuja</option>\n        <option value=\"ibadan\">Ibadan</option>\n      </>\n    </NativeSelect>\n  ))}\n</div>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "Options still arriving: a spinner in place of the chevron, and the field stays in the tab order but opens on no press or key and keeps its value.",
-      "code": "{\n  args: { loading: true, placeholder: \"Loading cities…\", onChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const field = canvas.getByRole(\"combobox\", { name: \"Workshop city\" });\n    /* Keyboard users must still reach the field while its options load. */\n    await expect(field).not.toBeDisabled();\n    await expect(field).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(field).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.tab();\n    await expect(field).toHaveFocus();\n    /* fireEvent returns false when the component prevented the default. */\n    await expect(fireEvent.keyDown(field, { key: \"ArrowDown\" })).toBe(false);\n    await expect(fireEvent.keyDown(field, { key: \" \" })).toBe(false);\n    await expect(fireEvent.mouseDown(field)).toBe(false);\n    await expect(fireEvent.keyDown(field, { key: \"Tab\" })).toBe(true);\n    await userEvent.selectOptions(field, \"abuja\");\n    await expect(field).toHaveValue(\"\");\n    await expect(args.onChange).not.toHaveBeenCalled();\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Loading cities…\"\n  onChange={() => {}}\n  loading\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not changeable and skipped by Tab, with the current choice still readable.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"combobox\", { name: \"Workshop city\" }),\n    ).toBeDisabled();\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  disabled\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "OptionsAsData",
       "kind": "example",
       "description": "The options as data, with a group under a heading and an option that can't be chosen.",
-      "code": "{\n  args: {\n    children: undefined,\n    options: [\n      { value: \"abeokuta\", label: \"Abeokuta\" },\n      {\n        label: \"Lagos\",\n        options: [\n          { value: \"ikeja\", label: \"Ikeja\" },\n          { value: \"yaba\", label: \"Yaba\", disabled: true },\n        ],\n      },\n    ],\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
     },
     {
       "name": "WithStartIcon",
       "kind": "example",
       "description": "An icon at the field's start, such as a pin for a place.",
-      "code": "{\n  args: {\n    start: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n        <circle cx=\"12\" cy=\"10\" r=\"2\" />\n      </svg>\n    ),\n  },\n}"
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  onChange={() => {}}\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <>\n    <option value=\"lagos\">Lagos</option>\n    <option value=\"abuja\">Abuja</option>\n    <option value=\"ibadan\">Ibadan</option>\n  </>\n</NativeSelect>"
     },
     {
       "name": "KeyboardReaches",

@@ -361,7 +361,7 @@ export function parseStringToNumber(
     const { group, decimal } = readLocaleMarks(options.locale);
     /* A space-like group mark (French, Swiss) also matches the other spaces people type. */
     const groups = /\s/.test(group) ? /[\s'\u00A0\u202F]/g : group;
-    source = source.replaceAll(groups, "").replaceAll(decimal, ".");
+    source = source.split(groups).join("").split(decimal).join(".");
   }
   const normalized = source.replace(/[\u2212\u2012\u2013\uFE63\uFF0D]/g, "-");
   /* An exponent counts only right after a digit, so the "e" in a word is dropped. */

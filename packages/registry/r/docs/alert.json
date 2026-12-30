@@ -136,84 +136,85 @@
       ]
     }
   ],
+  "setup": "import { ALERT_VARIANTS, Alert } from \"@/ui/composites/alert\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A message about the thing beside it, not about the page: that is what separates an alert from a banner.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Your changes were saved.\")).toBeVisible();\n  },\n}"
+      "code": "<Alert>Your changes were saved.</Alert>"
     },
     {
       "name": "WithTitle",
       "kind": "example",
       "description": "A title carries the outcome and the body carries what to do about it.",
-      "code": "{\n  args: {\n    title: \"Payment failed\",\n    tone: \"danger\",\n    children: \"The card was declined. Try another card or contact your bank.\",\n  },\n}"
+      "code": "<Alert tone=\"danger\" title=\"Payment failed\">\n  The card was declined. Try another card or contact your bank.\n</Alert>"
     },
     {
       "name": "TitleAsHeading",
       "kind": "example",
       "description": "The title becomes a real heading only when asked, so an ordinary alert leaves the page's heading outline alone.",
-      "code": "{\n  args: { title: \"Scheduled maintenance\", headingLevel: 3, tone: \"warning\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", { level: 3, name: \"Scheduled maintenance\" }),\n    ).toBeVisible();\n  },\n}"
+      "code": "<Alert tone=\"warning\" title=\"Scheduled maintenance\" headingLevel={3}>\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "AnnouncedPolitely",
       "kind": "example",
       "description": "Confirmations and results, announced without interrupting.",
-      "code": "{\n  args: { live: \"polite\", tone: \"success\", children: \"Profile updated.\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"status\")).toHaveTextContent(\n      \"Profile updated.\",\n    );\n  },\n}"
+      "code": "<Alert tone=\"success\" live=\"polite\">\n  Profile updated.\n</Alert>"
     },
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
       "description": "Errors that must interrupt. Use it sparingly.",
-      "code": "{\n  args: {\n    live: \"assertive\",\n    tone: \"danger\",\n    children: \"Session expired. Sign in again to continue.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"alert\")).toBeVisible();\n  },\n}"
+      "code": "<Alert tone=\"danger\" live=\"assertive\">\n  Session expired. Sign in again to continue.\n</Alert>"
     },
     {
       "name": "Dismissible",
       "kind": "example",
       "description": "Dismissible only when the message is not load-bearing: nothing the reader must act on should be closable.",
-      "code": "{\n  args: { onOpenChange: fn(), title: \"Heads up\", tone: \"warning\" },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const dismiss = canvas.getByRole(\"button\", { name: \"Close\" });\n    await userEvent.click(dismiss);\n    await expect(args.onOpenChange).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<Alert tone=\"warning\" onOpenChange={() => {}} title=\"Heads up\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "WithActions",
       "kind": "example",
       "description": "The way out, next to the problem. Two actions at most, or the message stops being scannable.",
-      "code": "{\n  args: {\n    tone: \"warning\",\n    title: \"Registry almost full\",\n    children: \"92% of your palette slots are used.\",\n    actions: (\n      <>\n        <Button size=\"sm\" tone=\"warning\">\n          Upgrade\n        </Button>\n        <Button size=\"sm\" variant=\"ghost\" tone=\"warning\">\n          Manage palettes\n        </Button>\n      </>\n    ),\n  },\n}"
+      "code": "<Alert\n  tone=\"warning\"\n  title=\"Registry almost full\"\n  actions={\n    <>\n      <Button size=\"sm\" tone=\"warning\">\n        Upgrade\n      </Button>\n      <Button size=\"sm\" variant=\"ghost\" tone=\"warning\">\n        Manage palettes\n      </Button>\n    </>\n  }\n>\n  92% of your palette slots are used.\n</Alert>"
     },
     {
       "name": "CustomIcon",
       "kind": "example",
       "description": "Any node can replace the icon; pass `icon={false}` to drop it entirely.",
-      "code": "{\n  args: {\n    tone: \"primary\",\n    icon: <span className=\"text-lg leading-none\">🎉</span>,\n    children: \"You are on the early access list.\",\n  },\n}"
+      "code": "<Alert tone=\"primary\" icon={<span className=\"text-lg leading-none\">🎉</span>}>\n  You are on the early access list.\n</Alert>"
     },
     {
       "name": "WithoutIcon",
       "kind": "example",
       "description": "Without the icon, for a short confirmation that does not need a glyph to be understood.",
-      "code": "{\n  args: { icon: false, tone: \"success\", children: \"Saved.\" },\n}"
+      "code": "<Alert tone=\"success\" icon={false}>\n  Saved.\n</Alert>"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix. Only the four semantic tones carry a default icon: primary, secondary and neutral have no meaning of their own to signal.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {ALERT_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <Alert {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} · ${tone}`}\n            </Alert>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {ALERT_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      {TONES.map((tone) => (\n        <Alert key={tone} variant={variant} tone={tone}>\n          {`${variant} · ${tone}`}\n        </Alert>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Padding, icon and text together. Match the density of what the alert sits inside.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Alert {...args} key={size} size={size} onOpenChange={fn()}>\n          {`Size ${size}`}\n        </Alert>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} onOpenChange={() => {}}>\n      {`Size ${size}`}\n    </Alert>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding; none makes it sit flush inside a card or a table.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Alert {...args} key={radius} radius={radius}>\n          {`Radius ${radius}`}\n        </Alert>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Alert key={radius} radius={radius}>\n      {`Radius ${radius}`}\n    </Alert>\n  ))}\n</div>"
     },
     {
       "name": "ActionsTakeTheTone",
       "kind": "example",
       "description": "Buttons in the actions take the alert's tone unless they set their own, so the actions read as part of the alert without repeating its tone on each.",
-      "code": "{\n  args: {\n    tone: \"danger\",\n    title: \"Payment failed\",\n    children: \"The card was declined by the bank.\",\n    reveal: false,\n    actions: (\n      <>\n        <Button size=\"sm\">Try again</Button>\n        <Button size=\"sm\" variant=\"ghost\">\n          Use another card\n        </Button>\n      </>\n    ),\n  },\n}"
+      "code": "<Alert\n  tone=\"danger\"\n  title=\"Payment failed\"\n  reveal={false}\n  actions={\n    <>\n      <Button size=\"sm\">Try again</Button>\n      <Button size=\"sm\" variant=\"ghost\">\n        Use another card\n      </Button>\n    </>\n  }\n>\n  The card was declined by the bank.\n</Alert>"
     },
     {
       "name": "NotAnnouncedByDefault",

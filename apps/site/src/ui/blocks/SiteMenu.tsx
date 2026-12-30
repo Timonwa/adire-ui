@@ -93,7 +93,7 @@ export function SiteMenu() {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <Link
               external
-              variant="none"
+              variant="plain"
               href={GITHUB_URL}
               externalIcon={null}
               className={FOOTER_LINK}
@@ -102,7 +102,7 @@ export function SiteMenu() {
             </Link>
             <Link
               external
-              variant="none"
+              variant="plain"
               href={DISCUSSIONS_URL}
               externalIcon={null}
               className={FOOTER_LINK}
@@ -118,7 +118,7 @@ export function SiteMenu() {
             </Link>
             <Link
               external
-              variant="none"
+              variant="plain"
               href={X_URL}
               externalIcon={null}
               className={FOOTER_LINK}

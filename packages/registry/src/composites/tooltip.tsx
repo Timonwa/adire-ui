@@ -3,7 +3,6 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 import type {
   AriaAttributes,
-  MouseEvent,
   MouseEventHandler,
   ReactElement,
   ReactNode,

@@ -3,6 +3,10 @@
   "type": "registry:item",
   "title": "Tag — Storybook story",
   "description": "Optional: the Tag story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
   "registryDependencies": [
     "@adire-ui/scales",
     "@adire-ui/tag"

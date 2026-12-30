@@ -121,60 +121,61 @@
       ]
     }
   ],
+  "setup": "import { BADGE_VARIANTS, Badge } from \"@/ui/base/badge\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction ArrowIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M5 12h14M13 6l6 6-6 6\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The resting badge: a soft neutral label, sized to sit inline with body text.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByText(\"Badge\")).toBeVisible();\n  },\n}"
+      "code": "<Badge>Badge</Badge>"
     },
     {
       "name": "VariantsAndTones",
       "kind": "example",
       "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {BADGE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Badge {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Badge>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {BADGE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n    >\n      {TONES.map((tone) => (\n        <Badge key={tone} variant={variant} tone={tone}>\n          {`${variant} ${tone}`}\n        </Badge>\n      ))}\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithDot",
       "kind": "example",
       "description": "Status dots beside words that name each status, such as live, pending and failed.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n      <Badge {...args} dot tone=\"success\">\n        Live\n      </Badge>\n      <Badge {...args} dot tone=\"warning\">\n        Pending\n      </Badge>\n      <Badge {...args} dot tone=\"danger\">\n        Failed\n      </Badge>\n      <Badge {...args} dot tone=\"neutral\">\n        Archived\n      </Badge>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Badge dot tone=\"success\">\n    Live\n  </Badge>\n  <Badge dot tone=\"warning\">\n    Pending\n  </Badge>\n  <Badge dot tone=\"danger\">\n    Failed\n  </Badge>\n  <Badge dot tone=\"neutral\">\n    Archived\n  </Badge>\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Padding and text move together. Pick by what the badge sits beside, not by how important the label is.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Badge {...args} key={size} size={size}>\n          {size}\n        </Badge>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Badge key={size} size={size}>\n      {size}\n    </Badge>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Every corner the radius axis can take.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Badge {...args} key={radius} radius={radius}>\n          {radius}\n        </Badge>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Badge key={radius} radius={radius}>\n      {radius}\n    </Badge>\n  ))}\n</div>"
     },
     {
       "name": "Count",
       "kind": "example",
       "description": "A number, such as a count of unread messages.",
-      "code": "{\n  args: { children: \"3\", tone: \"danger\", variant: \"solid\", size: \"sm\" },\n}"
+      "code": "<Badge variant=\"solid\" tone=\"danger\" size=\"sm\">\n  3\n</Badge>"
     },
     {
       "name": "Circle",
       "kind": "example",
       "description": "A count of one or two digits in a circle, as wide as it's tall at every size.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Badge {...args} key={size} size={size} circle tone=\"primary\">\n          8\n        </Badge>\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Badge key={size} size={size} circle tone=\"primary\">\n      8\n    </Badge>\n  ))}\n</div>"
     },
     {
       "name": "StartAndEnd",
       "kind": "example",
       "description": "An icon before or after the text, sized with the badge.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      <Badge {...args} tone=\"success\" start={<CheckIcon />}>\n        Dyed\n      </Badge>\n      <Badge {...args} end={<ArrowIcon />}>\n        Night market\n      </Badge>\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\" }}>\n  <Badge tone=\"success\" start={<CheckIcon />}>\n    Dyed\n  </Badge>\n  <Badge end={<ArrowIcon />}>Night market</Badge>\n</div>"
     },
     {
       "name": "AsLink",
       "kind": "example",
       "description": "A category badge that links to the category's page.",
-      "code": "{\n  args: { href: \"/patterns/indigo\", children: \"Indigo\" },\n}"
+      "code": "<Badge href=\"/patterns/indigo\">Indigo</Badge>"
     },
     {
       "name": "DotIsNotAnnounced",
