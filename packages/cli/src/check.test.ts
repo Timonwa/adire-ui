@@ -357,6 +357,10 @@ describe("runCheck", () => {
     const { io, logs } = makeIo();
     expect(await runCheck({ cwd: dir }, io)).toBe(1);
     expect(logs).toContain("FAIL mine/light muted text: 1.92 < 4.5");
+    expect(logs.at(-1)).toBe(
+      "src/app/overrides.css sets --muted over your theme's. Remove it, or change the colors there.",
+    );
+    expect(logs.join("\n")).not.toContain("in the theme file");
 
     const alone = makeIo();
     expect(
@@ -368,6 +372,18 @@ describe("runCheck", () => {
         alone.io,
       ),
     ).toBe(0);
+  });
+
+  it("blames the theme when it fails without the app's CSS too", async () => {
+    const dir = project(theme({ "--muted": "#bbbbbb" }));
+    writeFileSync(
+      join(dir, "src/app/overrides.css"),
+      ":root { --text: #000000; }\n",
+    );
+    const { io, logs } = makeIo();
+    expect(await runCheck({ cwd: dir }, io)).toBe(1);
+    expect(logs.at(-1)).toContain("Change its colors in the theme file.");
+    expect(logs.join("\n")).not.toContain("overrides.css sets");
   });
 
   it("fails with the reason, and says where to copy the line from", async () => {

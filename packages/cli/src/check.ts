@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { findConfigRoot } from "./add.js";
 import { type AdireUiConfig, readConfig } from "./config.js";
 import {
@@ -10,6 +10,7 @@ import {
   stripComments,
   type Pair,
 } from "./contrast.js";
+import { listNames } from "./css-clashes.js";
 import type { Io } from "./prompt.js";
 import { RegistryError, chooseRegistry, fetchItem } from "./registry.js";
 import { localThemes, themeTarget } from "./theme-file.js";
@@ -383,12 +384,15 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
 
     let isMissing = false;
     let isLowContrast = false;
+    let isThemeWeak = false;
+    const overrides = new Set<string>();
     for (const theme of themes) {
       const { path, isInstalled } = theme;
       const name = basename(path, ".css");
+      const variables = await readVariables(theme, project, options, io);
       const problems = findThemeProblems(
         readFileSync(path, "utf8"),
-        await readVariables(theme, project, options, io),
+        variables,
         isInstalled ? declaredByApp : undefined,
       );
       for (const problem of problems) io.log(`FAIL ${name}: ${problem}`);
@@ -401,8 +405,24 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
       );
       for (const note of notes) io.log(note);
       for (const failure of failures) io.log(`FAIL ${failure}`);
-      if (failures.length > 0) isLowContrast = true;
-      else
+      if (failures.length > 0) {
+        isLowContrast = true;
+        /* A theme that passes on its own fails because of the app's CSS on top of it. */
+        const isFromApp =
+          appLayers.length > 0 && checkContrast(path, []).failures.length === 0;
+        if (isInstalled && isFromApp) {
+          const inTheme = declaredIn(readFileSync(path, "utf8"));
+          for (const file of appLayers) {
+            const names = [...declaredIn(readFileSync(file, "utf8"))].filter(
+              (name) => inTheme.has(name),
+            );
+            if (names.length > 0)
+              overrides.add(
+                `${relative(options.cwd, file).split(sep).join("/")} sets ${listNames(names)} over your theme's. Remove ${names.length === 1 ? "it" : "them"}, or change the colors there.`,
+              );
+          }
+        } else isThemeWeak = true;
+      } else
         io.log(
           `${name}: contrast passes WCAG AA, light and dark${measuredHighContrast ? ", and high contrast (7:1 text, 4.5:1 controls)" : ""}`,
         );
@@ -413,8 +433,9 @@ export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
       );
     if (isLowContrast)
       io.log(
-        "\nEach pair shows its ratio, then the one it needs. Change its colors in the theme file.",
+        `\nEach pair shows its ratio, then the one it needs.${isThemeWeak ? " Change its colors in the theme file." : ""}`,
       );
+    for (const override of overrides) io.log(override);
     return isMissing || isLowContrast ? 1 : 0;
   } catch (error) {
     if (error instanceof CheckError || error instanceof RegistryError) {
