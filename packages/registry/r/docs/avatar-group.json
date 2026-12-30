@@ -78,22 +78,11 @@
             "primary",
             "secondary",
             "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info",
             "auto"
           ],
           "required": false,
           "default": "\"auto\"",
           "description": "The color behind initials. `auto` picks one from each name"
-        },
-        {
-          "name": "allowedTones",
-          "type": "readonly AvatarPickedTone[]",
-          "required": false,
-          "default": "Every tone but auto",
-          "description": "The tones `tone=\"auto\"` picks from for each face"
         },
         {
           "name": "remainingLabel",

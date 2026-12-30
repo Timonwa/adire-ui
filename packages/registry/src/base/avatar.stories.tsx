@@ -3,12 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useState, type ComponentProps } from "react";
 import { AVATAR_TONES, Avatar } from "@/ui/base/avatar";
 import { ImageProvider } from "@/ui/base/image";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* Generated, not fetched: a remote portrait would make these stories depend on
    somebody else's uptime, and the tests run in CI. */
@@ -59,12 +54,7 @@ const meta = {
       control: "select",
       options: [...AVATAR_TONES],
       description:
-        "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color",
-    },
-    allowedTones: {
-      control: false,
-      description:
-        'The tones `tone="auto"` picks from, such as only the brand tones, so no avatar reads as a status',
+        "The color behind the initials; `auto` makes one from `name`, so a person keeps the same color",
     },
     href: {
       control: "text",
@@ -109,7 +99,7 @@ function FrameworkImage(props: ComponentProps<"img">) {
   return <img {...props} data-framework="" />;
 }
 
-/** With no image, the name becomes an initials chip in a tone derived from it. */
+/** With no image, the name becomes initials on a color made from it. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -119,9 +109,8 @@ export const Default: Story = {
   },
 };
 
-/** Each look in one tone: a fill, a tint or an outline. */
+/** Each look: a fill, a tint or an outline. */
 export const Variants: Story = {
-  args: { tone: "primary" },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {PASSIVE_VARIANTS.map((variant) => (
@@ -137,11 +126,11 @@ export const Variants: Story = {
   ),
 };
 
-/** Each tone. Left alone, an avatar picks one from the name. */
+/** Each tone. Left alone, an avatar makes its own color from the name. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {TONES.map((tone) => (
+      {AVATAR_TONES.map((tone) => (
         <div
           key={tone}
           style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
@@ -205,7 +194,7 @@ export const WithImage: Story = {
  * With `tone="auto"`, the color comes from the name, so a person keeps the same one
  * everywhere without anyone storing it.
  */
-export const AutoTones: Story = {
+export const ColorsFromNames: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {[
@@ -220,29 +209,13 @@ export const AutoTones: Story = {
       ))}
     </div>
   ),
-};
-
-/**
- * `allowedTones` limits the colors `auto` picks from, here to the two brand tones, so no
- * avatar reads as a status.
- */
-export const AllowedTones: Story = {
-  args: { allowedTones: ["primary", "secondary"] },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {["Adeola Lawal", "Gbemi Haruna", "Amina Tijani", "Musa Jibril"].map(
-        (name) => (
-          <Avatar {...args} key={name} name={name} />
-        ),
-      )}
-    </div>
-  ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Every avatar paints a brand tint, not a status color. */
-    for (const avatar of canvas.getAllByRole("img")) {
-      await expect(avatar.className).toMatch(/bg-(accent|secondary)-soft/);
-    }
+    const colors = within(canvasElement)
+      .getAllByRole("img")
+      .map((avatar) => getComputedStyle(avatar).backgroundColor);
+    /* Six people, six colors; forced colors paints them all alike. */
+    if (!window.matchMedia("(forced-colors: active)").matches)
+      await expect(new Set(colors).size).toBe(colors.length);
   },
 };
 

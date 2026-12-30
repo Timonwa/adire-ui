@@ -10,4 +10,6 @@ Table and DataTable share one `variant`: `plain`, `outline` or `bordered`. Both 
 
 Card has no `tone`, its `ghost` variant is now `plain`, and `solid` uses your theme's main color. Banner keeps `solid`, `soft` and `outline` in every tone. Accordion's `variant` is `plain`, `outline` or `separated`, the default and the look it had. It has no `tone`, and one look covers every panel, so an entry in `items` takes no look of its own.
 
+Avatar's `tone` is `auto`, `primary`, `secondary` or `neutral`. `auto`, the default, now makes a color of the person's own from their name, any hue and always readable, in place of picking a tone. `getAvatarColorFromName` returns that color as a CSS value and replaces `getAvatarToneFromName`.
+
 Tabs, TabsNav, Breadcrumbs, SegmentedControl, ToggleGroup, ThemeModeToggle and Rating have no `tone`. Slider and RangeSlider take `primary`, `secondary` or `neutral`, and Stepper takes `primary` or `success`.

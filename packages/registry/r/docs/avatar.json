@@ -71,22 +71,11 @@
             "primary",
             "secondary",
             "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info",
             "auto"
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color"
-        },
-        {
-          "name": "allowedTones",
-          "type": "readonly AvatarPickedTone[]",
-          "required": false,
-          "default": "Every tone but auto",
-          "description": "The tones `tone=\"auto\"` picks from, such as only the brand tones, so no avatar reads as a status"
+          "description": "The color behind the initials; `auto` makes one from `name`, so a person keeps the same color"
         },
         {
           "name": "variant",
@@ -139,25 +128,25 @@
       ]
     }
   ],
-  "setup": "import { Avatar } from \"@/ui/base/avatar\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
+  "setup": "import { AVATAR_TONES, Avatar } from \"@/ui/base/avatar\";\nimport { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "With no image, the name becomes an initials chip in a tone derived from it.",
+      "description": "With no image, the name becomes initials on a color made from it.",
       "code": "<Avatar name=\"Adeola Lawal\" />"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look in one tone: a fill, a tint or an outline.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Avatar name=\"Adeola Lawal\" tone=\"primary\" variant={variant} />\n    </div>\n  ))}\n</div>"
+      "description": "Each look: a fill, a tint or an outline.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Avatar name=\"Adeola Lawal\" variant={variant} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Each tone. Left alone, an avatar picks one from the name.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Avatar name=\"Adeola Lawal\" tone={tone} />\n    </div>\n  ))}\n</div>"
+      "description": "Each tone. Left alone, an avatar makes its own color from the name.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {AVATAR_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Avatar name=\"Adeola Lawal\" tone={tone} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
@@ -178,16 +167,10 @@
       "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
     },
     {
-      "name": "AutoTones",
+      "name": "ColorsFromNames",
       "kind": "example",
       "description": "With `tone=\"auto\"`, the color comes from the name, so a person keeps the same one everywhere without anyone storing it.",
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
-    },
-    {
-      "name": "AllowedTones",
-      "kind": "example",
-      "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones, so no avatar reads as a status.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Adeola Lawal\", \"Gbemi Haruna\", \"Amina Tijani\", \"Musa Jibril\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
     },
     {
       "name": "CustomFallback",

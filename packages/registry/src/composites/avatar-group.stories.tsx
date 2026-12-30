@@ -73,10 +73,6 @@ const meta = {
       description:
         "Adds the hidden people's names to the count, on hover and for screen readers",
     },
-    allowedTones: {
-      control: false,
-      description: 'The tones `tone="auto"` picks from for each face',
-    },
     remainingLabel: {
       control: false,
       description:
