@@ -204,28 +204,37 @@ export const Eager: Story = {
 export const CustomFallback: Story = {
   args: {
     src: "",
+    wrapperClassName: "w-64",
+    fallbackClassName:
+      "flex-col gap-2 bg-accent-soft font-medium text-accent-text",
     fallback: (
-      <span
-        style={{
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "var(--color-accent-soft)",
-          color: "var(--color-accent-strong)",
-          fontWeight: 600,
-        }}
-      >
+      <>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="size-10"
+        >
+          <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
         No cover yet
-      </span>
+      </>
     ),
   },
 };
 
-/** `className` styles the picture, and `wrapperClassName` the frame around it. */
+/** `className` styles the picture, here with an old photo's color, and `wrapperClassName` the frame around it. */
 export const CustomClasses: Story = {
-  args: { className: "grayscale", wrapperClassName: "w-64 shadow-2" },
+  args: {
+    className: "sepia",
+    wrapperClassName:
+      "w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl",
+  },
 };
 
 /** Your `onLoad` runs, and Image's own still clears the shimmer. */
@@ -275,6 +284,31 @@ export const StatesBrokenImageShowsTheFallback: Story = {
     await expect(
       await canvas.findByRole("img", { hidden: true }),
     ).toBeVisible();
+  },
+};
+
+/** With no `aspect` and no picture to set the height, the fallback still takes a picture's shape. */
+export const StatesFallbackKeepsAPictureShape: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      <Image {...args} src="" wrapperClassName="w-64" />
+      <Image
+        {...args}
+        src=""
+        width={400}
+        height={400}
+        wrapperClassName="w-64"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [plain, sized] = [
+      ...canvasElement.querySelectorAll('[data-slot="image-frame"]'),
+    ].map((frame) => frame.getBoundingClientRect());
+    await expect(plain!.width / plain!.height).toBeCloseTo(16 / 9, 1);
+    /* `width` and `height` say what shape the missing picture had. */
+    await expect(sized!.width / sized!.height).toBeCloseTo(1, 1);
   },
 };
 

@@ -155,13 +155,13 @@
       "name": "CustomFallback",
       "kind": "example",
       "description": "Your own content in the frame when there's no picture to show.",
-      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  fallback={\n    <span\n      style={{\n        display: \"flex\",\n        width: \"100%\",\n        height: \"100%\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        background: \"var(--color-accent-soft)\",\n        color: \"var(--color-accent-strong)\",\n        fontWeight: 600,\n      }}\n    >\n      No cover yet\n    </span>\n  }\n/>"
+      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  wrapperClassName=\"w-64\"\n  fallbackClassName=\"flex-col gap-2 bg-accent-soft font-medium text-accent-text\"\n  fallback={\n    <>\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.5\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-10\"\n      >\n        <path d=\"M3 8h4l2-3h6l2 3h4v11H3z\" />\n        <circle cx=\"12\" cy=\"13\" r=\"3.5\" />\n      </svg>\n      No cover yet\n    </>\n  }\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the picture, and `wrapperClassName` the frame around it.",
-      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  className=\"grayscale\"\n  wrapperClassName=\"w-64 shadow-2\"\n/>"
+      "description": "`className` styles the picture, here with an old photo's color, and `wrapperClassName` the frame around it.",
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  className=\"sepia\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
     },
     {
       "name": "ActionsRunYourHandlersToo",
@@ -182,6 +182,11 @@
       "name": "StatesBrokenImageShowsTheFallback",
       "kind": "behavior",
       "description": "A dead URL shows the fallback frame, never the browser's broken-image icon."
+    },
+    {
+      "name": "StatesFallbackKeepsAPictureShape",
+      "kind": "behavior",
+      "description": "With no `aspect` and no picture to set the height, the fallback still takes a picture's shape."
     },
     {
       "name": "StatesNewSourceReplacesABrokenOne",

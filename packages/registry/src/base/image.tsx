@@ -3,6 +3,7 @@
 import { createContext, createElement, use, useState } from "react";
 import type {
   ComponentProps,
+  CSSProperties,
   ElementType,
   ReactNode,
   RefCallback,
@@ -141,7 +142,7 @@ export interface ImageProps extends Omit<ComponentProps<"img">, "alt"> {
   src: string;
   /** What the image shows, read by screen readers and kept when the file fails. Pass `""` only for a decorative image. */
   alt: string;
-  /** The frame's shape: a preset, or a ratio such as `"4/3"`. `auto` lets the image set the height. */
+  /** The frame's shape: a preset, or a ratio such as `"4/3"`. `auto` lets the image set the height; its fallback takes the shape of `width` and `height`, or 16 by 9. */
   aspect?: ImageAspect;
   /** How the picture fills the frame, as CSS `object-fit` does. */
   fit?: ImageFit;
@@ -212,15 +213,23 @@ export function Image({
   /* Custom "w/h" ratios apply as an inline style; presets stay utilities. */
   const customAspect =
     presetAspect === undefined ? { aspectRatio: aspect } : undefined;
+  /* With no picture to set the height, the fallback would shrink to its own words. A class,
+     so an `aspect-…` of yours in `wrapperClassName` still wins. */
+  const needsShape = showFallback && aspect === "auto";
+  const isSized = Number(props.width) > 0 && Number(props.height) > 0;
+  const fallbackShape = {
+    "--image-shape": isSized ? `${props.width} / ${props.height}` : "16 / 9",
+  } as CSSProperties;
 
   return (
     <span
       /* The frame that sets the size, shape and corners, and clips the picture. */
       data-slot="image-frame"
-      style={customAspect}
+      style={needsShape ? fallbackShape : customAspect}
       className={cn(
         "relative block overflow-hidden",
         presetAspect,
+        needsShape && "aspect-(--image-shape)",
         RADIUS_CLASSES[radius],
         shimmer && image.status === "loading" && "skeleton",
         wrapperClassName,
