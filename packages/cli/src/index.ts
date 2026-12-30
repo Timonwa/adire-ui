@@ -15,6 +15,7 @@ import { runMcp } from "./mcp.js";
 import { runMcpAdd } from "./mcp-config.js";
 import { ignoreClosedPipe } from "./closed-pipe.js";
 import { createTerminalIo, type Io } from "./prompt.js";
+import { findUpdateNotice, wantsNotice } from "./update-notice.js";
 import { version } from "./version.js";
 
 interface Flag {
@@ -297,6 +298,13 @@ const flagRow = (name: FlagName): [string, string] => {
 
 const HELP_ROW: [string, string] = ["-h, --help", "show this help"];
 
+/* Every command takes it, since the notice can follow any of them. */
+const NO_NOTICE = "no-update-notice";
+const NO_NOTICE_ROW: [string, string] = [
+  `    --${NO_NOTICE}`,
+  "don't say when a newer version of the CLI is out",
+];
+
 /** One command's usage and the options it takes. */
 export function commandHelp(name: CommandName): string {
   const { summary, flags }: Command = COMMANDS[name];
@@ -318,7 +326,7 @@ Commands:
 ${columns(commandNames.map(commandRow))}
 
 Options:
-${columns([HELP_ROW, ["-v, --version", "show the version"]])}
+${columns([HELP_ROW, ["-v, --version", "show the version"], NO_NOTICE_ROW])}
 
 See a command's options: npx adire-ui <command> --help
 `;
@@ -349,6 +357,7 @@ export async function runCli(
       ...options,
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
+      [NO_NOTICE]: { type: "boolean" },
     },
   });
   const isHelp = values.help === true || positionals[0] === "help";
@@ -369,7 +378,7 @@ export async function runCli(
 
   const command: Command = COMMANDS[name];
   for (const token of tokens) {
-    if (token.kind !== "option") continue;
+    if (token.kind !== "option" || token.name === NO_NOTICE) continue;
     const flag = command.flags.find((allowed) => allowed === token.name);
     if (!flag) {
       return fail(
@@ -441,7 +450,18 @@ const isEntry =
 
 if (isEntry) {
   ignoreClosedPipe(process.stdout);
-  const { code, output } = await runCli(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  /* Asked beside the command, so npm's answer is usually there by the time it's done. */
+  const notice = wantsNotice(argv, {
+    version,
+    env: process.env,
+    isTerminal: Boolean(process.stdout.isTTY),
+  })
+    ? findUpdateNotice({ version, env: process.env })
+    : null;
+  const { code, output } = await runCli(argv);
   (code === 0 ? process.stdout : process.stderr).write(output);
   process.exitCode = code;
+  const line = await notice;
+  if (line) process.stderr.write(`\n${line}\n`);
 }

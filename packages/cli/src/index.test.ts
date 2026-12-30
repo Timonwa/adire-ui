@@ -27,6 +27,12 @@ describe("adire-ui", () => {
 
   it("shows help for --help and -h", async () => {
     await expect(runCli(["--help"])).resolves.toMatchObject({ code: 0 });
+    /* Every command takes the option the update notice reads, and only that one. */
+    await expect(
+      runCli(["build", "missing.json", "--no-update-notice"]),
+    ).resolves.toMatchObject({
+      output: expect.stringContaining("missing.json doesn't exist"),
+    });
     await expect(runCli(["-h"])).resolves.toMatchObject({ output: HELP });
   });
 

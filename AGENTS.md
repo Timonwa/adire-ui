@@ -94,7 +94,7 @@ The project skills in `.claude/skills/` carry the detail behind these rules. Ope
 - Comment only the reason the code can't show: one line by default, up to three when it needs more, five at most for something critical. Keep existing comments unless they're wrong.
 - A doc comment (`/** … */`) on an exported component, prop, type, constant or function is user documentation, not a code comment: the website's props and exports tables show it, and the MCP server's docs fall back to it after a story's `argTypes` description. Every one gets a doc comment that says what it's for, even where the name seems to say it, because a missing one shows as a dash. A prop whose default is set anywhere but the component's own destructuring, such as in a part it's passed to, or whose destructured default is a name that doesn't show the value, carries a `@default` tag, which the props table and the MCP docs read and prefer. Writing a component's docs page includes reviewing these and its `argTypes` descriptions, editing weak ones and adding missing ones.
 - Import order: React, external packages, internal aliases, then relative paths.
-- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeModeScript`'s fixed inline script. The CLI fetches registry files only, from the address it was given.
+- Components make no network calls, and `dangerouslySetInnerHTML` appears only in `ThemeModeScript`'s fixed inline script. The CLI fetches registry files from the address it was given, GitHub's tag list to find the newest release, and npm's version list for its update notice, which sends nothing about the app or the person (30 December 2026).
 
 ## Naming
 
