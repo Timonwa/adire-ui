@@ -374,6 +374,25 @@ describe("runCheck", () => {
     ).toBe(0);
   });
 
+  it("reads an app's rules without a last semicolon, and its dark media query as dark", async () => {
+    const dir = project(theme());
+    const overrides = join(dir, "src/app/overrides.css");
+    writeFileSync(overrides, ":root{--muted:#bbbbbb}");
+    const short = makeIo();
+    expect(await runCheck({ cwd: dir }, short.io)).toBe(1);
+    expect(short.logs).toContain("FAIL mine/light muted text: 1.92 < 4.5");
+
+    writeFileSync(
+      overrides,
+      "@media (prefers-color-scheme: dark) { :root { --muted: #bbbbbb; } }\n.card { color: red; }\n:root { --brand: #000; }\n",
+    );
+    const media = makeIo();
+    expect(await runCheck({ cwd: dir }, media.io)).toBe(1);
+    const failures = media.logs.filter((line) => line.startsWith("FAIL"));
+    expect(failures.length).toBeGreaterThan(0);
+    expect(failures.every((line) => line.includes("/dark "))).toBe(true);
+  });
+
   it("blames the theme when it fails without the app's CSS too", async () => {
     const dir = project(theme({ "--muted": "#bbbbbb" }));
     writeFileSync(

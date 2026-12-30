@@ -20,10 +20,36 @@ const HIGH_CONTRAST = "@media (prefers-contrast: more)";
 
 const norm = (value: string) => value.replace(/\s+/g, " ").trim();
 
+/* The first dark media query's bounds, and where its rules open. */
+function findDarkMedia(
+  css: string,
+): { start: number; open: number; end: number } | null {
+  const found = /@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{/.exec(
+    css,
+  );
+  if (!found) return null;
+  const open = found.index + found[0].length;
+  let depth = 1;
+  let end = open;
+  while (end < css.length && depth > 0) {
+    if (css[end] === "{") depth++;
+    else if (css[end] === "}") depth--;
+    end++;
+  }
+  return { start: found.index, open, end };
+}
+
 /** The light and dark values a stylesheet declares; a file without a dark block is light only. */
 export function parseScopes(source: string): Scopes {
   const css = stripComments(source);
   const darkFound = css.indexOf('[data-mode="dark"]');
+  /* An app's own CSS often has only the media query, whose values are its dark ones. */
+  const media = darkFound === -1 ? findDarkMedia(css) : null;
+  if (media) {
+    const rest = parseScopes(css.slice(0, media.start) + css.slice(media.end));
+    const inside = parseScopes(css.slice(media.open, media.end));
+    return { ...rest, dark: { ...rest.dark, ...inside.light } };
+  }
   const darkAt = darkFound === -1 ? css.length : darkFound;
   let endAt = css.lastIndexOf("@theme inline");
   /* Dark is written twice; the prefers-color-scheme copy holds the same values. */
@@ -44,7 +70,7 @@ export function parseScopes(source: string): Scopes {
   const contrastDarkAt = contrast.indexOf('[data-mode="dark"]');
   const read = (text: string) =>
     Object.fromEntries(
-      [...text.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(
+      [...text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;{}]+)(?=[;}])/g)].map(
         ([, name, value]) => [name ?? "", norm(value ?? "")],
       ),
     );
