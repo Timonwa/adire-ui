@@ -88,6 +88,19 @@
           "required": false,
           "default": "An arrow pointing up and out",
           "description": "The mark after an external link's text, or `null` for none"
+        },
+        {
+          "name": "target",
+          "type": "HTMLAttributeAnchorTarget",
+          "required": false,
+          "default": "external ? \"_blank\" : undefined",
+          "description": "Where the link opens; an external link uses `_blank` until you set it"
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "The link's relationship to the page; an external link uses `noopener noreferrer` until you set it"
         }
       ],
       "passesThrough": [
@@ -114,6 +127,12 @@
       "kind": "example",
       "description": "Your own `target` and `rel` replace the defaults. A link kept in the same tab drops the new-tab note, since it would no longer be true, and keeps the arrow.",
       "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"primary\"\n  target=\"_self\"\n  rel=\"nofollow\"\n>\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "ExternalWithReferrer",
+      "kind": "example",
+      "description": "Your own `rel` replaces the default. `noopener` alone lets the other site see where the reader came from; the link still opens in a new tab and says so.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"primary\"\n  rel=\"noopener\"\n>\n  Pattern archive\n</Link>"
     },
     {
       "name": "ExternalWithoutIcon",

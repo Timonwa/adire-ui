@@ -40,6 +40,17 @@ const meta = {
       description:
         'The note screen readers hear after an external link; `""` only when the text already says it',
     },
+    target: {
+      control: "select",
+      options: ["_self", "_blank", "_parent", "_top"],
+      description:
+        "Where the link opens; an external link uses `_blank` until you set it",
+    },
+    rel: {
+      control: "text",
+      description:
+        "The link's relationship to the page; an external link uses `noopener noreferrer` until you set it",
+    },
     externalIcon: {
       control: false,
       description: "The mark after an external link's text, or `null` for none",
@@ -102,6 +113,20 @@ export const ExternalInTheSameTab: Story = {
     await expect(link).toHaveAttribute("rel", "nofollow");
     await expect(link).not.toHaveAccessibleName(/new tab/);
     await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
+  },
+};
+
+/**
+ * Your own `rel` replaces the default. `noopener` alone lets the other site see where the
+ * reader came from; the link still opens in a new tab and says so.
+ */
+export const ExternalWithReferrer: Story = {
+  args: { ...External.args, rel: "noopener" },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link");
+    await expect(link).toHaveAttribute("rel", "noopener");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAccessibleName(/new tab/);
   },
 };
 
