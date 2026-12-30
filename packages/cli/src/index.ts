@@ -32,7 +32,7 @@ const FLAGS = {
   preset: {
     type: "string",
     value: "<code>",
-    help: "write your own theme from a theme builder preset",
+    help: "write your own theme from a theme builder preset code",
   },
   name: {
     type: "string",
@@ -54,7 +54,11 @@ const FLAGS = {
   "dry-run": { type: "boolean", help: "show the changes and write nothing" },
   overwrite: {
     type: "boolean",
-    help: "replace files that differ from Adire UI's, your edits included",
+    help: "replace files that are already there, your edits included",
+  },
+  "no-switch": {
+    type: "boolean",
+    help: "install the theme without switching to it",
   },
   "delete-edited": {
     type: "boolean",
@@ -77,6 +81,7 @@ interface Invocation {
   dryRun: boolean;
   overwrite: boolean;
   deleteEdited: boolean;
+  noSwitch: boolean;
   /** An option's value under its own name, or nothing when it wasn't given. */
   text<Name extends FlagName>(name: Name): { [key in Name]?: string };
 }
@@ -95,17 +100,8 @@ interface Command {
 export const COMMANDS = {
   init: {
     summary: "set Adire UI up in this project",
-    flags: [
-      "theme",
-      "preset",
-      "name",
-      "only",
-      "yes",
-      "dry-run",
-      "overwrite",
-      "registry",
-    ],
-    run: ({ cwd, yes, dryRun, overwrite, text }, io) =>
+    flags: ["theme", "preset", "name", "yes", "dry-run", "registry"],
+    run: ({ cwd, yes, dryRun, text }, io) =>
       runInit(
         {
           cwd,
@@ -113,10 +109,8 @@ export const COMMANDS = {
           ...text("theme"),
           ...text("preset"),
           ...text("name"),
-          ...text("only"),
           yes,
           dryRun,
-          overwrite,
         },
         io,
       ),
@@ -167,27 +161,41 @@ export const COMMANDS = {
   theme: {
     args: "[name]",
     maxNames: 1,
-    summary: "switch the theme, or list the themes",
-    flags: ["yes", "dry-run", "registry"],
-    run: ({ cwd, names: [name], yes, dryRun, text }, io) =>
+    summary: "list the themes, or install one and switch to it",
+    flags: [
+      "preset",
+      "only",
+      "no-switch",
+      "overwrite",
+      "yes",
+      "dry-run",
+      "registry",
+    ],
+    run: ({ cwd, names: [name], yes, dryRun, overwrite, noSwitch, text }, io) =>
       runTheme(
-        { cwd, ...(name ? { name } : {}), ...text("registry"), yes, dryRun },
+        {
+          cwd,
+          ...(name ? { name } : {}),
+          ...text("preset"),
+          ...text("only"),
+          ...text("registry"),
+          noSwitch,
+          overwrite,
+          yes,
+          dryRun,
+        },
         io,
       ),
   },
-  check: {
-    args: "[theme|contrast] [files...]",
+  "theme check": {
+    args: "[themes...]",
     maxNames: Infinity,
     summary: "check your themes' variables and color contrast",
-    flags: [],
-    run: ({ cwd, names }, io) => {
-      const [kind, ...paths] = names;
-      return kind === "theme" || kind === "contrast"
-        ? runCheck({ cwd, kind, paths }, io)
-        : runCheck({ cwd, paths: names }, io);
-    },
+    flags: ["registry"],
+    run: ({ cwd, names, text }, io) =>
+      runCheck({ cwd, themes: names, ...text("registry") }, io),
   },
-  tokens: {
+  "theme tokens": {
     args: "[theme]",
     maxNames: 1,
     summary: "write a theme as Figma variables, one file per mode",
@@ -219,6 +227,12 @@ type CommandName = keyof typeof COMMANDS;
 const isCommand = (name: string): name is CommandName =>
   Object.hasOwn(COMMANDS, name);
 
+/* Commands that moved under another, so the old name says where. */
+const MOVED = new Map<string, CommandName>([
+  ["check", "theme check"],
+  ["tokens", "theme tokens"],
+]);
+
 const columns = (rows: [string, string][]): string => {
   const width = Math.max(...rows.map(([left]) => left.length));
   return rows
@@ -230,6 +244,13 @@ const usage = (name: CommandName): string => {
   const { args }: Command = COMMANDS[name];
   return `npx adire-ui ${name}${args ? ` ${args}` : ""}`;
 };
+
+const commandNames = Object.keys(COMMANDS) as CommandName[];
+
+const commandRow = (name: CommandName): [string, string] => [
+  usage(name),
+  COMMANDS[name].summary,
+];
 
 const flagRow = (name: FlagName): [string, string] => {
   const { short, value, help }: Flag = FLAGS[name];
@@ -244,13 +265,14 @@ const HELP_ROW: [string, string] = ["-h, --help", "show this help"];
 /** One command's usage and the options it takes. */
 export function commandHelp(name: CommandName): string {
   const { summary, flags }: Command = COMMANDS[name];
+  const under = commandNames.filter((other) => other.startsWith(`${name} `));
   return `${usage(name)}
 
 ${summary.charAt(0).toUpperCase()}${summary.slice(1)}.
 
 Options:
 ${columns([...flags.map(flagRow), HELP_ROW])}
-`;
+${under.length > 0 ? `\nMore commands:\n${columns(under.map(commandRow))}\n` : ""}`;
 }
 
 export const HELP = `adire-ui ${version}
@@ -258,12 +280,7 @@ export const HELP = `adire-ui ${version}
 Install Adire UI's components into your React app.
 
 Commands:
-${columns(
-  (Object.keys(COMMANDS) as CommandName[]).map((name) => [
-    usage(name),
-    COMMANDS[name].summary,
-  ]),
-)}
+${columns(commandNames.map(commandRow))}
 
 Options:
 ${columns([HELP_ROW, ["-v, --version", "show the version"]])}
@@ -299,17 +316,21 @@ export async function runCli(
       version: { type: "boolean", short: "v" },
     },
   });
-  const [first, ...rest] = positionals;
+  const isHelp = values.help === true || positionals[0] === "help";
+  const words = positionals[0] === "help" ? positionals.slice(1) : positionals;
+  /* A command under another, such as theme check, is two words. */
+  const pair = words.slice(0, 2).join(" ");
   const [name, ...names] =
-    first === "help" ? [rest[0], ...rest.slice(1)] : [first, ...rest];
+    words.length > 1 && isCommand(pair) ? [pair, ...words.slice(2)] : words;
 
   if (values.version) return { code: 0, output: `${version}\n` };
   if (name === undefined) return { code: 0, output: HELP };
+  const moved = MOVED.get(name);
+  if (moved) return fail(`${name} is now ${moved}: npx adire-ui ${moved}`);
   if (!isCommand(name)) {
     return fail(`Unknown command "${name}". See them all: npx adire-ui --help`);
   }
-  if (values.help || first === "help")
-    return { code: 0, output: commandHelp(name) };
+  if (isHelp) return { code: 0, output: commandHelp(name) };
 
   const command: Command = COMMANDS[name];
   for (const token of tokens) {
@@ -343,6 +364,7 @@ export async function runCli(
       dryRun: values["dry-run"] === true,
       overwrite: values.overwrite === true,
       deleteEdited: values["delete-edited"] === true,
+      noSwitch: values["no-switch"] === true,
       text: <Name extends FlagName>(flag: Name) => {
         const value = values[flag];
         return (typeof value === "string" ? { [flag]: value } : {}) as {

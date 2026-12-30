@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { readConfig } from "./config.js";
+import { type AdireUiConfig, readConfig } from "./config.js";
 import {
   PAIRS,
   measureContrast,
@@ -11,15 +11,14 @@ import {
   type Pair,
 } from "./contrast.js";
 import type { Io } from "./prompt.js";
-
-export type CheckKind = "theme" | "contrast";
+import { RegistryError, chooseRegistry, fetchItem } from "./registry.js";
+import { localThemes, themeTarget } from "./theme-file.js";
 
 export interface CheckOptions {
   cwd: string;
-  /** Both when omitted. */
-  kind?: CheckKind;
-  /** Theme files to check; the project's themes when empty. */
-  paths?: string[];
+  /** The app's themes by name, or paths of theme files; every theme the app has when empty. */
+  themes?: string[];
+  registry?: string;
 }
 
 class CheckError extends Error {}
@@ -46,34 +45,111 @@ const FROM_THE_APP = new Set([
   "--font-family-mono",
 ]);
 
-/* The variables every theme must declare: generated from Adire UI's themes, installed beside themes/. */
-function readRequired(themePath: string): string[] {
-  const path = join(dirname(themePath), "..", "theme-variables.json");
-  if (!existsSync(path)) {
-    throw new CheckError(
-      `${path} is missing. Reinstall Adire UI's css with: npx adire-ui update css --overwrite`,
-    );
-  }
-  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
-  if (
-    !Array.isArray(value) ||
-    !value.every((entry) => typeof entry === "string")
-  ) {
-    throw new CheckError(`${path} isn't a list of variable names.`);
-  }
-  return value;
+/** The variables every theme must declare, generated from Adire UI's themes: all of them, and those dark mode sets again. */
+export interface ThemeVariables {
+  light: string[];
+  dark: string[];
 }
 
-/** Why a theme would render something as nothing: a variable left out, read but never declared, or a missing block. */
+const VARIABLES_FILE = "theme-variables.json";
+
+function parseVariables(text: string, from: string): ThemeVariables {
+  const value = JSON.parse(text) as Partial<ThemeVariables> | null;
+  const isList = (list: unknown): list is string[] =>
+    Array.isArray(list) && list.every((entry) => typeof entry === "string");
+  if (!isList(value?.light) || !isList(value.dark)) {
+    throw new CheckError(
+      `${from} can't be read. Replace it with: npx adire-ui update css --overwrite`,
+    );
+  }
+  return { light: value.light, dark: value.dark };
+}
+
+type Block =
+  | "light"
+  | "dark"
+  | "systemDark"
+  | "contrastLight"
+  | "contrastDark"
+  | "contrastSystemDark";
+
+/* Each dark block with its opener, as a problem names it. */
+const OPENERS = {
+  dark: '[data-mode="dark"]',
+  systemDark: "@media (prefers-color-scheme: dark)",
+  contrastSystemDark:
+    "@media (prefers-contrast: more) and (prefers-color-scheme: dark)",
+};
+
+function blockOf(selectors: string): Block {
+  const isSystem = /prefers-color-scheme:\s*dark/.test(selectors);
+  const isDark = /(?<!:not\()\[data-mode=["']?dark["']?\]/.test(selectors);
+  if (/prefers-contrast:\s*more/.test(selectors))
+    return isSystem
+      ? "contrastSystemDark"
+      : isDark
+        ? "contrastDark"
+        : "contrastLight";
+  return isSystem ? "systemDark" : isDark ? "dark" : "light";
+}
+
+/** The variables each mode's block declares; a mode with no block is absent. */
+function declaredByBlock(css: string): Map<Block, Set<string>> {
+  const found = new Map<Block, Set<string>>();
+  const path: string[] = [];
+  let text = "";
+  const declare = () => {
+    const name = /^\s*(--[a-z0-9-]+)\s*:/.exec(text)?.[1];
+    if (name) found.get(blockOf(path.join(" ")))?.add(name);
+    text = "";
+  };
+  for (const char of stripComments(css)) {
+    if (char === "{") {
+      path.push(text.trim());
+      text = "";
+      const block = blockOf(path.join(" "));
+      if (!found.has(block)) found.set(block, new Set());
+    } else if (char === "}") {
+      declare();
+      path.pop();
+    } else if (char === ";") declare();
+    else text += char;
+  }
+  return found;
+}
+
+/** Why a theme would render something as nothing, or in another mode's color: a variable left out of a mode, read but never declared, or a missing block. */
 export function findThemeProblems(
   css: string,
-  required: string[],
+  required: ThemeVariables,
   declaredElsewhere: Set<string> = new Set(),
 ): string[] {
   const has = declaredIn(css);
-  const problems = required
-    .filter((variable) => !has.has(variable))
-    .map((variable) => `${variable} is not declared`);
+  const blocks = declaredByBlock(css);
+  const problems = required.light
+    .filter((variable) => !blocks.get("light")?.has(variable))
+    .map((variable) =>
+      has.has(variable)
+        ? `${variable} is not declared for light mode`
+        : `${variable} is not declared`,
+    );
+  /* A variable declared nowhere is reported once, above. */
+  const requireIn = (block: keyof typeof OPENERS, wanted: Iterable<string>) => {
+    const declared = blocks.get(block);
+    if (!declared) {
+      problems.push(`no ${OPENERS[block]} block`);
+      return;
+    }
+    for (const variable of new Set(wanted))
+      if (has.has(variable) && !declared.has(variable))
+        problems.push(`${variable} is not declared in ${OPENERS[block]}`);
+  };
+  requireIn("dark", required.dark);
+  /* The copy for a visitor whose system asks for dark must set what the dark block sets. */
+  requireIn("systemDark", [...required.dark, ...(blocks.get("dark") ?? [])]);
+  const contrastDark = blocks.get("contrastDark");
+  if (contrastDark) requireIn("contrastSystemDark", contrastDark);
+  if (!css.includes("@theme inline")) problems.push("no @theme inline block");
   for (const variable of referencedIn(css)) {
     if (
       !has.has(variable) &&
@@ -82,9 +158,6 @@ export function findThemeProblems(
     ) {
       problems.push(`reads ${variable}, which nothing declares`);
     }
-  }
-  for (const block of ['[data-mode="dark"]', "@theme inline"]) {
-    if (!css.includes(block)) problems.push(`no ${block} block`);
   }
   return problems;
 }
@@ -179,7 +252,7 @@ export function warnContrast(themePath: string, io: Io): void {
   }
   if (failures.length === 0) return;
   io.log(
-    `\n${failures.length === 1 ? "One color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA, so some text may be hard to read:\n${failures.map((line) => `  - ${line}`).join("\n")}\nCheck again after changing them: npx adire-ui check contrast`,
+    `\n${failures.length === 1 ? "One color pair" : `${failures.length} color pairs`} in ${basename(themePath)} ${failures.length === 1 ? "is" : "are"} below WCAG AA, so some text may be hard to read:\n${failures.map((line) => `  - ${line}`).join("\n")}\nCheck again after changing them: npx adire-ui theme check ${basename(themePath, ".css")}`,
   );
 }
 
@@ -204,74 +277,147 @@ function appStylesheets(
   return [...imported, main];
 }
 
-/** Runs the checks; returns 1 when any theme fails. */
-export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
-  try {
-    let paths = (options.paths ?? []).map((path) => resolve(options.cwd, path));
-    let declaredElsewhere = new Set<string>();
-    let appLayers: string[] = [];
-    if (paths.length === 0) {
-      const root = findConfigRoot(options.cwd);
-      const config = root ? readConfig(root) : null;
-      if (!root || !config) {
-        throw new CheckError(
-          "Adire UI isn't set up here yet. Run npx adire-ui init first, or pass theme files to check.",
-        );
-      }
-      const themes = join(root, config.css, "themes");
-      paths = existsSync(themes)
-        ? readdirSync(themes)
-            .filter((file) => file.endsWith(".css"))
-            .sort()
-            .map((file) => join(themes, file))
-        : [];
-      appLayers = appStylesheets(root, config.stylesheet, config.css);
-      declaredElsewhere = new Set(
-        appLayers.flatMap((file) => [
-          ...declaredIn(readFileSync(file, "utf8")),
-        ]),
+interface Project {
+  root: string;
+  config: AdireUiConfig;
+}
+
+function findProject(cwd: string): Project | null {
+  const root = findConfigRoot(cwd);
+  const config = root ? readConfig(root) : null;
+  return root && config ? { root, config } : null;
+}
+
+interface ThemeFile {
+  path: string;
+  /** One of the app's own themes, checked with the app's stylesheets on top. */
+  isInstalled: boolean;
+}
+
+/** The files to check: each theme named or path given, or every theme the app has. */
+function findThemeFiles(
+  { cwd, themes = [] }: CheckOptions,
+  project: Project | null,
+): ThemeFile[] {
+  const installed = project ? localThemes(project.root, project.config) : [];
+  const fileOf = (theme: string): ThemeFile => ({
+    path: project
+      ? join(project.root, themeTarget(project.config, theme))
+      : theme,
+    isInstalled: true,
+  });
+  const isPath = (theme: string) => /[\\/]|\.css$/.test(theme);
+  if (!project && !(themes.length > 0 && themes.every(isPath))) {
+    throw new CheckError(
+      "Adire UI isn't set up here yet. Run npx adire-ui init first, or give the path of a theme file to check.",
+    );
+  }
+  if (themes.length === 0) {
+    if (installed.length === 0)
+      throw new CheckError("No theme found to check.");
+    return installed.map(fileOf);
+  }
+  return themes.map((theme) => {
+    if (isPath(theme)) {
+      const path = resolve(cwd, theme);
+      if (!existsSync(path)) throw new CheckError(`${theme} doesn't exist.`);
+      return { path, isInstalled: false };
+    }
+    if (!installed.includes(theme)) {
+      throw new CheckError(
+        `You have no theme called "${theme}". Yours: ${installed.join(", ") || "none"}.`,
       );
     }
-    if (paths.length === 0) throw new CheckError("No theme found to check.");
+    return fileOf(theme);
+  });
+}
+
+/**
+ * The variables a theme must declare: the list installed beside it, else the app's, else
+ * the registry's, for a theme file kept outside any app.
+ */
+async function readVariables(
+  theme: ThemeFile,
+  project: Project | null,
+  options: CheckOptions,
+  io: Io,
+): Promise<ThemeVariables> {
+  const beside = join(dirname(theme.path), "..", VARIABLES_FILE);
+  const inApp =
+    project && join(project.root, project.config.css, VARIABLES_FILE);
+  for (const path of [beside, ...(inApp ? [inApp] : [])])
+    if (existsSync(path))
+      return parseVariables(readFileSync(path, "utf8"), path);
+  if (inApp) {
+    throw new CheckError(
+      `${inApp} is missing. Put it back with: npx adire-ui update css --overwrite`,
+    );
+  }
+  const registry = await chooseRegistry(
+    options.registry,
+    options.cwd,
+    (message) => io.log(message),
+  );
+  const css = await fetchItem(registry, "css");
+  const file = css.files.find(({ path }) =>
+    path.endsWith(`/${VARIABLES_FILE}`),
+  );
+  return parseVariables(file?.content ?? "null", VARIABLES_FILE);
+}
+
+/** Runs theme check; returns 1 when any theme fails. */
+export async function runCheck(options: CheckOptions, io: Io): Promise<number> {
+  try {
+    const project = findProject(options.cwd);
+    const themes = findThemeFiles(options, project);
+    const appLayers = project
+      ? appStylesheets(
+          project.root,
+          project.config.stylesheet,
+          project.config.css,
+        )
+      : [];
+    const declaredByApp = new Set(
+      appLayers.flatMap((file) => [...declaredIn(readFileSync(file, "utf8"))]),
+    );
 
     let isMissing = false;
     let isLowContrast = false;
-    for (const path of paths) {
-      if (!existsSync(path)) throw new CheckError(`${path} doesn't exist.`);
+    for (const theme of themes) {
+      const { path, isInstalled } = theme;
       const name = basename(path, ".css");
-      if (options.kind !== "contrast") {
-        const problems = findThemeProblems(
-          readFileSync(path, "utf8"),
-          readRequired(path),
-          declaredElsewhere,
+      const problems = findThemeProblems(
+        readFileSync(path, "utf8"),
+        await readVariables(theme, project, options, io),
+        isInstalled ? declaredByApp : undefined,
+      );
+      for (const problem of problems) io.log(`FAIL ${name}: ${problem}`);
+      if (problems.length > 0) isMissing = true;
+      else io.log(`${name}: every variable declared`);
+
+      const { failures, notes, measuredHighContrast } = checkContrast(
+        path,
+        isInstalled ? appLayers : [],
+      );
+      for (const note of notes) io.log(note);
+      for (const failure of failures) io.log(`FAIL ${failure}`);
+      if (failures.length > 0) isLowContrast = true;
+      else
+        io.log(
+          `${name}: contrast passes WCAG AA, light and dark${measuredHighContrast ? ", and high contrast (7:1 text, 4.5:1 controls)" : ""}`,
         );
-        for (const problem of problems) io.log(`FAIL ${name}: ${problem}`);
-        if (problems.length > 0) isMissing = true;
-        else io.log(`${name}: every variable declared`);
-      }
-      if (options.kind !== "theme") {
-        const { failures, notes, measuredHighContrast } = checkContrast(
-          path,
-          appLayers,
-        );
-        for (const note of notes) io.log(note);
-        for (const failure of failures) io.log(`FAIL ${failure}`);
-        if (failures.length > 0) isLowContrast = true;
-        else
-          io.log(
-            `${name}: contrast passes WCAG AA, light and dark${measuredHighContrast ? ", and high contrast (7:1 text, 4.5:1 controls)" : ""}`,
-          );
-      }
     }
     if (isMissing)
-      io.log("\nCopy each missing variable's line from the default theme.");
+      io.log(
+        "\nCopy each missing variable's line from the same block of the default theme.",
+      );
     if (isLowContrast)
       io.log(
-        "\nEach pair shows its ratio, then the one WCAG AA needs. Change its colors in the theme file.",
+        "\nEach pair shows its ratio, then the one it needs. Change its colors in the theme file.",
       );
     return isMissing || isLowContrast ? 1 : 0;
   } catch (error) {
-    if (error instanceof CheckError) {
+    if (error instanceof CheckError || error instanceof RegistryError) {
       io.log(error.message);
       return 1;
     }

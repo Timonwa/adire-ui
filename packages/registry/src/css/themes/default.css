@@ -29,8 +29,8 @@
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Run `npx adire-ui check` after editing: it fails on a token you left out and on a
-   color pair that drops below WCAG AA, or below the high-contrast targets. */
+   Run `npx adire-ui theme check` after editing: it fails on a token you left out of any
+   mode, and on a color pair below WCAG AA or the high-contrast targets. */
 
 /* ============================================================
    Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is

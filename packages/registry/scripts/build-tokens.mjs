@@ -2,7 +2,7 @@
 // set per mode (light, dark, and each in high contrast), which Style Dictionary and other
 // token tools read, and a folder per theme of Figma files, one per mode, in the shape
 // Figma's own variables import takes. The CSS stays the source of truth; the conversion
-// is the CLI's, so `adire-ui tokens` and the theme builder write the same files.
+// is the CLI's, so `adire-ui theme tokens` and the theme builder write the same files.
 import {
   mkdirSync,
   readdirSync,

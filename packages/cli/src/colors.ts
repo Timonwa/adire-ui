@@ -411,7 +411,7 @@ function rampFromHex(hex: string, ladder: Ladder): Ramp {
   );
 }
 
-/* ---- Contrast, measured the way `adire-ui check contrast` measures it ---- */
+/* ---- Contrast, measured the way `adire-ui theme check` measures it ---- */
 
 const luminance = (rgb: Rgb) => {
   const [r, g, b] = rgb.map(toLinear) as Rgb;

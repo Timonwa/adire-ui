@@ -86,7 +86,7 @@ A theme file is what the theme builder's code writes from a preset. Get it from 
    ```bash
    pnpm --filter adire-ui exec vitest run src/custom-theme.test.ts
    pnpm --filter adire-ui-registry exec vitest run tests/themes.test.ts tests/tokens.test.ts tests/registry.test.ts
-   pnpm check:theme && pnpm check:contrast && pnpm check:css
+   pnpm check:theme && pnpm check:css
    ```
 
 3. Run the stories in the passes the change touches, such as `pnpm test:passes dark contrast contrast-dark compact`.

@@ -1,6 +1,6 @@
 /* A theme file as design tokens in the DTCG format: a complete set per mode, and the same
    sets in the shape Figma's own variables import takes. Pure, with no Node.js imports, so the
-   registry's build, `adire-ui tokens` and the website's theme builder all run this one copy. */
+   registry's build, `adire-ui theme tokens` and the website's theme builder all run this one copy. */
 
 /** The modes a theme writes, in the order the cascade layers them. */
 export const TOKEN_MODES = [

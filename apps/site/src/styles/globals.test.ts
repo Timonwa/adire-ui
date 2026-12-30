@@ -28,7 +28,7 @@ describe("the site's stylesheet", () => {
     expect(missing).toEqual([]);
   });
 
-  /* What `adire-ui check theme` runs on an app's theme, against the variables Adire UI's themes declare. */
+  /* What `adire-ui theme check` runs on an app's theme, against the variables Adire UI's themes declare. */
 });
 
 describe("the preview frames' stylesheets", () => {

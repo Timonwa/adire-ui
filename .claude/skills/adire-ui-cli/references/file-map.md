@@ -23,10 +23,10 @@ Every source file in `packages/cli/src/` and what it does. Tests sit beside the 
 | `add.ts`    | `add`          | Installs items and what they depend on; creates missing files only. `findConfigRoot` finds `adire-ui.json` from an app, a workspace root or the UI package. `installDependencies` runs the package manager.                                     |
 | `update.ts` | `update`       | Replaces unedited files, merges edited ones against the version they were installed from (`findBases`), and deletes files an item no longer ships.                                                                                              |
 | `remove.ts` | `remove`       | Deletes the files `adire-ui.json` records for an item, keeping files other items need, and refuses an item another installed item depends on. Stops with `--yes` when a file has edits, unless `--delete-edited`.                               |
-| `theme.ts`  | `theme`        | Lists themes, or installs a missing theme file and points `index.css` at it.                                                                                                                                                                    |
+| `theme.ts`  | `theme`        | Lists themes, or installs a theme and points `index.css` at it: one Adire UI ships, or the app's own from a preset.                                                                                                                             |
 | `status.ts` | `list`, `diff` | Compares installed files with the registry's current copy (`compareItem`) and prints a unified diff.                                                                                                                                            |
-| `tokens.ts` | `tokens`       | Writes a theme from the app's themes folder as Figma variable files, one per mode.                                                                                                                                                              |
-| `check.ts`  | `check`        | Checks that every theme declares every variable in `theme-variables.json` and that color pairs meet WCAG AA. The registry's `pnpm check:theme` and `pnpm check:contrast` run it.                                                                |
+| `tokens.ts` | `theme tokens` | Writes a theme from the app's themes folder as Figma variable files, one per mode.                                                                                                                                                              |
+| `check.ts`  | `theme check`  | Checks that a theme declares every variable in `theme-variables.json` in each mode, and that color pairs meet WCAG AA. The registry's `pnpm check:theme` runs it.                                                                               |
 | `mcp.ts`    | `mcp`          | An MCP server over stdio, JSON-RPC written by hand, with the tools `list_components`, `get_component` and `get_tokens`. It reads the registry and its `docs/` folder on every call.                                                             |
 | `build.ts`  | `build`        | Builds `r/` from a manifest for maintainers, and refuses a folder that holds the manifest or a `package.json`. The registry's `pnpm build` runs it for `registry.json` and `firebase/registry.json`.                                            |
 
@@ -39,15 +39,16 @@ Every source file in `packages/cli/src/` and what it does. Tests sit beside the 
 | `stylesheet.ts` | Adds Adire UI's import after Tailwind CSS's, adds `@source` in a monorepo, and rewrites the active theme line in `index.css`.                                                                                                 |
 | `dark-mode.ts`  | Puts the mode script before first paint: `ThemeModeScript` in a server-rendered app's root layout, or a tag in `index.html` that loads `adire-ui-mode.js` in a browser-only app. `planInstall` writes the script itself.      |
 | `mcp-config.ts` | Plans the `adire-ui` entry in `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json` for the AI tools the project already uses, keeping other servers.                                                                        |
+| `theme-file.ts` | What `init` and `theme` share about theme files: the shipped and local themes, theme names, and `planPresetTheme`, which writes a preset's theme.                                                                             |
 
 ## Pure modules shared with the website and the registry
 
 These take no Node.js imports, because the website's theme builder imports them from `adire-ui/dist/` and runs them in the browser (`apps/site/src/lib/utils/adire-ui-cli.utils.ts`, `contrast.utils.ts`). The registry's `scripts/build-tokens.mjs` imports `design-tokens.js` too.
 
-| File               | What it does                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `preset.ts`        | Encodes and decodes theme builder preset codes. The byte format is documented at the top of the file. |
-| `colors.ts`        | Generates a theme's colors section from a primary, a secondary and a base color.                      |
-| `custom-theme.ts`  | `composeTheme` writes a theme file from a preset, a style and a base theme, whole or only some parts. |
-| `contrast.ts`      | The contrast check's parts: parsing a theme's scopes, resolving colors, and the role pairs measured.  |
-| `design-tokens.ts` | A theme file as DTCG design tokens per mode, and the Figma files `tokens` writes.                     |
+| File               | What it does                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preset.ts`        | Encodes and decodes theme builder preset codes. The byte format is documented at the top of the file.                                               |
+| `colors.ts`        | Generates a theme's colors section from a primary, a secondary and a base color.                                                                    |
+| `custom-theme.ts`  | `composeTheme` writes a theme file from a preset, a style and a base theme, whole or only some parts, and keeps the preset code in its header true. |
+| `contrast.ts`      | The contrast check's parts: parsing a theme's scopes, resolving colors, and the role pairs measured.                                                |
+| `design-tokens.ts` | A theme file as DTCG design tokens per mode, and the Figma files `theme tokens` writes.                                                             |

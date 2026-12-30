@@ -147,14 +147,14 @@ export function DesignSystemDemo({
         <CodeFrame
           bare
           tone="dark"
-          copyText="npx adire-ui check"
+          copyText="npx adire-ui theme check"
           frameClassName="border-t"
           className="text-xs text-base-300"
         >
           <code>
             <span className="line">
               <span className="text-base-400 select-none">$</span> npx adire-ui
-              check
+              theme check
             </span>
             <span className="line text-success-300">
               mine: every variable declared

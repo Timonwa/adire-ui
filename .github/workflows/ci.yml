@@ -76,7 +76,7 @@ jobs:
       # contrast, the build and every test once, with the canary story. The other passes
       # run side by side in the passes job.
       - run: pnpm check:format
-      - run: pnpm exec turbo run lint typecheck check:css check:theme check:contrast build test --concurrency=2 $AFFECTED
+      - run: pnpm exec turbo run lint typecheck check:css check:theme build test --concurrency=2 $AFFECTED
         env:
           ADIRE_UI_SKIP_PASSES: "1"
           AFFECTED: ${{ needs.changes.outputs.everything != 'true' && '--affected' || '' }}

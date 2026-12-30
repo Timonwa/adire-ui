@@ -422,7 +422,8 @@ describe("the opt-in theme checks", () => {
   it("ship the variable list every theme declares today", () => {
     /* The checks read the list beside them in an app; a stale one passes a theme
 		   that is missing a variable added since. */
-    const declared = new Set<string>();
+    const light = new Set<string>();
+    const dark = new Set<string>();
     for (const file of readdirSync("src/css/themes")) {
       if (!file.endsWith(".css")) continue;
       const css = readFileSync(join("src/css/themes", file), "utf8").replace(
@@ -430,12 +431,19 @@ describe("the opt-in theme checks", () => {
         "",
       );
       for (const match of css.matchAll(/(--[a-z0-9-]+)\s*:/g))
-        declared.add(match[1] as string);
+        light.add(match[1] as string);
+      const block = css.split('\n[data-mode="dark"] {')[1]?.split("}")[0] ?? "";
+      for (const match of block.matchAll(/(--[a-z0-9-]+)\s*:/g))
+        dark.add(match[1] as string);
     }
     const shippedList = JSON.parse(
       readFileSync("src/css/theme-variables.json", "utf8"),
-    ) as string[];
-    expect(shippedList).toEqual([...declared].sort());
+    ) as { light: string[]; dark: string[] };
+    expect(dark.size).toBeGreaterThan(0);
+    expect(shippedList).toEqual({
+      light: [...light].sort(),
+      dark: [...dark].sort(),
+    });
   });
 });
 

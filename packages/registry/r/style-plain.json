@@ -2,7 +2,7 @@
   "name": "style-plain",
   "type": "registry:item",
   "title": "Style: Plain",
-  "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+  "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
   "files": [
     {
       "path": "styles/plain.css",

@@ -2,7 +2,7 @@
   "name": "style-roomy",
   "type": "registry:item",
   "title": "Style: Roomy",
-  "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+  "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
   "files": [
     {
       "path": "styles/roomy.css",

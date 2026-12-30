@@ -32,12 +32,20 @@ import {
   chooseRegistry,
   RegistryError,
   fetchIndex,
-  fetchItem,
   resolveItems,
   isUrl,
 } from "./registry.js";
-import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
-import { PresetError, decodePreset, type Preset } from "./preset.js";
+import {
+  DEFAULT_THEME,
+  PRESET_THEME,
+  ThemeError,
+  checkThemeName,
+  localThemes,
+  planPresetTheme,
+  readPreset,
+  shippedThemes,
+  themeTarget,
+} from "./theme-file.js";
 import { warnContrast } from "./check.js";
 import {
   addImportAfterTailwind,
@@ -53,15 +61,9 @@ export interface InitOptions {
   preset?: string;
   /** The name for the preset's theme file. */
   name?: string;
-  /** The parts of the preset to apply, such as "colors,fonts"; the rest of the theme stays as it is. */
-  only?: string;
   yes?: boolean;
   dryRun?: boolean;
-  overwrite?: boolean;
 }
-
-export const DEFAULT_THEME = "default";
-const PRESET_THEME = "custom";
 
 /** Where Adire UI lives in this project: the folder holding adire-ui.json, and the package it belongs to. */
 export interface Layout {
@@ -81,7 +83,11 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
   try {
     return await init(options, io);
   } catch (error) {
-    if (error instanceof InitError || error instanceof RegistryError) {
+    if (
+      error instanceof InitError ||
+      error instanceof ThemeError ||
+      error instanceof RegistryError
+    ) {
       io.log(error.message);
       return 1;
     }
@@ -90,6 +96,13 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
 }
 
 async function init(options: InitOptions, io: Io): Promise<number> {
+  /* Checked before anything reads the project or the network. */
+  const preset =
+    options.preset === undefined ? null : readPreset(options.preset);
+  if (options.name !== undefined && !preset)
+    throw new InitError("--name goes with --preset <code>.");
+  const presetTheme = checkThemeName(options.name ?? PRESET_THEME);
+
   const detected = detectProject(options.cwd);
   /* Every edit to the project's own files collects here first, so later steps build on earlier ones. */
   const pending = new PendingFiles();
@@ -105,6 +118,17 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 
   const layout = await chooseLayout(project, io);
   const existing = readConfig(layout.root);
+  if (
+    existing &&
+    (preset || (options.theme ?? existing.theme) !== existing.theme)
+  )
+    throw new InitError(
+      `Adire UI is already set up here. To change its theme: npx adire-ui theme ${
+        preset
+          ? `${options.name ? `${options.name} ` : ""}--preset ${options.preset}`
+          : options.theme
+      }`,
+    );
   const stylesheet = await chooseStylesheet(project, layout, existing, io);
   const registry = await chooseRegistry(
     options.registry,
@@ -119,20 +143,10 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       : toPosix(relative(layout.root, registry)) || ".";
 
   const index = await fetchIndex(registry);
-  const themes = index.items
-    .map((item) =>
-      item.files.find((file) => file.path.startsWith("src/css/themes/")),
-    )
-    .filter((file) => file !== undefined)
-    .map((file) => file.path.slice("src/css/themes/".length, -".css".length));
-  const preset =
-    options.preset === undefined ? null : readPreset(options.preset);
-  const parts = readParts(options.only, preset !== null);
+  const shipped = shippedThemes(index);
   const theme = preset
-    ? presetThemeName(
-        options.name ?? (parts === null ? undefined : existing?.theme),
-      )
-    : chooseTheme(themes, options.theme ?? existing?.theme);
+    ? presetTheme
+    : (options.theme ?? existing?.theme ?? DEFAULT_THEME);
 
   const config: AdireUiConfig = {
     theme,
@@ -143,6 +157,15 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     ...(savedRegistry === undefined ? {} : { registry: savedRegistry }),
     installed: { ...existing?.installed },
   };
+  /* The active theme can be one the app made, which has a file and no item. */
+  const isOwnTheme = !preset && !shipped.includes(theme);
+  if (isOwnTheme && !localThemes(layout.root, config).includes(theme)) {
+    throw new InitError(
+      existing
+        ? `Your active theme's file, ${themeTarget(config, theme)}, is missing. Put it back, or set "theme" to "${DEFAULT_THEME}" in ${CONFIG_FILE}, then run this again.`
+        : `There's no theme called "${theme}". Themes: ${shipped.join(", ")}.`,
+    );
+  }
   /* Dark mode is set up in the app the command runs in; from the UI package or the root there's no app to edit. */
   const appDir =
     project.workspace?.role === "ui" || project.workspace?.role === "root"
@@ -153,26 +176,25 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     : "theme-mode-script";
   const items = await resolveItems(registry, [
     "css",
-    ...(preset ? [] : [`theme-${theme}`]),
+    ...(preset || isOwnTheme ? [] : [`theme-${theme}`]),
     ...(appDir ? [modeItem] : []),
   ]);
   const plan = planInstall(items, layout.root, config, {
     version: index.version ?? "unreleased",
-    overwrite: options.overwrite,
     ...(appDir && modeItem === "adire-ui-mode"
       ? { publicDir: toPosix(relative(layout.root, join(appDir, "public"))) }
       : {}),
   });
   Object.assign(config.installed, plan.installed);
   planProjectEdits(layout, config, stylesheet, pending);
-  const presetWrite =
-    preset && options.preset !== undefined
-      ? await planPresetTheme(registry, layout.root, config, theme, preset, {
-          code: options.preset.trim(),
-          overwrite: options.overwrite === true,
-          parts,
-        })
-      : null;
+  const presetWrite = preset
+    ? await planPresetTheme(registry, layout.root, config, {
+        theme,
+        preset,
+        parts: null,
+        existsHint: "Choose another name with --name <name>.",
+      })
+    : null;
   if (presetWrite) plan.writes.push(presetWrite);
   const darkMode = appDir
     ? planDarkMode(
@@ -241,97 +263,6 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${tools}${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
   );
   return 0;
-}
-
-function readPreset(code: string): Preset {
-  try {
-    return decodePreset(code);
-  } catch (error) {
-    if (error instanceof PresetError) {
-      throw new InitError(`That preset code doesn't work: ${error.message}`);
-    }
-    throw error;
-  }
-}
-
-function presetThemeName(name: string | undefined): string {
-  const theme = name ?? PRESET_THEME;
-  if (!/^[a-z][a-z0-9-]*$/.test(theme)) {
-    throw new InitError(
-      `"${theme}" can't be a theme name: use lowercase letters, digits and hyphens, starting with a letter.`,
-    );
-  }
-  return theme;
-}
-
-function readParts(
-  only: string | undefined,
-  hasPreset: boolean,
-): readonly ThemePart[] | null {
-  if (only === undefined) return null;
-  if (!hasPreset) throw new InitError("--only goes with --preset <code>.");
-  const names = only
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const unknown = names.filter(
-    (part) => !(THEME_PARTS as readonly string[]).includes(part),
-  );
-  if (names.length === 0 || unknown.length > 0) {
-    throw new InitError(
-      `--only takes ${THEME_PARTS.join(", ")}, separated by commas${unknown.length > 0 ? `, not ${unknown.join(", ")}` : ""}.`,
-    );
-  }
-  return THEME_PARTS.filter((part) => names.includes(part));
-}
-
-/** The preset's theme file: the whole preset on the default theme, or with --only, some parts on the app's theme file. */
-async function planPresetTheme(
-  registry: string,
-  root: string,
-  config: AdireUiConfig,
-  theme: string,
-  preset: Preset,
-  {
-    code,
-    overwrite,
-    parts,
-  }: { code: string; overwrite: boolean; parts: readonly ThemePart[] | null },
-): Promise<FileChange> {
-  const path = join(root, config.css, "themes", `${theme}.css`);
-  const before = existsSync(path) ? readFileSync(path, "utf8") : null;
-  /* With --only, the preset's parts go onto the app's theme file, if it has one. */
-  const partial = parts !== null;
-  const [base, style] = await Promise.all([
-    partial && before !== null
-      ? before
-      : fetchItem(registry, `theme-${DEFAULT_THEME}`).then(
-          (item) => item.files[0]?.content ?? "",
-        ),
-    fetchItem(registry, `style-${preset.style}`),
-  ]);
-  let content: string;
-  try {
-    content = composeTheme({
-      base,
-      style: style.files[0]?.content ?? "",
-      preset,
-      parts: parts ?? THEME_PARTS,
-      /* A file the app already has keeps its own header. */
-      ...(partial && before !== null ? {} : { name: { theme, code } }),
-    });
-  } catch (error) {
-    throw new InitError(
-      `${toPosix(relative(root, path))} can't take a preset: ${(error as Error).message} Run it again without --only to write a new theme file.`,
-    );
-  }
-  /* Same rule as add: a theme file the app has changed is kept unless asked. --only asks. */
-  if (before !== null && before !== content && !overwrite && !partial) {
-    throw new InitError(
-      `${toPosix(relative(root, path))} already exists. Run it again with --name <another-name>, or --overwrite to replace it.`,
-    );
-  }
-  return { path, content, before };
 }
 
 function checkRequirements(project: ProjectInfo): void {
@@ -442,21 +373,6 @@ async function chooseStylesheet(
       value: path,
     })),
   );
-}
-
-/* init asks nothing about themes: it installs the default, and `adire-ui theme <name>` switches later. */
-function chooseTheme(themes: string[], chosen: string | undefined): string {
-  if (chosen) {
-    if (!themes.includes(chosen)) {
-      throw new InitError(
-        `There's no theme called "${chosen}". Themes: ${themes.join(", ")}.`,
-      );
-    }
-    return chosen;
-  }
-  return themes.includes(DEFAULT_THEME)
-    ? DEFAULT_THEME
-    : (themes[0] ?? DEFAULT_THEME);
 }
 
 async function ask<T>(

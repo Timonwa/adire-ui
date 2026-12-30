@@ -50,7 +50,7 @@
       "name": "style-balanced",
       "type": "registry:item",
       "title": "Style: Balanced",
-      "description": "Medium corners, standard spacing, light shadows, quick motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Medium corners, standard spacing, light shadows, quick motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/balanced.css",
@@ -62,7 +62,7 @@
       "name": "style-compact",
       "type": "registry:item",
       "title": "Style: Compact",
-      "description": "Small corners, compact spacing, smaller text, nearly flat, quick motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Small corners, compact spacing, smaller text, nearly flat, quick motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/compact.css",
@@ -74,7 +74,7 @@
       "name": "style-roomy",
       "type": "registry:item",
       "title": "Style: Roomy",
-      "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Big round corners, generous spacing, larger type, soft wide shadows. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/roomy.css",
@@ -86,7 +86,7 @@
       "name": "style-sharp",
       "type": "registry:item",
       "title": "Style: Sharp",
-      "description": "Square corners, hard offset shadows, firm type, quick motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Square corners, hard offset shadows, firm type, quick motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/sharp.css",
@@ -98,7 +98,7 @@
       "name": "style-soft",
       "type": "registry:item",
       "title": "Style: Soft",
-      "description": "Round corners, roomy spacing, soft shadows, unhurried motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Round corners, roomy spacing, soft shadows, unhurried motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/soft.css",
@@ -110,7 +110,7 @@
       "name": "style-plain",
       "type": "registry:item",
       "title": "Style: Plain",
-      "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Medium corners and standard spacing: a neutral start. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/plain.css",
@@ -122,7 +122,7 @@
       "name": "style-bold",
       "type": "registry:item",
       "title": "Style: Bold",
-      "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/bold.css",
@@ -134,7 +134,7 @@
       "name": "style-crisp",
       "type": "registry:item",
       "title": "Style: Crisp",
-      "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Small corners, tight spacing, thin crisp shadows, the fastest motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/crisp.css",
@@ -146,7 +146,7 @@
       "name": "style-calm",
       "type": "registry:item",
       "title": "Style: Calm",
-      "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+      "description": "Gentle corners, a quiet type scale, barely-there shadows, slow motion. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
       "files": [
         {
           "path": "styles/calm.css",

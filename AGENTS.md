@@ -18,8 +18,7 @@ pnpm typecheck        # tsc in every package
 pnpm check:format     # Prettier check; pnpm format writes
 pnpm check:quick      # formatting, lint and types: what the pre-push hook runs
 pnpm check:css        # compile index.css and every theme with Tailwind CSS
-pnpm check:theme      # every theme declares every variable (adire-ui check theme)
-pnpm check:contrast   # every theme's color pairs pass WCAG AA (adire-ui check contrast)
+pnpm check:theme      # every theme declares every variable in each mode and passes WCAG AA (adire-ui theme check)
 pnpm test             # every package's Vitest projects, then the stories in every pass
 pnpm test:passes      # the stories in every pass but light; name passes to run only those (pnpm test:passes rtl dark)
 pnpm serve:registry   # serve packages/registry/r at http://127.0.0.1:8765/r to test local changes

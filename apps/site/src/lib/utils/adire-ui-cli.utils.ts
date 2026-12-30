@@ -1,5 +1,5 @@
 /* The theme builder runs the CLI's own code, so a preset gives the same theme here as
-   `npx adire-ui init --preset` does. Only the CLI's pure modules: nothing that reads files. */
+   `npx adire-ui theme --preset` does. Only the CLI's pure modules: nothing that reads files. */
 export {
   COLORS,
   FONTS,

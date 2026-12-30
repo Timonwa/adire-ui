@@ -102,3 +102,14 @@ export function shufflePreset(
     bodyFont: keep("bodyFont") ? preset.bodyFont : { stack: pick(FONTS) },
   };
 }
+
+/** The builder's theme name as one the CLI takes: lowercase letters, digits and hyphens, starting with a letter, and not a command under `theme`. */
+export function toThemeFileName(name: string): string {
+  const file =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^[^a-z]+|-$/g, "") || "custom";
+  return file === "check" || file === "tokens" ? `${file}-theme` : file;
+}

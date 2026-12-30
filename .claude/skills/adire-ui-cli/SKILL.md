@@ -1,6 +1,6 @@
 ---
 name: adire-ui-cli
-description: Change and test Adire UI's CLI, npx adire-ui (packages/cli/, published to npm as adire-ui). Covers its commands (init, add, remove, update, theme, list, diff, tokens, check, mcp and build), how it detects and edits an app, how it picks the registry, and how to test a change in a real app. Use when changing any file in packages/cli/src/ or how the CLI reads or writes a project.
+description: Change and test Adire UI's CLI, npx adire-ui (packages/cli/, published to npm as adire-ui). Covers its commands (init, add, remove, update, theme, theme check, theme tokens, list, diff, mcp and build), how it detects and edits an app, how it picks the registry, and how to test a change in a real app. Use when changing any file in packages/cli/src/ or how the CLI reads or writes a project.
 ---
 
 # Change the CLI

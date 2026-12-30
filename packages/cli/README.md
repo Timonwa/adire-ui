@@ -34,7 +34,7 @@ Every command that changes files lists the changes first and asks once. Without 
 
 ### `adire-ui init`
 
-Sets Adire UI up in the project. It installs Adire UI's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire-ui.json`. When the project uses Claude Code, Cursor or VS Code, it adds Adire UI's MCP server to that tool's project file too, keeping the servers already there. Run it again and it adds only what's missing.
+Sets Adire UI up in the project. It installs Adire UI's stylesheets and the default theme, or writes your own theme from a theme builder preset with `--preset`. A preset's theme is installed even when a color pair falls short of WCAG AA; `init` lists those pairs as a warning, for you to fix in the theme file. It puts the dark-mode script where it runs before the page paints, adds one import to your stylesheet, and writes `adire-ui.json`. When the project uses Claude Code, Cursor or VS Code, it adds Adire UI's MCP server to that tool's project file too, keeping the servers already there. Run it again and it adds only what's missing. `--theme` and `--preset` choose the first theme; once the app is set up, `adire-ui theme` changes it.
 
 ### `adire-ui add <items...>`
 
@@ -52,7 +52,21 @@ Brings installed items to Adire UI's latest version, with any item they now depe
 
 ### `adire-ui theme [name]`
 
-With no name, lists the themes in your `adire-ui/themes/` folder and marks the active one, then lists the themes Adire UI ships that you haven't installed. With a name, makes that theme active: it changes the theme line in Adire UI's `index.css` and updates `adire-ui.json`. Naming a theme Adire UI ships, such as `default` or `ember`, also installs its file if it's missing. It then runs the contrast check on that theme and lists any failing color pair as a warning, without undoing the switch. To install a theme's file without switching to it, use `adire-ui add theme-<name>`.
+With no name, lists the themes in your `adire-ui/themes/` folder and marks the active one, then lists the themes Adire UI ships that you haven't installed.
+
+With a name, makes that theme active: it changes the theme line in Adire UI's `index.css` and updates `adire-ui.json`. A theme Adire UI ships, such as `default` or `ember`, is installed first if you don't have it. Add `--no-switch` to install it and keep your active theme.
+
+With `--preset <code>`, writes your own theme from a theme builder preset and switches to it: `adire-ui theme brand --preset <code>`. Without a name, the theme is called `custom`. It keeps a theme file you already have unless you add `--overwrite`. Add `--only colors,fonts` (any of `style`, `colors` and `fonts`) to take those parts of the preset onto your active theme, or the one you name, and leave the rest of it alone.
+
+It then checks the theme's contrast and lists any color pair below WCAG AA as a warning; the theme still works.
+
+### `adire-ui theme check [themes...]`
+
+Checks that a theme declares every variable Adire UI needs, in light and dark, and that its colors meet WCAG AA, including the pairs components paint inside fields, menus, selected rows and bar tracks. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. Name one of your themes, or give the path of a theme file; with neither, it checks every theme in your `adire-ui/themes/` folder. Your own stylesheets count when it checks your themes, but not for a path. A file outside an app is checked against the registry's list of variables. It exits with code 1 when a check fails.
+
+### `adire-ui theme tokens [theme]`
+
+Writes a theme as Figma variables: one file per mode (light, dark, light high contrast and dark high contrast) in `figma-tokens/<theme>/`, or in the folder `--output` names. With no theme, it writes the active one; any theme in your `adire-ui/themes/` folder works, your own included. In Figma, open the Variables view, create a new, empty collection and drag all four files into it together; each file becomes a mode. Figma's import takes colors, sizes in px, durations, numbers and one font name, so shadows, easing curves and letter spacing in `em` stay out.
 
 ### `adire-ui list`
 
@@ -61,14 +75,6 @@ Shows each installed item, the version it was installed from, and its state: up 
 ### `adire-ui diff [items...]`
 
 Shows, line by line, how your copies differ from Adire UI's current version: your lines marked `-`, Adire UI's marked `+`. With no items, it compares everything installed.
-
-### `adire-ui tokens [theme]`
-
-Writes a theme as Figma variables: one file per mode (light, dark, light high contrast and dark high contrast) in `figma-tokens/<theme>/`, or in the folder `--output` names. With no theme, it writes the active one; any theme in your `adire-ui/themes/` folder works, your own included. In Figma, open the Variables view, create a new, empty collection and drag all four files into it together; each file becomes a mode. Figma's import takes colors, sizes in px, durations, numbers and one font name, so shadows, easing curves and letter spacing in `em` stay out.
-
-### `adire-ui check [theme|contrast] [files...]`
-
-Checks theme files. `theme` checks that every variable Adire UI needs is declared. `contrast` checks text and controls against WCAG AA in light and dark, including the pairs components paint inside fields, menus, selected rows and bar tracks. Where the theme has a high-contrast block, it also checks 7:1 for text and 4.5:1 for controls. With neither, it runs both. With no files, it checks every theme in your project's `adire-ui/themes/`, without reporting a variable the theme reads that your own stylesheets declare, such as a font. It exits with code 1 when a check fails.
 
 ### `adire-ui mcp`
 
@@ -114,20 +120,21 @@ For people working on Adire UI itself. Builds the registry files from a manifest
 
 ## Options
 
-| Option                  | Commands                                                          | Effect                                                                                                                                                                                                            |
-| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--theme <name>`        | `init`                                                            | The theme Adire UI ships to install, such as `ember`. Without it, `default`.                                                                                                                                      |
-| `--preset <code>`       | `init`                                                            | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                      |
-| `--name <name>`         | `init`                                                            | The name for that theme's file, `adire-ui/themes/<name>.css`. Without it, `custom`.                                                                                                                               |
-| `--only <parts>`        | `init`                                                            | With `--preset`, applies only `style`, `colors` or `fonts` to your active theme file.                                                                                                                             |
-| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`, `tokens`              | Applies the changes without asking.                                                                                                                                                                               |
-| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`, `tokens`              | Lists the changes and writes nothing.                                                                                                                                                                             |
-| `--overwrite`           | `init`, `update`                                                  | Replaces files that differ from Adire UI's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. |
-| `--delete-edited`       | `remove`                                                          | Deletes files you've edited too. Without it, `remove --yes` stops when a file has your edits.                                                                                                                     |
-| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `list`, `diff`, `mcp` | Reads items from another copy of Adire UI's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                |
-| `-o`, `--output <dir>`  | `build`, `tokens`                                                 | Writes the registry files to this folder instead of `r/`, or the Figma files instead of `figma-tokens/`.                                                                                                          |
-| `-h`, `--help`          | any                                                               | Shows the help; after a command, that command's options.                                                                                                                                                          |
-| `-v`, `--version`       | any                                                               | Shows the CLI's version.                                                                                                                                                                                          |
+| Option                  | Commands                                                                         | Effect                                                                                                                                                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--theme <name>`        | `init`                                                                           | The theme Adire UI ships to install, such as `ember`. Without it, `default`.                                                                                                                                                                                                                |
+| `--preset <code>`       | `init`, `theme`                                                                  | Writes your own theme from a theme builder preset code, and makes it active.                                                                                                                                                                                                                |
+| `--name <name>`         | `init`                                                                           | The name for that theme's file, `adire-ui/themes/<name>.css`. Without it, `custom`.                                                                                                                                                                                                         |
+| `--only <parts>`        | `theme`                                                                          | With `--preset`, takes only its `style`, `colors` or `fonts`, onto your active theme or the one you name.                                                                                                                                                                                   |
+| `--no-switch`           | `theme`                                                                          | Installs or writes the theme and leaves the active one alone.                                                                                                                                                                                                                               |
+| `-y`, `--yes`           | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`                       | Applies the changes without asking.                                                                                                                                                                                                                                                         |
+| `--dry-run`             | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`                       | Lists the changes and writes nothing.                                                                                                                                                                                                                                                       |
+| `--overwrite`           | `update`, `theme`                                                                | On `update`, replaces files that differ from Adire UI's current version instead of keeping or merging your edits, and deletes files an item no longer ships even when you've edited them, unless something still imports them. On `theme --preset`, replaces a theme file you already have. |
+| `--delete-edited`       | `remove`                                                                         | Deletes files you've edited too. Without it, `remove --yes` stops when a file has your edits.                                                                                                                                                                                               |
+| `--registry <location>` | `init`, `add`, `update`, `remove`, `theme`, `theme check`, `list`, `diff`, `mcp` | Reads items from another copy of Adire UI's registry, such as a local build or a fork: a URL, or a folder on disk.                                                                                                                                                                          |
+| `-o`, `--output <dir>`  | `build`, `theme tokens`                                                          | Writes the registry files to this folder instead of `r/`, or the Figma files instead of `figma-tokens/`.                                                                                                                                                                                    |
+| `-h`, `--help`          | any                                                                              | Shows the help; after a command, that command's options.                                                                                                                                                                                                                                    |
+| `-v`, `--version`       | any                                                                              | Shows the CLI's version.                                                                                                                                                                                                                                                                    |
 
 ## Registry and environment
 
@@ -231,7 +238,7 @@ Run `add`, `update`, `remove`, `theme`, `list` and `diff` from the app, the work
 - **A file your code still imports.** `update` and `--overwrite` keep a file an item no longer ships while anything in your project imports it.
 - **The mode script.** `adire-ui-mode.js` is recorded in `adire-ui.json` like any other file, so `init` keeps your edits to it, and `list`, `diff` and `update` cover it.
 - **Your stylesheet.** `init` only adds lines to it: Adire UI's import, Tailwind CSS's when it sets Tailwind CSS up, and in a monorepo an `@source` line for the UI package's folder.
-- **A theme file that's already installed.** `adire-ui theme` writes a theme's file only when it's missing, and `init --preset` stops rather than replace a changed theme file, unless you pass `--overwrite`. With `--only`, `init --preset` changes only the parts you name in your active theme file.
+- **A theme file that's already installed.** `adire-ui theme` writes a theme's file only when it's missing, and stops rather than replace yours with a preset's, unless you pass `--overwrite`. With `--only`, it changes only the parts you name.
 
 ## License
 

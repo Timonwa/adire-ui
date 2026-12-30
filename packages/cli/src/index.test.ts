@@ -45,10 +45,11 @@ describe("adire-ui", () => {
 describe("a command's help", () => {
   it.each(Object.keys(COMMANDS))("%s has its own", async (name) => {
     const own = commandHelp(name as keyof typeof COMMANDS);
+    const words = name.split(" ");
     for (const args of [
-      [name, "--help"],
-      [name, "-h"],
-      ["help", name],
+      [...words, "--help"],
+      [...words, "-h"],
+      ["help", ...words],
     ]) {
       expect(await runCli(args)).toEqual({ code: 0, output: own });
     }
@@ -115,6 +116,29 @@ describe("arguments a command doesn't take", () => {
     expect((await run("theme", "ocean", "ember")).output).toContain(
       `theme doesn't take "ember"`,
     );
+  });
+
+  it("runs a command under another, and names the one an old command became", async () => {
+    expect((await run("theme", "check")).logs[0]).toContain(
+      "isn't set up here",
+    );
+    expect((await run("theme", "check", "--preset", "x")).output).toContain(
+      "theme check has no option --preset",
+    );
+    expect((await run("theme", "tokens", "a", "b")).output).toContain(
+      `theme tokens doesn't take "b"`,
+    );
+    for (const name of ["check", "tokens"]) {
+      expect(await run(name, "--help")).toMatchObject({
+        code: 1,
+        output: `${name} is now theme ${name}: npx adire-ui theme ${name}\n`,
+        logs: [],
+      });
+    }
+    expect(commandHelp("theme")).toContain(
+      "npx adire-ui theme check [themes...]",
+    );
+    expect(commandHelp("add")).not.toContain("More commands");
   });
 
   it("runs with the options it does take, before or after the command", async () => {

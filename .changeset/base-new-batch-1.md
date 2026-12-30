@@ -9,4 +9,4 @@ New base components: Kbd, Code, Mark and VisuallyHidden.
 - Code shows a short piece of code in a line of text, in a tinted box or, with `variant="plain"`, in the monospace font alone. Long code wraps.
 - Mark highlights relevant text in the `primary`, `secondary` or `neutral` tint, and in the system's highlight colors in forced colors mode.
 - VisuallyHidden hides content from sight but keeps it for screen readers, and `focusable` shows it while something inside has focus.
-- `adire-ui check contrast` also checks a key's text on its keycap (`--heading` on `--surface-raised`).
+- `adire-ui theme check` also checks a key's text on its keycap (`--heading` on `--surface-raised`).

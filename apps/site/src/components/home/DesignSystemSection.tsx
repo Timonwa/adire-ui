@@ -37,7 +37,8 @@ export function DesignSystemSection() {
           <span className="font-medium text-heading">
             Checked like Adire UI&apos;s own.
           </span>{" "}
-          adire-ui check tests your theme for missing tokens and WCAG contrast.
+          adire-ui theme check tests your theme for missing tokens and WCAG
+          contrast.
         </p>
         <p className="text-muted">
           <span className="font-medium text-heading">In Figma too.</span> The

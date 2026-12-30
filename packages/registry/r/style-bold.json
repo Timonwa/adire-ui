@@ -2,7 +2,7 @@
   "name": "style-bold",
   "type": "registry:item",
   "title": "Style: Bold",
-  "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. `adire-ui init --preset` reads it to write your theme; it installs no file of its own.",
+  "description": "Sharp corners, airy spacing, larger and heavier type, deep shadows. The look a theme is built on. The CLI reads it to write a theme from a theme builder preset; it installs no file of its own.",
   "files": [
     {
       "path": "styles/bold.css",
