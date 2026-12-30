@@ -11,6 +11,7 @@ import {
   type FetchedItem,
   recordedName,
 } from "./registry.js";
+import { declaredDependencies, packageName } from "./package-manager.js";
 import { setActiveTheme } from "./stylesheet.js";
 
 /** One file the install writes. `before` is the current content, or null for a new file. */
@@ -40,8 +41,8 @@ export interface InstallPlan {
   leftovers: { path: string; reason: string }[];
   /** npm packages the items need that the package doesn't declare yet. */
   dependencies: string[];
-  /** The ones only the build uses, which init adds when it sets up Tailwind CSS. */
-  devDependencies?: string[];
+  /** The ones only development needs: a story's Storybook packages, and what init adds to set up Tailwind CSS. */
+  devDependencies: string[];
   /** Files no command installs yet, by registry path. */
   unplaced: string[];
   /** What adire-ui.json records for each item after the install, by recorded name. */
@@ -120,26 +121,6 @@ export function rewriteImports(content: string, config: AdireUiConfig): string {
   );
 }
 
-function declaredDependencies(dir: string): Set<string> {
-  const path = join(dir, "package.json");
-  if (!existsSync(path)) return new Set();
-  const manifest = JSON.parse(readFileSync(path, "utf8")) as Record<
-    string,
-    unknown
-  >;
-  const names = new Set<string>();
-  for (const field of ["dependencies", "devDependencies", "peerDependencies"]) {
-    const entries = manifest[field];
-    if (entries && typeof entries === "object") {
-      for (const name of Object.keys(entries)) names.add(name);
-    }
-  }
-  return names;
-}
-
-/* "react@^19" and "@scope/pkg@1" name the packages "react" and "@scope/pkg". */
-const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
-
 export interface InstallOptions {
   /** The registry version the items come from, recorded in adire-ui.json. */
   version: string;
@@ -179,6 +160,7 @@ export function planInstall(
     deletes: [],
     leftovers: [],
     dependencies: [],
+    devDependencies: [],
     unplaced: [],
     installed: {},
   };
@@ -263,14 +245,14 @@ export function planInstall(
       else outgoing.push({ path, target, item: name });
     }
     records.push({ name, previous, files, kept });
-    for (const spec of item.dependencies) {
+  }
+  /* Runtime packages first, so one that's both is installed as a runtime package. */
+  for (const field of ["dependencies", "devDependencies"] as const) {
+    for (const spec of items.flatMap((item) => item[field])) {
       const name = packageName(spec);
-      if (
-        !declared.has(name) &&
-        !plan.dependencies.some((d) => packageName(d) === name)
-      ) {
-        plan.dependencies.push(spec);
-      }
+      if (declared.has(name)) continue;
+      declared.add(name);
+      plan[field].push(spec);
     }
   }
   const imported = findImporters(
@@ -356,12 +338,12 @@ function projectRoot(root: string): string {
 }
 
 /**
- * For each file about to be deleted, the project files that still import it, by relative
+ * For each file about to be deleted, by its full path, the project files that still import it, by relative
  * path or by an import ending in its path under Adire UI's folder (an alias or a package
  * name). Files the install rewrites are read as rewritten; a file kept because something
  * imports it keeps what it imports too.
  */
-function findImporters(
+export function findImporters(
   outgoing: { path: string; target: string }[],
   root: string,
   config: AdireUiConfig,

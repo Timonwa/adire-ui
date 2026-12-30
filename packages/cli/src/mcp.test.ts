@@ -1,4 +1,6 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -34,6 +36,7 @@ async function call(
   cwd: string,
   name: string,
   args: Record<string, unknown> = {},
+  registry = REGISTRY,
 ) {
   const response = await handleMessage(
     {
@@ -42,7 +45,7 @@ async function call(
       method: "tools/call",
       params: { name, arguments: args },
     },
-    { cwd, registry: REGISTRY },
+    { cwd, registry },
   );
   const result = response?.result as {
     content: { type: string; text: string }[];
@@ -307,7 +310,13 @@ describe("get_component", () => {
         source: true,
       })
     ).json();
-    expect((full.examples as { code: string }[])[0]?.code).toContain("args");
+    /* JSX an app can paste, with the imports beside it under this app's aliases. */
+    expect((full.examples as { code: string }[])[0]?.code).toBe(
+      '<Button tone="primary" onClick={() => {}}>\n  Dye the cloth\n</Button>',
+    );
+    expect(full.exampleSetup).toContain('from "~/components/ui/base/button"');
+    expect(full.exampleSetup).not.toContain('from "@/');
+    expect(plain.exampleSetup).toBeUndefined();
     const [file] = full.files as { path: string; content: string }[];
     expect(file?.path).toBe("src/base/button.tsx");
     expect(file?.content).toContain('from "~/lib/utils/cn"');
@@ -331,6 +340,29 @@ describe("get_component", () => {
     });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("list_components");
+  });
+
+  it("reports a registry it can't read as that, not as a missing item or theme", async () => {
+    const server = createServer((_, response) => {
+      response.statusCode = 500;
+      response.end();
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    const registry = `http://127.0.0.1:${port}/r`;
+    try {
+      for (const [tool, args] of [
+        ["get_component", { name: "button" }],
+        ["get_tokens", { theme: "sand" }],
+      ] as const) {
+        const result = await call(empty(), tool, args, registry);
+        expect(result.isError).toBe(true);
+        expect(result.text).toContain("answered 500");
+        expect(result.text).not.toContain("list_components");
+      }
+    } finally {
+      server.close();
+    }
   });
 });
 

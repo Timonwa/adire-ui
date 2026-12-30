@@ -21,6 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   dependencies?: string[];
+  devDependencies?: string[];
   registryDependencies?: string[];
   files: RegistryFile[];
   [field: string]: unknown;
@@ -49,7 +50,7 @@ export interface BuildResult {
 export class BuildError extends Error {
   constructor(readonly problems: string[]) {
     super(
-      `The registry has ${problems.length} problem(s):\n${problems.map((p) => `  - ${p}`).join("\n")}`,
+      `The registry has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n${problems.map((p) => `  - ${p}`).join("\n")}`,
     );
   }
 }
@@ -76,6 +77,7 @@ const FIELD_ORDER = [
   "title",
   "description",
   "dependencies",
+  "devDependencies",
   "registryDependencies",
   "files",
 ];
@@ -120,7 +122,11 @@ export function validateManifest(value: unknown, root: string): string[] {
         problems.push(`${label}: "${field}" is missing.`);
       }
     }
-    for (const field of ["dependencies", "registryDependencies"]) {
+    for (const field of [
+      "dependencies",
+      "devDependencies",
+      "registryDependencies",
+    ]) {
       if (item[field] !== undefined && !isStringArray(item[field])) {
         problems.push(`${label}: "${field}" must be a list of names.`);
       }

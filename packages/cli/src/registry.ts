@@ -121,6 +121,8 @@ export interface FetchedItem {
   title: string;
   description: string;
   dependencies: string[];
+  /** Packages only development needs, such as a story's Storybook ones. */
+  devDependencies: string[];
   registryDependencies: string[];
   files: FetchedFile[];
 }
@@ -243,6 +245,7 @@ export async function fetchItem(
     title: String(value.title ?? value.name),
     description: String(value.description ?? ""),
     dependencies: strings(value.dependencies),
+    devDependencies: strings(value.devDependencies),
     registryDependencies: strings(value.registryDependencies),
     files: value.files.filter(isRecord).map((file) => ({
       path: String(file.path),

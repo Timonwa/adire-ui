@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { buildRegistry } from "./build.js";
-import { hashContent, readConfig } from "./config.js";
+import { hashContent, readConfig, writeConfig } from "./config.js";
 import { runAdd } from "./add.js";
 import { type InitOptions, runInit } from "./init.js";
 import { runRemove } from "./remove.js";
@@ -76,6 +76,9 @@ function makeRegistry(): string {
     "src/lib/cn.ts": "export const cn = () => '';\n",
     "src/base/theme-mode-script.tsx":
       "export const ThemeModeScript = () => null;\n",
+    "src/composites/theme-mode-toggle.tsx":
+      "export const ThemeModeToggle = () => null;\n",
+    "src/base/button.stories.tsx": "export default {};\n",
     "src/public/adire-ui-mode.js": "/* mode */\n",
     "package.json": JSON.stringify({ version: "0.3.0" }),
     "registry.json": JSON.stringify({
@@ -110,6 +113,29 @@ function makeRegistry(): string {
           description: "Sets the mode before paint.",
           files: [
             { path: "src/base/theme-mode-script.tsx", type: "registry:ui" },
+          ],
+        },
+        {
+          name: "theme-mode-toggle",
+          type: "registry:ui",
+          title: "Theme mode toggle",
+          description: "Switches the mode.",
+          files: [
+            {
+              path: "src/composites/theme-mode-toggle.tsx",
+              type: "registry:ui",
+            },
+          ],
+        },
+        {
+          name: "button-story",
+          type: "registry:item",
+          title: "Button story",
+          description: "Button's story.",
+          devDependencies: ["@storybook/react-vite", "storybook"],
+          registryDependencies: ["@adire-ui/button"],
+          files: [
+            { path: "src/base/button.stories.tsx", type: "registry:file" },
           ],
         },
         {
@@ -194,7 +220,10 @@ function makeIo(
           .map(({ value }) => value)
       );
     },
-    confirm: async () => answers.confirm ?? true,
+    confirm: async (question) => {
+      questions.push(question);
+      return answers.confirm ?? true;
+    },
   };
   return { io, logs, questions, offered };
 }
@@ -1063,7 +1092,7 @@ describe("runAdd", () => {
     };
     const cancelled = await add(null);
     expect(cancelled.code).toBe(1);
-    expect(cancelled.offered).toEqual(["button", "chip"]);
+    expect(cancelled.offered).toEqual(["button", "chip", "theme-mode-toggle"]);
     const none = await add([]);
     expect(none.code).toBe(1);
     expect(none.logs[0]).toContain("Nothing picked");
@@ -1072,7 +1101,10 @@ describe("runAdd", () => {
     const picked = await add(["button"]);
     expect(picked.code).toBe(0);
     expect(picked.logs.at(-1)).toBe("Added button, with 1 item it needs.");
-    expect((await add(["chip"])).offered).toEqual(["chip"]);
+    expect((await add(["chip", "theme-mode-toggle"])).offered).toEqual([
+      "chip",
+      "theme-mode-toggle",
+    ]);
     const last = await add([]);
     expect(last).toMatchObject({ code: 0, offered: [] });
     expect(last.logs).toEqual(["Every component is already installed."]);
@@ -1098,13 +1130,13 @@ describe("runAdd", () => {
     );
 
     expect((await run({ all: true })).logs.at(-1)).toBe(
-      "Added button, chip, with 1 item they need.",
+      "Added theme-mode-toggle, button, chip, with 1 item they need.",
     );
     expect(Object.keys(readConfig(app)?.installed ?? {})).toEqual(
       expect.arrayContaining(["button", "chip", "cn"]),
     );
     expect((await run({ all: true })).logs).toEqual([
-      "Already installed: button, chip.",
+      "Already installed: theme-mode-toggle, button, chip.",
     ]);
   });
 
@@ -1398,6 +1430,176 @@ describe("runRemove", () => {
       ),
     ).toBe(1);
     expect(setup.logs[0]).toContain("css can't be removed");
+    const theme = makeIo();
+    expect(
+      await runRemove(
+        { cwd: app, registry, items: ["theme-sand"], yes: true },
+        theme.io,
+      ),
+    ).toBe(1);
+    expect(theme.logs[0]).toContain("theme-sand can't be removed");
+    /* An older record may list no files; the name still tells a theme from a component. */
+    const config = readConfig(app)!;
+    config.installed["theme-sand"]!.files = {};
+    writeConfig(app, config);
+    const unlisted = makeIo();
+    await runRemove(
+      { cwd: app, registry, items: ["theme-sand"], yes: true },
+      unlisted.io,
+    );
+    expect(unlisted.logs[0]).toContain("theme-sand can't be removed");
+  });
+
+  it.each([
+    ["with its files recorded", true],
+    ["recorded before files were", false],
+  ])(
+    "removes a component whose name starts like a theme's, %s",
+    async (_, hasFiles) => {
+      const app = await setUp();
+      await runAdd(
+        { cwd: app, registry, items: ["theme-mode-toggle"], yes: true },
+        makeIo().io,
+      );
+      const path = join(app, "src/ui/composites/theme-mode-toggle.tsx");
+      expect(existsSync(path)).toBe(true);
+      const config = readConfig(app)!;
+      if (!hasFiles) config.installed["theme-mode-toggle"]!.files = {};
+      writeConfig(app, config);
+      expect(
+        await runRemove(
+          { cwd: app, registry, items: ["theme-mode-toggle"], yes: true },
+          makeIo().io,
+        ),
+      ).toBe(0);
+      expect(existsSync(path)).toBe(false);
+    },
+  );
+
+  it("keeps the mode script while the layout uses it", async () => {
+    const app = await setUp();
+    const script = join(app, "src/ui/base/theme-mode-script.tsx");
+    const remove = async () => {
+      const { io, logs } = makeIo();
+      const code = await runRemove(
+        { cwd: app, registry, items: ["theme-mode-script"], yes: true },
+        io,
+      );
+      return { code, logs };
+    };
+    const refused = await remove();
+    expect(refused.code).toBe(1);
+    expect(refused.logs).toEqual([
+      "theme-mode-script can't be removed: src/app/layout.tsx uses it to set light or dark mode before the page shows.",
+    ]);
+    expect(existsSync(script)).toBe(true);
+
+    writeFileSync(join(app, "src/app/layout.tsx"), "export default null;\n");
+    expect((await remove()).code).toBe(0);
+    expect(existsSync(script)).toBe(false);
+  });
+
+  it("names the files that still import what it deletes", async () => {
+    const app = await setUp();
+    const { io, logs } = makeIo();
+    const remove = { cwd: app, registry, items: ["button"], dryRun: true };
+    await runRemove(remove, io);
+    expect(logs.join("\n")).not.toContain("Still imported");
+    write(app, {
+      "src/app/page.tsx": `import { Button } from "@/ui/base/button";\n`,
+    });
+    const used = makeIo();
+    await runRemove(remove, used.io);
+    expect(used.logs[1]).toBe(
+      "Still imported, so remove these imports too:\n  src/ui/base/button.tsx: src/app/page.tsx",
+    );
+  });
+
+  it("says when the files are already gone, and only updates adire-ui.json", async () => {
+    const app = await setUp();
+    rmSync(join(app, "src/ui/base/button.tsx"));
+    const { io, logs, questions } = makeIo({ confirm: true });
+    expect(await runRemove({ cwd: app, registry, items: ["button"] }, io)).toBe(
+      0,
+    );
+    expect(logs).toEqual([
+      "Already deleted: button. This takes it out of adire-ui.json.",
+      "Removed button.",
+    ]);
+    expect(questions).toEqual(["Update adire-ui.json?"]);
+    expect(readConfig(app)?.installed).not.toHaveProperty("button");
+  });
+
+  it("counts packages as installed when package.json lists them, whatever the exit code", async () => {
+    const app = await setUp();
+    const add = async (writesManifest: boolean) => {
+      const { io, logs } = makeIo();
+      const install = () => {
+        const manifest = JSON.parse(read(app, "package.json"));
+        manifest.devDependencies = {
+          "@storybook/react-vite": "11",
+          storybook: "11",
+        };
+        if (writesManifest)
+          write(app, { "package.json": JSON.stringify(manifest) });
+        return false;
+      };
+      const code = await runAdd(
+        { cwd: app, registry, items: ["button-story"], yes: true, install },
+        io,
+      );
+      return { code, last: logs.at(-1) };
+    };
+    /* The app already has clsx, so Storybook's packages are all there is to install. */
+    write(app, {
+      "package.json": JSON.stringify({
+        dependencies: { next: "16", react: "19", clsx: "2" },
+      }),
+    });
+    const failed = await add(false);
+    expect(failed.code).toBe(1);
+    expect(failed.last).toContain("failed; run");
+    expect((await add(true)).code).toBe(0);
+  });
+
+  it("installs a story's Storybook packages for development only", async () => {
+    const app = await setUp();
+    const commands: InstallCommand[] = [];
+    const { io, logs } = makeIo();
+    const install = (command: InstallCommand) => {
+      commands.push(command);
+      return true;
+    };
+    const add = { cwd: app, registry, items: ["button-story"], yes: true };
+    expect(await runAdd({ ...add, install }, io)).toBe(0);
+    expect(logs).toContain(
+      "Install for development: @storybook/react-vite, storybook",
+    );
+    const story = commands.at(-1)?.args ?? [];
+    expect(story).toContain("-D");
+    expect(story).toEqual(
+      expect.arrayContaining(["@storybook/react-vite", "storybook"]),
+    );
+    expect(
+      commands.filter(({ args }) => args.includes("storybook")),
+    ).toHaveLength(1);
+
+    /* Once package.json has them, nothing is left to install. */
+    const manifest = JSON.parse(read(app, "package.json"));
+    writeFileSync(
+      join(app, "package.json"),
+      JSON.stringify({
+        ...manifest,
+        devDependencies: {
+          ...manifest.devDependencies,
+          storybook: "10",
+          "@storybook/react-vite": "10",
+        },
+      }),
+    );
+    commands.length = 0;
+    await runAdd({ ...add, install }, makeIo().io);
+    expect(commands.flatMap(({ args }) => args)).not.toContain("storybook");
   });
 
   it("asks before deleting a file you edited, and keeps it when you say no", async () => {

@@ -92,6 +92,7 @@ async function tokens(options: TokensOptions, io: Io): Promise<number> {
       deletes: [],
       leftovers: [],
       dependencies: [],
+      devDependencies: [],
       unplaced: [],
       installed: {},
     },

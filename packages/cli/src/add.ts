@@ -8,12 +8,16 @@ import {
   configChange,
   describePlan,
 } from "./init.js";
-import { type KeptFile, planInstall, targetsFor } from "./install.js";
 import {
-  getInstallCommand,
+  type InstallPlan,
+  type KeptFile,
+  planInstall,
+  targetsFor,
+} from "./install.js";
+import {
   type InstallCommand,
   type InstallTarget,
-  runInstall,
+  installPackages,
 } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
@@ -128,7 +132,8 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   if (
     plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
-    plan.dependencies.length === 0
+    plan.dependencies.length === 0 &&
+    plan.devDependencies.length === 0
   ) {
     describePlan(plan, options.cwd, io);
     for (const note of notes) io.log(note);
@@ -151,8 +156,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (!installDependencies(root, plan.dependencies, options.install, io))
-    return 1;
+  if (!installDependencies(root, plan, options.install, io)) return 1;
   /* An item whose place your own file holds wasn't added; its note says so. */
   const blocked = new Set(
     plan.conflicts.filter((file) => file.isOwn).map((file) => file.item),
@@ -239,17 +243,29 @@ function keptNotes(conflicts: KeptFile[], root: string): string[] {
 /** Installs the npm packages the items need, saying how to finish by hand when it fails. */
 export function installDependencies(
   root: string,
-  dependencies: string[],
+  plan: Pick<InstallPlan, "dependencies" | "devDependencies">,
   install: ((command: InstallCommand) => boolean) | undefined,
   io: Io,
 ): boolean {
-  if (dependencies.length === 0) return true;
-  const command = getInstallCommand(installTarget(root), dependencies);
-  if ((install ?? runInstall)(command)) return true;
-  io.log(
-    `Installing ${dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
-  );
-  return false;
+  let isDone = true;
+  for (const { packages, dev } of [
+    { packages: plan.dependencies, dev: false },
+    { packages: plan.devDependencies, dev: true },
+  ]) {
+    if (packages.length === 0) continue;
+    const { isInstalled, command } = installPackages(
+      installTarget(root),
+      packages,
+      dev,
+      install,
+    );
+    if (isInstalled) continue;
+    io.log(
+      `Installing ${packages.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
+    );
+    isDone = false;
+  }
+  return isDone;
 }
 
 /* npm dependencies belong to the package holding the files: the UI package in a monorepo. */

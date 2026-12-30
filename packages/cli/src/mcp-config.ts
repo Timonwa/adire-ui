@@ -105,6 +105,7 @@ export async function runMcpAdd(
       deletes: [],
       leftovers: [],
       dependencies: [],
+      devDependencies: [],
       unplaced: [],
       installed: {},
     },

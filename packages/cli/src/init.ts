@@ -32,9 +32,9 @@ import { PendingFiles, addToFrontmatter, planSetup } from "./setup.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
   getInstallCommand,
-  runInstall,
   type InstallCommand,
   type InstallTarget,
+  installPackages,
 } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
@@ -250,7 +250,7 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       : [];
   plan.writes.push(...pending.changes());
   plan.dependencies.push(...setup.dependencies);
-  plan.devDependencies = setup.devDependencies;
+  plan.devDependencies.push(...setup.devDependencies);
   const manual = [
     ...setup.manual,
     ...imports,
@@ -290,14 +290,16 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
   const target = installTarget(project, layout);
-  const commands = [
+  const installs = [
     { packages: plan.dependencies, dev: false },
     { packages: plan.devDependencies, dev: true },
-  ]
-    .filter(({ packages }) => packages.length > 0)
-    .map(({ packages, dev }) => getInstallCommand(target, packages, { dev }));
-  const failed = commands.findIndex(
-    (command) => !(options.install ?? runInstall)(command),
+  ].filter(({ packages }) => packages.length > 0);
+  const commands = installs.map(({ packages, dev }) =>
+    getInstallCommand(target, packages, { dev }),
+  );
+  const failed = installs.findIndex(
+    ({ packages, dev }) =>
+      !installPackages(target, packages, dev, options.install).isInstalled,
   );
   if (presetWrite) warnContrast(presetWrite.path, io);
   if (failed !== -1) {
@@ -667,7 +669,7 @@ export function describePlan(plan: InstallPlan, root: string, io: Io): void {
   );
   if (plan.dependencies.length > 0)
     io.log(`Install: ${plan.dependencies.join(", ")}`);
-  if (plan.devDependencies && plan.devDependencies.length > 0)
+  if (plan.devDependencies.length > 0)
     io.log(`Install for development: ${plan.devDependencies.join(", ")}`);
 }
 

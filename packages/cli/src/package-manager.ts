@@ -59,6 +59,46 @@ export function getInstallCommand(
   };
 }
 
+/** The npm packages a folder's package.json lists, of every kind. */
+export function declaredDependencies(dir: string): Set<string> {
+  const path = join(dir, "package.json");
+  if (!existsSync(path)) return new Set();
+  const manifest = JSON.parse(readFileSync(path, "utf8")) as Record<
+    string,
+    unknown
+  >;
+  const names = new Set<string>();
+  for (const field of ["dependencies", "devDependencies", "peerDependencies"]) {
+    const entries = manifest[field];
+    if (entries && typeof entries === "object") {
+      for (const name of Object.keys(entries)) names.add(name);
+    }
+  }
+  return names;
+}
+
+/* "react@^19" and "@scope/pkg@1" name the packages "react" and "@scope/pkg". */
+export const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
+
+/**
+ * Adds packages with the project's package manager. An error code after package.json lists
+ * them isn't a failure: pnpm ends with one when it skips a package's build script, and says so.
+ */
+export function installPackages(
+  target: InstallTarget,
+  packages: string[],
+  dev: boolean,
+  install: (command: InstallCommand) => boolean = runInstall,
+): { isInstalled: boolean; command: InstallCommand } {
+  const command = getInstallCommand(target, packages, { dev });
+  if (install(command)) return { isInstalled: true, command };
+  const declared = declaredDependencies(target.dir);
+  return {
+    isInstalled: packages.every((spec) => declared.has(packageName(spec))),
+    command,
+  };
+}
+
 export function runInstall(command: InstallCommand): boolean {
   const result = spawnSync(command.command, command.args, {
     cwd: command.cwd,

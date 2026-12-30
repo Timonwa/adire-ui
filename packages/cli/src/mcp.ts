@@ -11,6 +11,7 @@ import {
   fetchDocs,
   fetchIndex,
   fetchItem,
+  NotFoundError,
   RegistryError,
   recordedName,
   toItemId,
@@ -98,7 +99,7 @@ const TOOLS = [
         examples: {
           type: "boolean",
           description:
-            "Include each example's code (default false: names and what each shows)",
+            "Include each example's code as JSX to copy, and exampleSetup, the imports and sample data they share (default false: names and what each shows)",
         },
         source: {
           type: "boolean",
@@ -205,7 +206,7 @@ async function listItems(
       index = await fetchIndex(base);
     } catch (error) {
       /* A fork or local build may have no Firebase twins. */
-      if (namespace !== "@adire-ui" && error instanceof RegistryError) continue;
+      if (namespace !== "@adire-ui" && error instanceof NotFoundError) continue;
       throw error;
     }
     for (const item of index.items) {
@@ -242,7 +243,7 @@ async function getComponent(
   try {
     item = await fetchItem(registry, name);
   } catch (error) {
-    if (error instanceof RegistryError)
+    if (error instanceof NotFoundError)
       throw new ToolError(
         `Adire UI has no item "${name}". Call list_components for the names.`,
       );
@@ -287,6 +288,13 @@ async function getComponent(
     ...(docs.wordSets ? { wordSets: docs.wordSets as Json } : {}),
     ...(stories.length
       ? {
+          ...(args.examples === true && typeof docs.setup === "string"
+            ? {
+                exampleSetup: config
+                  ? rewriteImports(docs.setup, config)
+                  : docs.setup,
+              }
+            : {}),
           examples: stories
             .filter((story) => story.kind === "example")
             .map((story) => ({
@@ -337,7 +345,7 @@ async function themeCss(
       ? { css: file.content, from: `Adire UI's ${theme} theme` }
       : null;
   } catch (error) {
-    if (error instanceof RegistryError) return null;
+    if (error instanceof NotFoundError) return null;
     throw error;
   }
 }

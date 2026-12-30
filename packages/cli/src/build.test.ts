@@ -175,6 +175,9 @@ describe("buildRegistry", () => {
     expect(() =>
       buildRegistry({ root, manifest: "registry.json", output: "r" }),
     ).toThrow(BuildError);
+    expect(() =>
+      buildRegistry({ root, manifest: "registry.json", output: "r" }),
+    ).toThrow("The registry has 1 problem:");
     expect(existsSync(join(root, "r"))).toBe(false);
   });
 });

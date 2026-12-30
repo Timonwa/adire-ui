@@ -119,7 +119,8 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   if (
     plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
-    plan.dependencies.length === 0
+    plan.dependencies.length === 0 &&
+    plan.devDependencies.length === 0
   ) {
     describePlan(plan, options.cwd, io);
     if (plan.conflicts.length > 0) io.log(KEPT_NOTE);
@@ -142,8 +143,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (!installDependencies(root, plan.dependencies, options.install, io))
-    return 1;
+  if (!installDependencies(root, plan, options.install, io)) return 1;
   const conflicted = plan.merged.filter((file) => file.conflicts > 0);
   io.log(
     conflicted.length > 0

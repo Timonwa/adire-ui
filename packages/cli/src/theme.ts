@@ -176,6 +176,7 @@ async function switchTheme(options: ThemeOptions, io: Io): Promise<number> {
       deletes: [],
       leftovers: [],
       dependencies: [],
+      devDependencies: [],
       unplaced: [],
       installed: {},
     },

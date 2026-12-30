@@ -38,13 +38,13 @@ Sets Adire UI up in the project. It installs Adire UI's stylesheets and the defa
 
 ### `adire-ui add [items...]`
 
-Installs one or more items, with every item they depend on. With no items named, it shows a checklist of the components you don't have yet: Space picks one, A picks them all, Enter adds them. `--all` adds every component without asking which, for scripts. It adds the npm packages they need that your `package.json` doesn't list yet. Name an item by its registry name, such as `button` or `data-table`; `button` and `@adire-ui/button` are the same item. In a pnpm workspace, a package the workspace's catalog versions is added as `catalog:`, so it keeps the workspace's version.
+Installs one or more items, with every item they depend on. With no items named, it shows a checklist of the components you don't have yet: Space picks one, A picks them all, Enter adds them. `--all` adds every component without asking which, for scripts. It adds the npm packages they need that your `package.json` doesn't list yet; the Storybook packages a story item such as `button-story` imports go in `devDependencies`. Name an item by its registry name, such as `button` or `data-table`; `button` and `@adire-ui/button` are the same item. In a pnpm workspace, a package the workspace's catalog versions is added as `catalog:`, so it keeps the workspace's version.
 
 `add` only creates files that are missing. It never changes or deletes a file you already have, even one you haven't edited; `adire-ui update` brings installed items to Adire UI's current version.
 
 ### `adire-ui remove <items...>`
 
-Deletes the files `adire-ui.json` records for the items and removes them from it, so it also removes an item Adire UI no longer ships. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It marks any file you've edited, and then its prompt defaults to no. With `--yes`, it stops without deleting anything when a file has your edits, unless you pass `--delete-edited`. It leaves npm packages alone, since other code may use them. The stylesheets, the mode script and themes can't be removed: switch your theme with `adire-ui theme`.
+Deletes the files `adire-ui.json` records for the items and removes them from it, so it also removes an item Adire UI no longer ships. It keeps any file that another installed item still uses, and refuses to remove an item another installed item depends on, naming which one. It names your files that still import what it deletes, so you can take those imports out. It marks any file you've edited, and then its prompt defaults to no. The stylesheets, your themes and a mode script your app uses can't be removed, because every component reads them. With `--yes`, it stops without deleting anything when a file has your edits, unless you pass `--delete-edited`. It leaves npm packages alone, since other code may use them. The stylesheets, the mode script and themes can't be removed: switch your theme with `adire-ui theme`.
 
 ### `adire-ui update [items...]`
 
@@ -81,7 +81,7 @@ Shows, line by line, how your copies differ from Adire UI's current version: you
 Runs Adire UI's MCP server over stdio, for AI coding tools. The tool starts it; you don't run it yourself. It answers with three tools:
 
 - **`list_components`:** every item in the registry, with its tier, what it is, and whether your app has it installed.
-- **`get_component`:** an item's props (type, allowed values, default and what each does), its examples, the behavior its tests guarantee, the install command and the import path in your app. Example code and the source come on request.
+- **`get_component`:** an item's props (type, allowed values, default and what each does), its examples, the behavior its tests guarantee, the install command and the import path in your app. On request, it adds each example's code as JSX to copy, with the imports and sample data the examples share, and the source.
 - **`get_tokens`:** your theme's CSS variables with their values in light, dark or high contrast, read from your own theme file when it's installed, and the word sets props take, such as sizes and tones.
 
 It reads the same registry as `add`, so its answers match what installs. `adire-ui mcp add` connects your tool to it.
