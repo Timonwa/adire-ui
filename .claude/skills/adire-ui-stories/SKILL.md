@@ -75,7 +75,7 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 ## Write sample text and wrapper markup
 
 - **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” palette?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
-- **Use common sample names for people**, such as Ada Lovelace or Grace Hopper.
+- **Use African names for people**, from across the continent, such as Adeola Lawal, Gbemi Haruna, Amaka Eze or Dumisani Vilakazi. Never use a famous person's name.
 - **Write labels in sentence case with the noun in the action:** "Delete palette", never "OK".
 - **Lay out wrapper markup with inline `style`** (`style={{ display: "grid", gap: "0.75rem" }}`) or Tailwind CSS classes. Take any color from a theme variable (`var(--color-accent-strong)`), never a raw value, so the story follows every mode and theme.
 

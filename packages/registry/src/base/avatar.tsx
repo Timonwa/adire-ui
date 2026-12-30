@@ -108,7 +108,7 @@ export interface GetInitialsFromNameOptions {
 
 /**
  * Returns up to two initials, the first letter of the first and last words, uppercased:
- * `"Ada Byron Lovelace"` gives `"AL"`. A name with no letter or digit gives `""`.
+ * `"Adeola Bisi Lawal"` gives `"AL"`. A name with no letter or digit gives `""`.
  */
 export function getInitialsFromName(
   name: string | null | undefined,

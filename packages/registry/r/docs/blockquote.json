@@ -53,7 +53,7 @@
       "name": "WithAttribution",
       "kind": "example",
       "description": "With `attribution`, who said it shows under the quote, in a figure.",
-      "code": "<Blockquote attribution=\"Ada Lovelace, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
+      "code": "<Blockquote attribution=\"Adeola Lawal, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
     },
     {
       "name": "Tones",

@@ -33,6 +33,6 @@ it("reads each term and its description in order", async () => {
   const text = phrases.join(" | ");
   expect(text).toContain("term");
   expect(text).toContain("definition");
-  expect(text.indexOf("Dyer")).toBeLessThan(text.indexOf("Ada Lovelace"));
-  expect(text.indexOf("Ada Lovelace")).toBeLessThan(text.indexOf("Cloth"));
+  expect(text.indexOf("Dyer")).toBeLessThan(text.indexOf("Adeola Lawal"));
+  expect(text.indexOf("Adeola Lawal")).toBeLessThan(text.indexOf("Cloth"));
 });

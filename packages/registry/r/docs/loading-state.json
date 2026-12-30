@@ -177,7 +177,7 @@
       "name": "OverContent",
       "kind": "example",
       "description": "With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or refreshed. The label sits over it in its own box.",
-      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <div className=\"grid gap-4 rounded-lg border border-border p-6\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Ada Lovelace\" />\n    <Button>Save pattern</Button>\n  </div>\n</LoadingState>"
+      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <div className=\"grid gap-4 rounded-lg border border-border p-6\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n    <Button>Save pattern</Button>\n  </div>\n</LoadingState>"
     },
     {
       "name": "AnnouncedAfterTheDelay",

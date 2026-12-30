@@ -149,7 +149,7 @@ These are Adire UI's naming decisions.
 - Use American English everywhere: docs, story copy, default labels, comments and identifiers (color, gray, behavior, center).
 - Everything is named Adire UI (decided 26 December 2026): text, messages and comments say "Adire UI", and code names say `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`, the registry package `adire-ui-registry`). Only "adire" the cloth in sample data stays.
 - Write every tool and framework name the way it writes itself: Next.js, Tailwind CSS, Node.js, React Router, TanStack Start, Vite, Astro, Storybook, Figma.
-- Story and doc copy comes from the world of adire cloth: dyers, patterns, markets. Use sentence case, plain and direct, with no marketing adjectives.
+- Story and doc copy comes from the world of adire cloth: dyers, patterns, markets. People in it have African names (30 December 2026). Use sentence case, plain and direct, with no marketing adjectives.
 - Never mention other component libraries. Adire UI is described by what it does, in plain words, in `FEATURES.md`; update it in the same change as a feature it describes.
 - Never name the owner's private or client projects in code, commits, PRs or docs; write "projects that test Adire UI".
 - Writing a file from scratch starts from a blank page, with the current file only as context; updating a file keeps what's still true and fixes the rest. Lead with what the reader needs, keep sentences short, and verify every command, prop and path against the code.

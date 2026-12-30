@@ -120,7 +120,7 @@ export const SelectAtEnd: Story = {
 export const TextAddons: Story = {
   args: {
     label: "Shop address",
-    placeholder: "ada-dye-works",
+    placeholder: "adeola-dye-works",
     inputMode: "text",
     name: "shop",
     start: <InputGroupText>https://</InputGroupText>,

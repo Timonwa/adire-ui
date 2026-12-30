@@ -14,7 +14,7 @@ const TONES: Record<BlockquoteTone, string> = {
 
 /** Blockquote's props, plus a `<blockquote>`'s attributes. */
 export interface BlockquoteProps extends ComponentProps<"blockquote"> {
-  /** Who said it, or where it's from, shown under the quote, such as "Ada Lovelace, dyer". */
+  /** Who said it, or where it's from, shown under the quote, such as "Adeola Lawal, dyer". */
   attribution?: ReactNode;
   /**
    * The color of the line at the quote's start.

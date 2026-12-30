@@ -98,7 +98,7 @@ Readers copy a sample before they read the paragraph that introduces it, so it h
 - **Elide with a comment in the sample's language** (`{/* cards */}`, `// your routes`), never `...` or invented calls. Never leave the thing being shown as a comment.
 - **Match the API exactly.** Read every prop, type and default from the source at the time of writing.
 - **Placeholders are lowercase in angle brackets** (`<component>-<part>`, `<path-to-adire-ui>`), followed by a sentence saying what to replace each with.
-- **Example values are safe:** common sample names (such as Ada Lovelace or Grace Hopper), `example.com` addresses, links to `#`, and never a real credential or internal host.
+- **Example values are safe:** African sample names (such as Adeola Lawal or Gbemi Haruna), `example.com` addresses, links to `#`, and never a real credential or internal host.
 - **Shell commands:** one command per block when the reader checks each, no `$` prompt, and output never in the same block as the command.
 - **Show the result, not a log.** Say what the reader sees. Show output only in its own `text` block, and only when it holds no counts, versions or timings that change. Where a step often fails, show the error and the fix.
 - **Comments in a sample explain the non-obvious**, never the syntax.
@@ -138,7 +138,7 @@ Examples:
 - **The last example is right-to-left**, showing what mirrors. Write its visible text in Arabic, put `lang="ar"` beside `dir="rtl"` on the wrapper so screen readers pronounce it, and give the English meaning in the prose before it. Beside the Arabic `export default`, the file can export `English`: the same layout with its text in English and no `dir` or `lang`. The preview then shows a **Language** dropdown, Arabic first, and the code tab shows the whole file.
 - **How many:** about 6 to 10 for a simple component, 12 to 18 for a large one.
 - **Only this component:** import another only when this one can't work without it. A layout wrapper is fine; one that should span the width says `w-full`.
-- **Sample data** reads fine as plain text (a name, a category, a number), with common sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Ada's dye works"). This applies to sample values only; explanations use plain technical terms.
+- **Sample data** reads fine as plain text (a name, a category, a number), with African sample names. Values come from the world of adire, the Yoruba indigo-dyed cloth: dyers, patterns, markets, in everyday words ("Save the pattern", "Adeola's dye works"). This applies to sample values only; explanations use plain technical terms.
 - **Never describe behavior the component doesn't have.** Verify every prop, default and behavior in its file.
 
 ### Write a utility page

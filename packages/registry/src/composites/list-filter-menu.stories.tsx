@@ -17,8 +17,8 @@ const STATUSES = [
 
 const AUTHORS = [
   { value: "", label: "Any author" },
-  { value: "ada", label: "Ada Lovelace" },
-  { value: "grace", label: "Grace Hopper" },
+  { value: "adeola", label: "Adeola Lawal" },
+  { value: "gbemi", label: "Gbemi Haruna" },
 ];
 
 const SORTS = [

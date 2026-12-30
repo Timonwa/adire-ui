@@ -145,13 +145,13 @@
       "name": "Default",
       "kind": "example",
       "description": "With no image, the name becomes an initials chip in a tone derived from it.",
-      "code": "<Avatar name=\"Ada Lovelace\" />"
+      "code": "<Avatar name=\"Adeola Lawal\" />"
     },
     {
       "name": "WithImage",
       "kind": "example",
       "description": "A real portrait wins over the initials.",
-      "code": "<Avatar name=\"Ada Lovelace\" src={PORTRAIT} />"
+      "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
     },
     {
       "name": "NoNameSilhouette",
@@ -163,13 +163,13 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Every size on the ladder, which is also every avatar diameter.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Avatar name=\"Ada Lovelace\" key={size} size={size} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Avatar name=\"Adeola Lawal\" key={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "AutoTones",
       "kind": "example",
       "description": "With tone=\"auto\" the chip color is derived from the name, so the same person keeps the same color everywhere without anyone storing one.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Ada Lovelace\",\n    \"Grace Hopper\",\n    \"Alan Turing\",\n    \"Katherine Johnson\",\n    \"Tim Berners-Lee\",\n    \"Margaret Hamilton\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
     },
     {
       "name": "Tones",
@@ -181,31 +181,31 @@
       "name": "Radii",
       "kind": "example",
       "description": "Every corner the radius axis can take.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Avatar name=\"Ada Lovelace\" size=\"xl\" key={radius} radius={radius} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Avatar name=\"Adeola Lawal\" size=\"xl\" key={radius} radius={radius} />\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each variant, with the same tone: a fill, a tint or an outline.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Avatar\n      name=\"Ada Lovelace\"\n      tone=\"primary\"\n      key={variant}\n      variant={variant}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Avatar\n      name=\"Adeola Lawal\"\n      tone=\"primary\"\n      key={variant}\n      variant={variant}\n    />\n  ))}\n</div>"
     },
     {
       "name": "CustomFallback",
       "kind": "example",
       "description": "Your own fallback, such as a dyer's icon, in place of the initials.",
-      "code": "<Avatar\n  name=\"Ada Lovelace\"\n  fallback={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n      className=\"size-1/2\"\n    >\n      <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n    </svg>\n  }\n/>"
+      "code": "<Avatar\n  name=\"Adeola Lawal\"\n  fallback={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n      className=\"size-1/2\"\n    >\n      <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "AllowedTones",
       "kind": "example",
       "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Ada Lovelace\", \"Grace Hopper\", \"Alan Turing\", \"Mary Jackson\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Adeola Lawal\", \"Gbemi Haruna\", \"Amina Tijani\", \"Musa Jibril\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
     },
     {
       "name": "AsALink",
       "kind": "example",
       "description": "With `href`, the avatar is a link, such as to the person's profile page.",
-      "code": "<Avatar name=\"Ada Lovelace\" href=\"/dyers/ada\" />"
+      "code": "<Avatar name=\"Adeola Lawal\" href=\"/dyers/adeola\" />"
     },
     {
       "name": "BrokenImageFallsBack",

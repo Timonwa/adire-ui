@@ -100,7 +100,7 @@ import { Tag } from "@/ui/base/tag";
 export default function Icons() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Tag start={<UserRound />}>Ada Lovelace</Tag>
+      <Tag start={<UserRound />}>Adeola Lawal</Tag>
       <Tag tone="info" start={<Droplet />}>
         Indigo
       </Tag>
@@ -172,14 +172,14 @@ import { Tag } from "@/ui/base/tag";
 
 export default function AssignedDyer() {
   return (
-    <Tag removeLabel="Unassign" textValue="Grace Hopper" onRemove={() => {}}>
-      <strong>Grace</strong> Hopper
+    <Tag removeLabel="Unassign" textValue="Gbemi Haruna" onRemove={() => {}}>
+      <strong>Gbemi</strong> Haruna
     </Tag>
   );
 }
 ```
 
-The remove button in this example is named "Unassign Grace Hopper".
+The remove button in this example is named "Unassign Gbemi Haruna".
 
 ### Stop a tag being changed
 
@@ -260,7 +260,7 @@ export default function LongTag() {
 
 In a right-to-left (RTL) layout, `start` sits at the right of the text, and `end` and the remove button at the left end of the tag.
 
-This example's Arabic text says "Indigo" and "Ada Lovelace", with `removeLabel` set to "Remove" in Arabic and `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+This example's Arabic text says "Indigo" and "Adeola Lawal", with `removeLabel` set to "Remove" in Arabic and `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { UserRound } from "lucide-react";
@@ -283,7 +283,7 @@ export function English() {
       <Tag removeLabel="Remove" onRemove={() => {}}>
         Indigo
       </Tag>
-      <Tag start={<UserRound />}>Ada Lovelace</Tag>
+      <Tag start={<UserRound />}>Adeola Lawal</Tag>
     </div>
   );
 }

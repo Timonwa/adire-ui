@@ -35,7 +35,7 @@ export const Default: Story = {};
 
 /** With `attribution`, who said it shows under the quote, in a figure. */
 export const WithAttribution: Story = {
-  args: { attribution: "Ada Lovelace, dyer at the night market" },
+  args: { attribution: "Adeola Lawal, dyer at the night market" },
 };
 
 /** Each tone of the line at the quote's start. */
@@ -52,11 +52,11 @@ export const Tones: Story = {
 /** The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote. */
 export const AttributionCaptionsTheQuote: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { attribution: "Ada Lovelace" },
+  args: { attribution: "Adeola Lawal" },
   play: async ({ canvasElement }) => {
     const figure = within(canvasElement).getByRole("figure");
     const caption = figure.querySelector("figcaption");
-    await expect(caption).toHaveTextContent("Ada Lovelace");
+    await expect(caption).toHaveTextContent("Adeola Lawal");
     await expect(figure.querySelector("blockquote + figcaption")).toBe(caption);
   },
 };

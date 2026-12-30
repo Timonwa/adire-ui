@@ -223,13 +223,13 @@
       "name": "TextAddons",
       "kind": "example",
       "description": "Text before and after the input, such as a scheme and a domain around a shop name.",
-      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n/>"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"adeola-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n/>"
     },
     {
       "name": "Attached",
       "kind": "example",
       "description": "`attached` fills each addon, so it reads as a box joined to the input.",
-      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"ada-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n  attached\n/>"
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"adeola-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n  attached\n/>"
     },
     {
       "name": "WithButton",

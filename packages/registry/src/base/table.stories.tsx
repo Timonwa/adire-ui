@@ -13,10 +13,10 @@ import {
 } from "@/ui/base/table";
 
 const PRICES = [
-  { cloth: "Indigo wax", dyer: "Ada Lovelace", price: "$40" },
-  { cloth: "Kola nut", dyer: "Grace Hopper", price: "$35" },
-  { cloth: "Cassava starch", dyer: "Katherine Johnson", price: "$28" },
-  { cloth: "Camwood", dyer: "Mary Jackson", price: "$32" },
+  { cloth: "Indigo wax", dyer: "Adeola Lawal", price: "$40" },
+  { cloth: "Kola nut", dyer: "Gbemi Haruna", price: "$35" },
+  { cloth: "Cassava starch", dyer: "Kemi Jimoh", price: "$28" },
+  { cloth: "Camwood", dyer: "Musa Jibril", price: "$32" },
 ];
 
 const meta = {

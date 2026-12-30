@@ -14,7 +14,7 @@ export type DescriptionListOrientation =
 export interface DescriptionListEntry {
   /** The term, such as "Dyer". */
   term: ReactNode;
-  /** What the term holds, such as "Ada Lovelace". */
+  /** What the term holds, such as "Adeola Lawal". */
   description: ReactNode;
 }
 

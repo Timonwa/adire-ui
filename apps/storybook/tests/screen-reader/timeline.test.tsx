@@ -41,7 +41,7 @@ it("reads a named list with each item's position and content, and no marker", as
 it("reads dated events with their time element", async () => {
   const phrases = await readStory(<Dots />);
   await expect(phrases.slice(0, 5)).toEqual([
-    "list, Ada's dye works",
+    "list, Adeola's dye works",
     "listitem, level 1, position 1, set size 3",
     "time",
     "March 2026",

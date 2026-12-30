@@ -214,7 +214,7 @@ export default function Looks() {
         title="Olokun"
         description="Drawn in cassava paste, dipped four times."
       >
-        <p>From Ada's dye works.</p>
+        <p>From Adeola's dye works.</p>
       </Drawer>
     </div>
   );
@@ -346,7 +346,7 @@ export default function MustFinish() {
           </>
         }
       >
-        <p>Grace Hopper ordered 12 yards of Olokun for the Itoku market.</p>
+        <p>Gbemi Haruna ordered 12 yards of Olokun for the Itoku market.</p>
       </Drawer>
     </>
   );
@@ -443,7 +443,7 @@ export default function UnpaddedBody() {
 
 In a right-to-left (RTL) layout, a drawer at `end` comes in from the left edge and one at `start` from the right, and the close button sits at the header's left. The drawer renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside.
 
-This example's Arabic text says "Pattern details", "Dyer: Ada Lovelace" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+This example's Arabic text says "Pattern details", "Dyer: Adeola Lawal" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { useState } from "react";
@@ -475,7 +475,7 @@ export function English() {
     <div>
       <Button onClick={() => setOpen(true)}>Pattern details</Button>
       <Drawer open={open} onOpenChange={setOpen} title="Pattern details">
-        <p>Dyer: Ada Lovelace</p>
+        <p>Dyer: Adeola Lawal</p>
       </Drawer>
     </div>
   );

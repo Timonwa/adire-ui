@@ -98,7 +98,7 @@
       ]
     }
   ],
-  "setup": "import {\n  TABLE_SIZES,\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Ada Lovelace\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Grace Hopper\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Katherine Johnson\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Mary Jackson\", price: \"$32\" },\n];",
+  "setup": "import {\n  TABLE_SIZES,\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Adeola Lawal\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Gbemi Haruna\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Kemi Jimoh\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Musa Jibril\", price: \"$32\" },\n];",
   "stories": [
     {
       "name": "Default",

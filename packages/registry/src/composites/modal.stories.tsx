@@ -148,7 +148,7 @@ const meta = {
         <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
             <h2 className="font-semibold text-heading text-lg">Edit palette</h2>
-            <Input label="Author" defaultValue="Ada Lovelace" />
+            <Input label="Author" defaultValue="Adeola Lawal" />
             <Input label="Installs" defaultValue="24,000" />
             <div className="flex justify-end gap-2">
               <Button
@@ -239,7 +239,7 @@ export const Default: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
-          <p>Ada changed three swatches this morning.</p>
+          <p>Adeola changed three swatches this morning.</p>
         </Modal>
       </>
     );
@@ -287,7 +287,7 @@ export const Widths: Story = {
               <h2 className="font-semibold text-heading text-lg">
                 width={openWidth}
               </h2>
-              <Input label="Author" defaultValue="Ada Lovelace" />
+              <Input label="Author" defaultValue="Adeola Lawal" />
               <div className="flex justify-end">
                 <Button onClick={() => setOpenWidth(null)}>Done</Button>
               </div>
@@ -503,7 +503,7 @@ export const FocusStartsWhereMarked: Story = {
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
-            <Input label="Author" defaultValue="Ada Lovelace" />
+            <Input label="Author" defaultValue="Adeola Lawal" />
             <Input
               label="Installs"
               defaultValue="24,000"

@@ -86,8 +86,8 @@ export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("textbox", { name: "Email" });
-    await userEvent.type(field, "ada@lovelace.dev");
-    await expect(field).toHaveValue("ada@lovelace.dev");
+    await userEvent.type(field, "adeola@lawal.dev");
+    await expect(field).toHaveValue("adeola@lawal.dev");
     await expect(args.onChange).toHaveBeenCalled();
   },
 };
@@ -172,7 +172,7 @@ export const Required: Story = {
  * and selectable for copying. Reach for it when a field is derived rather than locked.
  */
 export const ReadOnly: Story = {
-  args: { readOnly: true, defaultValue: "ada@example.com" },
+  args: { readOnly: true, defaultValue: "adeola@example.com" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("textbox", { name: /Email/ });
@@ -249,7 +249,7 @@ export const NamedByAriaLabel: Story = {
 
 /** A spinner at the field's end while the address is checked, as the reader types. */
 export const Loading: Story = {
-  args: { loading: true, defaultValue: "ada@example.com" },
+  args: { loading: true, defaultValue: "adeola@example.com" },
 };
 
 /** The spinner at the start, in place of an icon there. */
@@ -330,8 +330,8 @@ export const LoadingStaysUsable: Story = {
     const field = within(canvasElement).getByRole("textbox", { name: "Email" });
     await expect(field).toHaveAttribute("aria-busy", "true");
     await expect(field).not.toBeDisabled();
-    await userEvent.type(field, "ada");
-    await expect(field).toHaveValue("ada");
+    await userEvent.type(field, "adeola");
+    await expect(field).toHaveValue("adeola");
   },
 };
 

@@ -75,7 +75,7 @@ it("reads required and read-only from the control", async () => {
   await virtual.stop();
   await cleanup();
   await expect(readStory(<ReadOnly />)).resolves.toContain(
-    "textbox, Email, ada@example.com, read only",
+    "textbox, Email, adeola@example.com, read only",
   );
 });
 

@@ -22,7 +22,7 @@ const meta = {
   title: "Base/Display/Avatar",
   component: Avatar,
   args: {
-    name: "Ada Lovelace",
+    name: "Adeola Lawal",
   },
   argTypes: {
     src: {
@@ -96,7 +96,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
+    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
     /* First + last word initials — middle names never leak in. */
     await expect(avatar).toHaveTextContent("AL");
   },
@@ -106,11 +106,11 @@ export const Default: Story = {
 export const WithImage: Story = {
   args: {
     src: PORTRAIT,
-    name: "Ada Lovelace",
+    name: "Adeola Lawal",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Ada Lovelace")).toBeVisible();
+    await expect(canvas.getByAltText("Adeola Lawal")).toBeVisible();
   },
 };
 
@@ -142,12 +142,12 @@ export const AutoTones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {[
-        "Ada Lovelace",
-        "Grace Hopper",
-        "Alan Turing",
-        "Katherine Johnson",
+        "Adeola Lawal",
+        "Gbemi Haruna",
+        "Amina Tijani",
+        "Kemi Jimoh",
         "Tim Berners-Lee",
-        "Margaret Hamilton",
+        "Maryam Hamisu",
       ].map((name) => (
         <Avatar {...args} key={name} name={name} />
       ))}
@@ -208,7 +208,7 @@ export const CustomFallback: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
+    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
     await expect(avatar.querySelector("svg")).not.toBeNull();
     await expect(avatar).not.toHaveTextContent("AL");
   },
@@ -219,7 +219,7 @@ export const AllowedTones: Story = {
   args: { allowedTones: ["primary", "secondary"] },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-      {["Ada Lovelace", "Grace Hopper", "Alan Turing", "Mary Jackson"].map(
+      {["Adeola Lawal", "Gbemi Haruna", "Amina Tijani", "Musa Jibril"].map(
         (name) => (
           <Avatar {...args} key={name} name={name} />
         ),
@@ -237,11 +237,11 @@ export const AllowedTones: Story = {
 
 /** With `href`, the avatar is a link, such as to the person's profile page. */
 export const AsALink: Story = {
-  args: { href: "/dyers/ada", name: "Ada Lovelace" },
+  args: { href: "/dyers/adeola", name: "Adeola Lawal" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Ada Lovelace" });
-    await expect(link).toHaveAttribute("href", "/dyers/ada");
+    const link = canvas.getByRole("link", { name: "Adeola Lawal" });
+    await expect(link).toHaveAttribute("href", "/dyers/adeola");
     await expect(link).toHaveTextContent("AL");
     /* A link, not an image inside one. */
     await expect(canvas.queryByRole("img")).toBeNull();
@@ -254,7 +254,7 @@ export const BrokenImageFallsBack: Story = {
   args: {
     /* Bytes that fail to decode: the error fires at once, with no network to wait on. */
     src: "data:image/png;base64,AAAA",
-    name: "Grace Hopper",
+    name: "Gbemi Haruna",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -278,15 +278,15 @@ function SwapPhoto(props: ComponentProps<typeof Avatar>) {
 /** A new photo after a failed one shows, rather than the initials staying for good. */
 export const NewPhotoAfterAFailure: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { name: "Grace Hopper", onLoadingStatusChange: fn() },
+  args: { name: "Gbemi Haruna", onLoadingStatusChange: fn() },
   render: (args) => <SwapPhoto {...args} />,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText("GH")).toBeVisible();
     await expect(args.onLoadingStatusChange).toHaveBeenCalledWith("error");
-    await expect(canvas.queryByAltText("Grace Hopper")).toBeNull();
+    await expect(canvas.queryByAltText("Gbemi Haruna")).toBeNull();
     await userEvent.click(canvas.getByRole("button"));
-    await expect(await canvas.findByAltText("Grace Hopper")).toBeVisible();
+    await expect(await canvas.findByAltText("Gbemi Haruna")).toBeVisible();
     await waitFor(() =>
       expect(args.onLoadingStatusChange).toHaveBeenLastCalledWith("loaded"),
     );
@@ -354,15 +354,15 @@ export const LinkTakesFocusAndEnter: Story = {
   tags: ["behavior", "!autodocs"],
   /* The handler stops the navigation, so the test page stays where it is. */
   args: {
-    href: "/dyers/ada",
-    name: "Ada Lovelace",
+    href: "/dyers/adeola",
+    name: "Adeola Lawal",
     onClick: fn((event: { preventDefault: () => void }) =>
       event.preventDefault(),
     ),
   },
   play: async ({ args, canvasElement }) => {
     const link = within(canvasElement).getByRole("link", {
-      name: "Ada Lovelace",
+      name: "Adeola Lawal",
     });
     await userEvent.tab();
     await expect(link).toHaveFocus();
@@ -377,20 +377,20 @@ export const LinkTakesFocusAndEnter: Story = {
  */
 export const LinkIsAlwaysNamed: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { href: "/dyers/ada", name: "Ada Lovelace", alt: "" },
+  args: { href: "/dyers/adeola", name: "Adeola Lawal", alt: "" },
   render: (args) => (
     <>
       <Avatar {...args} />
-      <Avatar name="Grace Hopper" alt="" />
+      <Avatar name="Gbemi Haruna" alt="" />
     </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("link", { name: "Ada Lovelace" }),
+      canvas.getByRole("link", { name: "Adeola Lawal" }),
     ).toBeVisible();
     await expect(
-      canvas.queryByRole("img", { name: "Grace Hopper" }),
+      canvas.queryByRole("img", { name: "Gbemi Haruna" }),
     ).toBeNull();
   },
 };

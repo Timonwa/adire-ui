@@ -124,7 +124,7 @@
       "name": "Grouped",
       "kind": "example",
       "description": "Grouped options, through the native `<optgroup>`.",
-      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"ada\">Ada</option>\n    <option value=\"grace\">Grace</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"alan\">Alan</option>\n    <option value=\"kat\">Katherine</option>\n  </optgroup>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
     },
     {
       "name": "Required",

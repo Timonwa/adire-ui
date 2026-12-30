@@ -52,7 +52,7 @@ it("reads text addons in order around the input", async () => {
   await expect(readStory(<TextAddons />)).resolves.toEqual([
     "Shop address",
     "https://",
-    "textbox, Shop address, placeholder ada-dye-works",
+    "textbox, Shop address, placeholder adeola-dye-works",
     ".example.com",
   ]);
 });
