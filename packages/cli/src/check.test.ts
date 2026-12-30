@@ -34,6 +34,7 @@ function makeIo() {
     select: async () => {
       throw new Error("no questions in check");
     },
+    pickMany: async () => null,
     confirm: async () => false,
   };
   return { io, logs };

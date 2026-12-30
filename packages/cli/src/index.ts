@@ -13,7 +13,8 @@ import { runTokens } from "./tokens.js";
 import { runUpdate } from "./update.js";
 import { runMcp } from "./mcp.js";
 import { runMcpAdd } from "./mcp-config.js";
-import { createTerminalIo, ignoreClosedPipe, type Io } from "./prompt.js";
+import { ignoreClosedPipe } from "./closed-pipe.js";
+import { createTerminalIo, type Io } from "./prompt.js";
 import { version } from "./version.js";
 
 interface Flag {
@@ -67,6 +68,7 @@ const FLAGS = {
     type: "boolean",
     help: "replace files that are already there, your edits included",
   },
+  all: { type: "boolean", help: "add every component" },
   "no-switch": {
     type: "boolean",
     help: "install the theme without switching to it",
@@ -93,6 +95,7 @@ interface Invocation {
   overwrite: boolean;
   deleteEdited: boolean;
   noSwitch: boolean;
+  all: boolean;
   /** An option's value under its own name, or nothing when it wasn't given. */
   text<Name extends FlagName>(name: Name): { [key in Name]?: string };
 }
@@ -140,12 +143,12 @@ export const COMMANDS = {
     },
   },
   add: {
-    args: "<items...>",
+    args: "[items...]",
     maxNames: Infinity,
-    summary: "install components, such as button or data-table",
-    flags: ["yes", "dry-run", "registry"],
-    run: ({ cwd, names, yes, dryRun, text }, io) =>
-      runAdd({ cwd, items: names, ...text("registry"), yes, dryRun }, io),
+    summary: "install components by name, or pick them from a list",
+    flags: ["all", "yes", "dry-run", "registry"],
+    run: ({ cwd, names, all, yes, dryRun, text }, io) =>
+      runAdd({ cwd, items: names, all, ...text("registry"), yes, dryRun }, io),
   },
   update: {
     args: "[items...]",
@@ -397,6 +400,7 @@ export async function runCli(
       overwrite: values.overwrite === true,
       deleteEdited: values["delete-edited"] === true,
       noSwitch: values["no-switch"] === true,
+      all: values.all === true,
       text: <Name extends FlagName>(flag: Name) => {
         const value = values[flag];
         return (typeof value === "string" ? { [flag]: value } : {}) as {

@@ -7,9 +7,8 @@ import { MODE_ITEM } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
-  type FetchedItem,
   RegistryError,
-  fetchItem,
+  fetchItems,
   recordedName,
 } from "./registry.js";
 import { compareItem } from "./status.js";
@@ -82,14 +81,7 @@ async function remove(options: RemoveOptions, io: Io): Promise<number> {
   }
 
   /* Every installed item the registry still has, fetched once, to know what each one needs. */
-  const fetched = new Map<string, FetchedItem>();
-  for (const name of Object.keys(config.installed)) {
-    try {
-      fetched.set(name, await fetchItem(registry, name));
-    } catch (error) {
-      if (!(error instanceof RegistryError)) throw error;
-    }
-  }
+  const fetched = await fetchItems(registry, Object.keys(config.installed));
   const keeping = Object.keys(config.installed).filter(
     (name) => !removing.has(name),
   );

@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COMMANDS, HELP, commandHelp, runCli } from "./index.js";
-import { ignoreClosedPipe, type Io } from "./prompt.js";
+import { ignoreClosedPipe } from "./closed-pipe.js";
+import type { Io } from "./prompt.js";
 import { version } from "./version.js";
 
 const io = (): Io & { logs: string[] } => {
@@ -14,6 +15,7 @@ const io = (): Io & { logs: string[] } => {
     interactive: false,
     log: (message) => void logs.push(message),
     select: () => Promise.reject(new Error("asked")),
+    pickMany: () => Promise.reject(new Error("asked")),
     confirm: () => Promise.reject(new Error("asked")),
   };
 };
@@ -162,7 +164,7 @@ describe("arguments a command doesn't take", () => {
 
 describe("output piped to a command that stops reading", () => {
   const script = (setup: string) => `
-    import { ignoreClosedPipe } from ${JSON.stringify(new URL("./prompt.ts", import.meta.url).href)};
+    import { ignoreClosedPipe } from ${JSON.stringify(new URL("./closed-pipe.ts", import.meta.url).href)};
     ${setup}
     const line = "x".repeat(1024) + "\\n";
     for (let i = 0; i < 2000; i++) {
@@ -195,7 +197,7 @@ describe("output piped to a command that stops reading", () => {
     expect(result.code).toBe(0);
     /* Without it, the closed pipe ends the process with a stack trace. */
     const bare = await runClosed("");
-    expect(bare.stderr).toMatch(/EPIPE|EOF/);
+    expect(bare.stderr).toMatch(/EPIPE|EOF|ENOTCONN/);
     expect(bare.code).not.toBe(0);
   });
 

@@ -88,6 +88,7 @@ const io = () => {
     select: async () => {
       throw new Error("no select expected");
     },
+    pickMany: async () => null,
     confirm: async () => true,
   };
   return { io: value, logs };

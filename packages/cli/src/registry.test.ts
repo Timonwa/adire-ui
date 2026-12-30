@@ -189,3 +189,87 @@ describe("releaseRegistry", () => {
     expect(releaseRegistry(TAG_URL, "unreleased")).toBeNull();
   });
 });
+
+describe("reading items", () => {
+  const item = (name: string, ...needs: string[]) => ({
+    name,
+    type: "registry:ui",
+    files: [],
+    registryDependencies: needs.map((need) => `@adire-ui/${need}`),
+  });
+
+  /* Answers from the items after a turn, counting how many requests are open at once. */
+  function serve(items: ReturnType<typeof item>[]) {
+    const seen: string[] = [];
+    let open = 0;
+    const most = { open: 0 };
+    vi.stubGlobal("fetch", async (url: string) => {
+      const name = /([^/]+)\.json$/.exec(url)?.[1] ?? "";
+      seen.push(name);
+      most.open = Math.max(most.open, ++open);
+      await new Promise((done) => setTimeout(done, 1));
+      open--;
+      const found = items.find((entry) => entry.name === name);
+      return found
+        ? new Response(JSON.stringify(found))
+        : new Response("", { status: name === "broken" ? 500 : 404 });
+    });
+    return { seen, most };
+  }
+
+  it("fetches each item once, side by side but not all at once, dependencies first", async () => {
+    const { resolveItems } = await load();
+    const many = Array.from({ length: 40 }, (_, i) => item(`c${i}`, "cn"));
+    const { seen, most } = serve([
+      item("cn"),
+      item("link", "cn"),
+      item("button", "link", "cn"),
+      ...many,
+    ]);
+    const resolved = await resolveItems("https://r.test", [
+      "button",
+      ...many.map(({ name }) => name),
+    ]);
+    expect(resolved.slice(0, 4).map(({ name }) => name)).toEqual([
+      "cn",
+      "link",
+      "button",
+      "c0",
+    ]);
+    expect(resolved).toHaveLength(43);
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(most.open).toBe(16);
+  });
+
+  it("copes with items that need each other", async () => {
+    const { resolveItems } = await load();
+    serve([item("a", "b"), item("b", "a")]);
+    const names = (await resolveItems("https://r.test", ["a"])).map(
+      ({ name }) => name,
+    );
+    expect(names).toEqual(["b", "a"]);
+  });
+
+  it("tells an item the registry dropped from one it couldn't read", async () => {
+    const { fetchItems } = await load();
+    serve([item("cn")]);
+    const found = await fetchItems("https://r.test", ["cn", "gone"]);
+    expect(found.get("cn")?.name).toBe("cn");
+    expect(found.get("gone")).toBeNull();
+    await expect(
+      fetchItems("https://r.test", ["cn", "broken"]),
+    ).rejects.toThrow("answered 500");
+  });
+});
+
+describe("suggestNames", () => {
+  const NAMES = ["alert-dialog", "badge", "button", "button-group", "tag"];
+
+  it("finds a misspelled name, or one that's part of a longer name", async () => {
+    const { suggestNames } = await load();
+    expect(suggestNames("buttn", NAMES)).toEqual(["button"]);
+    expect(suggestNames("dialog", NAMES)).toEqual(["alert-dialog"]);
+    expect(suggestNames("bagde", NAMES)).toEqual([]);
+    expect(suggestNames("rug", NAMES)).toEqual([]);
+  });
+});

@@ -8,10 +8,10 @@ import {
   chooseRegistry,
   type FetchedItem,
   RegistryError,
+  describeUnknown,
   fetchIndex,
-  fetchItem,
+  fetchItems,
   recordedName,
-  toItemId,
 } from "./registry.js";
 import { diffLines } from "./diff.js";
 
@@ -92,17 +92,15 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
       return 0;
     }
     const latestVersion = (await fetchIndex(registry)).version;
+    const fetched = await fetchItems(registry, names);
     const rows: [string, string, string][] = [];
     for (const name of names) {
       const record = config.installed[name];
       const installed = record?.version ?? "";
-      let state: string;
-      try {
-        const files = compareItem(
-          root,
-          config,
-          await fetchItem(registry, name),
-        );
+      const item = fetched.get(name);
+      let state = `no longer in the registry (adire-ui remove ${name})`;
+      if (item) {
+        const files = compareItem(root, config, item);
         const missing = files.filter((file) => file.local === null).length;
         const differing = files.filter(
           (file) => file.local !== null && file.local !== file.latest,
@@ -128,9 +126,6 @@ export function runList(options: StatusOptions, io: Io): Promise<number> {
             : []),
         ];
         state = states.join("; ") || "up to date";
-      } catch (error) {
-        if (!(error instanceof RegistryError)) throw error;
-        state = `no longer in the registry (adire-ui remove ${name})`;
       }
       rows.push([name, installed, state]);
     }
@@ -155,18 +150,24 @@ export function runDiff(options: StatusOptions, io: Io): Promise<number> {
     const names = options.items?.length
       ? options.items
       : Object.keys(config.installed);
+    const absent = names.find(
+      (name) => !(recordedName(name) in config.installed),
+    );
+    if (absent !== undefined)
+      throw new StatusError(
+        (await describeUnknown(registry, await fetchIndex(registry), [
+          absent,
+        ])) ?? `${absent} isn't installed. Add it: npx adire-ui add ${absent}`,
+      );
     let differences = 0;
-    for (const name of names) {
-      if (!(recordedName(name) in config.installed)) {
-        throw new StatusError(
-          `${name} isn't installed. Add it with: npx adire-ui add ${name}`,
+    for (const [name, item] of await fetchItems(registry, names)) {
+      if (!item) {
+        io.log(
+          `${name} is no longer part of Adire UI; delete its files with: npx adire-ui remove ${name}`,
         );
+        continue;
       }
-      for (const file of compareItem(
-        root,
-        config,
-        await fetchItem(registry, toItemId(name)),
-      )) {
+      for (const file of compareItem(root, config, item)) {
         if (file.local === file.latest) continue;
         differences++;
         io.log(

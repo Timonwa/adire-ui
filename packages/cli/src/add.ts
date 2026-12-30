@@ -8,7 +8,7 @@ import {
   configChange,
   describePlan,
 } from "./init.js";
-import { type KeptFile, planInstall } from "./install.js";
+import { type KeptFile, planInstall, targetsFor } from "./install.js";
 import {
   getInstallCommand,
   type InstallCommand,
@@ -18,16 +18,20 @@ import {
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
-  RegistryError,
-  recordedName,
+  describeUnknown,
   fetchIndex,
+  listComponents,
+  recordedName,
+  type RegistryIndex,
+  RegistryError,
   resolveItems,
-  toItemId,
 } from "./registry.js";
 
 export interface AddOptions {
   cwd: string;
   items: string[];
+  /** Every component the registry has. */
+  all?: boolean;
   registry?: string;
   yes?: boolean;
   dryRun?: boolean;
@@ -71,11 +75,19 @@ export async function runAdd(options: AddOptions, io: Io): Promise<number> {
 }
 
 async function add(options: AddOptions, io: Io): Promise<number> {
-  if (options.items.length === 0) {
+  if (options.all && options.items.length > 0)
     throw new AddError(
-      "Name what to add, for example: npx adire-ui add button data-table",
+      "Name the components to add, or pass --all for every one, not both.",
     );
-  }
+  if (options.items.length === 0 && !options.all && !io.interactive)
+    throw new AddError(
+      "Name what to add: npx adire-ui add button data-table\nOr add every component: npx adire-ui add --all",
+    );
+  const style = options.items.map(recordedName).find(isStyle);
+  if (style)
+    throw new AddError(
+      `${style} can't be added on its own: a style is part of a theme. See the themes: npx adire-ui theme`,
+    );
   const root = findConfigRoot(options.cwd);
   const existing = root ? readConfig(root) : null;
   if (!root || !existing) {
@@ -90,7 +102,15 @@ async function add(options: AddOptions, io: Io): Promise<number> {
     { registry: existing.registry, root },
   );
   const index = await fetchIndex(registry);
-  const items = await resolveItems(registry, options.items);
+  const requested = await chooseItems(options, index, existing, io);
+  if (!requested) return 1;
+  if (requested.length === 0) {
+    io.log("Every component is already installed.");
+    return 0;
+  }
+  const unknown = await describeUnknown(registry, index, requested);
+  if (unknown) throw new AddError(unknown);
+  const items = await resolveItems(registry, requested);
 
   const plan = planInstall(items, root, existing, {
     version: index.version ?? "unreleased",
@@ -113,7 +133,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
     describePlan(plan, options.cwd, io);
     for (const note of notes) io.log(note);
     if (plan.conflicts.length === 0 && plan.leftovers.length === 0)
-      io.log(`Already installed: ${options.items.join(", ")}.`);
+      io.log(`Already installed: ${listAdded(requested.map(recordedName))}.`);
     return 0;
   }
 
@@ -133,21 +153,72 @@ async function add(options: AddOptions, io: Io): Promise<number> {
   applyDeletes(plan.deletes);
   if (!installDependencies(root, plan.dependencies, options.install, io))
     return 1;
-  const requested = new Set(options.items.map(toItemId));
   /* An item whose place your own file holds wasn't added; its note says so. */
   const blocked = new Set(
     plan.conflicts.filter((file) => file.isOwn).map((file) => file.item),
   );
-  const added = items.filter((item) => !blocked.has(recordedName(item.id)));
-  const named = added
-    .filter((item) => requested.has(item.id))
-    .map((item) => item.name);
-  if (named.length === 0) return 0;
-  const extra = added.length - named.length;
-  io.log(
-    `Added ${named.join(", ")}${extra > 0 ? `, with ${extra} item${extra === 1 ? "" : "s"} ${named.length === 1 ? "it needs" : "they need"}` : ""}.`,
+  const written = new Set(plan.writes.map((file) => file.path));
+  const added = items
+    .filter(
+      (item) =>
+        !(recordedName(item.id) in existing.installed) ||
+        item.files.some((file) =>
+          targetsFor(file.path, existing).some((path) =>
+            written.has(join(root, path)),
+          ),
+        ),
+    )
+    .map((item) => recordedName(item.id))
+    .filter((name) => !blocked.has(name));
+  const names = [...new Set(requested.map(recordedName))];
+  const named = names.filter((name) => added.includes(name));
+  const already = names.filter(
+    (name) => !added.includes(name) && !blocked.has(name),
   );
+  const extra = added.length - named.length;
+  const needed = `${extra} item${extra === 1 ? "" : "s"}`;
+  if (named.length > 0)
+    io.log(
+      `Added ${listAdded(named)}${extra > 0 ? `, with ${needed} ${named.length === 1 ? "it needs" : "they need"}` : ""}.`,
+    );
+  else if (extra > 0 && already.length > 0)
+    io.log(`Added ${needed} missing from ${listAdded(already)}.`);
+  if (already.length > 0 && (named.length > 0 || extra === 0))
+    io.log(`Already installed: ${listAdded(already)}.`);
   return 0;
+}
+
+const isStyle = (name: string) => name.startsWith("style-");
+
+/* Names while there are few enough to read; `--all` would print a paragraph of them. */
+const listAdded = (names: string[]) =>
+  names.length > 10 ? `${names.length} components` : names.join(", ");
+
+/** What to add: the items named, every component with --all, or what the user picks; null when they cancel or pick none. */
+async function chooseItems(
+  options: AddOptions,
+  index: RegistryIndex,
+  config: AdireUiConfig,
+  io: Io,
+): Promise<string[] | null> {
+  if (options.items.length > 0) return options.items;
+  const components = listComponents(index);
+  if (options.all) return components.map(({ name }) => name);
+  const missing = components
+    .filter(({ name }) => !(name in config.installed))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (missing.length === 0) return [];
+  const width = Math.max(...missing.map(({ name }) => name.length));
+  const picked = await io.pickMany(
+    "Which components do you want to add?",
+    missing.map(({ name, description }) => ({
+      label: `${name.padEnd(width)}  ${description}`,
+      value: name,
+    })),
+  );
+  if (picked?.length === 0)
+    io.log("Nothing picked, so nothing was added. Press Space to pick one.");
+  return picked?.length ? picked : null;
 }
 
 /* What add left alone, and the command that changes it. */

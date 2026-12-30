@@ -52,6 +52,27 @@ function makeRegistry(): string {
     "src/css/themes/sand.css": ":root { --accent: purple; }\n",
     "src/css/themes/river.css": ":root { --accent: teal; }\n",
     "src/base/button.tsx": `/* kept */\nimport { cn } from "@/lib/utils/cn";\nexport const Button = () => null;\n`,
+    "src/base/chip.tsx": "export const Chip = () => null;\n",
+    "src/composites/pagination-firebase.tsx":
+      "export const Pagination = () => null;\n",
+    "firebase/registry.json": JSON.stringify({
+      name: "adire-ui-firebase",
+      items: [
+        {
+          name: "pagination",
+          type: "registry:ui",
+          title: "Pagination",
+          description: "Pages by cursor.",
+          registryDependencies: ["@adire-ui/cn"],
+          files: [
+            {
+              path: "src/composites/pagination-firebase.tsx",
+              type: "registry:ui",
+            },
+          ],
+        },
+      ],
+    }),
     "src/lib/cn.ts": "export const cn = () => '';\n",
     "src/base/theme-mode-script.tsx":
       "export const ThemeModeScript = () => null;\n",
@@ -116,18 +137,42 @@ function makeRegistry(): string {
           registryDependencies: ["@adire-ui/cn"],
           files: [{ path: "src/base/button.tsx", type: "registry:ui" }],
         },
+        {
+          name: "chip",
+          type: "registry:ui",
+          title: "Chip",
+          description: "A chip.",
+          registryDependencies: ["@adire-ui/cn"],
+          files: [{ path: "src/base/chip.tsx", type: "registry:ui" }],
+        },
+        {
+          name: "chip-shared",
+          type: "registry:ui",
+          title: "Chip internals",
+          description: "What chips share.",
+          meta: { support: true },
+          files: [{ path: "src/base/chip.tsx", type: "registry:ui" }],
+        },
       ],
     }),
   });
   buildRegistry({ root, manifest: "registry.json", output: "r" });
+  buildRegistry({
+    root,
+    manifest: "firebase/registry.json",
+    output: "r/firebase",
+  });
   return join(root, "r");
 }
 
 const registry = makeRegistry();
 
-function makeIo(answers: { select?: number; confirm?: boolean } = {}) {
+function makeIo(
+  answers: { select?: number; confirm?: boolean; pick?: string[] | null } = {},
+) {
   const logs: string[] = [];
   const questions: string[] = [];
+  const offered: string[] = [];
   const io: Io = {
     interactive: true,
     log: (message) => logs.push(message),
@@ -137,9 +182,21 @@ function makeIo(answers: { select?: number; confirm?: boolean } = {}) {
       if (!choice) throw new Error("no such choice");
       return choice.value;
     },
+    /* Picks by name, the first word of each label. */
+    pickMany: async (question, choices) => {
+      questions.push(question);
+      offered.push(...choices.map(({ label }) => label.split(" ")[0] ?? ""));
+      const { pick = [] } = answers;
+      return (
+        pick &&
+        choices
+          .filter(({ label }) => pick.includes(label.split(" ")[0] ?? ""))
+          .map(({ value }) => value)
+      );
+    },
     confirm: async () => answers.confirm ?? true,
   };
-  return { io, logs, questions };
+  return { io, logs, questions, offered };
 }
 
 const nextApp = (extra: Record<string, string> = {}) =>
@@ -941,7 +998,154 @@ describe("runAdd", () => {
         missing.io,
       ),
     ).toBe(1);
-    expect(missing.logs.join("\n")).toContain("rug.json");
+    expect(missing.logs).toEqual([
+      `There's no item called "rug". Pick from a list: npx adire-ui add`,
+    ]);
+  });
+
+  it("suggests the name you may have meant, and changes nothing", async () => {
+    const app = await setUp();
+    const add = async (item: string) => {
+      const { io, logs } = makeIo();
+      expect(
+        await runAdd(
+          { cwd: app, registry, items: ["cn", item], yes: true },
+          io,
+        ),
+      ).toBe(1);
+      return logs;
+    };
+    expect(await add("buton")).toEqual([
+      `There's no item called "buton". Did you mean button?`,
+    ]);
+    expect((await add("@adire-ui-nope/button"))[0]).toContain("no item called");
+    expect(readConfig(app)?.installed).not.toHaveProperty("cn");
+
+    const logs = async (
+      run: typeof runDiff | typeof runUpdate,
+      item: string,
+    ) => {
+      const { io, logs } = makeIo();
+      expect(await run({ cwd: app, registry, items: [item] }, io)).toBe(1);
+      return logs[0];
+    };
+    for (const run of [runDiff, runUpdate]) {
+      expect(await logs(run, "buton")).toContain("Did you mean button?");
+      expect(await logs(run, "button")).toBe(
+        "button isn't installed. Add it: npx adire-ui add button",
+      );
+    }
+  });
+
+  it("refuses a style, which only a theme installs", async () => {
+    const app = await setUp();
+    const { io, logs } = makeIo();
+    expect(
+      await runAdd(
+        { cwd: app, registry, items: ["style-bold"], yes: true },
+        io,
+      ),
+    ).toBe(1);
+    expect(logs[0]).toContain("See the themes: npx adire-ui theme");
+    expect(readConfig(app)?.installed).not.toHaveProperty("style-bold");
+  });
+
+  it("offers a checklist of components not installed yet when none is named", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    const add = async (pick: string[] | null) => {
+      const result = makeIo({ pick });
+      const code = await runAdd(
+        { cwd: app, registry, items: [], yes: true, install },
+        result.io,
+      );
+      return { code, ...result };
+    };
+    const cancelled = await add(null);
+    expect(cancelled.code).toBe(1);
+    expect(cancelled.offered).toEqual(["button", "chip"]);
+    const none = await add([]);
+    expect(none.code).toBe(1);
+    expect(none.logs[0]).toContain("Nothing picked");
+    expect(readConfig(app)?.installed).not.toHaveProperty("button");
+
+    const picked = await add(["button"]);
+    expect(picked.code).toBe(0);
+    expect(picked.logs.at(-1)).toBe("Added button, with 1 item it needs.");
+    expect((await add(["chip"])).offered).toEqual(["chip"]);
+    const last = await add([]);
+    expect(last).toMatchObject({ code: 0, offered: [] });
+    expect(last.logs).toEqual(["Every component is already installed."]);
+  });
+
+  it("adds every component with --all, and names both ways where it can't ask", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    const run = async (extra: { items?: string[]; all?: boolean }) => {
+      const { io, logs } = makeIo();
+      const code = await runAdd(
+        { cwd: app, registry, items: [], yes: true, install, ...extra },
+        { ...io, interactive: false },
+      );
+      return { code, logs };
+    };
+    const neither = await run({});
+    expect(neither.code).toBe(1);
+    expect(neither.logs[0]).toContain("npx adire-ui add button");
+    expect(neither.logs[0]).toContain("npx adire-ui add --all");
+    expect((await run({ items: ["button"], all: true })).logs[0]).toContain(
+      "not both",
+    );
+
+    expect((await run({ all: true })).logs.at(-1)).toBe(
+      "Added button, chip, with 1 item they need.",
+    );
+    expect(Object.keys(readConfig(app)?.installed ?? {})).toEqual(
+      expect.arrayContaining(["button", "chip", "cn"]),
+    );
+    expect((await run({ all: true })).logs).toEqual([
+      "Already installed: button, chip.",
+    ]);
+  });
+
+  it("counts only what it added", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    const add = async (...items: string[]) => {
+      const { io, logs } = makeIo();
+      await runAdd({ cwd: app, registry, items, yes: true, install }, io);
+      return logs;
+    };
+    await add("button");
+    expect((await add("chip", "button")).slice(-2)).toEqual([
+      "Added chip.",
+      "Already installed: button.",
+    ]);
+    rmSync(join(app, "src/lib/utils/cn.ts"));
+    expect((await add("button")).at(-1)).toBe(
+      "Added 1 item missing from button.",
+    );
+  });
+
+  it("names another namespace's item in full", async () => {
+    const app = await setUp();
+    const { install } = recordInstalls();
+    const { io, logs } = makeIo();
+    const name = "@adire-ui-firebase/pagination";
+    expect(
+      await runAdd(
+        { cwd: app, registry, items: [name], yes: true, install },
+        io,
+      ),
+    ).toBe(0);
+    expect(logs.at(-1)).toBe(`Added ${name}, with 1 item it needs.`);
+
+    const typo = makeIo();
+    await runAdd(
+      { cwd: app, registry, items: ["@adire-ui-firebase/paginaton"] },
+      typo.io,
+    );
+    expect(typo.logs[0]).toContain(`Did you mean ${name}?`);
   });
 });
 

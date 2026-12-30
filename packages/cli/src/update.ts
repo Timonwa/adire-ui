@@ -17,6 +17,8 @@ import {
   RegistryError,
   fetchIndex,
   fetchItem,
+  fetchItems,
+  describeUnknown,
   recordedName,
   releaseRegistry,
   resolveItems,
@@ -67,7 +69,8 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
     (message) => io.log(message),
     { registry: existing.registry, root },
   );
-  const version = (await fetchIndex(registry)).version ?? "unreleased";
+  const index = await fetchIndex(registry);
+  const version = index.version ?? "unreleased";
   const names =
     options.items.length > 0
       ? options.items.map(recordedName)
@@ -75,23 +78,20 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
   for (const name of names) {
     if (!(name in existing.installed)) {
       throw new UpdateError(
-        `${name} isn't installed. Add it with: npx adire-ui add ${name}`,
+        (await describeUnknown(registry, index, [name])) ??
+          `${name} isn't installed. Add it: npx adire-ui add ${name}`,
       );
     }
   }
 
   /* An item the registry dropped has nothing to update to; remove deletes it. */
   const present: string[] = [];
-  for (const name of names) {
-    try {
-      await fetchItem(registry, name);
-      present.push(name);
-    } catch (error) {
-      if (!(error instanceof RegistryError)) throw error;
+  for (const [name, item] of await fetchItems(registry, names)) {
+    if (item) present.push(name);
+    else
       io.log(
         `${name} is no longer part of Adire UI; delete its files with: npx adire-ui remove ${name}`,
       );
-    }
   }
   const items = await resolveItems(registry, present);
   const bases = await findBases(

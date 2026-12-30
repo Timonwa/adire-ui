@@ -39,6 +39,7 @@ async function run(
       choices.push({ labels: options.map(({ label }) => label), defaultIndex });
       return options[defaultIndex]!.value;
     },
+    pickMany: async () => null,
     confirm: async () => confirm,
   };
   return { code: await runMcpAdd(options, io), logs, choices };
