@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
+import { storyCode } from "./story-code.ts";
 
 const UMAMI_URL = "https://analytics.timonwa.com";
 const UMAMI_WEBSITE_ID = "85cfdc99-8c84-4040-8efd-a8c1175e40b0";
@@ -18,7 +19,11 @@ const config: StorybookConfig = {
   // documents the library rather than a component: it leans on
   // Storybook-only scaffolding ([data-style] scoping), so it never ships.
   stories: [
-    "../../../packages/registry/src/**/*.stories.@(ts|tsx)",
+    // The Firebase twins are a second, unlisted registry: their stories run as tests, and
+    // show in Storybook only when asked for (ADIRE_UI_FIREBASE=1 pnpm storybook).
+    process.env.VITEST || process.env.ADIRE_UI_FIREBASE
+      ? "../../../packages/registry/src/**/*.stories.@(ts|tsx)"
+      : "../../../packages/registry/src/**/!(*-firebase).stories.@(ts|tsx)",
     "../../../packages/brand/src/**/*.stories.@(ts|tsx)",
     "./*.stories.@(ts|tsx)",
     // The canary fails on purpose; only scripts/test-passes.mjs loads it.
@@ -33,7 +38,19 @@ const config: StorybookConfig = {
     "@storybook/addon-docs",
   ],
   viteFinal: (viteConfig) => {
-    viteConfig.plugins = [...(viteConfig.plugins ?? []), tailwindcss()];
+    viteConfig.plugins = [
+      ...(viteConfig.plugins ?? []),
+      tailwindcss(),
+      storyCode(),
+    ];
+    // The code panel prints component names, which minifying would shorten to a letter.
+    viteConfig.build = {
+      ...viteConfig.build,
+      rolldownOptions: {
+        ...viteConfig.build?.rolldownOptions,
+        output: { keepNames: true },
+      },
+    };
     // Registry source imports consumer paths (@/ui/...); mirror
     // them locally so components, stories, and tests resolve unchanged.
     viteConfig.resolve = {
