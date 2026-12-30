@@ -37,13 +37,8 @@ const meta = {
     label: "Swatches",
     min: 0,
     max: 100,
-    step: 1,
-    value: [20, 60],
     onValueChange: fn(),
     onValueCommit: fn(),
-    size: "md",
-    tone: "primary",
-    hideFields: false,
   },
   argTypes: {
     locale: {
@@ -146,12 +141,17 @@ type Story = StoryObj<typeof meta>;
 
 /** Drag a thumb or type a bound; the two stay in step, and the group reads as one field. */
 export const Default: Story = {
+  render: (args) => (
+    <div style={{ width: "24rem", maxWidth: "100%" }}>
+      <RangeSlider {...args} />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("group", { name: "Swatches" })).toBeVisible();
     await expect(
       canvas.getByRole("slider", { name: "Swatches minimum" }),
-    ).toHaveAttribute("aria-valuetext", "20");
+    ).toHaveAttribute("aria-valuetext", "0");
   },
 };
 
@@ -386,7 +386,7 @@ export const SubmitsWithAForm: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Filter">
-      <RangeSlider {...args} name="swatches" />
+      <RangeSlider {...args} name="swatches" defaultValue={[20, 60]} />
     </form>
   ),
   play: async ({ canvasElement }) => {

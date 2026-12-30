@@ -133,31 +133,31 @@
       "name": "Default",
       "kind": "example",
       "description": "A date field with its label, empty at first.",
-      "code": "<DateInput label=\"Dyeing day\" size=\"md\" onValueChange={() => {}} />"
+      "code": "<DateInput label=\"Dyeing day\" />"
     },
     {
       "name": "WithARange",
       "kind": "example",
       "description": "A date chosen at first, inside the dates the market is open.",
-      "code": "<DateInput\n  label=\"Market day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  defaultValue=\"2026-12-29\"\n  min=\"2026-12-01\"\n  max=\"2026-12-31\"\n  description=\"Any day in December.\"\n/>"
+      "code": "<DateInput\n  label=\"Market day\"\n  defaultValue=\"2026-12-29\"\n  min=\"2026-12-01\"\n  max=\"2026-12-31\"\n  description=\"Any day in December.\"\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "An error under the field, which marks it invalid.",
-      "code": "<DateInput\n  label=\"Dyeing day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  error=\"Choose a day after the cloth is waxed.\"\n/>"
+      "code": "<DateInput label=\"Dyeing day\" error=\"Choose a day after the cloth is waxed.\" />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <DateInput\n      key={size}\n      onValueChange={() => {}}\n      label={`Dyeing day, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <DateInput key={size} label={`Dyeing day, ${size}`} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A field the reader can't change.",
-      "code": "<DateInput\n  label=\"Dyeing day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  disabled\n  defaultValue=\"2026-12-29\"\n/>"
+      "code": "<DateInput label=\"Dyeing day\" disabled defaultValue=\"2026-12-29\" />"
     },
     {
       "name": "ReportsTheDate",

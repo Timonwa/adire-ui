@@ -16,7 +16,6 @@ const meta = {
   component: ScrollArea,
   args: {
     label: "Order history",
-    orientation: "vertical",
     className: "h-48 w-72",
   },
   argTypes: {

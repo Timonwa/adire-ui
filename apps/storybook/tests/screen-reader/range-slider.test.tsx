@@ -27,22 +27,24 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the group, the summary, each thumb with its bounds, then the typed fields", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "group, Swatches",
-    "Swatches",
-    "status",
-    "20",
-    "–",
-    "60",
-    "end of status",
-    "slider, Swatches minimum, orientated horizontally, max value 60, min value 0, current value 20",
-    "slider, Swatches maximum, orientated horizontally, max value 100, min value 20, current value 60",
-    "Minimum",
-    "textbox, Minimum, 20",
-    "Maximum",
-    "textbox, Maximum, 60",
-    "end of group, Swatches",
-  ]);
+  await expect(readStory(<Default defaultValue={[20, 60]} />)).resolves.toEqual(
+    [
+      "group, Swatches",
+      "Swatches",
+      "status",
+      "20",
+      "–",
+      "60",
+      "end of status",
+      "slider, Swatches minimum, orientated horizontally, max value 60, min value 0, current value 20",
+      "slider, Swatches maximum, orientated horizontally, max value 100, min value 20, current value 60",
+      "Minimum",
+      "textbox, Minimum, 20",
+      "Maximum",
+      "textbox, Maximum, 60",
+      "end of group, Swatches",
+    ],
+  );
 });
 
 it("reads a thumb's value as formatted, and the sign in each field", async () => {

@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/native-select.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithError, Loading, Grouped } = composeStories(stories);
+const { WithPlaceholder, WithError, Loading, Grouped } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,7 +28,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the field as a collapsed combobox, then its options", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithPlaceholder />)).resolves.toEqual([
     "Workshop city",
     "combobox, Workshop city, has popup listbox, not expanded",
     "option, Choose a city…, selected, disabled, position 1, set size 4",

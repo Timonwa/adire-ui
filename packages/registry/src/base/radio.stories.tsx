@@ -14,9 +14,6 @@ const meta = {
   component: RadioGroup,
   args: {
     label: "Workshop session",
-    tone: "primary",
-    size: "md",
-    orientation: "vertical",
   },
   argTypes: {
     label: {
@@ -62,12 +59,8 @@ const meta = {
   },
   render: (args) => (
     <RadioGroup {...args}>
-      <Radio value="morning" label="Morning" defaultChecked />
-      <Radio
-        value="afternoon"
-        label="Afternoon"
-        description="Two indigo dips instead of one."
-      />
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
     </RadioGroup>
   ),
 } satisfies Meta<typeof RadioGroup>;
@@ -89,9 +82,29 @@ export const Default: Story = {
     await expect(
       canvas.getByRole("radio", { name: "Morning" }),
     ).not.toBeChecked();
-    await expect(afternoon).toHaveAccessibleDescription(
-      "Two indigo dips instead of one.",
-    );
+  },
+};
+
+/** A second line under an option's label. */
+export const WithOptionDescriptions: Story = {
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio
+        value="morning"
+        label="Morning"
+        description="One indigo dip, home by noon."
+      />
+      <Radio
+        value="afternoon"
+        label="Afternoon"
+        description="Two indigo dips instead of one."
+      />
+    </RadioGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
+    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
   },
 };
 
@@ -228,7 +241,7 @@ export const LabelAtStart: Story = {
 
 /** A booking the reader can see but not change. */
 export const ReadOnly: Story = {
-  args: { readOnly: true },
+  args: { readOnly: true, defaultValue: "morning" },
 };
 
 /**
@@ -294,7 +307,7 @@ export const HitAreaIsAtLeast24Pixels: Story = {
  */
 export const ReadOnlyKeepsTheSelection: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { readOnly: true },
+  args: { readOnly: true, defaultValue: "morning" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const group = canvas.getByRole("radiogroup", { name: "Workshop session" });

@@ -23,9 +23,6 @@ const meta = {
   component: Avatar,
   args: {
     name: "Ada Lovelace",
-    size: "md",
-    radius: "full",
-    tone: "auto",
   },
   argTypes: {
     src: {

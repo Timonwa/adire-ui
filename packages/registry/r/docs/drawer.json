@@ -192,31 +192,37 @@
       "name": "Default",
       "kind": "example",
       "description": "A drawer from the reading end, with a heading, a scrolling body and pinned actions.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer title=\"Indigo Wax\" open={open} onOpenChange={setOpen}>\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A line under the title.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "UnpaddedBody",
       "kind": "example",
       "description": "`padded={false}` for content that pins itself to the top: a tab strip has to meet the header, and the body's padding would leave a gap the list scrolls through.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        padded={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Tabs\n          label=\"Record sections\"\n          listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n          items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n            value: name.toLowerCase(),\n            label: name,\n            content: (\n              <div className=\"flex flex-col gap-4 p-4\">\n                {Array.from({ length: 30 }, (_, index) => (\n                  <p key={index}>\n                    {name} line {index + 1}.\n                  </p>\n                ))}\n              </div>\n            ),\n          }))}\n        />\n      </Drawer>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        padded={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Tabs\n          label=\"Record sections\"\n          listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n          items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n            value: name.toLowerCase(),\n            label: name,\n            content: (\n              <div className=\"flex flex-col gap-4 p-4\">\n                {Array.from({ length: 30 }, (_, index) => (\n                  <p key={index}>\n                    {name} line {index + 1}.\n                  </p>\n                ))}\n              </div>\n            ),\n          }))}\n        />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "Widths",
       "kind": "example",
       "description": "How far it comes in, at every step: a width on the side edges, a height on the others. `full` is on the ladder like the rest; what it does beyond measuring the panel has its own story, Full takeover.",
-      "code": "function Example() {\n  const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_DEPTHS.map((step) => (\n        <Button\n          key={step}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenDepth(step)}\n        >\n          {step}\n        </Button>\n      ))}\n      {openDepth && (\n        <Drawer\n          description=\"Twelve swatches, published in March.\"\n          open\n          depth={openDepth}\n          title={`Indigo Wax (${openDepth})`}\n          onOpenChange={() => setOpenDepth(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {DRAWER_DEPTHS.map((step) => (\n        <Button\n          key={step}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenDepth(step)}\n        >\n          {step}\n        </Button>\n      ))}\n      {openDepth && (\n        <Drawer\n          open\n          depth={openDepth}\n          title={`Indigo Wax (${openDepth})`}\n          onOpenChange={() => setOpenDepth(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Padding, the heading and the close button, at every step.",
-      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Drawer\n          description=\"Twelve swatches, published in March.\"\n          open\n          size={openSize}\n          title={`Indigo Wax (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Drawer\n          open\n          size={openSize}\n          title={`Indigo Wax (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "Edges",
       "kind": "example",
       "description": "Every edge it comes from. `start` and `end` are logical, so they follow the writing direction rather than meaning left and right; the two of them fill the screen's height, while `top` and `bottom` fill its width and take their measure from the same ladder.",
-      "code": "function Example() {\n  const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {([\"start\", \"end\", \"top\", \"bottom\"] as const).map((edge) => (\n        <Button\n          key={edge}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenEdge(edge)}\n        >\n          {edge}\n        </Button>\n      ))}\n      {openEdge && (\n        <Drawer\n          description=\"Twelve swatches, published in March.\"\n          open\n          edge={openEdge}\n          title={`Indigo Wax (${openEdge})`}\n          onOpenChange={() => setOpenEdge(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {([\"start\", \"end\", \"top\", \"bottom\"] as const).map((edge) => (\n        <Button\n          key={edge}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenEdge(edge)}\n        >\n          {edge}\n        </Button>\n      ))}\n      {openEdge && (\n        <Drawer\n          open\n          edge={openEdge}\n          title={`Indigo Wax (${openEdge})`}\n          onOpenChange={() => setOpenEdge(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "WithAForm",
@@ -228,31 +234,31 @@
       "name": "FullTakeover",
       "kind": "example",
       "description": "The whole screen, for a step that deserves the viewport, such as an editor or an import wizard. Every edge of the panel meets an edge of the screen, so there is no scrim, no border and no rounded corner: nothing is left showing behind it to dim or to frame.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        depth=\"full\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        depth=\"full\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
       "description": "No close button, but still dismissible by the backdrop and Escape, for a panel whose footer already offers the way out.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        hideClose\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer title=\"Indigo Wax\" hideClose open={open} onOpenChange={setOpen}>\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "BackdropIgnoresStrayClicks",
       "kind": "example",
       "description": "A stray click on the backdrop no longer discards a half-filled form. The close button and Escape still work: this prop guards against the accident, not against leaving.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        description=\"Twelve swatches, published in March.\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
       "description": "Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to be resolved rather than abandoned. Its footer owns the only way out, which is why the actions there are the answers and not a \"clear\".",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    description: \"Twelve swatches, published in March.\",\n    edge: \"end\",\n    depth: \"md\",\n    size: \"md\",\n    dismissible: false,\n    busy: false,\n    padded: true,\n    hideClose: false,\n    closeOnBackdrop: true,\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n  };\n  return <WithFooter args={args} />;\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    dismissible: false,\n  };\n  return <WithFooter args={args} />;\n}"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "While something inside is running, every way out is shut and the body and footer go with it: a form half-saved with the panel gone is worse than a wait. The footer's own buttons are blocked too, which the panel could not do by disabling them one by one.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    description: \"Twelve swatches, published in March.\",\n    edge: \"end\",\n    depth: \"md\",\n    size: \"md\",\n    dismissible: true,\n    busy: true,\n    padded: true,\n    hideClose: false,\n    closeOnBackdrop: true,\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n  };\n  return <WithFooter args={args} />;\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    busy: true,\n  };\n  return <WithFooter args={args} />;\n}"
     },
     {
       "name": "FocusStartsOnTheWayOut",

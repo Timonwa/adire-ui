@@ -170,25 +170,25 @@
       "name": "Default",
       "kind": "example",
       "description": "Square and full-bleed, so it sits flush above a header.",
-      "code": "<Banner open>Workshops are now running in Abuja, every other Saturday.</Banner>"
+      "code": "<Banner>Workshops are now running in Abuja, every other Saturday.</Banner>"
     },
     {
       "name": "WithIconAndAction",
       "kind": "example",
       "description": "An icon to catch the eye and one link out: the shape most product announcements take.",
-      "code": "<Banner\n  open\n  icon={<SparkIcon />}\n  action={\n    <Link href=\"/workshops\" className=\"font-semibold underline\">\n      See dates\n    </Link>\n  }\n>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+      "code": "<Banner\n  icon={<SparkIcon />}\n  action={\n    <Link href=\"/workshops\" className=\"font-semibold underline\">\n      See dates\n    </Link>\n  }\n>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
     },
     {
       "name": "WithExternalAction",
       "kind": "example",
       "description": "An offsite announcement uses an external Link, which warns about the new tab.",
-      "code": "<Banner\n  open\n  tone=\"info\"\n  action={\n    <Link external variant=\"underline\" href=\"https://example.com\">\n      Full story\n    </Link>\n  }\n>\n  Read how the indigo is made.\n</Banner>"
+      "code": "<Banner\n  tone=\"info\"\n  action={\n    <Link external variant=\"underline\" href=\"https://example.com\">\n      Full story\n    </Link>\n  }\n>\n  Read how the indigo is made.\n</Banner>"
     },
     {
       "name": "Dismissible",
       "kind": "example",
       "description": "A close button, for an announcement the reader should be able to be rid of.",
-      "code": "<Banner open onOpenChange={() => {}} icon={<SparkIcon />}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+      "code": "<Banner onOpenChange={() => {}} icon={<SparkIcon />}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
     },
     {
       "name": "Closed",
@@ -206,43 +206,43 @@
       "name": "Tones",
       "kind": "example",
       "description": "The tone says what kind of news it is. Keep brand tones for announcements and semantic ones for incidents.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {TONES.map((tone) => (\n    <Banner open key={tone} tone={tone} label={`${tone} announcement`}>\n      {`${tone} announcement`}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {TONES.map((tone) => (\n    <Banner key={tone} tone={tone} label={`${tone} announcement`}>\n      {`${tone} announcement`}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Solid shouts, soft sits in the page, outline barely interrupts.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Banner\n      open\n      key={variant}\n      variant={variant}\n      label={`${variant} announcement`}\n    >\n      {`${variant} announcement`}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Banner key={variant} variant={variant} label={`${variant} announcement`}>\n      {`${variant} announcement`}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The bar's height and text. Bigger steps take real space from the page below.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {SIZES.map((size) => (\n    <Banner open key={size} size={size} label={`${size} announcement`}>\n      {`Size ${size}`}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {SIZES.map((size) => (\n    <Banner key={size} size={size} label={`${size} announcement`}>\n      {`Size ${size}`}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "Rounding, for a bar inset in a page rather than run full-bleed across the top.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Banner open key={radius} radius={radius} label={`${radius} announcement`}>\n      {`Radius ${radius}`}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Banner key={radius} radius={radius} label={`${radius} announcement`}>\n      {`Radius ${radius}`}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Elevations",
       "kind": "example",
       "description": "Lifts the bar off the page, for one inset in content rather than flush at the top.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Banner\n      open\n      key={elevation}\n      elevation={elevation}\n      radius=\"lg\"\n      label={`elevation ${elevation}`}\n    >\n      {`Elevation ${elevation}`}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Banner\n      key={elevation}\n      elevation={elevation}\n      radius=\"lg\"\n      label={`elevation ${elevation}`}\n    >\n      {`Elevation ${elevation}`}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "AbovePageContent",
       "kind": "example",
       "description": "Where it belongs: first in the flow, above the hero, pushing content down.",
-      "code": "<div>\n  <Banner open icon={<SparkIcon />}>\n    Workshops are now running in Abuja, every other Saturday.\n  </Banner>\n  <header\n    style={{\n      padding: \"1rem\",\n      display: \"flex\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Adire</strong>\n    <nav>Workshops · Shop · About</nav>\n  </header>\n  <section style={{ padding: \"2rem 1rem\" }}>\n    <h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>\n    <p>The hero sits below the notice, never under it.</p>\n  </section>\n</div>"
+      "code": "<div>\n  <Banner icon={<SparkIcon />}>\n    Workshops are now running in Abuja, every other Saturday.\n  </Banner>\n  <header\n    style={{\n      padding: \"1rem\",\n      display: \"flex\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Adire</strong>\n    <nav>Workshops · Shop · About</nav>\n  </header>\n  <section style={{ padding: \"2rem 1rem\" }}>\n    <h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>\n    <p>The hero sits below the notice, never under it.</p>\n  </section>\n</div>"
     },
     {
       "name": "ClickableBar",
       "kind": "example",
       "description": "The whole bar as one link. `action` and `onOpenChange` are compile errors here: a control inside an anchor is invalid HTML, and pressing it would follow the link too. A bar that links and can be closed puts its link in `action`.",
-      "code": "<Banner open href=\"/launch\" icon={<SparkIcon />}>\n  Adire UI 1.0 is out: read the notes\n</Banner>"
+      "code": "<Banner href=\"/launch\" icon={<SparkIcon />}>\n  Adire UI 1.0 is out: read the notes\n</Banner>"
     },
     {
       "name": "ClosesItself",

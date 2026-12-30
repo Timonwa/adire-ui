@@ -94,49 +94,49 @@
       "name": "Default",
       "kind": "example",
       "description": "A fieldset and legend, which is how a screen reader learns that several controls are one question.",
-      "code": "<Fieldset legend=\"Delivery address\">\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\">\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "Outline",
       "kind": "example",
       "description": "A border around the group, with the legend set into its top edge.",
-      "code": "<Fieldset legend=\"Delivery address\" variant=\"outline\">\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\" variant=\"outline\">\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "HiddenLegend",
       "kind": "example",
       "description": "The legend hidden from view, for a group a heading nearby already names.",
-      "code": "<Fieldset legend=\"Delivery address\" hideLegend>\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\" hideLegend>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "Guidance for the whole group, above the controls.",
-      "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the palette gets published.\"\n>\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the palette gets published.\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error on the group, for a rule that spans its controls rather than one.",
-      "code": "<Fieldset legend=\"Delivery address\" error=\"Enter a street and a city.\">\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\" error=\"Enter a street and a city.\">\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "WithItsOwnDescribedBy",
       "kind": "example",
       "description": "A describedby of the app's own is kept and read first, then the group's description and error.",
-      "code": "<div>\n  <p id=\"delivery-note\" className=\"mb-2 text-muted text-sm\">\n    Bolts ship from the Abeokuta market.\n  </p>\n  <Fieldset\n    legend=\"Delivery address\"\n    aria-describedby=\"delivery-note\"\n    description=\"Where the palette gets published.\"\n    error=\"Enter a street and a city.\"\n  >\n    <>\n      <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n      <Input label=\"City\" placeholder=\"Lagos\" />\n    </>\n  </Fieldset>\n</div>"
+      "code": "<div>\n  <p id=\"delivery-note\" className=\"mb-2 text-muted text-sm\">\n    Bolts ship from the Abeokuta market.\n  </p>\n  <Fieldset\n    legend=\"Delivery address\"\n    aria-describedby=\"delivery-note\"\n    description=\"Where the palette gets published.\"\n    error=\"Enter a street and a city.\"\n  >\n    <Input label=\"Street\" />\n    <Input label=\"City\" />\n  </Fieldset>\n</div>"
     },
     {
       "name": "RowLayout",
       "kind": "example",
       "description": "Short fields read better along a line than down a column.",
-      "code": "<Fieldset legend=\"Date of birth\" layout=\"row\">\n  <>\n    <Input label=\"Day\" placeholder=\"04\" className=\"w-20\" />\n    <Input label=\"Month\" placeholder=\"08\" className=\"w-20\" />\n    <Input label=\"Year\" placeholder=\"1994\" className=\"w-24\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Date of birth\" layout=\"row\">\n  <Input label=\"Day\" placeholder=\"04\" className=\"w-20\" />\n  <Input label=\"Month\" placeholder=\"08\" className=\"w-20\" />\n  <Input label=\"Year\" placeholder=\"1994\" className=\"w-24\" />\n</Fieldset>"
     },
     {
       "name": "ColumnsLayout",
       "kind": "example",
       "description": "Columns fill the width and drop to fewer as the space narrows.",
-      "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\">\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n    <Input label=\"State\" placeholder=\"Lagos\" />\n    <Input label=\"Postcode\" placeholder=\"101241\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\">\n  <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n  <Input label=\"City\" placeholder=\"Lagos\" />\n  <Input label=\"State\" placeholder=\"Lagos\" />\n  <Input label=\"Postcode\" placeholder=\"101241\" />\n</Fieldset>"
     },
     {
       "name": "AroundRadios",
@@ -148,7 +148,7 @@
       "name": "Disabled",
       "kind": "example",
       "description": "A disabled fieldset disables every control inside it, with one attribute instead of one per field.",
-      "code": "<Fieldset legend=\"Delivery address\" disabled>\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n  </>\n</Fieldset>"
+      "code": "<Fieldset legend=\"Delivery address\" disabled>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "Sizes",

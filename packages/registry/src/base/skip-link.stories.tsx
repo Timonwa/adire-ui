@@ -5,7 +5,6 @@ import { SkipLink } from "@/ui/base/skip-link";
 const meta = {
   title: "Base/Navigation/SkipLink",
   component: SkipLink,
-  args: { href: "#price-list" },
   argTypes: {
     href: {
       control: "text",
@@ -24,7 +23,7 @@ const meta = {
       <nav aria-label="Market">
         <a href="#dyers">Dyers</a> <a href="#cloths">Cloths</a>
       </nav>
-      <main id="price-list" tabIndex={-1} style={{ marginTop: "1rem" }}>
+      <main id="main" tabIndex={-1} style={{ marginTop: "1rem" }}>
         Price list
       </main>
     </>

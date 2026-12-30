@@ -8,8 +8,6 @@ const meta = {
   component: Overlay,
   args: {
     open: true,
-    blur: true,
-    opacity: "medium",
   },
   argTypes: {
     contained: {

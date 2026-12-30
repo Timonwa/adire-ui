@@ -36,11 +36,6 @@ const meta = {
   component: Accordion,
   args: {
     items: ITEMS,
-    variant: "soft",
-    tone: "primary",
-    size: "md",
-    radius: "lg",
-    headingLevel: 3,
   },
   argTypes: {
     items: {
@@ -134,20 +129,6 @@ export const Default: Story = {
     await expect(panel).toHaveAttribute("open");
     await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
     await expect(panel).not.toHaveAttribute("open");
-  },
-};
-
-/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
-export const HeadingSemantics: Story = {
-  args: { headingLevel: 4 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", {
-        level: 4,
-        name: "How do I wash it?",
-      }),
-    ).toBeVisible();
   },
 };
 
@@ -294,6 +275,21 @@ export const Controlled: Story = {
         </AccordionItem>
       </div>
     );
+  },
+};
+
+/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
+export const HeadingSemantics: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { headingLevel: 4 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", {
+        level: 4,
+        name: "How do I wash it?",
+      }),
+    ).toBeVisible();
   },
 };
 

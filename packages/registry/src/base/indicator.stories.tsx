@@ -38,7 +38,7 @@ function BellButton({ label = "Messages" }: { label?: string }) {
 const meta = {
   title: "Base/Display/Indicator",
   component: Indicator,
-  args: { count: 3, label: "3 unread messages", children: <BellButton /> },
+  args: { label: "New messages", children: <BellButton /> },
   argTypes: {
     children: { control: false, description: "The element the badge sits on" },
     count: {
@@ -81,9 +81,9 @@ type Story = StoryObj<typeof meta>;
 /** A count of unread messages on a bell button. */
 export const Default: Story = {};
 
-/** Without `count`, a dot that says something new is there. */
-export const Dot: Story = {
-  args: { count: undefined, label: "New messages" },
+/** A count in the badge, with a label that says it in words. */
+export const WithCount: Story = {
+  args: { count: 3, label: "3 unread messages" },
 };
 
 /** Above `max`, the count shows `max` and a plus. */
@@ -99,6 +99,7 @@ export const Placements: Story = {
         <Indicator
           {...args}
           key={placement}
+          count={3}
           placement={placement}
           label={undefined}
         >
@@ -114,7 +115,7 @@ export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
       {INDICATOR_TONES.map((tone) => (
-        <Indicator {...args} key={tone} tone={tone} label={undefined}>
+        <Indicator {...args} key={tone} count={3} tone={tone} label={undefined}>
           <BellButton label={`Messages, ${tone}`} />
         </Indicator>
       ))}
@@ -125,6 +126,7 @@ export const Tones: Story = {
 /** The badge is hidden from screen readers, and `label` is read in its place. */
 export const LabelIsRead: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithCount.args },
   play: async ({ canvasElement }) => {
     const badge = canvasElement.querySelector('[data-slot="indicator-badge"]')!;
     await expect(badge).toHaveAttribute("aria-hidden", "true");

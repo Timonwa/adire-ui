@@ -41,7 +41,7 @@
       "name": "Default",
       "kind": "example",
       "description": "Related buttons, spaced apart in a row.",
-      "code": "<ButtonGroup label=\"Pattern view\">\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "code": "<ButtonGroup label=\"Pattern view\">\n  <Button>Grid</Button>\n  <Button>List</Button>\n  <Button>Map</Button>\n</ButtonGroup>"
     },
     {
       "name": "Attached",

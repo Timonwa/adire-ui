@@ -14,12 +14,10 @@ const meta = {
   component: Fieldset,
   args: {
     legend: "Delivery address",
-    size: "md",
-    layout: "stack",
     children: (
       <>
-        <Input label="Street" placeholder="12 Marina Road" />
-        <Input label="City" placeholder="Lagos" />
+        <Input label="Street" />
+        <Input label="City" />
       </>
     ),
   },

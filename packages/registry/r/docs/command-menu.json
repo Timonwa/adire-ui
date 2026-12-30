@@ -87,13 +87,19 @@
       "name": "Default",
       "kind": "example",
       "description": "A button that opens the menu, which Cmd+K or Ctrl+K also opens.",
-      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu items={COMMANDS} open={open} onOpenChange={setOpen} />\n    </>\n  );\n}"
+    },
+    {
+      "name": "WithShortcut",
+      "kind": "example",
+      "description": "Opens from anywhere on the page with Ctrl and the key, or ⌘ and the key on a Mac.",
+      "code": "<Demo open={false} items={COMMANDS} onOpenChange={() => {}} shortcut=\"k\" />"
     },
     {
       "name": "Open",
       "kind": "example",
       "description": "The menu open, with its commands in groups.",
-      "code": "<Demo\n  open\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
+      "code": "<Demo open items={COMMANDS} onOpenChange={() => {}} />"
     },
     {
       "name": "ShortcutOpensWithFocusInSearch",

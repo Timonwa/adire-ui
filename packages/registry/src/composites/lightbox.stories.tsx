@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Lightbox, type LightboxPhoto } from "@/ui/composites/lightbox";
+import { Button } from "@/ui/base/button";
 import { PhotoGrid } from "@/ui/composites/photo-grid";
 
 const swatch = (w: number, h: number, hue: number) =>
@@ -41,9 +42,6 @@ const meta = {
   component: Lightbox,
   args: {
     photos: PHOTOS,
-    thumbnails: false,
-    zoom: true,
-    counter: true,
     open: false,
     onOpenChange: fn(),
   },
@@ -146,9 +144,20 @@ type Story = StoryObj<typeof meta>;
  * clicked rather than always onto the first.
  */
 export const Default: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>View the photos</Button>
+        <Lightbox {...args} open={open} onOpenChange={setOpen} />
+      </>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "View the photos" }),
+    );
     await waitFor(
       () =>
         expect(document.querySelector(".yarl__container")).toBeInTheDocument(),

@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/tree.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { OpenAtFirst } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the tree, each item by its own label, and whether it's open", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<OpenAtFirst />) });
   const phrases: string[] = [];
   for (let step = 0; step < 12; step++) {
     await virtual.next();

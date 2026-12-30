@@ -28,11 +28,6 @@ const meta = {
   component: IconButton,
   args: {
     label: "Close",
-    variant: "ghost",
-    tone: "neutral",
-    size: "md",
-    radius: "md",
-    loading: false,
     children: <CloseIcon />,
     onClick: fn(),
   },

@@ -153,7 +153,7 @@
       "name": "Icons",
       "kind": "example",
       "description": "An icon before every item, with one item setting its own icon and tone.",
-      "code": "<List tone=\"success\" icon={<CheckIcon />}>\n  <ListItem>Dyed by hand in natural indigo</ListItem>\n  <ListItem>Cut to any length at the market</ListItem>\n  <ListItem icon={<CrossIcon />} tone=\"danger\">\n    Not for hot washes\n  </ListItem>\n</List>"
+      "code": "<List icon={<CheckIcon />} tone=\"success\">\n  <ListItem>Dyed by hand in natural indigo</ListItem>\n  <ListItem>Cut to any length at the market</ListItem>\n  <ListItem icon={<CrossIcon />} tone=\"danger\">\n    Not for hot washes\n  </ListItem>\n</List>"
     },
     {
       "name": "Tones",
@@ -171,13 +171,13 @@
       "name": "CenteredMarkers",
       "kind": "example",
       "description": "`markerAlign=\"center\"` sets the icon beside the middle of an item that wraps.",
-      "code": "<List\n  tone=\"primary\"\n  markerAlign=\"center\"\n  icon={<CheckIcon />}\n  className=\"max-w-64\"\n>\n  <ListItem>\n    Every cloth is washed cold and dried in the shade before it goes to market\n  </ListItem>\n</List>"
+      "code": "<List\n  icon={<CheckIcon />}\n  tone=\"primary\"\n  markerAlign=\"center\"\n  className=\"max-w-64\"\n>\n  <ListItem>\n    Every cloth is washed cold and dried in the shade before it goes to market\n  </ListItem>\n</List>"
     },
     {
       "name": "Nested",
       "kind": "example",
       "description": "A List inside a ListItem, for sub-points.",
-      "code": "<List marker=\"decimal\">\n  <ListItem>\n    Prepare the cloth\n    <List marker=\"lower-alpha\" size={\"md\"}>\n      <ListItem>Wash it</ListItem>\n      <ListItem>Dry it flat</ListItem>\n    </List>\n  </ListItem>\n  <ListItem>Dye the cloth</ListItem>\n</List>"
+      "code": "<List marker=\"decimal\">\n  <ListItem>\n    Prepare the cloth\n    <List marker=\"lower-alpha\">\n      <ListItem>Wash it</ListItem>\n      <ListItem>Dry it flat</ListItem>\n    </List>\n  </ListItem>\n  <ListItem>Dye the cloth</ListItem>\n</List>"
     },
     {
       "name": "DrawnMarkersKeepTheListRole",

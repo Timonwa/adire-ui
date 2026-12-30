@@ -37,8 +37,6 @@ const meta = {
   component: Field,
   args: {
     label: "Rows per page",
-    size: "md",
-    required: false,
     children: <RowsSelect />,
   },
   argTypes: {

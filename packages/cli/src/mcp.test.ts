@@ -312,7 +312,7 @@ describe("get_component", () => {
     ).json();
     /* JSX an app can paste, with the imports beside it under this app's aliases. */
     expect((full.examples as { code: string }[])[0]?.code).toBe(
-      '<Button tone="primary" onClick={() => {}}>\n  Dye the cloth\n</Button>',
+      "<Button>Dye the cloth</Button>",
     );
     expect(full.exampleSetup).toContain('from "~/components/ui/base/button"');
     expect(full.exampleSetup).not.toContain('from "@/');

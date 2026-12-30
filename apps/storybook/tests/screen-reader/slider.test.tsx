@@ -6,7 +6,7 @@ import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/slider.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Controlled, Disabled } = composeStories(stories);
+const { WithARange, Controlled, Disabled } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,7 +29,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the label once, then the slider with its bounds and value", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithARange />)).resolves.toEqual([
     "Dye depth",
     "slider, Dye depth, orientated horizontally, max value 12, min value 0, current value 4",
   ]);
@@ -49,7 +49,7 @@ it("reads a disabled slider as disabled", async () => {
 
 /* Real key presses: a story's simulated keys never reach a native range's own handling. */
 it("steps with the arrows, leaps with the Page keys and reaches the bounds with Home and End", async () => {
-  const host = await render(<Default />);
+  const host = await render(<WithARange />);
   const slider = host.querySelector<HTMLInputElement>('[type="range"]')!;
   slider.focus();
   await realKeys.keyboard("{ArrowRight}");
@@ -66,7 +66,7 @@ it("steps with the arrows, leaps with the Page keys and reaches the bounds with 
 
 it("raises the value with ArrowLeft in right to left, where the end is on the left", async () => {
   document.documentElement.dir = "rtl";
-  const host = await render(<Default />);
+  const host = await render(<WithARange />);
   const slider = host.querySelector<HTMLInputElement>('[type="range"]')!;
   slider.focus();
   await realKeys.keyboard("{ArrowLeft}");

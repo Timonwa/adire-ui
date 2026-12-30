@@ -42,10 +42,6 @@ const meta = {
   component: Breadcrumbs,
   args: {
     items: ITEMS,
-    tone: "primary",
-    size: "md",
-    label: "Breadcrumb",
-    overflow: "wrap",
   },
   argTypes: {
     items: {

@@ -40,11 +40,6 @@ const meta = {
   component: ChoiceCard,
   args: {
     label: "Gift wrap the cloth",
-    description: "Folded in kraft paper with a printed tag",
-    type: "checkbox",
-    tone: "primary",
-    size: "md",
-    radius: "lg",
     onChange: fn(),
   },
   argTypes: {
@@ -91,6 +86,11 @@ type Story = StoryObj<typeof meta>;
 
 /** One checkbox card with a title and a line under it. */
 export const Default: Story = {};
+
+/** A second line under the label. */
+export const WithDescription: Story = {
+  args: { description: "Folded in kraft paper with a printed tag" },
+};
 
 /** A set of radio cards sharing a `name` inside a fieldset, one chosen at first. */
 export const RadioSet: Story = {
@@ -157,6 +157,7 @@ export const Disabled: Story = {
 /** A click anywhere on the card ticks its box, named by the title and described by the line under it. */
 export const TheWholeCardChooses: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const box = canvas.getByRole("checkbox", { name: "Gift wrap the cloth" });

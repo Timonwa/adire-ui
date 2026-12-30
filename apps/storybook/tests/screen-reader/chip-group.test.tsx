@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/chip-group.stories";
 import { cleanup, render } from "./render";
 
-const { Default, HiddenLabel } = composeStories(stories);
+const { PressedAtFirst, HiddenLabel } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group by its label, then each chip as a toggle button", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<PressedAtFirst />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Pattern");
   const phrases: string[] = [];
   for (let step = 0; step < 6; step++) {

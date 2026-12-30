@@ -9,10 +9,6 @@ const meta = {
   component: Tag,
   args: {
     children: "indigo",
-    variant: "soft",
-    tone: "neutral",
-    size: "md",
-    radius: "lg",
   },
   argTypes: {
     end: {

@@ -131,19 +131,25 @@
       "name": "Default",
       "kind": "example",
       "description": "A drop zone with a file button, taking up to three photos.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n/>"
+      "code": "<FileUpload label=\"Photos of the cloth\" />"
+    },
+    {
+      "name": "WithLimits",
+      "kind": "example",
+      "description": "What it takes: photos only, up to three, each under a size. The description says so.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n/>"
     },
     {
       "name": "WithFiles",
       "kind": "example",
       "description": "Two files already chosen, each with its size and a remove button.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "An error under the drop zone.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n  onFilesChange={() => {}}\n  onReject={() => {}}\n  error=\"Add at least one photo.\"\n/>"
+      "code": "<FileUpload label=\"Photos of the cloth\" error=\"Add at least one photo.\" />"
     },
     {
       "name": "ChecksEachFile",

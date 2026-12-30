@@ -21,11 +21,6 @@ const meta = {
   args: {
     page: 4,
     pageCount: 20,
-    siblingCount: 1,
-    boundaryCount: 1,
-    size: "md",
-    radius: "md",
-    variant: "worded",
     onPageChange: fn(),
   },
   argTypes: {

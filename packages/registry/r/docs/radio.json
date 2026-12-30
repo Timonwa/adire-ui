@@ -196,7 +196,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A named group, so a screen reader announces the question before the options.",
-      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+    },
+    {
+      "name": "WithOptionDescriptions",
+      "kind": "example",
+      "description": "A second line under an option's label.",
+      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio\n    value=\"morning\"\n    label=\"Morning\"\n    description=\"One indigo dip, home by noon.\"\n  />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "Controlled",
@@ -214,7 +220,7 @@
       "name": "Required",
       "kind": "example",
       "description": "HTML has no required fieldset, so the group marks every radio in it: one required radio is what makes the whole group required. The asterisk sits on the legend.",
-      "code": "<RadioGroup label=\"Workshop session\" required>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\" required>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "Tones",
@@ -232,7 +238,7 @@
       "name": "DisabledGroup",
       "kind": "example",
       "description": "Disabling the group disables every option, as a native fieldset does.",
-      "code": "<RadioGroup label=\"Workshop session\" disabled>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\" disabled>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "WithDescriptionAndError",
@@ -250,13 +256,13 @@
       "name": "LabelAtStart",
       "kind": "example",
       "description": "Labels before their radios, as in a settings list.",
-      "code": "<RadioGroup label=\"Workshop session\" labelPlacement=\"start\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\" labelPlacement=\"start\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A booking the reader can see but not change.",
-      "code": "<RadioGroup label=\"Workshop session\" readOnly>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\" readOnly defaultValue=\"morning\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "KeyboardMovesWithinTheGroup",

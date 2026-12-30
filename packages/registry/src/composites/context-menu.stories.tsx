@@ -53,8 +53,6 @@ const meta = {
   args: {
     items: ITEMS,
     label: "Pattern actions",
-    size: "md",
-    radius: "md",
     children: <Area />,
     onOpenChange: fn(),
     onSelect: fn(),

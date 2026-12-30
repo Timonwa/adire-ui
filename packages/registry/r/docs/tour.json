@@ -77,13 +77,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A button that starts a three-step tour of a pattern editor.",
-      "code": "<Demo\n  steps={STEPS}\n  open={false}\n  onOpenChange={() => {}}\n  onStepChange={() => {}}\n  onFinish={() => {}}\n/>"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", justifyItems: \"start\" }}>\n      <Button onClick={() => setOpen(true)}>Take the tour</Button>\n      <div style={{ display: \"flex\", gap: \"1rem\" }}>\n        <Button id=\"tour-new\">New pattern</Button>\n        <Button id=\"tour-dye\">Dye</Button>\n        <Button id=\"tour-share\">Share</Button>\n      </div>\n      <Tour steps={STEPS} open={open} onOpenChange={setOpen} />\n    </div>\n  );\n}"
     },
     {
       "name": "Open",
       "kind": "example",
       "description": "The tour open on its first step.",
-      "code": "<Demo\n  steps={STEPS}\n  open\n  onOpenChange={() => {}}\n  onStepChange={() => {}}\n  onFinish={() => {}}\n/>"
+      "code": "<Demo steps={STEPS} open onOpenChange={() => {}} />"
     },
     {
       "name": "StepsThroughAndFinishes",

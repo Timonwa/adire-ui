@@ -101,43 +101,49 @@
       "name": "Default",
       "kind": "example",
       "description": "Click either label or the track: all three choose an option.",
-      "code": "<BillingDemo tone={\"primary\"} size={\"md\"} />"
+      "code": "<ChoiceSwitch label=\"View\" options={BILLING} />"
+    },
+    {
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "The app keeps the value, such as to switch what the page shows.",
+      "code": "<BillingDemo />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "The tone paints the selected half only; the unselected half stays neutral so the choice reads at a glance.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ChoiceSwitch\n      options={BILLING}\n      onValueChange={() => {}}\n      key={tone}\n      tone={tone}\n      value=\"list\"\n      label={`${tone} billing period`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ChoiceSwitch\n      options={BILLING}\n      key={tone}\n      tone={tone}\n      value=\"list\"\n      label={`${tone} billing period`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Both halves scale as one control, which keeps the switch from splitting into two buttons.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ChoiceSwitch\n      options={BILLING}\n      onValueChange={() => {}}\n      key={size}\n      size={size}\n      value=\"list\"\n      label={`${size} billing period`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ChoiceSwitch\n      options={BILLING}\n      key={size}\n      size={size}\n      value=\"list\"\n      label={`${size} billing period`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Neither half can be chosen, and both stay announced so the current one is still readable.",
-      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  disabled\n  value=\"list\"\n/>"
+      "code": "<ChoiceSwitch label=\"View\" options={BILLING} disabled value=\"list\" />"
     },
     {
       "name": "Uncontrolled",
       "kind": "example",
       "description": "No state of your own: the switch keeps its choice, starting from `defaultValue`.",
-      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  defaultValue=\"list\"\n/>"
+      "code": "<ChoiceSwitch label=\"View\" options={BILLING} defaultValue=\"list\" />"
     },
     {
       "name": "OneOptionDisabled",
       "kind": "example",
       "description": "One option unavailable while the other stays open, such as a view a plan doesn't include.",
-      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\" },\n    { value: \"list\", label: \"List\", disabled: true },\n  ]}\n  onValueChange={() => {}}\n/>"
+      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\" },\n    { value: \"list\", label: \"List\", disabled: true },\n  ]}\n/>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A choice the reader can see but not change.",
-      "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  onValueChange={() => {}}\n  readOnly\n  defaultValue=\"list\"\n/>"
+      "code": "<ChoiceSwitch label=\"View\" options={BILLING} readOnly defaultValue=\"list\" />"
     },
     {
       "name": "AnnouncedAsARadioGroup",

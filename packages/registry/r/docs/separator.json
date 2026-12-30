@@ -84,13 +84,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A plain rule between two blocks of content.",
-      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "Labeled",
       "kind": "example",
       "description": "A rule with words in it, such as the \"OR\" between two ways of signing in. The text is real content, so it stays readable to assistive tech.",
-      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator label=\"OR\" className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator label=\"OR\" />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "Vertical",
@@ -102,7 +102,7 @@
       "name": "AnnouncedAsSeparator",
       "kind": "example",
       "description": "A rule that marks real structure: `semantic` exposes the separator role.",
-      "code": "<div style={{ width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator semantic className=\"my-4\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator semantic />\n  <p>Or continue with a provider.</p>\n</div>"
     },
     {
       "name": "StylesAndThicknesses",

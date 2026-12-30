@@ -18,15 +18,7 @@ const meta = {
   component: Tooltip,
   args: {
     content: "Orders you have not shipped yet",
-    side: "top",
-    align: "center",
-    size: "md",
-    delay: 400,
-    children: (
-      <Button variant="outline" tone="neutral">
-        Pending
-      </Button>
-    ),
+    children: <Button>Pending</Button>,
   },
   argTypes: {
     arrow: {

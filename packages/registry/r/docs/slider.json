@@ -177,7 +177,13 @@
       "name": "Default",
       "kind": "example",
       "description": "One value on a track that fills up to the thumb.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n/>"
+      "code": "<Slider label=\"Dye depth\" />"
+    },
+    {
+      "name": "WithARange",
+      "kind": "example",
+      "description": "Your own highest value, and a value set at first.",
+      "code": "<Slider label=\"Dye depth\" max={12} defaultValue={4} />"
     },
     {
       "name": "Controlled",
@@ -189,55 +195,55 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone, each filling up to its thumb.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Slider\n      max={12}\n      defaultValue={4}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      key={tone}\n      tone={tone}\n      label={tone}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Slider key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size on the ladder, from the track and thumb to the label.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider\n      max={12}\n      defaultValue={4}\n      onValueChange={() => {}}\n      onValueCommit={() => {}}\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithoutTheValue",
       "kind": "example",
       "description": "The value beside the label left out, for a row that shows it elsewhere.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  hideValue\n/>"
+      "code": "<Slider label=\"Dye depth\" hideValue />"
     },
     {
       "name": "WithSomethingBesideTheValue",
       "kind": "example",
       "description": "Something beside the value, here a button that keeps the depth from changing.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  end={\n    <button type=\"button\" aria-pressed=\"false\">\n      Lock\n    </button>\n  }\n/>"
+      "code": "<Slider\n  label=\"Dye depth\"\n  end={\n    <button type=\"button\" aria-pressed=\"false\">\n      Lock\n    </button>\n  }\n/>"
     },
     {
       "name": "WithMarks",
       "kind": "example",
       "description": "Labeled points under the track, such as the number of dips.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  marks={[\n    { value: 0, label: \"Pale\" },\n    { value: 6, label: \"Mid\" },\n    { value: 12, label: \"Deep\" },\n  ]}\n/>"
+      "code": "<Slider\n  label=\"Dye depth\"\n  marks={[\n    { value: 0, label: \"Pale\" },\n    { value: 6, label: \"Mid\" },\n    { value: 12, label: \"Deep\" },\n  ]}\n/>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "A track that runs up, filling from the bottom, such as a level.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  orientation=\"vertical\"\n/>"
+      "code": "<Slider label=\"Dye depth\" orientation=\"vertical\" />"
     },
     {
       "name": "FillFromTheMiddle",
       "kind": "example",
       "description": "The fill runs from `origin` toward the thumb, here from the middle of a track that goes below zero.",
-      "code": "<Slider\n  label=\"Shade\"\n  min={-6}\n  max={6}\n  defaultValue={-3}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  origin={0}\n/>"
+      "code": "<Slider label=\"Shade\" min={-6} max={6} origin={0} defaultValue={-3} />"
     },
     {
       "name": "HiddenLabel",
       "kind": "example",
       "description": "The label hidden from view, still the slider's name.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  hideLabel\n/>"
+      "code": "<Slider label=\"Dye depth\" hideLabel />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Disabled: dimmed, and neither the keys nor a press move it.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  max={12}\n  defaultValue={4}\n  onValueChange={() => {}}\n  onValueCommit={() => {}}\n  disabled\n/>"
+      "code": "<Slider label=\"Dye depth\" disabled />"
     },
     {
       "name": "FillFollowsTheValue",

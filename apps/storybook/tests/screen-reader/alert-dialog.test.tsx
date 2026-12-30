@@ -7,7 +7,7 @@ import { AlertDialog } from "@/ui/composites/alert-dialog";
 import * as stories from "@/ui/composites/alert-dialog.stories";
 import { cleanup, render } from "./render";
 
-const { Default, RefReachesTheDialog } = composeStories(stories);
+const { WithDescription, RefReachesTheDialog } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,13 +29,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the trigger while the dialog is shut", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithDescription />)).resolves.toEqual([
     "button, Open dialog",
   ]);
 });
 
 it("reads the dialog named by its question and described by its consequence", async () => {
-  await expect(readStory(<RefReachesTheDialog />)).resolves.toEqual([
+  await expect(
+    readStory(<RefReachesTheDialog {...WithDescription.args} />),
+  ).resolves.toEqual([
     "alertdialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
     "heading, Publish the “Indigo Wax” palette?, level 2",
     "button, Close",

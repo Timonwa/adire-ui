@@ -15,11 +15,6 @@ const meta = {
   args: {
     src: DEMO_SRC,
     alt: "Abstract landscape",
-    aspect: "video",
-    fit: "cover",
-    radius: "lg",
-    shimmer: true,
-    wrapperClassName: "w-80",
   },
   argTypes: {
     src: {

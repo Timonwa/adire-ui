@@ -94,19 +94,19 @@
       "name": "Default",
       "kind": "example",
       "description": "The browser's picker, a hex field and swatches of the dyes, all on indigo.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n/>"
+      "code": "<ColorPicker label=\"Thread color\" />"
     },
     {
-      "name": "WithoutSwatches",
+      "name": "WithSwatches",
       "kind": "example",
-      "description": "The picker and hex field alone, with no swatches.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  onValueChange={() => {}}\n/>"
+      "description": "Colors to choose from in one press, and the one chosen at first.",
+      "code": "<ColorPicker label=\"Thread color\" defaultValue=\"#1e3a8a\" swatches={DYES} />"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "A hint and an error under the fields.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
     },
     {
       "name": "TypingAHexCommits",

@@ -8,8 +8,6 @@ const meta = {
   component: Label,
   args: {
     children: "Display name",
-    size: "md",
-    required: false,
     htmlFor: "demo-field",
   },
   argTypes: {

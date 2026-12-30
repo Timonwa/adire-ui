@@ -40,12 +40,6 @@ function CrossIcon() {
 const meta = {
   title: "Base/Display/List",
   component: List,
-  args: {
-    marker: "disc",
-    tone: "neutral",
-    size: "md",
-    markerAlign: "start",
-  },
   argTypes: {
     marker: {
       control: "select",

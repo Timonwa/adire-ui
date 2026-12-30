@@ -51,8 +51,6 @@ const meta = {
   args: {
     menus: MENUS,
     label: "Pattern editor",
-    size: "md",
-    radius: "md",
     onSelect: fn(),
   },
   argTypes: {

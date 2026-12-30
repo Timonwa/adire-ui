@@ -55,12 +55,6 @@ const meta = {
   args: {
     label: "Text style",
     options: STYLES,
-    defaultValue: ["bold"],
-    multiple: false,
-    size: "md",
-    tone: "primary",
-    radius: "md",
-    orientation: "horizontal",
     onValueChange: fn(),
   },
   argTypes: {
@@ -123,6 +117,11 @@ type Story = StoryObj<typeof meta>;
 
 /** A row of toggle buttons where pressing one lifts the one before, with one pressed at first. */
 export const Default: Story = {};
+
+/** A button pressed at first, when you don't keep the value yourself. */
+export const PressedAtFirst: Story = {
+  args: { defaultValue: ["bold"] },
+};
 
 /** Several buttons pressed at once, such as bold and italic together. */
 export const Multiple: Story = {
@@ -199,6 +198,7 @@ export const WithADisabledButton: Story = {
 /** Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it. */
 export const PressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...PressedAtFirst.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

@@ -9,10 +9,6 @@ const meta = {
   args: {
     value: 62,
     label: "Uploading photos",
-    showValue: false,
-    tone: "primary",
-    size: "md",
-    radius: "full",
   },
   argTypes: {
     locale: {

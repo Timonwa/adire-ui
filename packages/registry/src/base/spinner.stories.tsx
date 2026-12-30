@@ -16,10 +16,6 @@ import { SIZES, TONES } from "@/lib/utils/scales";
 const meta = {
   title: "Base/Feedback/Spinner",
   component: Spinner,
-  args: {
-    tone: "primary",
-    size: "md",
-  },
   argTypes: {
     variant: {
       control: "inline-radio",

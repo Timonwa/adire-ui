@@ -47,7 +47,6 @@ const meta = {
   args: {
     label: "Market",
     options: MARKETS,
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {
@@ -91,7 +90,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A list of markets shown in place, where the reader chooses one. */
-export const Default: Story = {
+export const Default: Story = {};
+
+/** An option chosen at first, when you don't keep the value yourself. */
+export const ChosenAtFirst: Story = {
   args: { defaultValue: "itoku" },
 };
 

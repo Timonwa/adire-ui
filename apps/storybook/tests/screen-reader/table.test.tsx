@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/table.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithFooter } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,7 +29,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads a table named by its caption, with its column headers", async () => {
-  const phrases = await readStory(<Default />);
+  const phrases = await readStory(<WithFooter />);
   const text = phrases.join(" | ");
   expect(text).toContain("table, Price list, night market");
   expect(text).toContain("columnheader, Cloth");

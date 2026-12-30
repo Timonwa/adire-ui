@@ -128,49 +128,49 @@
       "name": "Default",
       "kind": "example",
       "description": "Actions, not choices: focus moves onto the items, which is what separates a menu from a select.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={ITEMS}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithADangerousAction",
       "kind": "example",
       "description": "A destructive item takes danger text, and a rule above it sets it apart.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"delete\",\n          label: \"Delete palette\",\n          tone: \"danger\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"delete\",\n      label: \"Delete palette\",\n      tone: \"danger\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithASuccessAction",
       "kind": "example",
       "description": "A confirming item takes success text, and its label still says what it does.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"approve\",\n          label: \"Approve palette\",\n          tone: \"success\",\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve palette\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithIconsAndShortcuts",
       "kind": "example",
       "description": "Icons and shortcuts ride along; the shortcut is shown, never bound for you.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={ITEMS.map((action, index) => ({\n        ...action,\n        shortcut: [\"E\", \"D\", \"A\"][index],\n        icon: (\n          <svg\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"2\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n            aria-hidden=\"true\"\n            className=\"size-[1em] shrink-0\"\n          >\n            <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          </svg>\n        ),\n      }))}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={ITEMS.map((action, index) => ({\n    ...action,\n    shortcut: [\"E\", \"D\", \"A\"][index],\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-[1em] shrink-0\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"10\" />\n      </svg>\n    ),\n  }))}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithASeparator",
       "kind": "example",
       "description": "A rule groups related actions without needing a heading for each group.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n        {\n          id: \"archive\",\n          label: \"Archive\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithAGroupLabel",
       "kind": "example",
       "description": "A heading over a set of related actions. Items with the same `groupLabel` form one group, named by the heading, which is text and never an item.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        {\n          id: \"indigo\",\n          label: \"Indigo\",\n          groupLabel: \"Dye the cloth in\",\n          separatorBefore: true,\n          onSelect: () => {},\n        },\n        {\n          id: \"kola\",\n          label: \"Kola nut\",\n          groupLabel: \"Dye the cloth in\",\n          onSelect: () => {},\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"indigo\",\n      label: \"Indigo\",\n      groupLabel: \"Dye the cloth in\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n    {\n      id: \"kola\",\n      label: \"Kola nut\",\n      groupLabel: \"Dye the cloth in\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithALink",
       "kind": "example",
       "description": "An action that is really a navigation is a link, so it can be opened in a tab.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithADisabledAction",
       "kind": "example",
       "description": "An action that cannot run right now stays in the list, and the arrows still land on it, so a reader learns it exists; pressing it does nothing.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n        { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n        { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "Sides",
@@ -206,13 +206,13 @@
       "name": "DescriptionsAndShortcuts",
       "kind": "example",
       "description": "A second line under an item's label, and its shortcut drawn as a key.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={[\n        {\n          id: \"duplicate\",\n          label: \"Duplicate\",\n          description: \"A copy with the same colors\",\n          shortcut: \"⌘D\",\n        },\n        {\n          id: \"archive\",\n          label: \"Archive\",\n          description: \"Hidden from the market, kept for you\",\n        },\n      ]}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      defaultOpen\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={[\n    {\n      id: \"duplicate\",\n      label: \"Duplicate\",\n      description: \"A copy with the same colors\",\n      shortcut: \"⌘D\",\n    },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      description: \"Hidden from the market, kept for you\",\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  defaultOpen\n/>"
     },
     {
       "name": "WithASubmenu",
       "kind": "example",
       "description": "An item with `items` opens a submenu beside it, marked with an arrow.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Menu\n      items={SHARE_ITEMS}\n      label=\"Palette actions\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Actions\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    />\n  );\n}"
+      "code": "<Menu\n  items={SHARE_ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "RunningAnAction",

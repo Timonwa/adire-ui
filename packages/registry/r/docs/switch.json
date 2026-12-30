@@ -103,73 +103,73 @@
       "name": "Default",
       "kind": "example",
       "description": "A setting that takes effect immediately, which is what makes it a switch rather than a checkbox.",
-      "code": "<Switch label=\"New palette alerts\" onChange={() => {}} />"
+      "code": "<Switch label=\"New palette alerts\" />"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A description says what turning it on will do, wired as a description rather than a name.",
-      "code": "<Switch\n  label=\"Weekly digest\"\n  onChange={() => {}}\n  description=\"New palettes, every Monday morning.\"\n  defaultChecked\n/>"
+      "code": "<Switch\n  label=\"Weekly digest\"\n  description=\"New palettes, every Monday morning.\"\n  defaultChecked\n/>"
     },
     {
       "name": "LabelStart",
       "kind": "example",
       "description": "Label first, for a settings row. It sits against the switch unless the row is given `w-full`.",
-      "code": "<Switch\n  label=\"Two-factor authentication\"\n  onChange={() => {}}\n  labelPlacement=\"start\"\n  description=\"Ask for a code on every sign-in.\"\n/>"
+      "code": "<Switch\n  label=\"Two-factor authentication\"\n  labelPlacement=\"start\"\n  description=\"Ask for a code on every sign-in.\"\n/>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Rare on a switch, since a switch takes effect immediately rather than being submitted. A consent switch inside a form is the case that needs it.",
-      "code": "<Switch\n  label=\"Accept the data policy\"\n  onChange={() => {}}\n  required\n  defaultChecked={false}\n/>"
+      "code": "<Switch label=\"Accept the data policy\" required defaultChecked={false} />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone (pre-checked to show the track color).",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Switch\n      onChange={() => {}}\n      key={tone}\n      tone={tone}\n      label={tone}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Switch key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Track, thumb and label scale together.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Switch\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Switch key={size} size={size} label={`Size ${size}`} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Cannot be flipped, with the current setting still readable.",
-      "code": "<Switch\n  label=\"Locked by the registry owner\"\n  onChange={() => {}}\n  disabled\n  defaultChecked\n/>"
+      "code": "<Switch label=\"Locked by the registry owner\" disabled defaultChecked />"
     },
     {
       "name": "NamedByAriaLabel",
       "kind": "example",
       "description": "A switch with no visible label, named through `aria-label`.",
-      "code": "<Switch onChange={() => {}} aria-label=\"Dark mode\" />"
+      "code": "<Switch aria-label=\"Dark mode\" />"
     },
     {
       "name": "DescriptionWithAriaLabel",
       "kind": "example",
       "description": "description without label: the id must not dangle (nothing renders it).",
-      "code": "<Switch\n  onChange={() => {}}\n  description=\"Ignored without a visible label.\"\n  aria-label=\"Standalone\"\n/>"
+      "code": "<Switch\n  description=\"Ignored without a visible label.\"\n  aria-label=\"Standalone\"\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "An error under the label, for a setting that has to be on before the reader goes on.",
-      "code": "<Switch\n  label=\"Share my dye works with buyers\"\n  onChange={() => {}}\n  error=\"Turn this on to list your cloth at the market.\"\n/>"
+      "code": "<Switch\n  label=\"Share my dye works with buyers\"\n  error=\"Turn this on to list your cloth at the market.\"\n/>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Switch\n  label=\"New palette alerts\"\n  onChange={() => {}}\n  readOnly\n  defaultChecked\n/>"
+      "code": "<Switch label=\"New palette alerts\" readOnly defaultChecked />"
     },
     {
       "name": "ThumbIcon",
       "kind": "example",
       "description": "A check inside the thumb, drawn while the switch is on.",
-      "code": "<Switch\n  label=\"New palette alerts\"\n  onChange={() => {}}\n  defaultChecked\n  thumbIcon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"3\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n/>"
+      "code": "<Switch\n  label=\"New palette alerts\"\n  defaultChecked\n  thumbIcon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"3\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "KeyboardToggles",

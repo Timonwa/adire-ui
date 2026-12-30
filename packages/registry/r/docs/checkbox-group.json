@@ -115,31 +115,37 @@
       "name": "Default",
       "kind": "example",
       "description": "A fieldset of checkboxes that answer one question, with one ticked at first.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  defaultValue={[\"indigo\"]}\n  onValueChange={() => {}}\n/>"
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} />"
+    },
+    {
+      "name": "TickedAtFirst",
+      "kind": "example",
+      "description": "Options ticked at first, when you don't keep the values yourself.",
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} defaultValue={[\"indigo\"]} />"
     },
     {
       "name": "WithSelectAll",
       "kind": "example",
       "description": "A box above the options ticks or clears them all, and shows mixed while some are ticked.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  defaultValue={[\"indigo\"]}\n  onValueChange={() => {}}\n  selectAllLabel=\"All dyes\"\n/>"
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} selectAllLabel=\"All dyes\" />"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A hint and an error for the whole group.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  onValueChange={() => {}}\n  description=\"The dyes the cloth goes into, in any order.\"\n  error=\"Choose at least one dye.\"\n/>"
+      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  description=\"The dyes the cloth goes into, in any order.\"\n  error=\"Choose at least one dye.\"\n/>"
     },
     {
       "name": "Horizontal",
       "kind": "example",
       "description": "A row that wraps, for short options.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  defaultValue={[\"indigo\"]}\n  orientation=\"horizontal\"\n  onValueChange={() => {}}\n/>"
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} orientation=\"horizontal\" />"
     },
     {
       "name": "WithADisabledOption",
       "kind": "example",
       "description": "One option the reader can't change, here a dye that's sold out.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={[\n    ...DYES,\n    { value: \"henna\", label: \"Henna (sold out)\", disabled: true },\n  ]}\n  defaultValue={[\"indigo\"]}\n  onValueChange={() => {}}\n/>"
+      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={[\n    ...DYES,\n    { value: \"henna\", label: \"Henna (sold out)\", disabled: true },\n  ]}\n/>"
     },
     {
       "name": "ReportsTheListInOrder",

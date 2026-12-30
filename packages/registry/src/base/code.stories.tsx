@@ -5,7 +5,7 @@ import { CODE_VARIANTS, Code } from "@/ui/base/code";
 const meta = {
   title: "Base/Display/Code",
   component: Code,
-  args: { children: "npx adire-ui add tag", variant: "soft" },
+  args: { children: "npx adire-ui add tag" },
   argTypes: {
     children: { control: "text", description: "The code to show" },
     variant: {

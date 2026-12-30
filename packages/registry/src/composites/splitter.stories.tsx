@@ -11,11 +11,6 @@ const meta = {
   component: Splitter,
   args: {
     label: "Resize the pattern list",
-    orientation: "horizontal",
-    defaultSize: 40,
-    min: 20,
-    max: 80,
-    step: 5,
     onSizeChange: fn(),
     children: [
       <Panel key="list">Patterns: Eleko, Oniko, Alabere</Panel>,
@@ -78,6 +73,11 @@ type Story = StoryObj<typeof meta>;
 /** A pattern list beside the pattern it opens, the list taking 40% at first. */
 export const Default: Story = {};
 
+/** Your own first size, and how small and large the first pane can go, in percent. */
+export const WithLimits: Story = {
+  args: { defaultSize: 40, min: 20, max: 80 },
+};
+
 /** One panel above the other. */
 export const Vertical: Story = {
   args: { orientation: "vertical" },
@@ -86,6 +86,7 @@ export const Vertical: Story = {
 /** The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows. */
 export const KeysResize: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const handle = canvas.getByRole("separator", {
@@ -152,7 +153,7 @@ export const DragResizes: Story = {
 /** In a column, Down grows the first panel and the separator runs across. */
 export const VerticalUsesUpAndDown: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { orientation: "vertical" },
+  args: { ...WithLimits.args, orientation: "vertical" },
   play: async ({ args, canvasElement }) => {
     const handle = within(canvasElement).getByRole("separator");
     await expect(handle).toHaveAttribute("aria-orientation", "horizontal");
@@ -167,6 +168,7 @@ export const VerticalUsesUpAndDown: Story = {
 /** In right to left the first panel sits at the right, and the left arrow grows it. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithLimits.args },
   globals: { dir: "rtl" },
   play: async ({ args, canvasElement }) => {
     const first = canvasElement.querySelector(

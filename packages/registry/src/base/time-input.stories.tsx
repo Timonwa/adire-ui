@@ -10,7 +10,6 @@ const meta = {
   component: TimeInput,
   args: {
     label: "Rinse time",
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {

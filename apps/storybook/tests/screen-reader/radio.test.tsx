@@ -6,7 +6,7 @@ import * as stories from "@/ui/base/radio.stories";
 import { cleanup, render } from "./render";
 
 const {
-  Default,
+  WithOptionDescriptions,
   DisabledGroup,
   WithDescriptionAndError,
   HitAreaIsAtLeast24Pixels,
@@ -33,11 +33,14 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the group's name, then each radio with its place in the set", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(
+    readStory(<WithOptionDescriptions defaultValue="morning" />),
+  ).resolves.toEqual([
     "group, Workshop session",
     "Workshop session",
-    "radio, Morning, checked, position 1, set size 2",
+    "radio, Morning, One indigo dip, home by noon., checked, position 1, set size 2",
     "Morning",
+    "One indigo dip, home by noon.",
     "radio, Afternoon, Two indigo dips instead of one., not checked, position 2, set size 2",
     "Afternoon",
     "Two indigo dips instead of one.",

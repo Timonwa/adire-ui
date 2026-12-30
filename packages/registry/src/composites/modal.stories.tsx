@@ -29,14 +29,6 @@ const meta = {
   component: Modal,
   args: {
     label: "Edit palette",
-    width: "lg",
-    radius: "lg",
-    size: "md",
-    padded: true,
-    dismissible: true,
-    busy: false,
-    hideClose: false,
-    closeOnBackdrop: true,
     open: false,
     onOpenChange: fn(),
     children: null,
@@ -240,6 +232,18 @@ type Story = StoryObj<typeof meta>;
 
 /** Nothing is fixed but the surface: the heading and the buttons are the caller's. */
 export const Default: Story = {
+  args: { label: undefined, title: "Edit palette" },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onOpenChange={setOpen}>
+          <p>Ada changed three swatches this morning.</p>
+        </Modal>
+      </>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));

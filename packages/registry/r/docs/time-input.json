@@ -140,37 +140,37 @@
       "name": "Default",
       "kind": "example",
       "description": "A time field with its label, empty at first.",
-      "code": "<TimeInput label=\"Rinse time\" size=\"md\" onValueChange={() => {}} />"
+      "code": "<TimeInput label=\"Rinse time\" />"
     },
     {
       "name": "WithARange",
       "kind": "example",
       "description": "A time chosen at first, inside the hours the market is open.",
-      "code": "<TimeInput\n  label=\"Pickup time\"\n  size=\"md\"\n  onValueChange={() => {}}\n  defaultValue=\"09:30\"\n  min=\"08:00\"\n  max=\"18:00\"\n  description=\"Between 8 in the morning and 6 in the evening.\"\n/>"
+      "code": "<TimeInput\n  label=\"Pickup time\"\n  defaultValue=\"09:30\"\n  min=\"08:00\"\n  max=\"18:00\"\n  description=\"Between 8 in the morning and 6 in the evening.\"\n/>"
     },
     {
       "name": "WithSeconds",
       "kind": "example",
       "description": "A step under a minute, which adds seconds to the field.",
-      "code": "<TimeInput\n  label=\"Rinse time\"\n  size=\"md\"\n  onValueChange={() => {}}\n  step={1}\n  defaultValue=\"09:30:15\"\n/>"
+      "code": "<TimeInput label=\"Rinse time\" step={1} defaultValue=\"09:30:15\" />"
     },
     {
       "name": "WithAnError",
       "kind": "example",
       "description": "An error under the field, which marks it invalid.",
-      "code": "<TimeInput\n  label=\"Rinse time\"\n  size=\"md\"\n  onValueChange={() => {}}\n  error=\"Choose a time after the dye has set.\"\n/>"
+      "code": "<TimeInput label=\"Rinse time\" error=\"Choose a time after the dye has set.\" />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <TimeInput\n      key={size}\n      onValueChange={() => {}}\n      label={`Rinse time, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <TimeInput key={size} label={`Rinse time, ${size}`} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A field the reader can't change.",
-      "code": "<TimeInput\n  label=\"Rinse time\"\n  size=\"md\"\n  onValueChange={() => {}}\n  disabled\n  defaultValue=\"09:30\"\n/>"
+      "code": "<TimeInput label=\"Rinse time\" disabled defaultValue=\"09:30\" />"
     },
     {
       "name": "ReportsTheTime",

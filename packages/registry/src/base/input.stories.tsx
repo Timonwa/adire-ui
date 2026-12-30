@@ -19,8 +19,6 @@ const meta = {
   component: Input,
   args: {
     label: "Email",
-    placeholder: "you@example.com",
-    size: "md",
     onChange: fn(),
   },
   argTypes: {
@@ -92,6 +90,11 @@ export const Default: Story = {
     await expect(field).toHaveValue("ada@lovelace.dev");
     await expect(args.onChange).toHaveBeenCalled();
   },
+};
+
+/** An example of what to type. It disappears as the reader types, so it never stands in for the label. */
+export const WithPlaceholder: Story = {
+  args: { placeholder: "you@example.com" },
 };
 
 /**

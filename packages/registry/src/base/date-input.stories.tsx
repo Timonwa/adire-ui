@@ -10,7 +10,6 @@ const meta = {
   component: DateInput,
   args: {
     label: "Dyeing day",
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {

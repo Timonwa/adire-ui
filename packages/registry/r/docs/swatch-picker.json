@@ -90,49 +90,55 @@
       "name": "Default",
       "kind": "example",
       "description": "Pick, see the key it hands back painted with its token, toggle off by clicking again.",
+      "code": "<SwatchPicker label=\"Label color\" />"
+    },
+    {
+      "name": "KeptByTheApp",
+      "kind": "example",
+      "description": "The app keeps the color, such as to show it on a label.",
       "code": "<PickerDemo />"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Swatch diameter. Larger steps are easier to hit on a touch screen.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <SwatchPicker\n      value=\"\"\n      onValueChange={() => {}}\n      key={size}\n      size={size}\n      label={`Swatches ${size}`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <SwatchPicker key={size} size={size} label={`Swatches ${size}`} />\n  ))}\n</div>"
     },
     {
       "name": "CustomSwatchLabels",
       "kind": "example",
       "description": "`getSwatchLabel` rewrites each swatch's accessible name, for a picker whose colors mean something in your app or an interface that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  getSwatchLabel={(label: string) => `${label} label`}\n/>"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  getSwatchLabel={(label: string) => `${label} label`}\n/>"
     },
     {
       "name": "OwnColors",
       "kind": "example",
       "description": "`swatches` takes any colors, each with its own key, color and name.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  onValueChange={() => {}}\n  swatches={[\n    { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n    { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n    { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n    { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n  ]}\n/>"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  swatches={[\n    { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n    { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n    { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n    { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n  ]}\n/>"
     },
     {
       "name": "Grid",
       "kind": "example",
       "description": "`columns` lays the swatches out in a grid of that many columns.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  columns={4}\n/>"
+      "code": "<SwatchPicker label=\"Label color\" columns={4} />"
     },
     {
       "name": "Uncontrolled",
       "kind": "example",
       "description": "Without `value`, the picker keeps its own state, starting at `defaultValue`.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  onValueChange={() => {}}\n  defaultValue=\"green\"\n/>"
+      "code": "<SwatchPicker label=\"Label color\" defaultValue=\"green\" />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "`disabled` stops every swatch being picked.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"teal\"\n  onValueChange={() => {}}\n  disabled\n/>"
+      "code": "<SwatchPicker label=\"Label color\" disabled value=\"teal\" />"
     },
     {
       "name": "DisabledSwatch",
       "kind": "example",
       "description": "A swatch with `disabled` stays in the set but can't be picked.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  value=\"\"\n  onValueChange={() => {}}\n  swatches={SWATCHES.map((swatch) =>\n    swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n  )}\n/>"
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  swatches={SWATCHES.map((swatch) =>\n    swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n  )}\n/>"
     },
     {
       "name": "EverySwatchIsNamed",

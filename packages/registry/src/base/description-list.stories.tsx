@@ -15,7 +15,7 @@ const ORDER = [
 const meta = {
   title: "Base/Display/DescriptionList",
   component: DescriptionList,
-  args: { items: ORDER, orientation: "vertical" },
+  args: { items: ORDER },
   argTypes: {
     items: {
       control: false,

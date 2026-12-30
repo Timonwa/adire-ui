@@ -120,37 +120,43 @@
       "name": "Default",
       "kind": "example",
       "description": "Five stars with three chosen.",
-      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} onValueChange={() => {}} />"
+      "code": "<Rating label=\"Rate the cloth\" />"
+    },
+    {
+      "name": "RatedAtFirst",
+      "kind": "example",
+      "description": "Stars filled at first, when you don't keep the value yourself.",
+      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
     },
     {
       "name": "WithLabel",
       "kind": "example",
       "description": "The label shown above the stars.",
-      "code": "<Rating\n  label=\"Rate the cloth\"\n  defaultValue={3}\n  onValueChange={() => {}}\n  showLabel\n/>"
+      "code": "<Rating label=\"Rate the cloth\" showLabel />"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A review's average, read-only, filled to a fraction and named in words.",
-      "code": "<Rating\n  label=\"Average rating\"\n  defaultValue={4.5}\n  onValueChange={() => {}}\n  readOnly\n/>"
+      "code": "<Rating label=\"Average rating\" readOnly defaultValue={4.5} />"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Every tone on the filled stars.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Rating\n      key={tone}\n      defaultValue={3}\n      onValueChange={() => {}}\n      label={`Rate the cloth, ${tone}`}\n      tone={tone}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Rating key={tone} label={`Rate the cloth, ${tone}`} tone={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating\n      key={size}\n      defaultValue={3}\n      onValueChange={() => {}}\n      label={`Rate the cloth, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating key={size} label={`Rate the cloth, ${size}`} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Stars the reader can't change.",
-      "code": "<Rating\n  label=\"Rate the cloth\"\n  defaultValue={3}\n  onValueChange={() => {}}\n  disabled\n/>"
+      "code": "<Rating label=\"Rate the cloth\" disabled />"
     },
     {
       "name": "ClickingAStarRates",

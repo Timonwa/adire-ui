@@ -88,25 +88,25 @@
       "name": "Default",
       "kind": "example",
       "description": "A figure that rose since last month.",
+      "code": "<Stat label=\"Cloths sold\" value=\"1,284\" />"
+    },
+    {
+      "name": "WithAChange",
+      "kind": "example",
+      "description": "How it changed, which way, and over what time.",
       "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  change=\"12%\"\n  trend=\"up\"\n  description=\"since last month\"\n/>"
     },
     {
       "name": "Trends",
       "kind": "example",
       "description": "A rise, a fall and no change side by side.",
-      "code": "<div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n  <Stat\n    description=\"since last month\"\n    label=\"Cloths sold\"\n    value=\"1,284\"\n    change=\"12%\"\n    trend=\"up\"\n  />\n  <Stat\n    description=\"since last month\"\n    label=\"Orders\"\n    value=\"312\"\n    change=\"4%\"\n    trend=\"down\"\n  />\n  <Stat\n    description=\"since last month\"\n    label=\"Dyers\"\n    value=\"18\"\n    change=\"0\"\n    trend=\"flat\"\n  />\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n  <Stat label=\"Cloths sold\" value=\"1,284\" change=\"12%\" trend=\"up\" />\n  <Stat label=\"Orders\" value=\"312\" change=\"4%\" trend=\"down\" />\n  <Stat label=\"Dyers\" value=\"18\" change=\"0\" trend=\"flat\" />\n</div>"
     },
     {
       "name": "Inverted",
       "kind": "example",
       "description": "Returns, where a fall is good, so it shows in the success color.",
-      "code": "<Stat\n  label=\"Returns\"\n  value=\"9\"\n  change=\"3\"\n  trend=\"down\"\n  description=\"since last month\"\n  inverted\n/>"
-    },
-    {
-      "name": "ValueOnly",
-      "kind": "example",
-      "description": "A figure on its own, with no change.",
-      "code": "<Stat label=\"Patterns in stock\" value=\"46\" trend=\"up\" />"
+      "code": "<Stat label=\"Returns\" value=\"9\" change=\"3\" trend=\"down\" inverted />"
     },
     {
       "name": "Sizes",

@@ -26,20 +26,8 @@ const meta = {
   component: InputGroup,
   args: {
     label: "Price",
-    placeholder: "0.00",
-    inputMode: "decimal",
-    name: "price",
-    size: "md",
-    attached: false,
     onChange: fn(),
-    end: (
-      <InputGroupSelect
-        aria-label="Currency"
-        name="currency"
-        options={CURRENCIES}
-        defaultValue="NGN"
-      />
-    ),
+    start: "₦",
   },
   argTypes: {
     label: {
@@ -92,6 +80,31 @@ type Story = StoryObj<typeof meta>;
 
 /** An amount and its currency in one frame: two real controls that read as one field. */
 export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const amount = within(canvasElement).getByRole("textbox", {
+      name: "Price",
+    });
+    await userEvent.type(amount, "5000");
+    await expect(amount).toHaveValue("5000");
+  },
+};
+
+/** A list to choose from after the field, such as the currency. */
+export const SelectAtEnd: Story = {
+  args: {
+    start: undefined,
+    placeholder: "0.00",
+    inputMode: "decimal",
+    name: "price",
+    end: (
+      <InputGroupSelect
+        aria-label="Currency"
+        name="currency"
+        options={CURRENCIES}
+        defaultValue="NGN"
+      />
+    ),
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const amount = canvas.getByRole("textbox", { name: "Price" });
@@ -162,7 +175,7 @@ export const WithDescription: Story = {
 
 /** An error marks the input and the select invalid and draws the frame in danger. */
 export const WithError: Story = {
-  args: { error: "Enter a price above zero." },
+  args: { ...SelectAtEnd.args, error: "Enter a price above zero." },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const amount = canvas.getByRole("textbox", { name: "Price" });
@@ -180,7 +193,7 @@ export const WithError: Story = {
 
 /** Disabled: the input and the select inside both stop taking input. */
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: { ...SelectAtEnd.args, disabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("textbox", { name: "Price" })).toBeDisabled();
@@ -251,6 +264,7 @@ export const KeyboardReachesEachPart: Story = {
 /** A form submits the input's value and the select's, each under its own name. */
 export const SubmitsBothWithAForm: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...SelectAtEnd.args },
   render: (args) => (
     <form aria-label="Pricing" onSubmit={(event) => event.preventDefault()}>
       <InputGroup {...args} />

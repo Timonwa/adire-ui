@@ -119,13 +119,13 @@
       "name": "Default",
       "kind": "example",
       "description": "Lazy by default, in a frame that holds its aspect so the page does not jump when the file arrives.",
-      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n/>"
+      "code": "<Image src={DEMO_SRC} alt=\"Abstract landscape\" />"
     },
     {
       "name": "Eager",
       "kind": "example",
       "description": "Eager, for the one image above the fold. Lazy is right for everything else, but lazy-loading the hero delays the largest paint the page is measured on.",
-      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n  loading=\"eager\"\n/>"
+      "code": "<Image src={DEMO_SRC} alt=\"Abstract landscape\" loading=\"eager\" />"
     },
     {
       "name": "Aspects",
@@ -155,7 +155,7 @@
       "name": "CustomFallback",
       "kind": "example",
       "description": "Custom fallback content.",
-      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  aspect=\"video\"\n  wrapperClassName=\"w-80\"\n  fallback={\n    <span\n      style={{\n        display: \"flex\",\n        width: \"100%\",\n        height: \"100%\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        background: \"var(--color-accent-soft)\",\n        color: \"var(--color-accent-strong)\",\n        fontWeight: 600,\n      }}\n    >\n      No cover yet\n    </span>\n  }\n/>"
+      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  fallback={\n    <span\n      style={{\n        display: \"flex\",\n        width: \"100%\",\n        height: \"100%\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        background: \"var(--color-accent-soft)\",\n        color: \"var(--color-accent-strong)\",\n        fontWeight: 600,\n      }}\n    >\n      No cover yet\n    </span>\n  }\n/>"
     },
     {
       "name": "BrokenImageFallsBack",

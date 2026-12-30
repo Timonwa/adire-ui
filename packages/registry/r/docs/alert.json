@@ -148,31 +148,31 @@
       "name": "WithTitle",
       "kind": "example",
       "description": "A title carries the outcome and the body carries what to do about it.",
-      "code": "<Alert tone=\"danger\" title=\"Payment failed\">\n  The card was declined. Try another card or contact your bank.\n</Alert>"
+      "code": "<Alert title=\"Payment failed\" tone=\"danger\">\n  The card was declined. Try another card or contact your bank.\n</Alert>"
     },
     {
       "name": "TitleAsHeading",
       "kind": "example",
       "description": "The title becomes a real heading only when asked, so an ordinary alert leaves the page's heading outline alone.",
-      "code": "<Alert tone=\"warning\" title=\"Scheduled maintenance\" headingLevel={3}>\n  Your changes were saved.\n</Alert>"
+      "code": "<Alert title=\"Scheduled maintenance\" headingLevel={3} tone=\"warning\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "AnnouncedPolitely",
       "kind": "example",
       "description": "Confirmations and results, announced without interrupting.",
-      "code": "<Alert tone=\"success\" live=\"polite\">\n  Profile updated.\n</Alert>"
+      "code": "<Alert live=\"polite\" tone=\"success\">\n  Profile updated.\n</Alert>"
     },
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
       "description": "Errors that must interrupt. Use it sparingly.",
-      "code": "<Alert tone=\"danger\" live=\"assertive\">\n  Session expired. Sign in again to continue.\n</Alert>"
+      "code": "<Alert live=\"assertive\" tone=\"danger\">\n  Session expired. Sign in again to continue.\n</Alert>"
     },
     {
       "name": "Dismissible",
       "kind": "example",
       "description": "Dismissible only when the message is not load-bearing: nothing the reader must act on should be closable.",
-      "code": "<Alert tone=\"warning\" onOpenChange={() => {}} title=\"Heads up\">\n  Your changes were saved.\n</Alert>"
+      "code": "<Alert onOpenChange={() => {}} title=\"Heads up\" tone=\"warning\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "WithActions",
@@ -190,7 +190,7 @@
       "name": "WithoutIcon",
       "kind": "example",
       "description": "Without the icon, for a short confirmation that does not need a glyph to be understood.",
-      "code": "<Alert tone=\"success\" icon={false}>\n  Saved.\n</Alert>"
+      "code": "<Alert icon={false} tone=\"success\">\n  Saved.\n</Alert>"
     },
     {
       "name": "VariantsAndTones",

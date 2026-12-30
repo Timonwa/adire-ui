@@ -6,7 +6,7 @@ import { BUTTON_GROUP_ORIENTATIONS, ButtonGroup } from "@/ui/base/button-group";
 const meta = {
   title: "Base/Forms/ButtonGroup",
   component: ButtonGroup,
-  args: { label: "Pattern view", orientation: "horizontal" },
+  args: { label: "Pattern view" },
   argTypes: {
     label: {
       control: "text",
@@ -35,7 +35,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Related buttons, spaced apart in a row. */
-export const Default: Story = {};
+export const Default: Story = {
+  render: (args) => (
+    <ButtonGroup {...args}>
+      <Button>Grid</Button>
+      <Button>List</Button>
+      <Button>Map</Button>
+    </ButtonGroup>
+  ),
+};
 
 /** Joined into one shape, sharing their edges. */
 export const Attached: Story = {

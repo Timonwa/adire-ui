@@ -157,7 +157,7 @@
       "name": "Count",
       "kind": "example",
       "description": "A number, such as a count of unread messages.",
-      "code": "<Badge variant=\"solid\" tone=\"danger\" size=\"sm\">\n  3\n</Badge>"
+      "code": "<Badge tone=\"danger\" variant=\"solid\" size=\"sm\">\n  3\n</Badge>"
     },
     {
       "name": "Circle",

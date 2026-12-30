@@ -23,10 +23,6 @@ const meta = {
   title: "Base/Display/IconTile",
   component: IconTile,
   args: {
-    variant: "soft",
-    tone: "primary",
-    size: "md",
-    radius: "lg",
     children: <SparkIcon />,
   },
   argTypes: {

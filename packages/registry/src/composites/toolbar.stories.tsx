@@ -68,8 +68,6 @@ const meta = {
   component: Toolbar,
   args: {
     label: "Text formatting",
-    orientation: "horizontal",
-    gap: "xs",
     children: <Formatting />,
     onKeyDown: fn(),
   },

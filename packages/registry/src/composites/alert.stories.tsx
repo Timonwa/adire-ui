@@ -10,10 +10,6 @@ const meta = {
   component: Alert,
   args: {
     children: "Your changes were saved.",
-    variant: "soft",
-    tone: "info",
-    size: "md",
-    radius: "lg",
   },
   argTypes: {
     title: {

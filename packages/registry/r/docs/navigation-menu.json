@@ -52,7 +52,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A site header: links of their own, and groups whose buttons show a panel of links.",
-      "code": "<NavigationMenu items={ITEMS} currentHref=\"#kola\" />"
+      "code": "<NavigationMenu items={ITEMS} />"
     },
     {
       "name": "ButtonOpensThePanel",
@@ -71,8 +71,9 @@
     },
     {
       "name": "MarksTheCurrentPage",
-      "kind": "behavior",
-      "description": "The current page's link carries `aria-current=\"page\"`, and no other does."
+      "kind": "example",
+      "description": "The current page's link carries `aria-current=\"page\"`, and no other does.",
+      "code": "<NavigationMenu items={ITEMS} currentHref=\"#journal\" />"
     },
     {
       "name": "RightToLeft",

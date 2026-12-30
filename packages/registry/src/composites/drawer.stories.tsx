@@ -151,15 +151,6 @@ const meta = {
   component: Drawer,
   args: {
     title: "Indigo Wax",
-    description: "Twelve swatches, published in March.",
-    edge: "end",
-    depth: "md",
-    size: "md",
-    dismissible: true,
-    busy: false,
-    padded: true,
-    hideClose: false,
-    closeOnBackdrop: true,
     open: false,
     onOpenChange: fn(),
     children: null,
@@ -270,9 +261,7 @@ const meta = {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
-          Details
-        </Button>
+        <Button onClick={() => setOpen(true)}>Details</Button>
         <Drawer {...args} open={open} onOpenChange={setOpen}>
           <Details />
         </Drawer>
@@ -295,6 +284,11 @@ export const Default: Story = {
       ).toBeVisible(),
     );
   },
+};
+
+/** A line under the title. */
+export const WithDescription: Story = {
+  args: { description: "Twelve swatches, published in March." },
 };
 
 /**
@@ -670,6 +664,7 @@ export const BodyIsANamedScrollableRegion: Story = {
 /** The description is read with the heading when the drawer opens. */
 export const DescribedByItsDescription: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));

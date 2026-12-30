@@ -103,61 +103,61 @@
       "name": "Default",
       "kind": "example",
       "description": "Every control behind one button, so a toolbar stays one button wide.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<ListFilterMenu filters={FILTERS} />"
+    },
+    {
+      "name": "WithSort",
+      "kind": "example",
+      "description": "A sort beside the filters: what to sort by, and which way.",
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n/>"
     },
     {
       "name": "Filtered",
       "kind": "example",
       "description": "Applied filters are out of sight inside the panel, so the trigger carries a dot and says so in its name, and Clear turns on.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
     },
     {
       "name": "OneFilter",
       "kind": "example",
       "description": "Any number of filters: a list with one passes one, a list with four passes four.",
-      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<ListFilterMenu filters={FILTERS.slice(0, 1)} />"
     },
     {
       "name": "WithAMultiChoiceFilter",
       "kind": "example",
       "description": "A filter can take several values at once: none checked means all of them.",
-      "code": "<MultiChoiceMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty={false}\n  busy={false}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<MultiChoiceMenu filters={FILTERS} />"
     },
     {
       "name": "WithCounts",
       "kind": "example",
       "description": "An option's `count` shows beside its label, and is part of its name.",
-      "code": "<ListFilterMenu\n  filters={[\n    {\n      key: \"dye\",\n      label: \"Dye\",\n      multiple: true,\n      options: [\n        { value: \"indigo\", label: \"Indigo\", count: 24 },\n        { value: \"kola\", label: \"Kola\", count: 9 },\n        { value: \"camwood\", label: \"Camwood\", count: 0 },\n      ],\n      values: [],\n      onValueChange: () => {},\n    },\n  ]}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  defaultOpen\n/>"
-    },
-    {
-      "name": "WithoutSort",
-      "kind": "example",
-      "description": "A list with one fixed order passes no sort: the panel holds only its filters.",
-      "code": "<ListFilterMenu filters={FILTERS} onClear={() => {}} onOpenChange={() => {}} />"
+      "code": "<ListFilterMenu\n  filters={[\n    {\n      key: \"dye\",\n      label: \"Dye\",\n      multiple: true,\n      options: [\n        { value: \"indigo\", label: \"Indigo\", count: 24 },\n        { value: \"kola\", label: \"Kola\", count: 9 },\n        { value: \"camwood\", label: \"Camwood\", count: 0 },\n      ],\n      values: [],\n      onValueChange: () => {},\n    },\n  ]}\n  defaultOpen\n/>"
     },
     {
       "name": "Clearing",
       "kind": "example",
       "description": "Clear works once there is something to clear.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n/>"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "Nothing inside can be touched while the list is fetching the next set.",
-      "code": "function Example() {\n  const [order, setOrder] = useState<SortDirection>(\"asc\");\n  return (\n    <ListFilterMenu\n      filters={FILTERS}\n      dirty\n      busy\n      onClear={() => {}}\n      onOpenChange={() => {}}\n      sort={{\n        options: SORTS,\n        value: { columnId: \"name\", direction: order },\n        onValueChange: (next) => setOrder(next.direction),\n      }}\n    />\n  );\n}"
+      "code": "function Example() {\n  const [order, setOrder] = useState<SortDirection>(\"asc\");\n  return (\n    <ListFilterMenu\n      filters={FILTERS}\n      busy\n      dirty\n      sort={{\n        options: SORTS,\n        value: { columnId: \"name\", direction: order },\n        onValueChange: (next) => setOrder(next.direction),\n      }}\n    />\n  );\n}"
     },
     {
       "name": "CustomWording",
       "kind": "example",
       "description": "Every word it shows can be replaced, for a UI that isn't in English.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  dirty\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  label=\"Filtrer et trier\"\n  labels={{\n    applied: \"filtres appliqués\",\n    sortBy: \"Trier par\",\n    order: \"Ordre\",\n    ascending: \"Croissant\",\n    descending: \"Décroissant\",\n    clear: \"Effacer les filtres\",\n  }}\n/>"
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n  label=\"Filtrer et trier\"\n  labels={{\n    applied: \"filtres appliqués\",\n    sortBy: \"Trier par\",\n    order: \"Ordre\",\n    ascending: \"Croissant\",\n    descending: \"Décroissant\",\n    clear: \"Effacer les filtres\",\n  }}\n/>"
     },
     {
       "name": "WithATextTrigger",
       "kind": "example",
       "description": "A text trigger names what the panel holds, for a toolbar that shows each filter on its own: one menu per filter, and one for the sort. Leave out `onClear` where there is nothing to clear, as with the sort alone.",
-      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  onClear={() => {}}\n  onOpenChange={() => {}}\n  triggerVariant=\"text\"\n  label=\"Status\"\n/>"
+      "code": "<ListFilterMenu\n  filters={FILTERS.slice(0, 1)}\n  triggerVariant=\"text\"\n  label=\"Status\"\n/>"
     },
     {
       "name": "PanelIsNamed",

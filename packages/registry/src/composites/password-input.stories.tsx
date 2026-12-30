@@ -9,9 +9,6 @@ const meta = {
   component: PasswordInput,
   args: {
     label: "Password",
-    placeholder: "Enter your password",
-    autoComplete: "current-password",
-    size: "md",
     onChange: fn(),
     onVisibleChange: fn(),
   },

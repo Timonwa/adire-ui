@@ -7,9 +7,6 @@ import { RADIUS_STEPS } from "@/lib/utils/scales";
 const meta = {
   title: "Base/Feedback/Skeleton",
   component: Skeleton,
-  args: {
-    shape: "rect",
-  },
   argTypes: {
     radius: {
       control: "select",

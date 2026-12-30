@@ -8,8 +8,6 @@ const meta = {
   component: Collapsible,
   args: {
     trigger: "Show the dyeing steps",
-    defaultOpen: false,
-    hideChevron: false,
     onOpenChange: fn(),
     children: (
       <ol className="list-decimal space-y-1 ps-5">

@@ -23,9 +23,6 @@ const meta = {
   args: {
     steps: STEPS,
     current: 1,
-    orientation: "horizontal",
-    size: "md",
-    allowAhead: false,
   },
   argTypes: {
     steps: {

@@ -45,13 +45,6 @@ const meta = {
   component: FileUpload,
   args: {
     label: "Photos of the cloth",
-    accept: "image/*",
-    maxSize: 5_000_000,
-    multiple: true,
-    maxFiles: 3,
-    description: "Up to three photos, 5 MB each.",
-    locale: "en-US",
-    size: "md",
     onFilesChange: fn(),
     onReject: fn(),
   },
@@ -105,6 +98,18 @@ type Story = StoryObj<typeof meta>;
 /** A drop zone with a file button, taking up to three photos. */
 export const Default: Story = {};
 
+/** What it takes: photos only, up to three, each under a size. The description says so. */
+export const WithLimits: Story = {
+  args: {
+    accept: "image/*",
+    maxSize: 5_000_000,
+    multiple: true,
+    maxFiles: 3,
+    description: "Up to three photos, 5 MB each.",
+    locale: "en-US",
+  },
+};
+
 /** Two files already chosen, each with its size and a remove button. */
 export const WithFiles: Story = {
   args: {
@@ -123,6 +128,7 @@ export const WithAnError: Story = {
 /** Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud. */
 export const ChecksEachFile: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/Photos of the cloth/);
@@ -154,6 +160,7 @@ export const ChecksEachFile: Story = {
 /** Files past `maxFiles` are turned away, and a file's remove button takes it off. */
 export const LimitsAndRemoves: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/Photos of the cloth/);

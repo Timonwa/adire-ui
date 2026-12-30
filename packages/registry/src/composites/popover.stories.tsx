@@ -18,21 +18,9 @@ const meta = {
   component: Popover,
   args: {
     label: "Filter patterns",
-    side: "bottom",
-    align: "start",
-    size: "md",
-    radius: "lg",
-    showLabel: true,
-    /* Supplied so the args type is satisfied; the shared render below owns the
-		   open state and the panel's contents. */
-    open: false,
     onOpenChange: fn(),
     children: null,
-    trigger: (
-      <Button variant="outline" tone="neutral">
-        Filter
-      </Button>
-    ),
+    trigger: <Button>Filter</Button>,
   },
   argTypes: {
     trigger: {
@@ -150,6 +138,9 @@ type Story = StoryObj<typeof meta>;
  * page behind stays usable.
  */
 export const Default: Story = {
+  render: (args) => (
+    <Popover {...args}>Patterns by Ada Lovelace, newest first.</Popover>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
@@ -161,13 +152,18 @@ export const Default: Story = {
   },
 };
 
+/** The label shown as a heading at the top of the panel. */
+export const WithVisibleLabel: Story = {
+  args: { showLabel: true },
+};
+
 /**
  * Without the heading the panel is bare, and the close button goes with it, since they
  * share a row. Escape and a click outside are then the only ways out, which is enough for a panel
  * holding one control, and not enough for one holding a form.
  */
-export const WithoutVisibleLabel: Story = {
-  args: { showLabel: false },
+export const NamedWithoutAVisibleLabel: Story = {
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
