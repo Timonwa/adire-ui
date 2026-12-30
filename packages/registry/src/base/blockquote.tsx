@@ -1,65 +1,65 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** The values of `tone`: the color of the line at the quote's start. */
-export const BLOCKQUOTE_TONES = ["primary", "secondary", "neutral"] as const;
-/** A value of `tone`: the color of the line at the quote's start. */
-export type BlockquoteTone = (typeof BLOCKQUOTE_TONES)[number];
+/** The values of `variant`: how the quote is set apart from the text around it. */
+export const BLOCKQUOTE_VARIANTS = ["line", "soft"] as const;
+/** A value of `variant`: `line` draws a line at the quote's start, and `soft` puts the quote in a tinted box. */
+export type BlockquoteVariant = (typeof BLOCKQUOTE_VARIANTS)[number];
 
-const TONES: Record<BlockquoteTone, string> = {
-  primary: "border-accent",
-  secondary: "border-secondary",
-  neutral: "border-border-strong",
-};
+const LINE = "border-s-4 border-border-strong ps-4";
+/* Forced colors drops the tint, so the box gets an edge there. */
+const SOFT_BOX =
+  "rounded-lg bg-neutral-soft px-5 py-4 forced-colors:border forced-colors:border-[CanvasText]";
 
 /** Blockquote's props, plus a `<blockquote>`'s attributes. */
 export interface BlockquoteProps extends ComponentProps<"blockquote"> {
   /** Who said it, or where it's from, shown under the quote, such as "Adeola Lawal, dyer". */
   attribution?: ReactNode;
-  /**
-   * The color of the line at the quote's start.
-   * @default "neutral"
-   */
-  tone?: BlockquoteTone;
+  /** How the quote is set apart: `line` draws a line at its start, and `soft` puts it in a tinted box, with its attribution. */
+  variant?: BlockquoteVariant;
   /** Classes for the `<figure>` that holds the quote and its attribution, when there's an `attribution`. */
   wrapperClassName?: string;
 }
 
 /**
- * A quotation set apart from the text around it, with a line at its start and, with
- * `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.
+ * A quotation set apart from the text around it, by a line at its start or a tinted box
+ * and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.
  */
 export function Blockquote({
   attribution,
-  tone = "neutral",
+  variant = "line",
   wrapperClassName,
   className,
   ...props
 }: BlockquoteProps) {
+  const hasAttribution = attribution !== undefined && attribution !== null;
+  const soft = variant === "soft";
   const quote = (
     <blockquote
       /* The quotation. */
       data-slot="blockquote"
       className={cn(
-        "border-s-4 ps-4 text-lg text-text italic",
-        TONES[tone],
+        "text-lg text-text italic",
+        !soft && LINE,
+        /* With an attribution, the figure draws the box, so it holds both. */
+        soft && !hasAttribution && SOFT_BOX,
         className,
       )}
       {...props}
     />
   );
-  if (attribution === undefined || attribution === null) return quote;
+  if (!hasAttribution) return quote;
   return (
     <figure
       /* The quote and its attribution together. */
       data-slot="blockquote-figure"
-      className={cn("grid gap-2", wrapperClassName)}
+      className={cn("grid gap-2", soft && SOFT_BOX, wrapperClassName)}
     >
       {quote}
       <figcaption
         /* Who said it, under the quote. */
         data-slot="blockquote-attribution"
-        className="ps-5 text-sm text-muted"
+        className={cn("text-sm", soft ? "text-text" : "ps-5 text-muted")}
       >
         {attribution}
       </figcaption>

@@ -60,26 +60,11 @@
           "name": "variant",
           "type": "ChipGroupVariant",
           "values": [
-            "soft",
-            "outline"
+            "outline",
+            "soft"
           ],
           "required": false,
           "description": "How a chip looks while it isn't pressed"
-        },
-        {
-          "name": "tone",
-          "type": "ChipGroupTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "description": "The color of a pressed chip"
         },
         {
           "name": "size",

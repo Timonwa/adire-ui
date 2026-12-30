@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Rating } from "@/ui/composites/rating";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Composites/Forms/Rating",
@@ -34,11 +34,6 @@ const meta = {
       description: "Shows the rating as a picture with its value in words",
     },
     name: { control: "text", description: "The name the rating submits under" },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a filled star",
-    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -72,22 +67,6 @@ export const WithLabel: Story = {
 /** A review's average, read-only, filled to a fraction and named in words. */
 export const ReadOnly: Story = {
   args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
-};
-
-/** Every tone on the filled stars. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
-        <Rating
-          key={tone}
-          {...args}
-          label={`Rate the cloth, ${tone}`}
-          tone={tone}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** Every size, from `xs` to `3xl`. */

@@ -9,7 +9,7 @@ import {
   ThemeModeToggle,
   type ThemeModeToggleBaseProps,
 } from "@/ui/composites/theme-mode-toggle";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* As the controls panel sees the props: a story sets mode and onModeChange together or not at all. */
 type ThemeModeToggleStoryArgs = ThemeModeToggleBaseProps & {
@@ -77,11 +77,6 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description: "Height, padding, text size and icon size together",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "Segmented shape: the color of the selected option",
     },
     radius: {
       control: "select",

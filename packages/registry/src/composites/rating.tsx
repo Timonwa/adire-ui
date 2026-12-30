@@ -7,14 +7,11 @@ import {
   FIELD_LABEL_CLASSES,
   FOCUS_RING_PEER,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: each star's size, from `xs` to `3xl`. */
 export type RatingSize = Size;
-/** A value of `tone`: the color of a filled star. */
-export type RatingTone = Tone;
 
 /** The words for the stars and the value, so they can be in your app's language. */
 export interface RatingLabels {
@@ -30,17 +27,8 @@ export const DEFAULT_RATING_LABELS: RatingLabels = {
   value: (value, max) => `${value} out of ${max} stars`,
 };
 
-/* Local: a filled star's color in each tone, the roles the contrast check holds at 3:1
-   for a graphic, as FILL_TONE_CLASSES uses for fills. */
-const FILLED_TONES: Record<RatingTone, string> = {
-  primary: "text-accent",
-  secondary: "text-secondary",
-  neutral: "text-neutral-tone",
-  success: "text-success",
-  warning: "text-warning-text",
-  danger: "text-danger",
-  info: "text-info",
-};
+/* Gold, in the warning text color, since the plain yellow can't reach 3:1 as a graphic. */
+const FILLED = "text-warning-text";
 
 const STAR_SIZES: Record<RatingSize, string> = {
   xs: "size-3.5",
@@ -101,8 +89,6 @@ export interface RatingProps extends Omit<
   readOnly?: boolean;
   /** Submits the chosen rating with a form under this name, from the native radios. */
   name?: string;
-  /** The color of a filled star. */
-  tone?: RatingTone;
   /** Sets each star's size. */
   size?: RatingSize;
   /** The words for the stars and the value, merged over `DEFAULT_RATING_LABELS`. */
@@ -124,7 +110,6 @@ export function Rating({
   clearable = false,
   readOnly = false,
   name: nameProp,
-  tone = "warning",
   size = "md",
   labels,
   disabled,
@@ -172,7 +157,7 @@ export function Rating({
               <span
                 className={cn(
                   "absolute inset-y-0 start-0 overflow-hidden",
-                  FILLED_TONES[tone],
+                  FILLED,
                 )}
                 style={{ width: `${fill * 100}%` }}
               >
@@ -236,7 +221,7 @@ export function Rating({
               <span
                 className={cn(
                   "block rounded-xs transition-colors duration-fast",
-                  star <= shown ? FILLED_TONES[tone] : "text-border-strong",
+                  star <= shown ? FILLED : "text-border-strong",
                   FOCUS_RING_PEER,
                   STAR_SIZES[size],
                 )}

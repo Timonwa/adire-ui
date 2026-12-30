@@ -12,22 +12,6 @@
           "description": "The trail, from the top level down to the current page, which is the last entry"
         },
         {
-          "name": "tone",
-          "type": "BreadcrumbsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of the current page's text"
-        },
-        {
           "name": "size",
           "type": "BreadcrumbsSize",
           "values": [
@@ -113,7 +97,7 @@
       ]
     }
   ],
-  "setup": "import { Breadcrumbs, type BreadcrumbEntry } from \"@/ui/composites/breadcrumbs\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst HomeIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n    <path d=\"M9 22V12h6v10\" />\n  </svg>\n);\n\nconst ITEMS: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Patterns\", href: \"/patterns\" },\n  { label: \"Indigo wax\" },\n];\n\nconst DEEP: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Markets\", href: \"/markets\" },\n  { label: \"Abeokuta\", href: \"/markets/abeokuta\" },\n  { label: \"Dyers\", href: \"/markets/abeokuta/dyers\" },\n  { label: \"Adeola Lawal\", href: \"/markets/abeokuta/dyers/adeola-lawal\" },\n  { label: \"Moon and stars\" },\n];",
+  "setup": "import { Breadcrumbs, type BreadcrumbEntry } from \"@/ui/composites/breadcrumbs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst HomeIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n    <path d=\"M9 22V12h6v10\" />\n  </svg>\n);\n\nconst ITEMS: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Patterns\", href: \"/patterns\" },\n  { label: \"Indigo wax\" },\n];\n\nconst DEEP: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Markets\", href: \"/markets\" },\n  { label: \"Abeokuta\", href: \"/markets/abeokuta\" },\n  { label: \"Dyers\", href: \"/markets/abeokuta/dyers\" },\n  { label: \"Adeola Lawal\", href: \"/markets/abeokuta/dyers/adeola-lawal\" },\n  { label: \"Moon and stars\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -162,12 +146,6 @@
       "kind": "example",
       "description": "One crumb, for a page with nothing above it. The trail renders rather than disappearing.",
       "code": "<Breadcrumbs items={[{ label: \"Dashboard\" }]} />"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The current page's color. The links keep the navigation text color in every tone.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Breadcrumbs\n      key={tone}\n      tone={tone}\n      label={`Breadcrumb ${tone}`}\n      items={[\n        { label: tone, href: \"/\" },\n        { label: \"Section\", href: \"/section\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

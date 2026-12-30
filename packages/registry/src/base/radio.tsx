@@ -7,12 +7,12 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
+  type BrandTone,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected radio's dot, such as `primary` or `danger`. */
-export type RadioTone = Tone;
+/** A value of `tone`: the color of the selected radio's dot, `primary`, `secondary` or `neutral`. */
+export type RadioTone = BrandTone;
 /** A value of `size`: the radio and its text together, from `xs` to `3xl`. */
 export type RadioSize = Size;
 

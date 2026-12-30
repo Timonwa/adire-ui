@@ -10,7 +10,7 @@ import {
 } from "storybook/test";
 import { NativeSelect } from "@/ui/base/native-select";
 import { Select, type SelectOption } from "@/ui/composites/select";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const DYES: SelectOption[] = [
   { value: "indigo", label: "Indigo" },
@@ -96,6 +96,11 @@ const meta = {
     placeholder: {
       control: "text",
       description: "The text the field shows while nothing is chosen",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

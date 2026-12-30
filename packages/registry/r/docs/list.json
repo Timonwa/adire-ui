@@ -35,12 +35,9 @@
           "type": "ListTone",
           "values": [
             "primary",
-            "secondary",
             "neutral",
             "success",
-            "warning",
-            "danger",
-            "info"
+            "danger"
           ],
           "required": false,
           "default": "\"neutral\"",
@@ -106,12 +103,9 @@
           "type": "ListTone",
           "values": [
             "primary",
-            "secondary",
             "neutral",
             "success",
-            "warning",
-            "danger",
-            "info"
+            "danger"
           ],
           "required": false,
           "default": "The list's tone",
@@ -123,7 +117,7 @@
       ]
     }
   ],
-  "setup": "import { LIST_MARKERS, List, ListItem } from \"@/ui/base/list\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction CrossIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M18 6 6 18M6 6l12 12\" />\n    </svg>\n  );\n}",
+  "setup": "import { LIST_MARKERS, LIST_TONES, List, ListItem } from \"@/ui/base/list\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction CrossIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M18 6 6 18M6 6l12 12\" />\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -159,7 +153,7 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the markers can take.",
-      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6\">\n  {TONES.map((tone) => (\n    <List marker=\"dot\" key={tone} tone={tone}>\n      <ListItem>First {tone} point</ListItem>\n      <ListItem>Second {tone} point</ListItem>\n    </List>\n  ))}\n</div>"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6\">\n  {LIST_TONES.map((tone) => (\n    <List marker=\"dot\" key={tone} tone={tone}>\n      <ListItem>First {tone} point</ListItem>\n      <ListItem>Second {tone} point</ListItem>\n    </List>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

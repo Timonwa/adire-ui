@@ -7,10 +7,12 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  FIELD_VARIANT_CLASSES,
   FOCUS_RING,
   TEXT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 import { useMergedRefs } from "@/lib/utils/refs";
@@ -30,6 +32,8 @@ import {
 
 /** A value of `size`: the options' padding and text, from `xs` to `3xl`. */
 export type ListboxSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type ListboxVariant = FieldVariant;
 
 /* The slots of each option's parts, which the shared list draws. */
 const OPTION_SLOTS: ListOptionSlots = {
@@ -92,6 +96,8 @@ export interface ListboxBaseProps extends Omit<
   disabled?: boolean;
   /** Sets the options' padding and text. */
   size?: ListboxSize;
+  /** How the list is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: ListboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
 }
@@ -138,6 +144,7 @@ export function Listbox(props: ListboxProps) {
     name,
     disabled = false,
     size = "md",
+    variant = "outline",
     maxHeight = "16rem",
     className,
     id,
@@ -280,6 +287,7 @@ export function Listbox(props: ListboxProps) {
         style={{ maxHeight, ...rest.style }}
         className={cn(
           "overflow-y-auto rounded-md border border-border-strong bg-field p-1",
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger",
           FOCUS_RING,
           TEXT_CLASSES[size],

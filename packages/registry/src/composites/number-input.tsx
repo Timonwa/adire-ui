@@ -16,11 +16,13 @@ import {
   formatNumberWithLocale,
   parseStringToNumber,
 } from "@/lib/utils/number";
-import type { Size } from "@/lib/utils/scales";
+import type { FieldVariant, Size } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, and the step buttons' with them. */
 export type NumberInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type NumberInputVariant = FieldVariant;
 
 /** The step buttons' accessible names. */
 export interface NumberInputLabels {
@@ -82,6 +84,8 @@ export interface NumberInputBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the step buttons' with them. */
   size?: NumberInputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: NumberInputVariant;
   /** Hides the step buttons, for a field changed by typing and the arrow keys alone. */
   hideStepButtons?: boolean;
   /** The step buttons' accessible names, merged over `DEFAULT_NUMBER_INPUT_LABELS`. */
@@ -140,6 +144,7 @@ export function NumberInput({
   locale,
   formatOptions,
   size = "md",
+  variant = "outline",
   hideStepButtons = false,
   labels,
   name,
@@ -245,6 +250,7 @@ export function NumberInput({
         inputMode="decimal"
         autoComplete="off"
         size={size}
+        variant={variant}
         disabled={disabled}
         readOnly={readOnly}
         value={draft ?? format(number)}

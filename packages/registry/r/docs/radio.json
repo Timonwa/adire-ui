@@ -53,11 +53,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -135,11 +131,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "RadioGroup's tone, or \"primary\"",
@@ -190,7 +182,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledDemo() {\n  const [plan, setPlan] = useState(\"morning\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <RadioGroup label=\"Workshop session\" value={plan} onValueChange={setPlan}>\n        <Radio value=\"morning\" label=\"Morning\" />\n        <Radio value=\"afternoon\" label=\"Afternoon\" />\n      </RadioGroup>\n      <output>Selected: {plan}</output>\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledDemo() {\n  const [plan, setPlan] = useState(\"morning\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <RadioGroup label=\"Workshop session\" value={plan} onValueChange={setPlan}>\n        <Radio value=\"morning\" label=\"Morning\" />\n        <Radio value=\"afternoon\" label=\"Afternoon\" />\n      </RadioGroup>\n      <output>Selected: {plan}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -226,7 +218,7 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone (each group pre-selected to show the dot color).",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <RadioGroup key={tone} tone={tone} label={tone}>\n      <Radio value=\"a\" label=\"Selected\" defaultChecked />\n      <Radio value=\"b\" label=\"Unselected\" />\n    </RadioGroup>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <RadioGroup key={tone} tone={tone} label={tone}>\n      <Radio value=\"a\" label=\"Selected\" defaultChecked />\n      <Radio value=\"b\" label=\"Unselected\" />\n    </RadioGroup>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

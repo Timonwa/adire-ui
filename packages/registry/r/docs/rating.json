@@ -65,22 +65,6 @@
           "description": "The name the rating submits under"
         },
         {
-          "name": "tone",
-          "type": "RatingTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"warning\"",
-          "description": "The color of a filled star"
-        },
-        {
           "name": "size",
           "type": "RatingSize",
           "values": [
@@ -114,7 +98,7 @@
       ]
     }
   ],
-  "setup": "import { Rating } from \"@/ui/composites/rating\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import { Rating } from \"@/ui/composites/rating\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -139,12 +123,6 @@
       "kind": "example",
       "description": "A review's average, read-only, filled to a fraction and named in words.",
       "code": "<Rating label=\"Average rating\" readOnly defaultValue={4.5} />"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Every tone on the filled stars.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Rating key={tone} label={`Rate the cloth, ${tone}`} tone={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

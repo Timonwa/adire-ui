@@ -11,8 +11,15 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
+/** The values of `tone`: the color the track fills with when the switch is on. `success` suits a setting whose "on" means good, such as a service that's running. */
+export const SWITCH_TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+] as const satisfies readonly Tone[];
 /** A value of `tone`: the color the track fills with when the switch is on. */
-export type SwitchTone = Tone;
+export type SwitchTone = (typeof SWITCH_TONES)[number];
 /** A value of `size`: the track, thumb, label and description sizes together, from `xs` to `3xl`. */
 export type SwitchSize = Size;
 
@@ -23,10 +30,6 @@ const TONES: Record<SwitchTone, string> = {
   secondary: "peer-checked:bg-secondary",
   neutral: "peer-checked:bg-neutral-tone",
   success: "peer-checked:bg-success",
-  /* The yellow can't hold the thumb at 3:1, so warning fills with its text color. */
-  warning: "peer-checked:bg-warning-text",
-  danger: "peer-checked:bg-danger",
-  info: "peer-checked:bg-info",
 };
 
 /* Thumb = track height − 4px; travel = track width − track height. */

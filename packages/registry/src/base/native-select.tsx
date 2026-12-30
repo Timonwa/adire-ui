@@ -4,11 +4,18 @@ import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import { FIELD_HEIGHT_CLASSES, type Size } from "@/lib/utils/scales";
+import {
+  FIELD_HEIGHT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
+  type Size,
+} from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type NativeSelectVariant = FieldVariant;
 
 /* Same height ladder as Input and Button — form rows sit flush. */
 const SIZES: Record<
@@ -87,6 +94,8 @@ export interface NativeSelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
   size?: NativeSelectSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: NativeSelectVariant;
   /** The options as data, in place of `<option>` children. Put an option group in the array to list its options under a heading. */
   options?: (NativeSelectOption | NativeSelectOptionGroup)[];
   /** An icon inside the field at its start, such as a flag. Add `aria-hidden` to it; the chosen option names the field's value. */
@@ -127,6 +136,7 @@ export function NativeSelect({
   placeholder,
   loading = false,
   size = "md",
+  variant = "outline",
   options,
   start,
   wrapperClassName,
@@ -174,7 +184,10 @@ export function NativeSelect({
           /* The icon inside the field at its start. */
           data-slot="native-select-start"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
+            variant === "soft" ? "text-muted" : "text-subtle",
+          )}
         >
           {start}
         </span>
@@ -223,6 +236,7 @@ export function NativeSelect({
           "w-full appearance-none pe-9",
           start && "ps-9",
           sizes.field,
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}

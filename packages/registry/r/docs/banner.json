@@ -6,6 +6,34 @@
       "description": "A site-wide notice bar at the top of the page, above the header, such as for a launch or a holiday closing. It renders a named `aside` holding a message and one action, or one link.",
       "props": [
         {
+          "name": "variant",
+          "type": "BannerVariant",
+          "values": [
+            "outline",
+            "soft",
+            "solid"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How strongly the bar is painted: a fill, a tint or a border"
+        },
+        {
+          "name": "tone",
+          "type": "BannerTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color family"
+        },
+        {
           "name": "open",
           "type": "boolean",
           "required": false,
@@ -52,36 +80,6 @@
           "description": "The message"
         },
         {
-          "name": "variant",
-          "type": "CardVariant",
-          "values": [
-            "solid",
-            "soft",
-            "outline",
-            "ghost",
-            "raised"
-          ],
-          "required": false,
-          "default": "\"soft\"",
-          "description": "How strongly the bar is painted: a fill, a tint or a border"
-        },
-        {
-          "name": "tone",
-          "type": "CardTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color family"
-        },
-        {
           "name": "size",
           "type": "CardSize",
           "values": [
@@ -96,6 +94,20 @@
           "required": false,
           "default": "\"md\"",
           "description": "The padding, text and icon size together"
+        },
+        {
+          "name": "elevation",
+          "type": "CardElevation",
+          "values": [
+            "1",
+            "2",
+            "none",
+            "3",
+            "4"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "The shadow, for a bar set inside the page"
         },
         {
           "name": "radius",
@@ -114,20 +126,6 @@
           "required": false,
           "default": "\"none\"",
           "description": "The corners; none meets the edges of the screen"
-        },
-        {
-          "name": "elevation",
-          "type": "CardElevation",
-          "values": [
-            "none",
-            "1",
-            "2",
-            "3",
-            "4"
-          ],
-          "required": false,
-          "default": "\"none\"",
-          "description": "The shadow, for a bar set inside the page"
         },
         {
           "name": "href",

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import { NativeSelect } from "@/ui/base/native-select";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/NativeSelect",
@@ -50,6 +50,11 @@ const meta = {
       control: "text",
       description:
         "The text of a disabled first option with an empty value, shown until the reader picks one",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

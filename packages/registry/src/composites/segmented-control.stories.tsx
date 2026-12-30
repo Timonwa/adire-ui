@@ -6,7 +6,7 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from "@/ui/composites/segmented-control";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 const SORTS: SegmentedControlOption[] = [
   { value: "newest", label: "Newest" },
@@ -97,11 +97,6 @@ const meta = {
       control: false,
       description:
         "The chosen value, when you keep it; pair it with `onValueChange`",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of the selected option's text",
     },
     size: {
       control: "select",
@@ -299,17 +294,6 @@ export const ManyOptions: Story = {
       label: v,
     })),
   },
-};
-
-/** The color of the selected segment's text. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
-        <SegmentedControl {...args} key={tone} tone={tone} label={tone} />
-      ))}
-    </div>
-  ),
 };
 
 /** Segment padding and text together. */

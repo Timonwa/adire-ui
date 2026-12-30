@@ -11,14 +11,11 @@ import {
   SegmentedControl,
   type SegmentedControlRadius,
   type SegmentedControlSize,
-  type SegmentedControlTone,
 } from "@/ui/composites/segmented-control";
 import { getNodeText } from "@/lib/utils/dom";
 
 /** The toggle's sizes: the size ladder, from `xs` to `3xl`. */
 export type ThemeModeToggleSize = SegmentedControlSize;
-/** The color of the selected option in the `segmented` variant. */
-export type ThemeModeToggleTone = SegmentedControlTone;
 /** The corner steps the toggle takes. */
 export type ThemeModeToggleRadius = SegmentedControlRadius;
 
@@ -138,8 +135,6 @@ export interface ThemeModeToggleBaseProps extends Omit<
   name?: string;
   /** Sets the height, padding, text size and icon size together. */
   size?: ThemeModeToggleSize;
-  /** `segmented` only: the color of the selected option. */
-  tone?: ThemeModeToggleTone;
   /** Unset, it takes the default of the button or segmented control it renders. */
   radius?: ThemeModeToggleRadius;
   /** `segmented` only: stretches the track to fill its container. */
@@ -204,7 +199,6 @@ export function ThemeModeToggle({
   labels,
   name,
   size = "sm",
-  tone = "primary",
   radius,
   fullWidth = false,
   disabled = false,
@@ -364,7 +358,6 @@ export function ThemeModeToggle({
         icon: ICONS[option],
       }))}
       size={size}
-      tone={tone}
       radius={radius}
       fullWidth={fullWidth}
       disabled={disabled}

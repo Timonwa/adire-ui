@@ -8,12 +8,12 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import {
   ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
+  type BrandTone,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the box when it's ticked, such as `primary` or `danger`. */
-export type CheckboxTone = Tone;
+/** A value of `tone`: the color of the box when it's ticked, `primary`, `secondary` or `neutral`. */
+export type CheckboxTone = BrandTone;
 /** A value of `size`: the box and its text together, from `xs` to `3xl`. */
 export type CheckboxSize = Size;
 

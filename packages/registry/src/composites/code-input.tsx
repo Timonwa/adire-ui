@@ -13,12 +13,16 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: each box's size and text, and the label's, from `xs` to `3xl`. */
 export type CodeInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type CodeInputVariant = FieldVariant;
 /** The values of `type`: which characters the boxes take. */
 export const CODE_INPUT_TYPES = ["numeric", "alphanumeric"] as const;
 /** A value of `type`: `numeric` for digits alone, `alphanumeric` for letters and digits. */
@@ -91,6 +95,8 @@ export interface CodeInputProps extends Omit<
   error?: ReactNode;
   /** Sets each box's size and text, and the label's. */
   size?: CodeInputSize;
+  /** How each box is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: CodeInputVariant;
   /** Turns off every box. */
   disabled?: boolean;
   /** Focuses the first box when the boxes first render, for a screen that asks for the code alone. */
@@ -119,6 +125,7 @@ export function CodeInput({
   description,
   error,
   size = "md",
+  variant = "outline",
   disabled = false,
   autoFocus = false,
   labels,
@@ -291,6 +298,7 @@ export function CodeInput({
               onPaste={(event) => handlePaste(index, event)}
               className={cn(
                 "px-0 text-center font-medium tabular-nums",
+                FIELD_VARIANT_CLASSES[variant],
                 "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
                 BOX_SIZES[size],
               )}

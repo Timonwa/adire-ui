@@ -5,7 +5,7 @@ import {
   SearchInput,
   type SearchInputProps,
 } from "@/ui/composites/search-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 /* Most stories hold the text, as an app filtering a list would; clearing reaches it through onChange. */
 function ControlledSearch(props: SearchInputProps & { initialValue?: string }) {
@@ -53,6 +53,11 @@ const meta = {
       control: "text",
       description:
         "An error message under the hint; sets `aria-invalid` and the danger border",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

@@ -9,8 +9,8 @@
           "name": "variant",
           "type": "CodeVariant",
           "values": [
-            "soft",
-            "plain"
+            "plain",
+            "soft"
           ],
           "required": false,
           "default": "\"soft\"",

@@ -26,31 +26,15 @@
           "name": "variant",
           "type": "CardVariant",
           "values": [
-            "solid",
-            "soft",
+            "plain",
             "outline",
-            "ghost",
+            "soft",
+            "solid",
             "raised"
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border, `raised` is an opaque raised surface and `ghost` has none"
-        },
-        {
-          "name": "tone",
-          "type": "CardTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"neutral\"",
-          "description": "The color family. With `soft`, `neutral` is your theme's card surface"
+          "description": "How the card is painted: `plain` has no surface, `outline` a border, `soft` your theme's card surface, `solid` your main color, and `raised` an opaque surface"
         },
         {
           "name": "size",
@@ -90,9 +74,9 @@
           "name": "elevation",
           "type": "CardElevation",
           "values": [
-            "none",
             "1",
             "2",
+            "none",
             "3",
             "4"
           ],
@@ -191,7 +175,7 @@
     },
     {
       "name": "CardDescription",
-      "description": "Text under the title, as a `<p>` in your theme's muted text color.",
+      "description": "Text under the title, as a `<p>` in your theme's muted text color, or the card's own on a `solid` card.",
       "props": [
         {
           "name": "children",
@@ -242,12 +226,12 @@
       ]
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport {\n  Card,\n  type CardAxes,\n  CardBody,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardImage,\n  CardTitle,\n  ELEVATION_STEPS,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst PHOTO =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"270\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2f3f6b\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"480\" height=\"270\" fill=\"url(#g)\"/><circle cx=\"150\" cy=\"120\" r=\"60\" fill=\"#e8dfec\" opacity=\"0.35\"/><circle cx=\"330\" cy=\"170\" r=\"90\" fill=\"#e8dfec\" opacity=\"0.2\"/></svg>`,\n  );\n\nconst axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({\n  variant,\n  tone,\n  size,\n  radius,\n  elevation,\n});",
+  "setup": "import type { ComponentProps } from \"react\";\nimport {\n  CARD_VARIANTS,\n  Card,\n  type CardAxes,\n  CardBody,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardImage,\n  CardTitle,\n  ELEVATION_STEPS,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PHOTO =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"270\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2f3f6b\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"480\" height=\"270\" fill=\"url(#g)\"/><circle cx=\"150\" cy=\"120\" r=\"60\" fill=\"#e8dfec\" opacity=\"0.35\"/><circle cx=\"330\" cy=\"170\" r=\"90\" fill=\"#e8dfec\" opacity=\"0.2\"/></svg>`,\n  );\n\nconst axes = ({ variant, size, radius, elevation }: CardAxes) => ({\n  variant,\n  size,\n  radius,\n  elevation,\n});",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A bare `<Card>`: `soft` and `neutral`, your theme's card surface.",
+      "description": "A bare `<Card>`: `soft`, your theme's card surface.",
       "code": "<Card>A plain card, holding whatever you put in it.</Card>"
     },
     {
@@ -263,10 +247,10 @@
       "code": "<Card href=\"/posts/typography\">\n  <CardTitle>Type at small sizes</CardTitle>\n  <CardDescription>\n    What changes below 14px, and which of the usual rules stop applying.\n  </CardDescription>\n</Card>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "Variants",
       "kind": "example",
-      "description": "Every variant in every tone. `soft` and `neutral` is your theme's card surface.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(9rem, 1fr))\",\n      }}\n    >\n      {TONES.map((tone) => (\n        <Card key={tone} variant={variant} tone={tone}>\n          {`${variant} · ${tone}`}\n        </Card>\n      ))}\n    </div>\n  ))}\n</div>"
+      "description": "The five looks. `soft` is your theme's card surface.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CARD_VARIANTS.map((variant) => (\n    <Card key={variant} variant={variant}>\n      {variant}\n    </Card>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
@@ -303,12 +287,6 @@
       "kind": "example",
       "description": "Sections keep their spacing at every size, because they bleed against a token.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"1rem\",\n        gridTemplateColumns: \"repeat(auto-fit, minmax(13rem, 1fr))\",\n      }}\n    >\n      {SIZES.map((size) => (\n        <Card {...axes(args)} key={size} size={size}>\n          <CardImage>\n            <Image src={PHOTO} alt=\"\" aspect=\"video\" radius=\"none\" />\n          </CardImage>\n          <CardHeader>\n            <CardTitle>Size {size}</CardTitle>\n          </CardHeader>\n          <CardFooter divided>\n            <Button size=\"xs\">Action</Button>\n          </CardFooter>\n        </Card>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "RaisedAndGhost",
-      "kind": "example",
-      "description": "`raised` is an opaque surface with a border, for a theme whose card surface lets the page show through; `ghost` has no surface.",
-      "code": "<div\n  style={{\n    display: \"grid\",\n    gap: \"0.75rem\",\n    gridTemplateColumns: \"1fr 1fr\",\n  }}\n>\n  <Card variant=\"raised\">raised</Card>\n  <Card variant=\"ghost\">ghost</Card>\n</div>"
     },
     {
       "name": "Horizontal",

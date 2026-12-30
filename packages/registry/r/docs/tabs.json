@@ -67,22 +67,6 @@
           "description": "Renders a panel's content only once its tab is first selected, then keeps it"
         },
         {
-          "name": "tone",
-          "type": "TabsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of the underline on the selected tab"
-        },
-        {
           "name": "size",
           "type": "TabsSize",
           "values": [
@@ -133,7 +117,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
+  "setup": "import { useState } from \"react\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
   "stories": [
     {
       "name": "Default",
@@ -182,12 +166,6 @@
       "kind": "example",
       "description": "The list stays pinned while long panels scroll under it.",
       "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Palette sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The color family of the selected tab and its indicator.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TONES.map((tone) => (\n    <Tabs items={ITEMS} key={tone} tone={tone} label={`${tone} tabs`} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

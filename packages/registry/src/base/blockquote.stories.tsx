@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { BLOCKQUOTE_TONES, Blockquote } from "@/ui/base/blockquote";
+import { BLOCKQUOTE_VARIANTS, Blockquote } from "@/ui/base/blockquote";
 
 const meta = {
   title: "Base/Display/Blockquote",
@@ -14,10 +14,11 @@ const meta = {
       control: "text",
       description: "Who said it, or where it's from, shown under the quote",
     },
-    tone: {
+    variant: {
       control: "inline-radio",
-      options: [...BLOCKQUOTE_TONES],
-      description: "The color of the line at the quote's start",
+      options: [...BLOCKQUOTE_VARIANTS],
+      description:
+        "How the quote is set apart: `line` draws a line at its start, and `soft` puts it in a tinted box",
     },
     wrapperClassName: {
       control: false,
@@ -36,17 +37,6 @@ export const Default: Story = {};
 /** With `attribution`, who said it shows under the quote, in a figure. */
 export const WithAttribution: Story = {
   args: { attribution: "Adeola Lawal, dyer at the night market" },
-};
-
-/** Each tone of the line at the quote's start. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {BLOCKQUOTE_TONES.map((tone) => (
-        <Blockquote {...args} key={tone} tone={tone} />
-      ))}
-    </div>
-  ),
 };
 
 /** The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote. */

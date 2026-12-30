@@ -7,7 +7,7 @@ import {
   ToggleGroup,
   type ToggleGroupOption,
 } from "@/ui/composites/toggle-group";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -88,11 +88,6 @@ const meta = {
       control: "boolean",
       description: "Shows each button as its icon alone",
     },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a pressed button",
-    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -163,22 +158,6 @@ export const Sizes: Story = {
           {...args}
           label={`Text style, ${size}`}
           size={size}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Every tone on the pressed button. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      {TONES.map((tone) => (
-        <ToggleGroup
-          key={tone}
-          {...args}
-          label={`Text style, ${tone}`}
-          tone={tone}
         />
       ))}
     </div>

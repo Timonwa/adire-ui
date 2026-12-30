@@ -12,14 +12,11 @@ import {
   TARGET_FLOOR,
   type Radius,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: each button's height, padding, text and icon size, from `xs` to `3xl`. */
 export type ToggleGroupSize = Size;
-/** A value of `tone`: the color of a pressed button. */
-export type ToggleGroupTone = Tone;
 /** A value of `radius`: each button's corners, from `none` to `full`. */
 export type ToggleGroupRadius = Radius;
 /** The values of `orientation`: the buttons in a row or a column. */
@@ -38,17 +35,6 @@ export interface ToggleGroupOption {
   /** Keeps the button in the group but stops the reader pressing it. */
   disabled?: boolean;
 }
-
-/* Local: the pressed fill and text in each tone, read from `aria-pressed`. */
-const PRESSED_TONES: Record<ToggleGroupTone, string> = {
-  primary: "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
-  secondary: "aria-pressed:bg-secondary-soft aria-pressed:text-secondary-text",
-  neutral: "aria-pressed:bg-neutral-soft aria-pressed:text-heading",
-  success: "aria-pressed:bg-success-soft aria-pressed:text-success-text",
-  warning: "aria-pressed:bg-warning-soft aria-pressed:text-warning-text",
-  danger: "aria-pressed:bg-danger-soft aria-pressed:text-danger-text",
-  info: "aria-pressed:bg-info-soft aria-pressed:text-info-text",
-};
 
 /* Icons follow the text size, as Button's do. An icon-only button is square. */
 const SIZES: Record<
@@ -125,8 +111,6 @@ export interface ToggleGroupProps extends Omit<
    * string label becomes the button's `title` tooltip. An option with no `icon` keeps its text.
    */
   hideOptionLabels?: boolean;
-  /** The color of a pressed button. */
-  tone?: ToggleGroupTone;
   /** Sets each button's height, padding, text and icon size together. */
   size?: ToggleGroupSize;
   /** Sets each button's corners. */
@@ -156,7 +140,6 @@ export function ToggleGroup({
   onValueChange,
   name,
   hideOptionLabels = false,
-  tone = "primary",
   size = "md",
   radius = "md",
   orientation = "horizontal",
@@ -274,13 +257,13 @@ export function ToggleGroup({
                 "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium text-nav-item transition-colors duration-fast",
                 "hover:bg-neutral-soft-hover hover:text-nav-item-hover",
                 PRESSED_MARK,
-                /* forced-colors drops the tone; borrow the system selection, and keep the
+                /* forced-colors drops the color; borrow the system selection, and keep the
                    ring a system color of its own. */
                 "aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
                 TARGET_FLOOR,
                 FOCUS_RING,
                 DISABLED,
-                PRESSED_TONES[tone],
+                "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
                 RADIUS_CLASSES[radius],
                 sizes.button,
                 iconOnly && cn("px-0", sizes.square),

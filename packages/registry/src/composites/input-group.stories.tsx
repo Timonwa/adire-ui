@@ -7,7 +7,7 @@ import {
   InputGroupText,
 } from "@/ui/composites/input-group";
 import type { SelectOption } from "@/ui/composites/select";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const CURRENCIES: SelectOption[] = [
   { value: "USD", label: "USD" },
@@ -43,6 +43,11 @@ const meta = {
       control: "text",
       description:
         "An error message under the hint; marks the input and a select inside invalid",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

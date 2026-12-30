@@ -16,11 +16,15 @@ import {
   FIELD_BUTTON_SIZE_FOR,
   FIELD_HEIGHT_CLASSES,
   FIELD_TEXT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type SearchInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type SearchInputVariant = FieldVariant;
 
 /* Lucide `search` and `x`. */
 const SEARCH_ICON = (
@@ -63,6 +67,8 @@ export interface SearchInputBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the clear button's size with them. */
   size?: SearchInputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: SearchInputVariant;
   /**
    * Marks results as on their way: the input sets `aria-busy` and a spinner shows at the
    * end, inside the clear button when there is one, which then ignores presses.
@@ -113,6 +119,7 @@ interface SearchControlProps extends Omit<
 /* The control on its own; Field wires the label and messages to it when there are any. */
 function SearchControl({
   size = "md",
+  variant = "outline",
   loading = false,
   onClear,
   onSubmit,
@@ -154,7 +161,10 @@ function SearchControl({
         aria-hidden="true"
         /* The magnifier icon inside the field at its start. */
         data-slot="search-input-icon"
-        className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+        className={cn(
+          "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
+          variant === "soft" ? "text-muted" : "text-subtle",
+        )}
       >
         {SEARCH_ICON}
       </span>
@@ -190,6 +200,7 @@ function SearchControl({
           (showClear || loading) && "pe-10",
           /* One clear control, ours — the browser's cancel button would be a second. */
           "[&::-webkit-search-cancel-button]:hidden",
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}

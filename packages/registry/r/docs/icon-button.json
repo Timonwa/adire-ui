@@ -15,10 +15,10 @@
           "name": "variant",
           "type": "IconButtonVariant",
           "values": [
+            "outline",
+            "soft",
             "solid",
             "surface",
-            "soft",
-            "outline",
             "ghost",
             "link"
           ],

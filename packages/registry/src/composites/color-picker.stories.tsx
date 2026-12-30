@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { ColorPicker } from "@/ui/composites/color-picker";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const DYES = [
   { color: "#1e3a8a", label: "Indigo" },
@@ -31,6 +31,11 @@ const meta = {
     description: { control: "text", description: "A hint under the fields" },
     error: { control: "text", description: "An error message under the hint" },
     name: { control: "text", description: "The name the color submits under" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],

@@ -64,22 +64,6 @@
           "description": "Shows each button as its icon alone"
         },
         {
-          "name": "tone",
-          "type": "ToggleGroupTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of a pressed button"
-        },
-        {
           "name": "size",
           "type": "ToggleGroupSize",
           "values": [
@@ -137,7 +121,7 @@
       ]
     }
   ],
-  "setup": "import {\n  ToggleGroup,\n  type ToggleGroupOption,\n} from \"@/ui/composites/toggle-group\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nconst ALIGNMENTS: ToggleGroupOption[] = [\n  {\n    value: \"start\",\n    label: \"Align start\",\n    icon: <Icon d=\"M4 6h16M4 12h10M4 18h14\" />,\n  },\n  {\n    value: \"center\",\n    label: \"Align center\",\n    icon: <Icon d=\"M4 6h16M7 12h10M5 18h14\" />,\n  },\n  {\n    value: \"end\",\n    label: \"Align end\",\n    icon: <Icon d=\"M4 6h16M10 12h10M6 18h14\" />,\n  },\n];\n\nconst STYLES: ToggleGroupOption[] = [\n  { value: \"bold\", label: \"Bold\" },\n  { value: \"italic\", label: \"Italic\" },\n  { value: \"underline\", label: \"Underline\" },\n];",
+  "setup": "import {\n  ToggleGroup,\n  type ToggleGroupOption,\n} from \"@/ui/composites/toggle-group\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nconst ALIGNMENTS: ToggleGroupOption[] = [\n  {\n    value: \"start\",\n    label: \"Align start\",\n    icon: <Icon d=\"M4 6h16M4 12h10M4 18h14\" />,\n  },\n  {\n    value: \"center\",\n    label: \"Align center\",\n    icon: <Icon d=\"M4 6h16M7 12h10M5 18h14\" />,\n  },\n  {\n    value: \"end\",\n    label: \"Align end\",\n    icon: <Icon d=\"M4 6h16M10 12h10M6 18h14\" />,\n  },\n];\n\nconst STYLES: ToggleGroupOption[] = [\n  { value: \"bold\", label: \"Bold\" },\n  { value: \"italic\", label: \"Italic\" },\n  { value: \"underline\", label: \"Underline\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -180,12 +164,6 @@
       "kind": "example",
       "description": "Every size, from `xs` to `3xl`.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <ToggleGroup\n      key={size}\n      options={STYLES}\n      label={`Text style, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Every tone on the pressed button.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ToggleGroup\n      key={tone}\n      options={STYLES}\n      label={`Text style, ${tone}`}\n      tone={tone}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithADisabledButton",

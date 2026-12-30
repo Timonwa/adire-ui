@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { PasswordInput } from "@/ui/composites/password-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Composites/Forms/PasswordInput",
@@ -27,6 +27,11 @@ const meta = {
       control: "text",
       description:
         "An error message under the hint; sets `aria-invalid` and the danger border",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

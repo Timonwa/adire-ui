@@ -103,11 +103,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -171,7 +167,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Slider, type SliderProps } from \"@/ui/composites/slider\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledSlider(props: Partial<SliderProps>) {\n  const [opacity, setOpacity] = useState(0.6);\n  return (\n    <Slider\n      label=\"Wax opacity\"\n      min={0}\n      max={1}\n      step={0.05}\n      {...props}\n      value={opacity}\n      onValueChange={setOpacity}\n      formatValue={(value) => `${Math.round(value * 100)}%`}\n    />\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Slider, type SliderProps } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSlider(props: Partial<SliderProps>) {\n  const [opacity, setOpacity] = useState(0.6);\n  return (\n    <Slider\n      label=\"Wax opacity\"\n      min={0}\n      max={1}\n      step={0.05}\n      {...props}\n      value={opacity}\n      onValueChange={setOpacity}\n      formatValue={(value) => `${Math.round(value * 100)}%`}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -195,7 +191,7 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone, each filling up to its thumb.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Slider key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <Slider key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

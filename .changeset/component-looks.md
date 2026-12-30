@@ -1,0 +1,13 @@
+---
+"adire-ui-registry": minor
+---
+
+Each component's looks and colors now come from what the component is. Blockquote takes `variant`, `line` or a tinted `soft` box, in place of `tone`. Mark has one highlight color and no `tone`. List's `tone` is `primary`, `neutral`, `success` or `danger`. Checkbox, CheckboxGroup and Radio take `primary`, `secondary` or `neutral`, Switch adds `success`, and Spinner takes `auto`, `primary` or `neutral`. ChoiceCard, ChoiceSwitch, Chip and ChipGroup have no `tone` and use your theme's main color. The shared list is `BRAND_TONES`, and `ACCENT_TONE_CLASSES` holds those three.
+
+Every form field takes `variant`: `outline`, as before, or `soft`, a tint with a line along the bottom. It's on Input, Textarea, NativeSelect, DateInput, TimeInput, PasswordInput, SearchInput, NumberInput, CodeInput, InputGroup, Select, Combobox, Listbox and ColorPicker. ColorInput is new: the browser's own color input, with a label, hint and error, and ColorPicker is built from it. Combobox no longer shows a second border in forced colors.
+
+Table and DataTable share one `variant`: `borderless`, `plain`, `outline` or `bordered`. DataTable's `borders` is gone, so `borders="all"` becomes `variant="bordered"` and `borders="none"` becomes `variant="borderless"`. Table takes every size from `xs` to `3xl`, on DataTable's steps, and `TABLE_SIZES` is gone.
+
+Card has no `tone`, its `ghost` variant is now `plain`, and `solid` uses your theme's main color. Banner keeps `solid`, `soft` and `outline` in every tone. Accordion's `variant` is `plain`, `outline` or `separated`, the default and the look it had. It has no `tone`, and one look covers every panel, so an entry in `items` takes no look of its own.
+
+Tabs, TabsNav, Breadcrumbs, SegmentedControl, ToggleGroup, ThemeModeToggle and Rating have no `tone`. Slider and RangeSlider take `primary`, `secondary` or `neutral`, and Stepper takes `primary` or `success`.

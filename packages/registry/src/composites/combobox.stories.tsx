@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Combobox, type ComboboxBaseProps } from "@/ui/composites/combobox";
 import type { SelectOption, SelectOptionGroup } from "@/lib/utils/scales";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const PATTERNS: SelectOption[] = [
   { value: "eleko", label: "Eleko" },
@@ -109,6 +109,11 @@ const meta = {
     error: { control: "text", description: "An error message under the hint" },
     name: { control: "text", description: "The name the value submits under" },
     disabled: { control: "boolean", description: "Turns the field off" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],

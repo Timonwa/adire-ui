@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { CHIP_VARIANTS, Chip } from "@/ui/base/chip";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Display/Chip",
@@ -32,13 +32,7 @@ const meta = {
     selected: {
       control: "boolean",
       description:
-        "Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`.",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description:
-        "The color family a selected chip shows. An unselected chip stays gray in every tone.",
+        "Shows the chip as pressed, with a check mark in your theme's main color, and sets `aria-pressed`.",
     },
     size: {
       control: "select",
@@ -79,22 +73,6 @@ export const Selected: Story = {
       canvas.getByRole("button", { name: "Filter", pressed: true }),
     ).toBeVisible();
   },
-};
-
-/** Every tone in its selected state, next to one quiet unselected chip. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      <Chip {...args} selected={false}>
-        unselected
-      </Chip>
-      {TONES.map((tone) => (
-        <Chip {...args} key={tone} tone={tone} selected>
-          {tone}
-        </Chip>
-      ))}
-    </div>
-  ),
 };
 
 /**
@@ -224,7 +202,7 @@ export const KeyboardToggles: Story = {
 /**
  * A selected chip differs from the rest by more than its pressed state: it shows a check
  * mark in every mode, its fill differs outside forced colors, and in forced colors,
- * which drops the tone, it takes the system's selection colors instead of the page's.
+ * which drops the fill, it takes the system's selection colors instead of the page's.
  */
 export const SelectedStandsApart: Story = {
   tags: ["behavior", "!autodocs"],

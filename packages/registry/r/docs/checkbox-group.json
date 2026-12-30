@@ -66,11 +66,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",

@@ -3,10 +3,11 @@ import { expect, within } from "storybook/test";
 import {
   LIST_MARKER_ALIGNS,
   LIST_MARKERS,
+  LIST_TONES,
   List,
   ListItem,
 } from "@/ui/base/list";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 function CheckIcon() {
   return (
@@ -54,7 +55,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...LIST_TONES],
       description: "The markers' color; a `ListItem` can set its own",
     },
     size: {
@@ -151,7 +152,7 @@ export const Tones: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6">
-      {TONES.map((tone) => (
+      {LIST_TONES.map((tone) => (
         <List {...args} key={tone} tone={tone}>
           <ListItem>First {tone} point</ListItem>
           <ListItem>Second {tone} point</ListItem>

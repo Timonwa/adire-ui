@@ -5,7 +5,7 @@ import {
   Breadcrumbs,
   type BreadcrumbEntry,
 } from "@/ui/composites/breadcrumbs";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const HomeIcon = () => (
   <svg
@@ -48,11 +48,6 @@ const meta = {
       control: "object",
       description:
         "The trail, from the top level down to the current page, which is the last entry",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of the current page's text",
     },
     size: {
       control: "select",
@@ -188,29 +183,6 @@ export const CollapsedKeepingMore: Story = {
  */
 export const SingleItem: Story = {
   args: { items: [{ label: "Dashboard" }] },
-};
-
-/**
- * The current page's color. The links keep the navigation text color in every tone.
- */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
-        <Breadcrumbs
-          {...args}
-          key={tone}
-          tone={tone}
-          label={`Breadcrumb ${tone}`}
-          items={[
-            { label: tone, href: "/" },
-            { label: "Section", href: "/section" },
-            { label: "Current" },
-          ]}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /**

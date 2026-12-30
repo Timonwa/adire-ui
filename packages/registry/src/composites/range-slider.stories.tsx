@@ -6,7 +6,7 @@ import {
   type RangeSliderProps,
   type RangeSliderValue,
 } from "@/ui/composites/range-slider";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 function ControlledRange(
   props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },
@@ -85,7 +85,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description:
         "The color of the span between the thumbs, and the thumbs' rings",
     },
@@ -226,7 +226,7 @@ export const Tones: Story = {
   args: { hideFields: true },
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      {TONES.map((tone) => (
+      {BRAND_TONES.map((tone) => (
         <ControlledRange
           {...args}
           key={tone}

@@ -46,6 +46,15 @@ export const TONES = [
 /** A tone family. `success`, `warning`, `danger` and `info` mark a status; the others are for decoration. */
 export type Tone = (typeof TONES)[number];
 
+/** The tones with no status meaning, for a control where color is only style, such as a Checkbox or a Slider. */
+export const BRAND_TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+] as const satisfies readonly Tone[];
+/** A tone with no status meaning: `primary`, `secondary` or `neutral`. */
+export type BrandTone = (typeof BRAND_TONES)[number];
+
 /**
  * The fixed decorative palette (`--color-tint-*`), for a color that means nothing but
  * "this one, not that one", such as a label, a folder or a calendar. Kept apart from
@@ -227,6 +236,16 @@ export const TEXT_DENSE_CLASSES: Record<Size, string> = {
   "3xl": "text-xl",
 };
 
+/** How a table draws its lines, for the `variant` of Table and DataTable, from no lines to every cell. */
+export const TABLE_VARIANTS = [
+  "borderless",
+  "plain",
+  "outline",
+  "bordered",
+] as const;
+/** A table's `variant`: `borderless` draws no lines, `plain` a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
+export type TableVariant = (typeof TABLE_VARIANTS)[number];
+
 /**
  * The height of a form control at each size step. Input, NativeSelect and Select all
  * read it, so they line up in one row, and a height changed here keeps the row matching.
@@ -240,6 +259,28 @@ export const FIELD_HEIGHT_CLASSES: Record<Size, string> = {
   xl: "h-12 py-0",
   "2xl": "h-14 py-0",
   "3xl": "h-16 py-0",
+};
+
+/** How a form field is painted, for every field's `variant`: `outline`, then `soft`. */
+export const FIELD_VARIANTS = ["outline", "soft"] as const;
+/** A field's `variant`: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+export type FieldVariant = (typeof FIELD_VARIANTS)[number];
+
+/* The bottom line stays because the tint alone is too faint to show where the field is
+   (1.4.11). Focus and an error bring the whole border back. */
+/**
+ * The classes for each field `variant`, on a native control. `outline` is empty, since
+ * the forms stylesheet draws it.
+ */
+export const FIELD_VARIANT_CLASSES: Record<FieldVariant, string> = {
+  outline: "",
+  soft: "rounded-b-none bg-neutral-soft placeholder:text-muted not-focus:not-aria-invalid:border-x-transparent not-focus:not-aria-invalid:border-t-transparent [&[readonly]]:bg-bg-subtle",
+};
+
+/** The same two looks for a frame that holds a bare control, such as InputGroup's, read from the control inside it. */
+export const FIELD_FRAME_VARIANT_CLASSES: Record<FieldVariant, string> = {
+  outline: "",
+  soft: "rounded-b-none bg-neutral-soft [&_input]:placeholder:text-muted not-focus-within:not-has-aria-invalid:border-x-transparent not-focus-within:not-has-aria-invalid:border-t-transparent",
 };
 
 /** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputGroup. */
@@ -495,7 +536,7 @@ export const MESSAGE_TONE_CLASSES: Record<
 
 /**
  * The classes for each `variant` and `tone`, for something the tone sits behind, such
- * as a card. The content keeps the body color in every tone but a `soft` status tone,
+ * as a banner. The content keeps the body color in every tone but a `soft` status tone,
  * because it's yours; `outline` fills with the surface, and `neutral` uses the card tokens.
  */
 export const SURFACE_TONE_CLASSES: Record<
@@ -559,14 +600,10 @@ export const SLIDER_SIZE_CLASSES: Record<Size, string> = {
  * The tone handed to a native control through `accent-color`, which is how a real
  * checkbox or radio is colored without redrawing it.
  */
-export const ACCENT_TONE_CLASSES: Record<Tone, string> = {
+export const ACCENT_TONE_CLASSES: Record<BrandTone, string> = {
   primary: "accent-accent",
   secondary: "accent-secondary",
   neutral: "accent-neutral-tone",
-  success: "accent-success",
-  warning: "accent-warning",
-  danger: "accent-danger",
-  info: "accent-info",
 };
 
 /** The kinds of link: `plain` adds no classes, and `underline` is for a link in running text. */

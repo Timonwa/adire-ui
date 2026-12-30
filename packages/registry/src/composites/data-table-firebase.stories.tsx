@@ -16,8 +16,7 @@ import {
 } from "@/ui/composites/data-table-firebase";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { DATA_TABLE_VARIANTS } from "@/ui/composites/data-table-firebase";
-import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from "@/lib/utils/scales";
 import {
   getFilterValues,
   useListControls,
@@ -249,12 +248,6 @@ const meta = {
       control: "text",
       description: "Classes for the <table> alone",
     },
-    borders: {
-      control: "inline-radio",
-      options: ["none", "rows", "all"],
-      description:
-        "Which rules the table draws: none, between rows or around every cell",
-    },
     radius: {
       control: "select",
       options: [...TABLE_RADII],
@@ -279,9 +272,9 @@ const meta = {
     },
     variant: {
       control: "inline-radio",
-      options: [...DATA_TABLE_VARIANTS],
+      options: [...TABLE_VARIANTS],
       description:
-        "Frames the table and fills its header, or draws only its rules",
+        "Which lines the table draws, from none to one around every cell",
     },
     onRowAction: {
       control: false,
@@ -754,18 +747,18 @@ export const Striped: Story = {
   args: { striped: true },
 };
 
-/** How much rule the table draws: none, between rows, or a full grid. */
-export const Borders: Story = {
+/** The four looks, from no lines to one around every cell. */
+export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      {(["none", "rows", "all"] as const).map((borders) => (
-        <div key={borders} style={{ display: "grid", gap: "0.375rem" }}>
-          <p className="font-semibold text-muted">borders={borders}</p>
+      {TABLE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">variant={variant}</p>
           <PaletteTable
             {...args}
-            borders={borders}
+            variant={variant}
             rows={PALETTES.slice(0, 3)}
-            caption={`Recent palettes with ${borders} borders`}
+            caption={`Recent palettes as ${variant}`}
           />
         </div>
       ))}
@@ -774,7 +767,7 @@ export const Borders: Story = {
 };
 
 /**
- * The outer edge, at each step. Shown with borders="all", where the rounding is easiest
+ * The outer edge, at each step. Shown with variant="bordered", where the rounding is easiest
  * to read; the theme decides what every step is worth, so a square theme stays square.
  */
 export const Radii: Story = {
@@ -786,7 +779,7 @@ export const Radii: Story = {
           <PaletteTable
             {...args}
             radius={radius}
-            borders="all"
+            variant="bordered"
             rows={PALETTES.slice(0, 2)}
             caption={`Recent palettes at ${radius}`}
           />
@@ -836,7 +829,7 @@ export const FilledHeaderAndFooter: Story = {
     headerFilled: true,
     footerFilled: true,
     striped: true,
-    borders: "all",
+    variant: "bordered",
     columns: COLUMNS.map((column) =>
       column.id === "name"
         ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
@@ -878,7 +871,7 @@ export const Sizes: Story = {
  * the rows it was given, so two rows a page needs one prop.
  */
 export const Paginated: Story = {
-  args: { defaultPageSize: 2, borders: "all", headerFilled: true },
+  args: { defaultPageSize: 2, variant: "bordered", headerFilled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -1002,7 +995,7 @@ export const ServerPagedByCursor: Story = {
  * replaced. Loading is for the first fetch, when there is nothing to keep.
  */
 export const Busy: Story = {
-  args: { busy: true, defaultPageSize: 2, borders: "all" },
+  args: { busy: true, defaultPageSize: 2, variant: "bordered" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* The rows are still there — that is the whole point. */
@@ -1023,7 +1016,7 @@ export const Busy: Story = {
 export const FixedColumnWidths: Story = {
   args: {
     defaultPageSize: 2,
-    borders: "all",
+    variant: "bordered",
     columns: COLUMNS.map((column) =>
       column.id === "author"
         ? { ...column, width: "18rem" }
@@ -1059,7 +1052,7 @@ export const NarrowerThanItsColumns: Story = {
   ],
   args: {
     defaultPageSize: 3,
-    borders: "all",
+    variant: "bordered",
     columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
   },
   play: async ({ canvasElement }) => {

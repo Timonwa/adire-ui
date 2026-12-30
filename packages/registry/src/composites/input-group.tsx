@@ -5,17 +5,21 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
+  FIELD_FRAME_VARIANT_CLASSES,
   FIELD_HEIGHT_CLASSES,
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   FIELD_TEXT_CLASSES,
   FOCUS_RING_INSET,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 import { Select, type SelectProps } from "@/ui/composites/select";
 
 /** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
 export type InputGroupSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type InputGroupVariant = FieldVariant;
 
 /* Padding for a text addon and for the select, on the same ladder as the input's. */
 const ADDON_PADDING: Record<InputGroupSize, { text: string; select: string }> =
@@ -59,6 +63,8 @@ export interface InputGroupBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the frame's height and the text size together, on the same steps as Input. */
   size?: InputGroupSize;
+  /** How the frame is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: InputGroupVariant;
   /** What sits before the input, inside the frame: text through `InputGroupText`, an `InputGroupSelect`, a Button or an IconButton. */
   start?: ReactNode;
   /** What sits after the input, inside the frame, taking the same parts as `start`. */
@@ -97,6 +103,7 @@ export function InputGroup({
   description,
   error,
   size = "md",
+  variant = "outline",
   start,
   end,
   attached = false,
@@ -136,6 +143,7 @@ export function InputGroup({
         className={cn(
           "flex w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-field transition-colors",
           "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
+          FIELD_FRAME_VARIANT_CLASSES[variant],
           /* From the attribute, so a form library that sets only aria-invalid gets the look. */
           "has-aria-invalid:border-danger has-aria-invalid:focus-within:border-danger has-aria-invalid:focus-within:ring-danger-soft",
           /* On the frame, not the wrapper, so a group with no label dims too. */
@@ -254,10 +262,10 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
   );
 }
 
-/** InputGroupSelect's props: Select's, except the size, description and error, which come from the InputGroup around it. */
+/** InputGroupSelect's props: Select's, except the size, variant, description and error, which come from the InputGroup around it. */
 export type InputGroupSelectProps = Omit<
   SelectProps,
-  "size" | "label" | "description" | "error"
+  "size" | "variant" | "label" | "description" | "error"
 > & {
   /** The select's accessible name, such as "Currency". The group's visible label names only the input. */
   "aria-label": string;

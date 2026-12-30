@@ -84,11 +84,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -164,8 +160,8 @@
           "name": "variant",
           "type": "FieldsetVariant",
           "values": [
-            "outline",
-            "plain"
+            "plain",
+            "outline"
           ],
           "required": false,
           "default": "\"plain\"",
@@ -212,7 +208,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Swatches\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
+  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Swatches\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
   "stories": [
     {
       "name": "Default",
@@ -248,7 +244,7 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the fill and thumbs can take.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TONES.map((tone) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      hideFields\n      key={tone}\n      tone={tone}\n      label={`Swatches (${tone})`}\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      hideFields\n      key={tone}\n      tone={tone}\n      label={`Swatches (${tone})`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

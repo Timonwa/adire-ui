@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHIP_VARIANTS } from "@/ui/base/chip";
 import { ChipGroup, type ChipGroupOption } from "@/ui/base/chip-group";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 const PATTERNS: ChipGroupOption[] = [
   { value: "eleko", label: "Eleko" },
@@ -52,11 +52,6 @@ const meta = {
       control: "inline-radio",
       options: [...CHIP_VARIANTS],
       description: "How a chip looks while it isn't pressed",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a pressed chip",
     },
     size: {
       control: "select",

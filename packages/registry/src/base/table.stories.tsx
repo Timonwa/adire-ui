@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
-  TABLE_SIZES,
   Table,
   TableBody,
   TableCaption,
@@ -11,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/base/table";
+import { SIZES, TABLE_VARIANTS } from "@/lib/utils/scales";
 
 const PRICES = [
   { cloth: "Indigo wax", dyer: "Adeola Lawal", price: "$40" },
@@ -23,10 +23,15 @@ const meta = {
   title: "Base/Display/Table",
   component: Table,
   argTypes: {
-    size: {
+    variant: {
       control: "inline-radio",
-      options: [...TABLE_SIZES],
-      description: "How much room each cell has",
+      options: [...TABLE_VARIANTS],
+      description: "Which lines the table draws",
+    },
+    size: {
+      control: "select",
+      options: [...SIZES],
+      description: "Every cell's padding and text size together",
     },
     striped: { control: "boolean", description: "Shades every other body row" },
     regionLabel: {
@@ -114,7 +119,7 @@ export const Striped: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      {TABLE_SIZES.map((size) => (
+      {SIZES.map((size) => (
         <Table {...args} key={size} size={size}>
           <TableCaption>Size {size}</TableCaption>
           <TableHeader>

@@ -5,7 +5,12 @@ import { cn } from "@/lib/utils/cn";
 import { keepFocusNearby } from "@/lib/utils/focus";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
-import { TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
+import {
+  SURFACE_TONE_CLASSES,
+  TEXT_DENSE_CLASSES,
+  type PassiveVariant,
+  type Tone,
+} from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/composites/card";
 import { CloseButton } from "@/ui/base/close-button";
 
@@ -22,8 +27,17 @@ const SIZES: Record<
   "3xl": { icon: "size-7", dismiss: "lg" },
 };
 
-/** The props every Banner takes, whether it links or not: Card's `variant`, `tone`, `size`, `radius` and `elevation`, plus its own. */
-export interface BannerOwnProps extends CardAxes {
+/** A value of `variant`: how the bar is painted, `solid`, `soft` or `outline`. */
+export type BannerVariant = PassiveVariant;
+/** A value of `tone`: the color family, such as `primary` or `warning`. */
+export type BannerTone = Tone;
+
+/** The props every Banner takes, whether it links or not: its look, Card's `size`, `radius` and `elevation`, and its own. */
+export interface BannerOwnProps extends Omit<CardAxes, "variant"> {
+  /** How the bar is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
+  variant?: BannerVariant;
+  /** The color family. A status tone, such as `warning`, needs an icon or words that say it too. */
+  tone?: BannerTone;
   /** Whether the bar renders at all, for a bar you control. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
   open?: boolean;
   /**
@@ -120,7 +134,11 @@ export function Banner({
   /* Never inside the linking bar, where it would be a control in a link (4.1.2). */
   const showClose = dismissible && href === undefined;
 
-  const shell = cn(TEXT_DENSE_CLASSES[size], className);
+  const shell = cn(
+    SURFACE_TONE_CLASSES[variant][tone],
+    TEXT_DENSE_CLASSES[size],
+    className,
+  );
 
   const content = (
     /* Links take the bar's own text color, so they meet its contrast too. */
@@ -165,7 +183,8 @@ export function Banner({
     </div>
   );
 
-  const axes = { variant, tone, size, radius, elevation };
+  /* A plain Card, because the bar paints itself. */
+  const axes = { variant: "plain", size, radius, elevation } as const;
   /* A linking bar is an anchor, so the whole strip is one tab stop; otherwise it
 	   is an aside and only the action inside is focusable. The link is named by its
 	   visible text, not `label`, so speech input can say what it shows. */

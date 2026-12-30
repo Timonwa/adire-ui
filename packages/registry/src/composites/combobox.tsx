@@ -10,12 +10,14 @@ import { useDismiss } from "@/lib/utils/dismiss";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
+  FIELD_FRAME_VARIANT_CLASSES,
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   PANEL,
   TEXT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
@@ -32,6 +34,8 @@ import {
 
 /** A value of `size`: the field's height and text, and the options', from `xs` to `3xl`. */
 export type ComboboxSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type ComboboxVariant = FieldVariant;
 
 /** The words Combobox shows and reads, so they can be in your app's language. */
 export interface ComboboxLabels {
@@ -148,6 +152,8 @@ export interface ComboboxBaseProps extends Omit<
   name?: string;
   /** Sets the field's height and text, and the options', on the same steps as Input. */
   size?: ComboboxSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: ComboboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
   /** The words Combobox shows and reads, merged over `DEFAULT_COMBOBOX_LABELS`. */
@@ -215,6 +221,7 @@ export function Combobox(props: ComboboxProps) {
     error,
     name,
     size = "md",
+    variant = "outline",
     maxHeight = "16rem",
     labels,
     disabled,
@@ -485,6 +492,7 @@ export function Combobox(props: ComboboxProps) {
         className={cn(
           "relative flex w-full flex-wrap items-center gap-1 rounded-md border border-border-strong bg-field ps-2 pe-9 transition-colors",
           "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
+          FIELD_FRAME_VARIANT_CLASSES[variant],
           "has-aria-invalid:border-danger has-aria-invalid:focus-within:ring-danger-soft",
           multiple && chosen.length > 0 && "py-1",
           disabled && "opacity-70",
@@ -554,7 +562,7 @@ export function Combobox(props: ComboboxProps) {
           }}
           className={cn(
             /* The frame draws the border and ring, so the input drops the field look. */
-            "min-w-16 flex-1 border-0 bg-transparent px-1 py-0 shadow-none outline-hidden focus:border-0 focus:shadow-none focus:ring-0",
+            "min-w-16 flex-1 border-0 bg-transparent px-1 py-0 shadow-none focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
             TEXT_CLASSES[size],
             className,
           )}

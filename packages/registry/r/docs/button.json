@@ -65,10 +65,10 @@
           "name": "variant",
           "type": "ButtonVariant",
           "values": [
+            "outline",
+            "soft",
             "solid",
             "surface",
-            "soft",
-            "outline",
             "ghost",
             "link"
           ],

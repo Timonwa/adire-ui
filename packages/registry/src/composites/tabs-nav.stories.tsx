@@ -7,7 +7,7 @@ import {
   TabsNav,
   type TabsNavItem,
 } from "@/ui/composites/tabs-nav";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
   { value: "overview", label: "Overview", href: "/palettes/indigo-wax" },
@@ -72,11 +72,6 @@ const meta = {
     linkAs: {
       control: false,
       description: "Replaces the router link for every link in the row",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of the underline on the current page's link",
     },
     size: {
       control: "select",
@@ -153,17 +148,6 @@ export const Vertical: Story = {
 /** The links share the container's width evenly. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
-};
-
-/** The color family of the current link and its indicator. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {TONES.map((tone) => (
-        <TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />
-      ))}
-    </div>
-  ),
 };
 
 /** Link padding and text together. */

@@ -1,15 +1,8 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import {
-  FOCUS_RING_PEER,
-  type Radius,
-  type Size,
-  type Tone,
-} from "@/lib/utils/scales";
+import { FOCUS_RING_PEER, type Radius, type Size } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected option's text. */
-export type SegmentedControlTone = Tone;
 /** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
 /** A value of `radius`: the corners of the track, from `none` to `full`. */
@@ -22,18 +15,6 @@ export const SEGMENTED_CONTROL_ORIENTATIONS = [
 /** A value of `orientation`: `horizontal` for a row, `vertical` for a column. */
 export type SegmentedControlOrientation =
   (typeof SEGMENTED_CONTROL_ORIENTATIONS)[number];
-
-/* Local: peer-checked: variants again. The selected segment sits raised on the track,
-   and the tone colors its text. */
-const TONES: Record<SegmentedControlTone, string> = {
-  primary: "peer-checked:text-accent-text",
-  secondary: "peer-checked:text-secondary-text",
-  neutral: "peer-checked:text-heading",
-  success: "peer-checked:text-success-text",
-  warning: "peer-checked:text-warning-text",
-  danger: "peer-checked:text-danger-text",
-  info: "peer-checked:text-info-text",
-};
 
 const SIZES: Record<
   SegmentedControlSize,
@@ -145,8 +126,6 @@ export interface SegmentedControlProps extends Omit<
   value?: string;
   /** Called with the option's `value` when the reader chooses one. */
   onValueChange?: (value: string) => void;
-  /** The color of the selected option's text. */
-  tone?: SegmentedControlTone;
   /** Sets each option's height, padding, text size and icon size together. */
   size?: SegmentedControlSize;
   /** Sets the track's corners. The selected option's corners sit one step tighter, so the two curves nest. */
@@ -178,7 +157,6 @@ export function SegmentedControl({
   defaultValue,
   value,
   onValueChange,
-  tone = "primary",
   size = "md",
   radius = "md",
   fullWidth = false,
@@ -300,10 +278,10 @@ export function SegmentedControl({
                   /* Unselected only: hovering the selected segment would imply it
 									   can be activated again. */
                   "peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
-                  "peer-checked:bg-surface-raised peer-checked:shadow-1",
+                  "peer-checked:bg-surface-raised peer-checked:text-accent-text peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
                   FOCUS_RING_PEER,
-                  /* forced-colors drops the tone; borrow the system selection. Without
+                  /* forced-colors drops the color; borrow the system selection. Without
                      forced-color-adjust: none the browser paints a Canvas backplate
                      behind the HighlightText words, and they vanish; the ring then needs
                      a system color of its own. */
@@ -315,7 +293,6 @@ export function SegmentedControl({
                     !option.disabled &&
                     !readOnly &&
                     "cursor-pointer",
-                  TONES[tone],
                   radii.segment,
                   sizes.segment,
                   sizes.icon,

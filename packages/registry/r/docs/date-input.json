@@ -51,6 +51,16 @@
           "description": "The field's height, padding and text size"
         },
         {
+          "name": "variant",
+          "type": "DateInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "start",
           "type": "ReactNode",
           "required": false,
@@ -81,6 +91,17 @@
           "description": "Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`."
         },
         {
+          "name": "loadingPlacement",
+          "type": "InputLoadingPlacement",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "default": "\"end\"",
+          "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -91,17 +112,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "An error message under the hint"
-        },
-        {
-          "name": "loadingPlacement",
-          "type": "InputLoadingPlacement",
-          "values": [
-            "start",
-            "end"
-          ],
-          "required": false,
-          "default": "\"end\"",
-          "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
         },
         {
           "name": "wrapperClassName",

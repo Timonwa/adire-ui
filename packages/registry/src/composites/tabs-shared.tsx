@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING_INSET, type Size, type Tone } from "@/lib/utils/scales";
+import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected tab's underline, such as `primary` or `danger`. */
-export type TabsTone = Tone;
 /** A value of `size`: each tab's padding, text and icon size together, from `xs` to `3xl`. */
 export type TabsSize = Size;
 /** The values of `orientation`: the tabs in a row or in a column. */
@@ -20,19 +18,6 @@ export type TabsVariant = (typeof TABS_VARIANTS)[number];
 const OVERFLOW_FADE =
   "[mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)]";
 
-/* The selected tab's text stays the heading color in every tone; the tone colors the
-   underline, so a row of tabs never competes with the page's accent. */
-const INDICATORS: Record<TabsTone, string> = {
-  primary: "border-accent",
-  secondary: "border-secondary",
-  neutral: "border-border-strong",
-  success: "border-success",
-  /* The yellow underline can't reach 3:1 on the page, so it takes the text color. */
-  warning: "border-warning-text",
-  danger: "border-danger",
-  info: "border-info",
-};
-
 /** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
 export const TAB_SIZE_CLASSES: Record<
   TabsSize,
@@ -47,10 +32,8 @@ export const TAB_SIZE_CLASSES: Record<
   "3xl": { tab: "px-6 py-4 text-xl", icon: "[&_svg]:size-7", panel: "pt-6" },
 };
 
-/** The look Tabs and TabsNav share: tone, size, orientation and full width. */
+/** The look Tabs and TabsNav share: size, orientation and full width. */
 export interface TabsAxes {
-  /** The color of the underline on the selected tab. Its text keeps the heading color in every tone. */
-  tone?: TabsTone;
   /** Sets each tab's padding, text size and icon size together. */
   size?: TabsSize;
   /** Lays the tabs out in a row, or in a column for a sidebar. */
@@ -101,7 +84,6 @@ export function getTabListClasses({
  */
 export function getTabClasses({
   selected,
-  tone = "primary",
   size = "md",
   orientation = "horizontal",
   fullWidth = false,
@@ -138,13 +120,13 @@ export function getTabClasses({
       ? "-me-px rounded-s-md border-e-2 text-start"
       : "-mb-px rounded-t-md border-b-2",
     selected
-      ? cn("font-medium text-heading", INDICATORS[tone])
+      ? "border-accent font-medium text-heading"
       : cn(
           "border-transparent font-medium text-nav-item",
           /* :hover still matches a disabled tab, which would then look clickable. */
           "hover:not-disabled:not-aria-disabled:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
         ),
-    /* forced-colors drops the tone, so the selection needs a non-color cue. */
+    /* forced-colors drops the underline's color, so the selection needs a non-color cue. */
     selected && "forced-colors:underline",
     fullWidth && !vertical && "flex-1",
     !vertical && "shrink-0",

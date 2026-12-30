@@ -10,12 +10,7 @@
           "type": "SpinnerTone",
           "values": [
             "primary",
-            "secondary",
             "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info",
             "auto"
           ],
           "required": false,
@@ -118,7 +113,7 @@
       ]
     }
   ],
-  "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_THICKNESSES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_THICKNESSES,\n  SPINNER_TONES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -147,8 +142,8 @@
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Every tone, plus `auto` taking its color from a colored parent.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {TONES.map((tone) => (\n    <Spinner key={tone} tone={tone} />\n  ))}\n  <span style={{ color: \"var(--color-accent-strong)\" }}>\n    <Spinner tone=\"auto\" />\n  </span>\n</div>"
+      "description": "Every tone; `auto` takes the surrounding text color.",
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  {SPINNER_TONES.map((tone) => (\n    <Spinner key={tone} tone={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

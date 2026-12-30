@@ -7,12 +7,16 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   FIELD_HEIGHT_CLASSES,
   FIELD_TEXT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type InputVariant = FieldVariant;
 
 /** The values of `loadingPlacement`: the side of the field the spinner shows on. */
 export const INPUT_LOADING_PLACEMENTS = ["end", "start"] as const;
@@ -78,6 +82,8 @@ export interface InputBaseProps extends Omit<
   showCount?: boolean;
   /** Sets the height, padding and text size together, matching Button's heights at the same step. */
   size?: InputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: InputVariant;
   /** Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`. */
   loading?: boolean;
   /**
@@ -120,6 +126,7 @@ export function Input({
   start,
   end,
   size = "md",
+  variant = "outline",
   showCount = false,
   loading = false,
   loadingPlacement = "end",
@@ -143,6 +150,8 @@ export function Input({
   const endId = `${inputId}-end`;
   const sizes = SIZES[size];
   const hasHelper = Boolean(errorText || description);
+  /* The subtle gray is too light to read on the soft tint. */
+  const hintColor = variant === "soft" ? "text-muted" : "text-subtle";
   const spinner = <Spinner className="size-[1em]" />;
   const startContent =
     loading && loadingPlacement === "start" ? spinner : start;
@@ -183,7 +192,10 @@ export function Input({
           data-slot="input-start"
           id={startId}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
+            hintColor,
+          )}
         >
           {startContent}
         </span>
@@ -206,6 +218,7 @@ export function Input({
           sizes.field,
           startContent && "ps-9",
           endContent && "pe-9",
+          FIELD_VARIANT_CLASSES[variant],
           /* aria-invalid styling, not error-prop styling — form libraries that
 					   only set the attribute get the same treatment. */
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
@@ -219,7 +232,10 @@ export function Input({
           data-slot="input-end"
           id={endId}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 end-3 flex items-center [&_svg]:size-[1.1em]",
+            hintColor,
+          )}
         >
           {endContent}
         </span>

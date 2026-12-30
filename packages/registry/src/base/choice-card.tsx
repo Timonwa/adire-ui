@@ -3,38 +3,22 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  ACCENT_TONE_CLASSES,
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   FOCUS_RING_PEER,
   RADIUS_CLASSES,
   type Radius,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 
 /** The values of `type`: the native input inside the card. */
 export const CHOICE_CARD_TYPES = ["checkbox", "radio"] as const;
 /** A value of `type`: `checkbox` for one of any number, `radio` for one of a set that shares a `name`. */
 export type ChoiceCardType = (typeof CHOICE_CARD_TYPES)[number];
-/** A value of `tone`: the color of a chosen card's border and its box. */
-export type ChoiceCardTone = Tone;
 /** A value of `size`: the card's padding and text, from `xs` to `3xl`. */
 export type ChoiceCardSize = Size;
 /** A value of `radius`: the card's corners. */
 export type ChoiceCardRadius = Radius;
-
-/* Local: a chosen card's border, thickened by a ring of the same color, read from the
-   input inside through :has, so a server-rendered card needs no state. */
-const CHOSEN_TONES: Record<ChoiceCardTone, string> = {
-  primary: "has-checked:border-accent has-checked:ring-accent",
-  secondary: "has-checked:border-secondary has-checked:ring-secondary",
-  neutral: "has-checked:border-border-strong has-checked:ring-border-strong",
-  success: "has-checked:border-success has-checked:ring-success",
-  warning: "has-checked:border-warning-border has-checked:ring-warning-border",
-  danger: "has-checked:border-danger has-checked:ring-danger",
-  info: "has-checked:border-info has-checked:ring-info",
-};
 
 const PADDING: Record<ChoiceCardSize, string> = {
   xs: "gap-2 p-2",
@@ -73,8 +57,6 @@ export interface ChoiceCardProps extends Omit<
    * @default "checkbox"
    */
   type?: ChoiceCardType;
-  /** The color of a chosen card's border and its box. */
-  tone?: ChoiceCardTone;
   /** Sets the card's padding, text and box together. */
   size?: ChoiceCardSize;
   /** Sets the card's corners. */
@@ -91,7 +73,6 @@ export function ChoiceCard({
   description,
   icon,
   type = "checkbox",
-  tone = "primary",
   size = "md",
   radius = "lg",
   className,
@@ -116,10 +97,11 @@ export function ChoiceCard({
       className={cn(
         "relative flex cursor-pointer items-start border border-border bg-surface ring-0 ring-inset transition-colors duration-fast",
         "hover:border-border-strong has-checked:ring-1",
-        /* forced-colors drops the tone; a chosen card takes the system's selection border. */
+        /* Read from the input inside through :has, so a server-rendered card needs no state. */
+        "has-checked:border-accent has-checked:ring-accent",
+        /* forced-colors drops the color; a chosen card takes the system's selection border. */
         "forced-colors:has-checked:border-[Highlight] forced-colors:has-checked:ring-[Highlight]",
         "has-disabled:cursor-not-allowed has-disabled:opacity-60",
-        CHOSEN_TONES[tone],
         PADDING[size],
         RADIUS_CLASSES[radius],
         className,
@@ -174,8 +156,7 @@ export function ChoiceCard({
         aria-describedby={describedBy}
         className={cn(
           /* A peer for the focus ring, which the whole card shows through :has. */
-          "peer mt-0.5 shrink-0 cursor-pointer disabled:cursor-not-allowed",
-          ACCENT_TONE_CLASSES[tone],
+          "peer mt-0.5 shrink-0 cursor-pointer accent-accent disabled:cursor-not-allowed",
           BOX_SIZES[size],
         )}
         {...props}

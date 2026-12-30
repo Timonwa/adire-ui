@@ -25,13 +25,13 @@ import {
   SLIDER_SIZE_CLASSES,
   TARGET_FLOOR,
   type Size,
-  type Tone,
+  type BrandTone,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size, legend and fields together. */
 export type RangeSliderSize = Size;
 /** A value of `tone`: the color of the span between the thumbs, and the thumbs' rings. */
-export type RangeSliderTone = Tone;
+export type RangeSliderTone = BrandTone;
 /** The selected range as `[low, high]`, both between `min` and `max`, with `low` never above `high`. */
 export type RangeSliderValue = [number, number];
 
@@ -47,15 +47,10 @@ const SUMMARY_SIZES: Record<RangeSliderSize, string> = {
 };
 
 /* The thumb is a ring in the tone on the raised surface, so it reads against the fill. */
-const THUMB_TONES: Record<Tone, string> = {
+const THUMB_TONES: Record<RangeSliderTone, string> = {
   primary: "border-accent",
   secondary: "border-secondary",
   neutral: "border-neutral-tone",
-  success: "border-success",
-  /* As FILL_TONE_CLASSES: the yellow edge can't reach 3:1 against the page. */
-  warning: "border-warning-text",
-  danger: "border-danger",
-  info: "border-info",
 };
 
 type Handle = "low" | "high";

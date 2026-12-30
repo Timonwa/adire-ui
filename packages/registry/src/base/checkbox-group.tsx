@@ -6,12 +6,12 @@ import { Checkbox } from "@/ui/base/checkbox";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useControllableState } from "@/lib/utils/state";
-import type { Size, Tone } from "@/lib/utils/scales";
+import type { BrandTone, Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the checkboxes and the text together, from `xs` to `3xl`. */
 export type CheckboxGroupSize = Size;
 /** A value of `tone`: the color of a ticked box, for every box in the group. */
-export type CheckboxGroupTone = Tone;
+export type CheckboxGroupTone = BrandTone;
 /** The values `orientation` takes: a column, or a row that wraps. */
 export const CHECKBOX_GROUP_ORIENTATIONS = ["vertical", "horizontal"] as const;
 /** A value of `orientation`: how the checkboxes are laid out. */

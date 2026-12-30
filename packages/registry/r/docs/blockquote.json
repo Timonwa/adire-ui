@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Blockquote",
-      "description": "A quotation set apart from the text around it, with a line at its start and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.",
+      "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.",
       "props": [
         {
           "name": "attribution",
@@ -12,16 +12,15 @@
           "description": "Who said it, or where it's from, shown under the quote"
         },
         {
-          "name": "tone",
-          "type": "BlockquoteTone",
+          "name": "variant",
+          "type": "BlockquoteVariant",
           "values": [
-            "primary",
-            "secondary",
-            "neutral"
+            "soft",
+            "line"
           ],
           "required": false,
-          "default": "\"neutral\"",
-          "description": "The color of the line at the quote's start"
+          "default": "\"line\"",
+          "description": "How the quote is set apart: `line` draws a line at its start, and `soft` puts it in a tinted box"
         },
         {
           "name": "wrapperClassName",
@@ -41,7 +40,7 @@
       ]
     }
   ],
-  "setup": "import { BLOCKQUOTE_TONES, Blockquote } from \"@/ui/base/blockquote\";",
+  "setup": "import { Blockquote } from \"@/ui/base/blockquote\";",
   "stories": [
     {
       "name": "Default",
@@ -54,12 +53,6 @@
       "kind": "example",
       "description": "With `attribution`, who said it shows under the quote, in a figure.",
       "code": "<Blockquote attribution=\"Adeola Lawal, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Each tone of the line at the quote's start.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BLOCKQUOTE_TONES.map((tone) => (\n    <Blockquote key={tone} tone={tone}>\n      Every cloth carries the hand of the dyer who made it.\n    </Blockquote>\n  ))}\n</div>"
     },
     {
       "name": "AttributionCaptionsTheQuote",

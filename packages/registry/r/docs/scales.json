@@ -37,6 +37,16 @@
       "danger",
       "info"
     ],
+    "BRAND_TONES": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
+    "BrandTone": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
     "SwatchKey": [
       "light-gray",
       "gray",
@@ -95,6 +105,26 @@
       "3xl",
       "none"
     ],
+    "TABLE_VARIANTS": [
+      "borderless",
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "TableVariant": [
+      "borderless",
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "FIELD_VARIANTS": [
+      "outline",
+      "soft"
+    ],
+    "FieldVariant": [
+      "outline",
+      "soft"
+    ],
     "INTERACTIVE_VARIANTS": [
       "solid",
       "surface",
@@ -104,10 +134,10 @@
       "link"
     ],
     "InteractiveVariant": [
+      "outline",
+      "soft",
       "solid",
       "surface",
-      "soft",
-      "outline",
       "ghost",
       "link"
     ],
@@ -119,9 +149,9 @@
       "4"
     ],
     "Elevation": [
-      "none",
       "1",
       "2",
+      "none",
       "3",
       "4"
     ],
@@ -158,9 +188,9 @@
       "outline"
     ],
     "PassiveVariant": [
-      "solid",
+      "outline",
       "soft",
-      "outline"
+      "solid"
     ],
     "LINK_VARIANTS": [
       "plain",

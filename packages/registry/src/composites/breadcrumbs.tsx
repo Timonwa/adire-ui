@@ -10,11 +10,8 @@ import {
   TARGET_FLOOR,
   TEXT_DENSE_CLASSES,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the current page's text, such as `primary` or `neutral`. */
-export type BreadcrumbsTone = Tone;
 /** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
 export type BreadcrumbsSize = Size;
 /** The values of `overflow`: what a trail too wide for its container does. */
@@ -33,18 +30,6 @@ function scrollToCurrentPage(list: HTMLOListElement | null) {
   const isRightToLeft = getComputedStyle(list).direction === "rtl";
   list.scrollLeft = isRightToLeft ? -list.scrollWidth : list.scrollWidth;
 }
-
-/* Local: the tone marks where you are as text color alone — a trail is type, not
-   a surface. */
-const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
-  primary: "text-accent-text",
-  secondary: "text-secondary-text",
-  neutral: "text-text",
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-danger-text",
-  info: "text-info-text",
-};
 
 const SIZES: Record<
   BreadcrumbsSize,
@@ -123,8 +108,6 @@ export interface BreadcrumbsProps extends Omit<
 > {
   /** The trail, from the top level down to the current page, which is the last entry. */
   items: BreadcrumbEntry[];
-  /** The color of the current page's text. The links keep the navigation text color. */
-  tone?: BreadcrumbsTone;
   /** Sets the text, icons, separators and spacing together. */
   size?: BreadcrumbsSize;
   /** Replaces the chevron between entries, such as `"/"`. It isn't flipped in right-to-left, so pass one that points no way, or flip it yourself. */
@@ -167,7 +150,6 @@ const defaultExpandLabel = (count: number) => `Show ${count} hidden levels`;
  */
 export function Breadcrumbs({
   items,
-  tone = "primary",
   size = "md",
   separator,
   label = "Breadcrumb",
@@ -327,7 +309,7 @@ export function Breadcrumbs({
                   className={cn(
                     "flex items-center gap-1.5 font-medium",
                     wrap ? LABEL_WRAP : "whitespace-nowrap",
-                    isLast ? CURRENT_TONES[tone] : "text-nav-item",
+                    isLast ? "text-accent-text" : "text-nav-item",
                     sizes.icon,
                   )}
                 >

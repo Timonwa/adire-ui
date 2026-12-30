@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHOICE_CARD_TYPES, ChoiceCard } from "@/ui/base/choice-card";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 function Truck() {
   return (
@@ -50,11 +50,6 @@ const meta = {
       control: "inline-radio",
       options: [...CHOICE_CARD_TYPES],
       description: "A checkbox, or a radio in a set",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a chosen card",
     },
     size: {
       control: "select",
@@ -116,23 +111,6 @@ export const RadioSet: Story = {
   ),
 };
 
-/** Every tone on a chosen card. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
-        <ChoiceCard
-          key={tone}
-          {...args}
-          label={`Gift wrap, ${tone}`}
-          tone={tone}
-          defaultChecked
-        />
-      ))}
-    </div>
-  ),
-};
-
 /** Every size, from `xs` to `3xl`. */
 export const Sizes: Story = {
   render: (args) => (
@@ -173,7 +151,7 @@ export const TheWholeCardChooses: Story = {
   },
 };
 
-/** A chosen card's border takes the tone, and an unchosen one keeps the plain border. */
+/** A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border. */
 export const ChosenCardShowsItsTone: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (

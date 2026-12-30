@@ -3,7 +3,7 @@ import { createRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { INPUT_LOADING_PLACEMENTS, Input } from "@/ui/base/input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {
   return (
@@ -50,6 +50,11 @@ const meta = {
       control: "text",
       description:
         "An error message under the description, which sets `aria-invalid` and the danger border",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

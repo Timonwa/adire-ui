@@ -17,7 +17,6 @@ export { TABS_ORIENTATIONS, TABS_VARIANTS } from "@/ui/composites/tabs-shared";
 export type {
   TabsOrientation,
   TabsSize,
-  TabsTone,
   TabsVariant,
 } from "@/ui/composites/tabs-shared";
 
@@ -79,7 +78,6 @@ export function Tabs({
   defaultValue,
   value,
   onValueChange,
-  tone = "primary",
   size = "md",
   orientation = "horizontal",
   activation = "automatic",
@@ -101,7 +99,7 @@ export function Tabs({
     },
   });
   const vertical = orientation === "vertical";
-  const axes = { tone, size, orientation, fullWidth, variant };
+  const axes = { size, orientation, fullWidth, variant };
   /* The roving stop falls back to the first enabled tab when the value matches none,
      so the list can always be reached with Tab. */
   const tabStop =

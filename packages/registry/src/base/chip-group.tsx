@@ -6,7 +6,6 @@ import {
   Chip,
   type ChipRadius,
   type ChipSize,
-  type ChipTone,
   type ChipVariant,
 } from "@/ui/base/chip";
 import { cn } from "@/lib/utils/cn";
@@ -14,8 +13,6 @@ import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: the chips and the label together, from `xs` to `3xl`. */
 export type ChipGroupSize = ChipSize;
-/** A value of `tone`: the color of a pressed chip. */
-export type ChipGroupTone = ChipTone;
 /** A value of `variant`: how a chip looks while it isn't pressed. */
 export type ChipGroupVariant = ChipVariant;
 /** A value of `radius`: the chips' corners. */
@@ -74,8 +71,6 @@ export interface ChipGroupProps extends Omit<
   name?: string;
   /** How every chip looks while it isn't pressed. */
   variant?: ChipGroupVariant;
-  /** The color of a pressed chip, for every chip in the group. */
-  tone?: ChipGroupTone;
   /** Sets the chips and the label size together. */
   size?: ChipGroupSize;
   /** Sets every chip's corners. */
@@ -99,7 +94,6 @@ export function ChipGroup({
   onValueChange,
   name,
   variant,
-  tone,
   size = "md",
   radius,
   disabled = false,
@@ -158,7 +152,6 @@ export function ChipGroup({
           <Chip
             key={option.value}
             variant={variant}
-            tone={tone}
             size={size}
             radius={radius}
             start={option.start}

@@ -9,11 +9,11 @@
           "name": "variant",
           "type": "BadgeVariant",
           "values": [
-            "solid",
-            "surface",
-            "soft",
+            "plain",
             "outline",
-            "plain"
+            "soft",
+            "solid",
+            "surface"
           ],
           "required": false,
           "default": "\"soft\"",

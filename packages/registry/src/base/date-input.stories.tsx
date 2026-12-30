@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { DateInput } from "@/ui/base/date-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/DateInput",
@@ -30,6 +30,11 @@ const meta = {
     },
     min: { control: "text", description: "The earliest date allowed" },
     max: { control: "text", description: "The latest date allowed" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],

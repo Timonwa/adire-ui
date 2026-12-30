@@ -60,18 +60,6 @@
           "description": "Tints every other row"
         },
         {
-          "name": "borders",
-          "type": "DataTableBorders",
-          "values": [
-            "none",
-            "rows",
-            "all"
-          ],
-          "required": false,
-          "default": "\"rows\"",
-          "description": "Which rules the table draws: none, between rows or around every cell"
-        },
-        {
           "name": "radius",
           "type": "DataTableRadius",
           "values": [
@@ -117,12 +105,14 @@
           "name": "variant",
           "type": "DataTableVariant",
           "values": [
+            "borderless",
+            "plain",
             "outline",
-            "plain"
+            "bordered"
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "Frames the table and fills its header, or draws only its rules"
+          "description": "Which lines the table draws, from none to one around every cell"
         },
         {
           "name": "onRowAction",
@@ -532,7 +522,7 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  DataTable,\n  DataTableFilter,\n  DataTableSearch,\n  DataTableSkeleton,\n  DataTableSortMenu,\n  DataTableToolbar,\n  type DataColumn,\n  type DataTableBaseProps,\n  type DataTableRadius,\n  type DataTableProps,\n  type DataTableSort,\n} from \"@/ui/composites/data-table\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport {\n  getFilterValues,\n  useListControls,\n  type UseListControlsResult,\n} from \"@/ui/composites/list-controls\";\n\nconst TABLE_RADII = RADIUS_STEPS.filter(\n  (step): step is DataTableRadius => step !== \"full\",\n);\n\ninterface Palette {\n  id: string;\n  name: string;\n  author: string;\n  installs: number;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PALETTES: Palette[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    author: \"Adeola Lawal\",\n    installs: 24000,\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    author: \"Gbemi Haruna\",\n    installs: 8500,\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    author: \"Kemi Jimoh\",\n    installs: 15200,\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    author: \"Amaka Eze\",\n    installs: 3000,\n    status: \"archived\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst installs = (value: number) => value.toLocaleString();\n\nconst COLUMNS: DataColumn<Palette>[] = [\n  {\n    id: \"name\",\n    header: \"Palette\",\n    cell: (p) => p.name,\n    rowHeader: true,\n    sortable: true,\n  },\n  {\n    id: \"author\",\n    header: \"Author\",\n    cell: (p) => p.author,\n    sortable: true,\n  },\n  {\n    id: \"installs\",\n    header: \"Installs\",\n    cell: (p) => installs(p.installs),\n    align: \"end\",\n    sortable: true,\n  },\n  {\n    id: \"status\",\n    header: \"Status\",\n    cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,\n  },\n];\n\nconst PaletteTable = (props: DataTableProps<Palette>) => (\n  <DataTable {...props} />\n);\n\nconst MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>\n  PALETTES.map((palette) => ({\n    ...palette,\n    id: `${round}-${palette.id}`,\n    name: round === 1 ? palette.name : `${palette.name} ${round}`,\n  })),\n);\n\nconst STATUS_OPTIONS = [\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nfunction ListTable({\n  loading = false,\n  parts,\n}: {\n  loading?: boolean;\n\n  parts?: (\n    list: UseListControlsResult<\"status\", \"paged\">,\n  ) => Pick<DataTableBaseProps<Palette>, \"toolbar\" | \"chips\" | \"pageBar\">;\n}) {\n  const list = useListControls({\n    search: {\n      label: \"Search palettes\",\n      placeholder: \"Search by name\",\n      mode: \"submit\",\n    },\n    filters: [\n      {\n        key: \"status\",\n        label: \"Status\",\n        options: STATUS_OPTIONS,\n        multiple: true,\n      },\n    ],\n    sortOptions: [\n      { value: \"name\", label: \"Name\" },\n      { value: \"installs\", label: \"Installs\" },\n    ],\n    defaultSortBy: \"name\",\n    pageSize: 5,\n    pageSizeOptions: [5, 10],\n  });\n  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;\n  const statuses = getFilterValues(filters, \"status\");\n  const matched = MANY_PALETTES.filter(\n    (palette) =>\n      palette.name.toLowerCase().includes(search.toLowerCase()) &&\n      (statuses.length === 0 || statuses.includes(palette.status)),\n  );\n  const factor = sortOrder === \"asc\" ? 1 : -1;\n  const sorted = [...matched].sort((a, b) =>\n    sortBy === \"installs\"\n      ? (a.installs - b.installs) * factor\n      : sortBy === \"author\"\n        ? a.author.localeCompare(b.author) * factor\n        : a.name.localeCompare(b.name) * factor,\n  );\n  return (\n    <DataTable\n      list={list}\n      title=\"Palettes\"\n      caption=\"Palettes\"\n      columns={COLUMNS}\n      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}\n      totalCount={matched.length}\n      loading={loading}\n      rowKey={(palette) => palette.id}\n      {...parts?.(list)}\n    />\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport {\n  DataTable,\n  DataTableFilter,\n  DataTableSearch,\n  DataTableSkeleton,\n  DataTableSortMenu,\n  DataTableToolbar,\n  type DataColumn,\n  type DataTableBaseProps,\n  type DataTableRadius,\n  type DataTableProps,\n  type DataTableSort,\n} from \"@/ui/composites/data-table\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from \"@/lib/utils/scales\";\nimport {\n  getFilterValues,\n  useListControls,\n  type UseListControlsResult,\n} from \"@/ui/composites/list-controls\";\n\nconst TABLE_RADII = RADIUS_STEPS.filter(\n  (step): step is DataTableRadius => step !== \"full\",\n);\n\ninterface Palette {\n  id: string;\n  name: string;\n  author: string;\n  installs: number;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PALETTES: Palette[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    author: \"Adeola Lawal\",\n    installs: 24000,\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    author: \"Gbemi Haruna\",\n    installs: 8500,\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    author: \"Kemi Jimoh\",\n    installs: 15200,\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    author: \"Amaka Eze\",\n    installs: 3000,\n    status: \"archived\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst installs = (value: number) => value.toLocaleString();\n\nconst COLUMNS: DataColumn<Palette>[] = [\n  {\n    id: \"name\",\n    header: \"Palette\",\n    cell: (p) => p.name,\n    rowHeader: true,\n    sortable: true,\n  },\n  {\n    id: \"author\",\n    header: \"Author\",\n    cell: (p) => p.author,\n    sortable: true,\n  },\n  {\n    id: \"installs\",\n    header: \"Installs\",\n    cell: (p) => installs(p.installs),\n    align: \"end\",\n    sortable: true,\n  },\n  {\n    id: \"status\",\n    header: \"Status\",\n    cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,\n  },\n];\n\nconst PaletteTable = (props: DataTableProps<Palette>) => (\n  <DataTable {...props} />\n);\n\nconst MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>\n  PALETTES.map((palette) => ({\n    ...palette,\n    id: `${round}-${palette.id}`,\n    name: round === 1 ? palette.name : `${palette.name} ${round}`,\n  })),\n);\n\nconst STATUS_OPTIONS = [\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nfunction ListTable({\n  loading = false,\n  parts,\n}: {\n  loading?: boolean;\n\n  parts?: (\n    list: UseListControlsResult<\"status\", \"paged\">,\n  ) => Pick<DataTableBaseProps<Palette>, \"toolbar\" | \"chips\" | \"pageBar\">;\n}) {\n  const list = useListControls({\n    search: {\n      label: \"Search palettes\",\n      placeholder: \"Search by name\",\n      mode: \"submit\",\n    },\n    filters: [\n      {\n        key: \"status\",\n        label: \"Status\",\n        options: STATUS_OPTIONS,\n        multiple: true,\n      },\n    ],\n    sortOptions: [\n      { value: \"name\", label: \"Name\" },\n      { value: \"installs\", label: \"Installs\" },\n    ],\n    defaultSortBy: \"name\",\n    pageSize: 5,\n    pageSizeOptions: [5, 10],\n  });\n  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;\n  const statuses = getFilterValues(filters, \"status\");\n  const matched = MANY_PALETTES.filter(\n    (palette) =>\n      palette.name.toLowerCase().includes(search.toLowerCase()) &&\n      (statuses.length === 0 || statuses.includes(palette.status)),\n  );\n  const factor = sortOrder === \"asc\" ? 1 : -1;\n  const sorted = [...matched].sort((a, b) =>\n    sortBy === \"installs\"\n      ? (a.installs - b.installs) * factor\n      : sortBy === \"author\"\n        ? a.author.localeCompare(b.author) * factor\n        : a.name.localeCompare(b.name) * factor,\n  );\n  return (\n    <DataTable\n      list={list}\n      title=\"Palettes\"\n      caption=\"Palettes\"\n      columns={COLUMNS}\n      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}\n      totalCount={matched.length}\n      loading={loading}\n      rowKey={(palette) => palette.id}\n      {...parts?.(list)}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -643,16 +633,16 @@
       "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  striped\n/>"
     },
     {
-      "name": "Borders",
+      "name": "Variants",
       "kind": "example",
-      "description": "How much rule the table draws: none, between rows, or a full grid.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {([\"none\", \"rows\", \"all\"] as const).map((borders) => (\n    <div key={borders} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">borders={borders}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        borders={borders}\n        rows={PALETTES.slice(0, 3)}\n        caption={`Recent palettes with ${borders} borders`}\n      />\n    </div>\n  ))}\n</div>"
+      "description": "The four looks, from no lines to one around every cell.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">variant={variant}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        variant={variant}\n        rows={PALETTES.slice(0, 3)}\n        caption={`Recent palettes as ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "The outer edge, at each step. Shown with borders=\"all\", where the rounding is easiest to read; the theme decides what every step is worth, so a square theme stays square.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">radius={radius}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        radius={radius}\n        borders=\"all\"\n        rows={PALETTES.slice(0, 2)}\n        caption={`Recent palettes at ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
+      "description": "The outer edge, at each step. Shown with variant=\"bordered\", where the rounding is easiest to read; the theme decides what every step is worth, so a square theme stays square.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">radius={radius}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        radius={radius}\n        variant=\"bordered\"\n        rows={PALETTES.slice(0, 2)}\n        caption={`Recent palettes at ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "NowrapColumn",
@@ -664,7 +654,7 @@
       "name": "FilledHeaderAndFooter",
       "kind": "example",
       "description": "Tinted header and footer, a shade darker than the stripe, so the frame reads apart from the data.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n      : column.id === \"installs\"\n        ? {\n            ...column,\n            footer: (rows: Palette[]) =>\n              installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n          }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  headerFilled\n  footerFilled\n  striped\n  borders=\"all\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n      : column.id === \"installs\"\n        ? {\n            ...column,\n            footer: (rows: Palette[]) =>\n              installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n          }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  headerFilled\n  footerFilled\n  striped\n  variant=\"bordered\"\n/>"
     },
     {
       "name": "Sizes",
@@ -676,7 +666,7 @@
       "name": "Paginated",
       "kind": "example",
       "description": "Paging is not something a table opts into: it holds the page itself and slices the rows it was given, so two rows a page needs one prop.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={2}\n  borders=\"all\"\n  headerFilled\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={2}\n  variant=\"bordered\"\n  headerFilled\n/>"
     },
     {
       "name": "PageSizeFollowsYourState",
@@ -706,19 +696,19 @@
       "name": "Busy",
       "kind": "example",
       "description": "Busy is not loading: the rows a reader was looking at stay on screen, dimmed and inert, so the table neither flickers nor lets them sort data that is halfway replaced. Loading is for the first fetch, when there is nothing to keep.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  busy\n  defaultPageSize={2}\n  borders=\"all\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  busy\n  defaultPageSize={2}\n  variant=\"bordered\"\n/>"
     },
     {
       "name": "FixedColumnWidths",
       "kind": "example",
       "description": "With the automatic layout a browser measures each page's contents, so the columns jump as a reader pages through. A width on any column — or `layout=\"fixed\"` — pins them: the widths are declared once in a colgroup, ahead of the rows.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"author\"\n      ? { ...column, width: \"18rem\" }\n      : column.id === \"name\"\n        ? { ...column, width: \"8rem\" }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={2}\n  borders=\"all\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"author\"\n      ? { ...column, width: \"18rem\" }\n      : column.id === \"name\"\n        ? { ...column, width: \"8rem\" }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={2}\n  variant=\"bordered\"\n/>"
     },
     {
       "name": "NarrowerThanItsColumns",
       "kind": "example",
       "description": "Every column declares a width and the viewport is narrower than their sum. A fixed layout would otherwise read those widths as proportions and scale all of them down until the cells overlapped, so the table floors at their sum and scrolls instead.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) => ({ ...column, width: \"12rem\" }))}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={3}\n  borders=\"all\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) => ({ ...column, width: \"12rem\" }))}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={3}\n  variant=\"bordered\"\n/>"
     },
     {
       "name": "WithAListToolbar",

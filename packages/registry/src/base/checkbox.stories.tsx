@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { CHECKBOX_LABEL_PLACEMENTS, Checkbox } from "@/ui/base/checkbox";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/Checkbox",
@@ -24,7 +24,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description: "The color of the ticked box, set through `accent-color`",
     },
     size: {
@@ -148,7 +148,7 @@ export const Required: Story = {
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
+      {BRAND_TONES.map((tone) => (
         <Checkbox
           {...args}
           key={tone}

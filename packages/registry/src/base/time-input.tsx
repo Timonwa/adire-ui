@@ -1,13 +1,20 @@
 import type { ChangeEvent, ReactNode } from "react";
-import { Input, type InputBaseProps, type InputSize } from "@/ui/base/input";
+import {
+  Input,
+  type InputBaseProps,
+  type InputSize,
+  type InputVariant,
+} from "@/ui/base/input";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type TimeInputSize = InputSize;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type TimeInputVariant = InputVariant;
 
 /** The props TimeInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
 export interface TimeInputBaseProps extends Omit<
   InputBaseProps,
-  "type" | "showCount" | "size"
+  "type" | "showCount" | "size" | "variant"
 > {
   /** The chosen time as `HH:mm`, or `HH:mm:ss` with a `step` under 60, to control the field. Pair it with `onValueChange`. An empty string is no time. */
   value?: string;
@@ -26,6 +33,8 @@ export interface TimeInputBaseProps extends Omit<
   step?: number;
   /** Sets the height, padding and text size together, matching Input. */
   size?: TimeInputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: TimeInputVariant;
 }
 
 /**

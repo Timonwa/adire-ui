@@ -21,10 +21,10 @@
           "name": "variant",
           "type": "AlertVariant",
           "values": [
-            "solid",
-            "surface",
+            "outline",
             "soft",
-            "outline"
+            "solid",
+            "surface"
           ],
           "required": false,
           "default": "\"soft\"",

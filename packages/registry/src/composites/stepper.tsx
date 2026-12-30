@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, TONES, type Size, type Tone } from "@/lib/utils/scales";
+import { FOCUS_RING, type Size } from "@/lib/utils/scales";
 
 /** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
@@ -11,9 +11,9 @@ export const STEPPER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
 export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
 /** The values of `tone`: the color of finished steps, the current step and the rules between them. */
-export const STEPPER_TONES = TONES;
+export const STEPPER_TONES = ["primary", "success"] as const;
 /** A value of `tone`: the color of the progress through the steps. */
-export type StepperTone = Tone;
+export type StepperTone = (typeof STEPPER_TONES)[number];
 /** The values of a step's `status`: what to say about a step beyond where it sits in the flow. */
 export const STEPPER_STEP_STATUSES = ["error", "optional"] as const;
 /** A value of a step's `status`: `error` for a step that needs fixing, `optional` for one the reader may skip. */
@@ -29,36 +29,10 @@ const TONE_CLASSES: Record<
     current: "border-accent text-accent-text",
     rule: "bg-accent",
   },
-  secondary: {
-    done: "bg-secondary text-on-secondary",
-    current: "border-secondary text-secondary-text",
-    rule: "bg-secondary",
-  },
-  neutral: {
-    done: "bg-neutral-tone text-on-neutral",
-    current: "border-neutral-tone text-text",
-    rule: "bg-neutral-tone",
-  },
   success: {
     done: "bg-success text-on-success",
     current: "border-success text-success-text",
     rule: "bg-success",
-  },
-  /* The yellow can't reach 3:1 as a ring or rule, so warning draws with its text color. */
-  warning: {
-    done: "bg-warning text-on-warning",
-    current: "border-warning-text text-warning-text",
-    rule: "bg-warning-text",
-  },
-  danger: {
-    done: "bg-danger text-on-danger",
-    current: "border-danger text-danger-text",
-    rule: "bg-danger",
-  },
-  info: {
-    done: "bg-info text-on-info",
-    current: "border-info text-info-text",
-    rule: "bg-info",
   },
 };
 
@@ -255,7 +229,8 @@ export interface StepperBaseProps extends Omit<
    */
   labels?: Partial<StepperLabels>;
   /**
-   * The color of finished steps, the current step and the rules between them.
+   * The color of finished steps, the current step and the rules between them: your
+   * theme's main color, or `success` green.
    * @default "primary"
    */
   tone?: StepperTone;

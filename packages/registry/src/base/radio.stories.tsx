@@ -7,7 +7,7 @@ import {
   Radio,
   RadioGroup,
 } from "@/ui/base/radio";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/Radio",
@@ -22,7 +22,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description:
         "The color of the selected dot, set through `accent-color`, for every radio",
     },
@@ -161,7 +161,7 @@ export const Required: Story = {
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
-      {TONES.map((tone) => (
+      {BRAND_TONES.map((tone) => (
         <RadioGroup {...args} key={tone} tone={tone} label={tone}>
           <Radio value="a" label="Selected" defaultChecked />
           <Radio value="b" label="Unselected" />

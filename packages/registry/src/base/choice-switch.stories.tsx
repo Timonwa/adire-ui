@@ -2,7 +2,7 @@ import { type ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const BILLING: [
   { value: string; label: string },
@@ -25,12 +25,6 @@ const meta = {
       control: "text",
       description:
         'Names the group for screen readers, such as "Price". It isn\'t shown.',
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description:
-        "The color the track fills with when the second option is chosen.",
     },
     size: {
       control: "select",
@@ -104,26 +98,6 @@ export const KeptByTheApp: Story = {
     await userEvent.click(canvas.getByText("Grid"));
     await expect(canvas.getByText("Selected: grid")).toBeVisible();
   },
-};
-
-/**
- * The tone paints the selected half only; the unselected half stays neutral so the
- * choice reads at a glance.
- */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      {TONES.map((tone) => (
-        <ChoiceSwitch
-          {...args}
-          key={tone}
-          tone={tone}
-          value="list"
-          label={`${tone} billing period`}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /**
@@ -288,7 +262,7 @@ function contrast(one: string, two: string) {
 
 /**
  * The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on
- * the neutral track and on every tone's fill, in each mode the pass renders.
+ * the neutral track and on the filled one, in each mode the pass renders.
  */
 export const ThumbStandsOutFromTheTrack: Story = {
   tags: ["behavior", "!autodocs"],
@@ -300,16 +274,12 @@ export const ThumbStandsOutFromTheTrack: Story = {
         value="grid"
         onValueChange={fn()}
       />
-      {TONES.map((tone) => (
-        <ChoiceSwitch
-          key={tone}
-          label={tone}
-          tone={tone}
-          options={BILLING}
-          value="list"
-          onValueChange={fn()}
-        />
-      ))}
+      <ChoiceSwitch
+        label="Filled"
+        options={BILLING}
+        value="list"
+        onValueChange={fn()}
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {

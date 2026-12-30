@@ -9,11 +9,15 @@ import {
   FIELD_BUTTON_SIZE_FOR,
   FIELD_HEIGHT_CLASSES,
   FIELD_TEXT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
   type Size,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type PasswordInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type PasswordInputVariant = FieldVariant;
 
 const END_SLOT = "absolute end-1.5 top-1/2 -translate-y-1/2";
 
@@ -60,6 +64,8 @@ export interface PasswordInputBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the toggle's size with them. */
   size?: PasswordInputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: PasswordInputVariant;
   /**
    * Marks the password as being checked: the input sets `aria-busy`, and the toggle shows
    * a spinner and ignores presses while staying focusable.
@@ -113,6 +119,7 @@ interface PasswordControlProps extends Omit<
 /* The control on its own; Field wires the label and messages to it when there are any. */
 function PasswordControl({
   size = "md",
+  variant = "outline",
   loading = false,
   toggleLabel = "Show password",
   visible,
@@ -139,6 +146,7 @@ function PasswordControl({
           "w-full pe-10",
           FIELD_HEIGHT_CLASSES[size],
           FIELD_TEXT_CLASSES[size],
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}

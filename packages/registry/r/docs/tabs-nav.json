@@ -31,22 +31,6 @@
           "description": "Replaces the router link for every link in the row"
         },
         {
-          "name": "tone",
-          "type": "TabsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of the underline on the current page's link"
-        },
-        {
           "name": "size",
           "type": "TabsSize",
           "values": [
@@ -97,7 +81,7 @@
       ]
     }
   ],
-  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport { TabsNav, type TabsNavItem } from \"@/ui/composites/tabs-nav\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/palettes/indigo-wax\" },\n  {\n    value: \"swatches\",\n    label: \"Swatches\",\n    href: \"/palettes/indigo-wax/swatches\",\n  },\n  {\n    value: \"reviewers\",\n    label: \"Reviewers\",\n    href: \"/palettes/indigo-wax/reviewers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/palettes/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"reviewers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport { TabsNav, type TabsNavItem } from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/palettes/indigo-wax\" },\n  {\n    value: \"swatches\",\n    label: \"Swatches\",\n    href: \"/palettes/indigo-wax/swatches\",\n  },\n  {\n    value: \"reviewers\",\n    label: \"Reviewers\",\n    href: \"/palettes/indigo-wax/reviewers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/palettes/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"reviewers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
   "stories": [
     {
       "name": "Default",
@@ -122,12 +106,6 @@
       "kind": "example",
       "description": "The links share the container's width evenly.",
       "code": "<TabsNav items={ITEMS} label=\"Palette sections\" current=\"swatches\" fullWidth />"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The color family of the current link and its indicator.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <TabsNav\n      items={ITEMS}\n      current=\"swatches\"\n      key={tone}\n      tone={tone}\n      label={`${tone} nav`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

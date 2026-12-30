@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CODE_INPUT_TYPES, CodeInput } from "@/ui/composites/code-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Composites/Forms/CodeInput",
@@ -39,6 +39,11 @@ const meta = {
     mask: { control: "boolean", description: "Shows each character as a dot" },
     description: { control: "text", description: "A hint under the boxes" },
     error: { control: "text", description: "An error message under the hint" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],

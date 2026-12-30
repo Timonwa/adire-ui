@@ -4,15 +4,8 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
-import {
-  FILL_TONE_CLASSES,
-  FOCUS_RING_PEER,
-  type Size,
-  type Tone,
-} from "@/lib/utils/scales";
+import { FOCUS_RING_PEER, type Size } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color the track fills with when the second option is chosen. */
-export type ChoiceSwitchTone = Tone;
 /** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
 export type ChoiceSwitchSize = Size;
 
@@ -98,8 +91,6 @@ export interface ChoiceSwitchProps extends Omit<
    * @default An id from `useId`
    */
   name?: string;
-  /** The color the track fills with when the second option is chosen. */
-  tone?: ChoiceSwitchTone;
   /** Sets the track, thumb and option label sizes together. */
   size?: ChoiceSwitchSize;
   /** Stops both options from being chosen, and takes them out of the Tab order. */
@@ -123,7 +114,6 @@ export function ChoiceSwitch({
   defaultValue,
   onValueChange,
   name,
-  tone = "primary",
   size = "md",
   disabled = false,
   readOnly = false,
@@ -218,7 +208,7 @@ export function ChoiceSwitch({
              moves nothing) and the thumb a system color: its side shows the choice. */
           "forced-colors:outline forced-colors:outline-[CanvasText]",
           sizes.track,
-          isEnd ? FILL_TONE_CLASSES[tone] : "bg-border-strong",
+          isEnd ? "bg-accent" : "bg-border-strong",
           !disabled && "cursor-pointer",
         )}
       >

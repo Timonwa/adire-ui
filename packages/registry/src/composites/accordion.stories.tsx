@@ -8,7 +8,7 @@ import {
   type AccordionEntry,
   type AccordionProps,
 } from "@/ui/composites/accordion";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 const ITEMS: AccordionEntry[] = [
   {
@@ -47,17 +47,12 @@ const meta = {
       control: "select",
       options: [...ACCORDION_VARIANTS],
       description:
-        "How each panel is painted: `solid` fills it, `soft` tints it, `outline` draws its border and `surface` does both",
+        "How the panels are set apart: a line between them, one border around them all, or a tint on each",
     },
     chevron: {
       control: false,
       description:
         "The icon at the end of every title, in place of the chevron",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color family of each panel and its title",
     },
     size: {
       control: "select",
@@ -88,15 +83,8 @@ type Story = StoryObj<typeof meta>;
 
 /* The composition stories render AccordionItem directly, which takes details
    attributes rather than the wrapper's div ones — so pass the shared axes only. */
-const axes = ({
+const axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({
   variant,
-  tone,
-  size,
-  radius,
-  headingLevel,
-}: AccordionProps) => ({
-  variant,
-  tone,
   size,
   radius,
   headingLevel,
@@ -154,25 +142,12 @@ export const DefaultOpen: Story = {
   },
 };
 
-/** The full variant × tone matrix, every panel open so the surfaces are comparable. */
-export const VariantsAndTones: Story = {
+/** The three looks: lines between, one border around all, or each panel on its own. */
+export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {ACCORDION_VARIANTS.map((variant) => (
-        <div key={variant} style={{ display: "grid", gap: "0.5rem" }}>
-          {TONES.map((tone) => (
-            <AccordionItem
-              {...axes(args)}
-              key={tone}
-              variant={variant}
-              tone={tone}
-              defaultOpen
-              title={`${variant} · ${tone}`}
-            >
-              Panel content in the {tone} tone.
-            </AccordionItem>
-          ))}
-        </div>
+        <Accordion {...args} key={variant} variant={variant} />
       ))}
     </div>
   ),
@@ -225,7 +200,7 @@ export const ManualComposition: Story = {
           <li>Apple Pay</li>
         </ul>
       </AccordionItem>
-      <AccordionItem {...axes(args)} title="Invoices" tone="neutral">
+      <AccordionItem {...axes(args)} title="Invoices">
         Every component ships with its own story.
       </AccordionItem>
     </div>

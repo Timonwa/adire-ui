@@ -6,16 +6,33 @@
       "description": "A styled native table for data you show as it is, such as a price list. Build it from TableHeader, TableBody, TableRow, TableHead, TableCell and the other parts. For sorting, paging and selection, use DataTable.",
       "props": [
         {
+          "name": "variant",
+          "type": "TableVariant",
+          "values": [
+            "borderless",
+            "plain",
+            "outline",
+            "bordered"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Which lines the table draws"
+        },
+        {
           "name": "size",
           "type": "TableSize",
           "values": [
+            "xs",
             "sm",
             "md",
-            "lg"
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "How much room each cell has"
+          "description": "Every cell's padding and text size together"
         },
         {
           "name": "striped",
@@ -98,7 +115,7 @@
       ]
     }
   ],
-  "setup": "import {\n  TABLE_SIZES,\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Adeola Lawal\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Gbemi Haruna\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Kemi Jimoh\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Musa Jibril\", price: \"$32\" },\n];",
+  "setup": "import {\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Adeola Lawal\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Gbemi Haruna\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Kemi Jimoh\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Musa Jibril\", price: \"$32\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -122,7 +139,7 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, from compact to roomy.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_SIZES.map((size) => (\n    <Table key={size} size={size}>\n      <TableCaption>Size {size}</TableCaption>\n      <TableHeader>\n        <TableRow>\n          <TableHead>Cloth</TableHead>\n          <TableHead className=\"text-end\">Price</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {PRICES.map((row) => (\n          <TableRow key={row.cloth}>\n            <TableCell>{row.cloth}</TableCell>\n            <TableCell className=\"text-end\">{row.price}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Table key={size} size={size}>\n      <TableCaption>Size {size}</TableCaption>\n      <TableHeader>\n        <TableRow>\n          <TableHead>Cloth</TableHead>\n          <TableHead className=\"text-end\">Price</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {PRICES.map((row) => (\n          <TableRow key={row.cloth}>\n            <TableCell>{row.cloth}</TableCell>\n            <TableCell className=\"text-end\">{row.price}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  ))}\n</div>"
     },
     {
       "name": "Scrolls",

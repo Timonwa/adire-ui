@@ -7,7 +7,7 @@ import {
   CheckboxGroup,
   type CheckboxGroupOption,
 } from "@/ui/base/checkbox-group";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const DYES: CheckboxGroupOption[] = [
   { value: "indigo", label: "Indigo" },
@@ -50,7 +50,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description: "The color of a ticked box",
     },
     size: {

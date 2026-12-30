@@ -2,24 +2,12 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode, ToggleEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { AccordionTrigger } from "@/ui/composites/accordion-trigger";
-import {
-  RADIUS_CLASSES,
-  type Radius,
-  type Size,
-  type Tone,
-} from "@/lib/utils/scales";
+import { RADIUS_CLASSES, type Radius, type Size } from "@/lib/utils/scales";
 
-/** The values of `variant`: how each panel is painted. */
-export const ACCORDION_VARIANTS = [
-  "solid",
-  "soft",
-  "outline",
-  "surface",
-] as const;
-/** A value of `variant`: a fill, a tint, an outline, or `surface`, a tint with a border in the tone. */
+/** The values of `variant`: how the panels are set apart. */
+export const ACCORDION_VARIANTS = ["plain", "outline", "separated"] as const;
+/** A value of `variant`: `plain` draws a line between panels, `outline` adds one border around them all, and `separated` tints each panel on its own. */
 export type AccordionVariant = (typeof ACCORDION_VARIANTS)[number];
-/** A value of `tone`: the color family, such as `primary` or `neutral`. */
-export type AccordionTone = Tone;
 /** A value of `size`: the padding and text size together, from `xs` to `3xl`. */
 export type AccordionSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
@@ -27,146 +15,24 @@ export type AccordionRadius = Radius;
 /** A value of `headingLevel`: the level of each panel's title heading. It starts at 2, since the page title is the `<h1>`. */
 export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
-/* Same variant × tone language as Badge and Card — a panel is read, not pressed,
-   so it gets the three passive variants. A closed item is only its header, which is
-   pressed, so it takes Button's hover for the same variant; an open one takes none, so
-   the hover can't flicker off as the pointer moves from the header into the text. */
-const VARIANTS: Record<
-  Exclude<AccordionVariant, "surface">,
-  Record<AccordionTone, { panel: string; summary: string }>
-> = {
-  solid: {
-    primary: {
-      panel:
-        "bg-accent text-on-accent not-open:has-[>summary:hover]:bg-accent-strong",
-      summary: "text-on-accent",
-    },
-    secondary: {
-      panel:
-        "bg-secondary text-on-secondary not-open:has-[>summary:hover]:bg-secondary-strong",
-      summary: "text-on-secondary",
-    },
-    neutral: {
-      panel:
-        "bg-neutral-tone text-on-neutral not-open:has-[>summary:hover]:bg-neutral-strong",
-      summary: "text-on-neutral",
-    },
-    success: {
-      panel:
-        "bg-success text-on-success not-open:has-[>summary:hover]:bg-success-strong",
-      summary: "text-on-success",
-    },
-    warning: {
-      panel:
-        "bg-warning text-on-warning not-open:has-[>summary:hover]:bg-warning-strong",
-      summary: "text-on-warning",
-    },
-    danger: {
-      panel:
-        "bg-danger text-on-danger not-open:has-[>summary:hover]:bg-danger-strong",
-      summary: "text-on-danger",
-    },
-    info: {
-      panel:
-        "bg-info text-on-info not-open:has-[>summary:hover]:bg-info-strong",
-      summary: "text-on-info",
-    },
-  },
-  soft: {
-    primary: {
-      panel:
-        "bg-accent-soft text-text not-open:has-[>summary:hover]:bg-accent-soft-hover",
-      summary: "text-accent-text",
-    },
-    secondary: {
-      panel:
-        "bg-secondary-soft text-text not-open:has-[>summary:hover]:bg-secondary-soft-hover",
-      summary: "text-secondary-text",
-    },
-    neutral: {
-      panel:
-        "bg-neutral-soft text-text not-open:has-[>summary:hover]:bg-neutral-soft-hover",
-      summary: "text-text",
-    },
-    success: {
-      panel:
-        "bg-success-soft text-text not-open:has-[>summary:hover]:bg-success-soft-hover",
-      summary: "text-success-text",
-    },
-    warning: {
-      panel:
-        "bg-warning-soft text-text not-open:has-[>summary:hover]:bg-warning-soft-hover",
-      summary: "text-warning-text",
-    },
-    danger: {
-      panel:
-        "bg-danger-soft text-text not-open:has-[>summary:hover]:bg-danger-soft-hover",
-      summary: "text-danger-text",
-    },
-    info: {
-      panel:
-        "bg-info-soft text-text not-open:has-[>summary:hover]:bg-info-soft-hover",
-      summary: "text-info-text",
-    },
+/* A closed item is only its header, which is pressed, so it takes a hover; an open one
+   takes none, so the hover can't flicker off as the pointer moves into the text. */
+const VARIANTS: Record<AccordionVariant, { panel: string; summary: string }> = {
+  plain: {
+    panel: "text-text not-open:has-[>summary:hover]:bg-neutral-soft",
+    summary: "text-text",
   },
   outline: {
-    primary: {
-      panel:
-        "border border-accent text-text not-open:has-[>summary:hover]:bg-accent-soft",
-      summary: "text-accent-text",
-    },
-    secondary: {
-      panel:
-        "border border-secondary text-text not-open:has-[>summary:hover]:bg-secondary-soft",
-      summary: "text-secondary-text",
-    },
-    neutral: {
-      panel:
-        "border border-border-strong text-text not-open:has-[>summary:hover]:bg-neutral-soft",
-      summary: "text-text",
-    },
-    success: {
-      panel:
-        "border border-success text-text not-open:has-[>summary:hover]:bg-success-soft",
-      summary: "text-success-text",
-    },
-    warning: {
-      panel:
-        "border border-warning-border text-text not-open:has-[>summary:hover]:bg-warning-soft",
-      summary: "text-warning-text",
-    },
-    danger: {
-      panel:
-        "border border-danger text-text not-open:has-[>summary:hover]:bg-danger-soft",
-      summary: "text-danger-text",
-    },
-    info: {
-      panel:
-        "border border-info text-text not-open:has-[>summary:hover]:bg-info-soft",
-      summary: "text-info-text",
-    },
+    panel:
+      "border border-border-strong text-text not-open:has-[>summary:hover]:bg-neutral-soft",
+    summary: "text-text",
+  },
+  separated: {
+    panel:
+      "bg-accent-soft text-text not-open:has-[>summary:hover]:bg-accent-soft-hover",
+    summary: "text-accent-text",
   },
 };
-
-/* surface is the soft tint with a border in the tone, as Badge and Tag draw it. */
-const SURFACE_BORDERS: Record<AccordionTone, string> = {
-  primary: "border border-accent",
-  secondary: "border border-secondary",
-  neutral: "border border-border-strong",
-  success: "border border-success",
-  warning: "border border-warning-border",
-  danger: "border border-danger",
-  info: "border border-info",
-};
-
-function getVariantStyles(variant: AccordionVariant, tone: AccordionTone) {
-  if (variant !== "surface") return VARIANTS[variant][tone];
-  const soft = VARIANTS.soft[tone];
-  return {
-    panel: cn(soft.panel, SURFACE_BORDERS[tone]),
-    summary: soft.summary,
-  };
-}
 
 /* Summary and content share the inline padding so the two edges line up; the
    content's block padding is top-0 to sit tight under the heading it belongs to. */
@@ -213,13 +79,11 @@ const SIZES: Record<
 
 /** The look props an Accordion and each of its panels share. */
 export interface AccordionAxes {
-  /** How the panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
+  /** How the panels are set apart: `plain` draws a line between them, `outline` adds one border around them all, and `separated` tints each one with a gap between. */
   variant?: AccordionVariant;
-  /** The color family of the panel and its title. */
-  tone?: AccordionTone;
   /** Sets the padding and text size of the title and the content together. */
   size?: AccordionSize;
-  /** The corners of the panel. */
+  /** The corners of each `separated` panel, or of the border around an `outline` accordion. `plain` has none. */
   radius?: AccordionRadius;
 }
 
@@ -264,8 +128,7 @@ export function AccordionItem({
   disabled = false,
   chevron,
   onToggle,
-  variant = "soft",
-  tone = "primary",
+  variant = "separated",
   size = "md",
   radius = "lg",
   name,
@@ -274,7 +137,7 @@ export function AccordionItem({
   ...props
 }: AccordionItemProps) {
   const Heading = `h${headingLevel}` as const;
-  const styles = getVariantStyles(variant, tone);
+  const styles = VARIANTS[variant];
   const summaryContent = (
     <>
       {/* Inherits both — an h3's scale and --color-heading fight the axes. */}
@@ -339,11 +202,16 @@ export function AccordionItem({
         "group details-reveal overflow-hidden transition-colors duration-fast",
         /* Ring on the panel, not the summary: overflow-hidden would crop a
 				   ring drawn inside it to a sliver. */
-        "has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2 has-[>summary:focus-visible]:outline-border-focus",
+        "has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-border-focus",
+        /* Inside the edge where panels touch, or the next one and the frame would cover it. */
+        variant === "separated"
+          ? "has-[>summary:focus-visible]:outline-offset-2"
+          : "has-[>summary:focus-visible]:-outline-offset-2",
         styles.panel,
-        RADIUS_CLASSES[radius],
+        variant !== "plain" && RADIUS_CLASSES[radius],
         /* forced-colors strips backgrounds; the edge keeps the panel legible. */
-        "forced-colors:border forced-colors:border-[ButtonBorder]",
+        variant === "separated" &&
+          "forced-colors:border forced-colors:border-[ButtonBorder]",
         className,
       )}
       {...props}
@@ -374,8 +242,8 @@ export function AccordionItem({
   );
 }
 
-/** One panel in `Accordion`'s `items`. Its `variant`, `tone`, `size` and `radius` replace the accordion's for this panel. */
-export interface AccordionEntry extends AccordionAxes {
+/** One panel in `Accordion`'s `items`. */
+export interface AccordionEntry {
   /** A unique id within the accordion, used as the panel's React key. */
   id: string;
   /** The panel's title, shown whether the panel is open or closed. */
@@ -416,8 +284,7 @@ export function Accordion({
   headingLevel = 3,
   exclusive = false,
   chevron,
-  variant = "soft",
-  tone = "primary",
+  variant = "separated",
   size = "md",
   radius = "lg",
   className,
@@ -428,28 +295,35 @@ export function Accordion({
     <div
       /* The stack holding every panel. */
       data-slot="accordion"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn(
+        "flex flex-col",
+        variant === "separated" ? "gap-2" : "divide-y divide-border",
+        variant === "outline" &&
+          cn(
+            "overflow-hidden border border-border-strong",
+            RADIUS_CLASSES[radius],
+          ),
+        className,
+      )}
       {...props}
     >
-      {items.map(
-        ({ id, title, content, defaultOpen, disabled, ...itemAxes }) => (
-          <AccordionItem
-            key={id}
-            title={title}
-            headingLevel={headingLevel}
-            defaultOpen={defaultOpen}
-            disabled={disabled}
-            chevron={chevron}
-            name={exclusive ? groupName : undefined}
-            variant={itemAxes.variant ?? variant}
-            tone={itemAxes.tone ?? tone}
-            size={itemAxes.size ?? size}
-            radius={itemAxes.radius ?? radius}
-          >
-            {content}
-          </AccordionItem>
-        ),
-      )}
+      {items.map(({ id, title, content, defaultOpen, disabled }) => (
+        <AccordionItem
+          key={id}
+          title={title}
+          headingLevel={headingLevel}
+          defaultOpen={defaultOpen}
+          disabled={disabled}
+          chevron={chevron}
+          name={exclusive ? groupName : undefined}
+          /* The stack draws the one border, so its panels draw none. */
+          variant={variant === "outline" ? "plain" : variant}
+          size={size}
+          radius={radius}
+        >
+          {content}
+        </AccordionItem>
+      ))}
     </div>
   );
 }

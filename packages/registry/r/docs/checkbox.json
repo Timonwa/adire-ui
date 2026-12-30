@@ -17,11 +17,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -104,7 +100,7 @@
       ]
     }
   ],
-  "setup": "import { Checkbox } from \"@/ui/base/checkbox\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import { Checkbox } from \"@/ui/base/checkbox\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -140,7 +136,7 @@
       "name": "Tones",
       "kind": "example",
       "description": "Every tone the check can take (pre-checked to show the color).",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Checkbox key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <Checkbox key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",

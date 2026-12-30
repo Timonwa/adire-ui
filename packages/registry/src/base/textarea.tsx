@@ -5,10 +5,16 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
-import type { Size } from "@/lib/utils/scales";
+import {
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
+  type Size,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
 export type TextareaSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type TextareaVariant = FieldVariant;
 
 /* Padding and text scale like Input; height comes from rows or auto-grow. */
 const SIZES: Record<
@@ -64,6 +70,8 @@ export interface TextareaBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the padding and text size together. The height comes from `rows`, or from the content with `autoGrow`. */
   size?: TextareaSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: TextareaVariant;
   /** Grows the field with its content instead of scrolling, and turns off the resize handle. */
   autoGrow?: boolean;
   /** The most rows `autoGrow` grows to, after which the field scrolls. With no value, it keeps growing. */
@@ -108,6 +116,7 @@ export function Textarea({
   description,
   error,
   size = "md",
+  variant = "outline",
   autoGrow = false,
   maxRows,
   showCount = false,
@@ -215,6 +224,7 @@ export function Textarea({
           "block w-full",
           sizes.field,
           autoGrow ? "resize-none" : RESIZE_CLASSES[resizeDirection],
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}

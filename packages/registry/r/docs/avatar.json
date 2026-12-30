@@ -92,9 +92,9 @@
           "name": "variant",
           "type": "AvatarVariant",
           "values": [
-            "solid",
+            "outline",
             "soft",
-            "outline"
+            "solid"
           ],
           "required": false,
           "default": "\"soft\"",

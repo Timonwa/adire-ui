@@ -103,6 +103,17 @@
           "description": "Each box's size and text"
         },
         {
+          "name": "variant",
+          "type": "CodeInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,

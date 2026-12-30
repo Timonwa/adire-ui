@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Listbox, type ListboxBaseProps } from "@/ui/composites/listbox";
 import type { SelectOption, SelectOptionGroup } from "@/lib/utils/scales";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const MARKETS: SelectOption[] = [
   { value: "oje", label: "Oje" },
@@ -75,6 +75,11 @@ const meta = {
       description: "The name each chosen value submits under",
     },
     disabled: { control: "boolean", description: "Turns the list off" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],

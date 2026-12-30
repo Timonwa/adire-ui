@@ -6,7 +6,7 @@ import {
   Slider,
   type SliderProps,
 } from "@/ui/composites/slider";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Composites/Forms/Slider",
@@ -72,7 +72,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description: "The color of the filled part of the track",
     },
     disabled: {
@@ -140,7 +140,7 @@ export const Controlled: Story = {
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
-      {TONES.map((tone) => (
+      {BRAND_TONES.map((tone) => (
         <Slider {...args} key={tone} tone={tone} label={tone} />
       ))}
     </div>

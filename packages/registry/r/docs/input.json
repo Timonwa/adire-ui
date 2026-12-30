@@ -53,6 +53,17 @@
           "description": "The height, padding and text size together, matching Button's heights"
         },
         {
+          "name": "variant",
+          "type": "InputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "loading",
           "type": "boolean",
           "required": false,

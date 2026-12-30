@@ -89,22 +89,6 @@
           "description": "Height, padding, text size and icon size together"
         },
         {
-          "name": "tone",
-          "type": "ThemeModeToggleTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "Segmented shape: the color of the selected option"
-        },
-        {
           "name": "radius",
           "type": "ThemeModeToggleRadius",
           "values": [

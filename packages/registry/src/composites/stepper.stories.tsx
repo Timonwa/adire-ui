@@ -192,7 +192,6 @@ export const DrivenByState: Story = {
         <div style={{ display: "flex", gap: "0.5rem" }}>
           <Button
             variant="outline"
-            tone="neutral"
             disabled={current === 0}
             onClick={() => setCurrent(current - 1)}
           >

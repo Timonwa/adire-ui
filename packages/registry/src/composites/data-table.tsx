@@ -18,6 +18,7 @@ import {
   RADIUS_CLASSES,
   type Radius,
   type Size,
+  type TableVariant,
   type Sort,
   type SortDirection,
   SORT_DIRECTIONS,
@@ -97,11 +98,6 @@ export type DataTableSize = Size;
 /** A value of `radius`: the corners of the table's outer edge, every step but `full`. */
 export type DataTableRadius = Exclude<Radius, "full">;
 
-/**
- * A value of `borders`: which rules the body draws. The header keeps its rule at every
- * setting, so it stays separated from the first row.
- */
-export type DataTableBorders = "none" | "rows" | "all";
 export { SORT_DIRECTIONS };
 export type { SortDirection };
 
@@ -110,10 +106,8 @@ export type DataTableSort = Sort;
 
 /** The values `layout` takes. */
 export const DATA_TABLE_LAYOUTS = ["auto", "fixed"] as const;
-/** The values `variant` takes: rules alone, or a frame with a filled header. */
-export const DATA_TABLE_VARIANTS = ["plain", "outline"] as const;
-/** A value of `variant`: `outline` frames the table and fills its header; `plain` draws only its rules. */
-export type DataTableVariant = (typeof DATA_TABLE_VARIANTS)[number];
+/** A value of `variant`: `borderless` draws no lines, `plain` a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
+export type DataTableVariant = TableVariant;
 /** The values a column's `align` takes. */
 export const DATA_COLUMN_ALIGNS = ["start", "center", "end"] as const;
 /** A value of a column's `align`. */
@@ -227,8 +221,6 @@ export interface DataTableBaseProps<Row>
   size?: DataTableSize;
   /** Tints every other row. It's decoration only, so never use it to carry meaning. */
   striped?: boolean;
-  /** Which rules the table draws: none, between rows, or around every cell. */
-  borders?: DataTableBorders;
   /** The corners of the table's outer edge, worked out from your theme's `--radius`. */
   radius?: DataTableRadius;
   /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. */
@@ -246,8 +238,9 @@ export interface DataTableBaseProps<Row>
    */
   loading?: boolean | "skeleton";
   /**
-   * The table's look: `outline` frames it, fills the header row and keeps the page bar
-   * inside the frame; `plain` draws only the rules between rows.
+   * The lines the table draws: `borderless` none, `plain` one between rows, `outline` a
+   * frame, a filled header and the page bar inside it as well, and `bordered` one around
+   * every cell.
    * @default "outline"
    */
   variant?: DataTableVariant;
@@ -289,7 +282,7 @@ export interface DataTableBaseProps<Row>
    * holds still. Any column `width` turns on `fixed`.
    */
   layout?: DataTableLayout;
-  /** Tints the header row, a shade deeper than a stripe. */
+  /** Tints the header row, a shade deeper than a stripe. On by default where the table has a frame. */
   headerFilled?: boolean;
   /** Tints the `<tfoot>` row of column footers, matching the header. */
   footerFilled?: boolean;
@@ -442,7 +435,6 @@ export function DataTable<Row>({
   selectionActions,
   size = "md",
   striped = false,
-  borders = "rows",
   radius = "lg",
   sort: sortProp,
   fallbackSort,
@@ -498,7 +490,8 @@ export function DataTable<Row>({
     ...labelOverrides,
   };
   const sizes = SIZES[size];
-  const headerFilled = headerFilledProp ?? variant === "outline";
+  const framed = variant === "outline" || variant === "bordered";
+  const headerFilled = headerFilledProp ?? framed;
   const [hiddenColumns, setHiddenColumns] = useControllableState(
     hiddenColumnsProp,
     {
@@ -790,7 +783,7 @@ export function DataTable<Row>({
         /* The bar is the table's last row, so it takes the same rules. Its top
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
-        borders !== "none" && "-mt-px border-t border-border-strong",
+        variant !== "borderless" && "-mt-px border-t border-border-strong",
       )}
     />
   );
@@ -829,8 +822,7 @@ export function DataTable<Row>({
              table, so it never stacks against anything else on the page. */
           "isolate overflow-clip",
           RADIUS_CLASSES[radius],
-          (variant === "outline" || borders === "all") &&
-            "border border-border-strong",
+          framed && "border border-border-strong",
           className,
         )}
       >
@@ -884,10 +876,10 @@ export function DataTable<Row>({
 
               /* A cell's border beats the table's when they collapse, so the last
 					   row's light rule would override the strong outer edge. */
-              borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
+              variant !== "borderless" && "[&_tbody_tr:last-child]:border-b-0",
               /* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
-					   header shows a second rule and borders="none" still shows lines. */
+					   header shows a second rule and a borderless table still shows lines. */
               "[&_td]:border-0 [&_th]:border-0",
               TEXT_DENSE_CLASSES[size],
               tableClassName,
@@ -928,8 +920,8 @@ export function DataTable<Row>({
             >
               <tr
                 className={cn(
-                  "border-b border-border-strong",
-                  borders === "all" &&
+                  variant !== "borderless" && "border-b border-border-strong",
+                  variant === "bordered" &&
                     "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                 )}
               >
@@ -1081,8 +1073,8 @@ export function DataTable<Row>({
                     className={cn(
                       isPressable &&
                         "relative has-[[data-row-press]:focus-visible]:outline-2 has-[[data-row-press]:focus-visible]:-outline-offset-2 has-[[data-row-press]:focus-visible]:outline-border-focus",
-                      borders !== "none" && "border-b border-border",
-                      borders === "all" &&
+                      variant !== "borderless" && "border-b border-border",
+                      variant === "bordered" &&
                         "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                       /* Odd rows, counting from one. */
                       striped && index % 2 === 0 && "bg-bg-subtle",
@@ -1184,9 +1176,9 @@ export function DataTable<Row>({
               >
                 <tr
                   className={cn(
-                    "border-t border-border-strong",
+                    variant !== "borderless" && "border-t border-border-strong",
                     footerFilled && "bg-bg-inset",
-                    borders === "all" &&
+                    variant === "bordered" &&
                       "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                   )}
                 >

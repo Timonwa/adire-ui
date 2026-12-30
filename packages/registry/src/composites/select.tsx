@@ -14,9 +14,11 @@ import {
   FIELD_HEIGHT_CLASSES,
   PANEL,
   TEXT_CLASSES,
+  type FieldVariant,
   type Size,
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  FIELD_VARIANT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
 } from "@/lib/utils/scales";
@@ -38,6 +40,8 @@ import {
 
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+export type SelectVariant = FieldVariant;
 
 /* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
    room for the chevron, which is positioned rather than laid out. */
@@ -122,6 +126,8 @@ export interface SelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the field's height, padding and text size together, on the same steps as Input and NativeSelect. */
   size?: SelectSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  variant?: SelectVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
   /** Submits the chosen value with a form under this name, through a hidden native `<select>`. */
@@ -198,6 +204,7 @@ export function Select({
   required,
   loading = false,
   size = "md",
+  variant = "outline",
   maxHeight = "16rem",
   disabled,
   name,
@@ -505,6 +512,7 @@ export function Select({
           "group relative flex w-full items-center text-start text-text",
           showClear ? "pe-16" : "pe-9",
           sizes,
+          FIELD_VARIANT_CLASSES[variant],
           "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
           className,
         )}

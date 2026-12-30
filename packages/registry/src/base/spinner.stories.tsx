@@ -11,7 +11,7 @@ import {
   SPINNER_VARIANTS,
   Spinner,
 } from "@/ui/base/spinner";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Feedback/Spinner",
@@ -125,16 +125,13 @@ export const Labeled: Story = {
   },
 };
 
-/** Every tone, plus `auto` taking its color from a colored parent. */
+/** Every tone; `auto` takes the surrounding text color. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      {TONES.map((tone) => (
+      {SPINNER_TONES.map((tone) => (
         <Spinner {...args} key={tone} tone={tone} />
       ))}
-      <span style={{ color: "var(--color-accent-strong)" }}>
-        <Spinner {...args} tone="auto" />
-      </span>
     </div>
   ),
 };

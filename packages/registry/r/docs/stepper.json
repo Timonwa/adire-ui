@@ -69,12 +69,7 @@
           "type": "StepperTone",
           "values": [
             "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "success"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -160,7 +155,7 @@
       "name": "DrivenByState",
       "kind": "example",
       "description": "The component tracks nothing. It draws the step it is given.",
-      "code": "function Example() {\n  const [current, setCurrent] = useState(0);\n  return (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      <Stepper steps={STEPS} current={current} />\n      <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n        <Button\n          variant=\"outline\"\n          tone=\"neutral\"\n          disabled={current === 0}\n          onClick={() => setCurrent(current - 1)}\n        >\n          Back\n        </Button>\n        <Button\n          disabled={current === STEPS.length}\n          onClick={() => setCurrent(current + 1)}\n        >\n          Continue\n        </Button>\n      </div>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [current, setCurrent] = useState(0);\n  return (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      <Stepper steps={STEPS} current={current} />\n      <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n        <Button\n          variant=\"outline\"\n          disabled={current === 0}\n          onClick={() => setCurrent(current - 1)}\n        >\n          Back\n        </Button>\n        <Button\n          disabled={current === STEPS.length}\n          onClick={() => setCurrent(current + 1)}\n        >\n          Continue\n        </Button>\n      </div>\n    </div>\n  );\n}"
     },
     {
       "name": "WithoutDescriptions",

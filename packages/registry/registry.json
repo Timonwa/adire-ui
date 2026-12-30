@@ -410,7 +410,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A native checkbox with its label and hint wired to it, in every tone and size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
+      "description": "A native checkbox with its label and hint wired to it, in every size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -428,7 +428,7 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark and its tone's colors and sets `aria-pressed`; an unselected one stays gray.",
+      "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`; an unselected one stays gray.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/scales",
@@ -663,7 +663,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any tone and size, with an optional description and a thumb that mirrors in right to left.",
+      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any size, with an optional description and a thumb that mirrors in right to left.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -771,14 +771,14 @@
       "name": "mark",
       "type": "registry:ui",
       "title": "Mark",
-      "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's colors and the system's highlight color in forced colors mode.",
+      "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's main color and the system's highlight color in forced colors mode.",
       "files": [
         {
           "path": "src/base/mark.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
+      "registryDependencies": ["@adire-ui/cn"]
     },
     {
       "name": "mark-story",
@@ -951,6 +951,19 @@
       ]
     },
     {
+      "name": "color-input",
+      "type": "registry:ui",
+      "title": "Color input",
+      "description": "A field for one color on the browser's own color input, with a label, hint and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
+      "files": [
+        {
+          "path": "src/base/color-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/input"]
+    },
+    {
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
@@ -1076,7 +1089,7 @@
       "name": "blockquote",
       "type": "registry:ui",
       "title": "Blockquote",
-      "description": "A quotation set apart from the text around it, with a line at its start in a tone you choose and, with attribution, who said it underneath in a <figure>.",
+      "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with attribution, who said it underneath in a <figure>.",
       "files": [
         {
           "path": "src/base/blockquote.tsx",
@@ -1130,14 +1143,14 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell and caption parts, with sizes, stripes and a scrolling box.",
+      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell and caption parts, in four looks from no lines to one around every cell, with sizes, stripes and a scrolling box.",
       "files": [
         {
           "path": "src/base/table.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn"]
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "table-story",
@@ -1145,7 +1158,7 @@
       "title": "Table — Storybook story",
       "description": "Optional: the Table story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/table"],
+      "registryDependencies": ["@adire-ui/scales", "@adire-ui/table"],
       "files": [
         {
           "path": "src/base/table.stories.tsx",
@@ -1354,7 +1367,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title, in four variants. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It needs no client JavaScript unless a panel is disabled, so a server component can render it.",
+      "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title: set apart by lines, inside one border or each on its own. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It needs no client JavaScript unless a panel is disabled, so a server component can render it.",
       "registryDependencies": [
         "@adire-ui/accordion-trigger",
         "@adire-ui/cn",
@@ -1542,7 +1555,9 @@
       ],
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/color-input",
         "@adire-ui/dom",
+        "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/state",
         "@adire-ui/swatch-picker"
@@ -1928,7 +1943,7 @@
       "name": "tabs-shared",
       "type": "registry:ui",
       "title": "Tabs — shared strip",
-      "description": "The tone, size and orientation types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
+      "description": "The size, orientation and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
@@ -1961,7 +1976,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in five variants including an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
+      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in five looks: plain, outline, soft, solid or an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -2303,7 +2318,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters and sort, removable filter chips and an announced result count. Rows can open a page, run an action or carry their own actions, columns can be hidden from a columns menu or resized, selected rows get a bar of actions, and DataTableSkeleton or loading=\"skeleton\" holds the table's shape while its rows load. It's framed with a filled header by default, or plain.",
+      "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters and sort, removable filter chips and an announced result count. Rows can open a page, run an action or carry their own actions, columns can be hidden from a columns menu or resized, selected rows get a bar of actions, and DataTableSkeleton or loading=\"skeleton\" holds the table's shape while its rows load. It's framed with a filled header by default, or draws no lines, lines between rows or lines around every cell.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/button",

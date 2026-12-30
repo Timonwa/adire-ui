@@ -16,12 +16,7 @@ import {
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* A generated swatch, so the story needs no network and no binary in the repo. */
 const PHOTO =
@@ -41,19 +36,13 @@ const meta = {
       control: "select",
       options: [...CARD_VARIANTS],
       description:
-        "How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border, `raised` is an opaque raised surface and `ghost` has none",
+        "How the card is painted: `plain` has no surface, `outline` a border, `soft` your theme's card surface, `solid` your main color, and `raised` an opaque surface",
     },
     orientation: {
       control: "inline-radio",
       options: [...CARD_ORIENTATIONS],
       description:
         "Whether the card's parts stack or sit side by side, with a `CardImage` at the start",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description:
-        "The color family. With `soft`, `neutral` is your theme's card surface",
     },
     size: {
       control: "select",
@@ -99,15 +88,14 @@ type Story = StoryObj<typeof meta>;
 
 /* The composed stories build the card by hand, so they take only the axes — the
    polymorphic href/as union cannot be spread blindly. */
-const axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({
+const axes = ({ variant, size, radius, elevation }: CardAxes) => ({
   variant,
-  tone,
   size,
   radius,
   elevation,
 });
 
-/** A bare `<Card>`: `soft` and `neutral`, your theme's card surface. */
+/** A bare `<Card>`: `soft`, your theme's card surface. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -146,37 +134,17 @@ export const AsLink: Story = {
   },
 };
 
-/** Every variant in every tone. `soft` and `neutral` is your theme's card surface. */
-export const VariantsAndTones: Story = {
+/** The five looks. `soft` is your theme's card surface. */
+export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{
-            display: "grid",
-            gap: "0.75rem",
-            gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
-          }}
-        >
-          {TONES.map((tone) => (
-            <Card {...args} key={tone} variant={variant} tone={tone}>
-              {`${variant} · ${tone}`}
-            </Card>
-          ))}
-        </div>
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {CARD_VARIANTS.map((variant) => (
+        <Card {...args} key={variant} variant={variant}>
+          {variant}
+        </Card>
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const tone of TONES) {
-      const card = canvas.getByText(`outline · ${tone}`);
-      await expect(getComputedStyle(card).backgroundColor).not.toBe(
-        "rgba(0, 0, 0, 0)",
-      );
-    }
-  },
 };
 
 /**
@@ -332,26 +300,6 @@ export const ComposedSizes: Story = {
           </CardFooter>
         </Card>
       ))}
-    </div>
-  ),
-};
-
-/** `raised` is an opaque surface with a border, for a theme whose card surface lets the page show through; `ghost` has no surface. */
-export const RaisedAndGhost: Story = {
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        gridTemplateColumns: "1fr 1fr",
-      }}
-    >
-      <Card {...args} variant="raised">
-        raised
-      </Card>
-      <Card {...args} variant="ghost">
-        ghost
-      </Card>
     </div>
   ),
 };

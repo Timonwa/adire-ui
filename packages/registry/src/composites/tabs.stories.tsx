@@ -10,7 +10,7 @@ import {
   Tabs,
   type TabsItem,
 } from "@/ui/composites/tabs";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const ITEMS: TabsItem[] = [
   {
@@ -76,11 +76,6 @@ const meta = {
       control: false,
       description:
         "The selected tab's `value`, to control the selection. Pair it with `onValueChange`",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of the underline on the selected tab",
     },
     size: {
       control: "select",
@@ -299,17 +294,6 @@ export const StickyList: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("tablist")).toHaveClass("sticky");
   },
-};
-
-/** The color family of the selected tab and its indicator. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {TONES.map((tone) => (
-        <Tabs {...args} key={tone} tone={tone} label={`${tone} tabs`} />
-      ))}
-    </div>
-  ),
 };
 
 /** Tab padding and text together. */

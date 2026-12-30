@@ -44,22 +44,6 @@
           "description": "The radios' shared `name`, under which a form submits the chosen `value`."
         },
         {
-          "name": "tone",
-          "type": "ChoiceSwitchTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color the track fills with when the second option is chosen."
-        },
-        {
           "name": "size",
           "type": "ChoiceSwitchSize",
           "values": [
@@ -95,7 +79,7 @@
       ]
     }
   ],
-  "setup": "import { type ComponentProps, useState } from \"react\";\nimport { ChoiceSwitch } from \"@/ui/base/choice-switch\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst BILLING: [\n  { value: string; label: string },\n  { value: string; label: string },\n] = [\n  { value: \"grid\", label: \"Grid\" },\n  { value: \"list\", label: \"List\" },\n];\n\nfunction BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {\n  const [period, setPeriod] = useState(\"grid\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <ChoiceSwitch\n        label=\"View\"\n        options={BILLING}\n        value={period}\n        onValueChange={setPeriod}\n        {...props}\n      />\n      <output>Selected: {period}</output>\n    </div>\n  );\n}",
+  "setup": "import { type ComponentProps, useState } from \"react\";\nimport { ChoiceSwitch } from \"@/ui/base/choice-switch\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst BILLING: [\n  { value: string; label: string },\n  { value: string; label: string },\n] = [\n  { value: \"grid\", label: \"Grid\" },\n  { value: \"list\", label: \"List\" },\n];\n\nfunction BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {\n  const [period, setPeriod] = useState(\"grid\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <ChoiceSwitch\n        label=\"View\"\n        options={BILLING}\n        value={period}\n        onValueChange={setPeriod}\n        {...props}\n      />\n      <output>Selected: {period}</output>\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -108,12 +92,6 @@
       "kind": "example",
       "description": "The app keeps the value, such as to switch what the page shows.",
       "code": "<BillingDemo />"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The tone paints the selected half only; the unselected half stays neutral so the choice reads at a glance.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {TONES.map((tone) => (\n    <ChoiceSwitch\n      options={BILLING}\n      key={tone}\n      tone={tone}\n      value=\"list\"\n      label={`${tone} billing period`}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
@@ -163,7 +141,7 @@
     {
       "name": "ThumbStandsOutFromTheTrack",
       "kind": "behavior",
-      "description": "The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on the neutral track and on every tone's fill, in each mode the pass renders."
+      "description": "The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on the neutral track and on the filled one, in each mode the pass renders."
     },
     {
       "name": "UncontrolledChooses",

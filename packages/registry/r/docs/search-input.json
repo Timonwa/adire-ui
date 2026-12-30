@@ -34,6 +34,16 @@
           "description": "The field's height, padding and text size, on the same steps as Input"
         },
         {
+          "name": "variant",
+          "type": "SearchInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "loading",
           "type": "boolean",
           "required": false,
