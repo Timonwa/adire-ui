@@ -30,17 +30,25 @@ A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registr
 
 ## Choose the stories and their order
 
-Write the stories in this order:
+A story is one component in one state, for a developer or designer to look at, change through the Controls panel and decide from. It isn't a documentation page: how an app uses the component, such as paging on a server, belongs on its docs page. Add a story only for a state worth opening directly, or for something Controls can't show.
 
-1. **`Default`:** the least code the component needs, so a reader sees what they must write and what it looks like. Pass what the component requires, and a `label` or other name where screen readers need one; nothing else, and plain children. `stories.test.ts` fails when the first story isn't `Default`, and `default-stories.test.ts` fails when it passes more, repeats a prop's default, or hides the component in a demo wrapper.
-2. **Variations:** one story for each prop value or state that looks or behaves differently. A ladder of sizes, tones, radii or widths is one story that renders every step (`Sizes`, `Tones`). Then states (`Disabled`, `Confirming`), optional parts (`WithBody`) and real configurations with real-length text.
-   One story shows one option, and each sample says which value it is. `Variants` comes first and `Tones` after it, never both in one grid, because a grid of every pair reads as what the component is meant to look like. Put two options in one story only when seeing them together makes a point, and say what it is in the doc comment.
-3. **Behavior stories:** each has a `play` function and sets no props, only `fn()` spies or the data the behavior needs, and carries `tags: ["behavior", "!autodocs"]`, which hides it from the sidebar and the docs page while the tests still run it. Name each for the one behavior it proves, such as `FocusStartsOnTheSafeAnswer` or `ClosingSyncsStateAndReturnsFocus`.
-4. **`RightToLeft`:** the last story, only for a component where something mirrors. See Check what mirrors.
+Every component's stories come in this order, using only the lines that apply to it:
 
-A story that sets a prop to show that prop is a variation, not a behavior story, even when it also has a `play` function, so it doesn't carry the tag.
+1. **`Default`:** the least code the component needs, with every control working. Pass what the component requires, and a `label` or other name where screen readers need one; nothing else, and plain children. `stories.test.ts` fails when the first story isn't `Default`, and `default-stories.test.ts` fails when it passes more, repeats a prop's default, or hides the component in a demo wrapper.
+2. **`Variants`:** how it looks.
+3. **`Tones`:** its color.
+4. **`Sizes`:** chosen each time an app uses it.
+5. **`Radii`:** after size, because the theme usually sets it.
+6. **Its other options**, such as `Borders`, `Elevations`, `Widths` or an optional part (`WithFooter`).
+7. **Its states, together:** disabled, error, loading, busy, empty.
+8. **What it can do**, such as sorting or selecting rows, where Controls can't show it.
+9. **`CustomClasses`:** what `className`, and any other class prop, styles.
 
-Don't write a variation story for these, because the passes or other pages already cover them:
+One story shows one option, with every value side by side and labeled. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
+
+Use the same name for the same thing on every component. A story that shows something also checks it, in its own `play` function.
+
+Don't write a story for these, because the passes or other pages already cover them:
 
 - **Dark mode or increased contrast:** the passes run every story in each, and the toolbar's Mode switch shows dark.
 - **A theme or a style:** every story renders in the default theme, the Compact pass covers the smallest density, and the Foundations Styles page compares the styles.
@@ -50,6 +58,22 @@ Don't write a variation story for these, because the passes or other pages alrea
 Name stories in whole words without repeating the kind: `Sizes` and `Small`, not `SmallSize`.
 
 Give every story a `/** … */` doc comment that says what it shows and, where it helps, when to use it. Storybook shows it as the story's description. A `//` comment isn't picked up, and `stories.test.ts` fails on a story without a doc comment.
+
+## Order the tests
+
+A story shows how the component looks. A test proves it works for everyone and keeps working after a change. A check that needs no story to look at gets a behavior story, after every story above: it has a `play` function, sets no props but `fn()` spies or the data it needs, and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
+
+1. **Names:** a screen reader is told what each part is.
+2. **Actions:** pressing something does the right thing and tells the app.
+3. **Keyboard:** everything works without a mouse.
+4. **Focus:** the reader can see where they are and never loses their place.
+5. **Announcements:** a change is read aloud.
+6. **States:** loading, busy, disabled and error behave properly.
+7. **Forms:** the value is sent, reset and required correctly.
+8. **Layout:** it holds up when space is tight.
+9. **`RightToLeft`:** always last, for a component where something mirrors. See Check what mirrors.
+
+Start each name with its group and say the one thing it proves, such as `KeyboardResizesAColumn` or `FocusStartsOnTheSafeAnswer`. Every story, tests included, is already checked by Axe in every pass, so don't write a test for contrast or for a mode.
 
 ## Remember that stories become example code
 
