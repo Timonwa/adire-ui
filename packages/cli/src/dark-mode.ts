@@ -1,28 +1,21 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import type { Framework } from "./detect.js";
 import type { FileChange } from "./install.js";
 import { addImport } from "./imports.js";
-import { ASTRO_HOSTS, addToFrontmatter } from "./setup.js";
+import {
+  addToFrontmatter,
+  findAstroHosts,
+  findNextLayouts,
+  findSource,
+} from "./setup.js";
 
 export const MODE_SCRIPT_FILE = "adire-ui-mode.js";
 
-/* Each framework's root layout, as its starter creates it. */
-const ROOT_LAYOUTS: Partial<Record<Framework, string[]>> = {
-  next: [
-    "src/app/layout.tsx",
-    "app/layout.tsx",
-    "src/app/layout.jsx",
-    "app/layout.jsx",
-  ],
-  "react-router": ["app/root.tsx", "app/root.jsx"],
-  "tanstack-start": ["src/routes/__root.tsx", "app/routes/__root.tsx"],
-};
-
 export interface DarkModePlan {
   writes: FileChange[];
-  /** What the user still has to do by hand, when the layout isn't one init can edit safely. */
-  manual: string | null;
+  /** What the user still has to do by hand, where a layout isn't one init can edit safely. */
+  manual: string[];
 }
 
 /**
@@ -36,22 +29,35 @@ export const usesModeScriptFile = (framework: Framework) =>
 const read = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null;
 
-/** The page or root layout the mode script goes in; null when there's none init knows. */
-export function findModeHost(
+/** Every page or layout the mode script goes in: each one that renders its own <html>. Empty when there's none init knows. */
+export function findModeHosts(
   appDir: string,
   framework: Framework,
   readFile: (path: string) => string | null = read,
-): string | null {
-  const files = usesModeScriptFile(framework)
-    ? ["index.html"]
-    : framework === "astro"
-      ? ASTRO_HOSTS
-      : (ROOT_LAYOUTS[framework] ?? []);
-  return (
-    files
-      .map((path) => join(appDir, path))
-      .find((path) => readFile(path) !== null) ?? null
+): string[] {
+  if (usesModeScriptFile(framework)) {
+    const page = join(appDir, "index.html");
+    return readFile(page) === null ? [] : [page];
+  }
+  if (framework === "astro") return findAstroHosts(appDir, readFile);
+  const names: Partial<Record<Framework, string[]>> = {
+    next: ["src/app/layout", "app/layout"],
+    "react-router": ["app/root"],
+    "tanstack-start": ["src/routes/__root", "app/routes/__root"],
+  };
+  const layout = findSource(appDir, names[framework] ?? [], readFile);
+  const hosts = layout ? [layout] : [];
+  if (framework !== "next") return hosts;
+  const document = findSource(
+    appDir,
+    ["src/pages/_document", "pages/_document"],
+    readFile,
   );
+  const layouts = findNextLayouts(appDir, readFile);
+  return [
+    ...(layouts.length > 0 ? layouts : hosts),
+    ...(document ? [document] : []),
+  ];
 }
 
 /**
@@ -67,7 +73,7 @@ export function planDarkMode(
   readFile: (path: string) => string | null = read,
 ): DarkModePlan {
   if (usesModeScriptFile(framework)) {
-    const htmlPath = findModeHost(appDir, framework, readFile);
+    const [htmlPath] = findModeHosts(appDir, framework, readFile);
     const html = htmlPath ? readFile(htmlPath) : null;
     const tag = `<script src="/${MODE_SCRIPT_FILE}"></script>`;
     const edited =
@@ -75,7 +81,9 @@ export function planDarkMode(
     if (!htmlPath || edited === null || html === null) {
       return {
         writes: [],
-        manual: `Load the mode script first thing in your page's <head>, before your app's own scripts: ${tag}`,
+        manual: [
+          `Load the mode script first thing in your page's <head>, before your app's own scripts: ${tag}`,
+        ],
       };
     }
     return {
@@ -83,26 +91,48 @@ export function planDarkMode(
         edited === html
           ? []
           : [{ path: htmlPath, content: edited, before: html }],
-      manual: null,
+      manual: [],
     };
   }
 
-  if (framework === "astro")
-    return planAstroDarkMode(appDir, themeScriptImport, readFile);
-
-  const manual = `Render <ThemeModeScript /> (from "${themeScriptImport}") inside <head> in your root layout, so dark mode is set before the page paints.`;
-  const layout = findModeHost(appDir, framework, readFile);
-  if (!layout) return { writes: [], manual };
-  const source = readFile(layout) ?? "";
-  const edited = addThemeScript(source, themeScriptImport);
-  if (edited === null) return { writes: [], manual };
-  return {
-    writes:
-      edited === source
-        ? []
-        : [{ path: layout, content: edited, before: source }],
-    manual: null,
-  };
+  const component = `<ThemeModeScript /> (from "${themeScriptImport}")`;
+  const reason = "so dark mode is set before the page paints.";
+  const hosts = findModeHosts(appDir, framework, readFile);
+  const show = (path: string) => relative(appDir, path).split(sep).join("/");
+  const steps: string[] = [];
+  const writes = hosts.flatMap((path) => {
+    const source = readFile(path) ?? "";
+    const edited =
+      framework === "astro"
+        ? addAstroThemeScript(source, themeScriptImport)
+        : addThemeScript(source, themeScriptImport);
+    if (edited === null)
+      steps.push(
+        `Render ${component} inside <head>, in the file that renders <html> for ${show(path)}, ${reason}`,
+      );
+    return edited === null || edited === source
+      ? []
+      : [{ path, content: edited, before: source }];
+  });
+  /* The Pages Router renders its own <html>, beside any App Router layout. */
+  const page =
+    framework === "next"
+      ? findSource(
+          appDir,
+          ["src/pages/_app", "pages/_app", "src/pages/index", "pages/index"],
+          readFile,
+        )
+      : null;
+  const hasDocument = hosts.some((path) => /[\\/]_document\.\w+$/.test(path));
+  if (page && !hasDocument)
+    steps.push(
+      `Create ${show(join(dirname(page), "_document.tsx"))} and render ${component} inside its <Head>, ${reason}`,
+    );
+  else if (hosts.length === 0)
+    steps.push(
+      `Render ${component} inside <head> in your ${framework === "astro" ? "layout" : "root layout"}, ${reason}`,
+    );
+  return { writes, manual: steps };
 }
 
 /** Adds a line right after <head>, indented like the line after it; null without a <head>. */
@@ -143,24 +173,27 @@ function findTagEnd(source: string, start: number): number {
 /**
  * Imports ThemeModeScript and renders it first in <head> — adding a <head> when the layout
  * has none — and marks <html> with suppressHydrationWarning, since the script sets an
- * attribute before React hydrates. Null when the layout has no <html> to work from.
+ * attribute before React hydrates. Next.js's _document writes the two as <Html> and <Head>.
+ * Null when the layout has no <html> to work from.
  */
 export function addThemeScript(
   source: string,
   importPath: string,
 ): string | null {
   if (/<ThemeModeScript\b/.test(source)) return source;
-  const htmlStart = source.indexOf("<html");
-  if (htmlStart === -1) return null;
+  const html = /<html\b/i.exec(source);
+  if (!html) return null;
+  const htmlStart = html.index;
   const htmlEnd = findTagEnd(source, htmlStart);
   if (htmlEnd === -1) return null;
+  const headTag = html[0] === "<Html" ? "Head" : "head";
 
   let result = source;
   const openTag = source.slice(htmlStart, htmlEnd);
   let offset = 0;
   if (!openTag.includes("suppressHydrationWarning")) {
     /* On its own line when the tag puts each attribute on one. */
-    const attrIndent = openTag.match(/^<html[ \t]*\r?\n([ \t]+)/)?.[1];
+    const attrIndent = openTag.match(/^<html[ \t]*\r?\n([ \t]+)/i)?.[1];
     const insert = attrIndent
       ? `\n${attrIndent}suppressHydrationWarning`
       : " suppressHydrationWarning";
@@ -170,49 +203,36 @@ export function addThemeScript(
   const lineStart = result.lastIndexOf("\n", htmlStart) + 1;
   const indent = result.slice(lineStart, htmlStart).match(/^[ \t]*/)?.[0] ?? "";
   const step = indent.includes("\t") ? "\t" : "  ";
+  const child = indent + step;
+  const script = `<${headTag}>\n${child}${step}<ThemeModeScript />\n${child}</${headTag}>`;
 
-  const head = /<head(\s[^>]*)?>/.exec(result);
+  const head = new RegExp(`<${headTag}(\\s[^>]*?)?(/?)>`).exec(result);
   if (head) {
     const end = head.index + head[0].length;
-    const inner =
-      result.slice(end).match(/^\r?\n([ \t]*)/)?.[1] ?? indent + step + step;
-    result = `${result.slice(0, end)}\n${inner}<ThemeModeScript />${result.slice(end)}`;
+    if (head[2]) {
+      const open = head[0].replace(/\s*\/>$/, ">");
+      result = `${result.slice(0, head.index)}${script.replace(`<${headTag}>`, open)}${result.slice(end)}`;
+    } else {
+      const inner =
+        result.slice(end).match(/^\r?\n([ \t]*)/)?.[1] ?? child + step;
+      result = `${result.slice(0, end)}\n${inner}<ThemeModeScript />${result.slice(end)}`;
+    }
   } else {
     const end = htmlEnd + offset + 1;
-    const child = indent + step;
-    result = `${result.slice(0, end)}\n${child}<head>\n${child}${step}<ThemeModeScript />\n${child}</head>${result.slice(end)}`;
+    result = `${result.slice(0, end)}\n${child}${script}${result.slice(end)}`;
   }
 
   return addImport(result, `import { ThemeModeScript } from "${importPath}";`);
 }
 
 /* In Astro, ThemeModeScript renders on the server like any React component without a client directive. */
-function planAstroDarkMode(
-  appDir: string,
-  themeScriptImport: string,
-  readFile: (path: string) => string | null,
-): DarkModePlan {
-  const host = findModeHost(appDir, "astro", readFile);
-  const source = host ? readFile(host) : null;
-  const withScript =
-    source === null
-      ? null
-      : addToHead(source, "<ThemeModeScript />", "<ThemeModeScript");
-  if (!host || source === null || withScript === null) {
-    return {
-      writes: [],
-      manual: `Render <ThemeModeScript /> (from "${themeScriptImport}") inside <head> in the layout or page that holds it.`,
-    };
-  }
-  const edited = addToFrontmatter(
-    withScript,
-    `import { ThemeModeScript } from "${themeScriptImport}";`,
+function addAstroThemeScript(
+  source: string,
+  importPath: string,
+): string | null {
+  const edited = addToHead(source, "<ThemeModeScript />", "<ThemeModeScript");
+  return (
+    edited &&
+    addToFrontmatter(edited, `import { ThemeModeScript } from "${importPath}";`)
   );
-  return {
-    writes:
-      edited === source
-        ? []
-        : [{ path: host, content: edited, before: source }],
-    manual: null,
-  };
 }

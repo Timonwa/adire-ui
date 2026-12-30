@@ -302,6 +302,25 @@ export function detectSourceAlias(dir: string): SourceAlias | null {
   return found.sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
+/** Files under the folder whose name passes, as absolute paths, skipping dependencies and build output. */
+export function findFiles(
+  dir: string,
+  matches: (name: string) => boolean,
+  maxDepth = 6,
+): string[] {
+  if (maxDepth < 0 || !existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory())
+        return isSkipped(entry.name)
+          ? []
+          : findFiles(path, matches, maxDepth - 1);
+      return matches(entry.name) ? [path] : [];
+    });
+}
+
 const TAILWIND_IMPORT = /@import\s+["']tailwindcss["']/;
 
 /** Whether a stylesheet imports Tailwind CSS; a comment that mentions the import isn't one. */
@@ -415,6 +434,13 @@ function readTailwindMajor(dir: string, root: string): number | null {
   const version = found.isInstalled ? found.version : readRange(found.version);
   /* A range with no version in it says only that Tailwind CSS is there; v4 is what it installs. */
   return version === null ? 4 : Number(version.match(/\d+/)?.[0] ?? 4);
+}
+
+/** Vite's major version, or null when neither the installed package nor the range names one. */
+export function detectVite(dir: string, root = dir): number | null {
+  const found = readVersion("vite", dir, root);
+  const version = found && readRange(found.version);
+  return version ? Number(version.match(/\d+/)?.[0]) : null;
 }
 
 /** Tailwind CSS's major version across the folders that make up the project, or null without it. */

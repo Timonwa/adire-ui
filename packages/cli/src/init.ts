@@ -20,17 +20,20 @@ import {
   findTailwindStylesheets,
   importsTailwind,
   isStylesheetLoaded,
+  readJsonc,
 } from "./detect.js";
 import {
   MODE_SCRIPT_FILE,
-  findModeHost,
+  findModeHosts,
   planDarkMode,
   usesModeScriptFile,
 } from "./dark-mode.js";
 import { findCssClashes, hasModeScript } from "./css-clashes.js";
 import { PendingFiles, addToFrontmatter, planSetup } from "./setup.js";
+import { planExports } from "./package-exports.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
+  declaredDependencies,
   getInstallCommand,
   type InstallCommand,
   type InstallTarget,
@@ -122,7 +125,8 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const detected = detectProject(options.cwd);
   /* Every edit to the project's own files collects here first, so later steps build on earlier ones. */
   const pending = new PendingFiles();
-  const setup = planSetup(detected, pending);
+  const setup = planSetup(detected, pending, options.uiPackage !== undefined);
+  if (setup.blocked) throw new InitError(setup.blocked);
   const project: ProjectInfo = {
     ...detected,
     hasReact: setup.hasReact,
@@ -221,7 +225,13 @@ async function init(options: InitOptions, io: Io): Promise<number> {
         )),
     ...(appDir ? findModeClashes(project, appDir, pending) : []),
   ];
-  planProjectEdits(layout, config, stylesheet, pending);
+  const packageSteps = planProjectEdits(
+    project,
+    layout,
+    config,
+    stylesheet,
+    pending,
+  );
   const presetWrite = preset
     ? await planPresetTheme(registry, layout.root, config, {
         theme,
@@ -240,7 +250,9 @@ async function init(options: InitOptions, io: Io): Promise<number> {
       )
     : {
         writes: [],
-        manual: "Run npx adire-ui init in your app, to set up dark mode there.",
+        manual: [
+          "Run npx adire-ui init in your app, to set up dark mode there.",
+        ],
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
@@ -254,7 +266,8 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const manual = [
     ...setup.manual,
     ...imports,
-    ...(darkMode.manual ? [darkMode.manual] : []),
+    ...darkMode.manual,
+    ...packageSteps,
     ...clashes,
   ];
   const leftForYou =
@@ -324,18 +337,18 @@ function findModeClashes(
   appDir: string,
   pending: PendingFiles,
 ): string[] {
-  const host = findModeHost(appDir, project.framework, (path) =>
+  const hosts = findModeHosts(appDir, project.framework, (path) =>
     pending.read(path),
-  );
-  const source = host ? (pending.read(host) ?? "") : "";
+  ).map((path) => ({ path, source: pending.read(path) ?? "" }));
   const script = usesModeScriptFile(project.framework)
     ? MODE_SCRIPT_FILE
     : "ThemeModeScript";
-  if (source.includes(script)) return [];
-  const steps: string[] = [];
-  if (host && hasModeScript(source))
-    steps.push(
-      `Remove the dark mode script in ${toPosix(relative(project.dir, host))}; ${script} replaces it.`,
+  if (hosts.some(({ source }) => source.includes(script))) return [];
+  const steps = hosts
+    .filter(({ source }) => hasModeScript(source))
+    .map(
+      ({ path }) =>
+        `Remove the dark mode script in ${toPosix(relative(project.dir, path))}; ${script} replaces it.`,
     );
   const manifest = pending.read(join(appDir, "package.json")) ?? "";
   if (manifest.includes('"next-themes"'))
@@ -366,15 +379,15 @@ function planStylesheetImport(
   const steps: string[] = [];
   const path = toPosix(relative(project.dir, stylesheet));
   const isAstro = project.framework === "astro";
-  const host = isAstro
-    ? findModeHost(appDir, "astro", (file) => pending.read(file))
-    : null;
+  const hosts = isAstro
+    ? findModeHosts(appDir, "astro", (file) => pending.read(file))
+    : [];
   if (
     project.framework !== "unknown" &&
     stylesheet.startsWith(appDir + sep) &&
     !isStylesheetLoaded(stylesheet, appDir, (file) => pending.read(file))
   ) {
-    if (host)
+    for (const host of hosts)
       pending.write(
         host,
         addToFrontmatter(
@@ -382,12 +395,13 @@ function planStylesheetImport(
           `import "${toCssPath(host, stylesheet)}";`,
         ),
       );
-    else
+    if (hosts.length === 0)
       steps.push(
         `Import ${path} in your ${isAstro ? "layout" : "app's entry file or root layout"}; nothing loads it.`,
       );
   }
-  if (host && toPosix(host).includes("/src/pages/"))
+  const [host] = hosts;
+  if (host && hosts.every((path) => toPosix(path).includes("/src/pages/")))
     steps.push(
       `Other pages need the stylesheet and ThemeModeScript lines from ${toPosix(relative(project.dir, host))} too; a shared layout holds them once.`,
     );
@@ -408,7 +422,7 @@ function checkRequirements(project: ProjectInfo): void {
   }
   if (project.tailwind === null) {
     throw new InitError(
-      "Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet.",
+      "Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet. Set it up first: https://tailwindcss.com/docs/installation",
     );
   }
   if (project.tailwind < 4) {
@@ -462,6 +476,13 @@ export async function chooseLayout(
   }
 
   if (uiPackage) {
+    const manifest = readJsonc(join(uiPackage.dir, "package.json")) as {
+      name?: unknown;
+    } | null;
+    if (typeof manifest?.name !== "string")
+      throw new InitError(
+        `${uiPackage.name}/package.json has no "name", and your apps import Adire UI by it. Give it one, such as "@acme/ui", then run this again.`,
+      );
     /* Imported by package name, so apps and the package itself use the same paths. */
     const alias = detectSourceAlias(uiPackage.dir);
     const sourceDir =
@@ -558,13 +579,14 @@ async function ask<T>(
   return io.select(question, choices, 0);
 }
 
-/** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. */
+/** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. Returns what's left for the user. */
 function planProjectEdits(
+  project: ProjectInfo,
   layout: Layout,
   config: AdireUiConfig,
   stylesheet: string,
   pending: PendingFiles,
-): void {
+): string[] {
   const before = pending.read(stylesheet) ?? "";
   const importPath = toCssPath(
     stylesheet,
@@ -584,27 +606,34 @@ function planProjectEdits(
     );
   pending.write(stylesheet, css);
 
-  if (layout.uiPackage) {
-    const path = join(layout.root, "package.json");
-    const text = readFileSync(path, "utf8");
-    const manifest = JSON.parse(text) as Record<string, unknown>;
-    const exports = (
-      manifest.exports && typeof manifest.exports === "object"
-        ? manifest.exports
-        : {}
-    ) as Record<string, unknown>;
-    const wanted: Record<string, string> = {
+  const { workspace } = project;
+  if (!layout.uiPackage || !workspace) return [];
+  const path = join(layout.root, "package.json");
+  const text = readFileSync(path, "utf8");
+  const manifest = JSON.parse(text) as Record<string, unknown>;
+  const { exports, steps } = planExports(
+    workspace.root,
+    layout.root,
+    manifest,
+    {
       "./base/*": `./${toPosix(join(config.ui.dir, "base"))}/*.tsx`,
       "./composites/*": `./${toPosix(join(config.ui.dir, "composites"))}/*.tsx`,
       "./lib/*": `./${config.lib.dir}/*.ts`,
-    };
-    const missing = Object.entries(wanted).filter(([key]) => !(key in exports));
-    if (missing.length > 0) {
-      manifest.exports = { ...exports, ...Object.fromEntries(missing) };
-      const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
-      pending.write(path, `${JSON.stringify(manifest, null, indent)}\n`);
-    }
+    },
+  );
+  if (exports) {
+    manifest.exports = exports;
+    const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
+    pending.write(path, `${JSON.stringify(manifest, null, indent)}\n`);
   }
+  const { name } = layout.uiPackage;
+  const app =
+    workspace.role === "app" ? join(project.dir, "package.json") : null;
+  if (app && !declaredDependencies(project.dir).has(name))
+    steps.push(
+      `Add "${name}": "${project.packageManager === "npm" || project.packageManager === "yarn" ? "*" : "workspace:*"}" to the dependencies in ${toPosix(relative(workspace.root, app))}, then install; the app imports Adire UI from it.`,
+    );
+  return steps;
 }
 
 export function configChange(root: string, config: AdireUiConfig): FileChange {

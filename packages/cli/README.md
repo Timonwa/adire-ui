@@ -169,13 +169,15 @@ When GitHub can't be reached or its rate limit is hit, the command stops and say
 - **Tailwind CSS version**, and the stylesheets that import it. When several do, `init` asks which is your app's main one, or takes it from `--stylesheet`.
 - **Workspace:** a `pnpm-workspace.yaml` or a `workspaces` field, and the package that holds your shared UI. When several could, `init` asks, or takes it from `--ui-package`.
 
-In a single app, it fills in what a fresh starter lacks:
+In a single app, or an app in a monorepo with no shared UI package, it fills in what's missing:
 
 - Tailwind CSS v4, with the framework's plugin and a stylesheet that imports it, in a Vite, React Router, TanStack Start, Next.js or Astro project.
 - React's integration in an Astro project.
-- An `@/*` alias in `tsconfig.json` when there is none, and the setting that makes Vite read it.
+- An `@/*` alias in `tsconfig.json` when there is none, and the setting that makes Vite use it: `resolve.tsconfigPaths` from Vite 8, and `resolve.alias` before it.
 
-The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeModeScript />` to the root layout's `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
+It adds to the plugins, integrations and `resolve` settings a Vite or Astro config already has. When the config isn't one plain object, such as one built from a variable or a spread, `init` leaves it alone and says what to add; in Astro, it stops and gives you the `npx astro add` command to run first.
+
+The dark-mode script goes where it runs before the first paint. In an app rendered on the server, such as a React Router or TanStack Start app, `init` adds `<ThemeModeScript />` to the root layout's `<head>`. In Next.js, that's every layout that renders `<html>`, such as one per locale or route group, and `pages/_document` in the Pages Router. In Astro, it's every layout or page with a `<head>`. In an app rendered only in the browser, such as a Vite app, or a setup `init` doesn't recognize, it copies `adire-ui-mode.js` into `public/` and loads it from `index.html` when the app has one. Anything `init` can't edit safely, it lists at the end under "Left for you to do".
 
 On a first setup, that list also names what your app already has that wins over Adire UI: theme variables, page colors or a font set outside a CSS layer, plain element rules such as `a { … }` outside one, a second `dark` variant, and a dark-mode script of your own. `init` never edits these. When nothing loads your stylesheet, `init` imports it in an Astro app and lists the step in another.
 
@@ -239,7 +241,7 @@ The `installed` map is shortened here; it lists every item installed, including 
 
 ## In a monorepo
 
-Run `init` in the app. Everything Adire UI installs goes into the workspace's shared UI package, which `adire-ui.json` sits in. `init` picks the package named `ui` (or `@scope/ui`), or kept in a folder named `ui`, and asks when several fit. It adds `./base/*`, `./composites/*` and `./lib/*` to the package's `exports`, so apps import components by the package's name. Dark mode is set up in the app you ran `init` from.
+Run `init` in the app. Everything Adire UI installs goes into the workspace's shared UI package, which `adire-ui.json` sits in. `init` picks the package named `ui` (or `@scope/ui`), or kept in a folder named `ui`, and asks when several fit. It adds `./base/*`, `./composites/*` and `./lib/*` to the package's `exports`, so apps import components by the package's name. A package with no `exports` can be imported by any path, and its first entry ends that, so `init` also lists the files your code imports from it today. Dark mode is set up in the app you ran `init` from. The package needs a `name`, and `init` says so when your app doesn't list it as a dependency.
 
 Run `add`, `update`, `remove`, `theme`, `list` and `diff` from the app, the workspace root or the UI package; they find the package's `adire-ui.json`. npm dependencies go into the UI package, with your package manager's workspace command.
 

@@ -481,6 +481,19 @@ describe("runInit", () => {
     expect(read(layout, "src/pages/index.astro")).not.toContain("global.css");
   });
 
+  it("stops at an Astro config it can't edit, with the command to run and nothing written", async () => {
+    const config = "export default defineConfig(config);\n";
+    const cwd = write(fresh("adire-ui-astro-"), {
+      "package.json": JSON.stringify({ dependencies: { astro: "7" } }),
+      "astro.config.mjs": config,
+    });
+    const { io, logs } = makeIo();
+    expect(await runInit({ cwd, registry, yes: true }, io)).toBe(1);
+    expect(logs.join("\n")).toContain("npx astro add react tailwind");
+    expect(read(cwd, "astro.config.mjs")).toBe(config);
+    expect(readConfig(cwd)).toBeNull();
+  });
+
   it("says to import a stylesheet no other app loads, unless it can't know how the app is built", async () => {
     const left = async (dependencies: Record<string, string>) => {
       const app = nextApp({
@@ -708,6 +721,122 @@ describe("runInit", () => {
       "./composites/*": "./src/composites/*.tsx",
       "./lib/*": "./src/lib/*.ts",
     });
+  });
+});
+
+describe("a monorepo that differs from the starters", () => {
+  const init = async (
+    files: Record<string, string>,
+    ui: Record<string, unknown> | null = { name: "@acme/ui" },
+    app: Record<string, string> = { "@acme/ui": "*" },
+  ) => {
+    const root = write(fresh("adire-ui-mono-"), {
+      "package.json": JSON.stringify({
+        workspaces: ["apps/*", "packages/*"],
+        packageManager: "npm@11",
+      }),
+      "apps/web/package.json": JSON.stringify({
+        name: "web",
+        dependencies: { next: "16", react: "19", ...app },
+      }),
+      "apps/web/tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./*"] } } }`,
+      "apps/web/app/layout.tsx": `<html>\n  <body />\n</html>\n`,
+      ...(ui && {
+        "packages/ui/package.json": JSON.stringify({
+          dependencies: { react: "19", tailwindcss: "^4" },
+          ...ui,
+        }),
+        "packages/ui/src/app.css": `@import "tailwindcss";\n`,
+      }),
+      ...files,
+    });
+    const { io, logs } = makeIo();
+    const code = await runInit(
+      { cwd: join(root, "apps/web"), registry, yes: true, install: () => true },
+      io,
+    );
+    const exports = ui
+      ? JSON.parse(read(root, "packages/ui/package.json")).exports
+      : undefined;
+    return { root, code, output: logs.join("\n"), exports };
+  };
+  const added = {
+    "./base/*": "./src/base/*.tsx",
+    "./composites/*": "./src/composites/*.tsx",
+    "./lib/*": "./src/lib/*.ts",
+  };
+
+  it("keeps what a package with no exports is imported by", async () => {
+    const { exports, output } = await init(
+      {
+        "packages/ui/index.ts": "",
+        "packages/ui/src/card/index.tsx": "",
+        "packages/ui/src/unused.tsx": "",
+        "apps/web/app/page.tsx": `import "@acme/ui/src/app.css";\nimport { Card } from '@acme/ui/src/card';\nimport "@acme/ui/gone";\nimport "@acme/ui-kit/src/unused";\n`,
+      },
+      { name: "@acme/ui", main: "index.ts", types: "index.ts" },
+    );
+    expect(exports).toEqual({
+      ".": { types: "./index.ts", default: "./index.ts" },
+      "./src/app.css": "./src/app.css",
+      "./src/card": "./src/card/index.tsx",
+      ...added,
+    });
+    expect(output).toContain(`packages/ui/package.json had no "exports"`);
+  });
+
+  it("says nothing about exports in a package nothing imports yet", async () => {
+    const { exports, output } = await init({});
+    expect(exports).toEqual(added);
+    expect(output).not.toContain("Left for you");
+  });
+
+  it("keeps exports written as one file, or as its conditions, for the package's own name", async () => {
+    for (const current of [
+      "./src/index.ts",
+      { types: "./a.d.ts", default: "./a.js" },
+    ])
+      expect(
+        (await init({}, { name: "@acme/ui", exports: current })).exports,
+      ).toEqual({ ".": current, ...added });
+  });
+
+  it("names an export that sends Adire UI's imports elsewhere, and accepts one with conditions that lead to its files", async () => {
+    const lib = (value: unknown) =>
+      init({}, { name: "@acme/ui", exports: { "./lib/*": value } });
+    const taken = await lib("./dist/lib/*.js");
+    expect(taken.output).toContain(
+      `Point "./lib/*" in packages/ui/package.json's exports to "./src/lib/*.ts"`,
+    );
+    expect(taken.exports["./lib/*"]).toBe("./dist/lib/*.js");
+    expect((await lib({ default: "./src/lib/*.ts" })).output).not.toContain(
+      "Left for you",
+    );
+  });
+
+  it("asks for the name apps import the package by", async () => {
+    const { code, output, root } = await init({}, {});
+    expect(code).toBe(1);
+    expect(output).toContain(`packages/ui/package.json has no "name"`);
+    expect(existsSync(join(root, "packages/ui/adire-ui.json"))).toBe(false);
+  });
+
+  it("says to add the package to an app that doesn't list it", async () => {
+    expect((await init({}, { name: "@acme/ui" }, {})).output).toContain(
+      `Add "@acme/ui": "*" to the dependencies in apps/web/package.json`,
+    );
+  });
+
+  it("sets up an app on its own when the workspace has no UI package", async () => {
+    const { code, root } = await init(
+      { "packages/helpers/package.json": `{ "name": "@acme/helpers" }` },
+      null,
+      {},
+    );
+    expect(code).toBe(0);
+    const web = join(root, "apps/web");
+    expect(readConfig(web)?.stylesheet).toBe("app/globals.css");
+    expect(read(web, "app/globals.css")).toContain(`@import "tailwindcss";`);
   });
 });
 
