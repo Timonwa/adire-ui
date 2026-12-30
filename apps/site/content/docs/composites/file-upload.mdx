@@ -9,14 +9,7 @@ import { FileUpload } from "@/ui/composites/file-upload";
 export default function Photos() {
   return (
     <div className="max-w-md">
-      <FileUpload
-        label="Photos of the cloth"
-        accept="image/*"
-        maxSize={5_000_000}
-        multiple
-        maxFiles={3}
-        description="Up to three photos, 5 MB each."
-      />
+      <FileUpload label="Photo of the cloth" />
     </div>
   );
 }
@@ -34,18 +27,13 @@ Import FileUpload from your `ui` folder, the one [adire-ui.json](/docs/cli/adire
 import { FileUpload } from "@/ui/composites/file-upload";
 ```
 
-Pass a `label`, the kinds of file taken as `accept`, and read the files from `onFilesChange`:
+Pass a `label`:
 
 ```tsx
-<FileUpload
-  label="Photos of the cloth"
-  accept="image/*"
-  multiple
-  onFilesChange={(files) => setPhotos(files)}
-/>
+<FileUpload label="Photo of the cloth" />
 ```
 
-The reader adds files with the button, which opens the platform's file picker, or by dropping them on the zone around it. Each chosen file shows in a list with its size and a remove button. FileUpload never sends anything anywhere: upload the files from `onFilesChange` in your own code, or let a form submit them. To keep the files in your own state, pass `files` with `onFilesChange`.
+The reader adds a file with the button, which opens the platform's file picker, or by dropping it on the zone around it. `multiple` takes several. Each chosen file shows in a list with its size and a remove button. `onFilesChange` reports the files each time they change. FileUpload never sends anything anywhere: upload the files in your own code, or let a form submit them. To keep the files in your own state, pass `files` with `onFilesChange`.
 
 ## When to use it
 

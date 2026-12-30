@@ -23,10 +23,10 @@ Import DateInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { DateInput } from "@/ui/base/date-input";
 ```
 
-Pass a `label`, and read the date from `onValueChange`:
+Pass a `label`:
 
 ```tsx
-<DateInput label="Dyeing day" onValueChange={(day) => saveDay(day)} />
+<DateInput label="Dyeing day" />
 ```
 
 DateInput renders an [Input](/docs/base/input) with `type="date"`, so it takes Input's `label`, `description`, `error`, `size` and every `<input>` attribute. The browser shows the date in the reader's own format, such as 29/12/2026 or 12/29/2026, and opens its own picker. `onValueChange` reports the date as `YYYY-MM-DD` either way, and an empty string when the reader clears it. To keep the date in your own state, pass `value` with `onValueChange`.

@@ -13,12 +13,6 @@ export default function PatternActions() {
       items={[
         { id: "open", label: "Open pattern" },
         { id: "duplicate", label: "Duplicate" },
-        {
-          id: "delete",
-          label: "Delete pattern",
-          tone: "danger",
-          separatorBefore: true,
-        },
       ]}
     >
       <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
@@ -59,6 +53,35 @@ Use ContextMenu for shortcuts to the actions on one thing, such as a pattern in 
 - **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
 
 ## Examples
+
+### Set apart an item that deletes
+
+`separatorBefore` draws a rule above an item, and `tone` colors it for what it does, as in [Menu](/docs/composites/menu#group-and-set-apart-items):
+
+```tsx preview
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function SetApart() {
+  return (
+    <ContextMenu
+      label="Pattern actions"
+      items={[
+        { id: "duplicate", label: "Duplicate" },
+        {
+          id: "delete",
+          label: "Delete pattern",
+          tone: "danger",
+          separatorBefore: true,
+        },
+      ]}
+    >
+      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
+        <button type="button">Eleko pattern</button>
+      </div>
+    </ContextMenu>
+  );
+}
+```
 
 ### Add a submenu and shortcuts
 

@@ -23,13 +23,13 @@ Import Checkbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Checkbox } from "@/ui/base/checkbox";
 ```
 
-Pass the text beside the box as `label`, and any `<input>` attribute, such as `name`, `defaultChecked` or `onChange`, as you would on the element:
+Pass the text beside the box as `label`:
 
 ```tsx
-<Checkbox label="Email me when a new pattern is listed" name="updates" />
+<Checkbox label="Email me when a new pattern is listed" />
 ```
 
-Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value` under `name`, or `on` when you set no `value`. `ref` and every `<input>` attribute you pass reach the `<input>`.
+Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value` under `name`, or `on` when you set no `value`. `ref` and every `<input>` attribute you pass, such as `name`, `defaultChecked` or `onChange`, reach the `<input>`.
 
 ## When to use it
 

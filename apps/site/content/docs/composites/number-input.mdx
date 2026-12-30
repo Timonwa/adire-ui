@@ -7,9 +7,7 @@ description: "A field for one number with buttons that step it down and up, show
 import { NumberInput } from "@/ui/composites/number-input";
 
 export default function Yards() {
-  return (
-    <NumberInput label="Yards of cloth" defaultValue={4} min={1} max={40} />
-  );
+  return <NumberInput label="Yards of cloth" />;
 }
 ```
 
@@ -25,19 +23,13 @@ Import NumberInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { NumberInput } from "@/ui/composites/number-input";
 ```
 
-Pass a `label`, the bounds as `min` and `max`, and read the number from `onValueChange`:
+Pass a `label`:
 
 ```tsx
-<NumberInput
-  label="Yards of cloth"
-  defaultValue={4}
-  min={1}
-  max={40}
-  onValueChange={(yards) => setYards(yards)}
-/>
+<NumberInput label="Yards of cloth" />
 ```
 
-`onValueChange` reports a number, or `null` when the reader empties the field. The step buttons and the arrow keys report at once. Typing reports when the reader leaves the field or presses <kbd>Enter</kbd>, and a typed number outside the bounds moves to the nearest bound then. To keep the number in your own state, pass `value` with `onValueChange`.
+`defaultValue` sets the first number, and `min` and `max` the bounds. `onValueChange` reports a number, or `null` when the reader empties the field. The step buttons and the arrow keys report at once. Typing reports when the reader leaves the field or presses <kbd>Enter</kbd>, and a typed number outside the bounds moves to the nearest bound then. To keep the number in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

@@ -13,9 +13,7 @@ const STYLES = [
 ];
 
 export default function TextStyle() {
-  return (
-    <ToggleGroup label="Text style" options={STYLES} defaultValue={["bold"]} />
-  );
+  return <ToggleGroup label="Text style" options={STYLES} />;
 }
 ```
 
@@ -31,18 +29,13 @@ Import ToggleGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 ```
 
-Pass the group's name as `label` and the buttons as `options`, each with a `value` and a `label`. Read the pressed values from `onValueChange`:
+Pass the group's name as `label` and the buttons as `options`, each with a `value` and a `label`:
 
 ```tsx
-<ToggleGroup
-  label="Text style"
-  options={styles}
-  defaultValue={["bold"]}
-  onValueChange={(pressed) => setStyles(pressed)}
-/>
+<ToggleGroup label="Text style" options={styles} />
 ```
 
-Each option renders a `<button>` with `aria-pressed`. Pressing a button lifts the one pressed before, and pressing the pressed button lifts it, so the group holds one value or none. `onValueChange` reports a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
+Each option renders a `<button>` with `aria-pressed`. Pressing a button lifts the one pressed before, and pressing the pressed button lifts it, so the group holds one value or none. `defaultValue` lists the values pressed at first. `onValueChange` reports the pressed values as a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
 
 `label` names the group for screen readers and stays hidden, since a toolbar's buttons usually explain themselves. `showLabel` shows it above the buttons.
 

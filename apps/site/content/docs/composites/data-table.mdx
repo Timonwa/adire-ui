@@ -45,7 +45,6 @@ const columns: DataColumn<Pattern>[] = [
     id: "price",
     header: "Price",
     cell: (pattern) => formatPrice(pattern.price),
-    align: "end",
   },
 ];
 
@@ -57,7 +56,7 @@ const columns: DataColumn<Pattern>[] = [
 />;
 ```
 
-The caption is required, because it's the table's name for screen readers. It stays hidden unless you set `showCaption`, since most tables already sit under a visible heading. `rowHeader: true` makes a column's cells name their rows, so a screen reader can say which row a cell is in.
+The caption is required, because it's the table's name for screen readers. It stays hidden unless you set `showCaption`, since most tables already sit under a visible heading. `rowHeader: true` makes a column's cells name their rows, so a screen reader can say which row a cell is in. `align: "end"` lines a column up at its end, such as for prices.
 
 DataTable frames the table and fills its header row, shows 10 rows a page and adds the page controls inside the frame. It never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code changes `rows`.
 

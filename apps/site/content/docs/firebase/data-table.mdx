@@ -21,8 +21,6 @@ export default function PatternTable() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      pageSize={PAGE_SIZE}
-      range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={(index + 1) * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>

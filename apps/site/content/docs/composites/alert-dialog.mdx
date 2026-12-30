@@ -18,8 +18,6 @@ export default function PublishThePattern() {
         open={open}
         onOpenChange={setOpen}
         title="Publish the Olokun pattern?"
-        description="Every dyer in the market can see it and order cloth in it."
-        confirmLabel="Publish pattern"
         onConfirm={() => setOpen(false)}
       />
     </>
@@ -48,9 +46,6 @@ const [open, setOpen] = useState(false);
   open={open}
   onOpenChange={setOpen}
   title="Delete the Olokun pattern?"
-  description="Dyers can't order cloth in it any more."
-  confirmLabel="Delete pattern"
-  tone="danger"
   onConfirm={() => {
     deletePattern();
     setOpen(false);
@@ -58,7 +53,7 @@ const [open, setOpen] = useState(false);
 />;
 ```
 
-AlertDialog renders a native `<dialog>` with `role="alertdialog"` and opens it with `showModal()`. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`. The confirm button calls only `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
+AlertDialog renders a native `<dialog>` with `role="alertdialog"` and opens it with `showModal()`. `description` adds what follows from the action under the question, and `confirmLabel` names the action on its button, which says "Confirm" until you set it. Cancel, the close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`. The confirm button calls only `onConfirm`, so the dialog stays open until your code sets `open` to `false`.
 
 ## When to use it
 

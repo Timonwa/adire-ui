@@ -113,9 +113,9 @@ Then review the text the page pulls from the code, because it's part of the page
 The outline, in this order:
 
 1. **Frontmatter:** `title` (the component's name) and a one-sentence `description`.
-2. **One preview** of the default use, with no heading.
+2. **One preview** of the least code the component needs, with no heading: its required props, a name for screen readers where it needs one, and only what the preview can't render without. Every other prop is shown under Examples.
 3. **Install:** `<Install item="<item>" />`, where `<item>` is the registry item, the name `npx adire-ui add` takes (`button`, or `@adire-ui-firebase/data-table` for a Firebase twin). Every block on the page names the same item; the page layout takes its Source and Storybook links from the first one.
-4. **Usage:** an import block, then a usage block.
+4. **Usage:** an import block, then a usage block as short as the preview, with a sentence for each prop most apps add next.
 5. **When to use it:** what it's for, then the components that do nearby jobs, introduced as "These do nearby jobs:", never "For anything else", which reads as the only alternatives. Each item links its component and says how it relates to this one, such as being built on it or doing a job this one can't.
 6. **Examples:** see the list after this one.
 7. **Accessibility:** what the component handles, your part as the developer and a **Keyboard** table. Write each key as `<kbd>`, such as `<kbd>Tab</kbd>` and `<kbd>Enter</kbd>`, except the arrows, which are plain text: "Arrow keys".

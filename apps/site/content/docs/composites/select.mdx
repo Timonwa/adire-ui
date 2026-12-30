@@ -16,7 +16,7 @@ const DYES = [
 export default function ChooseADye() {
   return (
     <div className="w-full max-w-xs">
-      <Select label="Dye" options={DYES} defaultValue="indigo" />
+      <Select label="Dye" options={DYES} />
     </div>
   );
 }
@@ -34,7 +34,7 @@ Import Select, and the `SelectOption` type for your options, from your `ui` fold
 import { Select, type SelectOption } from "@/ui/composites/select";
 ```
 
-Describe each option with a `value` and a `label`. Pass Select the options, a `label` that names the field and a `defaultValue` to start on, and read each choice from `onValueChange`:
+Describe each option with a `value` and a `label`. Pass Select the options and a `label` that names the field:
 
 ```tsx
 const dyes: SelectOption[] = [
@@ -42,15 +42,10 @@ const dyes: SelectOption[] = [
   { value: "camwood", label: "Camwood" },
 ];
 
-<Select
-  label="Dye"
-  options={dyes}
-  defaultValue="indigo"
-  onValueChange={(dye) => saveDye(dye)}
-/>;
+<Select label="Dye" options={dyes} />;
 ```
 
-The field is a `<button>` with the `combobox` role, and the list opens under it in the browser's top layer. Select fills the width of its container, so set the width on a wrapper. To keep the value in your own state, pass `value` with `onValueChange`. Give it a `name` and the chosen value submits with the form.
+The field is a `<button>` with the `combobox` role, and the list opens under it in the browser's top layer. Select fills the width of its container, so set the width on a wrapper. The field shows "Select…" until the reader chooses, unless `defaultValue` starts it on an option. `onValueChange` reports each choice. To keep the value in your own state, pass `value` with `onValueChange`. Give it a `name` and the chosen value submits with the form.
 
 ## When to use it
 

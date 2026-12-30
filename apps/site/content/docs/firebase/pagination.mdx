@@ -17,7 +17,6 @@ export default function PatternPages() {
       className="w-full"
       hasPreviousPage={index > 0}
       hasNextPage={index < PAGES.length - 1}
-      summary={`Page ${index + 1}`}
       onNavigate={(direction) =>
         setIndex((current) =>
           direction === "previous" ? current - 1 : current + 1,
@@ -52,12 +51,11 @@ Pass whether a page exists before this one as `hasPreviousPage`, and after it as
 <Pagination
   hasPreviousPage={page.previousCursor !== null}
   hasNextPage={page.nextCursor !== null}
-  summary="Page 3"
   onNavigate={(direction) => loadPage(direction)}
 />
 ```
 
-A Firestore query returns a page and the cursors around it, not a total, so this Pagination has no page numbers. It reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction.
+A Firestore query returns a page and the cursors around it, not a total, so this Pagination has no page numbers. It reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. `summary` puts your own words between the controls, such as "Page 3".
 
 ## When to use it
 

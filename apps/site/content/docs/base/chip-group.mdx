@@ -13,9 +13,7 @@ const PATTERNS = [
 ];
 
 export default function ChoosePattern() {
-  return (
-    <ChipGroup label="Pattern" options={PATTERNS} defaultValue={["eleko"]} />
-  );
+  return <ChipGroup label="Pattern" options={PATTERNS} />;
 }
 ```
 
@@ -31,18 +29,13 @@ Import ChipGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { ChipGroup } from "@/ui/base/chip-group";
 ```
 
-Pass the group's name as `label` and the chips as `options`, each with a `value` and a `label`. Read the pressed values from `onValueChange`:
+Pass the group's name as `label` and the chips as `options`, each with a `value` and a `label`:
 
 ```tsx
-<ChipGroup
-  label="Pattern"
-  options={patterns}
-  defaultValue={["eleko"]}
-  onValueChange={(pressed) => showPatterns(pressed)}
-/>
+<ChipGroup label="Pattern" options={patterns} />
 ```
 
-Each option renders a [Chip](/docs/base/chip), a toggle button. Pressing a chip lifts the one pressed before, and pressing the pressed chip lifts it, so the group holds one value or none. `onValueChange` reports a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
+Each option renders a [Chip](/docs/base/chip), a toggle button. Pressing a chip lifts the one pressed before, and pressing the pressed chip lifts it, so the group holds one value or none. `defaultValue` lists the values pressed at first. `onValueChange` reports the pressed values as a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

@@ -15,7 +15,7 @@ const MARKETS = [
 export default function ChooseMarket() {
   return (
     <div className="max-w-xs">
-      <Listbox label="Market" options={MARKETS} defaultValue="itoku" />
+      <Listbox label="Market" options={MARKETS} />
     </div>
   );
 }
@@ -33,17 +33,13 @@ Import Listbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui
 import { Listbox } from "@/ui/composites/listbox";
 ```
 
-Pass a `label` and the `options`, each with a `value` and a `label`, the same shape [Select](/docs/composites/select) takes. Read the choice from `onValueChange`:
+Pass a `label` and the `options`, each with a `value` and a `label`, the same shape [Select](/docs/composites/select) takes:
 
 ```tsx
-<Listbox
-  label="Market"
-  options={markets}
-  onValueChange={(market) => setMarket(market)}
-/>
+<Listbox label="Market" options={markets} />
 ```
 
-Listbox shows its options open on the page, rather than in a list that opens. The reader tabs to it once, moves through the options with the arrow keys or by typing, and chooses with <kbd>Space</kbd>, <kbd>Enter</kbd> or a click. `onValueChange` reports the chosen option's `value`. To keep it in your own state, pass `value` with `onValueChange`.
+Listbox shows its options open on the page, rather than in a list that opens. The reader tabs to it once, moves through the options with the arrow keys or by typing, and chooses with <kbd>Space</kbd>, <kbd>Enter</kbd> or a click. `defaultValue` sets the option chosen at first, none unless you set it, and `onValueChange` reports each new choice's `value`. To keep it in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

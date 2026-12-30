@@ -9,13 +9,8 @@ import { ActionBar } from "@/ui/composites/action-bar";
 
 export default function Selection() {
   return (
-    <ActionBar count={2} total={4} placement="inline" onClear={() => {}}>
-      <Button size="sm" variant="outline" tone="neutral">
-        Move to collection
-      </Button>
-      <Button size="sm" variant="soft" tone="danger">
-        Delete
-      </Button>
+    <ActionBar count={2} placement="inline">
+      <Button>Move to collection</Button>
     </ActionBar>
   );
 }
@@ -33,19 +28,15 @@ Import ActionBar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-
 import { ActionBar } from "@/ui/composites/action-bar";
 ```
 
-Pass how many things are selected as `count`, the actions as children, and `onClear` to drop the selection:
+Pass how many things are selected as `count`, and the actions as children:
 
 ```tsx
-<ActionBar
-  count={selected.length}
-  total={patterns.length}
-  onClear={() => setSelected([])}
->
+<ActionBar count={selected.length}>
   <Button onClick={moveSelected}>Move to collection</Button>
 </ActionBar>
 ```
 
-The bar shows while `count` is above 0, and floats at the bottom of the window unless you pass `placement="inline"`. A status line reads the count each time it changes, such as "2 of 4 selected", so a screen reader hears the selection grow. Your app keeps the selection; ActionBar only shows it and the actions.
+The bar shows while `count` is above 0, and floats at the bottom of the window unless you pass `placement="inline"`, as the examples on this page do. `onClear` adds a button that drops the selection. A status line reads the count each time it changes, such as "2 selected", or "2 of 4 selected" once you pass `total`, so a screen reader hears the selection grow. Your app keeps the selection; ActionBar only shows it and the actions.
 
 ## When to use it
 

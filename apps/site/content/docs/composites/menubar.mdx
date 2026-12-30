@@ -27,18 +27,6 @@ export default function Editor() {
             { id: "redo", label: "Redo" },
           ],
         },
-        {
-          id: "view",
-          label: "View",
-          items: [
-            {
-              id: "grid",
-              label: "Show the grid",
-              type: "checkbox",
-              checked: true,
-            },
-          ],
-        },
       ]}
     />
   );
@@ -57,17 +45,13 @@ Import Menubar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui
 import { Menubar } from "@/ui/composites/menubar";
 ```
 
-Pass a `label` for the bar and the `menus`, each with an `id`, its name as `label`, and its `items`, the same shape [Menu](/docs/composites/menu) takes. Read every choice from `onSelect`, or run each item from its own `onSelect`:
+Pass a `label` for the bar and the `menus`, each with an `id`, its name as `label`, and its `items`, the same shape [Menu](/docs/composites/menu) takes:
 
 ```tsx
-<Menubar
-  label="Pattern editor"
-  menus={menus}
-  onSelect={(item) => runCommand(item.id)}
-/>
+<Menubar label="Pattern editor" menus={menus} />
 ```
 
-The bar is one Tab stop. The left and right arrows move along it, and <kbd>Down</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a menu onto its first item. With a menu open, the left and right arrows close it and open the next, and so does the pointer moving along the bar. Choosing an item closes the menu and returns focus to the bar.
+Run each item from its own `onSelect`, or read every choice from the bar's `onSelect`, which gets the item. The bar is one Tab stop. The left and right arrows move along it, and <kbd>Down</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a menu onto its first item. With a menu open, the left and right arrows close it and open the next, and so does the pointer moving along the bar. Choosing an item closes the menu and returns focus to the bar.
 
 ## When to use it
 
