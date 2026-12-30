@@ -17,7 +17,7 @@ npx adire-ui theme ocean
 
 The command lists the files it will change and asks before it writes them. It copies the theme's file into `adire-ui/themes/`, then points your app at it. If any of the theme's colors fall below WCAG AA, it lists them as a warning and installs the theme anyway.
 
-Your previous theme's file stays in the folder, so you can switch back by name. If the folder already has a file for the theme you name, the command uses that file and doesn't replace it.
+Your previous theme's file stays in the folder, so you can switch back by name. If the folder already has a file for the theme you name, the command uses that file and doesn't replace it. To install a theme without switching to it, add `--no-switch`.
 
 To see which themes your app has, which one is active and which others Adire UI ships, run the command with no name:
 
@@ -42,7 +42,7 @@ An installed theme is your app's file, so you can edit it directly. To keep the 
 4. Check that nothing is missing and that the colors are readable:
 
    ```bash
-   npx adire-ui check
+   npx adire-ui theme check
    ```
 
 ## Next steps

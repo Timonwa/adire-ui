@@ -91,10 +91,10 @@ You can set a variable the same way:
 
 ## Check your colors
 
-`npx adire-ui check` reads `overrides.css` along with each theme, so it reports a color you set on `:root` here that's hard to read:
+`theme check` reads `overrides.css` along with each theme, so it reports a color you set on `:root` here that's hard to read, and names the file it came from:
 
 ```bash
-npx adire-ui check contrast
+npx adire-ui theme check
 ```
 
 It can't see a color you set on a slot or a class. Check those yourself in light mode, dark mode and high contrast.

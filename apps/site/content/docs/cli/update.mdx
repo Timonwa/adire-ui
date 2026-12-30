@@ -1,9 +1,9 @@
 ---
 title: "update"
-description: "Bring installed items to Adire UI's newest release, replacing files you haven't edited and merging Adire UI's changes into the ones you have."
+description: "Bring installed items to Adire UI's newest release, replacing files you haven't edited and merging its changes into the ones you have."
 ---
 
-`update` brings installed [items](/docs/cli) to the registry's current version and merges Adire UI's changes into the files you've edited.
+`update` brings installed items to Adire UI's newest release and keeps your edits.
 
 ## Usage
 
@@ -13,92 +13,90 @@ Run `update` in your app's folder:
 npx adire-ui update [items...] [options]
 ```
 
-With no names, it updates every installed item. With names, such as `button` or `data-table`, it updates those items and every item they depend on.
+With no names, it updates everything installed. With names, such as `button`, it updates those items and the items they depend on.
 
-`update` needs [`init`](/docs/cli/init) to have run first. It shows its plan, then asks `Make these changes? [Y/n]` before writing anything.
+`update` lists its changes, then asks `Make these changes?` before it writes anything.
 
-## What it changes
+## What happens to each file
 
-For each file, `update` does one of these:
+| The file                    | What `update` does                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| You haven't edited it       | Replaces it with the new version.                                                                       |
+| You've edited it            | Merges Adire UI's changes into your edits.                                                              |
+| It's new in this release    | Creates it, and installs any npm package it needs.                                                      |
+| The item no longer ships it | Deletes it, unless it has your edits or your code still imports it. The list gives the reason it stays. |
 
-- **A file you haven't edited:** it replaces the file with the new version.
-- **A file you've edited:** it merges Adire UI's changes into your edits. A merge needs the version you installed, which `update` reads from that release of the registry. When it can't read it, such as from a local registry folder, it keeps your file and lists it in the plan under `Keep`, the heading for files it leaves alone.
-- **A file an item no longer ships:** it deletes the file when you haven't edited it and no other item uses it. An edited one is listed under `Keep (no longer part of Adire UI)`.
+### Resolve a conflict
 
-Where your edits and Adire UI's changes touch the same lines, `update` writes both between `<<<<<<<` and `>>>>>>>` markers. It lists those files at the end, for you to resolve in your editor. [Install and update components](/docs/get-started/install-and-update#update-components) shows the plan and the markers.
+Changes on different lines combine. Where you and Adire UI changed the same lines, or lines next to each other, `update` writes both between markers:
 
-`update` writes nothing when every item is up to date, and says `Everything is up to date with Adire UI <version>.` When only the versions recorded in `adire-ui.json` change, it writes `adire-ui.json` without asking.
+```text
+<<<<<<< yours
+    radius = "full",
+=======
+    radius = "lg",
+>>>>>>> Adire UI <version>
+```
+
+`update` ends with a list of these files. In each one, keep the lines you want and delete the markers.
+
+### When it can't merge
+
+To merge, `update` reads the version you installed from that release on GitHub. When it can't, such as for an item installed from a local folder, it keeps your file and says so. Compare the two with [`diff`](/docs/cli/diff).
 
 ## Options
 
-`update` reads these options. [CLI](/docs/cli#options) covers the options every command shares.
-
-| Option              | What it does                                                                                                | Default              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
-| `-y`, `--yes`       | Applies the changes without asking.                                                                         | Asks first           |
-| `--dry-run`         | Shows the plan and writes nothing.                                                                          | Off                  |
-| `--overwrite`       | Replaces files you edited with Adire UI's version, instead of merging into them or keeping them.            | Off                  |
-| `--registry <from>` | Reads the registry from this URL or folder for this run. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
+| Option                  | What it does                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `--overwrite`           | Replaces the files you've edited in the items you name, instead of merging. With no names, that's every installed item, your theme too. |
+| `-y`, `--yes`           | Applies the changes without asking.                                                                                                     |
+| `--dry-run`             | Shows the changes and writes nothing.                                                                                                   |
+| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run.                                                             |
 
 ## Examples
 
-### See what update would change
+### See what would change
 
-Run [`diff`](/docs/cli/diff) to see how your files differ from Adire UI's, and `update --dry-run` to see which files it would replace, merge or delete:
+`--dry-run` shows which files `update` would replace, merge or delete:
 
 ```bash
 npx adire-ui update --dry-run
 ```
 
-### Discard your edits and take Adire UI's version
+### Go back to Adire UI's version
 
-`--overwrite` replaces your edited files instead of merging into them:
+`--overwrite` discards your edits to the items you name. The items they depend on keep theirs:
 
 ```bash
-npx adire-ui update alert --overwrite
+npx adire-ui update button --overwrite
 ```
 
-`--overwrite` also replaces your edits in every item the named item depends on: `update alert --overwrite` replaces an edited `button.tsx`, because Alert uses Button. Read the `Change` list in the plan before you answer, or run [`diff`](/docs/cli/diff) on those items first.
-
-### Remove an item Adire UI no longer ships
-
-When an installed item is no longer in the registry, `update` says so and leaves its files alone:
-
-```text
-gone is no longer part of Adire UI; delete its files with: npx adire-ui remove gone
-```
-
-Run [`remove`](/docs/cli/remove) with that name to delete its files.
+It also replaces a file of your own that has a component's name, when [`add`](/docs/cli/add#when-a-file-is-already-there) left that component out.
 
 ## Errors and fixes
 
-These are the messages `update` stops with, and what to do about each:
+| Message                                                                                   | Fix                                                                                            |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.`                            | Run [`init`](/docs/cli/init), or run `update` in the folder that holds `adire-ui.json`.        |
+| `<name> isn't installed. Add it: npx adire-ui add <name>`                                 | Install the item with [`add`](/docs/cli/add).                                                  |
+| `<name> is no longer part of Adire UI; delete its files with: npx adire-ui remove <name>` | Keep its files as your own, or run [`remove`](/docs/cli/remove). The other items still update. |
+| `Installing <packages> failed; run <command> in <folder>.`                                | Run that command. The files are already updated.                                               |
 
-| Message                                                            | Fix                                                                                                                |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `Adire UI isn't set up here yet. Run npx adire-ui init first.`     | Run [`init`](/docs/cli/init) in your app's folder, or run `update` in the folder that holds `adire-ui.json`.       |
-| `<name> isn't installed. Add it with: npx adire-ui add <name>`     | `update` takes installed items only. Run [`list`](/docs/cli/list) to see them, or [`add`](/docs/cli/add) the item. |
-| `Run it again with --yes to apply these changes without a prompt.` | Run the command in a terminal to answer the question, or pass `--yes`.                                             |
-| `Installing <packages> failed; run <command> in <folder>.`         | Run the command the message gives. The files are already written.                                                  |
-
-Errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
 
 ## Related
 
 <Cards>
+  <Card title="list" href="/docs/cli/list">
+    See which items have a newer version.
+  </Card>
+  <Card title="diff" href="/docs/cli/diff">
+    See how your files differ from Adire UI's, line by line.
+  </Card>
   <Card
     title="Install and update components"
     href="/docs/get-started/install-and-update"
   >
-    Add components, keep your edits and bring them up to date, step by step.
-  </Card>
-  <Card title="diff" href="/docs/cli/diff">
-    See how your installed files differ from Adire UI's current version.
-  </Card>
-  <Card title="list" href="/docs/cli/list">
-    See what's installed, and which items have a newer version.
-  </Card>
-  <Card title="add" href="/docs/cli/add">
-    Install components with every item they need.
+    Follow a component from install to update, step by step.
   </Card>
 </Cards>

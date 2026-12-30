@@ -15,19 +15,19 @@ Figma needs one file for each mode. Get them from your app or from the theme bui
 In your app's folder, run:
 
 ```bash
-npx adire-ui tokens
+npx adire-ui theme tokens
 ```
 
-The command lists the files, asks, then writes them to `figma-tokens/<theme>/`. It uses your active theme, with any edits you've made to it. To write another one, name it, such as `npx adire-ui tokens brand`.
+The command lists the files, asks, then writes them to `figma-tokens/<theme>/`. It uses your active theme, with any edits you've made to it. To write another one, name it, such as `npx adire-ui theme tokens brand`.
 
-The theme has to be in your app. To get the files for one of Adire UI's themes without switching to it, add it first:
+The theme has to be in your app. To get the files for one of Adire UI's themes without switching to it, install it first:
 
 ```bash
-npx adire-ui add theme-ocean
-npx adire-ui tokens ocean
+npx adire-ui theme ocean --no-switch
+npx adire-ui theme tokens ocean
 ```
 
-[`tokens`](/docs/cli/tokens) lists its options, such as a different folder.
+To write them to a different folder, add `--output <folder>`.
 
 ### From the theme builder
 
@@ -43,7 +43,7 @@ Drag them in, rather than using the Import button. That button updates a single 
 
 ## Update them after a theme changes
 
-Run `npx adire-ui tokens` again. It rewrites only the files that differ, and says so when nothing has changed. Then use Figma's Import button to bring in each changed file, which updates that one mode.
+Run `npx adire-ui theme tokens` again. It rewrites only the files that differ, and says so when nothing has changed. Then use Figma's Import button to bring in each changed file, which updates that one mode.
 
 ## What you'll find in Figma
 
@@ -58,7 +58,7 @@ Shadows and easing curves aren't there, because Figma has no variable type for t
 
 ## Use the tokens in another tool
 
-Adire UI's repository has a [`.tokens.json` file for each theme it ships](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens), in the Design Tokens format, for tools such as Style Dictionary. Each file holds all four modes, with the values as they are in CSS.
+Adire UI's repository has a [`.tokens.json` file for each theme it ships](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens), in the [Design Tokens format](https://www.designtokens.org/TR/2025.10/format/), for tools such as Style Dictionary. Each file holds all four modes. Where the format holds only part of a value, such as a heading size that follows the window, `$extensions` has its CSS.
 
 ## Next steps
 

@@ -1,23 +1,21 @@
 ---
 title: "diff"
-description: "See how your installed component files differ from Adire UI's current version, line by line, before you update."
+description: "See how your installed files differ from Adire UI's newest release, line by line, before you update or replace them."
 ---
 
-`diff` shows how your installed files differ from the registry's current version, line by line. It changes nothing.
+`diff` compares your installed files with Adire UI's newest release, line by line. It changes nothing.
 
 ## Usage
 
-Run `diff` in your app's folder, with the names of the [items](/docs/cli) to compare:
+Run `diff` in your app's folder with the items to compare. Leave the names out to compare everything installed:
 
 ```bash
 npx adire-ui diff [items...] [options]
 ```
 
-Replace `[items...]` with one or more installed item names, such as `button`. Leave them out to compare every installed item.
+## Read the output
 
-## What it shows
-
-For each file that differs, `diff` prints an excerpt from your copy and from the registry's current version, in the unified format `git diff` uses. After you change Button's default `radius` from `"md"` to `"full"` in `button.tsx`, it prints:
+`diff` prints each part of a file that differs, in the format `git diff` uses. Here, your `button.tsx` has another default `radius`:
 
 ```text
 --- src/ui/base/button.tsx (yours)
@@ -29,71 +27,41 @@ For each file that differs, `diff` prints an excerpt from your copy and from the
 -    radius = "full",
 +    radius = "md",
      fullWidth = false,
-     loading = false,
-     start,
+     justify = "center",
+     compact = false,
 ```
 
-This is `diff`'s output, not the contents of your file. Each part means:
+- Lines that start with `-` are only in your file.
+- Lines that start with `+` are only in Adire UI's.
+- Lines that start with a space are in both, to show where the change is.
+- The `@@` line gives the line numbers in your file and in Adire UI's.
 
-- **`---` and `+++`** name the two files: your copy, marked `(yours)`, and Adire UI's current version.
-- **`@@ -<line>,7 +<line>,7 @@`** says where the excerpt sits. Each side is a start and a count: `-<line>,7` means the excerpt starts at line `<line>` of your file and shows 7 lines of it, and `+<line>,7` means the same for Adire UI's file. The 7 is how many lines, not a line number: the changed line and three unchanged lines on each side. `<line>` is the real line number, such as 180.
-- **Each line of the excerpt** starts with a space when both files have it, `-` when only your copy has it and `+` when only Adire UI's has it. `diff` adds these marks; they aren't in your file.
+A difference can be your edit or a change in a newer release. [`list`](/docs/cli/list) shows whether the item has an update.
 
-When every file matches, `diff` says `No differences: your files match Adire UI's.` A file that `adire-ui.json` records but your app no longer has shows as `<path>: missing here`.
-
-`diff` exits with code `0` whether or not files differ.
+A file you've deleted shows as `<path>: missing here`. When everything matches, `diff` says `No differences: your files match Adire UI's.`
 
 ## Options
 
-`diff` reads one option. [CLI](/docs/cli#options) covers the options every command shares.
-
-| Option              | What it does                                                                                         | Default              |
-| ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------- |
-| `--registry <from>` | Compares with the registry at this URL or folder. [Registry](/docs/cli/registry) covers the choices. | The one `init` chose |
-
-## Examples
-
-### See your edits to a component
-
-Name the item to compare its files:
-
-```bash
-npx adire-ui diff button
-```
-
-When you've added a line to `button.tsx`, the output starts with `--- src/ui/base/button.tsx (yours)` and `+++ src/ui/base/button.tsx (Adire UI's)`. It shows your line with a `-` in front. The `-` means the registry's copy doesn't have it.
-
-### Check before you update
-
-Run `diff` with no names to compare every installed item, then decide what [`update`](/docs/cli/update) should merge or replace:
-
-```bash
-npx adire-ui diff
-```
+| Option                  | What it does                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `--registry <location>` | Compares with another copy of the [registry](/docs/cli/registry) for this run. |
 
 ## Errors and fixes
 
-These are the messages `diff` stops with, and what to do about each:
+| Message                                                                                   | Fix                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `<name> isn't installed. Add it: npx adire-ui add <name>`                                 | Check the name with [`list`](/docs/cli/list).                                                        |
+| `<name> is no longer part of Adire UI; delete its files with: npx adire-ui remove <name>` | There's nothing to compare it with. Keep its files as your own, or run [`remove`](/docs/cli/remove). |
 
-| Message                                                        | Fix                                                                                   |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Adire UI isn't set up here yet. Run npx adire-ui init first.` | Run [`init`](/docs/cli/init), or run `diff` in the folder that holds `adire-ui.json`. |
-| `<name> isn't installed. Add it with: npx adire-ui add <name>` | Check the name with [`list`](/docs/cli/list).                                         |
-| `Not found: <address>/<name>.json`                             | The registry no longer has this item. Remove it with [`remove`](/docs/cli/remove).    |
-
-Other errors reading the registry, such as `Couldn't reach <address>`, are on [Registry](/docs/cli/registry#errors-and-fixes).
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
 
 ## Related
 
 <Cards>
+  <Card title="update" href="/docs/cli/update">
+    Merge Adire UI's changes into your files, or replace them.
+  </Card>
   <Card title="list" href="/docs/cli/list">
-    See every installed item and which ones differ from Adire UI's current
-    version.
-  </Card>
-  <Card title="add" href="/docs/cli/add">
-    Install components, and bring installed items up to date with update.
-  </Card>
-  <Card title="remove" href="/docs/cli/remove">
-    Uninstall items, keeping the files other items still use.
+    See every installed item and its state.
   </Card>
 </Cards>

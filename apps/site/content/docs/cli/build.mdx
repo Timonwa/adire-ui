@@ -1,53 +1,48 @@
 ---
 title: "build"
-description: "Build registry files from a manifest, for maintainers of Adire UI's registry or a fork that the CLI installs from."
+description: "Build the registry files the CLI installs from, for maintainers of Adire UI's registry or a fork of it."
 ---
 
-`build` turns a registry manifest and the files it lists into the JSON files the CLI installs from. It's for maintainers of Adire UI's registry or a fork; apps don't need it.
+`build` turns a manifest and the source files it lists into the JSON files the CLI installs from. It's for people who maintain Adire UI's registry or a fork. An app never needs it.
 
 ## Usage
 
 Run `build` in the folder that holds the manifest:
 
 ```bash
-npx adire-ui build [manifest] [-o <dir>]
+npx adire-ui build [manifest] [options]
 ```
 
-Replace `[manifest]` with the manifest's path. It defaults to `registry.json`. The manifest, the output folder and every file path in the manifest are relative to the folder you run `build` in.
+`[manifest]` is the manifest's path, `registry.json` by default. Paths in the manifest are relative to the folder you run `build` in.
 
-## What it changes
+## What it writes
 
-`build` checks the manifest first and reports every problem at once. When the manifest is valid, it writes into the output folder:
+`build` checks the whole manifest first and reports every problem at once. When there are none, it writes to `r/`:
 
-- **One file per item:** `<dir>/<item>.json`, with each of the item's files embedded as `content`.
-- **The index:** `<dir>/registry.json`, the manifest without file contents, plus a `version` read from the nearest `package.json`, from the manifest's folder up.
+- **`<item>.json`** for each item, with the content of its files.
+- **`registry.json`**, the index of every item, with the `version` from the nearest `package.json`.
 
-Before writing, `build` deletes every `.json` file directly inside the output folder, so items you removed from the manifest don't stay behind. It keeps sub-folders.
-
-Use an output folder that only `build` writes to, such as the default `r`. Never build into the folder that holds the manifest, such as with `-o .`: `build` deletes every `.json` file there, including `package.json` and the manifest itself.
+It then deletes the files of items that the last build wrote and this one doesn't. It leaves every other file in the folder alone.
 
 ## Options
 
-`build` reads one option:
-
-| Option                 | What it does                          | Default |
-| ---------------------- | ------------------------------------- | ------- |
-| `-o`, `--output <dir>` | Writes the registry into this folder. | `r`     |
+| Option                    | What it does                                        |
+| ------------------------- | --------------------------------------------------- |
+| `-o`, `--output <folder>` | Writes the registry to this folder instead of `r/`. |
 
 ## The manifest
 
-The manifest is a JSON file with a `name` and a list of `items`. This manifest has one item, a component in base that needs Adire UI's `cn` helper:
+The manifest is a JSON file with a `name` and a list of `items`. This one has a single component that uses Adire UI's `cn` helper:
 
 ```json title="registry.json"
 {
-  "name": "my-kit",
-  "homepage": "https://example.com",
+  "name": "adire-ui",
   "items": [
     {
       "name": "stamp",
       "type": "registry:ui",
       "title": "Stamp",
-      "description": "A dyer's stamp.",
+      "description": "A dyer's mark, stamped on a finished cloth.",
       "dependencies": ["clsx"],
       "registryDependencies": ["@adire-ui/cn"],
       "files": [{ "path": "src/base/stamp.tsx", "type": "registry:ui" }]
@@ -56,73 +51,57 @@ The manifest is a JSON file with a `name` and a list of `items`. This manifest h
 }
 ```
 
-`build` checks each of these rules:
+Each item takes these fields:
 
-- The manifest's `name` and each item's `name` are lowercase words joined by hyphens, such as `my-kit` or `data-table`. No item is listed twice.
-- Each item's `type` is one of `registry:ui`, `registry:lib`, `registry:hook`, `registry:block`, `registry:component`, `registry:page`, `registry:file`, `registry:style`, `registry:theme` or `registry:item`.
-- Each item has a `title` and a `description`.
-- `dependencies` and `registryDependencies` are lists of strings. `dependencies` names npm packages.
-- Each item lists at least one file, each with a `path` and a `type`. Each file exists and sits inside the manifest's folder.
-- Each entry in `registryDependencies` has a namespace, such as `@adire-ui/cn`. An entry in the manifest's own namespace, `@<name>/`, names an item in the manifest.
+| Field                  | Required | What it holds                                                                                                              |
+| ---------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `name`                 | Yes      | The name `add` takes: lowercase words joined by hyphens, used once.                                                        |
+| `type`                 | Yes      | What the item is. Adire UI uses `registry:ui` for components, `registry:lib` for helpers and `registry:item` for the rest. |
+| `title`, `description` | Yes      | What `add`'s list and the [MCP server](/docs/cli/mcp) show.                                                                |
+| `files`                | Yes      | At least one file, each with a `path` and a `type`.                                                                        |
+| `dependencies`         | No       | npm packages the item imports.                                                                                             |
+| `devDependencies`      | No       | npm packages only development needs, such as Storybook's for a story item.                                                 |
+| `registryDependencies` | No       | Items it needs, each with its namespace, such as `@adire-ui/cn`.                                                           |
 
-A file installs by the folder its `path` starts with: `src/base/` to the app's `<ui>/base/`, `src/composites/` to `<ui>/composites/`, `src/lib/` to `<lib>/utils/` and `src/css/` to the app's `adire-ui/` folder. The CLI doesn't install a file from any other folder. Write imports as `@/ui/…` and `@/lib/utils/…`; the CLI rewrites them to each app's aliases.
+A file's folder decides where it installs:
 
-## Examples
+| Folder            | Where it installs                           |
+| ----------------- | ------------------------------------------- |
+| `src/base/`       | `<ui>/base/`                                |
+| `src/composites/` | `<ui>/composites/`                          |
+| `src/lib/`        | `<lib>/utils/`                              |
+| `src/css/`        | The app's `adire-ui/` folder                |
+| `src/public/`     | The public folder of a browser-rendered app |
 
-### Build into the default folder
+Write imports in these files as `@/ui/…` and `@/lib/utils/…`. The CLI rewrites them to each app's aliases.
 
-Run `build` with no arguments to build `registry.json` into `r/`:
+## Install from your build
 
-```bash
-npx adire-ui build
-```
-
-### Build another manifest into another folder
-
-Name the manifest and the output folder:
-
-```bash
-npx adire-ui build registry.json -o out/kit
-```
-
-### Install from your build
-
-Point [`add`](/docs/cli/add) at the output folder with `--registry`:
+Point any command at the folder with `--registry`:
 
 ```bash
-npx adire-ui add stamp --registry ../my-kit/r
+npx adire-ui add stamp --registry ../my-fork/r
 ```
 
-The CLI reads every item from that registry, including the `@adire-ui/…` items your items depend on. So a fork has to include every Adire UI item its items need. The CLI knows only Adire UI's own namespaces, so name your items without yours: `add @my-kit/stamp` stops with `"@my-kit/stamp" isn't an Adire UI item name.` The CLI installs items by their bare name, such as `stamp`, and records them in `adire-ui.json` under that name and the version from your `package.json`. [Registry](/docs/cli/registry) covers the other ways to point the CLI at a registry.
+The CLI reads every item from that one registry, so it has to hold every item yours depend on, `cn` included. [Registry](/docs/cli/registry) covers the other ways to choose one.
 
 ## Errors and fixes
 
-`build` lists every problem it finds after `The registry has <count> problem(s):`, and writes nothing. These are the common ones:
+`build` lists its problems and writes nothing. Each names the item, such as `"stamp": "title" is missing.` These need more than the message says:
 
-| Problem                                                                    | Fix                                                                       |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `<file> doesn't exist.`                                                    | Check the manifest's path, from the folder you run `build` in.            |
-| `<file> isn't valid JSON.`                                                 | Fix the manifest's JSON.                                                  |
-| `"name" must be a lowercase, hyphenated name.`                             | Rename the manifest or item, such as `my-kit`.                            |
-| `"<item>": unknown "type" "<type>".`                                       | Use one of the types in [The manifest](#the-manifest).                    |
-| `"<item>": "title" is missing.`                                            | Add a `title`, and a `description` when that's missing too.               |
-| `"<item>": "files" must list at least one file.`                           | Add the item's files.                                                     |
-| `"<item>": <path> doesn't exist.`                                          | Fix the file's `path`, relative to the folder you run `build` in.         |
-| `"<item>": <path> is outside the registry.`                                | Move the file inside the manifest's folder.                               |
-| `"<item>" is listed twice.`                                                | Remove or rename one of the two items.                                    |
-| `"<item>": dependency "<name>" must be namespaced, like "@<name>/<item>".` | Write the registry dependency with its namespace, such as `@adire-ui/cn`. |
+| Message                                                                                        | Fix                                                           |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `<folder> holds your project's own files. Build into a folder of its own, such as --output r.` | Pick a folder without a `package.json` or the manifest in it. |
+| `"<item>": <path> is outside the registry.`                                                    | Move the file into the folder you run `build` in.             |
+| `"<item>": dependency "<name>" isn't in this registry.`                                        | Add that item to the manifest, or fix its name.               |
 
 ## Related
 
 <Cards>
   <Card title="Registry" href="/docs/cli/registry">
-    The address the CLI installs from, and how to point it at your build.
+    How the CLI chooses a registry, and how to test a local one.
   </Card>
   <Card title="add" href="/docs/cli/add">
-    Install items into an app, from Adire UI's registry or another one.
-  </Card>
-  <Card title="adire-ui.json" href="/docs/cli/adire-ui-json">
-    The file where an app records the registry it reads and the items it
-    installed.
+    Install items from the registry you built.
   </Card>
 </Cards>

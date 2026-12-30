@@ -35,10 +35,10 @@ Dark mode's colors are written twice: once for a page with `data-mode` set, and 
 4. In your app's folder, measure the result:
 
    ```bash
-   npx adire-ui check contrast
+   npx adire-ui theme check
    ```
 
-The [check](/docs/cli/check) holds these colors to 7:1 for text and 4.5:1 for controls. WCAG 2.2 AA asks for 4.5:1 and 3:1, and has no rule for this setting. The bar is higher here because the reader asked for more.
+The [check](/docs/cli/theme#check-your-themes) holds these colors to 7:1 for text and 4.5:1 for controls. WCAG 2.2 AA asks for 4.5:1 and 3:1, and has no rule for this setting. The bar is higher here because the reader asked for more.
 
 These blocks come after the light and dark ones. If you change a role for light or dark mode and it's listed here too, readers with increased contrast still get the value from these blocks.
 

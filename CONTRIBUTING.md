@@ -131,7 +131,7 @@ After a theme change, run `pnpm build` to regenerate the variable list and the t
 
 ## Test an install against your changes
 
-When a change affects what an app installs, try it in a scratch app before you open the pull request. The published CLI installs from the registry on GitHub's `main` branch, so point your local build at your working copy instead.
+When a change affects what an app installs, try it in a scratch app before you open the pull request. The published CLI installs from the latest release, so point your local build at your working copy instead.
 
 1. Build the registry and the CLI:
 
@@ -153,4 +153,6 @@ When a change affects what an app installs, try it in a scratch app before you o
    node <path-to-adire-ui>/packages/cli/dist/index.js init --registry http://127.0.0.1:8765/r
    ```
 
-`init` saves the address in the app's `adire-ui.json`, so later `add` commands install from your local registry too. Setting `ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r` instead of `--registry` works the same way.
+`init` saves the address in the app's `adire-ui.json`, so later `add` commands install from your local registry too. Setting `ADIRE_UI_REGISTRY=http://127.0.0.1:8765/r` does the same for one command, and saves nothing.
+
+To run your build in a small app of each kind Adire UI supports, run `pnpm test:samples`. It sets each app up, adds every component, switches the theme and builds the app. Name apps to run only those, such as `pnpm test:samples vite`. CI runs all of them when a change affects the CLI or the registry.
