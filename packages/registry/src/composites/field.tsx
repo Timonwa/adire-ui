@@ -101,9 +101,11 @@ export function Field({
         >
       >
     | undefined;
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     only?.props["aria-describedby"],
-    label && hint ? hintId : undefined,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -163,14 +165,18 @@ export function Field({
       {...props}
     >
       {label && (
-        <div className={isHorizontal ? "pt-2" : "mb-1.5"}>
+        <div
+          className={cn(
+            "group-data-disabled/field:opacity-60",
+            isHorizontal ? "pt-2" : "mb-1.5",
+          )}
+        >
           <Label
             htmlFor={only?.props.id ? only.props.id : controlId}
             size={size}
             required={required}
             hint={hint}
             hintId={hintId}
-            className="group-data-disabled/field:opacity-60"
           >
             {label}
           </Label>

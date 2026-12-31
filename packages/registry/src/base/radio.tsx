@@ -283,22 +283,30 @@ export interface RadioBaseProps extends Omit<
 }
 
 /**
- * Radio's props. Pass a visible `label` or an `aria-label`: the type refuses a radio
- * with neither, so every radio has an accessible name.
+ * Radio's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a radio with none of them, so every radio has an accessible name.
  */
 export type RadioProps = RadioBaseProps &
   (
     | {
-        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The radio's accessible name when it has no visible label, such as a color swatch. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The radio's accessible name when it has no visible label, such as a color swatch. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 

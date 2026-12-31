@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { CloseButton } from "@/ui/base/close-button";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { cn } from "@/lib/utils/cn";
@@ -17,7 +18,6 @@ import {
   type FieldVariant,
   type Size,
   FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
@@ -25,7 +25,6 @@ import {
   FIELD_END_ICON,
   FIELD_ERROR,
   FIELD_INVALID,
-  FIELD_LABEL,
   FIELD_TEXT_CLASSES,
   OPTION_GROUP_DIVIDER,
   OPTION_GROUP_LABEL,
@@ -113,6 +112,8 @@ export interface SelectBaseProps extends Omit<
   readOnly?: boolean;
   /** The text the field shows while nothing is chosen. */
   placeholder?: string;
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
@@ -134,22 +135,30 @@ export interface SelectBaseProps extends Omit<
 }
 
 /**
- * Select's props. Pass a visible `label` or an `aria-label`: the type refuses a field
- * with neither, so every field has an accessible name.
+ * Select's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type SelectProps = SelectBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -195,6 +204,7 @@ export function Select({
   clearLabel = "Clear selection",
   readOnly = false,
   label,
+  hint,
   placeholder = "Select…",
   description,
   error,
@@ -222,6 +232,9 @@ export function Select({
   const triggerId = id ?? autoId;
   const panelId = `${triggerId}-list`;
   const labelId = `${triggerId}-label`;
+  /* A Label placed outside has this id too, from the `htmlFor` that points here. */
+  const listNameId = label || !ariaLabel ? labelId : undefined;
+  const hintId = `${triggerId}-hint`;
   const descriptionId = `${triggerId}-description`;
   const errorId = `${triggerId}-error`;
 
@@ -258,8 +271,11 @@ export function Select({
     invalidMessage !== "" ||
     consumerInvalid === true ||
     consumerInvalid === "true";
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     shownError ? errorId : undefined,
   );
@@ -543,7 +559,7 @@ export function Select({
         role="listbox"
         /* Named only while shown: the label then names nothing but a disabled field,
            which is what exempts it from contrast (1.4.3). */
-        aria-labelledby={label && open ? labelId : undefined}
+        aria-labelledby={open ? listNameId : undefined}
         aria-label={label ? undefined : ariaLabel}
         /* inset-auto clears the popover's own `inset: 0`: in right to left the leftover
            `right: 0` beats the placed `left`, pinning the list to the window's edge. */
@@ -587,27 +603,23 @@ export function Select({
   return (
     <div>
       {label && (
-        <span
-          id={labelId}
-          /* The visible label above the field. */
-          data-slot="select-label"
-          /* Not a <label>: a label element would click the hidden native select. The
-					   field is named through aria-labelledby instead, and a click here focuses it. */
-          onClick={() => triggerRef.current?.focus()}
-          className={cn(
-            `${FIELD_LABEL} block`,
-            /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
-            disabled && "opacity-70",
-            FIELD_LABEL_CLASSES[size],
-          )}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
+        /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
+        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+          <Label
+            id={labelId}
+            htmlFor={triggerId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+            /* A label presses its button, which would open the list; a native select only takes focus. */
+            onClick={(event) => {
+              event.preventDefault();
+              triggerRef.current?.focus();
+            }}
+          >
+            {label}
+          </Label>
         </span>
       )}
       {field}

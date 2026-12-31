@@ -105,6 +105,12 @@
           "type": "string",
           "required": false,
           "description": "The list's accessible name when it has no visible label."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Identifies the element (or elements) that labels the current element.\nThe `id` of a Label you place yourself, which then names the list."
         }
       ],
       "passesThrough": [

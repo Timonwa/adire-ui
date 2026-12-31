@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { IconButton } from "@/ui/base/icon-button";
 import { INPUT_LOADING_PLACEMENTS, Input } from "@/ui/base/input";
+import { Label } from "@/ui/base/label";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {
@@ -10,6 +12,15 @@ function MailIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8" />
+      <path d="M21 3v5h-5" />
     </svg>
   );
 }
@@ -22,6 +33,11 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
+    endAction: {
+      control: false,
+      description:
+        "A button inside the field at its end, in place of `end`, which can be pressed",
+    },
     loading: {
       control: "boolean",
       description:
@@ -41,6 +57,11 @@ const meta = {
       control: "text",
       description:
         "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
+    },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
     },
     description: {
       control: "text",
@@ -122,6 +143,11 @@ export const WithPlaceholder: Story = {
   args: { placeholder: "you@example.com" },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "We never share your email." },
@@ -147,6 +173,33 @@ export const WithStartAndEndContent: Story = {
       />
     </div>
   ),
+};
+
+/** A button inside the field at its end, here one that suggests another name. Unlike `end`, it can be pressed. */
+export const WithEndAction: Story = {
+  render: function Render(args) {
+    const suggestions = ["Night market", "Indigo rain", "Harvest moon"];
+    const [index, setIndex] = useState(0);
+    return (
+      <Input
+        {...args}
+        label="Pattern name"
+        value={suggestions[index]}
+        readOnly
+        endAction={
+          <IconButton
+            label="Suggest another name"
+            size="sm"
+            variant="ghost"
+            tone="neutral"
+            onClick={() => setIndex((index + 1) % suggestions.length)}
+          >
+            <RefreshIcon />
+          </IconButton>
+        }
+      />
+    );
+  },
 };
 
 /** How many characters are used and how many are allowed, shown before the limit is reached. */
@@ -218,6 +271,17 @@ export const CustomClasses: Story = {
   },
 };
 
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(field).toHaveAccessibleName("Email");
+    await expect(field).toHaveAccessibleDescription("Optional");
+  },
+};
+
 /** The field is named by its label, and its description is read after it. */
 export const NamesTheDescription: Story = {
   ...WithDescription,
@@ -253,6 +317,21 @@ export const NamesTheFieldWithoutALabel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("textbox", { name: "Search" })).toBeVisible();
+  },
+};
+
+/** A Label placed on its own names the field through its `id`. */
+export const NamesTheFieldByASeparateLabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => (
+    <>
+      <Label htmlFor="market-email">Market email</Label>
+      <Input id="market-email" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(field).toHaveAccessibleName("Market email");
   },
 };
 
@@ -299,6 +378,24 @@ export const ActionsReportTyping: Story = {
     await userEvent.type(field, "adeola@lawal.dev");
     await expect(field).toHaveValue("adeola@lawal.dev");
     await expect(args.onChange).toHaveBeenCalled();
+  },
+};
+
+/** The button inside the field can be pressed and reached with Tab, and has a name of its own. */
+export const ActionsPressTheEndAction: Story = {
+  ...WithEndAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Pattern name" });
+    const button = canvas.getByRole("button", { name: "Suggest another name" });
+    await expect(field).not.toHaveAccessibleDescription();
+    await expect(field).toHaveValue("Night market");
+    await userEvent.click(button);
+    await expect(field).toHaveValue("Indigo rain");
+    field.focus();
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
   },
 };
 

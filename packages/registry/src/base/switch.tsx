@@ -145,6 +145,14 @@ export type SwitchProps = SwitchBaseProps &
         /** Names the switch when it has no visible `label`. */
         "aria-label": string;
       }
+    | {
+        /** The visible label, which also names the switch for screen readers. Clicking it flips the switch. */
+        label?: ReactNode;
+        /** Names the switch when it has no visible `label`. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
+      }
   );
 
 /**

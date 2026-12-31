@@ -45,6 +45,11 @@ const meta = {
       description:
         "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description:
@@ -127,6 +132,11 @@ export const Sizes: Story = {
 /** A first option that says what to choose, and that can't be chosen itself. */
 export const WithPlaceholder: Story = {
   args: { placeholder: "Choose a city…" },
+};
+
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
 };
 
 /** A description under the field. A screen reader hears it after the label. */
@@ -221,6 +231,17 @@ export const CustomClasses: Story = {
     className:
       "rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
     wrapperClassName: "max-w-xs",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    await expect(field).toHaveAccessibleName("Workshop city");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 

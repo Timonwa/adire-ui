@@ -19,3 +19,9 @@ Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warni
 Stat takes `variant`: `plain`, as before, or `outline` or `raised`, which put the figure in a card that matches Card, with `radius` for its corners.
 
 Field's `optionalLabel` is now `hint`, the same as Label's, and Field shows its label with Label. The hint shows on a required field too, and screen readers read it with the control. In your CSS, the `field-label` slot is now `label`, and `field-optional` is `label-hint`.
+
+Every field takes `hint`, the short note beside its label: Input and the fields built on it, Textarea, NativeSelect, Select, Combobox, InputGroup and NumberInput. They show their label with Label, so in your CSS the `input-label`, `textarea-label`, `native-select-label`, `select-label`, `combobox-label` and `input-group-label` slots are now `label`. Input takes `endAction`, a button inside the field at its end. PasswordInput and SearchInput are built on Input, so they take `wrapperClassName`, PasswordInput takes `start`, and their `field`, `field-description` and `field-error` slots are now `input-field`, `input-description` and `input-error`. The `search-input-icon` slot is now `input-start`.
+
+Every input takes an `id` in place of `label` or `aria-label`, for a Label you place yourself to point at, and Listbox takes `aria-labelledby`. TypeScript still refuses an input with no name at all.
+
+Fieldset takes `columns`, the number of columns its `columns` layout has, with fewer where they'd be narrower than `minColumnWidth`.

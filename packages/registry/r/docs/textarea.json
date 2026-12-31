@@ -6,6 +6,12 @@
       "description": "A native `<textarea>` for text over more than one line, with its label, description, error and character count wired to it. It can grow with its content.",
       "props": [
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -113,6 +119,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -139,6 +151,12 @@
       "kind": "example",
       "description": "Each size sets the text and the space around it. The number of rows is yours to set.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea key={size} size={size} label={size} rows={2} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" hint=\"Optional\" />\n</div>"
     },
     {
       "name": "WithDescription",
@@ -193,6 +211,11 @@
       "kind": "example",
       "description": "`className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label.",
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    className=\"rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "NamesReadTheDescription",

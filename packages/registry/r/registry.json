@@ -549,6 +549,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/spinner",
@@ -634,6 +635,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/spinner"
       ],
@@ -754,6 +756,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -2500,6 +2503,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/select"
       ],
@@ -2538,9 +2542,8 @@
       "title": "Password input",
       "description": "A native password input with a toggle button that shows or hides what was typed. The toggle keeps one name and reports its state through aria-pressed, and the input stays type=\"password\" for password managers and autofill. Whether it shows can be controlled. The type refuses a field with no accessible name.",
       "registryDependencies": [
-        "@adire-ui/cn",
-        "@adire-ui/field",
         "@adire-ui/icon-button",
+        "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2660,11 +2663,10 @@
       "description": "A native search input with a magnifier at its start, a button that clears the text and a spinner while results load. The clear button and Escape empty it, controlled or not, and focus returns to the input. Enter calls onSubmit with the text. The type refuses a field with no accessible name.",
       "registryDependencies": [
         "@adire-ui/cn",
-        "@adire-ui/field",
         "@adire-ui/icon-button",
+        "@adire-ui/input",
         "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner",
         "@adire-ui/state"
       ],
       "files": [
@@ -2905,6 +2907,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -2989,6 +2992,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -3771,7 +3775,9 @@
       ],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/icon-button",
         "@adire-ui/input",
+        "@adire-ui/label",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3791,6 +3797,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/input",
         "@adire-ui/label",
         "@adire-ui/scales"
       ],
@@ -4447,6 +4454,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/label",
         "@adire-ui/native-select",
         "@adire-ui/scales",
         "@adire-ui/select"

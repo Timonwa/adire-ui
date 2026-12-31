@@ -8,6 +8,7 @@ import {
   waitFor,
   within,
 } from "storybook/test";
+import { Label } from "@/ui/base/label";
 import { NativeSelect } from "@/ui/base/native-select";
 import { Select, type SelectOption } from "@/ui/composites/select";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -67,6 +68,11 @@ const meta = {
       control: false,
       description:
         "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset",
+    },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
     },
     description: {
       control: "text",
@@ -220,6 +226,11 @@ export const Clearable: Story = {
   args: { ...Preselected.args, clearable: true },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "The dye the cloth goes into first." },
@@ -357,6 +368,17 @@ export const CustomClasses: Story = {
   },
 };
 
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    await expect(field).toHaveAccessibleName("Dye");
+    await expect(field).toHaveAccessibleDescription("Optional");
+  },
+};
+
 /** The label names the field, which is announced as closed. */
 export const NamesTheField: Story = {
   tags: ["behavior", "!autodocs"],
@@ -390,6 +412,26 @@ export const NamesItWithoutAVisibleLabel: Story = {
         canvas.getByRole("combobox", { name: "Rows per page" }),
       ).toBeVisible(),
     );
+  },
+};
+
+/** A Label placed on its own names the field through its `id`, and the list with it. */
+export const NamesItByASeparateLabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: ({ options }) => (
+    <>
+      <Label htmlFor="first-dye">First dye</Label>
+      <Select id="first-dye" options={options} defaultOpen />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "First dye" }),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByRole("listbox", { name: "First dye" }),
+    ).toBeVisible();
   },
 };
 
@@ -492,6 +534,18 @@ export const ActionsPressingOutsideCloses: Story = {
     fireEvent.pointerDown(canvas.getByText("Dyed cloth dries in the shade."));
     await expect(field).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(list).not.toBeVisible());
+  },
+};
+
+/** Pressing the label focuses the field and leaves the list closed, as on a native select. */
+export const ActionsPressingTheLabelFocuses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Dye"));
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -959,7 +1013,9 @@ export const StatesLoadingStaysClosed: Story = {
     await expect(field).toHaveAttribute("aria-busy", "true");
     /* Loading isn't disabled, so the label keeps full contrast (1.4.3). */
     await expect(
-      getComputedStyle(canvas.getByText("Dye").parentElement!).opacity,
+      getComputedStyle(
+        canvas.getByText("Dye").closest("span:not([data-slot])")!,
+      ).opacity,
     ).toBe("1");
     await userEvent.click(field);
     await expect(field).toHaveAttribute("aria-expanded", "false");

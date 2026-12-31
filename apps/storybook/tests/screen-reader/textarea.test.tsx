@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/textarea.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithError, WithCount, ReadOnly, Disabled } =
+const { Default, WithError, WithCount, ReadOnly, Disabled, WithHint } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -56,5 +56,11 @@ it("reads read-only and disabled from the field", async () => {
   await cleanup();
   await expect(readStory(<Disabled />)).resolves.toContain(
     "textbox, Market news, disabled",
+  );
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "textbox, Market news, Optional",
   );
 });

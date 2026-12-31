@@ -8,14 +8,13 @@ import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   FIELD_TEXT_CLASSES,
-  FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
   FIELD_HELPER_CLASSES,
   FIELD_INVALID,
-  FIELD_LABEL,
 } from "@/lib/utils/scales";
+import { Label } from "@/ui/base/label";
 
 /** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
 export type TextareaSize = Size;
@@ -56,6 +55,8 @@ export interface TextareaBaseProps extends Omit<
   ComponentProps<"textarea">,
   "aria-label"
 > {
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
@@ -80,22 +81,30 @@ export interface TextareaBaseProps extends Omit<
 }
 
 /**
- * Textarea's props. Pass a visible `label` or an `aria-label`: the type refuses a field
- * with neither, so every field has an accessible name.
+ * Textarea's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type TextareaProps = TextareaBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -105,6 +114,7 @@ export type TextareaProps = TextareaBaseProps &
  */
 export function Textarea({
   label,
+  hint,
   description,
   error,
   size = "md",
@@ -129,6 +139,7 @@ export function Textarea({
 }: TextareaProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const hintId = `${fieldId}-hint`;
   const descriptionId = `${fieldId}-description`;
   const errorId = `${fieldId}-error`;
   /* `error={true}` marks the control invalid with no message to show or point at. */
@@ -166,11 +177,13 @@ export function Textarea({
   });
 
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const isAtLimit = Boolean(maxLength && length >= maxLength);
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
     showCount ? countId : undefined,
@@ -183,20 +196,17 @@ export function Textarea({
       className={cn("block", disabled && "opacity-70", wrapperClassName)}
     >
       {label && (
-        <label
-          /* The visible label above the field. */
-          data-slot="textarea-label"
-          htmlFor={fieldId}
-          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
-        </label>
+        <span className="mb-1.5 block">
+          <Label
+            htmlFor={fieldId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       <textarea
         /* The textarea itself. */

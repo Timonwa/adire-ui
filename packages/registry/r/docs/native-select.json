@@ -6,6 +6,12 @@
       "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
       "props": [
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -98,6 +104,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -130,6 +142,12 @@
       "kind": "example",
       "description": "A first option that says what to choose, and that can't be chosen itself.",
       "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<NativeSelect label=\"Workshop city\" hint=\"Optional\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "WithDescription",
@@ -184,6 +202,11 @@
       "kind": "example",
       "description": "`className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "NamesReadTheDescription",

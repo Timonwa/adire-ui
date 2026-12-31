@@ -1,27 +1,19 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { IconButton } from "@/ui/base/icon-button";
-import { Field } from "@/ui/composites/field";
-import { cn } from "@/lib/utils/cn";
+import { Input, type InputBaseProps } from "@/ui/base/input";
 import { useControllableState } from "@/lib/utils/state";
 import {
-  FIELD_BUTTON_ROOM_CLASSES,
   FIELD_BUTTON_SIZE_FOR,
-  FIELD_HEIGHT_CLASSES,
-  FIELD_TEXT_CLASSES,
-  FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_INVALID,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type PasswordInputSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type PasswordInputVariant = FieldVariant;
-
-const END_SLOT = "absolute end-1.5 top-1/2 -translate-y-1/2";
 
 /* Lucide `eye` and `eye-off`. */
 const EYE_ICON = (
@@ -57,8 +49,8 @@ const EYE_OFF_ICON = (
 
 /** The props PasswordInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
 export interface PasswordInputBaseProps extends Omit<
-  ComponentProps<"input">,
-  "type" | "size" | "aria-label"
+  InputBaseProps,
+  "type" | "end" | "endAction" | "showCount" | "loadingPlacement"
 > {
   /** A description under the field, such as the password rules. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
@@ -92,88 +84,32 @@ export interface PasswordInputBaseProps extends Omit<
 }
 
 /**
- * PasswordInput's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so every field has an accessible name.
+ * PasswordInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type PasswordInputProps = PasswordInputBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
       }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
+      }
   );
-
-interface PasswordControlProps extends Omit<
-  PasswordInputBaseProps,
-  "description" | "error"
-> {
-  "aria-label"?: string;
-}
-
-/* The control on its own; Field wires the label and messages to it when there are any. */
-function PasswordControl({
-  size = "md",
-  variant = "outline",
-  loading = false,
-  toggleLabel = "Show password",
-  visible,
-  defaultVisible = false,
-  onVisibleChange,
-  disabled,
-  className,
-  ...props
-}: PasswordControlProps) {
-  const [isRevealed, setIsRevealed] = useControllableState(visible, {
-    defaultValue: defaultVisible,
-    onValueChange: onVisibleChange,
-  });
-
-  return (
-    <span className="relative block">
-      <input
-        /* The password input itself. */
-        data-slot="password-input"
-        type={isRevealed ? "text" : "password"}
-        disabled={disabled}
-        aria-busy={loading || undefined}
-        className={cn(
-          "w-full",
-          FIELD_HEIGHT_CLASSES[size],
-          FIELD_TEXT_CLASSES[size],
-          /* After the size's own padding, which would win over it. */
-          FIELD_BUTTON_ROOM_CLASSES[size],
-          FIELD_VARIANT_CLASSES[variant],
-          FIELD_INVALID,
-          className,
-        )}
-        {...props}
-      />
-      {/* The toggle stays while loading, with the spinner inside it: swapping it for a
-          spinner would drop a focused toggle's focus to the page (2.4.3). */}
-      <IconButton
-        label={toggleLabel}
-        aria-pressed={isRevealed}
-        size={FIELD_BUTTON_SIZE_FOR[size]}
-        variant="ghost"
-        tone="neutral"
-        loading={loading}
-        disabled={disabled}
-        onClick={() => setIsRevealed(!isRevealed)}
-        className={END_SLOT}
-      >
-        {isRevealed ? EYE_OFF_ICON : EYE_ICON}
-      </IconButton>
-    </span>
-  );
-}
 
 /**
  * A native password input with a toggle button that shows or hides what was typed.
@@ -181,26 +117,45 @@ function PasswordControl({
  * input stays `type="password"` until pressed, so password managers and autofill work.
  */
 export function PasswordInput({
-  label,
-  description,
-  error,
-  required,
   size = "md",
+  loading = false,
+  toggleLabel = "Show password",
+  visible,
+  defaultVisible = false,
+  onVisibleChange,
+  disabled,
   ...props
 }: PasswordInputProps) {
-  const control = (
-    <PasswordControl size={size} required={required} {...props} />
-  );
-  /* A box that came and went with the error would remount the field and drop its focus. */
+  const [isRevealed, setIsRevealed] = useControllableState(visible, {
+    defaultValue: defaultVisible,
+    onValueChange: onVisibleChange,
+  });
+
   return (
-    <Field
-      label={label}
-      description={description}
-      error={error}
-      required={required}
+    <Input
+      /* The password input itself, renamed from Input's slot; the label, description and error keep Input's. */
+      data-slot="password-input"
+      {...props}
+      type={isRevealed ? "text" : "password"}
       size={size}
-    >
-      {control}
-    </Field>
+      loading={loading}
+      disabled={disabled}
+      endAction={
+        /* The toggle stays while loading, with the spinner inside it: swapping it for a
+           spinner would drop a focused toggle's focus to the page (2.4.3). */
+        <IconButton
+          label={toggleLabel}
+          aria-pressed={isRevealed}
+          size={FIELD_BUTTON_SIZE_FOR[size]}
+          variant="ghost"
+          tone="neutral"
+          loading={loading}
+          disabled={disabled}
+          onClick={() => setIsRevealed(!isRevealed)}
+        >
+          {isRevealed ? EYE_OFF_ICON : EYE_ICON}
+        </IconButton>
+      }
+    />
   );
 }

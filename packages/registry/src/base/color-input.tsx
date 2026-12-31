@@ -40,6 +40,7 @@ export interface ColorInputBaseProps extends Omit<
   | "variant"
   | "start"
   | "end"
+  | "endAction"
   | "showCount"
   | "loading"
   | "loadingPlacement"
@@ -60,22 +61,30 @@ export interface ColorInputBaseProps extends Omit<
 }
 
 /**
- * ColorInput's props. Pass a visible `label` or an `aria-label`: the type refuses a field
- * with neither, so every field has an accessible name.
+ * ColorInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type ColorInputProps = ColorInputBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 

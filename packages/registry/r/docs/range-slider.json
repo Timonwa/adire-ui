@@ -183,18 +183,24 @@
           "name": "layout",
           "type": "FieldsetLayout",
           "values": [
+            "columns",
             "stack",
-            "row",
-            "columns"
+            "row"
           ],
           "required": false,
-          "description": "How the controls are arranged: `stack` runs down, `row` wraps along a line, and\n`columns` fills a grid that drops columns as the space narrows, for short fields\nsuch as address lines."
+          "description": "How the controls are arranged: `stack` puts one under another, `row` puts them side\nby side and wraps when there's no space, and `columns` lines them up in equal columns."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "How many columns the `columns` layout has. It has fewer where a column would be\nnarrower than `minColumnWidth`, such as on a phone. Unset, it has as many as fit."
         },
         {
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
-          "description": "The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length."
+          "description": "The narrowest a column gets in the `columns` layout, as a CSS length."
         },
         {
           "name": "hideLegend",

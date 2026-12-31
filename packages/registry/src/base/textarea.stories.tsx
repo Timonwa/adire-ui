@@ -29,6 +29,11 @@ const meta = {
       description:
         "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description:
@@ -120,6 +125,11 @@ export const Sizes: Story = {
   ),
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Buyers read this at the top of your stall." },
@@ -186,6 +196,17 @@ export const CustomClasses: Story = {
   args: {
     className: "rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg",
     wrapperClassName: "max-w-xs",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(field).toHaveAccessibleName("Market news");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 

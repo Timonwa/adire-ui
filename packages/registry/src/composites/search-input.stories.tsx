@@ -44,6 +44,11 @@ const meta = {
       description:
         "The visible label above the field; leave it out only with `aria-label`",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description:
@@ -161,6 +166,11 @@ export const WithValue: Story = {
   render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Search by pattern, dyer or color." },
@@ -194,6 +204,17 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("searchbox");
+    await expect(field).toHaveAccessibleName("Search");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 
@@ -488,9 +509,7 @@ export const LayoutTextStartsAfterTheIcon: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const isRtl = document.documentElement.dir === "rtl";
-    const icons = canvasElement.querySelectorAll(
-      '[data-slot="search-input-icon"]',
-    );
+    const icons = canvasElement.querySelectorAll('[data-slot="input-start"]');
     await expect(icons).toHaveLength(SIZES.length);
     for (const [index, field] of canvas.getAllByRole("searchbox").entries()) {
       const box = field.getBoundingClientRect();
@@ -519,9 +538,7 @@ export const RightToLeft: Story = {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("searchbox").getBoundingClientRect();
     const middle = field.left + field.width / 2;
-    const icon = canvasElement.querySelector(
-      '[data-slot="search-input-icon"]',
-    )!;
+    const icon = canvasElement.querySelector('[data-slot="input-start"]')!;
     const clear = canvas.getByRole("button", { name: "Clear search" });
     await expect(icon.getBoundingClientRect().left).toBeGreaterThan(middle);
     await expect(clear.getBoundingClientRect().right).toBeLessThan(middle);

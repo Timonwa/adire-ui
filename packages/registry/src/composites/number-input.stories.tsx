@@ -17,6 +17,11 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description: "A description under the field",
@@ -149,6 +154,11 @@ export const WithoutStepButtons: Story = {
   args: { hideStepButtons: true },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -168,6 +178,17 @@ export const CustomClasses: Story = {
     defaultValue: 4,
     className:
       "bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-center text-xl font-bold",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("spinbutton");
+    await expect(field).toHaveAccessibleName("Yards of cloth");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 

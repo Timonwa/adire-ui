@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Input } from "@/ui/base/input";
 import { Label } from "@/ui/base/label";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -74,7 +75,7 @@ export const WithHint: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
       <Label {...args} />
-      <input id="demo-field" aria-describedby="demo-hint" />
+      <Input id="demo-field" aria-describedby="demo-hint" />
     </div>
   ),
 };
@@ -163,7 +164,7 @@ export const RightToLeft: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
       <Label {...args} />
-      <input id="demo-field" aria-describedby="demo-hint" />
+      <Input id="demo-field" aria-describedby="demo-hint" />
     </div>
   ),
   play: async ({ canvasElement }) => {

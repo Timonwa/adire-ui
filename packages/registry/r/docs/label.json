@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Label",
-      "description": "A caption for a control you lay out yourself, with an optional required marker and hint. Input, Checkbox and the other fields render their own. Set `htmlFor` to the control's `id`.",
+      "description": "A caption for a control you lay out yourself, with an optional required marker and hint. Input, Select and the other fields take a `label` and a `hint` and show them with this. Set `htmlFor` to the control's `id`.",
       "props": [
         {
           "name": "size",
@@ -64,7 +64,7 @@
       ]
     }
   ],
-  "setup": "import { Label } from \"@/ui/base/label\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Input } from \"@/ui/base/input\";\nimport { Label } from \"@/ui/base/label\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -82,7 +82,7 @@
       "name": "WithHint",
       "kind": "example",
       "description": "A hint at the end of the line, read after the field's name and not as part of it.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n  <Label htmlFor=\"demo-field\" hint=\"Optional\" hintId=\"demo-hint\">\n    Cloth name\n  </Label>\n  <input id=\"demo-field\" aria-describedby=\"demo-hint\" />\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.375rem\", maxWidth: \"20rem\" }}>\n  <Label htmlFor=\"demo-field\" hint=\"Optional\" hintId=\"demo-hint\">\n    Cloth name\n  </Label>\n  <Input id=\"demo-field\" aria-describedby=\"demo-hint\" />\n</div>"
     },
     {
       "name": "Required",

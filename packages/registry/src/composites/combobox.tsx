@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { Tag } from "@/ui/base/tag";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
@@ -12,7 +13,6 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import {
   FIELD_FRAME_VARIANT_CLASSES,
   FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
   PANEL,
   TEXT_CLASSES,
   type SelectOption,
@@ -24,7 +24,6 @@ import {
   FIELD_END_ICON,
   FIELD_ERROR,
   FIELD_FRAME,
-  FIELD_LABEL,
   OPTION_GROUP_DIVIDER,
   OPTION_GROUP_LABEL,
   POPOVER_RESET,
@@ -155,6 +154,8 @@ export interface ComboboxBaseProps extends Omit<
   onOpenChange?: (open: boolean) => void;
   /** Shows that the options are arriving: a spinner in the field, and `labels.loading` in the list. */
   loading?: boolean;
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
@@ -172,23 +173,31 @@ export interface ComboboxBaseProps extends Omit<
 }
 
 /**
- * Combobox's props. Pass a visible `label` or an `aria-label`, and `multiple` to choose
- * several: the value is then a list of strings.
+ * Combobox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at, and
+ * `multiple` to choose several: the value is then a list of strings.
  */
 export type ComboboxProps = ComboboxBaseProps &
   (ComboboxSingleProps | ComboboxMultipleProps) &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -221,6 +230,7 @@ export function Combobox(props: ComboboxProps) {
   const {
     options,
     label,
+    hint,
     inputValue: inputValueProp,
     onInputValueChange,
     filter = matchOptionText,
@@ -259,6 +269,9 @@ export function Combobox(props: ComboboxProps) {
   const inputId = id ?? autoId;
   const listId = `${inputId}-list`;
   const labelId = `${inputId}-label`;
+  /* A Label placed outside has this id too, from the `htmlFor` that points here. */
+  const listNameId = label || !ariaLabel ? labelId : undefined;
+  const hintId = `${inputId}-hint`;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   /* `error={true}` marks the field invalid with no message to show or point at. */
@@ -471,8 +484,11 @@ export function Combobox(props: ComboboxProps) {
     );
   };
 
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -486,24 +502,18 @@ export function Combobox(props: ComboboxProps) {
   return (
     <div className="flex flex-col">
       {label && (
-        <label
-          htmlFor={inputId}
-          id={labelId}
-          /* The visible label above the field. */
-          data-slot="combobox-label"
-          className={cn(
-            FIELD_LABEL,
-            disabled && "opacity-70",
-            FIELD_LABEL_CLASSES[size],
-          )}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" *"}
-            </span>
-          )}
-        </label>
+        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+          <Label
+            id={labelId}
+            htmlFor={inputId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       <div
         ref={frameRef}
@@ -649,7 +659,7 @@ export function Combobox(props: ComboboxProps) {
           role="listbox"
           /* The list of matching options. */
           data-slot="combobox-list"
-          aria-labelledby={label ? labelId : undefined}
+          aria-labelledby={listNameId}
           aria-label={label ? undefined : ariaLabel}
           aria-multiselectable={multiple || undefined}
         >

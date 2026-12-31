@@ -13,12 +13,11 @@ import {
   FIELD_END_ICON,
   FIELD_ERROR,
   FIELD_INVALID,
-  FIELD_LABEL,
-  FIELD_LABEL_CLASSES,
   FIELD_HELPER_CLASSES,
   FIELD_TEXT_CLASSES,
   FIELD_SLOT,
 } from "@/lib/utils/scales";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
@@ -51,6 +50,8 @@ export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
   "size" | "aria-label"
 > {
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
@@ -72,22 +73,30 @@ export interface NativeSelectBaseProps extends Omit<
 }
 
 /**
- * NativeSelect's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so every field has an accessible name.
+ * NativeSelect's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type NativeSelectProps = NativeSelectBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -98,6 +107,7 @@ export type NativeSelectProps = NativeSelectBaseProps &
  */
 export function NativeSelect({
   label,
+  hint,
   description,
   error,
   placeholder,
@@ -121,9 +131,11 @@ export function NativeSelect({
   ...props
 }: NativeSelectProps) {
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const showsPlaceholder = Boolean(placeholder) && props.value === undefined;
   const autoId = useId();
   const selectId = id ?? autoId;
+  const hintId = `${selectId}-hint`;
   const descriptionId = `${selectId}-description`;
   const errorId = `${selectId}-error`;
   /* `error={true}` marks the control invalid with no message to show or point at. */
@@ -135,6 +147,7 @@ export function NativeSelect({
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -281,20 +294,17 @@ export function NativeSelect({
       )}
     >
       {label && (
-        <label
-          /* The visible label above the field. */
-          data-slot="native-select-label"
-          htmlFor={selectId}
-          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
-        </label>
+        <span className="mb-1.5 block">
+          <Label
+            htmlFor={selectId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       {field}
       {description && (

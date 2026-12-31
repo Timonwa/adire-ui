@@ -98,6 +98,12 @@
           "description": "Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`."
         },
         {
+          "name": "endAction",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A button inside the field at its end, such as an IconButton that clears it, in place of `end`. It can be pressed, and screen readers read it as a control of its own. Use `FIELD_BUTTON_SIZE_FOR` for its size, and set its own `loading` with the field's."
+        },
+        {
           "name": "loadingPlacement",
           "type": "InputLoadingPlacement",
           "values": [
@@ -107,6 +113,12 @@
           "required": false,
           "default": "\"end\"",
           "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as \"Optional\". Screen readers read it as part of the field's description, never its name. It needs a `label`."
         },
         {
           "name": "description",
@@ -137,6 +149,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [

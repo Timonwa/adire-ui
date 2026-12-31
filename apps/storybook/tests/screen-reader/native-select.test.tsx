@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/native-select.stories";
 import { cleanup, render } from "./render";
 
-const { WithPlaceholder, WithError, Loading, WithGroups } =
+const { WithPlaceholder, WithError, Loading, WithGroups, WithHint } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -59,4 +59,10 @@ it("reads option groups by their labels", async () => {
   const phrases = await readStory(<WithGroups />);
   await expect(phrases).toContain("group, Abeokuta");
   await expect(phrases).toContain("group, Ibadan");
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "combobox, Workshop city, Optional, has popup listbox, not expanded",
+  );
 });

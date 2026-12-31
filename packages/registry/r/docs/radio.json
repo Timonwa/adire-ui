@@ -168,13 +168,19 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`."
+          "description": "The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own."
         },
         {
           "name": "aria-label",
           "type": "string",
           "required": false,
           "description": "The radio's accessible name when it has no visible label, such as a color swatch."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [

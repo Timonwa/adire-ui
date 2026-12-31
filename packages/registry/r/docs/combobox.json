@@ -57,6 +57,12 @@
           "description": "Shows that the options are arriving"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -161,6 +167,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -213,6 +225,12 @@
       "code": "<Combobox label=\"Pattern\" options={PATTERNS} maxHeight=\"8rem\" />"
     },
     {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} hint=\"Optional\" />"
+    },
+    {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A description and an error under the field.",
@@ -235,6 +253,11 @@
       "kind": "example",
       "description": "`className` styles the text the reader types in, here with large gradient letters.",
       "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue=\"eleko\"\n  className=\"text-xl font-bold text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "ActionsTypingNarrowsAndEnterChooses",

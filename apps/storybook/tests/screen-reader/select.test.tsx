@@ -14,6 +14,7 @@ const {
   Loading,
   Disabled,
   WithoutAVisibleLabel,
+  WithHint,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -87,4 +88,10 @@ it("reads an aria-label as the name of a field with no visible label", async () 
     "Select…",
     "end of combobox, Rows per page, has popup listbox, not expanded, 1 control",
   ]);
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "combobox, Dye, Optional, has popup listbox, not expanded, 1 control",
+  );
 });

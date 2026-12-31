@@ -8,7 +8,6 @@ import {
   FIELD_FRAME_VARIANT_CLASSES,
   FIELD_HEIGHT_CLASSES,
   FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
   FIELD_TEXT_CLASSES,
   FOCUS_RING_INSET,
   type FieldVariant,
@@ -17,8 +16,8 @@ import {
   FIELD_DESCRIPTION,
   FIELD_ERROR,
   FIELD_FRAME,
-  FIELD_LABEL,
 } from "@/lib/utils/scales";
+import { Label } from "@/ui/base/label";
 import { Select, type SelectProps } from "@/ui/composites/select";
 
 /** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
@@ -61,6 +60,8 @@ export interface InputGroupBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the frame. Screen readers read it with the input and with a select inside, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and a select inside, and the danger border on the frame. Pass `true` to mark it invalid with no message. */
@@ -78,22 +79,30 @@ export interface InputGroupBaseProps extends Omit<
 }
 
 /**
- * InputGroup's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so the input always has an accessible name.
+ * InputGroup's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so the input always has an accessible name.
  */
 export type InputGroupProps = InputGroupBaseProps &
   (
     | {
-        /** The visible label above the frame, which names the input. Required unless you pass `aria-label`. */
+        /** The visible label above the frame, which names the input. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The input's accessible name when the field has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the frame, which names the input. Required unless you pass `aria-label`. */
+        /** The visible label above the frame, which names the input. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The input's accessible name when the field has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the frame, which names the input. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The input's accessible name when the field has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -104,6 +113,7 @@ export type InputGroupProps = InputGroupBaseProps &
  */
 export function InputGroup({
   label,
+  hint,
   description,
   error,
   size = "md",
@@ -120,13 +130,17 @@ export function InputGroup({
 }: InputGroupProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
+  const hintId = `${inputId}-hint`;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   /* `error={true}` marks the input invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -194,23 +208,17 @@ export function InputGroup({
   return (
     <span className={cn("block", !label && !description && "w-full")}>
       {label && (
-        <label
-          htmlFor={inputId}
-          /* The visible label above the frame. */
-          data-slot="input-group-label"
-          className={cn(
-            `${FIELD_LABEL} block`,
-            disabled && "opacity-70",
-            FIELD_LABEL_CLASSES[size],
-          )}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" *"}
-            </span>
-          )}
-        </label>
+        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+          <Label
+            htmlFor={inputId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       {field}
       {description && (

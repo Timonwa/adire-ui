@@ -35,6 +35,11 @@ const meta = {
       control: "text",
       description: "The visible label above the frame, which names the input",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description:
@@ -185,6 +190,11 @@ export const WithButton: Story = {
   },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description under the field, read with the input and with a list inside it. */
 export const WithDescription: Story = {
   args: { description: "Before delivery to the market." },
@@ -216,6 +226,17 @@ export const CustomClasses: Story = {
     defaultValue: "12,500",
     className:
       "text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(field).toHaveAccessibleName("Price");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 

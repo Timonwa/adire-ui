@@ -7,17 +7,17 @@ import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
+  FIELD_BUTTON_ROOM_CLASSES,
   FIELD_HEIGHT_CLASSES,
   FIELD_TEXT_CLASSES,
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
   FIELD_INVALID,
-  FIELD_LABEL,
-  FIELD_LABEL_CLASSES,
   FIELD_HELPER_CLASSES,
   FIELD_SLOT,
 } from "@/lib/utils/scales";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
@@ -35,6 +35,8 @@ export interface InputBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
@@ -43,6 +45,8 @@ export interface InputBaseProps extends Omit<
   start?: ReactNode;
   /** An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is. */
   end?: ReactNode;
+  /** A button inside the field at its end, such as an IconButton that clears it, in place of `end`. It can be pressed, and screen readers read it as a control of its own. Use `FIELD_BUTTON_SIZE_FOR` for its size, and set its own `loading` with the field's. */
+  endAction?: ReactNode;
   /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
   showCount?: boolean;
   /** Sets the height, padding and text size together, matching Button's heights at the same step. */
@@ -61,22 +65,30 @@ export interface InputBaseProps extends Omit<
 }
 
 /**
- * Input's props. Pass a visible `label` or an `aria-label`: the type refuses a field
- * with neither, so every field has an accessible name.
+ * Input's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type InputProps = InputBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label, such as a search field with an icon. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label, such as a search field with an icon. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a search field with an icon. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -86,10 +98,12 @@ export type InputProps = InputBaseProps &
  */
 export function Input({
   label,
+  hint,
   description,
   error,
   start,
   end,
+  endAction,
   size = "md",
   variant = "outline",
   showCount = false,
@@ -109,6 +123,7 @@ export function Input({
   const mergedRef = useMergedRefs(inputRef, ref);
   const autoId = useId();
   const inputId = id ?? autoId;
+  const hintId = `${inputId}-hint`;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   /* `error={true}` marks the control invalid with no message to show or point at. */
@@ -118,11 +133,14 @@ export function Input({
   const endId = `${inputId}-end`;
   const hasHelper = Boolean(errorText || description);
   /* The subtle gray is too light to read on the soft tint. */
-  const hintColor = variant === "soft" ? "text-muted" : "text-subtle";
+  const slotColor = variant === "soft" ? "text-muted" : "text-subtle";
   const spinner = <Spinner className="size-[1em]" />;
   const startContent =
     loading && loadingPlacement === "start" ? spinner : start;
-  const endContent = loading && loadingPlacement === "end" ? spinner : end;
+  /* The action takes the end, and shows its own spinner. */
+  const suffix = endAction ? undefined : end;
+  const showsEndSpinner = loading && loadingPlacement === "end" && !endAction;
+  const endContent = showsEndSpinner ? spinner : suffix;
   const [typedLength, setTypedLength] = useState(
     String(props.defaultValue ?? "").length,
   );
@@ -135,14 +153,16 @@ export function Input({
   );
 
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const isAtLimit = Boolean(props.maxLength && length >= props.maxLength);
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     /* A prefix or suffix ("$", ".com") is part of the value; an icon reads as nothing. */
     start ? startId : undefined,
-    end ? endId : undefined,
+    suffix ? endId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
     showCount ? countId : undefined,
@@ -160,7 +180,7 @@ export function Input({
           data-slot="input-start"
           id={startId}
           aria-hidden="true"
-          className={cn(`${FIELD_SLOT} start-3`, hintColor)}
+          className={cn(`${FIELD_SLOT} start-3`, slotColor)}
         >
           {startContent}
         </span>
@@ -185,6 +205,7 @@ export function Input({
           FIELD_TEXT_CLASSES[size],
           startContent && "ps-9",
           endContent && "pe-9",
+          endAction && FIELD_BUTTON_ROOM_CLASSES[size],
           FIELD_VARIANT_CLASSES[variant],
           /* aria-invalid styling, not error-prop styling — form libraries that
 					   only set the attribute get the same treatment. */
@@ -199,9 +220,18 @@ export function Input({
           data-slot="input-end"
           id={endId}
           aria-hidden="true"
-          className={cn(`${FIELD_SLOT} end-3`, hintColor)}
+          className={cn(`${FIELD_SLOT} end-3`, slotColor)}
         >
           {endContent}
+        </span>
+      )}
+      {endAction && (
+        <span
+          /* The button inside the field at its end. */
+          data-slot="input-end-action"
+          className="absolute end-1.5 top-1/2 flex -translate-y-1/2"
+        >
+          {endAction}
         </span>
       )}
     </span>
@@ -219,20 +249,17 @@ export function Input({
       )}
     >
       {label && (
-        <label
-          /* The visible label above the field. */
-          data-slot="input-label"
-          htmlFor={inputId}
-          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
-        </label>
+        <span className="mb-1.5 block">
+          <Label
+            htmlFor={inputId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       {field}
       {(hasHelper || showCount) && (

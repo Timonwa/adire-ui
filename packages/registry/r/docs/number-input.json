@@ -63,6 +63,12 @@
           "description": "How to show the number, through Intl.NumberFormat"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -143,6 +149,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -201,6 +213,12 @@
       "code": "<NumberInput label=\"Yards of cloth\" hideStepButtons />"
     },
     {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<NumberInput label=\"Yards of cloth\" hint=\"Optional\" />"
+    },
+    {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A description and an error under the field.",
@@ -217,6 +235,11 @@
       "kind": "example",
       "description": "`className` styles the field, here with a large number in the middle.",
       "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  className=\"bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-center text-xl font-bold\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "ActionsStepAndStopAtTheBounds",

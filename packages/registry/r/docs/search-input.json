@@ -82,6 +82,18 @@
           "description": "Sets the native `required` attribute and adds an asterisk to the label"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+        },
+        {
           "name": "label",
           "type": "ReactNode",
           "required": false,
@@ -92,6 +104,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label, such as in a toolbar."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -124,6 +142,12 @@
       "kind": "example",
       "description": "With text already in it, the clear button is offered.",
       "code": "<ControlledSearch label=\"Search\" initialValue=\"Indigo Wax\" />"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<ControlledSearch label=\"Search\" hint=\"Optional\" />"
     },
     {
       "name": "WithDescription",
@@ -160,6 +184,11 @@
       "kind": "example",
       "description": "`className` styles the field, here with a gradient pill.",
       "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "NamesTheErrorWithoutAVisibleLabel",

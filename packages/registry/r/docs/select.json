@@ -77,6 +77,12 @@
           "description": "The text the field shows while nothing is chosen"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -164,6 +170,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label, such as a select in a toolbar."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -208,6 +220,12 @@
       "kind": "example",
       "description": "`clearable` adds a button that empties the field, for a choice the reader can leave out.",
       "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" clearable />"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<Select options={DYES} label=\"Dye\" hint=\"Optional\" />"
     },
     {
       "name": "WithDescription",
@@ -282,6 +300,11 @@
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
     },
     {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
       "name": "NamesTheField",
       "kind": "behavior",
       "description": "The label names the field, which is announced as closed."
@@ -295,6 +318,11 @@
       "name": "NamesItWithoutAVisibleLabel",
       "kind": "behavior",
       "description": "The field takes its name from `aria-label`."
+    },
+    {
+      "name": "NamesItByASeparateLabel",
+      "kind": "behavior",
+      "description": "A Label placed on its own names the field through its `id`, and the list with it."
     },
     {
       "name": "NamesEachGroupByItsHeading",
@@ -320,6 +348,11 @@
       "name": "ActionsPressingOutsideCloses",
       "kind": "behavior",
       "description": "Safari doesn't focus a button on click, so the field may never blur. A press outside still closes the list; a press inside it doesn't."
+    },
+    {
+      "name": "ActionsPressingTheLabelFocuses",
+      "kind": "behavior",
+      "description": "Pressing the label focuses the field and leaves the list closed, as on a native select."
     },
     {
       "name": "ActionsYourAppCanOpenIt",

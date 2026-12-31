@@ -56,6 +56,12 @@
           "description": "Turns the field off"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as \"Optional\". Screen readers read it as part of the field's description, never its name. It needs a `label`."
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -84,6 +90,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [

@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/search-input.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithValue, Loading, WithError } = composeStories(stories);
+const { Default, WithValue, Loading, WithError, WithHint } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -56,4 +57,10 @@ it("reads the error with the field, never as an alert", async () => {
   );
   /* The error is part of the description, never a live alert of its own (#142). */
   await expect(phrases).not.toContain("alert");
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "searchbox, Search, Optional",
+  );
 });

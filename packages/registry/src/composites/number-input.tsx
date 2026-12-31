@@ -79,6 +79,8 @@ export interface NumberInputBaseProps extends Omit<
   locale?: string;
   /** How to show the number, through `Intl.NumberFormat`, such as `{ style: "currency", currency: "NGN" }` or `{ maximumFractionDigits: 2 }`. */
   formatOptions?: Intl.NumberFormatOptions;
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
   /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
@@ -94,22 +96,30 @@ export interface NumberInputBaseProps extends Omit<
 }
 
 /**
- * NumberInput's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so every field has an accessible name.
+ * NumberInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type NumberInputProps = NumberInputBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 

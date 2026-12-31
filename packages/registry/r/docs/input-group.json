@@ -6,6 +6,12 @@
       "description": "One frame holding an input and the parts that belong to it, such as an amount and its currency, a phone number and its dial code, or a field and its copy button. The frame draws the border and focus ring; the input and the parts inside stay real controls.",
       "props": [
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
@@ -86,6 +92,12 @@
           "type": "string",
           "required": false,
           "description": "The input's accessible name when the field has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -109,6 +121,12 @@
           "type": "string",
           "required": false,
           "description": "The value chosen at first when you don't pass `value`, and what a form reset returns to."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         },
         {
           "name": "aria-label",
@@ -158,6 +176,12 @@
           "type": "boolean",
           "required": false,
           "description": "Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as \"Optional\". Screen readers read it as part of the field's description, never its name. It needs a `label`."
         },
         {
           "name": "open",
@@ -267,6 +291,12 @@
       "code": "<InputGroup\n  label=\"Share link\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n  inputMode=\"url\"\n  name=\"link\"\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n/>"
     },
     {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  hint=\"Optional\"\n/>"
+    },
+    {
       "name": "WithDescription",
       "kind": "example",
       "description": "A description under the field, read with the input and with a list inside it.",
@@ -301,6 +331,11 @@
       "kind": "example",
       "description": "`className` styles the input inside the frame, here with a large gradient price at the end.",
       "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
       "name": "NamesTheInputAndTheSelect",

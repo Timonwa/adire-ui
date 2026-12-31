@@ -109,23 +109,31 @@ export interface ListboxBaseProps extends Omit<
 }
 
 /**
- * Listbox's props. Pass a visible `label` or an `aria-label`, and `multiple` to choose
- * several: the value is then a list of strings.
+ * Listbox's props. Pass a visible `label`, an `aria-label` or an `aria-labelledby`, and
+ * `multiple` to choose several: the value is then a list of strings.
  */
 export type ListboxProps = ListboxBaseProps &
   (ListboxSingleProps | ListboxMultipleProps) &
   (
     | {
-        /** The visible label above the list. Required unless you pass `aria-label`. */
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The list's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the list. Required unless you pass `aria-label`. */
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The list's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The list's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The `id` of a Label you place yourself, which then names the list. */
+        "aria-labelledby": string;
       }
   );
 
@@ -155,6 +163,7 @@ export function Listbox(props: ListboxProps) {
     className,
     id,
     "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
     "aria-describedby": consumerDescribedBy,
     onKeyDown,
     onFocus,
@@ -267,7 +276,7 @@ export function Listbox(props: ListboxProps) {
         data-slot="listbox"
         tabIndex={disabled ? -1 : 0}
         aria-multiselectable={multiple || undefined}
-        aria-labelledby={label ? labelId : undefined}
+        aria-labelledby={label ? labelId : ariaLabelledBy}
         aria-label={label ? undefined : ariaLabel}
         aria-describedby={joinIds(
           consumerDescribedBy,

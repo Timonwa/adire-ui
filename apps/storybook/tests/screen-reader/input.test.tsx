@@ -14,6 +14,7 @@ const {
   ReadOnly,
   WithoutAVisibleLabel,
   WithCount,
+  WithHint,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -88,5 +89,11 @@ it("reads an aria-label as the name of a bare field", async () => {
 it("reads the count with the field", async () => {
   await expect(readStory(<WithCount />)).resolves.toContain(
     "textbox, Pattern name, 0/20",
+  );
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "textbox, Email, Optional",
   );
 });

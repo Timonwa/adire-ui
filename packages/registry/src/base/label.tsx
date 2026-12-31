@@ -20,13 +20,15 @@ export interface LabelProps extends ComponentProps<"label"> {
 
 /**
  * A caption for a control you lay out yourself, with an optional required marker and hint.
- * Input, Checkbox and the other fields render their own. Set `htmlFor` to the control's `id`.
+ * Input, Select and the other fields take a `label` and a `hint` and show them with this. Set `htmlFor` to the control's `id`.
  */
 export function Label({
   size = "md",
   required = false,
   hint,
   hintId,
+  htmlFor,
+  id = htmlFor && `${htmlFor}-label`,
   className,
   children,
   ...props
@@ -47,6 +49,9 @@ export function Label({
       <label
         /* The caption, tied to its control by `htmlFor`. It takes `className`. */
         data-slot="label"
+        /* Named after its control, so the list a Select or Combobox opens can take its name from here. */
+        id={id}
+        htmlFor={htmlFor}
         className={cn(LABEL_TEXT, className)}
         {...props}
       >

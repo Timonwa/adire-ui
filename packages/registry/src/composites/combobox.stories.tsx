@@ -114,6 +114,11 @@ const meta = {
       control: "text",
       description: "The text shown while the field is empty",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description: "A description under the field",
@@ -211,6 +216,11 @@ export const CustomListHeight: Story = {
   args: { maxHeight: "8rem" },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** A description and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -235,6 +245,17 @@ export const CustomClasses: Story = {
     defaultValue: "eleko",
     className:
       "text-xl font-bold text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    await expect(field).toHaveAccessibleName("Pattern");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 

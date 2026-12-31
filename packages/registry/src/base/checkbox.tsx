@@ -100,22 +100,30 @@ export interface CheckboxBaseProps extends Omit<
 }
 
 /**
- * Checkbox's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * checkbox with neither, so every checkbox has an accessible name.
+ * Checkbox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a checkbox with none of them, so every checkbox has an accessible name.
  */
 export type CheckboxProps = CheckboxBaseProps &
   (
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 

@@ -18,6 +18,11 @@ const meta = {
       description:
         "The visible label above the field; leave it out only with `aria-label`",
     },
+    hint: {
+      control: "text",
+      description:
+        "A short note at the end of the label's row, such as Optional, read as part of the description",
+    },
     description: {
       control: "text",
       description:
@@ -131,6 +136,11 @@ export const StartsVisible: Story = {
   args: { defaultVisible: true, defaultValue: "indigo cloth" },
 };
 
+/** A short note at the end of the label's row, such as whether the field is optional. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
+};
+
 /** The rule, said before the reader types. */
 export const WithDescription: Story = {
   args: { description: "At least 8 characters, with a number." },
@@ -185,6 +195,17 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-none border-0 border-b-2 border-violet-500 bg-transparent px-0",
+  },
+};
+
+/** The field is named by its label alone, and the hint is read as its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Password");
+    await expect(field).toHaveAccessibleName("Password");
+    await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
 
