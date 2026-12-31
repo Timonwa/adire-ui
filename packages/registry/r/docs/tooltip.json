@@ -198,6 +198,12 @@
       "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" wrapperClassName=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Tooltipped\n    </Button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Untooltipped\n    </Button>\n  </div>\n</div>"
     },
     {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "`disabled` stops the tip showing, such as while the control's own words say enough.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" disabled>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control.",

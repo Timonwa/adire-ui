@@ -200,6 +200,11 @@ export const AllowCustomValue: Story = {
   },
 };
 
+/** `maxHeight` sets how tall the list may get before it scrolls. Open it to see. */
+export const CustomListHeight: Story = {
+  args: { maxHeight: "8rem" },
+};
+
 /** A hint and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {

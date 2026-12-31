@@ -427,6 +427,11 @@ export const WithADisabledAction: Story = {
   },
 };
 
+/** `closeOnSelect={false}` keeps the menu open after a choice, so the reader can make another. */
+export const StaysOpenAfterAChoice: Story = {
+  args: { closeOnSelect: false },
+};
+
 /** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {

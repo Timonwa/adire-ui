@@ -147,6 +147,11 @@ export const WithGroups: Story = {
   args: { options: GROUPED },
 };
 
+/** `maxHeight` sets how tall the list may get before it scrolls. */
+export const CustomListHeight: Story = {
+  args: { maxHeight: "8rem" },
+};
+
 /** A hint and an error under the list. */
 export const WithDescriptionAndError: Story = {
   args: {

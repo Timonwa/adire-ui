@@ -220,8 +220,14 @@
     {
       "name": "Widths",
       "kind": "example",
-      "description": "How wide the panel can get. For one that takes the whole screen, use a Drawer.",
+      "description": "How wide the panel can get. For one that fills the window, use `fullScreen`.",
       "code": "function Example() {\n  const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {MODAL_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenWidth(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {openWidth && (\n        <Modal\n          title=\"Edit pattern\"\n          open\n          width={openWidth}\n          label={`Modal at ${openWidth}`}\n          onOpenChange={() => setOpenWidth(null)}\n        >\n          <div className=\"flex flex-col gap-3\">\n            <h2 className=\"font-semibold text-heading text-lg\">{openWidth}</h2>\n            <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n            <div className=\"flex justify-end\">\n              <Button onClick={() => setOpenWidth(null)}>Done</Button>\n            </div>\n          </div>\n        </Modal>\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "FullScreen",
+      "kind": "example",
+      "description": "`fullScreen` fills the whole window, such as for a long form on a phone.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal title=\"Edit pattern\" fullScreen open={open} onOpenChange={setOpen}>\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Price\" defaultValue=\"₦24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
       "name": "WithHeaderAndFooter",

@@ -112,6 +112,7 @@
         "@adire-ui-firebase/pagination",
         "@adire-ui/badge",
         "@adire-ui/button",
+        "@adire-ui/empty-state",
         "@adire-ui/list-controls",
         "@adire-ui/scales"
       ],

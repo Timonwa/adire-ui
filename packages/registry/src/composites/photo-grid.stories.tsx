@@ -232,8 +232,27 @@ export const Layouts: Story = {
   ),
 };
 
-/** A larger `rowHeight` puts fewer and larger photos in each row. */
-export const TallerRows: Story = {
+/** `columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid picks by its width. */
+export const CustomColumns: Story = {
+  args: { layout: "masonry" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {[2, 3, 4].map((columns) => (
+        <div key={columns} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{columns}</p>
+          <PhotoGrid
+            {...args}
+            columns={columns}
+            label={`Adire workshop, ${columns} columns`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `rowHeight` sets how tall the rows aim to be, so a larger one puts fewer and larger photos in each. */
+export const CustomRowHeight: Story = {
   args: { rowHeight: 260 },
 };
 

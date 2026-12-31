@@ -70,6 +70,11 @@ type Story = StoryObj<typeof meta>;
 /** Three cloths, one at a time, with Previous, Next and a button for each. */
 export const Default: Story = {};
 
+/** `defaultIndex` picks the slide shown first, counted from 0. */
+export const StartsOnAnotherSlide: Story = {
+  args: { defaultIndex: 1 },
+};
+
 /** Slides that turn on their own every three seconds, with a button to pause them. */
 export const AutoPlay: Story = {
   args: { autoPlayInterval: 3000, loop: true },

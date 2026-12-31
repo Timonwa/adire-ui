@@ -103,6 +103,11 @@ export const MaskedPin: Story = {
   args: { label: "Stall PIN", length: 4, mask: true, defaultValue: "73" },
 };
 
+/** The label hidden on screen and still read, for a page whose heading already asks for the code. */
+export const HiddenLabel: Story = {
+  args: { hideLabel: true },
+};
+
 /** A hint under the boxes, such as where the code was sent. */
 export const WithDescription: Story = {
   args: { description: "We sent a code to the number ending in 4821." },

@@ -89,6 +89,12 @@
       "code": "<Splitter label=\"Resize the pattern list\" defaultSize={40} min={20} max={80}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
+      "name": "CustomStep",
+      "kind": "example",
+      "description": "`step` sets how far one press of an arrow key moves the line, here 20% of the space in place of 5%. Click the line, then press the left and right arrow keys. Dragging isn't affected.",
+      "code": "<Splitter label=\"Resize the pattern list\" step={20}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
       "name": "Vertical",
       "kind": "example",
       "description": "One panel above the other.",

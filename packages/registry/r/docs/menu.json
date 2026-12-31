@@ -215,6 +215,12 @@
       "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
+      "name": "StaysOpenAfterAChoice",
+      "kind": "example",
+      "description": "`closeOnSelect={false}` keeps the menu open after a choice, so the reader can make another.",
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n  closeOnSelect={false}\n/>"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",

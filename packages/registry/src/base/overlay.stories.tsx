@@ -37,7 +37,7 @@ const meta = {
   render: (args) => (
     <div style={{ padding: "2rem", minHeight: "14rem" }}>
       <h3>Page content</h3>
-      <p>This text sits behind the overlay to show the dim and blur.</p>
+      <p>This text sits behind the overlay.</p>
       <Overlay {...args} />
     </div>
   ),
@@ -80,6 +80,11 @@ export const Opacities: Story = {
       ))}
     </div>
   ),
+};
+
+/** `blur={false}` dims the page and leaves it sharp. */
+export const WithoutBlur: Story = {
+  args: { blur: false },
 };
 
 /** A scrim over one card while it saves, in place of the whole page. */

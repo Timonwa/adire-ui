@@ -55,6 +55,26 @@ export const WithYourOwnLabel: Story = {
   args: { label: "Close the price list" },
 };
 
+/** Your own icon in place of the ✕, here an arrow for a panel that slides away to the side. */
+export const WithYourOwnIcon: Story = {
+  args: {
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="rtl:-scale-x-100"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    ),
+  },
+};
+
 /** `className` styles the button, here with a gradient circle. */
 export const CustomClasses: Story = {
   args: {

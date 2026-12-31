@@ -131,6 +131,11 @@ export const WithLimits: Story = {
   },
 };
 
+/** A hint under the area. The area already says which files it takes, so say something else here. */
+export const WithDescription: Story = {
+  args: { description: "Take the photo in daylight, so the blue shows true." },
+};
+
 /** Your own icon or logo at the top, here a photo for an area that takes only photos. */
 export const WithIcon: Story = {
   args: {

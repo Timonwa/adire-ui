@@ -133,6 +133,11 @@ export const InAnotherLocale: Story = {
   },
 };
 
+/** `largeStep` sets how much Page Up and Page Down change the number, here 25 in place of 10. */
+export const CustomPageStep: Story = {
+  args: { defaultValue: 50, largeStep: 25 },
+};
+
 /** The field alone, changed by typing and the arrow keys. */
 export const WithoutStepButtons: Story = {
   args: { hideStepButtons: true },

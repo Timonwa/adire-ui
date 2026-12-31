@@ -69,6 +69,15 @@ export const WithLimits: Story = {
   args: { defaultSize: 40, min: 20, max: 80 },
 };
 
+/**
+ * `step` sets how far one press of an arrow key moves the line, here 20% of the space in
+ * place of 5%. Click the line, then press the left and right arrow keys. Dragging isn't
+ * affected.
+ */
+export const CustomStep: Story = {
+  args: { step: 20 },
+};
+
 /** One panel above the other. */
 export const Vertical: Story = {
   args: { orientation: "vertical" },

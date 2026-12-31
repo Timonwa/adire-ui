@@ -217,6 +217,11 @@ export const FillingAFlexRow: Story = {
   parameters: { layout: "padded" },
 };
 
+/** `disabled` stops the tip showing, such as while the control's own words say enough. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
 /** `className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control. */
 export const CustomClasses: Story = {
   args: {

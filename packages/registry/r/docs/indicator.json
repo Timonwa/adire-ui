@@ -112,6 +112,18 @@
       "code": "<Indicator label=\"140 new order updates\" count={140}>\n  <BellButton />\n</Indicator>"
     },
     {
+      "name": "CustomMax",
+      "kind": "example",
+      "description": "`max` sets where the count stops, here at 9.",
+      "code": "<Indicator label=\"12 new order updates\" count={12} max={9}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "ShowingZero",
+      "kind": "example",
+      "description": "`showZero` keeps the badge at 0, which it hides otherwise.",
+      "code": "<Indicator label=\"No new order updates\" count={0} showZero>\n  <BellButton />\n</Indicator>"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble.",

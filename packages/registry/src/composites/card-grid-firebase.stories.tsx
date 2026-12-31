@@ -266,6 +266,11 @@ export const Gaps: Story = {
   ),
 };
 
+/** `minItemWidth` sets how narrow a card may get, so a smaller one fits more in a row. */
+export const CustomCardWidth: Story = {
+  args: { minItemWidth: "10rem" },
+};
+
 /** `defaultPageSize` splits the items into pages, with the controls under the grid. */
 export const WithPagination: Story = {
   args: { defaultPageSize: 2 },

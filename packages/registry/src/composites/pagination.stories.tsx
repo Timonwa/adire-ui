@@ -183,6 +183,11 @@ export const NumbersWithMoreNeighbors: Story = {
   args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
 };
 
+/** `boundaryCount` shows more pages at each end. */
+export const NumbersWithMoreAtEachEnd: Story = {
+  args: { variant: "numbers", page: 50, pageCount: 100, boundaryCount: 3 },
+};
+
 /** `showEdges` adds buttons to the first and last pages. */
 export const NumbersWithEdges: Story = {
   args: { variant: "numbers", showEdges: true },

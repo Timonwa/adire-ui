@@ -189,6 +189,12 @@
       "code": "<NumberInput\n  label=\"Länge in Metern\"\n  locale=\"de-DE\"\n  defaultValue={1500.5}\n  step={0.5}\n/>"
     },
     {
+      "name": "CustomPageStep",
+      "kind": "example",
+      "description": "`largeStep` sets how much Page Up and Page Down change the number, here 25 in place of 10.",
+      "code": "<NumberInput label=\"Yards of cloth\" defaultValue={50} largeStep={25} />"
+    },
+    {
       "name": "WithoutStepButtons",
       "kind": "example",
       "description": "The field alone, changed by typing and the arrow keys.",

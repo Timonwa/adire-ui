@@ -117,6 +117,11 @@ export const OpenAtFirst: Story = {
   args: { open: true },
 };
 
+/** `defaultStep` starts it further on, counted from 0, such as where the reader left off. */
+export const StartsOnALaterStep: Story = {
+  args: { open: true, defaultStep: 1 },
+};
+
 /** `className` styles the panel, here with your brand's gradient and rounder corners. */
 export const CustomClasses: Story = {
   args: {

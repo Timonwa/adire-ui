@@ -121,6 +121,12 @@
       "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\">\n  <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n  <Input label=\"City\" placeholder=\"Lagos\" />\n  <Input label=\"State\" placeholder=\"Lagos\" />\n  <Input label=\"Postcode\" placeholder=\"101241\" />\n</Fieldset>"
     },
     {
+      "name": "CustomColumnWidth",
+      "kind": "example",
+      "description": "`minColumnWidth` sets how narrow a column may get, so a smaller one fits more in a row.",
+      "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\" minColumnWidth=\"8rem\">\n  <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n  <Input label=\"City\" placeholder=\"Lagos\" />\n  <Input label=\"State\" placeholder=\"Lagos\" />\n  <Input label=\"Postcode\" placeholder=\"101241\" />\n</Fieldset>"
+    },
+    {
       "name": "HiddenLegend",
       "kind": "example",
       "description": "The legend hidden on screen and still read, for a group that a heading nearby already names.",

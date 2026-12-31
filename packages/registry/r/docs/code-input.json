@@ -172,6 +172,12 @@
       "code": "<CodeInput label=\"Stall PIN\" length={4} mask defaultValue=\"73\" />"
     },
     {
+      "name": "HiddenLabel",
+      "kind": "example",
+      "description": "The label hidden on screen and still read, for a page whose heading already asks for the code.",
+      "code": "<CodeInput label=\"Verification code\" hideLabel />"
+    },
+    {
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the boxes, such as where the code was sent.",

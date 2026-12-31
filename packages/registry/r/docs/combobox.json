@@ -207,6 +207,12 @@
       "code": "<Combobox\n  label=\"Keywords\"\n  options={PATTERNS}\n  multiple\n  allowCustomValue\n  placeholder=\"Add a keyword\"\n/>"
     },
     {
+      "name": "CustomListHeight",
+      "kind": "example",
+      "description": "`maxHeight` sets how tall the list may get before it scrolls. Open it to see.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} maxHeight=\"8rem\" />"
+    },
+    {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A hint and an error under the field.",

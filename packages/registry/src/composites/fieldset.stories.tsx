@@ -131,6 +131,11 @@ export const ColumnsLayout: Story = {
   },
 };
 
+/** `minColumnWidth` sets how narrow a column may get, so a smaller one fits more in a row. */
+export const CustomColumnWidth: Story = {
+  args: { ...ColumnsLayout.args, minColumnWidth: "8rem" },
+};
+
 /** The legend hidden on screen and still read, for a group that a heading nearby already names. */
 export const HiddenLegend: Story = {
   args: { hideLegend: true },

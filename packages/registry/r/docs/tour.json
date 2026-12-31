@@ -86,6 +86,12 @@
       "code": "<Demo steps={STEPS} open onOpenChange={() => {}} />"
     },
     {
+      "name": "StartsOnALaterStep",
+      "kind": "example",
+      "description": "`defaultStep` starts it further on, counted from 0, such as where the reader left off.",
+      "code": "<Demo steps={STEPS} open onOpenChange={() => {}} defaultStep={1} />"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the panel, here with your brand's gradient and rounder corners.",

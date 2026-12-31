@@ -132,6 +132,16 @@ export const OverMax: Story = {
   args: { count: 140, label: "140 new order updates" },
 };
 
+/** `max` sets where the count stops, here at 9. */
+export const CustomMax: Story = {
+  args: { count: 12, max: 9, label: "12 new order updates" },
+};
+
+/** `showZero` keeps the badge at 0, which it hides otherwise. */
+export const ShowingZero: Story = {
+  args: { count: 0, showZero: true, label: "No new order updates" },
+};
+
 /** `className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble. */
 export const CustomClasses: Story = {
   args: {

@@ -4313,6 +4313,7 @@
         "@adire-ui/badge",
         "@adire-ui/button",
         "@adire-ui/data-table",
+        "@adire-ui/empty-state",
         "@adire-ui/list-controls",
         "@adire-ui/pagination",
         "@adire-ui/scales"

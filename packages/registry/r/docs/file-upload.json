@@ -159,6 +159,12 @@
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\".jpg,.png,.pdf\"\n  minSize={10_000}\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  locale=\"en-US\"\n/>"
     },
     {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A hint under the area. The area already says which files it takes, so say something else here.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  description=\"Take the photo in daylight, so the blue shows true.\"\n/>"
+    },
+    {
       "name": "WithIcon",
       "kind": "example",
       "description": "Your own icon or logo at the top, here a photo for an area that takes only photos.",

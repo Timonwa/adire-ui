@@ -310,6 +310,19 @@ export const CenteredSpinner: Story = {
   args: { loading: true, loadingPlacement: "center" },
 };
 
+/** Your own spinner in place of Adire UI's, such as one that matches your brand. */
+export const WithYourOwnSpinner: Story = {
+  args: {
+    loading: true,
+    spinner: (
+      <span
+        aria-hidden="true"
+        className="size-[1em] animate-pulse rounded-full bg-current"
+      />
+    ),
+  },
+};
+
 /** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
 export const Pressed: Story = {
   render: (args) => (

@@ -265,6 +265,12 @@
       "code": "<Button loading loadingPlacement=\"center\">\n  Dye the cloth\n</Button>"
     },
     {
+      "name": "WithYourOwnSpinner",
+      "kind": "example",
+      "description": "Your own spinner in place of Adire UI's, such as one that matches your brand.",
+      "code": "<Button\n  loading\n  spinner={\n    <span\n      aria-hidden=\"true\"\n      className=\"size-[1em] animate-pulse rounded-full bg-current\"\n    />\n  }\n>\n  Dye the cloth\n</Button>"
+    },
+    {
       "name": "Pressed",
       "kind": "example",
       "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",

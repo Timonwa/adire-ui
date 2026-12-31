@@ -49,13 +49,19 @@
       "name": "Default",
       "kind": "example",
       "description": "A layer that dims and blurs the page behind it.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open />\n</div>"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open />\n</div>"
     },
     {
       "name": "Opacities",
       "kind": "example",
       "description": "Each strength.",
       "code": "<div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n  {OVERLAY_OPACITIES.map((opacity) => (\n    <div\n      key={opacity}\n      style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n    >\n      <div style={{ padding: \"1rem\" }}>\n        <strong>{opacity}</strong>\n        <p>Content behind the scrim.</p>\n      </div>\n\n      <Overlay open opacity={opacity} className=\"absolute\" />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithoutBlur",
+      "kind": "example",
+      "description": "`blur={false}` dims the page and leaves it sharp.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open blur={false} />\n</div>"
     },
     {
       "name": "Contained",
@@ -67,13 +73,13 @@
       "name": "Hidden",
       "kind": "example",
       "description": "With `open` false, Overlay renders nothing at all.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open={false} />\n</div>"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open={false} />\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the layer, here with a gradient.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n    opacity=\"light\"\n  />\n</div>"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n    opacity=\"light\"\n  />\n</div>"
     },
     {
       "name": "NamesNothingToAScreenReader",

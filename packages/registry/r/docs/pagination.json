@@ -189,6 +189,12 @@
       "code": "<Pagination\n  page={50}\n  pageCount={100}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  siblingCount={3}\n/>"
     },
     {
+      "name": "NumbersWithMoreAtEachEnd",
+      "kind": "example",
+      "description": "`boundaryCount` shows more pages at each end.",
+      "code": "<Pagination\n  page={50}\n  pageCount={100}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  boundaryCount={3}\n/>"
+    },
+    {
       "name": "NumbersWithEdges",
       "kind": "example",
       "description": "`showEdges` adds buttons to the first and last pages.",

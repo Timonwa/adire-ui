@@ -151,6 +151,12 @@
       "code": "<Listbox label=\"Market\" options={GROUPED} />"
     },
     {
+      "name": "CustomListHeight",
+      "kind": "example",
+      "description": "`maxHeight` sets how tall the list may get before it scrolls.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} maxHeight=\"8rem\" />"
+    },
+    {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "A hint and an error under the list.",

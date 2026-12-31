@@ -138,6 +138,16 @@ export const Radii: Story = {
   ),
 };
 
+/** `closeOnSelect={false}` keeps the menu open after a choice, so the reader can make another. */
+export const StaysOpenAfterAChoice: Story = {
+  args: { closeOnSelect: false },
+};
+
+/** `disabled` leaves the browser's own menu in place. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
 /** `className` styles the area the menu opens over, not the menu, here with a gradient and rounder corners. */
 export const CustomClasses: Story = {
   args: {

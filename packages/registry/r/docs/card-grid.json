@@ -278,6 +278,12 @@
       "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <CardGrid\n        itemKey={(pattern: Pattern) => pattern.id}\n        renderItem={PatternCard}\n        gap={gap}\n        label={`Patterns at ${gap}`}\n        items={PATTERNS.slice(0, 2)}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
+      "name": "CustomCardWidth",
+      "kind": "example",
+      "description": "`minItemWidth` sets how narrow a card may get, so a smaller one fits more in a row.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  minItemWidth=\"10rem\"\n/>"
+    },
+    {
       "name": "WithPagination",
       "kind": "example",
       "description": "`defaultPageSize` splits the items into pages, with the controls under the grid.",

@@ -22,6 +22,7 @@ import {
   type DataTableProps,
   type DataTableSort,
 } from "@/ui/composites/data-table";
+import { EmptyState } from "@/ui/composites/empty-state";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from "@/lib/utils/scales";
@@ -561,6 +562,14 @@ export const NowrapColumn: Story = {
   ),
 };
 
+/**
+ * `layout="fixed"` shares the width out by each column's `width`, so the columns hold still
+ * from page to page in place of resizing to their content.
+ */
+export const FixedLayout: Story = {
+  args: { layout: "fixed" },
+};
+
 /** The caption shown above the table. It's the table's name, so it says what the rows are. */
 export const WithCaption: Story = {
   args: { showCaption: true },
@@ -606,6 +615,20 @@ export const Busy: Story = {
 /** No rows, and no empty table left behind for a screen reader to walk through. */
 export const Empty: Story = {
   args: { rows: [] },
+};
+
+/** `empty` takes the place of the line that says there's nothing. */
+export const WithYourOwnEmptyState: Story = {
+  args: {
+    rows: [],
+    empty: (
+      <EmptyState
+        title="No patterns yet"
+        description="Add the first one to see it here."
+        actions={<Button>New pattern</Button>}
+      />
+    ),
+  },
 };
 
 /** The table reports the sort the reader asks for, and the app sorts the rows. */

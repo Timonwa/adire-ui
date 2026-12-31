@@ -317,7 +317,7 @@ export const Radii: Story = {
   },
 };
 
-/** How wide the panel can get. For one that takes the whole screen, use a Drawer. */
+/** How wide the panel can get. For one that fills the window, use `fullScreen`. */
 export const Widths: Story = {
   render: function Render(args) {
     const [openWidth, setOpenWidth] = useState<ModalWidth | null>(null);
@@ -355,6 +355,11 @@ export const Widths: Story = {
       </div>
     );
   },
+};
+
+/** `fullScreen` fills the whole window, such as for a long form on a phone. */
+export const FullScreen: Story = {
+  args: { fullScreen: true },
 };
 
 /** A header and a footer that stay in place while the content between them scrolls. */
