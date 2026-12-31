@@ -1,27 +1,10 @@
 "use client";
 
-import {
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
-import {
-  BookOpen,
-  FileText,
-  LayoutGrid,
-  SquareTerminal,
-  X,
-} from "lucide-react";
-import { IconButton } from "@/ui/base/icon-button";
-import { Link } from "@/ui/base/link";
-import { Kbd } from "@/ui/base/kbd";
+import { useRef, useState, type ReactNode } from "react";
+import { BookOpen, FileText, LayoutGrid, SquareTerminal } from "lucide-react";
+import { Code } from "@/ui/base/code";
 import { Mark } from "@/ui/base/mark";
-import { Modal } from "@/ui/composites/modal";
-import { SearchInput } from "@/ui/composites/search-input";
+import { CommandMenu } from "@/ui/composites/command-menu";
 import {
   SEARCH_SECTIONS,
   loadPagefind,
@@ -32,17 +15,18 @@ import {
 } from "@/lib/utils";
 
 const SECTION_ICONS: Record<SearchSection, ReactNode> = {
-  Docs: <FileText className="size-4" />,
-  Components: <LayoutGrid className="size-4" />,
-  CLI: <SquareTerminal className="size-4" />,
-  Guides: <BookOpen className="size-4" />,
+  Docs: <FileText aria-hidden="true" />,
+  Components: <LayoutGrid aria-hidden="true" />,
+  CLI: <SquareTerminal aria-hidden="true" />,
+  Guides: <BookOpen aria-hidden="true" />,
 };
 
 /** The excerpt arrives as HTML with <mark>; it's rebuilt as elements rather than injected. */
 function Excerpt({ html }: { html: string }) {
   const parts = html.split(/<mark>|<\/mark>/);
   return (
-    <>
+    /* Two lines, because the matched words are often past the end of the first on a phone. */
+    <span className="line-clamp-2 whitespace-normal">
       {parts.map((part, index) => {
         const text = part
           .replace(/<[^>]+>/g, "")
@@ -53,12 +37,13 @@ function Excerpt({ html }: { html: string }) {
           .replace(/&#39;/g, "'");
         return index % 2 === 1 ? <Mark key={index}>{text}</Mark> : text;
       })}
-    </>
+    </span>
   );
 }
 
 type Status = "idle" | "searching" | "done" | "unavailable";
 
+/** The site's search: Adire UI's CommandMenu, with its results from the index of every page. */
 export function SearchDialog({
   open,
   onOpenChange,
@@ -66,12 +51,9 @@ export function SearchDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const router = useRouter();
-  const listId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [status, setStatus] = useState<Status>("idle");
-  const [activeIndex, setActiveIndex] = useState(0);
   const pagefind = useRef<Pagefind | null | undefined>(undefined);
   const latest = useRef(0);
 
@@ -98,202 +80,57 @@ export function SearchDialog({
     /* A slower, older search must not replace a newer one's results. */
     if (ticket !== latest.current) return;
     setResults(pages);
-    setActiveIndex(0);
     setStatus("done");
   }
 
-  function onQueryChange(next: string) {
-    setQuery(next);
-    void runSearch(next);
-  }
+  const groups = SEARCH_SECTIONS.map((section) => ({
+    label: section,
+    options: results
+      .filter((result) => result.section === section)
+      .map((result) => ({
+        value: result.id,
+        href: result.url,
+        icon: SECTION_ICONS[section],
+        label: result.group ? (
+          <>
+            {result.title}{" "}
+            <span className="text-xs text-subtle">{result.group}</span>
+          </>
+        ) : (
+          result.title
+        ),
+        description: <Excerpt html={result.excerpt} />,
+      })),
+  })).filter((group) => group.options.length > 0);
 
-  /* Listed by section, so the arrow keys move in the order the reader sees. */
-  const grouped = SEARCH_SECTIONS.map((section) => ({
-    section,
-    results: results.filter((result) => result.section === section),
-  })).filter((group) => group.results.length > 0);
-  const ordered = grouped.flatMap((group) => group.results);
-  const active = ordered[activeIndex];
-
-  function openResult(result: SearchResult) {
-    onOpenChange(false);
-    /* The index only holds pages the build wrote, so its addresses are real routes. */
-    router.push(result.url as Route);
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (ordered.length === 0) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setActiveIndex(
-        (index) => (index + step + ordered.length) % ordered.length,
-      );
-    } else if (event.key === "Enter" && active) {
-      event.preventDefault();
-      openResult(active);
-    }
-  }
-
-  const optionId = (result: SearchResult) => `${listId}-${result.id}`;
+  const messages: Record<Status, ReactNode> = {
+    idle: "Search components, commands and guides.",
+    searching: undefined,
+    done: `No results for “${query}”. Check the spelling, or search for a component, a theme or a command.`,
+    unavailable: (
+      <>
+        Search runs on the built site. Run{" "}
+        <Code>pnpm --filter @adire-ui/site preview</Code> to try it here.
+      </>
+    ),
+  };
 
   return (
-    <Modal
+    <CommandMenu
       open={open}
       onOpenChange={onOpenChange}
+      items={groups}
+      filter={false}
+      inputValue={query}
+      onInputValueChange={(next) => {
+        setQuery(next);
+        void runSearch(next);
+      }}
+      loading={status === "searching"}
+      empty={messages[status]}
       label="Search the docs"
-      width="xl"
-      radius="lg"
-      padded={false}
-      hideClose
-      className="max-h-[min(38rem,calc(100vh-1.5rem))] w-[calc(100%-1.5rem)] max-sm:mt-3 sm:mt-24 sm:mb-auto"
-      header={
-        <div className="flex items-center gap-2.5 p-3">
-          <div className="min-w-0 flex-1">
-            <SearchInput
-              aria-label="Search the docs"
-              placeholder="Search the docs"
-              data-initial-focus
-              role="combobox"
-              aria-expanded={ordered.length > 0}
-              aria-controls={listId}
-              aria-autocomplete="list"
-              aria-activedescendant={active ? optionId(active) : undefined}
-              value={query}
-              onChange={(event) => onQueryChange(event.currentTarget.value)}
-              onKeyDown={onKeyDown}
-              loading={status === "searching"}
-            />
-          </div>
-          <Kbd className="max-sm:hidden">Esc</Kbd>
-          {/* A phone has no Esc key, so it gets a button to close with. */}
-          <IconButton
-            label="Close search"
-            variant="ghost"
-            tone="neutral"
-            onClick={() => onOpenChange(false)}
-            className="sm:hidden"
-          >
-            <X />
-          </IconButton>
-        </div>
-      }
-      footer={
-        <div className="hidden items-center gap-5 bg-bg-inset px-4 py-2.5 text-xs text-muted sm:flex">
-          <span className="flex items-center gap-1.5">
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd>
-            to move
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Kbd>Enter</Kbd>
-            to open
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Kbd>Esc</Kbd>
-            to close
-          </span>
-        </div>
-      }
-    >
-      <div className="text-sm">
-        {/* Announced without moving focus off the field. */}
-        <p role="status" className="sr-only">
-          {status === "done"
-            ? `${ordered.length} ${ordered.length === 1 ? "result" : "results"}`
-            : ""}
-        </p>
-        {status === "unavailable" && (
-          <div className="px-6 py-14 text-center">
-            <p className="font-medium text-heading">
-              Search runs on the built site
-            </p>
-            <p className="mt-1 text-muted">
-              Run <code>pnpm --filter @adire-ui/site preview</code> to try it
-              here.
-            </p>
-          </div>
-        )}
-        {status === "done" && ordered.length === 0 && (
-          <div className="px-6 py-14 text-center">
-            <p className="font-medium text-heading">No results for “{query}”</p>
-            <p className="mt-1 text-muted">
-              Check the spelling, or search for a component, a theme or a
-              command.
-            </p>
-          </div>
-        )}
-        {status === "idle" && (
-          <p className="px-6 py-14 text-center text-muted">
-            Search components, commands and guides.
-          </p>
-        )}
-        <div
-          id={listId}
-          role="listbox"
-          aria-label="Results"
-          hidden={ordered.length === 0}
-          className="p-2"
-        >
-          {grouped.map((group) => (
-            <div
-              key={group.section}
-              role="group"
-              aria-labelledby={`${listId}-${group.section}`}
-              className="pb-1"
-            >
-              <p
-                id={`${listId}-${group.section}`}
-                className="px-3 pt-2 pb-1 text-2xs font-semibold tracking-[0.08em] text-subtle uppercase"
-              >
-                {group.section}
-              </p>
-              {group.results.map((result) => {
-                const isActive = result === active;
-                return (
-                  <div
-                    key={result.id}
-                    id={optionId(result)}
-                    role="option"
-                    aria-selected={isActive}
-                    /* Reached by aria-activedescendant from the field, never by Tab. */
-                    tabIndex={-1}
-                    className="rounded-md hover:bg-neutral-soft aria-selected:bg-neutral-soft"
-                    onMouseMove={() => setActiveIndex(ordered.indexOf(result))}
-                  >
-                    {/* Out of the tab order: the field keeps focus and the arrows move. */}
-                    <Link
-                      href={result.url}
-                      tabIndex={-1}
-                      onClick={() => onOpenChange(false)}
-                      className="flex items-start gap-3 px-3 py-2"
-                    >
-                      <span className="mt-0.5 shrink-0 text-subtle">
-                        {SECTION_ICONS[result.section]}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline gap-2">
-                          <span className="font-medium text-heading">
-                            {result.title}
-                          </span>
-                          {result.group && (
-                            <span className="text-xs text-subtle">
-                              {result.group}
-                            </span>
-                          )}
-                        </span>
-                        <span className="mt-0.5 block text-muted">
-                          <Excerpt html={result.excerpt} />
-                        </span>
-                      </span>
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    </Modal>
+      placeholder="Search the docs"
+      labels={{ search: "Search the docs", choose: "Open" }}
+    />
   );
 }
