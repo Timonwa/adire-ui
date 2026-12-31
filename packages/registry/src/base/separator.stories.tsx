@@ -7,6 +7,7 @@ import {
   SEPARATOR_VARIANTS,
   Separator,
 } from "@/ui/base/separator";
+import { Card } from "@/ui/composites/card";
 
 const meta = {
   title: "Base/Display/Separator",
@@ -142,11 +143,11 @@ export const LabelPlacements: Story = {
 export const Inset: Story = {
   args: { inset: true },
   render: (args) => (
-    <div style={{ width: "20rem", border: "1px solid var(--color-border)" }}>
+    <Card className="w-80 gap-0 p-0">
       <p style={{ padding: "0.5rem 1rem" }}>Indigo</p>
       <Separator {...args} />
       <p style={{ padding: "0.5rem 1rem" }}>Kola nut brown</p>
-    </div>
+    </Card>
   ),
 };
 

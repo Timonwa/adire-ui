@@ -8,6 +8,7 @@ import {
   waitFor,
   within,
 } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import {
   SLIDER_ORIENTATIONS,
   Slider,
@@ -193,9 +194,9 @@ export const HiddenLabel: Story = {
 export const WithAButtonBesideTheValue: Story = {
   args: {
     end: (
-      <button type="button" aria-pressed="false">
+      <Button variant="outline" tone="neutral" size="xs" pressed={false}>
         Lock
-      </button>
+      </Button>
     ),
   },
   play: async ({ canvasElement }) => {

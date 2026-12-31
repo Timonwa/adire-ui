@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { OVERLAY_OPACITIES, Overlay } from "@/ui/base/overlay";
+import { Card } from "@/ui/composites/card";
 
 const meta = {
   title: "Base/Overlay/Overlay",
@@ -48,13 +50,9 @@ function DismissDemo() {
   const [open, setOpen] = useState(true);
   return (
     <div style={{ padding: "2rem", minHeight: "14rem" }}>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="border rounded px-3 py-1"
-      >
+      <Button variant="outline" onClick={() => setOpen(true)}>
         Show overlay
-      </button>
+      </Button>
       <Overlay open={open} onClick={() => setOpen(false)} data-testid="scrim" />
     </div>
   );
@@ -88,17 +86,10 @@ export const Opacities: Story = {
 export const Contained: Story = {
   args: { contained: true },
   render: (args) => (
-    <div
-      style={{
-        position: "relative",
-        width: "16rem",
-        padding: "1rem",
-        border: "1px solid var(--color-border)",
-      }}
-    >
+    <Card className="relative w-64">
       <p>Saving the indigo pattern…</p>
       <Overlay {...args} data-testid="scrim" />
-    </div>
+    </Card>
   ),
 };
 
@@ -116,6 +107,7 @@ export const Hidden: Story = {
 export const CustomClasses: Story = {
   args: {
     className: "bg-linear-to-br from-violet-900/80 to-fuchsia-800/80",
+    opacity: "light",
   },
 };
 

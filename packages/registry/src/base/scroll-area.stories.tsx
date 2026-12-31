@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { List, ListItem } from "@/ui/base/list";
 import {
   SCROLL_AREA_ORIENTATIONS,
   SCROLL_AREA_SCROLLBARS,
@@ -38,14 +39,11 @@ const meta = {
   },
   render: (args) => (
     <ScrollArea {...args}>
-      <ul
-        role="list"
-        style={{ display: "grid", gap: "0.5rem", padding: "0.5rem" }}
-      >
+      <List marker="none" className="p-2">
         {ORDERS.map((order) => (
-          <li key={order}>{order}</li>
+          <ListItem key={order}>{order}</ListItem>
         ))}
-      </ul>
+      </List>
     </ScrollArea>
   ),
 } satisfies Meta<typeof ScrollArea>;
@@ -72,19 +70,16 @@ export const Orientations: Story = {
             label={`Order history, ${orientation}`}
             className="h-40 w-56 rounded-md border border-border"
           >
-            <ul
-              role="list"
-              className={cn(
-                "grid gap-2 p-2",
-                orientation !== "vertical" && "w-max",
-              )}
+            <List
+              marker="none"
+              className={cn("p-2", orientation !== "vertical" && "w-max")}
             >
               {ORDERS.slice(0, orientation === "horizontal" ? 4 : 20).map(
                 (order) => (
-                  <li key={order}>{order}</li>
+                  <ListItem key={order}>{order}</ListItem>
                 ),
               )}
-            </ul>
+            </List>
           </ScrollArea>
         </div>
       ))}
@@ -114,14 +109,11 @@ export const Scrollbars: Story = {
             scrollbar={scrollbar}
             label={`Order history, ${scrollbar}`}
           >
-            <ul
-              role="list"
-              style={{ display: "grid", gap: "0.5rem", padding: "0.5rem" }}
-            >
+            <List marker="none" className="p-2">
               {ORDERS.map((order) => (
-                <li key={order}>{order}</li>
+                <ListItem key={order}>{order}</ListItem>
               ))}
-            </ul>
+            </List>
           </ScrollArea>
         </div>
       ))}

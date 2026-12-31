@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { Code } from "@/ui/base/code";
 import { CopyButton } from "@/ui/base/copy-button";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -39,7 +40,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <p style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-      <code>{args.value}</code>
+      <Code>{args.value}</Code>
       <CopyButton {...args} />
     </p>
   ),

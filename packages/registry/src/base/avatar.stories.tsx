@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useState, type ComponentProps } from "react";
 import { AVATAR_TONES, Avatar } from "@/ui/base/avatar";
+import { Button } from "@/ui/base/button";
 import { ImageProvider } from "@/ui/base/image";
 import { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
@@ -87,9 +88,9 @@ function SwapPhoto(props: ComponentProps<typeof Avatar>) {
   return (
     <div className="flex items-center gap-3">
       <Avatar {...props} src={src} />
-      <button type="button" onClick={() => setSrc(PORTRAIT)}>
+      <Button variant="outline" onClick={() => setSrc(PORTRAIT)}>
         Load another photo
-      </button>
+      </Button>
     </div>
   );
 }

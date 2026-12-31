@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within, spyOn } from "storybook/test";
+import { Link } from "@/ui/base/link";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 import { Carousel } from "@/ui/composites/carousel";
 
 const CLOTHS = [
@@ -10,21 +12,15 @@ const CLOTHS = [
 
 function Slide({ name, note }: { name: string; note: string }) {
   return (
-    <figure
-      style={{
-        display: "grid",
-        placeItems: "center",
-        minHeight: "10rem",
-        background: "var(--neutral-soft)",
-        borderRadius: "0.75rem",
-        padding: "1rem",
-      }}
-    >
-      <figcaption>
-        <strong>{name}</strong> · {note}
-      </figcaption>
-      <a href="#">See the {name} cloth</a>
-    </figure>
+    <Card variant="outline" className="min-h-40 items-center justify-center">
+      <div className="text-center">
+        <CardTitle>{name}</CardTitle>
+        <CardDescription>{note}</CardDescription>
+      </div>
+      <Link href="#" variant="underline">
+        See the {name} cloth
+      </Link>
+    </Card>
   );
 }
 

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { ErrorState } from "@/ui/composites/error-state";
 import { LIVE_LEVELS, RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { STATE_VARIANTS } from "@/ui/composites/state-shared";
@@ -256,10 +258,10 @@ export const WithDetails: Story = {
 export const WithDetailsAsNodes: Story = {
   args: {
     details: (
-      <ul>
-        <li>Request 8f21c0</li>
-        <li>Region eu-west-1</li>
-      </ul>
+      <List size="xs">
+        <ListItem>Request 8f21c0</ListItem>
+        <ListItem>Region eu-west-1</ListItem>
+      </List>
     ),
   },
   play: async ({ canvasElement }) => {
@@ -276,7 +278,11 @@ export const WithDetailsAsNodes: Story = {
 export const WithYourOwnContent: Story = {
   args: {
     details: "Request id: 7f3c-indigo",
-    children: <a href="/help">Read the help page</a>,
+    children: (
+      <Link href="/help" variant="underline">
+        Read the help page
+      </Link>
+    ),
   },
 };
 

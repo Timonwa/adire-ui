@@ -236,20 +236,14 @@ export const FillingAFlexRow: Story = {
   render: (args) => (
     <div className="flex w-full max-w-2xl gap-4">
       <Tooltip {...args} wrapperClassName="flex-1">
-        <button
-          type="button"
-          className="w-full rounded-md border border-border p-4"
-        >
+        <Button variant="outline" fullWidth>
           Tooltipped
-        </button>
+        </Button>
       </Tooltip>
       <div className="flex-1">
-        <button
-          type="button"
-          className="w-full rounded-md border border-border p-4"
-        >
+        <Button variant="outline" fullWidth>
           Untooltipped
-        </button>
+        </Button>
       </div>
     </div>
   ),

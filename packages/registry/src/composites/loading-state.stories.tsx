@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
+import { Card } from "@/ui/composites/card";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 import { STATE_VARIANTS } from "@/ui/composites/state-shared";
@@ -71,9 +72,9 @@ function DelayDropsToZero() {
   const [delay, setDelay] = useState(60_000);
   return (
     <div className="flex flex-col items-start gap-4">
-      <button type="button" onClick={() => setDelay(0)}>
+      <Button variant="outline" onClick={() => setDelay(0)}>
         Show it now
-      </button>
+      </Button>
       <LoadingState delay={delay} />
     </div>
   );
@@ -207,9 +208,13 @@ export const InPlaceOfContent: Story = {
     const [loading, setLoading] = useState(true);
     return (
       <div style={{ display: "grid", gap: "0.75rem" }}>
-        <button type="button" onClick={() => setLoading(!loading)}>
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          onClick={() => setLoading(!loading)}
+        >
           {loading ? "Finish loading" : "Load again"}
-        </button>
+        </Button>
         <LoadingState {...args} delay={0} loading={loading} minDuration={400}>
           <p>Twelve dyers have stalls open tonight.</p>
         </LoadingState>
@@ -226,11 +231,11 @@ export const OverContent: Story = {
   args: { overlay: true, delay: 0, size: "sm", label: "Saving the pattern…" },
   render: (args) => (
     <LoadingState {...args}>
-      <div className="grid gap-4 rounded-lg border border-border p-6">
+      <Card variant="outline">
         <Input label="Pattern name" defaultValue="Night market" />
         <Input label="Dyer" defaultValue="Adeola Lawal" />
         <Button>Save pattern</Button>
-      </div>
+      </Card>
     </LoadingState>
   ),
   play: async ({ canvasElement }) => {

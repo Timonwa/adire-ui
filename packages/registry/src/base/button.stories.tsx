@@ -9,6 +9,7 @@ import {
   getButtonClasses,
   INTERACTIVE_VARIANTS,
 } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
 /* Plain inline SVGs rather than an icon dependency: the rule under test is how
@@ -439,7 +440,7 @@ export const BesideAField: Story = {
   args: { children: "Search", radius: undefined },
   render: (args) => (
     <div className="flex items-center gap-2">
-      <input type="search" aria-label="Search the dye works" />
+      <Input type="search" aria-label="Search the dye works" />
       <Button {...args} />
     </div>
   ),

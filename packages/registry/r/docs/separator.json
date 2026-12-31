@@ -78,7 +78,7 @@
       ]
     }
   ],
-  "setup": "import {\n  SEPARATOR_LABEL_PLACEMENTS,\n  SEPARATOR_THICKNESSES,\n  SEPARATOR_VARIANTS,\n  Separator,\n} from \"@/ui/base/separator\";",
+  "setup": "import {\n  SEPARATOR_LABEL_PLACEMENTS,\n  SEPARATOR_THICKNESSES,\n  SEPARATOR_VARIANTS,\n  Separator,\n} from \"@/ui/base/separator\";\nimport { Card } from \"@/ui/composites/card\";",
   "stories": [
     {
       "name": "Default",
@@ -120,7 +120,7 @@
       "name": "Inset",
       "kind": "example",
       "description": "Pulled in from both ends, as between items in a padded list.",
-      "code": "<div style={{ width: \"20rem\", border: \"1px solid var(--color-border)\" }}>\n  <p style={{ padding: \"0.5rem 1rem\" }}>Indigo</p>\n  <Separator inset />\n  <p style={{ padding: \"0.5rem 1rem\" }}>Kola nut brown</p>\n</div>"
+      "code": "<Card className=\"w-80 gap-0 p-0\">\n  <p style={{ padding: \"0.5rem 1rem\" }}>Indigo</p>\n  <Separator inset />\n  <p style={{ padding: \"0.5rem 1rem\" }}>Kola nut brown</p>\n</Card>"
     },
     {
       "name": "AnnouncedAsSeparator",

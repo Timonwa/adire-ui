@@ -184,7 +184,7 @@
       ]
     }
   ],
-  "setup": "import { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}",
+  "setup": "import { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -292,7 +292,7 @@
       "name": "BesideAField",
       "kind": "example",
       "description": "Beside a text field it shares the field's corners, so a search box and its button read as one row.",
-      "code": "<div className=\"flex items-center gap-2\">\n  <input type=\"search\" aria-label=\"Search the dye works\" />\n  <Button>Search</Button>\n</div>"
+      "code": "<div className=\"flex items-center gap-2\">\n  <Input type=\"search\" aria-label=\"Search the dye works\" />\n  <Button>Search</Button>\n</div>"
     },
     {
       "name": "ButtonClassesOnALabel",

@@ -195,7 +195,7 @@
       "name": "FillingAFlexRow",
       "kind": "example",
       "description": "A control that fills its share of a row needs `wrapperClassName=\"flex-1\"` on the Tooltip as well.",
-      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" wrapperClassName=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Tooltipped\n    </button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Untooltipped\n    </button>\n  </div>\n</div>"
+      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" wrapperClassName=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Tooltipped\n    </Button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Untooltipped\n    </Button>\n  </div>\n</div>"
     },
     {
       "name": "CustomClasses",

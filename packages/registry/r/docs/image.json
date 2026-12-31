@@ -113,7 +113,7 @@
       ]
     }
   ],
-  "setup": "import { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7c5b83\"/><stop offset=\"1\" stop-color=\"#93556a\"/></linearGradient></defs><rect width=\"400\" height=\"300\" fill=\"url(#g)\"/><circle cx=\"290\" cy=\"90\" r=\"50\" fill=\"#f7f3f8\" opacity=\"0.8\"/><path d=\"M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z\" fill=\"#2e1d33\" opacity=\"0.7\"/></svg>',\n)}`;",
+  "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7c5b83\"/><stop offset=\"1\" stop-color=\"#93556a\"/></linearGradient></defs><rect width=\"400\" height=\"300\" fill=\"url(#g)\"/><circle cx=\"290\" cy=\"90\" r=\"50\" fill=\"#f7f3f8\" opacity=\"0.8\"/><path d=\"M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z\" fill=\"#2e1d33\" opacity=\"0.7\"/></svg>',\n)}`;",
   "stories": [
     {
       "name": "Default",
@@ -131,19 +131,19 @@
       "name": "Aspects",
       "kind": "example",
       "description": "Each frame shape.",
-      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <figure key={aspect} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {aspect}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "CustomAspects",
       "kind": "example",
       "description": "Any other shape, as a `\"<width>/<height>\"` string that TypeScript checks.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <figure key={aspect} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {aspect}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "Fits",
       "kind": "example",
       "description": "How the picture fills a frame of another shape.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <figure key={fit} style={{ margin: 0 }}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n      <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n        {fit}\n      </figcaption>\n    </figure>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <Figure key={fit} caption={fit}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "Eager",

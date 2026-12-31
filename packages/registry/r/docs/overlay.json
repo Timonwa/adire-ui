@@ -43,7 +43,7 @@
       ]
     }
   ],
-  "setup": "import { OVERLAY_OPACITIES, Overlay } from \"@/ui/base/overlay\";",
+  "setup": "import { OVERLAY_OPACITIES, Overlay } from \"@/ui/base/overlay\";\nimport { Card } from \"@/ui/composites/card\";",
   "stories": [
     {
       "name": "Default",
@@ -61,7 +61,7 @@
       "name": "Contained",
       "kind": "example",
       "description": "A scrim over one card while it saves, in place of the whole page.",
-      "code": "<div\n  style={{\n    position: \"relative\",\n    width: \"16rem\",\n    padding: \"1rem\",\n    border: \"1px solid var(--color-border)\",\n  }}\n>\n  <p>Saving the indigo pattern…</p>\n  <Overlay open contained data-testid=\"scrim\" />\n</div>"
+      "code": "<Card className=\"relative w-64\">\n  <p>Saving the indigo pattern…</p>\n  <Overlay open contained data-testid=\"scrim\" />\n</Card>"
     },
     {
       "name": "Hidden",
@@ -73,7 +73,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the layer, here with a gradient.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n  />\n</div>"
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n    opacity=\"light\"\n  />\n</div>"
     },
     {
       "name": "NamesNothingToAScreenReader",

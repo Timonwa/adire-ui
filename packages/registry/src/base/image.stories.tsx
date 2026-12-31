@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useState, type ComponentProps } from "react";
+import { Button } from "@/ui/base/button";
+import { Figure } from "@/ui/base/figure";
 import { Image, ImageProvider } from "@/ui/base/image";
 import { RADIUS_STEPS } from "@/lib/utils/scales";
 
@@ -63,9 +65,9 @@ function SwapSource(props: ComponentProps<typeof Image>) {
   return (
     <div className="flex flex-col items-start gap-3">
       <Image {...props} src={src} />
-      <button type="button" onClick={() => setSrc(DEMO_SRC)}>
+      <Button variant="outline" onClick={() => setSrc(DEMO_SRC)}>
         Load another file
-      </button>
+      </Button>
     </div>
   );
 }
@@ -135,12 +137,9 @@ export const Aspects: Story = {
       }}
     >
       {(["square", "video", "portrait", "wide"] as const).map((aspect) => (
-        <figure key={aspect} style={{ margin: 0 }}>
+        <Figure key={aspect} caption={aspect}>
           <Image {...args} aspect={aspect} wrapperClassName="w-48" />
-          <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-            {aspect}
-          </figcaption>
-        </figure>
+        </Figure>
       ))}
     </div>
   ),
@@ -151,12 +150,9 @@ export const CustomAspects: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
       {(["4/3", "2/1", "1/2", "5/4"] as const).map((aspect) => (
-        <figure key={aspect} style={{ margin: 0 }}>
+        <Figure key={aspect} caption={aspect}>
           <Image {...args} aspect={aspect} wrapperClassName="w-40" />
-          <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-            {aspect}
-          </figcaption>
-        </figure>
+        </Figure>
       ))}
     </div>
   ),
@@ -168,17 +164,14 @@ export const Fits: Story = {
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
       {(["cover", "contain", "fill", "none", "scale-down"] as const).map(
         (fit) => (
-          <figure key={fit} style={{ margin: 0 }}>
+          <Figure key={fit} caption={fit}>
             <Image
               {...args}
               fit={fit}
               aspect="square"
               wrapperClassName="w-40 bg-bg-subtle"
             />
-            <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-              {fit}
-            </figcaption>
-          </figure>
+          </Figure>
         ),
       )}
     </div>

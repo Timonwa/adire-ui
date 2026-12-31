@@ -7,6 +7,7 @@ import {
   waitFor,
   within,
 } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { ContextMenu } from "@/ui/composites/context-menu";
 import { MENU_RADII, type MenuItem } from "@/ui/composites/menu";
 import { SIZES } from "@/lib/utils/scales";
@@ -42,7 +43,7 @@ function Area() {
         borderRadius: "0.75rem",
       }}
     >
-      <button type="button">Eleko pattern</button>
+      <Button variant="outline">Eleko pattern</Button>
     </div>
   );
 }

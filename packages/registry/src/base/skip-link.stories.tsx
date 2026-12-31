@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Link } from "@/ui/base/link";
 import { SkipLink } from "@/ui/base/skip-link";
 
 const meta = {
@@ -21,7 +22,7 @@ const meta = {
     <>
       <SkipLink {...args} />
       <nav aria-label="Market">
-        <a href="#dyers">Dyers</a> <a href="#cloths">Cloths</a>
+        <Link href="#dyers">Dyers</Link> <Link href="#cloths">Cloths</Link>
       </nav>
       <main id="main" tabIndex={-1} style={{ marginTop: "1rem" }}>
         Price list

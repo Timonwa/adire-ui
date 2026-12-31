@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { List, ListItem } from "@/ui/base/list";
 import {
   PAGINATION_VARIANTS,
   Pagination,
@@ -115,11 +116,11 @@ function CursorList() {
   const visible = PALETTES.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   return (
     <div className="flex w-96 max-w-full flex-col gap-3">
-      <ul className="grid gap-1 text-sm text-text">
+      <List marker="none" size="sm">
         {visible.map((palette) => (
-          <li key={palette}>{palette}</li>
+          <ListItem key={palette}>{palette}</ListItem>
         ))}
-      </ul>
+      </List>
       <Pagination
         variant="edges"
         hasPreviousPage={page > 0}

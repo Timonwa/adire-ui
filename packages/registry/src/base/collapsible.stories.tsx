@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Collapsible } from "@/ui/base/collapsible";
+import { List, ListItem } from "@/ui/base/list";
 
 const meta = {
   title: "Base/Disclosure/Collapsible",
@@ -10,11 +11,11 @@ const meta = {
     trigger: "Show the dyeing steps",
     onOpenChange: fn(),
     children: (
-      <ol className="list-decimal space-y-1 ps-5">
-        <li>Draw the pattern in cassava paste.</li>
-        <li>Dip the cloth in indigo four times.</li>
-        <li>Wash the paste out and dry the cloth in the sun.</li>
-      </ol>
+      <List marker="decimal">
+        <ListItem>Draw the pattern in cassava paste.</ListItem>
+        <ListItem>Dip the cloth in indigo four times.</ListItem>
+        <ListItem>Wash the paste out and dry the cloth in the sun.</ListItem>
+      </List>
     ),
   },
   argTypes: {

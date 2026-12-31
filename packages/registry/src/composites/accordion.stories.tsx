@@ -8,6 +8,7 @@ import {
   within,
 } from "storybook/test";
 import { useState } from "react";
+import { List, ListItem } from "@/ui/base/list";
 import {
   ACCORDION_VARIANTS,
   Accordion,
@@ -184,11 +185,11 @@ export const WithYourOwnMarkup: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.5rem" }}>
       <AccordionItem {...axes(args)} title="Payment methods" defaultOpen>
-        <ul style={{ margin: 0, paddingInlineStart: "1.25rem" }}>
-          <li>Card</li>
-          <li>Bank transfer</li>
-          <li>Apple Pay</li>
-        </ul>
+        <List size="sm">
+          <ListItem>Card</ListItem>
+          <ListItem>Bank transfer</ListItem>
+          <ListItem>Apple Pay</ListItem>
+        </List>
       </AccordionItem>
       <AccordionItem {...axes(args)} title="Invoices">
         Every component ships with its own story.

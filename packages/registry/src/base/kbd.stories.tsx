@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Fragment } from "react";
 import { expect, within } from "storybook/test";
+import {
+  DescriptionList,
+  DescriptionListItem,
+} from "@/ui/base/description-list";
 import { Kbd } from "@/ui/base/kbd";
 
 const meta = {
@@ -32,25 +36,26 @@ export const Default: Story = {};
  */
 export const Shortcuts: Story = {
   render: () => (
-    <dl className="grid w-80 gap-3">
+    <DescriptionList orientation="horizontal">
       {[
         { action: "Search the patterns", keys: ["Ctrl", "K"] },
         { action: "Save the pattern", keys: ["Ctrl", "S"] },
         { action: "Undo the last change", keys: ["Ctrl", "Z"] },
         { action: "Open the dye chart", keys: ["Ctrl", "Shift", "D"] },
       ].map(({ action, keys }) => (
-        <div key={action} className="flex items-center justify-between gap-4">
-          <dt>{action}</dt>
-          <dd>
-            <kbd className="inline-flex gap-1">
-              {keys.map((key) => (
-                <Kbd key={key}>{key}</Kbd>
-              ))}
-            </kbd>
-          </dd>
-        </div>
+        <DescriptionListItem
+          key={action}
+          term={action}
+          className="items-center"
+        >
+          <kbd className="inline-flex gap-1">
+            {keys.map((key) => (
+              <Kbd key={key}>{key}</Kbd>
+            ))}
+          </kbd>
+        </DescriptionListItem>
       ))}
-    </dl>
+    </DescriptionList>
   ),
 };
 

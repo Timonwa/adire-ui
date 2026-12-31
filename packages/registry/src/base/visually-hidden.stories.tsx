@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
 import { VisuallyHidden } from "@/ui/base/visually-hidden";
 
 const meta = {
@@ -25,12 +27,12 @@ type Story = StoryObj<typeof meta>;
 /** Words that finish an icon's meaning: hidden on screen, read by screen readers. */
 export const Default: Story = {
   render: (args) => (
-    <button type="button">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <Button>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" />
       </svg>
       <VisuallyHidden {...args}>Add a pattern</VisuallyHidden>
-    </button>
+    </Button>
   ),
 };
 
@@ -39,7 +41,7 @@ export const Focusable: Story = {
   args: { focusable: true },
   render: (args) => (
     <VisuallyHidden {...args}>
-      <a href="#price-list">Skip to the price list</a>
+      <Link href="#price-list">Skip to the price list</Link>
     </VisuallyHidden>
   ),
 };

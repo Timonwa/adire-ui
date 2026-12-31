@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHOICE_CARD_TYPES, ChoiceCard } from "@/ui/base/choice-card";
+import { Fieldset } from "@/ui/composites/fieldset";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 function Truck() {
@@ -117,10 +118,7 @@ export const Disabled: Story = {
 /** A set of radio cards sharing a `name` inside a fieldset, one chosen at first. */
 export const RadioSet: Story = {
   render: (args) => (
-    <fieldset style={{ display: "grid", gap: "0.75rem" }}>
-      <legend style={{ marginBlockEnd: "0.5rem", fontWeight: 500 }}>
-        Delivery
-      </legend>
+    <Fieldset legend="Delivery">
       {DELIVERY.map((option) => (
         <ChoiceCard
           key={option.value}
@@ -134,7 +132,7 @@ export const RadioSet: Story = {
           defaultChecked={option.value === "rider"}
         />
       ))}
-    </fieldset>
+    </Fieldset>
   ),
 };
 

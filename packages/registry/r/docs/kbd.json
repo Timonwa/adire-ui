@@ -23,7 +23,7 @@
       ]
     }
   ],
-  "setup": "import { Fragment } from \"react\";\nimport { Kbd } from \"@/ui/base/kbd\";",
+  "setup": "import { Fragment } from \"react\";\nimport {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\nimport { Kbd } from \"@/ui/base/kbd\";",
   "stories": [
     {
       "name": "Default",
@@ -35,7 +35,7 @@
       "name": "Shortcuts",
       "kind": "example",
       "description": "A list of shortcuts, as an app's help panel shows them. Each one is keycaps inside an outer `<kbd>`, which is how HTML marks a key combination.",
-      "code": "<dl className=\"grid w-80 gap-3\">\n  {[\n    { action: \"Search the patterns\", keys: [\"Ctrl\", \"K\"] },\n    { action: \"Save the pattern\", keys: [\"Ctrl\", \"S\"] },\n    { action: \"Undo the last change\", keys: [\"Ctrl\", \"Z\"] },\n    { action: \"Open the dye chart\", keys: [\"Ctrl\", \"Shift\", \"D\"] },\n  ].map(({ action, keys }) => (\n    <div key={action} className=\"flex items-center justify-between gap-4\">\n      <dt>{action}</dt>\n      <dd>\n        <kbd className=\"inline-flex gap-1\">\n          {keys.map((key) => (\n            <Kbd key={key}>{key}</Kbd>\n          ))}\n        </kbd>\n      </dd>\n    </div>\n  ))}\n</dl>"
+      "code": "<DescriptionList orientation=\"horizontal\">\n  {[\n    { action: \"Search the patterns\", keys: [\"Ctrl\", \"K\"] },\n    { action: \"Save the pattern\", keys: [\"Ctrl\", \"S\"] },\n    { action: \"Undo the last change\", keys: [\"Ctrl\", \"Z\"] },\n    { action: \"Open the dye chart\", keys: [\"Ctrl\", \"Shift\", \"D\"] },\n  ].map(({ action, keys }) => (\n    <DescriptionListItem key={action} term={action} className=\"items-center\">\n      <kbd className=\"inline-flex gap-1\">\n        {keys.map((key) => (\n          <Kbd key={key}>{key}</Kbd>\n        ))}\n      </kbd>\n    </DescriptionListItem>\n  ))}\n</DescriptionList>"
     },
     {
       "name": "KeySymbols",

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { Card } from "@/ui/composites/card";
 import { SPLITTER_ORIENTATIONS, Splitter } from "@/ui/composites/splitter";
 
 function Panel({ children }: { children: string }) {
@@ -53,17 +54,9 @@ const meta = {
   parameters: { layout: "padded" },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          display: "grid",
-          height: "14rem",
-          border: "1px solid var(--border)",
-          borderRadius: "0.75rem",
-          overflow: "hidden",
-        }}
-      >
+      <Card variant="outline" className="grid h-56 p-0">
         {Story()}
-      </div>
+      </Card>
     ),
   ],
 } satisfies Meta<typeof Splitter>;

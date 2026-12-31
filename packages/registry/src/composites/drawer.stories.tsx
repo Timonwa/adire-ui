@@ -9,6 +9,7 @@ import {
   within,
 } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { DescriptionList } from "@/ui/base/description-list";
 import { Input } from "@/ui/base/input";
 import { Tabs } from "@/ui/composites/tabs";
 import {
@@ -26,21 +27,18 @@ import { SIZES, type Size } from "@/lib/utils/scales";
    rows a drawer from the top looks like a bar. */
 function Details() {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-      {[
-        ["Author", "Adeola Lawal"],
-        ["Installs", "24,000"],
-        ["Swatches", "12"],
-        ["Published", "4 March 2026"],
-        ["Lowest contrast", "4.8:1"],
-        ["Registry path", "@adire-ui/indigo-wax"],
-      ].map(([term, value]) => (
-        <div key={term} className="col-span-2 grid grid-cols-subgrid">
-          <dt className="text-muted">{term}</dt>
-          <dd className="text-text">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <DescriptionList
+      orientation="horizontal"
+      className="gap-y-2 text-sm"
+      items={[
+        { term: "Author", description: "Adeola Lawal" },
+        { term: "Installs", description: "24,000" },
+        { term: "Swatches", description: "12" },
+        { term: "Published", description: "4 March 2026" },
+        { term: "Lowest contrast", description: "4.8:1" },
+        { term: "Registry path", description: "@adire-ui/indigo-wax" },
+      ]}
+    />
   );
 }
 

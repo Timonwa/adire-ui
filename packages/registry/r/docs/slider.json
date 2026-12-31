@@ -167,7 +167,7 @@
       ]
     }
   ],
-  "setup": "import { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -215,7 +215,7 @@
       "name": "WithAButtonBesideTheValue",
       "kind": "example",
       "description": "`end` puts something of your own beside the number, here a button.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  end={\n    <button type=\"button\" aria-pressed=\"false\">\n      Lock\n    </button>\n  }\n/>"
+      "code": "<Slider\n  label=\"Dye depth\"\n  end={\n    <Button variant=\"outline\" tone=\"neutral\" size=\"xs\" pressed={false}>\n      Lock\n    </Button>\n  }\n/>"
     },
     {
       "name": "WithMarks",

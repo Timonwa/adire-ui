@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { IconButton } from "@/ui/base/icon-button";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { Lightbox } from "@/ui/composites/lightbox";
 import {
@@ -9,7 +10,6 @@ import {
   PHOTO_GRID_RADII,
   PhotoGrid,
 } from "@/ui/composites/photo-grid";
-import { cn } from "@/lib/utils/cn";
 import { GAPS } from "@/lib/utils/scales";
 
 const CheckIcon = () => (
@@ -371,28 +371,28 @@ export const SelectingPhotos: Story = {
             const isSelected = selected.includes(photo.src);
             return (
               <>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={`Select ${photo.alt}`}
+                <IconButton
+                  label={`Select ${photo.alt}`}
+                  variant="solid"
+                  tone={isSelected ? "primary" : "neutral"}
+                  size="xs"
+                  pressed={isSelected}
                   onClick={() => toggle(photo.src)}
-                  className={cn(
-                    "pointer-events-auto absolute start-2 top-2 flex size-6 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs border-2 border-on-media",
-                    isSelected ? "bg-on-media text-heading" : "bg-media-scrim",
-                  )}
+                  className="pointer-events-auto absolute start-2 top-2 border-2 border-on-media after:hidden"
                 >
                   {isSelected && <CheckIcon />}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${photo.alt}`}
+                </IconButton>
+                <IconButton
+                  label={`Remove ${photo.alt}`}
+                  variant="solid"
+                  size="xs"
                   onClick={() =>
                     setRemoved((current) => [...current, photo.src])
                   }
-                  className="pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs bg-media-scrim text-on-media"
+                  className="pointer-events-auto absolute end-2 bottom-2"
                 >
                   <TrashIcon />
-                </button>
+                </IconButton>
               </>
             );
           }}

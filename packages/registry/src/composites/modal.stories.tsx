@@ -9,6 +9,7 @@ import {
   within,
 } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Image } from "@/ui/base/image";
 import { Input } from "@/ui/base/input";
 import {
   MODAL_RADII,
@@ -379,10 +380,10 @@ export const WithoutPadding: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
-          <img
+          <Image
             src={swatch(1200, 800)}
             alt="Indigo cloth drying on a line"
-            className="block h-auto w-full"
+            radius="none"
           />
           <p className="bg-media-scrim p-4 text-on-media text-sm">
             Indigo Wax: twelve swatches, dipped four times.

@@ -109,13 +109,13 @@
       ]
     }
   ],
-  "setup": "import { CopyButton } from \"@/ui/base/copy-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Code } from \"@/ui/base/code\";\nimport { CopyButton } from \"@/ui/base/copy-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Copies a command, beside it.",
-      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <code>{\"npx adire-ui add tag\"}</code>\n  <CopyButton value=\"npx adire-ui add tag\" />\n</p>"
+      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <Code>{\"npx adire-ui add tag\"}</Code>\n  <CopyButton value=\"npx adire-ui add tag\" />\n</p>"
     },
     {
       "name": "Sizes",

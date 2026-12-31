@@ -9,6 +9,7 @@ import {
   within,
 } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { List, ListItem } from "@/ui/base/list";
 import {
   ALERT_DIALOG_TONES,
   ALERT_DIALOG_RADII,
@@ -383,11 +384,11 @@ export const WithDescription: Story = {
 export const WithBody: Story = {
   args: {
     children: (
-      <ul className="list-disc space-y-1 ps-5 text-muted">
-        <li>12 swatches</li>
-        <li>The dark-mode overrides</li>
-        <li>A contrast report for every pairing</li>
-      </ul>
+      <List size="sm" className="text-muted">
+        <ListItem>12 swatches</ListItem>
+        <ListItem>The dark-mode overrides</ListItem>
+        <ListItem>A contrast report for every pairing</ListItem>
+      </List>
     ),
   },
 };

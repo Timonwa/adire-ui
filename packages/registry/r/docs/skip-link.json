@@ -25,25 +25,25 @@
       ]
     }
   ],
-  "setup": "import { SkipLink } from \"@/ui/base/skip-link\";",
+  "setup": "import { Link } from \"@/ui/base/link\";\nimport { SkipLink } from \"@/ui/base/skip-link\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Hidden until it has keyboard focus. Press Tab to see it.",
-      "code": "<>\n  <SkipLink />\n  <nav aria-label=\"Market\">\n    <a href=\"#dyers\">Dyers</a> <a href=\"#cloths\">Cloths</a>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
+      "code": "<>\n  <SkipLink />\n  <nav aria-label=\"Market\">\n    <Link href=\"#dyers\">Dyers</Link> <Link href=\"#cloths\">Cloths</Link>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
     },
     {
       "name": "WithYourOwnText",
       "kind": "example",
       "description": "Your own words for the link, such as a translation.",
-      "code": "<>\n  <SkipLink>Skip to the price list</SkipLink>\n  <nav aria-label=\"Market\">\n    <a href=\"#dyers\">Dyers</a> <a href=\"#cloths\">Cloths</a>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
+      "code": "<>\n  <SkipLink>Skip to the price list</SkipLink>\n  <nav aria-label=\"Market\">\n    <Link href=\"#dyers\">Dyers</Link> <Link href=\"#cloths\">Cloths</Link>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the link, here with a gradient pill. Press Tab to see it.",
-      "code": "<>\n  <SkipLink className=\"focus:rounded-full focus:px-6 focus:bg-linear-to-r focus:from-violet-700 focus:to-fuchsia-700 focus:text-white\" />\n  <nav aria-label=\"Market\">\n    <a href=\"#dyers\">Dyers</a> <a href=\"#cloths\">Cloths</a>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
+      "code": "<>\n  <SkipLink className=\"focus:rounded-full focus:px-6 focus:bg-linear-to-r focus:from-violet-700 focus:to-fuchsia-700 focus:text-white\" />\n  <nav aria-label=\"Market\">\n    <Link href=\"#dyers\">Dyers</Link> <Link href=\"#cloths\">Cloths</Link>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
     },
     {
       "name": "KeyboardReachesItBeforeTheMenu",
