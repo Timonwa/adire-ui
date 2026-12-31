@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
   InputGroup,
@@ -299,6 +300,32 @@ export const KeyboardReachesEachPart: Story = {
     await expect(canvas.getByRole("textbox", { name: "Price" })).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Check" })).toHaveFocus();
+  },
+};
+
+/** An error that appears leaves the field alone, so its focus stays, even with no label. */
+export const FocusStaysWhenAnErrorAppears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Indigo" },
+  render: function Render(args) {
+    const [error, setError] = useState<string>();
+    return (
+      <InputGroup
+        {...args}
+        error={error}
+        onFocus={() => setError("Check this one.")}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Indigo");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(within(canvasElement).getByLabelText("Indigo")).toBeInvalid(),
+    );
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, "20");
+    await expect(field).toHaveValue("20");
   },
 };
 

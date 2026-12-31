@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PasswordInput } from "@/ui/composites/password-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -369,6 +369,32 @@ export const FocusStaysWhenLoadingStarts: Story = {
     await expect(toggle).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard(" ");
     await expect(field).toHaveAttribute("type", "password");
+  },
+};
+
+/** An error that appears leaves the field alone, so its focus stays, even with no label. */
+export const FocusStaysWhenAnErrorAppears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Indigo" },
+  render: function Render(args) {
+    const [error, setError] = useState<string>();
+    return (
+      <PasswordInput
+        {...args}
+        error={error}
+        onFocus={() => setError("Check this one.")}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Indigo");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(within(canvasElement).getByLabelText("Indigo")).toBeInvalid(),
+    );
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, "indigo");
+    await expect(field).toHaveValue("indigo");
   },
 };
 

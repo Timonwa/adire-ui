@@ -382,6 +382,11 @@
       "description": "The active option is the keyboard's only focus indicator, so besides the tint it takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does."
     },
     {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
       "name": "StatesChosenOptionIsTicked",
       "kind": "behavior",
       "description": "The chosen option has a tick and is marked for a screen reader, so color isn't the only sign."

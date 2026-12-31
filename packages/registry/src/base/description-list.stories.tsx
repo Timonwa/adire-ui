@@ -85,7 +85,7 @@ export const NamesPairTermsWithDescriptions: Story = {
   },
 };
 
-/** Horizontal lines every description up in one column, whatever each term's length. */
+/** Horizontal lines every description up in one column, clear of the terms, whatever each term's length. */
 export const LayoutDescriptionsLineUp: Story = {
   tags: ["behavior", "!autodocs"],
   args: { orientation: "horizontal" },
@@ -98,6 +98,13 @@ export const LayoutDescriptionsLineUp: Story = {
     await expect(details[0]!.getBoundingClientRect().top).toBeLessThan(
       term.getBoundingClientRect().bottom,
     );
+    const { left, right } = term.getBoundingClientRect();
+    const detail = details[0]!.getBoundingClientRect();
+    const columnGap = getComputedStyle(term.closest("dl")!).columnGap;
+    /* Whichever side the term is on, the list's own gap keeps the two apart. */
+    await expect(
+      Math.max(detail.left - right, left - detail.right),
+    ).toBeCloseTo(parseFloat(columnGap), 0);
   },
 };
 

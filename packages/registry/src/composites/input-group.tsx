@@ -124,7 +124,6 @@ export function InputGroup({
   const errorId = `${inputId}-error`;
   /* `error={true}` marks the input invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
-  const hasHelper = Boolean(errorText || description);
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
@@ -191,10 +190,9 @@ export function InputGroup({
     </InputGroupContext>
   );
 
-  if (!label && !hasHelper) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
-    <span className="block">
+    <span className={cn("block", !label && !description && "w-full")}>
       {label && (
         <label
           htmlFor={inputId}

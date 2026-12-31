@@ -197,6 +197,11 @@
       "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
     },
     {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset empties the text, and the clear button goes with it."

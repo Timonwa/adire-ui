@@ -904,6 +904,30 @@ export const FocusRingsTheActiveOption: Story = {
   },
 };
 
+/** An error that appears leaves the field alone, so its focus stays, even with no label. */
+export const FocusStaysWhenAnErrorAppears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Indigo" },
+  render: function Render(args) {
+    const [error, setError] = useState<string>();
+    return (
+      <Select
+        {...args}
+        error={error}
+        onFocus={() => setError("Check this one.")}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(within(canvasElement).getByRole("combobox")).toBeInvalid(),
+    );
+    await expect(field).toHaveFocus();
+  },
+};
+
 /** The chosen option has a tick and is marked for a screen reader, so color isn't the only sign. */
 export const StatesChosenOptionIsTicked: Story = {
   tags: ["behavior", "!autodocs"],

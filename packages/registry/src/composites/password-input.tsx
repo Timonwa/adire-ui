@@ -191,8 +191,7 @@ export function PasswordInput({
   const control = (
     <PasswordControl size={size} required={required} {...props} />
   );
-  /* Messages still need wiring when the field is named by aria-label alone. */
-  if (!label && !description && !error) return control;
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <Field
       label={label}

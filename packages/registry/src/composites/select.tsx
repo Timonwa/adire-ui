@@ -583,8 +583,7 @@ export function Select({
     </div>
   );
 
-  if (!label && !description && !shownError) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <div>
       {label && (

@@ -143,7 +143,7 @@ export function NativeSelect({
     <span
       /* The box holding the select with its start icon and chevron. */
       data-slot="native-select-control"
-      className={cn("relative block", !label && !hasHelper && wrapperClassName)}
+      className="relative block"
     >
       {start && (
         <span
@@ -267,15 +267,18 @@ export function NativeSelect({
     </span>
   );
 
-  if (!label && !hasHelper) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     /* Dimmed only when disabled: a loading field is still in use, and its label keeps
        full contrast (1.4.3). */
     <span
       /* The field's outer box: its label, the select and its hints. It takes `wrapperClassName`. */
       data-slot="native-select-field"
-      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+      className={cn(
+        "block",
+        disabled && (label || hasHelper) && "opacity-70",
+        wrapperClassName,
+      )}
     >
       {label && (
         <label

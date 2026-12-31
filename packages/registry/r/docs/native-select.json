@@ -191,6 +191,11 @@
       "description": "A native select, so Tab reaches it and the platform's own list keys apply."
     },
     {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
       "name": "StatesDisabledOptionCantBeChosen",
       "kind": "behavior",
       "description": "Options from data render as real options and groups, and a disabled option can't be chosen."

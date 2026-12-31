@@ -308,6 +308,11 @@
       "description": "Tab reaches the input, then each part inside the frame, in reading order."
     },
     {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
       "name": "StatesInvalidFollowsTheAttribute",
       "kind": "behavior",
       "description": "The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it."

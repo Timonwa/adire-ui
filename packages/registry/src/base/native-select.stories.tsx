@@ -1,5 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { NativeSelect } from "@/ui/base/native-select";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -287,6 +295,30 @@ export const KeyboardReachesTheField: Story = {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(canvas.getByRole("combobox")).toHaveFocus();
+  },
+};
+
+/** An error that appears leaves the field alone, so its focus stays, even with no label. */
+export const FocusStaysWhenAnErrorAppears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Indigo" },
+  render: function Render(args) {
+    const [error, setError] = useState<string>();
+    return (
+      <NativeSelect
+        {...args}
+        error={error}
+        onFocus={() => setError("Check this one.")}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Indigo");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(within(canvasElement).getByLabelText("Indigo")).toBeInvalid(),
+    );
+    await expect(field).toHaveFocus();
   },
 };
 

@@ -96,7 +96,7 @@
     {
       "name": "LayoutDescriptionsLineUp",
       "kind": "behavior",
-      "description": "Horizontal lines every description up in one column, whatever each term's length."
+      "description": "Horizontal lines every description up in one column, clear of the terms, whatever each term's length."
     },
     {
       "name": "RightToLeft",
