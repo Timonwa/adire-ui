@@ -12,6 +12,37 @@
   }
 }
 
+/* Fade the end of a sideways scroller where more content runs past it. The scroll position
+   drives the fade, so a row that fits, or a browser without scroll timelines, has none. */
+@utility overflow-fade {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--overflow-fade-start),
+      #000 calc(100% - var(--overflow-fade-end)),
+      transparent
+    );
+    animation:
+      overflow-fade-start linear both,
+      overflow-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 1.5rem,
+      calc(100% - 1.5rem) 100%;
+
+    &:where([dir="rtl"], [dir="rtl"] *) {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 var(--overflow-fade-start),
+        #000 calc(100% - var(--overflow-fade-end)),
+        transparent
+      );
+    }
+  }
+}
+
 /* Press feedback for tactile controls — pair with a hover state. */
 @utility press-scale {
   transition: transform var(--duration-fast) var(--ease-out-expo);

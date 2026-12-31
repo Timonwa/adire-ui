@@ -19,11 +19,6 @@ export const TABS_VARIANTS = ["line", "pills"] as const;
 /** A value of `variant`: `line` underlines the selected tab on a rule; `pills` raises it in a tinted tray. */
 export type TabsVariant = (typeof TABS_VARIANTS)[number];
 
-/* A row that overflows fades at its edges where tabs run past, in place of a bare
-   hidden scrollbar, so it's clear there's more. */
-const OVERFLOW_FADE =
-  "[mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)]";
-
 /** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
 export const TAB_SIZE_CLASSES: Record<
   TabsSize,
@@ -89,7 +84,7 @@ export function getTabListClasses({
         cn("flex-col border-e border-border", !fullWidth && "w-fit")
       : cn(
           "max-w-full overflow-x-auto border-b border-border scrollbar-none",
-          !fullWidth && OVERFLOW_FADE,
+          !fullWidth && "overflow-fade",
         ),
     fullWidth && !vertical && "w-full",
   );
@@ -118,7 +113,7 @@ export function getTabClasses({
       FOCUS_RING_INSET,
       selected
         ? "bg-surface-raised text-heading shadow-1"
-        : "text-nav-item hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+        : "text-nav-item hover:not-disabled:not-aria-disabled:bg-neutral-soft-hover hover:not-disabled:not-aria-disabled:text-nav-item-hover",
       /* forced-colors drops the raised fill, so the selection takes the system's colors. */
       selected && `${FORCED_COLORS_SELECTED} forced-color-adjust-none`,
       fullWidth && !vertical && "flex-1",
@@ -140,8 +135,10 @@ export function getTabClasses({
       ? "border-accent font-medium text-heading"
       : cn(
           "border-transparent font-medium text-nav-item",
+          /* The hover fill is a pill inset from the tab's edges, so it never touches the rule. */
+          "relative isolate before:absolute before:inset-1 before:-z-10 before:rounded-sm before:transition-colors before:duration-fast",
           /* :hover still matches a disabled tab, which would then look clickable. */
-          "hover:not-disabled:not-aria-disabled:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+          "hover:not-disabled:not-aria-disabled:before:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
         ),
     /* forced-colors drops the underline's color, so the selection needs a non-color cue. */
     selected && "forced-colors:underline",

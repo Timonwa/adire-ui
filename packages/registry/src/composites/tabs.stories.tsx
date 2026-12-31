@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import {
@@ -133,26 +133,7 @@ const towardStart = (element: Element) =>
   element.matches(":dir(rtl)") ? "{ArrowRight}" : "{ArrowLeft}";
 
 /** Panels that share one place, with a tab to show each. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("tablist", { name: "Palette sections" });
-    await expect(list).toBeVisible();
-    await expect(canvas.getAllByRole("tab")).toHaveLength(3);
-    await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-      "patterns and prices at a glance",
-    );
-
-    await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
-      "Rename the stall",
-    );
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a line under the open tab, or the open tab raised in a tinted tray. */
 export const Variants: Story = {
@@ -189,15 +170,6 @@ export const Sizes: Story = {
 /** Tabs in a column beside the panel, for a list too long for one row. */
 export const Vertical: Story = {
   args: { orientation: "vertical" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("tablist");
-    await expect(list).toHaveAttribute("aria-orientation", "vertical");
-    const [first, second] = canvas.getAllByRole("tab");
-    first?.focus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(second).toHaveFocus();
-  },
 };
 
 /** `fullWidth` shares the row evenly between the tabs. */
@@ -208,21 +180,11 @@ export const FullWidth: Story = {
 /** A count or a status after a tab's label. */
 export const WithBadges: Story = {
   args: { items: BADGED_ITEMS },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("tab", { name: "Activity 3" })).toBeVisible();
-  },
 };
 
 /** `actions` puts your own controls at the end of the row. */
 export const WithActions: Story = {
   args: { actions: ACTIONS },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "New pattern" }),
-    ).toBeVisible();
-  },
 };
 
 /** More tabs than fit scroll sideways and stay on one line. */
@@ -270,10 +232,6 @@ export const StickyList: Story = {
       <Tabs {...args} />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("tablist")).toHaveClass("sticky");
-  },
 };
 
 /**
@@ -282,20 +240,6 @@ export const StickyList: Story = {
  */
 export const ManualActivation: Story = {
   args: { activation: "manual" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const [first, second, third] = canvas.getAllByRole("tab");
-    first?.focus();
-    await userEvent.keyboard(towardEnd(first!));
-    await expect(second).toHaveFocus();
-    await expect(second).toHaveAttribute("aria-selected", "false");
-    /* A second press moves on from the focused tab, not back to the selected one's neighbor. */
-    await userEvent.keyboard(towardEnd(first!));
-    await expect(third).toHaveFocus();
-    await expect(first).toHaveAttribute("aria-selected", "true");
-    await userEvent.keyboard("{Enter}");
-    await expect(third).toHaveAttribute("aria-selected", "true");
-  },
 };
 
 /** `lazy` builds a panel only once its tab is first opened. */
@@ -310,29 +254,16 @@ export const WithADisabledTab: Story = {
       index === 1 ? { ...item, disabled: true } : item,
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("tab", { name: "Activity" })).toBeDisabled();
-    /* Arrows skip it rather than landing on a dead stop. */
-    const overview = canvas.getByRole("tab", { name: "Overview" });
-    overview.focus();
-    await userEvent.keyboard(towardEnd(overview));
-    await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
-
-    /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted color proves nothing. */
-    await expect(
-      canvas.getByRole("tab", { name: "Activity" }).className,
-    ).not.toMatch(/(^|\s)hover:(?!not-disabled:not-aria-disabled:)/);
-  },
 };
 
-/** `className` on the component reaches the selected tab inside it, here for a gradient that rises from its line, and `listClassName` styles the row of tabs. */
+/** `className` styles the tabs and their panels, here as pills with a panel to match, and `listClassName` the tray the tabs sit in. */
 export const CustomClasses: Story = {
   args: {
+    variant: "pills",
+    listClassName:
+      "rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5",
     className:
-      "max-w-lg [&_[aria-selected=true]]:border-violet-500 [&_[aria-selected=true]]:bg-linear-to-t [&_[aria-selected=true]]:from-violet-500/30 [&_[aria-selected=true]]:to-transparent",
-    listClassName: "justify-center",
+      "**:[[role=tab]]:rounded-full **:[[role=tab]]:px-5 [&_[aria-selected=true]]:bg-linear-to-r [&_[aria-selected=true]]:from-violet-700 [&_[aria-selected=true]]:to-fuchsia-700 [&_[aria-selected=true]]:text-white *:data-[slot=tabs-panel]:mt-4 *:data-[slot=tabs-panel]:rounded-3xl *:data-[slot=tabs-panel]:bg-linear-to-r *:data-[slot=tabs-panel]:from-violet-500/10 *:data-[slot=tabs-panel]:to-fuchsia-500/10 *:data-[slot=tabs-panel]:p-6",
   },
 };
 
@@ -389,6 +320,16 @@ export const NamesLinkAPanelWhoseValueHasASpace: Story = {
   },
 };
 
+/** A count is read after the tab's label. */
+export const NamesReadACount: Story = {
+  ...WithBadges,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("tab", { name: "Activity 3" })).toBeVisible();
+  },
+};
+
 /**
  * The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the
  * address.
@@ -413,6 +354,29 @@ export const ActionsLetTheAppKeepTheValue: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
     await expect(args.onValueChange).toHaveBeenCalledWith("settings");
+  },
+};
+
+/** The first tab starts out selected. Pressing another one shows its panel. */
+export const ActionsPressingATabShowsItsPanel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("tablist", { name: "Palette sections" });
+    await expect(list).toBeVisible();
+    await expect(canvas.getAllByRole("tab")).toHaveLength(3);
+    await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
+      "patterns and prices at a glance",
+    );
+
+    await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent(
+      "Rename the stall",
+    );
   },
 };
 
@@ -477,6 +441,84 @@ export const KeyboardReachesTheTabsWhenNoneMatches: Story = {
   },
 };
 
+/** The list is announced as vertical, and the down arrow moves to the next tab. */
+export const KeyboardDownMovesInAColumn: Story = {
+  ...Vertical,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("tablist");
+    await expect(list).toHaveAttribute("aria-orientation", "vertical");
+    const [first, second] = canvas.getAllByRole("tab");
+    first?.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(second).toHaveFocus();
+  },
+};
+
+/** With manual activation, the arrow keys move focus and leave the selected tab alone. Enter selects the focused one. */
+export const KeyboardEnterShowsThePanel: Story = {
+  ...ManualActivation,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first, second, third] = canvas.getAllByRole("tab");
+    first?.focus();
+    await userEvent.keyboard(towardEnd(first!));
+    await expect(second).toHaveFocus();
+    await expect(second).toHaveAttribute("aria-selected", "false");
+    /* A second press moves on from the focused tab, not back to the selected one's neighbor. */
+    await userEvent.keyboard(towardEnd(first!));
+    await expect(third).toHaveFocus();
+    await expect(first).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    await expect(third).toHaveAttribute("aria-selected", "true");
+  },
+};
+
+/** The arrow keys pass over a disabled tab, which has no hover fill. */
+export const KeyboardSkipsADisabledTab: Story = {
+  ...WithADisabledTab,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("tab", { name: "Activity" })).toBeDisabled();
+    /* Arrows skip it rather than landing on a dead stop. */
+    const overview = canvas.getByRole("tab", { name: "Overview" });
+    overview.focus();
+    await userEvent.keyboard(towardEnd(overview));
+    await expect(canvas.getByRole("tab", { name: "Settings" })).toHaveFocus();
+
+    /* No hover fill, which would make it look clickable. Checked on the classes:
+		   a synthetic hover never matches :hover, so the painted color proves nothing. */
+    await expect(
+      canvas.getByRole("tab", { name: "Activity" }).className,
+    ).not.toMatch(/(^|\s)hover:(?!not-disabled:not-aria-disabled:)/);
+  },
+};
+
+/** In every variant, a tab you can pick has a hover fill, and the selected one has none. */
+export const StatesHoverFillsATabYouCanPick: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: Variants.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Checked on the classes: a synthetic hover never matches :hover. */
+    const hoverFill = /hover:\S*bg-neutral-soft/;
+    for (const variant of TABS_VARIANTS) {
+      const list = within(
+        canvas.getByRole("tablist", { name: `Palette sections, ${variant}` }),
+      );
+      await expect(
+        list.getByRole("tab", { name: "Activity" }).className,
+      ).toMatch(hoverFill);
+      await expect(
+        list.getByRole("tab", { name: "Overview" }).className,
+      ).not.toMatch(hoverFill);
+    }
+  },
+};
+
 /** Every panel stays mounted, so `aria-controls` resolves and typing survives a switch. */
 export const StatesPanelsStayMounted: Story = {
   tags: ["behavior", "!autodocs"],
@@ -515,6 +557,51 @@ export const StatesLazyPanelAppearsOnItsFirstVisit: Story = {
     await expect(
       canvas.queryByText("Rename the stall, manage the dyers or close it."),
     ).toBeNull();
+  },
+};
+
+/** Your own button shows in the row of tabs. */
+export const LayoutShowsYourActions: Story = {
+  ...WithActions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "New pattern" }),
+    ).toBeVisible();
+  },
+};
+
+/** The class you pass makes the row of tabs sticky. */
+export const LayoutListSticks: Story = {
+  ...StickyList,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("tablist")).toHaveClass("sticky");
+  },
+};
+
+/** A row that scrolls fades only at the end with more tabs past it, never on a tab in full view. */
+export const LayoutFadesWhereTabsRunPast: Story = {
+  ...ManyTabs,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    /* Without scroll timelines, the row has a plain edge. */
+    if (!CSS.supports("animation-timeline: scroll()")) return;
+    const list = within(canvasElement).getByRole("tablist");
+    const fade = (end: "start" | "end") =>
+      parseFloat(
+        getComputedStyle(list).getPropertyValue(`--overflow-fade-${end}`),
+      );
+    await waitFor(() => expect(fade("end")).toBeGreaterThan(5));
+    await expect(fade("start")).toBe(0);
+
+    const isRightToLeft = getComputedStyle(list).direction === "rtl";
+    list.scrollLeft = isRightToLeft ? -list.scrollWidth : list.scrollWidth;
+    await waitFor(() => expect(fade("start")).toBeGreaterThan(5));
+    /* Under a pixel, since a scroll position can stop a fraction short of the end. */
+    await expect(fade("end")).toBeLessThan(1);
   },
 };
 

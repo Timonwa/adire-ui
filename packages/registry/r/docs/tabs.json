@@ -194,8 +194,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` on the component reaches the selected tab inside it, here for a gradient that rises from its line, and `listClassName` styles the row of tabs.",
-      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  className={\n    \"max-w-lg [&_[aria-selected=true]]:border-violet-500 [&_[aria-selected=true]]:bg-linear-to-t [&_[aria-selected=true]]:from-violet-500/30 [&_[aria-selected=true]]:to-transparent\"\n  }\n  listClassName=\"justify-center\"\n/>"
+      "description": "`className` styles the tabs and their panels, here as pills with a panel to match, and `listClassName` the tray the tabs sit in.",
+      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  variant=\"pills\"\n  listClassName=\"rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5\"\n  className={\n    \"**:[[role=tab]]:rounded-full **:[[role=tab]]:px-5 [&_[aria-selected=true]]:bg-linear-to-r [&_[aria-selected=true]]:from-violet-700 [&_[aria-selected=true]]:to-fuchsia-700 [&_[aria-selected=true]]:text-white *:data-[slot=tabs-panel]:mt-4 *:data-[slot=tabs-panel]:rounded-3xl *:data-[slot=tabs-panel]:bg-linear-to-r *:data-[slot=tabs-panel]:from-violet-500/10 *:data-[slot=tabs-panel]:to-fuchsia-500/10 *:data-[slot=tabs-panel]:p-6\"\n  }\n/>"
     },
     {
       "name": "NamesOnlyTheTabsAsTabs",
@@ -213,9 +213,19 @@
       "description": "A value with a space still makes valid ids, so each tab and its panel stay linked."
     },
     {
+      "name": "NamesReadACount",
+      "kind": "behavior",
+      "description": "A count is read after the tab's label."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the address."
+    },
+    {
+      "name": "ActionsPressingATabShowsItsPanel",
+      "kind": "behavior",
+      "description": "The first tab starts out selected. Pressing another one shows its panel."
     },
     {
       "name": "KeyboardMovesBetweenTabs",
@@ -233,6 +243,26 @@
       "description": "A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached."
     },
     {
+      "name": "KeyboardDownMovesInAColumn",
+      "kind": "behavior",
+      "description": "The list is announced as vertical, and the down arrow moves to the next tab."
+    },
+    {
+      "name": "KeyboardEnterShowsThePanel",
+      "kind": "behavior",
+      "description": "With manual activation, the arrow keys move focus and leave the selected tab alone. Enter selects the focused one."
+    },
+    {
+      "name": "KeyboardSkipsADisabledTab",
+      "kind": "behavior",
+      "description": "The arrow keys pass over a disabled tab, which has no hover fill."
+    },
+    {
+      "name": "StatesHoverFillsATabYouCanPick",
+      "kind": "behavior",
+      "description": "In every variant, a tab you can pick has a hover fill, and the selected one has none."
+    },
+    {
       "name": "StatesPanelsStayMounted",
       "kind": "behavior",
       "description": "Every panel stays mounted, so `aria-controls` resolves and typing survives a switch."
@@ -241,6 +271,21 @@
       "name": "StatesLazyPanelAppearsOnItsFirstVisit",
       "kind": "behavior",
       "description": "A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered."
+    },
+    {
+      "name": "LayoutShowsYourActions",
+      "kind": "behavior",
+      "description": "Your own button shows in the row of tabs."
+    },
+    {
+      "name": "LayoutListSticks",
+      "kind": "behavior",
+      "description": "The class you pass makes the row of tabs sticky."
+    },
+    {
+      "name": "LayoutFadesWhereTabsRunPast",
+      "kind": "behavior",
+      "description": "A row that scrolls fades only at the end with more tabs past it, never on a tab in full view."
     },
     {
       "name": "RightToLeft",
