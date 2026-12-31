@@ -15,6 +15,7 @@ import {
   TEXT_CLASSES,
   type Size,
   OPTION_DISABLED,
+  ROW_ICON,
   TINT_HOVER_TONE_CLASSES,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
@@ -28,7 +29,7 @@ export interface TreeNode {
   id: string;
   /** The item's text, which is also its accessible name and what typing a letter matches. */
   label: ReactNode;
-  /** An icon before the label, such as a folder. Give it `aria-hidden`. */
+  /** An icon before the label, such as a folder, sized to match `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
   /** The items under this one. An item with them opens and closes. */
   children?: readonly TreeNode[];
@@ -259,6 +260,7 @@ export function Tree({
             className={getRowClasses({
               className: cn(
                 "cursor-pointer gap-1.5",
+                ROW_ICON,
                 /* Indented by the item's level, with room for the arrow at the first. */
                 "ps-(--tree-indent)",
                 /* The ring on the row, not the whole item, which holds the items under it too. */

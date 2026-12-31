@@ -395,6 +395,9 @@ export const DISABLED_BOX =
 /** How a choice looks while it can't be changed, on the row that holds its box and its label. */
 export const CHOICE_DISABLED = `cursor-not-allowed ${DISABLED_BOX}`;
 
+/** Sizes the icon an app gives a menu item, a list option or a tree item to the text beside it, since an SVG with no size of its own fills the row. */
+export const ROW_ICON = "[&>svg]:size-[1.1em] [&>svg]:shrink-0";
+
 /** How an item in a list looks while it can't be picked. */
 export const OPTION_DISABLED = "cursor-not-allowed text-subtle";
 
@@ -610,7 +613,7 @@ export interface SelectOption {
   description?: ReactNode;
   /** Keeps the option in the list but stops it being chosen; the keyboard steps over it. */
   disabled?: boolean;
-  /** An icon before the label in the list. Size it in `em` so it follows the text, and give it `aria-hidden`. */
+  /** An icon before the label in the list, sized to match `size`. Add `aria-hidden` to it, because the label names the option. */
   icon?: ReactNode;
   /** How many results choosing this option would show, beside its label in a filter menu. */
   count?: number;

@@ -22,6 +22,7 @@ import {
   type Size,
   POPOVER_RESET,
   OPTION_DISABLED,
+  ROW_ICON,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
@@ -118,7 +119,7 @@ export interface MenuItem {
   id: string;
   /** The item's text, which is also its accessible name and what typing a letter matches. */
   label: ReactNode;
-  /** An icon before the label. Size it in `em` so it follows the text, and give it `aria-hidden`. */
+  /** An icon before the label, sized to match the menu's `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
   /** A keyboard shortcut shown at the end of the item, hidden from screen readers. Menu only shows it: bind the keys yourself. */
   shortcut?: string;
@@ -461,6 +462,7 @@ export function MenuList({
         className: cn(
           "cursor-pointer",
           sizes.item,
+          ROW_ICON,
           FOCUS_RING_INSET,
           ITEM_TONE_CLASSES[item.tone ?? "neutral"],
           !item.disabled &&
