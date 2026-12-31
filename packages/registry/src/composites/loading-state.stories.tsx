@@ -203,7 +203,7 @@ export const OverContent: Story = {
   args: { overlay: true, delay: 0, size: "sm", label: "Saving the pattern…" },
   render: (args) => (
     <LoadingState {...args}>
-      <Card variant="outline">
+      <Card>
         <Input label="Pattern name" defaultValue="Night market" />
         <Input label="Dyer" defaultValue="Adeola Lawal" />
         <Button>Save pattern</Button>

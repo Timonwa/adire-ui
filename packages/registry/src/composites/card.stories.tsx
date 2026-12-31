@@ -36,7 +36,7 @@ const meta = {
       control: "select",
       options: [...CARD_VARIANTS],
       description:
-        "How the card is painted: `plain` has no surface, `outline` a border, `soft` your theme's card surface, `solid` your main color, and `raised` an opaque surface",
+        "How the card is painted: `outline` has a border, and `raised` a border and a shadow",
     },
     orientation: {
       control: "inline-radio",
@@ -95,41 +95,24 @@ const axes = ({ variant, size, radius, elevation }: CardAxes) => ({
   elevation,
 });
 
-/* One full card for every story that compares an option, so it reads as a card. The badge
-   and the footer's plain text stay readable on every variant. */
+/* One plain card for every story that compares an option, so the option is what stands
+   out. Composed shows every part, the image included. */
 function WorkshopParts() {
   return (
     <>
-      <CardImage>
-        <Image
-          src={PHOTO}
-          alt="Indigo-dyed cloth drying on a line"
-          aspect="video"
-          radius="none"
-        />
-      </CardImage>
-      <CardHeader
-        action={
-          <Badge variant="solid" tone="neutral">
-            New
-          </Badge>
-        }
-      >
+      <CardHeader>
         <CardTitle>Adire workshop</CardTitle>
         <CardDescription>Lagos, Saturday at 10am</CardDescription>
       </CardHeader>
       <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
-      <CardFooter divided className="justify-center">
-        6 places left
-      </CardFooter>
     </>
   );
 }
 
-/** A card with nothing but its content: `soft`, your theme's card surface. */
+/** A card with nothing but its content. */
 export const Default: Story = {};
 
-/** Each look. `soft`, the default, is your theme's card surface. */
+/** Each look: a border, or a border and a shadow. Both have a solid fill, so a colored page never shows through. */
 export const Variants: Story = {
   args: { children: undefined },
   render: (args) => (
@@ -146,10 +129,7 @@ export const Variants: Story = {
   ),
 };
 
-/**
- * Each size sets the padding and the space between the parts. An image still reaches the
- * card's edges.
- */
+/** Each size sets the padding and the space between the parts. */
 export const Sizes: Story = {
   args: { children: undefined },
   render: (args) => (
@@ -166,7 +146,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** The corners of the card and of an image at its edge, from square to round. */
+/** The corners, from square to round. */
 export const Radii: Story = {
   args: { children: undefined },
   render: (args) => (
@@ -174,7 +154,13 @@ export const Radii: Story = {
       {RADIUS_STEPS.map((radius) => (
         <div key={radius} className="grid gap-2">
           <p className="text-sm text-muted">{radius}</p>
-          <Card {...axes(args)} radius={radius}>
+          {/* Roomy and centered, so the roundest corners stay clear of the text. */}
+          <Card
+            {...axes(args)}
+            size="2xl"
+            radius={radius}
+            className="text-center"
+          >
             <WorkshopParts />
           </Card>
         </div>
@@ -183,9 +169,9 @@ export const Radii: Story = {
   ),
 };
 
-/** Each shadow, on a flat outlined card. */
+/** Each shadow. */
 export const Elevations: Story = {
-  args: { variant: "outline", children: undefined },
+  args: { children: undefined },
   render: (args) => (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {ELEVATION_STEPS.map((elevation) => (
@@ -201,8 +187,8 @@ export const Elevations: Story = {
 };
 
 /**
- * An image that reaches the edges, a header with something at its end, a body, and a
- * footer under a line.
+ * Every part together: an image that reaches the edges, a header with something at its end,
+ * a body, and a footer under a line.
  */
 export const Composed: Story = {
   args: { size: "md", children: undefined },
@@ -219,12 +205,9 @@ export const Composed: Story = {
         </CardImage>
         <CardHeader action={<Badge tone="success">New</Badge>}>
           <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
         </CardHeader>
-        <CardBody>
-          Learn to dye a cloth from start to finish: folding, tying and two
-          rounds of indigo. Materials included.
-        </CardBody>
+        <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
         <CardFooter divided>
           <Button size="sm">Reserve a place</Button>
           <Button size="sm" variant="ghost" tone="neutral">
@@ -245,15 +228,14 @@ export const Horizontal: Story = {
         <CardImage>
           <Image
             src={PHOTO}
-            alt="Indigo cloth drying on a line"
+            alt="Indigo-dyed cloth drying on a line"
             aspect="square"
             radius="none"
           />
         </CardImage>
-        <CardBody>
-          <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos, Saturday at 10am</CardDescription>
-        </CardBody>
+        <div className="grid content-start gap-4">
+          <WorkshopParts />
+        </div>
       </Card>
     </div>
   ),
@@ -267,19 +249,13 @@ export const SemanticElement: Story = {
 /** The whole card as one link, so its title and words are one Tab stop. */
 export const AsLink: Story = {
   args: {
-    href: "/posts/typography",
-    children: (
-      <>
-        <CardTitle>Type at small sizes</CardTitle>
-        <CardDescription>
-          What changes below 14px, and which of the usual rules stop applying.
-        </CardDescription>
-      </>
-    ),
+    href: "/workshops/adire",
+    children: <WorkshopParts />,
+    className: "max-w-sm",
   },
 };
 
-/** The whole composed card as one link, still a single Tab stop. */
+/** The composed card as one link, still a single Tab stop. It leaves the buttons out, because a link can't hold one. */
 export const ComposedAsLink: Story = {
   args: { href: "/workshops/adire", children: undefined },
   render: (args) => (
@@ -288,21 +264,22 @@ export const ComposedAsLink: Story = {
         <CardImage>
           <Image src={PHOTO} alt="" aspect="video" radius="none" />
         </CardImage>
-        <CardHeader>
+        <CardHeader action={<Badge tone="success">New</Badge>}>
           <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
         </CardHeader>
+        <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
       </Card>
     </div>
   ),
 };
 
-/** `className` styles the card, here with a gradient cover. Each part takes its own. */
+/** `className` styles the card, here with a gradient. Each part takes its own. */
 export const CustomClasses: Story = {
   args: {
     children: <WorkshopParts />,
     className:
-      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white **:data-[slot=card-footer]:border-white/30",
+      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white",
   },
 };
 
@@ -340,7 +317,7 @@ export const NamesOneLinkForTheCard: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link");
-    await expect(link).toHaveAttribute("href", "/posts/typography");
+    await expect(link).toHaveAttribute("href", "/workshops/adire");
     /* Everything inside is one stop, not three. */
     await expect(canvas.getAllByRole("link")).toHaveLength(1);
   },
@@ -352,7 +329,7 @@ export const NamesOneLinkForTheCard: Story = {
  */
 export const KeyboardFollowsALinkedCard: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { href: "/posts/typography" },
+  args: { href: "/workshops/adire" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const card = canvas.getByRole("link");
@@ -398,17 +375,24 @@ export const StatesLiftHoldsThroughAViewTransition: Story = {
   },
 };
 
-/** A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through. */
-export const StatesRaisedIsOpaque: Story = {
+/** Both variants are opaque, so a colored page never shows through, and only a raised card has a shadow. */
+export const StatesBothVariantsAreOpaque: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "raised", children: "Raised" },
+  render: Variants.render,
+  args: { children: undefined },
   play: async ({ canvasElement }) => {
-    const card = canvasElement.querySelector('[data-slot="card"]')!;
-    const color = getComputedStyle(card).backgroundColor;
-    /* Forced colors paints its own background, so the check holds outside it. */
+    /* Forced colors paints its own background and drops shadows. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(color).not.toMatch(/rgba\([^)]*,\s*0(\.\d+)?\)$/);
-    await expect(color).not.toBe("transparent");
+    for (const variant of CARD_VARIANTS) {
+      const card = canvasElement.querySelector(`[data-variant="${variant}"]`)!;
+      const { backgroundColor, boxShadow } = getComputedStyle(card);
+      /* A computed color names its alpha, after a comma or a slash, only below 1. */
+      await expect(backgroundColor).toMatch(/^(rgb|oklch|color)\([^/]+\)$/);
+      /* Tailwind CSS leaves layers of see-through black where there's no shadow. */
+      const shadow = boxShadow.replaceAll(/rgba\(0, 0, 0, 0\)[^,]*,?\s*/g, "");
+      if (variant === "raised") await expect(shadow).not.toMatch(/^(none)?$/);
+      else await expect(shadow).toMatch(/^(none)?$/);
+    }
   },
 };
 
@@ -488,7 +472,7 @@ export const RightToLeft: Story = {
       <Card {...axes(args)}>
         <CardHeader action={<Badge tone="success">New</Badge>}>
           <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
         </CardHeader>
       </Card>
     </div>

@@ -38,14 +38,11 @@ it("reads a plain card as its words, with no role", async () => {
 it("reads a card given an element as that element", async () => {
   await expect(readStory(<SemanticElement />)).resolves.toEqual([
     "article",
-    "image, Indigo-dyed cloth drying on a line",
     "heading, Adire workshop, level 3",
     "paragraph",
     "Lagos, Saturday at 10am",
     "end of paragraph",
-    "New",
     "Learn to fold, tie and dye a cloth of your own.",
-    "6 places left",
     "end of article",
   ]);
 });
@@ -56,10 +53,10 @@ it("reads a composed card's parts in order", async () => {
     "image, Indigo-dyed cloth drying on a line",
     "heading, Adire workshop, level 3",
     "paragraph",
-    "Lagos · Saturday, 10am",
+    "Lagos, Saturday at 10am",
     "end of paragraph",
     "New",
-    "Learn to dye a cloth from start to finish: folding, tying and two rounds of indigo. Materials included.",
+    "Learn to fold, tie and dye a cloth of your own.",
     "button, Reserve a place",
     "button, Details",
     "end of article",
@@ -68,7 +65,9 @@ it("reads a composed card's parts in order", async () => {
 
 it("reads a linking card as one link named by its text", async () => {
   const phrases = await readStory(<ComposedAsLink />);
-  await expect(phrases[0]).toBe("link, Adire workshop Lagos · Saturday, 10am");
+  await expect(phrases[0]).toBe(
+    "link, Adire workshop Lagos, Saturday at 10am New Learn to fold, tie and dye a cloth of your own.",
+  );
   await expect(
     phrases.filter((phrase) => phrase.startsWith("link")),
   ).toHaveLength(1);

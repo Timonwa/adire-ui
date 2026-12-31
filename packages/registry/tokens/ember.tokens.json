@@ -1512,17 +1512,7 @@
     },
     "surface": {
       "base": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9843,
-            0.9804,
-            0.9765
-          ],
-          "alpha": 0.18,
-          "hex": "#fbfaf9"
-        }
+        "$value": "{light.color.base.50}"
       },
       "raised": {
         "$value": "{light.color.base.50}"
@@ -3994,12 +3984,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1294,
-            0.0824,
-            0.0588
+            0.0941,
+            0.0549,
+            0.0353
           ],
-          "alpha": 0.35,
-          "hex": "#21150f"
+          "alpha": 1,
+          "hex": "#180e09"
         }
       },
       "raised": {
@@ -6458,17 +6448,7 @@
     },
     "surface": {
       "base": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9843,
-            0.9804,
-            0.9765
-          ],
-          "alpha": 0.18,
-          "hex": "#fbfaf9"
-        }
+        "$value": "{light-high-contrast.color.base.50}"
       },
       "raised": {
         "$value": "{light-high-contrast.color.base.50}"
@@ -8940,12 +8920,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1294,
-            0.0824,
-            0.0588
+            0.0941,
+            0.0549,
+            0.0353
           ],
-          "alpha": 0.35,
-          "hex": "#21150f"
+          "alpha": 1,
+          "hex": "#180e09"
         }
       },
       "raised": {

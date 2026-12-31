@@ -824,7 +824,7 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     "--bg": dark ? c.darkBg : ref("base", 100),
     "--bg-subtle": ref("base", dark ? 950 : 50),
     "--bg-inset": ref("base", dark ? 900 : 200),
-    "--surface": dark ? rgba(c.base[9], 0.35) : rgba(c.base[0], 0.18),
+    "--surface": dark ? c.darkRaised : ref("base", 50),
     "--surface-raised": dark ? c.darkRaised : ref("base", 50),
     "--field": mix(`--color-base-${dark ? 400 : 600}`, dark ? 8 : 7),
     "--overlay": dark ? "rgba(0, 0, 0, 0.6)" : rgba(c.base[10], 0.5),

@@ -52,13 +52,7 @@ const meta = {
     },
   },
   parameters: { layout: "padded" },
-  decorators: [
-    (Story) => (
-      <Card variant="outline" className="grid h-56 p-0">
-        {Story()}
-      </Card>
-    ),
-  ],
+  decorators: [(Story) => <Card className="grid h-56 p-0">{Story()}</Card>],
 } satisfies Meta<typeof Splitter>;
 
 export default meta;

@@ -12,7 +12,7 @@ const CLOTHS = [
 
 function Slide({ name, note }: { name: string; note: string }) {
   return (
-    <Card variant="outline" className="min-h-40 items-center justify-center">
+    <Card className="min-h-40 items-center justify-center">
       <div className="text-center">
         <CardTitle>{name}</CardTitle>
         <CardDescription>{note}</CardDescription>

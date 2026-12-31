@@ -148,19 +148,6 @@
   }
 }
 
-/* Card surface — translucent panel used by cards and link rows. */
-@utility card-surface {
-  background: var(--color-card-bg);
-  /* Split from the `border` shorthand so a Tailwind CSS hover:border-* utility in
-	   the same layer can override just the color. */
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-card-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-glass);
-}
-
 /* Glass surface — translucent + blur + soft border/shadow. Use for stationary
    panels (select lists, overlays) where blur is part of the look. Avoid combining
    with transform-on-hover — animating a backdrop-filtered element forces the
@@ -177,7 +164,7 @@
    stay on the GPU fast path. Use for small animating buttons (theme toggle, menu
    button). Sets no radius — pair it with whichever `rounded-*` the control wants. */
 @utility glass-control {
-  background: var(--color-card-bg);
+  background: var(--color-glass-bg);
   border: 1px solid var(--color-glass-border);
   box-shadow: var(--shadow-glass);
 }

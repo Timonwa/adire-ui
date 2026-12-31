@@ -735,12 +735,11 @@ export const SURFACE_TONE_CLASSES: Record<
   Record<Tone, string>
 > = {
   solid: SOLID_TONE_CLASSES,
-  soft: { ...MESSAGE_TONE_CLASSES.soft, neutral: "card-surface text-text" },
-  /* Filled with the surface, so an outline card on a tinted page reads as a card
-	   rather than a rule drawn around its content. */
+  soft: { ...MESSAGE_TONE_CLASSES.soft, neutral: "bg-bg-inset text-text" },
+  /* Filled with the surface, so a colored page never shows through the content. */
   outline: {
     ...joinTones(BORDER_TONE_CLASSES, "bg-surface text-text"),
-    neutral: "border border-card-border bg-surface text-text",
+    neutral: "border border-card-border bg-card-bg text-text",
   },
 };
 

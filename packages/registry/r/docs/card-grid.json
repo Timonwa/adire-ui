@@ -329,7 +329,7 @@
       "name": "WithYourOwnEmptyState",
       "kind": "example",
       "description": "`empty` takes the place of the line that says there's nothing.",
-      "code": "<CardGrid\n  items={[]}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  empty={\n    <Card size=\"lg\" variant=\"outline\">\n      <CardTitle headingLevel={3}>No palettes yet</CardTitle>\n      <CardDescription>\n        Palettes appear here once the first one is published.\n      </CardDescription>\n    </Card>\n  }\n/>"
+      "code": "<CardGrid\n  items={[]}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  empty={\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>No palettes yet</CardTitle>\n      <CardDescription>\n        Palettes appear here once the first one is published.\n      </CardDescription>\n    </Card>\n  }\n/>"
     },
     {
       "name": "CustomClasses",

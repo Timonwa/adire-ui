@@ -346,7 +346,7 @@ export const WithYourOwnEmptyState: Story = {
   args: {
     items: [],
     empty: (
-      <Card size="lg" variant="outline">
+      <Card size="lg">
         <CardTitle headingLevel={3}>No palettes yet</CardTitle>
         <CardDescription>
           Palettes appear here once the first one is published.

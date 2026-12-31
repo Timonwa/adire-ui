@@ -23,8 +23,8 @@ import {
 export { ELEVATION_STEPS };
 
 /** The values of `variant`: how the card is painted. */
-export const CARD_VARIANTS = ["outline", "soft", "raised"] as const;
-/** A value of `variant`: `outline`, `soft` or `raised` (an opaque surface with a border). */
+export const CARD_VARIANTS = ["outline", "raised"] as const;
+/** A value of `variant`: `outline` or `raised`. */
 export type CardVariant = (typeof CARD_VARIANTS)[number];
 
 /** The values of `orientation`: whether the card's parts stack or sit side by side. */
@@ -32,12 +32,9 @@ export const CARD_ORIENTATIONS = ["vertical", "horizontal"] as const;
 /** A value of `orientation`: `vertical` stacks the parts; `horizontal` puts a `CardImage` beside the rest. */
 export type CardOrientation = (typeof CARD_ORIENTATIONS)[number];
 
-/* soft is the theme's own card surface; raised is opaque, for a translucent theme where a
-   soft card shows the page through it. */
 const VARIANTS: Record<CardVariant, string> = {
   outline: SURFACE_TONE_CLASSES.outline.neutral,
-  soft: SURFACE_TONE_CLASSES.soft.neutral,
-  raised: "border border-card-border bg-surface-raised text-text",
+  raised: cn(SURFACE_TONE_CLASSES.outline.neutral, ELEVATION_CLASSES[3]),
 };
 /** A value of `size`: the card's padding, from `xs` to `3xl`. */
 export type CardSize = Size;
@@ -61,13 +58,13 @@ const SIZES: Record<CardSize, string> = {
 
 /** The props that set a card's look, whether it renders a link or another element. */
 export interface CardAxes {
-  /** How the card is painted: `outline` draws a border on your theme's surface, `soft` is your theme's card surface and `raised` is an opaque raised surface. */
+  /** How the card is painted: `outline` draws a border around your theme's card surface, and `raised` adds a shadow to it. */
   variant?: CardVariant;
   /** Sets the padding, which `CardImage` and a divided `CardFooter` reach past to the card's edge. */
   size?: CardSize;
   /** The corners. Content that reaches the edge, such as a `CardImage`, is clipped to them. */
   radius?: CardRadius;
-  /** Adds a shadow from your theme's ramp. The `soft` card has a shadow of its own, so it needs none. */
+  /** Adds a shadow from your theme's ramp. The `raised` card has a shadow of its own, which this replaces. */
   elevation?: CardElevation;
 }
 
@@ -111,7 +108,7 @@ export type CardProps = CardOwnProps &
  * link, so its title, image and text are one Tab stop instead of three.
  */
 export function Card({
-  variant = "soft",
+  variant = "outline",
   size = "md",
   radius = "lg",
   elevation = "none",
@@ -129,7 +126,7 @@ export function Card({
     VARIANTS[variant],
     SIZES[size],
     RADIUS_CLASSES[radius],
-    /* The house panel already carries a shadow, so only add one when asked. */
+    /* Left out at `none`, which would otherwise remove the raised card's own shadow. */
     elevation !== "none" && ELEVATION_CLASSES[elevation],
     /* forced-colors drops backgrounds; the edge keeps the card a card. */
     FORCED_COLORS_EDGE,

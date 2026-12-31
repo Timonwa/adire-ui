@@ -171,7 +171,7 @@
       "name": "OverContent",
       "kind": "example",
       "description": "With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or refreshed.",
-      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <Card variant=\"outline\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n    <Button>Save pattern</Button>\n  </Card>\n</LoadingState>"
+      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <Card>\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n    <Button>Save pattern</Button>\n  </Card>\n</LoadingState>"
     },
     {
       "name": "CustomClasses",
