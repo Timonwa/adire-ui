@@ -30,7 +30,7 @@ const meta = {
     description: {
       control: "text",
       description:
-        "A hint under the legend, read with the group through `aria-describedby`",
+        "A description under the legend, read with the group through `aria-describedby`",
     },
     error: {
       control: "text",
@@ -88,7 +88,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the legend and the hints. Each field keeps its own size. */
+/** Each size sets the legend and the lines under it. Each field keeps its own size. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem", maxWidth: "26rem" }}>
@@ -141,7 +141,7 @@ export const HiddenLegend: Story = {
   args: { hideLegend: true },
 };
 
-/** A hint for the whole group, above its fields. */
+/** A description for the whole group, above its fields. */
 export const WithDescription: Story = {
   args: { description: "Where the cloth gets delivered." },
 };
@@ -195,7 +195,7 @@ export const NamesTheGroup: Story = {
   },
 };
 
-/** A description of your own is read first, then the group's hint and error. */
+/** A description of your own is read first, then the group's own and its error. */
 export const NamesKeepYourOwnDescription: Story = {
   tags: ["behavior", "!autodocs"],
   args: {

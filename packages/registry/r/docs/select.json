@@ -80,13 +80,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it through `aria-describedby`"
+          "description": "A description under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; sets `aria-invalid` and the danger border"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "required",
@@ -212,7 +212,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the field. A screen reader hears it after the label.",
+      "description": "A description under the field. A screen reader hears it after the label.",
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  description=\"The dye the cloth goes into first.\"\n/>"
     },
     {
@@ -289,7 +289,7 @@
     {
       "name": "NamesReadTheDescription",
       "kind": "behavior",
-      "description": "The hint is read with the field."
+      "description": "The description is read with the field."
     },
     {
       "name": "NamesItWithoutAVisibleLabel",

@@ -60,13 +60,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -215,7 +215,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "A hint and an error under the field.",
+      "description": "A description and an error under the field.",
       "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
     },
     {

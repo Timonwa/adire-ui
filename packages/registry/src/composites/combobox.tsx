@@ -155,9 +155,9 @@ export interface ComboboxBaseProps extends Omit<
   onOpenChange?: (open: boolean) => void;
   /** Shows that the options are arriving: a spinner in the field, and `labels.loading` in the list. */
   loading?: boolean;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits the chosen value, or each one with `multiple`, with a form under this name, through hidden inputs. */
   name?: string;
@@ -685,7 +685,7 @@ export function Combobox(props: ComboboxProps) {
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the field. */
+          /* The description under the field. */
           data-slot="combobox-description"
           className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
@@ -695,7 +695,7 @@ export function Combobox(props: ComboboxProps) {
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="combobox-error"
           className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >

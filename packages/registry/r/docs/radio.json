@@ -15,7 +15,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label. Screen readers read it on entering the group, through `aria-describedby`."
+          "description": "A description under the label. Screen readers read it on entering the group, through `aria-describedby`."
         },
         {
           "name": "error",
@@ -123,7 +123,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`."
+          "description": "A description under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`."
         },
         {
           "name": "tone",
@@ -235,7 +235,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "A hint and an error for the whole group, read as a screen reader enters it.",
+      "description": "A description and an error for the whole group, read as a screen reader enters it.",
       "code": "<RadioGroup\n  label=\"Workshop session\"\n  description=\"Each session dyes one length of cloth.\"\n  error=\"Choose a session to book your place.\"\n>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
@@ -289,7 +289,7 @@
     {
       "name": "StatesErrorMarksTheGroup",
       "kind": "behavior",
-      "description": "An error marks the group invalid, joins the hint in its description and outlines every circle. It isn't a live region, so it's never read twice."
+      "description": "An error marks the group invalid, is read after the group's description and outlines every circle. It isn't a live region, so it's never read twice."
     },
     {
       "name": "StatesDisabledTurnsOffEveryOption",

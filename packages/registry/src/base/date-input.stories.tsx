@@ -24,8 +24,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     value: {
       control: false,
       description: "The chosen date, to control the field",

@@ -15,13 +15,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the list"
+          "description": "A description under the list"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -159,7 +159,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "A hint and an error under the list.",
+      "description": "A description and an error under the list.",
       "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
     },
     {

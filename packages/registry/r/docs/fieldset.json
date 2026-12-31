@@ -15,7 +15,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the legend, read with the group through `aria-describedby`"
+          "description": "A description under the legend, read with the group through `aria-describedby`"
         },
         {
           "name": "error",
@@ -105,7 +105,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the legend and the hints. Each field keeps its own size.",
+      "description": "Each size sets the legend and the lines under it. Each field keeps its own size.",
       "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Fieldset key={size} size={size} legend={size}>\n      <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    </Fieldset>\n  ))}\n</div>"
     },
     {
@@ -135,7 +135,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint for the whole group, above its fields.",
+      "description": "A description for the whole group, above its fields.",
       "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the cloth gets delivered.\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
@@ -170,7 +170,7 @@
     {
       "name": "NamesKeepYourOwnDescription",
       "kind": "behavior",
-      "description": "A description of your own is read first, then the group's hint and error."
+      "description": "A description of your own is read first, then the group's own and its error."
     },
     {
       "name": "NamesTheGroupByAHiddenLegend",

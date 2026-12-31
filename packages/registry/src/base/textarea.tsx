@@ -56,7 +56,7 @@ export interface TextareaBaseProps extends Omit<
   ComponentProps<"textarea">,
   "aria-label"
 > {
-  /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -75,7 +75,7 @@ export interface TextareaBaseProps extends Omit<
    * @default "vertical"
    */
   resize?: TextareaResize;
-  /** Classes for the field's outer box, which holds the label, the textarea and the hints. `className` styles the textarea itself. */
+  /** Classes for the field's outer box, which holds the label, the textarea and the lines under it. `className` styles the textarea itself. */
   wrapperClassName?: string;
 }
 
@@ -178,7 +178,7 @@ export function Textarea({
 
   return (
     <span
-      /* The field's outer box: its label, the textarea and its hints. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`. */
       data-slot="textarea-field"
       className={cn("block", disabled && "opacity-70", wrapperClassName)}
     >
@@ -237,7 +237,7 @@ export function Textarea({
           <span className="flex flex-col gap-1">
             {description && (
               <span
-                /* The hint under the field. */
+                /* The description under the field. */
                 data-slot="textarea-description"
                 id={descriptionId}
                 className="text-muted"
@@ -248,7 +248,7 @@ export function Textarea({
             {errorText && (
               /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
               <span
-                /* The error message under the hint. */
+                /* The error message under the description. */
                 data-slot="textarea-error"
                 id={errorId}
                 className="text-danger-text"

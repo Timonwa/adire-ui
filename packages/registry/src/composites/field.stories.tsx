@@ -48,12 +48,12 @@ const meta = {
     description: {
       control: "text",
       description:
-        "A hint under the control, read with it through `aria-describedby`",
+        "A description under the control, read with it through `aria-describedby`",
     },
     error: {
       control: "text",
       description:
-        "An error message under the hint; sets `aria-invalid` on the control",
+        "An error message under the description; sets `aria-invalid` on the control",
     },
     required: {
       control: "boolean",
@@ -64,9 +64,10 @@ const meta = {
       control: "boolean",
       description: "Turns the control off and dims the label",
     },
-    optionalLabel: {
+    hint: {
       control: "text",
-      description: "A note beside the label of a field that isn't required",
+      description:
+        "A short note at the end of the label's row, such as Optional",
     },
     orientation: {
       control: "inline-radio",
@@ -152,7 +153,7 @@ function ValidatedForm() {
 /** A label for a control that has none of its own. */
 export const Default: Story = {};
 
-/** Each size sets the label and the hints. Give the control its own `size` too. */
+/** Each size sets the label and the lines under the control. Give the control its own `size` too. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "22rem" }}>
@@ -173,14 +174,14 @@ export const Horizontal: Story = {
   },
 };
 
-/** A hint under the control, read after the label. */
+/** A description under the control, read after the label. */
 export const WithDescription: Story = {
   args: { description: "Applies to every list of patterns." },
 };
 
-/** Marks a field that isn't required, beside the label and outside its name. */
-export const Optional: Story = {
-  args: { optionalLabel: "Optional" },
+/** A hint at the end of the label's row, read after the control's name and not as part of it. */
+export const WithHint: Story = {
+  args: { hint: "Optional" },
 };
 
 /**
@@ -196,7 +197,7 @@ export const WithError: Story = {
   args: { error: "Choose a page size." },
 };
 
-/** Both lines at once: the error says what went wrong, and the hint still says the rule. */
+/** Both lines at once: the error says what went wrong, and the description still says the rule. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "Applies to every list of patterns.",
@@ -213,7 +214,7 @@ export const Disabled: Story = {
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=field-label]:w-fit **:data-[slot=field-label]:bg-linear-to-r **:data-[slot=field-label]:from-violet-700 **:data-[slot=field-label]:to-fuchsia-700 **:data-[slot=field-label]:text-gradient dark:**:data-[slot=field-label]:from-violet-300 dark:**:data-[slot=field-label]:to-fuchsia-300",
+      "**:data-[slot=label]:w-fit **:data-[slot=label]:bg-linear-to-r **:data-[slot=label]:from-violet-700 **:data-[slot=label]:to-fuchsia-700 **:data-[slot=label]:text-gradient dark:**:data-[slot=label]:from-violet-300 dark:**:data-[slot=label]:to-fuchsia-300",
   },
 };
 
@@ -232,7 +233,7 @@ export const NamesTheControl: Story = {
 };
 
 /**
- * A control with an id and a description of its own keeps both, and the field's hint is
+ * A control with an id and a description of its own keeps both, and the field's is
  * read after.
  */
 export const NamesKeepTheControlsOwnDescription: Story = {
@@ -259,22 +260,20 @@ export const NamesKeepTheControlsOwnDescription: Story = {
   },
 };
 
-/** The optional mark shows beside the label and stays out of the control's name. */
-export const NamesLeaveOutTheOptionalMark: Story = {
-  ...Optional,
+/** The hint describes the control and stays out of its name. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Optional")).toBeVisible();
-    /* Outside the label, so it never joins the control's name. */
-    await expect(
-      canvas.getByRole("combobox", { name: "Rows per page" }),
-    ).toBeInTheDocument();
+    const control = canvas.getByRole("combobox", { name: "Rows per page" });
+    await expect(control).toHaveAccessibleDescription("Optional");
   },
 };
 
-/** The hint and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt. */
-export const NamesReadTheHintAndTheError: Story = {
+/** The description and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt. */
+export const NamesReadTheDescriptionAndTheError: Story = {
   ...WithDescriptionAndError,
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
@@ -375,7 +374,7 @@ export const RightToLeft: Story = {
   globals: { dir: "rtl" },
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {
-    const label = canvasElement.querySelector('[data-slot="field-label"]')!;
+    const label = canvasElement.querySelector('[data-slot="label"]')!;
     const control = canvasElement.querySelector(
       `[id="${label.getAttribute("for")}"]`,
     )!;

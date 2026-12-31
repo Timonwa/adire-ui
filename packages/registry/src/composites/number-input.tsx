@@ -79,9 +79,9 @@ export interface NumberInputBaseProps extends Omit<
   locale?: string;
   /** How to show the number, through `Intl.NumberFormat`, such as `{ style: "currency", currency: "NGN" }` or `{ maximumFractionDigits: 2 }`. */
   formatOptions?: Intl.NumberFormatOptions;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the step buttons' with them. */
   size?: NumberInputSize;

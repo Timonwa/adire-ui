@@ -38,8 +38,14 @@ const meta = {
       control: false,
       description: "Called with the new list of ticked values",
     },
-    description: { control: "text", description: "A hint under the label" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the label",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     name: {
       control: "text",
       description: "The name every checkbox submits under",
@@ -111,7 +117,7 @@ export const WithSelectAll: Story = {
   args: { selectAllLabel: "All dyes" },
 };
 
-/** A hint and an error for the whole group. */
+/** A description and an error for the whole group. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "The dyes the cloth goes into, in any order.",

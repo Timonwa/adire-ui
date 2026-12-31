@@ -410,7 +410,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A native checkbox with its label and hint wired to it, in every size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
+      "description": "A native checkbox with its label and description wired to it, in every size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -511,7 +511,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field for one line, with its label, hint, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
+      "description": "A text field for one line, with its label, description, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -591,7 +591,7 @@
       "name": "native-select",
       "type": "registry:ui",
       "title": "Native select",
-      "description": "The browser's own select, with its label, hint and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
+      "description": "The browser's own select, with its label, description and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -703,7 +703,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "A text field for several lines, with its label, hint, error and character count wired to it. It can grow with its content up to `maxRows`.",
+      "description": "A text field for several lines, with its label, description, error and character count wired to it. It can grow with its content up to `maxRows`.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -874,7 +874,7 @@
       "name": "checkbox-group",
       "type": "registry:ui",
       "title": "Checkbox group",
-      "description": "A set of checkboxes that answer one question together, in a fieldset with its legend, hint and error, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state, and every ticked box submits its value under one name.",
+      "description": "A set of checkboxes that answer one question together, in a fieldset with its legend, description and error, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state, and every ticked box submits its value under one name.",
       "files": [
         {
           "path": "src/base/checkbox-group.tsx",
@@ -992,7 +992,7 @@
       "name": "file-input",
       "type": "registry:ui",
       "title": "File input",
-      "description": "A field for choosing files on the browser's own file input, with a label, hint and error, as tall as an Input at each size. For a drop area that checks and lists the files, use File upload.",
+      "description": "A field for choosing files on the browser's own file input, with a label, description and error, as tall as an Input at each size. For a drop area that checks and lists the files, use File upload.",
       "files": [
         {
           "path": "src/base/file-input.tsx",
@@ -1027,7 +1027,7 @@
       "name": "color-input",
       "type": "registry:ui",
       "title": "Color input",
-      "description": "A field for one color on the browser's own color input, with a label, hint and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
+      "description": "A field for one color on the browser's own color input, with a label, description and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
       "files": [
         {
           "path": "src/base/color-input.tsx",
@@ -1062,7 +1062,7 @@
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
-      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD. A date outside min and max shows an error.",
+      "description": "A field for one date on the browser's own date input, with a label, description and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD. A date outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/date-input.tsx",
@@ -1097,7 +1097,7 @@
       "name": "time-input",
       "type": "registry:ui",
       "title": "Time input",
-      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm. A time outside min and max shows an error.",
+      "description": "A field for one time of day on the browser's own time input, with a label, description and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm. A time outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/time-input.tsx",
@@ -2615,7 +2615,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A form field that picks one value from a list drawn in your theme, with a label, hint, error and loading state, and optionally clearable or read-only. It follows the ARIA select-only combobox pattern, so focus stays on the field while the keys move through the options, and its open state can be controlled. A hidden native select carries name, required, autofill and form reset, so it works in any form, and the list sits in the top layer.",
+      "description": "A form field that picks one value from a list drawn in your theme, with a label, description, error and loading state, and optionally clearable or read-only. It follows the ARIA select-only combobox pattern, so focus stays on the field while the keys move through the options, and its open state can be controlled. A hidden native select carries name, required, autofill and form reset, so it works in any form, and the list sits in the top layer.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/close-button",
@@ -2659,7 +2659,7 @@
       "name": "listbox",
       "type": "registry:ui",
       "title": "Listbox",
-      "description": "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys and typeahead. Groups, a hint and an error are supported, and the chosen values submit with a form through hidden inputs.",
+      "description": "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys and typeahead. Groups, a description and an error are supported, and the chosen values submit with a form through hidden inputs.",
       "files": [
         {
           "path": "src/composites/listbox.tsx",
@@ -2835,10 +2835,11 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid, aria-required and disabled, and points its label at that id. The label sits above the control or beside it, with an optional note. Input, Select and Textarea take these props themselves and don't need it.",
+      "description": "Ties a label, a hint, a description and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid, aria-required and disabled, and points its label at that id. The label sits above the control or beside it, with the hint at the end of its row. Input, Select and Textarea take these props themselves and don't need it.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/label",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2852,7 +2853,7 @@
       "name": "fieldset",
       "type": "registry:ui",
       "title": "Fieldset",
-      "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared hint and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows, with an optional border. Disabling the group disables every control inside.",
+      "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared description and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows, with an optional border. Disabling the group disables every control inside.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",

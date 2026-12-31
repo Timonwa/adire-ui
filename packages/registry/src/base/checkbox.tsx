@@ -75,7 +75,7 @@ export interface CheckboxBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** A hint under the label. Screen readers read it with the checkbox, through `aria-describedby`. It shows only with a visible `label`. */
+  /** A description under the label. Screen readers read it with the checkbox, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
   /** The color of the box when it's ticked, set through the CSS `accent-color`. */
   tone?: CheckboxTone;
@@ -277,7 +277,7 @@ export function Checkbox({
         </label>
         {description && (
           <span
-            /* The hint under the label. */
+            /* The description under the label. */
             data-slot="checkbox-description"
             id={descriptionId}
             className={cn("block text-muted", SIZES[size].description)}

@@ -285,9 +285,9 @@ export interface FileUploadProps extends Omit<
    * @default An upload icon
    */
   icon?: ReactNode | false;
-  /** A hint under the drop area. The area itself already says the kinds, sizes and number of files it takes. */
+  /** A description under the drop area. The area itself already says the kinds, sizes and number of files it takes. */
   description?: ReactNode;
-  /** An error message under the hint. It marks the file input invalid. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It marks the file input invalid. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** The locale to write file sizes in. */
   locale?: string;
@@ -404,7 +404,7 @@ export function FileUpload({
 
   return (
     <div
-      /* The outer box: the label, the drop area, the hints and the list. It takes `wrapperClassName`. */
+      /* The outer box: the label, the drop area, the lines under it and the list. It takes `wrapperClassName`. */
       data-slot="file-upload-field"
       className={cn("flex flex-col", TEXT_CLASSES[size], wrapperClassName)}
     >
@@ -513,7 +513,7 @@ export function FileUpload({
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the drop area. */
+          /* The description under the drop area. */
           data-slot="file-upload-description"
           className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
@@ -523,7 +523,7 @@ export function FileUpload({
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="file-upload-error"
           className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >

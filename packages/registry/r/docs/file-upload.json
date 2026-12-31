@@ -78,13 +78,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the drop area"
+          "description": "A description under the drop area"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "locale",
@@ -161,7 +161,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the area. The area already says which files it takes, so say something else here.",
+      "description": "A description under the area. The area already says which files it takes, so say something else here.",
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  description=\"Take the photo in daylight, so the blue shows true.\"\n/>"
     },
     {
@@ -191,7 +191,7 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the drop area, its icon included, and `wrapperClassName` the box around it: the label, the hints and the list.",
+      "description": "`className` styles the drop area, its icon included, and `wrapperClassName` the box around it: the label, the lines under it and the list.",
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  className=\"rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12 **:data-[slot=file-upload-choose]:text-text **:data-[slot=icon-tile]:bg-linear-to-r **:data-[slot=icon-tile]:from-violet-700 **:data-[slot=icon-tile]:to-fuchsia-700 **:data-[slot=icon-tile]:text-white\"\n  wrapperClassName=\"rounded-[2rem] bg-linear-to-r from-violet-500/15 to-fuchsia-500/15 p-5\"\n/>"
     },
     {

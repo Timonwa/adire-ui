@@ -61,9 +61,9 @@ export interface InputGroupBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
-  /** A hint under the frame. Screen readers read it with the input and with a select inside, through `aria-describedby`. */
+  /** A description under the frame. Screen readers read it with the input and with a select inside, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the input and a select inside, and the danger border on the frame. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the input and a select inside, and the danger border on the frame. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the frame's height and the text size together, on the same steps as Input. */
   size?: InputGroupSize;
@@ -216,7 +216,7 @@ export function InputGroup({
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the frame. */
+          /* The description under the frame. */
           data-slot="input-group-description"
           className={cn(
             `${FIELD_DESCRIPTION} block`,
@@ -229,7 +229,7 @@ export function InputGroup({
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="input-group-error"
           /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
           className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}

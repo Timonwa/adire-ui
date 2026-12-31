@@ -35,8 +35,14 @@ const meta = {
       description: "Called with the new color as #rrggbb",
     },
     swatches: { control: false, description: "Colors to pick in one press" },
-    description: { control: "text", description: "A hint under the fields" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the fields",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     name: { control: "text", description: "The name the color submits under" },
     variant: {
       control: "inline-radio",
@@ -92,7 +98,7 @@ export const WithSwatches: Story = {
   args: { defaultValue: "#1e3a8a", swatches: DYES },
 };
 
-/** A hint and an error under the fields. */
+/** A description and an error under the fields. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "The color the pattern is stitched in.",

@@ -35,7 +35,7 @@ export interface InputBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "aria-label"
 > {
-  /** A hint under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -56,7 +56,7 @@ export interface InputBaseProps extends Omit<
    * @default "end"
    */
   loadingPlacement?: InputLoadingPlacement;
-  /** Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself. */
+  /** Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself. */
   wrapperClassName?: string;
 }
 
@@ -210,7 +210,7 @@ export function Input({
   /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <span
-      /* The field's outer box: its label, the input and its hints. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the input and the lines under it. It takes `wrapperClassName`. */
       data-slot="input-field"
       className={cn(
         "block",
@@ -245,7 +245,7 @@ export function Input({
           <span className="flex flex-col gap-1">
             {description && (
               <span
-                /* The hint under the field. */
+                /* The description under the field. */
                 data-slot="input-description"
                 id={descriptionId}
                 className="text-muted"
@@ -256,7 +256,7 @@ export function Input({
             {errorText && (
               /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
               <span
-                /* The error message under the hint. */
+                /* The error message under the description. */
                 data-slot="input-error"
                 id={errorId}
                 className="text-danger-text"

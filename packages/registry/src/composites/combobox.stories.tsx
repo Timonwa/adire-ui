@@ -114,8 +114,14 @@ const meta = {
       control: "text",
       description: "The text shown while the field is empty",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     name: { control: "text", description: "The name the value submits under" },
     disabled: { control: "boolean", description: "Turns the field off" },
     variant: {
@@ -205,7 +211,7 @@ export const CustomListHeight: Story = {
   args: { maxHeight: "8rem" },
 };
 
-/** A hint and an error under the field. */
+/** A description and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "The pattern on the cloth.",

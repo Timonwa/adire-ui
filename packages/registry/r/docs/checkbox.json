@@ -9,7 +9,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label, read with the checkbox by screen readers"
+          "description": "A description under the label, read with the checkbox by screen readers"
         },
         {
           "name": "tone",

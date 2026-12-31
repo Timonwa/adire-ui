@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "DateInput",
-      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, hint and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen. Leaving the field with a date outside `min` and `max` shows the browser's own message.",
+      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, description and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen. Leaving the field with a date outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
@@ -105,19 +105,19 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",

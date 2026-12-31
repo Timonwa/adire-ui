@@ -76,8 +76,14 @@ const meta = {
       control: false,
       description: "Called with the chosen value, or the list of them",
     },
-    description: { control: "text", description: "A hint under the list" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the list",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     name: {
       control: "text",
       description: "The name each chosen value submits under",
@@ -152,7 +158,7 @@ export const CustomListHeight: Story = {
   args: { maxHeight: "8rem" },
 };
 
-/** A hint and an error under the list. */
+/** A description and an error under the list. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "The market the cloth ships from.",

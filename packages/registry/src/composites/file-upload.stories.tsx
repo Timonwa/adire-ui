@@ -83,8 +83,14 @@ const meta = {
       control: false,
       description: "The icon at the top of the area, or false for none",
     },
-    description: { control: "text", description: "A hint under the drop area" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the drop area",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     locale: { control: "text", description: "The locale for file sizes" },
     size: {
       control: "select",
@@ -131,7 +137,7 @@ export const WithLimits: Story = {
   },
 };
 
-/** A hint under the area. The area already says which files it takes, so say something else here. */
+/** A description under the area. The area already says which files it takes, so say something else here. */
 export const WithDescription: Story = {
   args: { description: "Take the photo in daylight, so the blue shows true." },
 };
@@ -183,7 +189,7 @@ export const Disabled: Story = {
 
 /**
  * `className` styles the drop area, its icon included, and `wrapperClassName` the box
- * around it: the label, the hints and the list.
+ * around it: the label, the lines under it and the list.
  */
 export const CustomClasses: Story = {
   args: {

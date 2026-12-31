@@ -38,12 +38,12 @@ const meta = {
     description: {
       control: "text",
       description:
-        "A hint under the frame, read with the input and a select inside",
+        "A description under the frame, read with the input and a select inside",
     },
     error: {
       control: "text",
       description:
-        "An error message under the hint; marks the input and a select inside invalid",
+        "An error message under the description; marks the input and a select inside invalid",
     },
     variant: {
       control: "inline-radio",
@@ -185,7 +185,7 @@ export const WithButton: Story = {
   },
 };
 
-/** A hint under the field, read with the input and with a list inside it. */
+/** A description under the field, read with the input and with a list inside it. */
 export const WithDescription: Story = {
   args: { description: "Before delivery to the market." },
 };

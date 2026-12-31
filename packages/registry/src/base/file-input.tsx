@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { FIELD_FOCUS } from "@/lib/utils/scales";
 
-/** A value of `size`: the field's height and the text sizes of the label and hints, from `xs` to `3xl`. */
+/** A value of `size`: the field's height and the text sizes of the label and the lines under the field, from `xs` to `3xl`. */
 export type FileInputSize = InputSize;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type FileInputVariant = InputVariant;
@@ -73,7 +73,7 @@ export type FileInputProps = FileInputBaseProps &
 
 /**
  * A field for choosing files, on the browser's own `<input type="file">`, with Input's
- * label, hint and error. The browser writes its button and the chosen file's name, in the
+ * label, description and error. The browser writes its button and the chosen file's name, in the
  * reader's language. For a drop area that checks and lists the files, use FileUpload.
  */
 export function FileInput({
@@ -93,7 +93,7 @@ export function FileInput({
       : undefined;
   return (
     <Input
-      /* The `<input type="file">` itself, renamed from Input's slot; the label and hints keep Input's. */
+      /* The `<input type="file">` itself, renamed from Input's slot; the label, description and error keep Input's. */
       data-slot="file-input"
       {...props}
       type="file"

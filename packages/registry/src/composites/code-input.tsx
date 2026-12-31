@@ -93,9 +93,9 @@ export interface CodeInputProps extends Omit<
   name?: string;
   /** Shows each character as a dot, for a PIN. */
   mask?: boolean;
-  /** A hint under the boxes. Screen readers read it on entering the group. */
+  /** A description under the boxes. Screen readers read it on entering the group. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on every box. Pass `true` to mark them invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on every box. Pass `true` to mark them invalid with no message. */
   error?: ReactNode;
   /** Sets each box's size and text, and the label's. */
   size?: CodeInputSize;
@@ -312,7 +312,7 @@ export function CodeInput({
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the boxes. */
+          /* The description under the boxes. */
           data-slot="code-input-description"
           className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
@@ -322,7 +322,7 @@ export function CodeInput({
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. Described, not live, as on every field. */
+          /* The error message under the description. Described, not live, as on every field. */
           data-slot="code-input-error"
           className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >

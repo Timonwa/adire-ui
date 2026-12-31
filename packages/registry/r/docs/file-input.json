@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "FileInput",
-      "description": "A field for choosing files, on the browser's own `<input type=\"file\">`, with Input's label, hint and error. The browser writes its button and the chosen file's name, in the reader's language. For a drop area that checks and lists the files, use FileUpload.",
+      "description": "A field for choosing files, on the browser's own `<input type=\"file\">`, with Input's label, description and error. The browser writes its button and the chosen file's name, in the reader's language. For a drop area that checks and lists the files, use FileUpload.",
       "props": [
         {
           "name": "accept",
@@ -59,19 +59,19 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
@@ -114,7 +114,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the field that says which files to choose.",
+      "description": "A description under the field that says which files to choose.",
       "code": "<FileInput\n  label=\"Photo of the cloth\"\n  accept=\"image/*\"\n  description=\"A JPG or PNG, up to 5 MB.\"\n/>"
     },
     {

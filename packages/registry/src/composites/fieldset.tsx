@@ -70,9 +70,9 @@ export interface FieldsetProps extends Omit<
 > {
   /** The group's name, rendered as its `<legend>`: the question its controls answer together, such as "Delivery address". */
   legend: ReactNode;
-  /** A hint under the legend for the whole group. Screen readers read it with the group's name, through `aria-describedby`. */
+  /** A description under the legend for the whole group. Screen readers read it with the group's name, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message for the whole group, under the hint. It sets `aria-invalid` on the `<fieldset>`. Pass `true` to mark it invalid with no message. */
+  /** An error message for the whole group, under the description. It sets `aria-invalid` on the `<fieldset>`. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the text size of the legend and the lines under it, and the gap between controls. Each control keeps its own `size`. */
   size?: FieldsetSize;
@@ -164,7 +164,7 @@ export function Fieldset({
       {description && (
         <p
           id={descriptionId}
-          /* The hint under the legend. */
+          /* The description under the legend. */
           data-slot="fieldset-description"
           className={cn(GROUP_DESCRIPTION, sizes.helper)}
         >
@@ -175,7 +175,7 @@ export function Fieldset({
       {errorText && (
         <p
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="fieldset-error"
           /* Described, not live: a live error can be read twice, so the app moves
              focus on submit. */

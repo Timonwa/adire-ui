@@ -20,7 +20,7 @@ const meta = {
     description: {
       control: "text",
       description:
-        "A hint under the label, read with the checkbox by screen readers",
+        "A description under the label, read with the checkbox by screen readers",
     },
     tone: {
       control: "select",

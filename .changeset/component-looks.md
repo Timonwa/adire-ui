@@ -17,3 +17,5 @@ Tabs, TabsNav, Breadcrumbs, SegmentedControl, ToggleGroup, ThemeModeToggle and R
 Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warning: 0.8, danger: 0.95 }`, to take it from green to amber and then red as it fills, and `tone` and `thresholdTones` to use your own tones in their place. A warning fill is now amber rather than brown, in Meter, ProgressBar, ProgressCircle, List and Timeline, and so are the stars in Rating.
 
 Stat takes `variant`: `plain`, as before, or `outline` or `raised`, which put the figure in a card that matches Card, with `radius` for its corners.
+
+Field's `optionalLabel` is now `hint`, the same as Label's, and Field shows its label with Label. The hint shows on a required field too, and screen readers read it with the control. In your CSS, the `field-label` slot is now `label`, and `field-optional` is `label-hint`.

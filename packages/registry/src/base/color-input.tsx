@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { BORDER_TONE_CLASSES } from "@/lib/utils/scales";
 
-/** A value of `size`: the square's size and the text sizes of the label and hints, from `xs` to `3xl`. */
+/** A value of `size`: the square's size and the text sizes of the label and the lines under the field, from `xs` to `3xl`. */
 export type ColorInputSize = InputSize;
 /** A value of `variant`: `outline`, a border around the field, or `soft`, a tint with a border around the color itself. */
 export type ColorInputVariant = InputVariant;
@@ -53,7 +53,7 @@ export interface ColorInputBaseProps extends Omit<
   defaultValue?: string;
   /** Called with the new color as lowercase `#rrggbb`. */
   onValueChange?: (value: string) => void;
-  /** Sets the square's size and the label's and hints' text size, matching Input's height. */
+  /** Sets the square's size and the text size of the label and the lines under the field, matching Input's height. */
   size?: ColorInputSize;
   /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and borders the color itself. */
   variant?: ColorInputVariant;
@@ -81,7 +81,7 @@ export type ColorInputProps = ColorInputBaseProps &
 
 /**
  * A field for one color, on the browser's own `<input type="color">`, with Input's label,
- * hint and error. Pressing it opens the browser's own picker, and the value is always
+ * description and error. Pressing it opens the browser's own picker, and the value is always
  * `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.
  */
 export function ColorInput({
@@ -103,7 +103,7 @@ export function ColorInput({
       : undefined;
   return (
     <Input
-      /* The `<input type="color">` itself, renamed from Input's slot; the label and hints keep Input's. */
+      /* The `<input type="color">` itself, renamed from Input's slot; the label, description and error keep Input's. */
       data-slot="color-input"
       {...props}
       type="color"

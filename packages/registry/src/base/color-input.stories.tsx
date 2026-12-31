@@ -17,8 +17,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     value: {
       control: false,
       description: "The chosen color as #rrggbb, to control the field",
@@ -76,7 +82,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** A color chosen at first, with a hint under the field. */
+/** A color chosen at first, with a description under the field. */
 export const WithDescription: Story = {
   args: {
     defaultValue: "#1f2a6b",

@@ -17,8 +17,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     value: { control: false, description: "The number, to control the field" },
     defaultValue: {
       control: "number",
@@ -143,7 +149,7 @@ export const WithoutStepButtons: Story = {
   args: { hideStepButtons: true },
 };
 
-/** A hint and an error under the field. */
+/** A description and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "Up to 40 yards per order.",

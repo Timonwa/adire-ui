@@ -66,7 +66,7 @@ export interface SearchInputBaseProps extends Omit<
   ComponentProps<"input">,
   "type" | "size" | "aria-label" | "onSubmit"
 > {
-  /** A hint under the field, such as what can be searched. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field, such as what can be searched. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;

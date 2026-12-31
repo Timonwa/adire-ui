@@ -38,7 +38,7 @@ const meta = {
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the outer box holding the label, the select and the hints",
+        "Classes for the outer box holding the label, the select and the lines under it",
     },
     label: {
       control: "text",
@@ -47,7 +47,8 @@ const meta = {
     },
     description: {
       control: "text",
-      description: "A hint under the field, read with it by screen readers",
+      description:
+        "A description under the field, read with it by screen readers",
     },
     error: {
       control: "text",
@@ -128,7 +129,7 @@ export const WithPlaceholder: Story = {
   args: { placeholder: "Choose a city…" },
 };
 
-/** A hint under the field. A screen reader hears it after the label. */
+/** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Where you'll attend the workshop." },
 };
@@ -223,7 +224,7 @@ export const CustomClasses: Story = {
   },
 };
 
-/** A screen reader hears the hint as the field's description. */
+/** A screen reader hears the description after the field's name. */
 export const NamesReadTheDescription: Story = {
   ...WithDescription,
   tags: ["behavior", "!autodocs"],

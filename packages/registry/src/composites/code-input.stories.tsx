@@ -37,8 +37,14 @@ const meta = {
     },
     name: { control: "text", description: "The name the code submits under" },
     mask: { control: "boolean", description: "Shows each character as a dot" },
-    description: { control: "text", description: "A hint under the boxes" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the boxes",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     variant: {
       control: "inline-radio",
       options: [...FIELD_VARIANTS],
@@ -108,7 +114,7 @@ export const HiddenLabel: Story = {
   args: { hideLabel: true },
 };
 
-/** A hint under the boxes, such as where the code was sent. */
+/** A description under the boxes, such as where the code was sent. */
 export const WithDescription: Story = {
   args: { description: "We sent a code to the number ending in 4821." },
 };

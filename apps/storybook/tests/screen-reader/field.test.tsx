@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/field.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescriptionAndError, Required } = composeStories(stories);
+const { Default, WithDescriptionAndError, WithHint, Required } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -47,5 +48,11 @@ it("reads the description and the error with the control, and marks it invalid",
 it("reads required from the control", async () => {
   await expect(readStory(<Required />)).resolves.toContain(
     "combobox, Rows per page, We need this to size your pages., has popup listbox, not expanded, 1 control, required",
+  );
+});
+
+it("reads the hint as the control's description, never its name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "combobox, Rows per page, Optional, has popup listbox, not expanded, 1 control",
   );
 });

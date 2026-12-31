@@ -63,7 +63,7 @@ export type TimeInputProps = TimeInputBaseProps &
 
 /**
  * A field for one time of day, on the browser's own `<input type="time">`, with Input's
- * label, hint and error. The browser shows the time in the reader's own 12- or 24-hour
+ * label, description and error. The browser shows the time in the reader's own 12- or 24-hour
  * clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen.
  * Leaving the field with a time outside `min` and `max` shows the browser's own message.
  */
@@ -83,7 +83,7 @@ export function TimeInput({
     <Input
       {...props}
       ref={mergedRef}
-      /* The `<input type="time">` itself, renamed from Input's slot; the label and hints keep Input's. */
+      /* The `<input type="time">` itself, renamed from Input's slot; the label, description and error keep Input's. */
       data-slot="time-input"
       type="time"
       error={error || rangeMessage}

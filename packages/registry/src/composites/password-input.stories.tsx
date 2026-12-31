@@ -21,12 +21,12 @@ const meta = {
     description: {
       control: "text",
       description:
-        "A hint under the field, read with it through `aria-describedby`",
+        "A description under the field, read with it through `aria-describedby`",
     },
     error: {
       control: "text",
       description:
-        "An error message under the hint; sets `aria-invalid` and the danger border",
+        "An error message under the description; sets `aria-invalid` and the danger border",
     },
     variant: {
       control: "inline-radio",
@@ -208,7 +208,7 @@ export const NamesTheErrorWithoutAVisibleLabel: Story = {
   },
 };
 
-/** The hint is read with the field. */
+/** The description is read with the field. */
 export const NamesReadTheDescription: Story = {
   ...WithDescription,
   tags: ["behavior", "!autodocs"],

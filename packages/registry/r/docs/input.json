@@ -9,7 +9,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it by screen readers"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
@@ -85,7 +85,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the input and the hints"
+          "description": "Classes for the outer box holding the label, the input and the lines under it"
         },
         {
           "name": "type",
@@ -152,7 +152,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the field. A screen reader hears it after the label.",
+      "description": "A description under the field. A screen reader hears it after the label.",
       "code": "<Input label=\"Email\" description=\"We never share your email.\" />"
     },
     {
@@ -188,7 +188,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "Both lines at once: the error says what went wrong, and the hint still says the rule.",
+      "description": "Both lines at once: the error says what went wrong, and the description still says the rule.",
       "code": "<Input\n  label=\"Email\"\n  description=\"We never share your email.\"\n  error=\"Enter a valid email address.\"\n/>"
     },
     {
@@ -224,7 +224,7 @@
     {
       "name": "NamesTheDescription",
       "kind": "behavior",
-      "description": "The field is named by its label, and the hint is its description."
+      "description": "The field is named by its label, and its description is read after it."
     },
     {
       "name": "NamesTheUnitAndSuffix",
@@ -244,7 +244,7 @@
     {
       "name": "NamesTheHintAndTheError",
       "kind": "behavior",
-      "description": "The hint and the error both show, and the field points to both. Neither is a live alert."
+      "description": "The description and the error both show, and the field points to both. Neither is a live alert."
     },
     {
       "name": "ActionsReportTyping",

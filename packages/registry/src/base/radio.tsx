@@ -104,7 +104,7 @@ export interface RadioGroupProps extends Omit<
    * announced as "group".
    */
   label?: ReactNode;
-  /** A hint under the label. Screen readers read it on entering the group, through `aria-describedby`. */
+  /** A description under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -210,7 +210,7 @@ export function RadioGroup({
       )}
       {description && (
         <span
-          /* The hint under the group's label. */
+          /* The description under the group's label. */
           data-slot="radio-group-description"
           id={descriptionId}
           className={cn(`${GROUP_DESCRIPTION} block`, sizes.description)}
@@ -220,7 +220,7 @@ export function RadioGroup({
       )}
       {errorText && (
         <span
-          /* The group's error message under the hint. */
+          /* The group's error message under the description. */
           data-slot="radio-group-error"
           id={errorId}
           className={cn(`${GROUP_ERROR} block`, sizes.description)}
@@ -263,7 +263,7 @@ export interface RadioBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** A hint under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`. */
+  /** A description under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
   /**
    * The color of this radio's dot when it's selected, in place of the group's.
@@ -423,7 +423,7 @@ export function Radio({
         </label>
         {description && (
           <span
-            /* The hint under the radio's label. */
+            /* The description under the radio's label. */
             data-slot="radio-description"
             id={descriptionId}
             className={cn("block text-muted", sizes.description)}

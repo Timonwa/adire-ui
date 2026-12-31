@@ -67,9 +67,9 @@ export interface ColorPickerProps extends Omit<
   onValueChange?: (value: string) => void;
   /** Colors to pick in one press, shown under the fields. Each `color` is a hex code and also its key. */
   swatches?: readonly Omit<Swatch, "key">[];
-  /** A hint under the fields. Screen readers read it with the group. */
+  /** A description under the fields. Screen readers read it with the group. */
   description?: ReactNode;
-  /** An error message under the hint. It marks the hex field invalid. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It marks the hex field invalid. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits the color as `#rrggbb` with a form under this name, through a hidden input. */
   name?: string;
@@ -217,7 +217,7 @@ export function ColorPicker({
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the fields. */
+          /* The description under the fields. */
           data-slot="color-picker-description"
           className={cn(
             `${FIELD_DESCRIPTION} block`,
@@ -230,7 +230,7 @@ export function ColorPicker({
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="color-picker-error"
           className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
         >

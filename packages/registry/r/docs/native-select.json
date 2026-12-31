@@ -9,7 +9,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it by screen readers"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
@@ -73,7 +73,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the select and the hints"
+          "description": "Classes for the outer box holding the label, the select and the lines under it"
         },
         {
           "name": "disabled",
@@ -134,7 +134,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the field. A screen reader hears it after the label.",
+      "description": "A description under the field. A screen reader hears it after the label.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  description=\"Where you'll attend the workshop.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
@@ -188,7 +188,7 @@
     {
       "name": "NamesReadTheDescription",
       "kind": "behavior",
-      "description": "A screen reader hears the hint as the field's description."
+      "description": "A screen reader hears the description after the field's name."
     },
     {
       "name": "ActionsPickAnOption",

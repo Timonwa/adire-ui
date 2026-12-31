@@ -73,9 +73,9 @@ export interface CheckboxGroupProps extends Omit<
   defaultValue?: string[];
   /** Called with the new list of ticked values, in the options' order, whether or not you pass `value`. */
   onValueChange?: (value: string[]) => void;
-  /** A hint under the label. Screen readers read it on entering the group, through `aria-describedby`. */
+  /** A description under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** The `name` every checkbox submits its value under, so a form reads them with `FormData.getAll(name)`. */
   name?: string;
@@ -182,7 +182,7 @@ export function CheckboxGroup({
       </legend>
       {description && (
         <span
-          /* The hint under the group's label. */
+          /* The description under the group's label. */
           data-slot="checkbox-group-description"
           id={descriptionId}
           className={cn(`${GROUP_DESCRIPTION} block`, text.helper)}
@@ -192,7 +192,7 @@ export function CheckboxGroup({
       )}
       {errorText && (
         <span
-          /* The group's error message under the hint. */
+          /* The group's error message under the description. */
           data-slot="checkbox-group-error"
           id={errorId}
           className={cn(`${GROUP_ERROR} block`, text.helper)}

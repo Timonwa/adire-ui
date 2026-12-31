@@ -40,13 +40,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label"
+          "description": "A description under the label"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -146,7 +146,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "A hint and an error for the whole group.",
+      "description": "A description and an error for the whole group.",
       "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  description=\"The dyes the cloth goes into, in any order.\"\n  error=\"Choose at least one dye.\"\n/>"
     },
     {

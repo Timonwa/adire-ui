@@ -162,7 +162,7 @@ export const Required: Story = {
   args: { required: true },
 };
 
-/** A hint and an error for the whole group, read as a screen reader enters it. */
+/** A description and an error for the whole group, read as a screen reader enters it. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "Each session dyes one length of cloth.",
@@ -297,7 +297,7 @@ export const StatesDisabledDimsTheLabels: Story = {
   },
 };
 
-/** An error marks the group invalid, joins the hint in its description and outlines every circle. It isn't a live region, so it's never read twice. */
+/** An error marks the group invalid, is read after the group's description and outlines every circle. It isn't a live region, so it's never read twice. */
 export const StatesErrorMarksTheGroup: Story = {
   ...WithDescriptionAndError,
   tags: ["behavior", "!autodocs"],

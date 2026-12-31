@@ -9,13 +9,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the frame, read with the input and a select inside"
+          "description": "A description under the frame, read with the input and a select inside"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; marks the input and a select inside invalid"
+          "description": "An error message under the description; marks the input and a select inside invalid"
         },
         {
           "name": "size",
@@ -269,7 +269,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the field, read with the input and with a list inside it.",
+      "description": "A description under the field, read with the input and with a list inside it.",
       "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  description=\"Before delivery to the market.\"\n/>"
     },
     {

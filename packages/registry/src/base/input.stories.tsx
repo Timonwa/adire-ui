@@ -35,7 +35,7 @@ const meta = {
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the outer box holding the label, the input and the hints",
+        "Classes for the outer box holding the label, the input and the lines under it",
     },
     label: {
       control: "text",
@@ -44,7 +44,8 @@ const meta = {
     },
     description: {
       control: "text",
-      description: "A hint under the field, read with it by screen readers",
+      description:
+        "A description under the field, read with it by screen readers",
     },
     error: {
       control: "text",
@@ -121,7 +122,7 @@ export const WithPlaceholder: Story = {
   args: { placeholder: "you@example.com" },
 };
 
-/** A hint under the field. A screen reader hears it after the label. */
+/** A description under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "We never share your email." },
 };
@@ -177,7 +178,7 @@ export const WithError: Story = {
   },
 };
 
-/** Both lines at once: the error says what went wrong, and the hint still says the rule. */
+/** Both lines at once: the error says what went wrong, and the description still says the rule. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "We never share your email.",
@@ -217,7 +218,7 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The field is named by its label, and the hint is its description. */
+/** The field is named by its label, and its description is read after it. */
 export const NamesTheDescription: Story = {
   ...WithDescription,
   tags: ["behavior", "!autodocs"],
@@ -270,7 +271,7 @@ export const NamesTheError: Story = {
   },
 };
 
-/** The hint and the error both show, and the field points to both. Neither is a live alert. */
+/** The description and the error both show, and the field points to both. Neither is a live alert. */
 export const NamesTheHintAndTheError: Story = {
   ...WithDescriptionAndError,
   tags: ["behavior", "!autodocs"],

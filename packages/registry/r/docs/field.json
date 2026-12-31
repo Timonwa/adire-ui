@@ -21,13 +21,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the control, read with it through `aria-describedby`"
+          "description": "A description under the control, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; sets `aria-invalid` on the control"
+          "description": "An error message under the description; sets `aria-invalid` on the control"
         },
         {
           "name": "required",
@@ -44,10 +44,10 @@
           "description": "Turns the control off and dims the label"
         },
         {
-          "name": "optionalLabel",
+          "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A note beside the label of a field that isn't required"
+          "description": "A short note at the end of the label's row, such as Optional"
         },
         {
           "name": "orientation",
@@ -99,7 +99,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the label and the hints. Give the control its own `size` too.",
+      "description": "Each size sets the label and the lines under the control. Give the control its own `size` too.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n  {SIZES.map((size) => (\n    <Field key={size} size={size} label={size}>\n      <RowsSelect size={size} />\n    </Field>\n  ))}\n</div>"
     },
     {
@@ -111,14 +111,14 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the control, read after the label.",
+      "description": "A description under the control, read after the label.",
       "code": "<Field label=\"Rows per page\" description=\"Applies to every list of patterns.\">\n  <RowsSelect />\n</Field>"
     },
     {
-      "name": "Optional",
+      "name": "WithHint",
       "kind": "example",
-      "description": "Marks a field that isn't required, beside the label and outside its name.",
-      "code": "<Field label=\"Rows per page\" optionalLabel=\"Optional\">\n  <RowsSelect />\n</Field>"
+      "description": "A hint at the end of the label's row, read after the control's name and not as part of it.",
+      "code": "<Field label=\"Rows per page\" hint=\"Optional\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Required",
@@ -135,7 +135,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "Both lines at once: the error says what went wrong, and the hint still says the rule.",
+      "description": "Both lines at once: the error says what went wrong, and the description still says the rule.",
       "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of patterns.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
@@ -148,7 +148,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the label inside it, here for gradient text.",
-      "code": "<Field\n  label=\"Rows per page\"\n  className=\"**:data-[slot=field-label]:w-fit **:data-[slot=field-label]:bg-linear-to-r **:data-[slot=field-label]:from-violet-700 **:data-[slot=field-label]:to-fuchsia-700 **:data-[slot=field-label]:text-gradient dark:**:data-[slot=field-label]:from-violet-300 dark:**:data-[slot=field-label]:to-fuchsia-300\"\n>\n  <RowsSelect />\n</Field>"
+      "code": "<Field\n  label=\"Rows per page\"\n  className=\"**:data-[slot=label]:w-fit **:data-[slot=label]:bg-linear-to-r **:data-[slot=label]:from-violet-700 **:data-[slot=label]:to-fuchsia-700 **:data-[slot=label]:text-gradient dark:**:data-[slot=label]:from-violet-300 dark:**:data-[slot=label]:to-fuchsia-300\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "NamesTheControl",
@@ -158,17 +158,17 @@
     {
       "name": "NamesKeepTheControlsOwnDescription",
       "kind": "behavior",
-      "description": "A control with an id and a description of its own keeps both, and the field's hint is read after."
+      "description": "A control with an id and a description of its own keeps both, and the field's is read after."
     },
     {
-      "name": "NamesLeaveOutTheOptionalMark",
+      "name": "NamesLeaveOutTheHint",
       "kind": "behavior",
-      "description": "The optional mark shows beside the label and stays out of the control's name."
+      "description": "The hint describes the control and stays out of its name."
     },
     {
-      "name": "NamesReadTheHintAndTheError",
+      "name": "NamesReadTheDescriptionAndTheError",
       "kind": "behavior",
-      "description": "The hint and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt."
+      "description": "The description and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt."
     },
     {
       "name": "StatesErrorWithoutAMessage",

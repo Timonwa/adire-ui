@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ColorInput",
-      "description": "A field for one color, on the browser's own `<input type=\"color\">`, with Input's label, hint and error. Pressing it opens the browser's own picker, and the value is always `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.",
+      "description": "A field for one color, on the browser's own `<input type=\"color\">`, with Input's label, description and error. Pressing it opens the browser's own picker, and the value is always `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.",
       "props": [
         {
           "name": "value",
@@ -61,19 +61,19 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
@@ -116,7 +116,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A color chosen at first, with a hint under the field.",
+      "description": "A color chosen at first, with a description under the field.",
       "code": "<ColorInput\n  label=\"Cloth color\"\n  defaultValue=\"#1f2a6b\"\n  description=\"The color buyers see beside the cloth's name.\"\n/>"
     },
     {

@@ -58,7 +58,7 @@ export type DateInputProps = DateInputBaseProps &
 
 /**
  * A field for one date, on the browser's own `<input type="date">`, with Input's label,
- * hint and error. The browser shows the date in the reader's own format and opens its
+ * description and error. The browser shows the date in the reader's own format and opens its
  * own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.
  * Leaving the field with a date outside `min` and `max` shows the browser's own message.
  */
@@ -78,7 +78,7 @@ export function DateInput({
     <Input
       {...props}
       ref={mergedRef}
-      /* The `<input type="date">` itself, renamed from Input's slot; the label and hints keep Input's. */
+      /* The `<input type="date">` itself, renamed from Input's slot; the label, description and error keep Input's. */
       data-slot="date-input"
       type="date"
       error={error || rangeMessage}

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "TimeInput",
-      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, hint and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen. Leaving the field with a time outside `min` and `max` shows the browser's own message.",
+      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, description and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen. Leaving the field with a time outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
@@ -112,19 +112,19 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",

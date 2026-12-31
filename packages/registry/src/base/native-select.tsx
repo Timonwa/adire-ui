@@ -51,7 +51,7 @@ export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
   "size" | "aria-label"
 > {
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -67,7 +67,7 @@ export interface NativeSelectBaseProps extends Omit<
   options?: (NativeSelectOption | NativeSelectOptionGroup)[];
   /** An icon inside the field at its start, such as a flag. Add `aria-hidden` to it; the chosen option names the field's value. */
   start?: ReactNode;
-  /** Classes for the field's outer box, which holds the label, the select and the hints. `className` styles the select itself. */
+  /** Classes for the field's outer box, which holds the label, the select and the lines under it. `className` styles the select itself. */
   wrapperClassName?: string;
 }
 
@@ -272,7 +272,7 @@ export function NativeSelect({
     /* Dimmed only when disabled: a loading field is still in use, and its label keeps
        full contrast (1.4.3). */
     <span
-      /* The field's outer box: its label, the select and its hints. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the select and the lines under it. It takes `wrapperClassName`. */
       data-slot="native-select-field"
       className={cn(
         "block",
@@ -299,7 +299,7 @@ export function NativeSelect({
       {field}
       {description && (
         <span
-          /* The hint under the field. */
+          /* The description under the field. */
           data-slot="native-select-description"
           id={descriptionId}
           className={cn(
@@ -312,7 +312,7 @@ export function NativeSelect({
       )}
       {errorText && (
         <span
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="native-select-error"
           id={errorId}
           /* Described, not live: a live error can be read twice, so the app moves focus on submit. */

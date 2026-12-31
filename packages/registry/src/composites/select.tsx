@@ -113,9 +113,9 @@ export interface SelectBaseProps extends Omit<
   readOnly?: boolean;
   /** The text the field shows while nothing is chosen. */
   placeholder?: string;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error. */
   required?: boolean;
@@ -613,7 +613,7 @@ export function Select({
       {field}
       {description && (
         <span
-          /* The hint under the field. */
+          /* The description under the field. */
           data-slot="select-description"
           id={descriptionId}
           className={cn(
@@ -626,7 +626,7 @@ export function Select({
       )}
       {shownError && (
         <span
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="select-error"
           id={errorId}
           /* Described, not live: a live error can be read twice, so focus moves here on submit. */

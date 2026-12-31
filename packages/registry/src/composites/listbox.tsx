@@ -92,9 +92,9 @@ export interface ListboxBaseProps extends Omit<
 > {
   /** The options, in order. Put an option group in the array to list its options under a heading. */
   options: readonly (SelectOption | SelectOptionGroup)[];
-  /** A hint under the list. Screen readers read it with the list, through `aria-describedby`. */
+  /** A description under the list. Screen readers read it with the list, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the list. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the list. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits each chosen value with a form under this name, through hidden inputs. */
   name?: string;
@@ -326,7 +326,7 @@ export function Listbox(props: ListboxProps) {
       {description && (
         <span
           id={descriptionId}
-          /* The hint under the list. */
+          /* The description under the list. */
           data-slot="listbox-description"
           className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
@@ -336,7 +336,7 @@ export function Listbox(props: ListboxProps) {
       {errorText && (
         <span
           id={errorId}
-          /* The error message under the hint. */
+          /* The error message under the description. */
           data-slot="listbox-error"
           className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >

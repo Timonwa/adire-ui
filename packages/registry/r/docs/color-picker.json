@@ -40,13 +40,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the fields"
+          "description": "A description under the fields"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -128,7 +128,7 @@
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "A hint and an error under the fields.",
+      "description": "A description and an error under the fields.",
       "code": "<ColorPicker\n  label=\"Thread color\"\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
     },
     {

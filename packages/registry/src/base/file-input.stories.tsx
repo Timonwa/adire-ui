@@ -27,8 +27,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     accept: {
       control: "text",
       description: "The kinds of file the picker offers",
@@ -84,7 +90,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** A hint under the field that says which files to choose. */
+/** A description under the field that says which files to choose. */
 export const WithDescription: Story = {
   args: { accept: "image/*", description: "A JPG or PNG, up to 5 MB." },
 };

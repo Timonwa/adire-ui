@@ -78,13 +78,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the boxes"
+          "description": "A description under the boxes"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "size",
@@ -180,7 +180,7 @@
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A hint under the boxes, such as where the code was sent.",
+      "description": "A description under the boxes, such as where the code was sent.",
       "code": "<CodeInput\n  label=\"Verification code\"\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
     },
     {
