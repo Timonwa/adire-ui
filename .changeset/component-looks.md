@@ -45,3 +45,5 @@ CommandMenu has a footer with the keys that move, choose and close, hidden on to
 ContextMenu opens at the pointer inside a parent that's scaled or transformed, where it used to open somewhere else, often off the screen.
 
 Every component with a `radius` takes `none` to `3xl`. Popover, Modal, AlertDialog and Drawer gain `xs` and `3xl`, Menu, ContextMenu and Menubar gain `xs`, `2xl` and `3xl`, and PhotoGrid gains `3xl`. `full` stays with the components a pill or a circle suits. `BOX_RADII` in `@/lib/utils/scales` lists the steps for a component of your own.
+
+A disabled CodeInput tells screen readers that its whole group is unavailable, not only each box.

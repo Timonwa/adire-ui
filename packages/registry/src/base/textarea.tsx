@@ -157,7 +157,6 @@ export function Textarea({
   /* `error={true}` marks the control invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
   const countId = `${fieldId}-count`;
-  const hasHelper = Boolean(errorText || description);
   const ref = useRef<HTMLTextAreaElement>(null);
   const mergedRef = useMergedRefs(ref, callerRef);
   const [typedLength, setLength] = useState(

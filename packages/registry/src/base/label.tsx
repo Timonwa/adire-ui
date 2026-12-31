@@ -28,11 +28,12 @@ export function Label({
   hint,
   hintId,
   htmlFor,
-  id = htmlFor && `${htmlFor}-label`,
+  id,
   className,
   children,
   ...props
 }: LabelProps) {
+  const controlLabelId = htmlFor ? `${htmlFor}-label` : undefined;
   /* The hint sits OUTSIDE the <label>: anything inside it joins the control's
 	   accessible name, which would read "Display name Optional" — or change on
 	   every keystroke for a character count. Reference hintId with
@@ -50,7 +51,7 @@ export function Label({
         /* The caption, tied to its control by `htmlFor`. It takes `className`. */
         data-slot="label"
         /* Named after its control, so the list a Select or Combobox opens can take its name from here. */
-        id={id}
+        id={id ?? controlLabelId}
         htmlFor={htmlFor}
         className={cn(LABEL_TEXT, className)}
         {...props}

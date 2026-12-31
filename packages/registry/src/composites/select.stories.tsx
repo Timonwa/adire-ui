@@ -429,9 +429,9 @@ export const NamesItByASeparateLabel: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "First dye" }),
     ).toBeVisible();
-    await expect(
-      await canvas.findByRole("listbox", { name: "First dye" }),
-    ).toBeVisible();
+    const list = await canvas.findByRole("listbox", { name: "First dye" });
+    /* Waited for, since the list fades in. */
+    await waitFor(() => expect(list).toBeVisible());
   },
 };
 

@@ -212,17 +212,19 @@ export function ThemeModeToggle({
   /* What the button's live region says; empty until a press, so nothing reads on load. */
   const [announcement, setAnnouncement] = useState("");
   const provided = useOptionalThemeMode();
-  if (!(ownMode && onOwnModeChange) && !provided) {
+  /* A stored "system" that isn't on offer shows what it resolved to, so the control
+     matches the screen; the first press moves on from there. */
+  const providedMode =
+    provided && !modes.includes(provided.mode)
+      ? provided.resolvedMode
+      : provided?.mode;
+  const mode = ownMode ?? providedMode;
+  const onModeChange = onOwnModeChange ?? provided?.setMode;
+  if (!mode || !onModeChange) {
     throw new Error(
       "ThemeModeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.",
     );
   }
-  /* A stored "system" that isn't on offer shows what it resolved to, so the control
-     matches the screen; the first press moves on from there. */
-  const mode =
-    ownMode ??
-    (modes.includes(provided!.mode) ? provided!.mode : provided!.resolvedMode);
-  const onModeChange = onOwnModeChange ?? provided!.setMode;
 
   if (variant === "menu") {
     const current = getNodeText(text[mode]);

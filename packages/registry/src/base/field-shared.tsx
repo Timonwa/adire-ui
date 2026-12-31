@@ -10,6 +10,11 @@ export interface FieldMessageSlots {
   error: { "data-slot": string };
 }
 
+/** The values of `as`: the element each line under a field renders as. */
+export const FIELD_MESSAGE_ELEMENTS = ["span", "div"] as const;
+/** A value of `as`: `span`, or `div` for a line that may hold a list or paragraphs. */
+export type FieldMessageElement = (typeof FIELD_MESSAGE_ELEMENTS)[number];
+
 /** FieldMessages' props. */
 export interface FieldMessagesProps {
   /** The field's size, which sets the lines' text size. */
@@ -30,7 +35,7 @@ export interface FieldMessagesProps {
    * The element each line renders as. Use `div` where a description may hold a list or paragraphs.
    * @default "span"
    */
-  as?: "span" | "div";
+  as?: FieldMessageElement;
 }
 
 /**

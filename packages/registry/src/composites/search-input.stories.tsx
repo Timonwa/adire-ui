@@ -206,7 +206,8 @@ export const NamesLeaveOutTheHint: Story = {
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole("searchbox");
     await expect(field).toHaveAccessibleName("Search");
-    await expect(field).toHaveAccessibleDescription("Optional");
+    /* The search icon is part of the description and reads as nothing, which leaves a space. */
+    await expect(field).toHaveAccessibleDescription(/^\s*Optional\s*$/);
   },
 };
 
@@ -237,7 +238,7 @@ export const NamesReadTheDescription: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("searchbox", { name: "Search" }),
-    ).toHaveAccessibleDescription("Search by pattern, dyer or color.");
+    ).toHaveAccessibleDescription(/^\s*Search by pattern, dyer or color\.\s*$/);
   },
 };
 

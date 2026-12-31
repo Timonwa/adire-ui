@@ -256,6 +256,7 @@ export function CodeInput({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={describedBy}
+      aria-disabled={disabled || undefined}
       /* The group holding the label, the boxes and the lines under them. It takes `className`. */
       data-slot="code-input"
       className={cn("flex flex-col", className)}

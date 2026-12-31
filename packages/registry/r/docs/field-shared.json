@@ -58,7 +58,7 @@
         },
         {
           "name": "as",
-          "type": "\"span\" | \"div\"",
+          "type": "FieldMessageElement",
           "values": [
             "span",
             "div"
