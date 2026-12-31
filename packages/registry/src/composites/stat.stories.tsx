@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { STAT_TRENDS, Stat } from "@/ui/composites/stat";
-import { SIZES } from "@/lib/utils/scales";
+import { STAT_TRENDS, STAT_VARIANTS, Stat } from "@/ui/composites/stat";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+
+const STAT_RADII = RADIUS_STEPS.filter((radius) => radius !== "full");
 
 const meta = {
   title: "Composites/Display/Stat",
@@ -25,6 +27,16 @@ const meta = {
     },
     description: { control: "text", description: "A line after the change" },
     icon: { control: false, description: "An icon beside the label" },
+    variant: {
+      control: "inline-radio",
+      options: [...STAT_VARIANTS],
+      description: "The figure alone, or in a card",
+    },
+    radius: {
+      control: "select",
+      options: [...STAT_RADII],
+      description: "The card's corners, on `outline` and `raised`",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -41,6 +53,18 @@ type Story = StoryObj<typeof meta>;
 /** A figure and what it counts. */
 export const Default: Story = {};
 
+/** Each look: the figure alone, or in a card with a border, or a border and a shadow. */
+export const Variants: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "16rem" }}>
+      {STAT_VARIANTS.map((variant) => (
+        <Stat {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
 /** Each size sets the figure and the text around it together. */
 export const Sizes: Story = {
   args: { change: "12%", trend: "up", description: "since last month" },
@@ -51,6 +75,37 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+};
+
+/** The corners of the card, so they show on `outline` and `raised`. */
+export const Radii: Story = {
+  args: { variant: "outline" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "16rem" }}>
+      {STAT_RADII.map((radius) => (
+        <Stat {...args} key={radius} radius={radius} label={radius} />
+      ))}
+    </div>
+  ),
+};
+
+/** An icon beside the label. */
+export const WithIcon: Story = {
+  args: {
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0" />
+      </svg>
+    ),
+  },
 };
 
 /** How it changed, which way and over what time. */

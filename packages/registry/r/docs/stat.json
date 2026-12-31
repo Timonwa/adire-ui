@@ -55,6 +55,18 @@
           "description": "An icon beside the label"
         },
         {
+          "name": "variant",
+          "type": "StatVariant",
+          "values": [
+            "plain",
+            "outline",
+            "raised"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "The figure alone, or in a card"
+        },
+        {
           "name": "size",
           "type": "StatSize",
           "values": [
@@ -71,6 +83,23 @@
           "description": "The value's size, with the rest scaled to it"
         },
         {
+          "name": "radius",
+          "type": "StatRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The card's corners, on `outline` and `raised`"
+        },
+        {
           "name": "labels",
           "type": "Partial<StatLabels>",
           "required": false,
@@ -82,7 +111,7 @@
       ]
     }
   ],
-  "setup": "import { Stat } from \"@/ui/composites/stat\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { STAT_VARIANTS, Stat } from \"@/ui/composites/stat\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst STAT_RADII = RADIUS_STEPS.filter((radius) => radius !== \"full\");",
   "stories": [
     {
       "name": "Default",
@@ -91,10 +120,28 @@
       "code": "<Stat label=\"Cloths sold\" value=\"1,284\" />"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: the figure alone, or in a card with a border, or a border and a shadow.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"16rem\" }}>\n  {STAT_VARIANTS.map((variant) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+    },
+    {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the figure and the text around it together.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of the card, so they show on `outline` and `raised`.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"16rem\" }}>\n  {STAT_RADII.map((radius) => (\n    <Stat\n      value=\"1,284\"\n      variant=\"outline\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithIcon",
+      "kind": "example",
+      "description": "An icon beside the label.",
+      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithAChange",

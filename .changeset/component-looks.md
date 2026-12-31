@@ -14,4 +14,6 @@ Avatar's `tone` is `auto`, `primary`, `secondary` or `neutral`. `auto`, the defa
 
 Tabs, TabsNav, Breadcrumbs, SegmentedControl, ToggleGroup, ThemeModeToggle and Rating have no `tone`. Slider and RangeSlider take `primary`, `secondary` or `neutral`, and Stepper takes `primary` or `success`.
 
-Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warning: 0.8, danger: 0.95 }`, to take it from green to amber and then red as it fills, and `tone` and `thresholdTones` to use your own tones in their place. A warning fill is now amber rather than brown, in Meter, ProgressBar, ProgressCircle, List and Timeline.
+Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warning: 0.8, danger: 0.95 }`, to take it from green to amber and then red as it fills, and `tone` and `thresholdTones` to use your own tones in their place. A warning fill is now amber rather than brown, in Meter, ProgressBar, ProgressCircle, List and Timeline, and so are the stars in Rating.
+
+Stat takes `variant`: `plain`, as before, or `outline` or `raised`, which put the figure in a card that matches Card, with `radius` for its corners.

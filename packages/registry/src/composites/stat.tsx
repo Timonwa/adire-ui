@@ -1,7 +1,20 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import type { Size } from "@/lib/utils/scales";
-import { FIELD_HELPER_CLASSES, TITLE_TEXT } from "@/lib/utils/scales";
+import type { Radius, Size } from "@/lib/utils/scales";
+import {
+  ELEVATION_CLASSES,
+  FIELD_HELPER_CLASSES,
+  RADIUS_CLASSES,
+  SURFACE_TONE_CLASSES,
+  TITLE_TEXT,
+} from "@/lib/utils/scales";
+
+/** The values of `variant`: the figure alone, or in a card with a border, or a border and a shadow. */
+export const STAT_VARIANTS = ["plain", "outline", "raised"] as const;
+/** A value of `variant`: `plain`, `outline` or `raised`. */
+export type StatVariant = (typeof STAT_VARIANTS)[number];
+/** A value of `radius`: the card's corners, without `full`, which would cut into the text. */
+export type StatRadius = Exclude<Radius, "full">;
 
 /** The values of `trend`: which way the figure moved. */
 export const STAT_TRENDS = ["up", "down", "flat"] as const;
@@ -52,6 +65,24 @@ const SIZES: Record<
   },
 };
 
+/* Card's own looks, so a figure in a card matches the cards beside it. */
+const VARIANTS: Record<StatVariant, string> = {
+  plain: "text-text",
+  outline: SURFACE_TONE_CLASSES.outline.neutral,
+  raised: cn(SURFACE_TONE_CLASSES.outline.neutral, ELEVATION_CLASSES[3]),
+};
+
+/* Card's padding at each size. */
+const PADDING: Record<StatSize, string> = {
+  xs: "p-2",
+  sm: "p-3",
+  md: "p-4",
+  lg: "p-5",
+  xl: "p-6",
+  "2xl": "p-8",
+  "3xl": "p-10",
+};
+
 /* A rise reads as good and a fall as bad, unless `inverted` swaps them. */
 const TREND_COLORS = {
   good: "text-success-text",
@@ -84,8 +115,12 @@ export interface StatProps extends Omit<ComponentProps<"dl">, "children"> {
   description?: ReactNode;
   /** An icon beside the label. Give it `aria-hidden`, since the label names the figure. */
   icon?: ReactNode;
-  /** Sets the value's size, with the label and the change scaled to it. */
+  /** The look: the figure alone, or in a card that matches Card's `outline` or `raised`. */
+  variant?: StatVariant;
+  /** Sets the value's size, with the label, the change and the card's padding scaled to it. */
   size?: StatSize;
+  /** The corners of the card, so they show on `outline` and `raised`. */
+  radius?: StatRadius;
   /** The words read before the change, merged over `DEFAULT_STAT_LABELS`. */
   labels?: Partial<StatLabels>;
 }
@@ -103,7 +138,9 @@ export function Stat({
   inverted = false,
   description,
   icon,
+  variant = "plain",
   size = "md",
+  radius = "lg",
   labels,
   className,
   ...props
@@ -122,7 +159,12 @@ export function Stat({
     <dl
       /* The figure with its label and change. It takes `className`. */
       data-slot="stat"
-      className={cn("flex flex-col gap-1", className)}
+      className={cn(
+        "flex flex-col gap-1",
+        VARIANTS[variant],
+        variant !== "plain" && [PADDING[size], RADIUS_CLASSES[radius]],
+        className,
+      )}
       {...props}
     >
       <dt
