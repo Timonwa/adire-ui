@@ -41,7 +41,7 @@
     "@changesets/cli": "^3.2.0",
     "@floating-ui/dom": "catalog:",
     "@guidepup/guidepup": "^0.41.1",
-    "@guidepup/virtual-screen-reader": "^0.34.0",
+    "@guidepup/virtual-screen-reader": "^0.33.0",
     "@storybook/addon-a11y": "^10.6.11",
     "@storybook/addon-docs": "^10.6.11",
     "@storybook/addon-vitest": "^10.6.11",

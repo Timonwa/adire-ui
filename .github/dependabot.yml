@@ -10,6 +10,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # From 0.34 it reads closed menus, lists and tips, which a real screen reader skips.
+      # Upgrade by hand once the screen-reader tests pass on it unchanged.
+      - dependency-name: "@guidepup/virtual-screen-reader"
     groups:
       npm:
         patterns: ["*"]
