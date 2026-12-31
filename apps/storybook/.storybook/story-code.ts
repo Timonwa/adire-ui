@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { exampleWithSetup } from "../../../packages/registry/scripts/example-code.mjs";
 
@@ -31,6 +32,8 @@ export function storyCode(): Plugin {
       if (!item) return;
       const path = docsPath(item);
       if (!existsSync(path)) return;
+      /* A rebuild rewrites the code without touching the story, which would keep the old one. */
+      this.addWatchFile(fileURLToPath(path));
       const docs = JSON.parse(readFileSync(path, "utf8")) as StoryDocs;
       const lines = await Promise.all(
         (docs.stories ?? []).map(async ({ name, code }) =>

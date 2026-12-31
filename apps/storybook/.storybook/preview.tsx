@@ -141,7 +141,7 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
-    docs: { source: { transform: showAppCode } },
+    docs: { codePanel: true, source: { transform: showAppCode } },
     /* Accessibility violations fail the test run. WCAG 2.2 is listed in full because
        axe runs `target-size` only when `wcag22aa` is asked for. */
     a11y: {
