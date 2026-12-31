@@ -21,7 +21,7 @@ export function WidthPicker({
       hideOptionLabels
       name={name}
       size="xs"
-      tone="neutral"
+      className="[&_:checked+label]:text-heading"
       value={value}
       onValueChange={(next) => {
         if (isPreviewWidth(next)) onValueChange(next);

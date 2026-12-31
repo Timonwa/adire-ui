@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/search-input.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithValue, Loading, WithError } = composeStories(stories);
+const { Default, WithValue, Loading, WithError, WithHint } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,7 +30,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads the label, then the field as a searchbox, with no clear button while empty", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "Search",
-    "searchbox, Search, placeholder Search…",
+    "searchbox, Search",
   ]);
 });
 
@@ -44,7 +45,7 @@ it("reads the clear button once there is text, and leaves the magnifier silent",
 it("reads the field and the clear button as busy while results load", async () => {
   await expect(readStory(<Loading />)).resolves.toEqual([
     "Search",
-    "searchbox, Search, jazz, busy",
+    "searchbox, Search, oniko, busy",
     "button, Clear search, busy, disabled",
   ]);
 });
@@ -56,4 +57,10 @@ it("reads the error with the field, never as an alert", async () => {
   );
   /* The error is part of the description, never a live alert of its own (#142). */
   await expect(phrases).not.toContain("alert");
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "searchbox, Search, Optional",
+  );
 });

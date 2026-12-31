@@ -4,8 +4,13 @@ import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { isRightToLeft } from "@/lib/utils/dom";
-import { FOCUS_RING, TEXT_CLASSES } from "@/lib/utils/scales";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
+import {
+  INNER_RADIUS_CLASSES,
+  RADIUS_CLASSES,
+  TEXT_CLASSES,
+} from "@/lib/utils/scales";
+import { Button } from "@/ui/base/button";
 import {
   MenuList,
   type MenuItem,
@@ -15,7 +20,7 @@ import {
 
 /** A value of `size`: the bar's and the menus' padding and text, from `xs` to `3xl`. */
 export type MenubarSize = MenuSize;
-/** A value of `radius`: the menus' corners. */
+/** A value of `radius`: the corners of the bar and its menus. */
 export type MenubarRadius = MenuRadius;
 
 /** One menu in the bar: its name in the bar and its items. */
@@ -30,16 +35,6 @@ export interface MenubarMenu {
   disabled?: boolean;
 }
 
-const BAR_ITEM: Record<MenubarSize, string> = {
-  xs: "px-2 py-1",
-  sm: "px-2.5 py-1",
-  md: "px-3 py-1.5",
-  lg: "px-3.5 py-2",
-  xl: "px-4 py-2.5",
-  "2xl": "px-5 py-3",
-  "3xl": "px-6 py-3.5",
-};
-
 /** Menubar's props, plus every `<div>` attribute. */
 export interface MenubarProps extends Omit<
   ComponentProps<"div">,
@@ -53,7 +48,7 @@ export interface MenubarProps extends Omit<
   onSelect?: (item: MenuItem) => void;
   /** Sets the bar's and the menus' padding and text together. */
   size?: MenubarSize;
-  /** Rounds the menus' corners. */
+  /** Sets the corners of the bar and its menus together. */
   radius?: MenubarRadius;
 }
 
@@ -93,54 +88,30 @@ export function Menubar({
     onDismiss: () => setOpenIndex(null),
   });
 
-  /* The next menu that can open, wrapping along the bar. */
-  const neighbor = (from: number, direction: 1 | -1) => {
-    for (let step = 1; step <= menus.length; step++) {
-      const index = (from + direction * step + menus.length) % menus.length;
-      if (!menus[index]?.disabled) return index;
-    }
-    return from;
-  };
-
   const focusBarItem = (index: number) => {
     setCurrent(index);
     barItems.current[index]?.focus();
   };
 
-  /* Moves along the bar; with a menu open, the next one opens in its place. */
-  const moveAlong = (direction: 1 | -1, keepOpen: boolean) => {
-    const next = neighbor(current, direction);
-    focusBarItem(next);
-    if (keepOpen) setOpenIndex(next);
-  };
-
-  const directionOf = (event: KeyboardEvent<HTMLElement>) => {
-    const rtl = isRightToLeft(event.currentTarget);
-    if (event.key === "ArrowRight") return rtl ? -1 : 1;
-    if (event.key === "ArrowLeft") return rtl ? 1 : -1;
-    return 0;
-  };
+  /* The menu a key moves to along the bar, passing over the ones that can't open. */
+  const getBarIndex = (event: KeyboardEvent<HTMLElement>) =>
+    getArrowKeyIndex(event, {
+      from: current,
+      count: menus.length,
+      isDisabled: (at) => Boolean(menus[at]?.disabled),
+    });
 
   const onBarKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const direction = directionOf(event);
-    if (direction !== 0) {
+    const next = getBarIndex(event);
+    if (next !== null) {
       event.preventDefault();
-      /* An open menu holds focus, so the bar's own arrows only ever move with every menu closed. */
-      moveAlong(direction, false);
+      focusBarItem(next);
       return;
     }
     switch (event.key) {
-      case "Home":
-        event.preventDefault();
-        focusBarItem(neighbor(-1, 1));
-        break;
-      case "End":
-        event.preventDefault();
-        focusBarItem(neighbor(menus.length, -1));
-        break;
       case "ArrowDown":
       case "Enter":
       case " ":
@@ -152,10 +123,11 @@ export function Menubar({
 
   /* An arrow a menu didn't use: the left and right arrows on a leaf move to the next menu. */
   const onMenuKey = (event: KeyboardEvent<HTMLElement>) => {
-    const direction = directionOf(event);
-    if (direction === 0) return;
+    const next = getBarIndex(event);
+    if (next === null) return;
     event.preventDefault();
-    moveAlong(direction, true);
+    focusBarItem(next);
+    setOpenIndex(next);
   };
 
   return (
@@ -167,7 +139,8 @@ export function Menubar({
         /* The bar holding the menus' names. It takes `className`. */
         data-slot="menubar"
         className={cn(
-          "inline-flex items-center gap-0.5 rounded-md border border-border bg-surface p-0.5",
+          "inline-flex items-center gap-0.5 border border-border bg-surface p-0.5",
+          RADIUS_CLASSES[radius],
           TEXT_CLASSES[size],
           className,
         )}
@@ -175,25 +148,28 @@ export function Menubar({
         {menus.map((menu, index) => {
           const isOpen = openIndex === index;
           return (
-            <button
+            <Button
               key={menu.id}
+              variant="ghost"
+              tone="neutral"
+              size={size}
               ref={(node) => {
                 barItems.current[index] = node;
               }}
-              type="button"
               role="menuitem"
               /* One menu's name in the bar, which opens it. */
               data-slot="menubar-trigger"
               aria-haspopup="menu"
               aria-expanded={isOpen}
               aria-controls={`${id}-menu-${index}`}
-              aria-disabled={menu.disabled || undefined}
+              /* Still reached with the arrows, so a reader learns the menu is there. */
+              disabled={menu.disabled}
+              focusableWhenDisabled
               /* Roving tabindex: one stop for the bar, arrows along it. */
               tabIndex={index === current ? 0 : -1}
               onKeyDown={(event) => onBarKeyDown(event, index)}
               onFocus={() => setCurrent(index)}
               onClick={() => {
-                if (menu.disabled) return;
                 setCurrent(index);
                 setOpenIndex(isOpen ? null : index);
               }}
@@ -205,14 +181,12 @@ export function Menubar({
                 }
               }}
               className={cn(
-                "rounded-sm font-medium text-nav-item transition-colors duration-fast hover:bg-neutral-soft hover:text-nav-item-hover aria-expanded:bg-neutral-soft aria-expanded:text-text",
-                "aria-disabled:cursor-not-allowed aria-disabled:text-subtle aria-disabled:hover:bg-transparent",
-                FOCUS_RING,
-                BAR_ITEM[size],
+                "aria-expanded:bg-neutral-soft-hover aria-expanded:text-text",
+                INNER_RADIUS_CLASSES[radius],
               )}
             >
               {menu.label}
-            </button>
+            </Button>
           );
         })}
       </div>

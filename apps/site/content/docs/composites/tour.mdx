@@ -15,12 +15,8 @@ export default function EditorTour() {
     <div className="grid justify-items-start gap-6">
       <Button onClick={() => setOpen(true)}>Take the tour</Button>
       <div className="flex gap-4">
-        <Button id="demo-new" variant="outline" tone="neutral">
-          New pattern
-        </Button>
-        <Button id="demo-share" variant="outline" tone="neutral">
-          Share
-        </Button>
+        <Button id="demo-new">New pattern</Button>
+        <Button id="demo-share">Share</Button>
       </div>
       <Tour
         open={open}

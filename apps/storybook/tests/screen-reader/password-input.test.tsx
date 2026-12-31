@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/password-input.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescription, WithError, Loading, Disabled } =
+const { Default, WithDescription, WithError, Loading, Disabled, WithHint } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -65,5 +65,11 @@ it("reads the field and the toggle as busy while loading, the toggle still there
 it("reads the toggle as unavailable when the field is disabled", async () => {
   await expect(readStory(<Disabled />)).resolves.toContain(
     "button, Show password, disabled, not pressed",
+  );
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "Password, Optional",
   );
 });

@@ -7,12 +7,7 @@ description: "Stands in for content that isn't there, such as an empty list or a
 import { EmptyState } from "@/ui/composites/empty-state";
 
 export default function NoPatterns() {
-  return (
-    <EmptyState
-      title="No patterns yet"
-      description="Patterns you save will show here."
-    />
-  );
+  return <EmptyState />;
 }
 ```
 
@@ -28,18 +23,11 @@ Import EmptyState from your `ui` folder, the one [adire-ui.json](/docs/cli/adire
 import { EmptyState } from "@/ui/composites/empty-state";
 ```
 
-Render it where the content would be, and say what's missing:
+Render it where the content would be:
 
 ```tsx
 {
-  patterns.length === 0 ? (
-    <EmptyState
-      title="No patterns yet"
-      description="Patterns you save will show here."
-    />
-  ) : (
-    <PatternList patterns={patterns} />
-  );
+  patterns.length === 0 ? <EmptyState /> : <PatternList patterns={patterns} />;
 }
 ```
 
@@ -53,6 +41,23 @@ Use EmptyState for a region that loaded with nothing in it, such as a new accoun
 - **[LoadingState](/docs/composites/loading-state)** stands in for content still on its way.
 
 ## Examples
+
+### Say what's missing
+
+`title` and `description` replace the default words. Say what isn't there and how it gets there:
+
+```tsx preview
+import { EmptyState } from "@/ui/composites/empty-state";
+
+export default function SayWhat() {
+  return (
+    <EmptyState
+      title="No patterns yet"
+      description="Patterns you save will show here."
+    />
+  );
+}
+```
 
 ### Add an action
 

@@ -3,7 +3,7 @@
 import { createContext, use, useEffect, useRef } from "react";
 import type { ComponentProps, FocusEvent, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { GAP_CLASSES, type Gap } from "@/lib/utils/scales";
 
@@ -106,24 +106,17 @@ export function Toolbar({
     onKeyDown?.(event);
     if (event.defaultPrevented || !(event.target instanceof HTMLElement))
       return;
-    const rtl = isRightToLeft(event.currentTarget);
-    const keys = vertical
-      ? { prev: "ArrowUp", next: "ArrowDown" }
-      : rtl
-        ? { prev: "ArrowRight", next: "ArrowLeft" }
-        : { prev: "ArrowLeft", next: "ArrowRight" };
-    if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
     if (isTextField(event.target)) return;
     const all = controls();
     const from = all.indexOf(event.target);
     if (from === -1) return;
+    const index = getArrowKeyIndex(event, {
+      from,
+      count: all.length,
+      orientation,
+    });
+    if (index === null) return;
     event.preventDefault();
-    let index: number;
-    if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = all.length - 1;
-    /* Wraps, as the toolbar pattern allows. */
-    else if (event.key === keys.next) index = (from + 1) % all.length;
-    else index = (from - 1 + all.length) % all.length;
     all[index]?.focus();
   };
 

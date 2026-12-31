@@ -4,27 +4,11 @@ description: "One frame holding an input and the parts that belong to it, such a
 ---
 
 ```tsx preview
-import { InputGroup, InputGroupSelect } from "@/ui/composites/input-group";
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
 
 export default function PriceField() {
   return (
-    <InputGroup
-      label="Price"
-      placeholder="0.00"
-      inputMode="decimal"
-      name="price"
-      end={
-        <InputGroupSelect
-          aria-label="Currency"
-          name="currency"
-          options={[
-            { value: "USD", label: "USD" },
-            { value: "NGN", label: "NGN" },
-          ]}
-          defaultValue="NGN"
-        />
-      }
-    />
+    <InputGroup label="Price" start={<InputGroupText>₦</InputGroupText>} />
   );
 }
 ```
@@ -35,24 +19,16 @@ export default function PriceField() {
 
 ## Usage
 
-Import InputGroup and the parts you need from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import InputGroup and the part you need, such as InputGroupText, from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import {
-  InputGroup,
-  InputGroupSelect,
-  InputGroupText,
-} from "@/ui/composites/input-group";
+import { InputGroup, InputGroupText } from "@/ui/composites/input-group";
 ```
 
 Pass the label as `label`, and what sits before or after the input as `start` or `end`:
 
 ```tsx
-<InputGroup
-  label="Price"
-  name="price"
-  start={<InputGroupText>₦</InputGroupText>}
-/>
+<InputGroup label="Price" start={<InputGroupText>₦</InputGroupText>} />
 ```
 
 InputGroup renders a frame that draws the border and the focus ring, with a native `<input>` inside it. Every `<input>` prop you pass, such as `name`, `placeholder` and `inputMode`, reaches the input. `start` and `end` each sit in their own box inside the frame, divided from the input by a rule, and a Button or a select in one stretches to the frame's height.
@@ -78,7 +54,7 @@ export default function ShopAddress() {
   return (
     <InputGroup
       label="Shop address"
-      placeholder="ada-dye-works"
+      placeholder="adeola-dye-works"
       name="shop"
       start={<InputGroupText>https://</InputGroupText>}
       end={<InputGroupText>.example.com</InputGroupText>}

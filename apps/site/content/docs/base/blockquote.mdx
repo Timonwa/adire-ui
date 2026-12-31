@@ -8,7 +8,7 @@ import { Blockquote } from "@/ui/base/blockquote";
 
 export default function DyerQuote() {
   return (
-    <Blockquote attribution="Ada Lovelace, dyer at the night market">
+    <Blockquote>
       Every cloth carries the hand of the dyer who made it.
     </Blockquote>
   );
@@ -53,7 +53,7 @@ import { Blockquote } from "@/ui/base/blockquote";
 
 export default function Attributed() {
   return (
-    <Blockquote attribution="Grace Hopper, buyer">
+    <Blockquote attribution="Gbemi Haruna, buyer">
       The best indigo I've found in any market.
     </Blockquote>
   );
@@ -63,29 +63,9 @@ export default function Attributed() {
 When the quote comes from a page online, also pass its URL in the native `cite` attribute. Browsers don't show it, but it records the source for tools that read the page:
 
 ```tsx
-<Blockquote cite="https://example.com/reviews/42" attribution="Grace Hopper">
+<Blockquote cite="https://example.com/reviews/42" attribution="Gbemi Haruna">
   The best indigo I've found in any market.
 </Blockquote>
-```
-
-### Choose a tone
-
-`tone` sets the color of the line at the quote's start: `neutral`, the default, `primary` or `secondary`:
-
-```tsx preview
-import { Blockquote } from "@/ui/base/blockquote";
-
-export default function Tones() {
-  return (
-    <div className="grid gap-4">
-      <Blockquote tone="neutral">Dyed by hand, rinsed in the river.</Blockquote>
-      <Blockquote tone="primary">Dyed by hand, rinsed in the river.</Blockquote>
-      <Blockquote tone="secondary">
-        Dyed by hand, rinsed in the river.
-      </Blockquote>
-    </div>
-  );
-}
 ```
 
 ### Lay it out right to left

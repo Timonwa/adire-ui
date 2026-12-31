@@ -16,7 +16,7 @@ In Adire UI, every story is also a test. The `storybook` Vitest project renders 
 - **Put it beside its component, named after it:** `alert-dialog.tsx` and `alert-dialog.stories.tsx`. `packages/registry/tests/stories.test.ts` fails when a component has no story file. `-shared.tsx` files are tested through the components that use them. `theme-mode-script.tsx` and `theme-mode-provider.tsx` render nothing of their own, so each has a `.test.ts` instead.
 - **Import from Storybook 10's packages:** `Meta`, `StoryObj` and `composeStories` from `@storybook/react-vite`, and `expect`, `fn`, `userEvent`, `waitFor`, `within`, `fireEvent` and `spyOn` from `storybook/test`. The older `@storybook/react` and `@storybook/test` packages aren't installed.
 - **Type the meta with `satisfies`:** write `const meta = { … } satisfies Meta<typeof AlertDialog>;`, then `export default meta;` and `type Story = StoryObj<typeof meta>;`. Type each story `: Story`. `satisfies` checks the args against the component's props, and `StoryObj<typeof meta>` knows which args the meta already sets. `stories.test.ts` checks all four.
-- **Put what every story shares on the meta:** `title`, `component`, the shared `args` and `argTypes`, and a shared `render` when the component needs state. Each story then holds only what differs.
+- **Put on the meta only what `Default` needs:** `title`, `component`, `argTypes`, the required `args` and the `fn()` spies. An arg on the meta reaches `Default`, so an extra one goes in a variation, such as `WithDescription`, and a later story that needs it spreads that variation's args (`args: { ...WithDescription.args }`). Never repeat a prop's default: the controls table shows it from the code.
 - **Give every public prop a control in `argTypes`:** `text`, `boolean`, `number`, `select` or `inline-radio`. A prop with a fixed set of values spreads the exported constant into `options` (`options: [...ALERT_DIALOG_WIDTHS]`), so the control lists every value the type allows. A prop no control can drive, such as `open` on a controlled overlay or a callback, is `control: false`. Give each entry a `description` saying what the prop does, because the MCP server's docs show it (AGENTS.md, Code).
 - **Add a `description` only when the prop's name and type don't say enough.** Write a short phrase ("How wide the panel may get"). It replaces the prop's JSDoc in the MCP server's docs (`r/docs/`), and `registry.test.ts` fails when it describes a prop that doesn't exist.
 - **Make every callback an `fn()` spy in `args`**, never `argTypes: { onClose: { action: "…" } }`. A spy shows in the Actions panel, and a play test can check whether it was called.
@@ -30,16 +30,28 @@ A new group needs the owner's agreement. Add it to `GROUPS` in `packages/registr
 
 ## Choose the stories and their order
 
-Write the stories in this order:
+A story is one component in one state, for a developer or designer to look at, change through the Controls panel and decide from. It isn't a documentation page: how an app uses the component, such as paging on a server, belongs on its docs page. Add a story only for a state worth opening directly, or for something Controls can't show.
 
-1. **`Default`:** the component as most screens use it. `stories.test.ts` fails when the first story isn't `Default`.
-2. **Variations:** one story for each prop value or state that looks or behaves differently. A ladder of sizes, tones, radii or widths is one story that renders every step (`Sizes`, `Tones`). Then states (`Disabled`, `Confirming`), optional parts (`WithBody`) and real configurations with real-length text.
-3. **Behavior stories:** each has a `play` function and sets no props, only `fn()` spies or the data the behavior needs, and carries `tags: ["behavior", "!autodocs"]`, which hides it from the sidebar and the docs page while the tests still run it. Name each for the one behavior it proves, such as `FocusStartsOnTheSafeAnswer` or `ClosingSyncsStateAndReturnsFocus`.
-4. **`RightToLeft`:** the last story, only for a component where something mirrors. See Check what mirrors.
+Every component's stories come in this order, using only the lines that apply to it:
 
-A story that sets a prop to show that prop is a variation, not a behavior story, even when it also has a `play` function, so it doesn't carry the tag.
+1. **`Default`:** the least code the component needs, with every control working. Pass what the component requires, and a `label` or other name where screen readers need one; nothing else, and plain children. `stories.test.ts` fails when the first story isn't `Default`, and `default-stories.test.ts` fails when it passes more, repeats a prop's default, or hides the component in a demo wrapper.
+2. **`Variants`:** how it looks.
+3. **`Tones`:** its color.
+4. **`Sizes`:** chosen each time an app uses it.
+5. **`Radii`:** after size, because the theme usually sets it.
+6. **How it starts:** `Preselected` with a value chosen, or `OpenAtFirst`.
+7. **Its other options**, such as `Elevations`, `Widths`, `Multiple`, `AsLink` or an optional part (`WithFooter`).
+8. **Its states, together, in this order:** required, error, loading, busy, empty, read-only, one part disabled, all of it disabled.
+9. **What it can do**, such as sorting or selecting rows, where Controls can't show it.
+10. **`CustomClasses`:** `className`, and any other class prop, in use. Change the component itself, with a short line of classes that does one or two things, such as a violet circle on a Radio: never only a panel around it, and never a whole redesign, since an app that wants one edits the file. Where the component's parts are inside, reach them with a selector on their `data-slot` (`**:data-[slot=stat-value]:text-5xl`). Write classes used twice in the story once, in a constant. It has to differ from the default at a glance, in light and dark. Use a gradient (violet to fuchsia) rather than a plain color, which reads as one more `tone`, and never show only what a prop or ordinary setup gives, such as a radius or a height. For a group that holds other components, such as ButtonGroup or CardGrid, style the group itself and leave what's inside alone. Style every part the reader sees together: a panel that opens takes the look along with its trigger. Keep the content the same as in `Default`.
 
-Don't write a variation story for these, because the passes or other pages already cover them:
+Build every story from the component's default look. Where that look draws no edge, such as `ghost` or `plain`, `Sizes` and `Radii` pass `variant="outline"`, because a size or a corner can't be seen without one.
+
+One story shows one option, with every value side by side and labeled. Fill a component that holds content with a real example, such as a whole card or a full message: the value's name alone makes a card look like a button. `Default` stays the least code. Every boolean that changes the look gets its own story, showing it off and on, and stays off in the others. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
+
+Use the same name for the same thing on every component. `stories.test.ts` checks the order of the names every component shares. A story to look at never has a `play` function, not even one that only checks: Storybook runs it in front of whoever opens the story, so the component would click, type or open by itself. `stories.test.ts` fails on one. Show the component as it starts, closed and with its first option chosen, and prove what it does in a hidden test.
+
+Don't write a story for these, because the passes or other pages already cover them:
 
 - **Dark mode or increased contrast:** the passes run every story in each, and the toolbar's Mode switch shows dark.
 - **A theme or a style:** every story renders in the default theme, the Compact pass covers the smallest density, and the Foundations Styles page compares the styles.
@@ -49,6 +61,22 @@ Don't write a variation story for these, because the passes or other pages alrea
 Name stories in whole words without repeating the kind: `Sizes` and `Small`, not `SmallSize`.
 
 Give every story a `/** … */` doc comment that says what it shows and, where it helps, when to use it. Storybook shows it as the story's description. A `//` comment isn't picked up, and `stories.test.ts` fails on a story without a doc comment.
+
+## Order the tests
+
+A story shows how the component looks. A test proves it works for everyone and keeps working after a change. Every check goes in a behavior story, after every story above: it has a `play` function, spreads the story it tests where it needs that one's props (`...WithDescription`), and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
+
+1. **Names:** a screen reader is told what each part is.
+2. **Actions:** pressing something does the right thing and tells the app. The app keeping the value itself, with `value` and `onValueChange`, is a test here, `ActionsLetTheAppKeepTheValue`, never a UI story, because it looks the same until it's used.
+3. **Keyboard:** everything works without a mouse.
+4. **Focus:** the reader can see where they are and never loses their place.
+5. **Announcements:** a change is read aloud.
+6. **States:** loading, busy, disabled and error behave properly.
+7. **Forms:** the value is sent, reset and required correctly.
+8. **Layout:** it holds up when space is tight.
+9. **`RightToLeft`:** always last, for a component where something mirrors. See Check what mirrors.
+
+`stories.test.ts` checks the order. Start each name with its group and say the one thing it proves, such as `KeyboardResizesAColumn` or `FocusStartsOnTheSafeAnswer`. Every story, tests included, is already checked by Axe in every pass, so don't write a test for contrast or for a mode.
 
 ## Remember that stories become example code
 
@@ -69,13 +97,14 @@ onClose={() => {
 }}
 ```
 
-An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the play test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `alert-dialog.stories.tsx`).
+An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the story starts closed and a hidden test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `alert-dialog.stories.tsx`).
 
 ## Write sample text and wrapper markup
 
-- **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” palette?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
-- **Use common sample names for people**, such as Ada Lovelace or Grace Hopper.
-- **Write labels in sentence case with the noun in the action:** "Delete palette", never "OK".
+- **Build examples from Adire UI's own components**, never plain HTML that one of them covers: `Button`, `Link`, `Input`, `List`, `DescriptionList`, `Image`, `Card`. A base story may import a composite. Plain elements stay for page structure such as headings, for an element standing in for a framework's own, and where the story is about the plain element (`ButtonClassesOnALabel` in `button.stories.tsx`).
+- **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” pattern?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
+- **Use African names for people**, from across the continent, such as Adeola Lawal, Gbemi Haruna, Amaka Eze or Dumisani Vilakazi. Never use a famous person's name.
+- **Write labels in sentence case with the noun in the action:** "Delete pattern", never "OK".
 - **Lay out wrapper markup with inline `style`** (`style={{ display: "grid", gap: "0.75rem" }}`) or Tailwind CSS classes. Take any color from a theme variable (`var(--color-accent-strong)`), never a raw value, so the story follows every mode and theme.
 
 ## Write play tests
@@ -83,14 +112,14 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 - **Start with `const canvas = within(canvasElement);`** and await every `expect` and `userEvent` call. An unawaited call can finish after the test passes.
 - **Find elements the way a person does:** by role and accessible name (`canvas.getByRole("button", { name: "Open dialog" })`), then by label or text. A query by role also checks that the role and name exist.
 - **Check what a person would notice:** a spy called or not, focus moved, text shown, a control disabled, or an element gone (`expect(canvas.queryByRole("dialog")).toBeNull()`).
-- **Wait for a change with `findBy…` or `waitFor`.** Use a fixed wait only to prove something stays, and wait past the component's own timer. Say so in a comment, as `BackdropIgnoresStrayClicks` in `drawer.stories.tsx` does.
+- **Wait for a change with `findBy…` or `waitFor`.** Use a fixed wait only to prove something stays, and wait past the component's own timer. Say so in a comment, as `StaysOpenWhenPressedOutside` in `drawer.stories.tsx` does.
 - **Give every interactive component a keyboard story:** reach it with `userEvent.tab()`, press the keys its pattern defines (Enter, Space, arrows, Escape), and check where focus lands, including where it returns on close.
 - **Check styles on computed values:** `getComputedStyle(element).borderTopLeftRadius` in `button.stories.tsx`, `.color` in `link.stories.tsx`. Compare against a sibling or a value that must differ, so the check can fail.
 - **Don't test a hover style with `userEvent.hover`.** A simulated hover never matches CSS `:hover`, so the test passes without proving anything. Check the class instead, as `tabs.stories.tsx` does.
-- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `ClosingSyncsStateAndReturnsFocus` in `alert-dialog.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
+- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `FocusReturnsWhenItCloses` in `alert-dialog.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
 - **To prove the page behind an overlay is inert**, click it with `userEvent.click(trigger, { pointerEventsCheck: 0 })` and check that nothing changed.
-- **Stub a browser API with `spyOn` in the story's `beforeEach`**, and return the restore function so Storybook runs it after the story (`DangerScrollsIntoView` in `alert.stories.tsx`).
-- **Make each check hold in every pass.** Where one can't hold by design, check what does hold there and say why in a comment. `OnAndOffReadApart` in `switch.stories.tsx` checks the thumb's position in every pass and the fill colors outside forced colors. A position check reads `document.documentElement.dir` so it holds in the `rtl` pass.
+- **Stub a browser API with `spyOn` in the story's `beforeEach`**, and return the restore function so Storybook runs it after the story (`ActionsDangerScrollsOnlyWithReveal` in `alert.stories.tsx`).
+- **Make each check hold in every pass.** Where one can't hold by design, check what does hold there and say why in a comment. `StatesOnAndOffReadApart` in `switch.stories.tsx` checks the thumb's position in every pass and the fill colors outside forced colors. A position check reads `document.documentElement.dir` so it holds in the `rtl` pass.
 - **Fix the component when Axe fails.** `preview.tsx` sets `a11y: { test: "error" }` and runs the WCAG 2.2 A and AA rules plus best practices. Never turn a rule off, set `test: "todo"` or `"off"`, or tag a story to skip it. `passes.ts` turns off `color-contrast` only in the forced-colors pass, where Axe can't read the forced colors.
 
 ## Check what mirrors
@@ -108,7 +137,7 @@ Every story file has a screen-reader test at `apps/storybook/tests/screen-reader
 
 1. Import the stories (`import * as stories from "@/ui/base/switch.stories";`) and get them with `composeStories(stories)`.
 2. Render a story with `render` from `./render`, and start the virtual screen reader on the container: `await virtual.start({ container: await render(<Default />) })`.
-3. Check what it says with `virtual.lastSpokenPhrase()`: role, name, state, description and value, such as `"switch, New palette alerts, not checked"`.
+3. Check what it says with `virtual.lastSpokenPhrase()`: role, name, state, description and value, such as `"switch, New pattern alerts, not checked"`.
 4. In `afterEach`, call `virtual.stop()` and `cleanup()`.
 
 Guidepup's virtual screen reader reads attributes, so it hears a story as it first renders. Leave state that changes later through a DOM property, such as a checkbox's `checked`, to the play tests.

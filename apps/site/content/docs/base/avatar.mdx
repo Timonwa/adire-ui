@@ -7,7 +7,7 @@ description: "Shows a person's photo, or their initials in a color picked from t
 import { Avatar } from "@/ui/base/avatar";
 
 export default function AdaAvatar() {
-  return <Avatar name="Ada Lovelace" />;
+  return <Avatar name="Adeola Lawal" />;
 }
 ```
 
@@ -23,15 +23,15 @@ Import Avatar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Avatar } from "@/ui/base/avatar";
 ```
 
-Pass the person's `name`, and their photo's URL as `src` when you have one:
+Pass the person's `name`:
 
 ```tsx
-<Avatar name="Ada Lovelace" src={user.photoUrl} />
+<Avatar name="Adeola Lawal" />
 ```
 
 Avatar renders a `<span>`. What it shows depends on what you pass:
 
-- With `src`, it shows the photo.
+- With a photo's URL as `src`, it shows the photo.
 - With no `src`, or when the photo fails to load, it shows the initials of `name`: the first letters of the first and last words, such as "AL".
 - With no `name` either, it shows a silhouette.
 
@@ -57,7 +57,7 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Photo() {
   return (
     <Avatar
-      name="Ada Lovelace"
+      name="Adeola Lawal"
       src="https://randomuser.me/api/portraits/women/44.jpg"
     />
   );
@@ -70,7 +70,7 @@ When the photo fails to load, Avatar shows the initials in its place, never a br
 import { Avatar } from "@/ui/base/avatar";
 
 export default function BrokenPhoto() {
-  return <Avatar name="Grace Hopper" src="data:image/png;base64,AAAA" />;
+  return <Avatar name="Gbemi Haruna" src="data:image/png;base64,AAAA" />;
 }
 ```
 
@@ -82,11 +82,11 @@ export default function BrokenPhoto() {
 import { Avatar } from "@/ui/base/avatar";
 
 export default function ProfileLink() {
-  return <Avatar name="Ada Lovelace" href="#" />;
+  return <Avatar name="Adeola Lawal" href="#" />;
 }
 ```
 
-The link is named by `alt`, or else `name`, so a screen reader reads "Ada Lovelace, link". A linked avatar always keeps that name, even with `alt=""`, because a link without a name can't be understood.
+The link is named by `alt`, or else `name`, so a screen reader reads "Adeola Lawal, link". A linked avatar always keeps that name, even with `alt=""`, because a link without a name can't be understood.
 
 ### Let the name pick the color
 
@@ -98,39 +98,16 @@ import { Avatar } from "@/ui/base/avatar";
 export default function AutoTones() {
   return (
     <>
-      <Avatar name="Ada Lovelace" />
-      <Avatar name="Grace Hopper" />
-      <Avatar name="Katherine Johnson" />
-      <Avatar name="Margaret Hamilton" />
+      <Avatar name="Adeola Lawal" />
+      <Avatar name="Gbemi Haruna" />
+      <Avatar name="Kemi Jimoh" />
+      <Avatar name="Maryam Hamisu" />
     </>
   );
 }
 ```
 
 The color sits behind a photo too, so a photo with transparent parts shows it.
-
-### Limit the colors the name can pick
-
-`auto` picks from every tone by default, including `success`, `warning` and `danger`. Next to status messages, a red or green avatar can read as a status. `allowedTones` lists the tones `auto` picks from, such as only your brand's two tones:
-
-```tsx preview
-import { Avatar } from "@/ui/base/avatar";
-
-const BRAND = ["primary", "secondary"] as const;
-
-export default function BrandTones() {
-  return (
-    <>
-      <Avatar name="Ada Lovelace" allowedTones={BRAND} />
-      <Avatar name="Grace Hopper" allowedTones={BRAND} />
-      <Avatar name="Katherine Johnson" allowedTones={BRAND} />
-      <Avatar name="Margaret Hamilton" allowedTones={BRAND} />
-    </>
-  );
-}
-```
-
-A name still gets the same color every time, as long as the list stays the same.
 
 ### Choose a tone
 
@@ -142,13 +119,9 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Tones() {
   return (
     <>
-      <Avatar tone="primary" name="Ada Lovelace" />
-      <Avatar tone="secondary" name="Ada Lovelace" />
-      <Avatar tone="neutral" name="Ada Lovelace" />
-      <Avatar tone="success" name="Ada Lovelace" />
-      <Avatar tone="warning" name="Ada Lovelace" />
-      <Avatar tone="danger" name="Ada Lovelace" />
-      <Avatar tone="info" name="Ada Lovelace" />
+      <Avatar tone="primary" name="Adeola Lawal" />
+      <Avatar tone="secondary" name="Adeola Lawal" />
+      <Avatar tone="neutral" name="Adeola Lawal" />
     </>
   );
 }
@@ -164,9 +137,9 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Variants() {
   return (
     <>
-      <Avatar variant="solid" tone="primary" name="Ada Lovelace" />
-      <Avatar variant="soft" tone="primary" name="Ada Lovelace" />
-      <Avatar variant="outline" tone="primary" name="Ada Lovelace" />
+      <Avatar variant="solid" tone="primary" name="Adeola Lawal" />
+      <Avatar variant="soft" tone="primary" name="Adeola Lawal" />
+      <Avatar variant="outline" tone="primary" name="Adeola Lawal" />
     </>
   );
 }
@@ -182,10 +155,10 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Sizes() {
   return (
     <>
-      <Avatar size="xs" name="Ada Lovelace" />
-      <Avatar size="md" name="Ada Lovelace" />
-      <Avatar size="xl" name="Ada Lovelace" />
-      <Avatar size="3xl" name="Ada Lovelace" />
+      <Avatar size="xs" name="Adeola Lawal" />
+      <Avatar size="md" name="Adeola Lawal" />
+      <Avatar size="xl" name="Adeola Lawal" />
+      <Avatar size="3xl" name="Adeola Lawal" />
     </>
   );
 }
@@ -201,10 +174,10 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Radii() {
   return (
     <>
-      <Avatar radius="none" size="xl" name="Ada Lovelace" />
-      <Avatar radius="md" size="xl" name="Ada Lovelace" />
-      <Avatar radius="2xl" size="xl" name="Ada Lovelace" />
-      <Avatar radius="full" size="xl" name="Ada Lovelace" />
+      <Avatar radius="none" size="xl" name="Adeola Lawal" />
+      <Avatar radius="md" size="xl" name="Adeola Lawal" />
+      <Avatar radius="2xl" size="xl" name="Adeola Lawal" />
+      <Avatar radius="full" size="xl" name="Adeola Lawal" />
     </>
   );
 }
@@ -238,7 +211,7 @@ import { Avatar } from "@/ui/base/avatar";
 export default function Fallback() {
   return (
     <Avatar
-      name="Ada's dye works"
+      name="Adeola's dye works"
       fallback={<Palette className="size-1/2" />}
     />
   );
@@ -255,8 +228,8 @@ import { Avatar } from "@/ui/base/avatar";
 export default function BesideTheName() {
   return (
     <p className="flex items-center gap-2">
-      <Avatar name="Grace Hopper" alt="" size="sm" />
-      Grace Hopper dyed this pattern.
+      <Avatar name="Gbemi Haruna" alt="" size="sm" />
+      Gbemi Haruna dyed this pattern.
     </p>
   );
 }
@@ -277,7 +250,7 @@ function LazyImage(props: ComponentProps<"img">) {
 export default function ImageAs() {
   return (
     <Avatar
-      name="Grace Hopper"
+      name="Gbemi Haruna"
       src="https://randomuser.me/api/portraits/women/68.jpg"
       imageAs={LazyImage}
     />
@@ -289,23 +262,21 @@ Pass `onLoad`, `onError` and `ref` through to the element, as `LazyImage` does w
 
 ### Match the initials and color elsewhere
 
-`getInitialsFromName` returns the initials Avatar shows for a name, and `getAvatarToneFromName` returns the color `auto` picks. Use them to match a person's avatar in your own component, such as a row in a list. `getAvatarToneFromName` takes the same list of tones as `allowedTones`, in a `tones` option:
+`getInitialsFromName` returns the initials Avatar shows for a name, and `getAvatarColorFromName` returns the color `auto` picks. Use them to match a person's avatar in your own component, such as a row in a list. `getAvatarColorFromName` returns a CSS color:
 
 ```tsx preview
-import { getAvatarToneFromName, getInitialsFromName } from "@/ui/base/avatar";
+import { getAvatarColorFromName, getInitialsFromName } from "@/ui/base/avatar";
 
 export default function Helpers() {
   return (
     <ul>
       <li>
-        {getInitialsFromName("Ada Byron Lovelace")},{" "}
-        {getAvatarToneFromName("Ada Byron Lovelace")}
+        {getInitialsFromName("Adeola Bisi Lawal")},{" "}
+        {getAvatarColorFromName("Adeola Bisi Lawal")}
       </li>
       <li>
-        {getInitialsFromName("Grace Hopper")},{" "}
-        {getAvatarToneFromName("Grace Hopper", {
-          tones: ["primary", "secondary"],
-        })}
+        {getInitialsFromName("Gbemi Haruna")},{" "}
+        {getAvatarColorFromName("Gbemi Haruna")}
       </li>
     </ul>
   );
@@ -365,7 +336,7 @@ Your part:
 `className` adds your classes to the avatar, after its own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here a ring marks the person who's signed in:
 
 ```tsx
-<Avatar name="Ada Lovelace" className="ring-2 ring-accent" />
+<Avatar name="Adeola Lawal" className="ring-2 ring-accent" />
 ```
 
 To change every avatar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw a ring in the page color around every avatar:

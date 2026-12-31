@@ -480,7 +480,7 @@ describe("the two registries", () => {
 });
 
 describe("the two tiers", () => {
-  it("keep base free of components-tier imports", () => {
+  it("keep base free of composite imports", () => {
     /* Each component in base is one element; the day it pulls in a component from the tier above, installing
 		   a button starts fetching tables. */
     const upward: string[] = [];
@@ -488,7 +488,7 @@ describe("the two tiers", () => {
       if (!/\.tsx?$/.test(file) || file.endsWith(".stories.tsx")) continue;
       const source = readFileSync(join("src/base", file), "utf8");
       for (const [, imported] of source.matchAll(
-        /from "@\/ui\/components\/([a-z0-9-]+)"/g,
+        /from "@\/ui\/composites\/([a-z0-9-]+)"/g,
       ))
         upward.push(`${file} imports ${imported}`);
     }

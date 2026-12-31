@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { STAT_TRENDS, Stat } from "@/ui/composites/stat";
-import { SIZES } from "@/lib/utils/scales";
+import { STAT_TRENDS, STAT_VARIANTS, Stat } from "@/ui/composites/stat";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+
+const STAT_RADII = RADIUS_STEPS.filter((radius) => radius !== "full");
 
 const meta = {
   title: "Composites/Display/Stat",
@@ -9,10 +11,6 @@ const meta = {
   args: {
     label: "Cloths sold",
     value: "1,284",
-    change: "12%",
-    trend: "up",
-    description: "since last month",
-    size: "md",
   },
   argTypes: {
     label: { control: "text", description: "What the figure counts" },
@@ -29,6 +27,16 @@ const meta = {
     },
     description: { control: "text", description: "A line after the change" },
     icon: { control: false, description: "An icon beside the label" },
+    variant: {
+      control: "inline-radio",
+      options: [...STAT_VARIANTS],
+      description: "The figure alone, or in a card",
+    },
+    radius: {
+      control: "select",
+      options: [...STAT_RADII],
+      description: "The card's corners, on `outline` and `raised`",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -42,10 +50,70 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A figure that rose since last month. */
+/** A figure and what it counts. */
 export const Default: Story = {};
 
-/** A rise, a fall and no change side by side. */
+/** Each look: the figure alone, or in a card with a border, or a border and a shadow. */
+export const Variants: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+  render: (args) => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
+      {STAT_VARIANTS.map((variant) => (
+        <Stat {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the figure and the text around it together. */
+export const Sizes: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+  render: (args) => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
+      {SIZES.map((size) => (
+        <Stat {...args} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the card, so they show on `outline` and `raised`. */
+export const Radii: Story = {
+  args: { variant: "outline" },
+  render: (args) => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
+      {STAT_RADII.map((radius) => (
+        <Stat {...args} key={radius} radius={radius} label={radius} />
+      ))}
+    </div>
+  ),
+};
+
+/** An icon beside the label. */
+export const WithIcon: Story = {
+  args: {
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0" />
+      </svg>
+    ),
+  },
+};
+
+/** How it changed, which way and over what time. */
+export const WithAChange: Story = {
+  args: { change: "12%", trend: "up", description: "since last month" },
+};
+
+/** A rise, a fall and no change, side by side. */
 export const Trends: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem", flexWrap: "wrap" }}>
@@ -62,7 +130,7 @@ export const Trends: Story = {
   ),
 };
 
-/** Returns, where a fall is good, so it shows in the success color. */
+/** `inverted` is for a figure where a fall is good news, such as returns. */
 export const Inverted: Story = {
   args: {
     label: "Returns",
@@ -73,30 +141,18 @@ export const Inverted: Story = {
   },
 };
 
-/** A figure on its own, with no change. */
-export const ValueOnly: Story = {
+/** `className` on the component reaches the figure inside it, here for large gradient text. */
+export const CustomClasses: Story = {
   args: {
-    label: "Patterns in stock",
-    value: "46",
-    change: undefined,
-    description: undefined,
+    className:
+      "**:data-[slot=stat-value]:text-5xl **:data-[slot=stat-value]:bg-linear-to-r **:data-[slot=stat-value]:from-violet-700 **:data-[slot=stat-value]:to-fuchsia-700 **:data-[slot=stat-value]:text-gradient dark:**:data-[slot=stat-value]:from-violet-300 dark:**:data-[slot=stat-value]:to-fuchsia-300",
   },
 };
 
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {SIZES.map((size) => (
-        <Stat key={size} {...args} label={`Cloths sold, ${size}`} size={size} />
-      ))}
-    </div>
-  ),
-};
-
 /** The change reads with its direction in words, and the label is the term for the value. */
-export const DirectionIsWritten: Story = {
+export const NamesTheDirectionInWords: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithAChange.args },
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>
       <Stat {...args} label="Cloths sold" trend="up" />
@@ -117,7 +173,7 @@ export const DirectionIsWritten: Story = {
 };
 
 /** A fall is colored as bad, unless `inverted` makes it good. */
-export const InvertedSwapsTheColor: Story = {
+export const StatesInvertedSwapsTheColor: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem" }}>

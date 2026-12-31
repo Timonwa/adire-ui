@@ -66,7 +66,7 @@
       ]
     }
   ],
-  "setup": "import { Skeleton } from \"@/ui/base/skeleton\";",
+  "setup": "import { Skeleton } from \"@/ui/base/skeleton\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -75,10 +75,22 @@
       "code": "<Skeleton className=\"h-24 w-64\" />"
     },
     {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Skeleton radius={radius} className=\"size-16\" />\n    </div>\n  ))}\n</div>"
+    },
+    {
       "name": "Shapes",
       "kind": "example",
-      "description": "All three bone shapes.",
+      "description": "Each shape: a circle, a box and lines of text.",
       "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  <Skeleton shape=\"circle\" className=\"size-12\" />\n  <Skeleton shape=\"rect\" className=\"h-16 w-28\" />\n  <div style={{ width: \"10rem\" }}>\n    <Skeleton shape=\"text\" lines={3} />\n  </div>\n</div>"
+    },
+    {
+      "name": "WithoutTheShimmer",
+      "kind": "example",
+      "description": "A still placeholder, with the shimmer turned off.",
+      "code": "<Skeleton animated={false} className=\"h-24 w-64\" />"
     },
     {
       "name": "CardPlaceholder",
@@ -93,23 +105,28 @@
       "code": "<Skeleton className=\"w-fit\">\n  <p style={{ padding: \"0.5rem 1rem\" }}>Indigo cloth, 4 yards</p>\n</Skeleton>"
     },
     {
-      "name": "Still",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "A still placeholder, with the shimmer turned off.",
-      "code": "<Skeleton animated={false} className=\"h-24 w-64\" />"
+      "description": "`className` styles the placeholder, here with a gradient.",
+      "code": "<Skeleton className=\"h-24 w-64 bg-linear-to-r! from-violet-300 via-fuchsia-200 to-violet-300 dark:from-violet-800 dark:via-fuchsia-900 dark:to-violet-800\" />"
     },
     {
-      "name": "NothingIsRead",
+      "name": "NamesNothingToAScreenReader",
       "kind": "behavior",
       "description": "Every bone is hidden from assistive technology, so a screen reader reads nothing."
     },
     {
-      "name": "LoadingSwapsToContent",
+      "name": "NamesHideThePlaceholdersInABusyRegion",
+      "kind": "behavior",
+      "description": "The placeholders are hidden from a screen reader, and the region around them is marked busy instead."
+    },
+    {
+      "name": "StatesLoadingSwapsToContent",
       "kind": "behavior",
       "description": "While loading, the wrapped content is in the page but invisible and hidden from screen readers; once loading ends, the content shows and the placeholder is gone."
     },
     {
-      "name": "StillHasNoAnimation",
+      "name": "StatesStillHasNoAnimation",
       "kind": "behavior",
       "description": "`animated={false}` stops the shimmer."
     },

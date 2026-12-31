@@ -6,10 +6,10 @@ import * as stories from "@/ui/base/radio.stories";
 import { cleanup, render } from "./render";
 
 const {
-  Default,
-  DisabledGroup,
+  WithOptionDescriptions,
+  Disabled,
   WithDescriptionAndError,
-  HitAreaIsAtLeast24Pixels,
+  LayoutHitAreaIsAtLeast24Pixels,
   ReadOnly,
 } = composeStories(stories);
 
@@ -33,11 +33,14 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the group's name, then each radio with its place in the set", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(
+    readStory(<WithOptionDescriptions defaultValue="morning" />),
+  ).resolves.toEqual([
     "group, Workshop session",
     "Workshop session",
-    "radio, Morning, checked, position 1, set size 2",
+    "radio, Morning, One indigo dip, home by noon., checked, position 1, set size 2",
     "Morning",
+    "One indigo dip, home by noon.",
     "radio, Afternoon, Two indigo dips instead of one., not checked, position 2, set size 2",
     "Afternoon",
     "Two indigo dips instead of one.",
@@ -55,12 +58,12 @@ it("reads the group's description and error on entering it", async () => {
 });
 
 it("reads a disabled group as unavailable", async () => {
-  const [group] = await readStory(<DisabledGroup />);
+  const [group] = await readStory(<Disabled />);
   await expect(group).toBe("group, Workshop session, disabled");
 });
 
 it("reads a bare radio by its aria-label alone", async () => {
-  const phrases = await readStory(<HitAreaIsAtLeast24Pixels />);
+  const phrases = await readStory(<LayoutHitAreaIsAtLeast24Pixels />);
   await expect(phrases).toContain(
     "radio, Indigo, not checked, position 1, set size 2",
   );

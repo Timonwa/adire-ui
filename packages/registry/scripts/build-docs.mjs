@@ -138,6 +138,18 @@ function describeProps(checker, fn, descriptions) {
   const allows = (declaration) =>
     declaration.type?.kind !== ts.SyntaxKind.UndefinedKeyword;
   const defaults = defaultsIn(fn);
+  /* Optional overall but required by one form of the props, as Pagination's `onPageChange` is without `href`. */
+  const requiredByAForm = new Set(
+    [...byName]
+      .filter(([, { symbols }]) =>
+        symbols.some(
+          (symbol) =>
+            !(symbol.flags & ts.SymbolFlags.Optional) &&
+            (symbol.declarations ?? []).some(allows),
+        ),
+      )
+      .map(([name]) => name),
+  );
   const props = [];
   for (const [name, { symbols, optional }] of byName) {
     const symbol = symbols.find((s) => (s.declarations ?? []).some(allows));
@@ -184,6 +196,7 @@ function describeProps(checker, fn, descriptions) {
   }
   return {
     props,
+    requiredByAForm,
     passesThrough: param.type ? passedElements(checker, param.type) : [],
   };
 }
@@ -254,11 +267,14 @@ function storiesIn(file) {
 }
 
 /* Each example gets the code an app would write, and all of them share one block of imports and sample data. */
-async function withCode(file, stories, props) {
+async function withCode(file, stories, props, requiredByAForm) {
   const written = await Promise.all(
     stories.map(async (story) =>
       story.kind === "example"
-        ? { ...story, code: await exampleCode(file, story.name, props) }
+        ? {
+            ...story,
+            code: await exampleCode(file, story.name, props, requiredByAForm),
+          }
         : story,
     ),
   );
@@ -341,6 +357,7 @@ export async function buildDocs() {
         ? meta.component
         : item.name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
       const components = [];
+      let requiredByAForm = new Set();
       let wordSets = {};
       for (const file of item.files.filter((f) => isSource(f.path))) {
         const sourceFile = source(file.path);
@@ -352,15 +369,17 @@ export async function buildDocs() {
             isExported(node) &&
             /^[A-Z]/.test(node.name.text)
           ) {
-            const described = describeProps(
+            const { requiredByAForm: needed, ...described } = describeProps(
               checker,
               node,
               node.name.text === documented ? meta.descriptions : new Map(),
-            );
+            ) ?? { props: [], passesThrough: [] };
+            if (needed && node.name.text === documented)
+              requiredByAForm = needed;
             components.push({
               name: node.name.text,
               ...(docComment(node) ? { description: docComment(node) } : {}),
-              ...(described ?? { props: [], passesThrough: [] }),
+              ...described,
             });
           }
         }
@@ -375,7 +394,12 @@ export async function buildDocs() {
         name: item.name,
         ...(components.length ? { components } : {}),
         ...(story
-          ? await withCode(story, storiesIn(story), target?.props ?? [])
+          ? await withCode(
+              story,
+              storiesIn(story),
+              target?.props ?? [],
+              requiredByAForm,
+            )
           : {}),
         ...(Object.keys(wordSets).length ? { wordSets } : {}),
       };

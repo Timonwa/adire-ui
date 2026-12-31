@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Blockquote",
-      "description": "A quotation set apart from the text around it, with a line at its start and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.",
+      "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.",
       "props": [
         {
           "name": "attribution",
@@ -12,16 +12,15 @@
           "description": "Who said it, or where it's from, shown under the quote"
         },
         {
-          "name": "tone",
-          "type": "BlockquoteTone",
+          "name": "variant",
+          "type": "BlockquoteVariant",
           "values": [
-            "primary",
-            "secondary",
-            "neutral"
+            "soft",
+            "line"
           ],
           "required": false,
-          "default": "\"neutral\"",
-          "description": "The color of the line at the quote's start"
+          "default": "\"line\"",
+          "description": "How the quote is set apart: `line` draws a line at its start, and `soft` puts it in a tinted box"
         },
         {
           "name": "wrapperClassName",
@@ -41,7 +40,7 @@
       ]
     }
   ],
-  "setup": "import { BLOCKQUOTE_TONES, Blockquote } from \"@/ui/base/blockquote\";",
+  "setup": "import { BLOCKQUOTE_VARIANTS, Blockquote } from \"@/ui/base/blockquote\";",
   "stories": [
     {
       "name": "Default",
@@ -50,24 +49,30 @@
       "code": "<Blockquote>Every cloth carries the hand of the dyer who made it.</Blockquote>"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a line at the start, or a tinted box.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {BLOCKQUOTE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Blockquote variant={variant}>\n        Every cloth carries the hand of the dyer who made it.\n      </Blockquote>\n    </div>\n  ))}\n</div>"
+    },
+    {
       "name": "WithAttribution",
       "kind": "example",
       "description": "With `attribution`, who said it shows under the quote, in a figure.",
-      "code": "<Blockquote attribution=\"Ada Lovelace, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
+      "code": "<Blockquote attribution=\"Adeola Lawal, dyer at the night market\">\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
     },
     {
-      "name": "Tones",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Each tone of the line at the quote's start.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BLOCKQUOTE_TONES.map((tone) => (\n    <Blockquote key={tone} tone={tone}>\n      Every cloth carries the hand of the dyer who made it.\n    </Blockquote>\n  ))}\n</div>"
+      "description": "`className` styles the quote, here with a large pull quote, and `wrapperClassName` the figure around it and its attribution.",
+      "code": "<Blockquote\n  attribution=\"Adeola Lawal, dyer at the night market\"\n  className=\"border-0 px-0 text-2xl leading-snug font-semibold text-balance\"\n  wrapperClassName=\"mx-auto max-w-md text-center\"\n>\n  Every cloth carries the hand of the dyer who made it.\n</Blockquote>"
     },
     {
-      "name": "AttributionCaptionsTheQuote",
+      "name": "NamesTheQuoteWithItsAttribution",
       "kind": "behavior",
       "description": "The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote."
     },
     {
-      "name": "NoFigureWithoutAttribution",
+      "name": "LayoutNoFigureWithoutAttribution",
       "kind": "behavior",
       "description": "Without an attribution there's no figure, only the quote."
     },

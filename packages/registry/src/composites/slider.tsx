@@ -1,8 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Label } from "@/ui/base/label";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { clampNumber, DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
@@ -11,13 +12,14 @@ import {
   FOCUS_RING,
   SLIDER_SIZE_CLASSES,
   type Size,
-  type Tone,
+  type BrandTone,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size and label text together. */
 export type SliderSize = Size;
 /** A value of `tone`: the color of the filled part of the track. */
-export type SliderTone = Tone;
+export type SliderTone = BrandTone;
 /** The values `orientation` takes: a track that runs across, or one that runs up. */
 export const SLIDER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: which way the track runs. */
@@ -32,15 +34,11 @@ export interface SliderMark {
 }
 
 /* Local: the native range reads its colors from variables in forms.css, so a tone sets
-   variables rather than classes. Warning fills with its text color, as FILL_TONE_CLASSES does. */
+   variables rather than classes. */
 const TONES: Record<SliderTone, string> = {
   primary: "[--slider-fill:var(--color-accent)]",
   secondary: "[--slider-fill:var(--color-secondary)]",
   neutral: "[--slider-fill:var(--color-neutral-tone)]",
-  success: "[--slider-fill:var(--color-success)]",
-  warning: "[--slider-fill:var(--color-warning-text)]",
-  danger: "[--slider-fill:var(--color-danger)]",
-  info: "[--slider-fill:var(--color-info)]",
 };
 
 /* RangeSlider's look: a neutral track, and a thumb ringed in the fill on the raised surface. */
@@ -169,12 +167,15 @@ export function Slider({
 }: SliderProps) {
   const formatValue =
     formatValueProp ?? ((value: number) => formatCount(value, locale));
+  const rangeRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(rangeRef, ref);
   const id = useId();
   const inputId = `${id}-input`;
   /* Uncontrolled, it keeps its own value: the fill has to follow the thumb either way. */
   const [rawValue, setValue] = useControllableState(value, {
     defaultValue: defaultValue ?? min,
     onValueChange,
+    resetWith: rangeRef,
   });
   const current = clampNumber(rawValue, { min, max });
   const span = max - min;
@@ -197,6 +198,7 @@ export function Slider({
         SLIDER_SIZE_CLASSES[size],
         TONES[tone],
         LOOK,
+        disabled && DISABLED_BOX,
         className,
       )}
       {...props}
@@ -238,7 +240,7 @@ export function Slider({
         )}
       >
         <input
-          ref={ref}
+          ref={mergedRef}
           id={inputId}
           /* The native range input: the track, fill and thumb. */
           data-slot="slider-input"

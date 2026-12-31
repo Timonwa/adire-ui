@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type {
   ComponentProps,
   FocusEvent,
@@ -8,6 +8,7 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { IconButton } from "@/ui/base/icon-button";
 import { InputGroup } from "@/ui/composites/input-group";
 import {
@@ -16,11 +17,13 @@ import {
   formatNumberWithLocale,
   parseStringToNumber,
 } from "@/lib/utils/number";
-import type { Size } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import type { FieldVariant, Size } from "@/lib/utils/scales";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, and the step buttons' with them. */
 export type NumberInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type NumberInputVariant = FieldVariant;
 
 /** The step buttons' accessible names. */
 export interface NumberInputLabels {
@@ -74,14 +77,18 @@ export interface NumberInputBaseProps extends Omit<
   largeStep?: number;
   /** The BCP 47 locale to show and read the number in, such as `"de-DE"`, where `1.500,5` is fifteen hundred and a half. Unset, the runtime's locale is used. */
   locale?: string;
-  /** How to show the number, through `Intl.NumberFormat`, such as `{ style: "currency", currency: "NGN" }` or `{ maximumFractionDigits: 2 }`. */
+  /** How to show the number: any option `Intl.NumberFormat` takes, such as `{ style: "currency", currency: "NGN" }`, `{ style: "percent" }`, `{ style: "unit", unit: "meter" }` or `{ maximumFractionDigits: 2 }`. */
   formatOptions?: Intl.NumberFormatOptions;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the step buttons' with them. */
   size?: NumberInputSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: NumberInputVariant;
   /** Hides the step buttons, for a field changed by typing and the arrow keys alone. */
   hideStepButtons?: boolean;
   /** The step buttons' accessible names, merged over `DEFAULT_NUMBER_INPUT_LABELS`. */
@@ -89,22 +96,30 @@ export interface NumberInputBaseProps extends Omit<
 }
 
 /**
- * NumberInput's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so every field has an accessible name.
+ * NumberInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type NumberInputProps = NumberInputBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -140,6 +155,7 @@ export function NumberInput({
   locale,
   formatOptions,
   size = "md",
+  variant = "outline",
   hideStepButtons = false,
   labels,
   name,
@@ -147,15 +163,20 @@ export function NumberInput({
   readOnly,
   onBlur,
   onKeyDown,
+  ref,
   ...props
 }: NumberInputProps) {
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(fieldRef, ref);
   const words = { ...DEFAULT_NUMBER_INPUT_LABELS, ...labels };
   const [number, setNumber] = useControllableState<number | null>(value, {
     defaultValue,
     onValueChange,
+    resetWith: fieldRef,
   });
   /* What the reader is typing, until blur or Enter commits it; null shows the number. */
   const [draft, setDraft] = useState<string | null>(null);
+  useFormReset(fieldRef, () => setDraft(null));
 
   const bounds = { min, max };
   const format = (n: number | null) =>
@@ -238,6 +259,7 @@ export function NumberInput({
     <>
       <InputGroup
         {...props}
+        ref={mergedRef}
         /* The number field itself, renamed from InputGroup's slot. */
         data-slot="number-input"
         type="text"
@@ -245,6 +267,7 @@ export function NumberInput({
         inputMode="decimal"
         autoComplete="off"
         size={size}
+        variant={variant}
         disabled={disabled}
         readOnly={readOnly}
         value={draft ?? format(number)}

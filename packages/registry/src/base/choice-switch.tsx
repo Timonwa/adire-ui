@@ -1,18 +1,17 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import {
-  FILL_TONE_CLASSES,
   FOCUS_RING_PEER,
   type Size,
-  type Tone,
+  CHOICE_LABEL_CLASSES,
+  THUMB,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color the track fills with when the second option is chosen. */
-export type ChoiceSwitchTone = Tone;
 /** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
 export type ChoiceSwitchSize = Size;
 
@@ -25,43 +24,43 @@ const SIZES: Record<
     track: "h-4 w-7",
     thumb: "size-3",
     travel: "ltr:translate-x-3 rtl:-translate-x-3",
-    label: "text-xs",
+    label: CHOICE_LABEL_CLASSES.xs,
   },
   sm: {
     track: "h-5 w-9",
     thumb: "size-4",
     travel: "ltr:translate-x-4 rtl:-translate-x-4",
-    label: "text-sm",
+    label: CHOICE_LABEL_CLASSES.sm,
   },
   md: {
     track: "h-6 w-11",
     thumb: "size-5",
     travel: "ltr:translate-x-5 rtl:-translate-x-5",
-    label: "text-sm",
+    label: CHOICE_LABEL_CLASSES.md,
   },
   lg: {
     track: "h-7 w-12",
     thumb: "size-6",
     travel: "ltr:translate-x-5 rtl:-translate-x-5",
-    label: "text-base",
+    label: CHOICE_LABEL_CLASSES.lg,
   },
   xl: {
     track: "h-8 w-14",
     thumb: "size-7",
     travel: "ltr:translate-x-6 rtl:-translate-x-6",
-    label: "text-lg",
+    label: CHOICE_LABEL_CLASSES.xl,
   },
   "2xl": {
     track: "h-9 w-16",
     thumb: "size-8",
     travel: "ltr:translate-x-7 rtl:-translate-x-7",
-    label: "text-xl",
+    label: CHOICE_LABEL_CLASSES["2xl"],
   },
   "3xl": {
     track: "h-10 w-20",
     thumb: "size-9",
     travel: "ltr:translate-x-10 rtl:-translate-x-10",
-    label: "text-2xl",
+    label: CHOICE_LABEL_CLASSES["3xl"],
   },
 };
 
@@ -98,8 +97,6 @@ export interface ChoiceSwitchProps extends Omit<
    * @default An id from `useId`
    */
   name?: string;
-  /** The color the track fills with when the second option is chosen. */
-  tone?: ChoiceSwitchTone;
   /** Sets the track, thumb and option label sizes together. */
   size?: ChoiceSwitchSize;
   /** Stops both options from being chosen, and takes them out of the Tab order. */
@@ -123,13 +120,13 @@ export function ChoiceSwitch({
   defaultValue,
   onValueChange,
   name,
-  tone = "primary",
   size = "md",
   disabled = false,
   readOnly = false,
   className,
   ...props
 }: ChoiceSwitchProps) {
+  const itemRef = useRef<HTMLSpanElement>(null);
   const autoName = useId();
   const idBase = useId();
   const groupName = name ?? autoName;
@@ -137,8 +134,18 @@ export function ChoiceSwitch({
   const [chosen, setChosen] = useControllableState(value, {
     defaultValue: defaultValue ?? start.value,
     onValueChange,
+    resetWith: itemRef,
   });
   const selected = chosen ?? start.value;
+  /* The browser puts the radios back to how they first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(itemRef, () => {
+    const radios =
+      itemRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
+        "input",
+      );
+    for (const radio of radios ?? []) radio.checked = radio.value === selected;
+  });
   const choose = (item: ChoiceSwitchOption) => {
     if (readOnly || disabled || item.disabled) return;
     setChosen(item.value);
@@ -157,6 +164,7 @@ export function ChoiceSwitch({
 		   would light up BOTH labels when either radio takes focus. */
     return (
       <span
+        ref={index === 0 ? itemRef : undefined}
         /* One option: its hidden radio and its label. */
         data-slot="choice-switch-item"
         className="inline-flex"
@@ -178,7 +186,9 @@ export function ChoiceSwitch({
           className={cn(
             "rounded-sm font-medium transition-colors duration-fast",
             FOCUS_RING_PEER,
-            isDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+            isDisabled ? "cursor-not-allowed" : "cursor-pointer",
+            /* With both off, the whole group fades instead. */
+            isDisabled && !disabled && "opacity-50",
             sizes.label,
             isSelected ? "text-nav-item-hover" : "text-nav-item",
           )}
@@ -198,7 +208,7 @@ export function ChoiceSwitch({
       aria-readonly={readOnly || undefined}
       className={cn(
         "inline-flex items-center gap-2.5",
-        disabled && "cursor-not-allowed opacity-70",
+        disabled && CHOICE_DISABLED,
         className,
       )}
       {...props}
@@ -218,7 +228,7 @@ export function ChoiceSwitch({
              moves nothing) and the thumb a system color: its side shows the choice. */
           "forced-colors:outline forced-colors:outline-[CanvasText]",
           sizes.track,
-          isEnd ? FILL_TONE_CLASSES[tone] : "bg-border-strong",
+          isEnd ? "bg-accent" : "bg-border-strong",
           !disabled && "cursor-pointer",
         )}
       >
@@ -226,7 +236,7 @@ export function ChoiceSwitch({
           /* The round thumb, on the side of the chosen option. */
           data-slot="choice-switch-thumb"
           className={cn(
-            "absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
+            `${THUMB} absolute start-0.5 top-0.5 transition-transform duration-base ease-out-expo`,
             "forced-colors:bg-[CanvasText]",
             sizes.thumb,
             isEnd && sizes.travel,

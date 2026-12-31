@@ -96,6 +96,8 @@ export interface PagingProps {
    * @default "summary"
    */
   paginationVariant?: PaginationVariant;
+  /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. They need `totalCount`, or every row, to know the last page. */
+  showPaginationEdges?: boolean;
   /** Returns each page's address, so the page controls are links instead of buttons. */
   pageHref?: (page: number) => string;
   /**
@@ -200,7 +202,10 @@ export function usePaging<Item>(
     : items.slice((current - 1) * pageSize, current * pageSize);
   /* A page with no items has no span: a server page past the end would read "11–10". */
   const from = pageItems.length > 0 ? (current - 1) * pageSize + 1 : 0;
-  const to = pageItems.length > 0 ? from + pageItems.length - 1 : 0;
+  /* The last page's number can arrive before its rows, with a full page still on screen. */
+  const last = from + pageItems.length - 1;
+  const to =
+    pageItems.length > 0 ? (isTotalKnown ? Math.min(last, total) : last) : 0;
   const range = (labels?.range ?? DEFAULT_PAGING_LABELS.range)(
     from,
     to,
@@ -285,6 +290,7 @@ export function PageBar<Item>({
   label,
   size = "sm",
   paginationVariant = "summary",
+  showPaginationEdges = false,
   pageSizeOptions = [],
   hideRange = false,
   labels: labelOverrides,
@@ -342,6 +348,7 @@ export function PageBar<Item>({
         pageCount={paging.pageCount}
         /* Numbers need a page count; without one they would be invented. */
         variant={paging.isTotalKnown ? paginationVariant : "summary"}
+        showEdges={showPaginationEdges && paging.isTotalKnown}
         size={size}
         label={label}
         labels={labels}

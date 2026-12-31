@@ -7,13 +7,7 @@ description: "Stands in for content that failed to load, with a message, a retry
 import { ErrorState } from "@/ui/composites/error-state";
 
 export default function OrdersFailed() {
-  return (
-    <ErrorState
-      title="The orders didn't load"
-      description="Check your connection, then try again."
-      onRetry={() => {}}
-    />
-  );
+  return <ErrorState />;
 }
 ```
 
@@ -29,11 +23,11 @@ Import ErrorState from your `ui` folder, the one [adire-ui.json](/docs/cli/adire
 import { ErrorState } from "@/ui/composites/error-state";
 ```
 
-Render it where the content would be, and pass a way to try again:
+Render it where the content would be:
 
 ```tsx
 {
-  error ? <ErrorState onRetry={refetch} /> : <OrderList orders={orders} />;
+  error ? <ErrorState /> : <OrderList orders={orders} />;
 }
 ```
 

@@ -6,7 +6,7 @@ import {
   DEFAULT_LOCALE,
   formatNumberAsPercent,
 } from "@/lib/utils/number";
-import { TONES, type Size, type Tone } from "@/lib/utils/scales";
+import { TONES, type Size, type Tone, LABEL_TEXT } from "@/lib/utils/scales";
 
 /** The values of `tone`: the color family of the ring and its track. */
 export const PROGRESS_CIRCLE_TONES = TONES;
@@ -30,8 +30,8 @@ const TONE_CLASSES: Record<
   secondary: { track: "text-secondary-soft", ring: "text-secondary" },
   neutral: { track: "text-neutral-soft", ring: "text-neutral-tone" },
   success: { track: "text-success-soft", ring: "text-success" },
-  /* The yellow can't reach 3:1 on its track, so warning draws with its text color. */
-  warning: { track: "text-warning-soft", ring: "text-warning-text" },
+  /* The yellow can't reach 3:1 on its track, so warning draws in a deeper amber. */
+  warning: { track: "text-warning-soft", ring: "text-warning-fill" },
   danger: { track: "text-danger-soft", ring: "text-danger" },
   info: { track: "text-info-soft", ring: "text-info" },
 };
@@ -178,7 +178,7 @@ export function ProgressCircle({
           /* The value in the middle of the circle, with `showValue`. */
           data-slot="progress-circle-value"
           className={cn(
-            "relative font-medium tabular-nums text-text",
+            `${LABEL_TEXT} relative tabular-nums`,
             SIZES[size].text,
           )}
         >

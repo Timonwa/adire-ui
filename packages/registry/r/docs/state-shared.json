@@ -55,8 +55,8 @@
           "name": "variant",
           "type": "StateVariant",
           "values": [
-            "outline",
             "plain",
+            "outline",
             "dashed"
           ],
           "required": false,

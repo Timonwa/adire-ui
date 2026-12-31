@@ -1,11 +1,14 @@
-import type { ComponentProps, ElementType } from "react";
-import { Link } from "@/ui/base/link";
+import type { ComponentProps, ElementType, ReactNode } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  getButtonClasses,
+  type ButtonStyleProps,
+} from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { clampNumber } from "@/lib/utils/number";
 import {
-  DISABLED,
-  FOCUS_RING,
-  RADIUS_CLASSES,
+  FORCED_COLORS_SELECTED,
+  ICON_SIZE_CLASSES,
   TEXT_DENSE_CLASSES,
   type Radius,
   type Size,
@@ -17,81 +20,43 @@ export type PaginationSize = Size;
  * The values of `variant`, the shape the controls take. Every shape moves between pages
  * the same way; they differ in how much room they need and how much they show.
  *
- * - `worded`: outlined Previous and Next with the summary between. The default, since it
- *   reads as words rather than a row of numbers.
+ * - `numbers`: a button or link for each page, so any page is one click away. The default.
+ *   It needs the most room, and wraps onto a second line where it can't fit.
+ * - `worded`: outlined Previous and Next with the summary between.
  * - `summary`: chevrons around "Page 4 of 20". The same idea, narrower.
- * - `numbers`: a button or link for each page, so any page is one click away. It needs
- *   the most room.
- * - `edges`: first and last as double chevrons outside previous and next, around the
- *   summary. For a long list where the ends matter more than any page in between.
  */
-export const PAGINATION_VARIANTS = [
-  "worded",
-  "summary",
-  "numbers",
-  "edges",
-] as const;
-/** A value of `variant`: `worded`, `summary`, `numbers` or `edges`. `PAGINATION_VARIANTS` describes each. */
+export const PAGINATION_VARIANTS = ["numbers", "worded", "summary"] as const;
+/** A value of `variant`: `numbers`, `worded` or `summary`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 /** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
 
-const SIZES: Record<
-  PaginationSize,
-  { item: string; gap: string; icon: string }
-> = {
-  xs: {
-    item: "min-h-6 min-w-6 px-1",
-    /* Not gap-0.5: on Compact the items are 21px, and only a 24px pitch meets 2.5.8's
-       spacing exception. */
-    gap: "gap-1",
-    icon: "size-3",
-  },
-  sm: {
-    item: "min-h-7 min-w-7 px-1.5",
-    gap: "gap-1",
-    icon: "size-3.5",
-  },
-  md: {
-    item: "min-h-9 min-w-9 px-2",
-    gap: "gap-1",
-    icon: "size-4",
-  },
-  lg: {
-    item: "min-h-10 min-w-10 px-2.5",
-    gap: "gap-1.5",
-    icon: "size-4",
-  },
-  xl: {
-    item: "min-h-11 min-w-11 px-3",
-    gap: "gap-1.5",
-    icon: "size-5",
-  },
-  "2xl": {
-    item: "min-h-12 min-w-12 px-3.5",
-    gap: "gap-2",
-    icon: "size-6",
-  },
-  "3xl": {
-    item: "min-h-14 min-w-14 px-4",
-    gap: "gap-2",
-    icon: "size-7",
-  },
+/* The narrowest a page or a chevron gets at each size: as wide as Button is tall. */
+const ITEM_WIDTHS: Record<PaginationSize, string> = {
+  xs: "min-w-7 px-1.5",
+  sm: "min-w-8 px-2",
+  md: "min-w-10 px-2",
+  lg: "min-w-11 px-2.5",
+  xl: "min-w-12 px-3",
+  "2xl": "min-w-14 px-3.5",
+  "3xl": "min-w-16 px-4",
 };
 
-const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
-const ITEM_IDLE =
-  "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
+const GAPS: Record<PaginationSize, string> = {
+  xs: "gap-1",
+  sm: "gap-1",
+  md: "gap-1",
+  lg: "gap-1.5",
+  xl: "gap-1.5",
+  "2xl": "gap-2",
+  "3xl": "gap-2",
+};
+
 /* The current page is filled, not merely tinted: it is the one item you cannot
    navigate to, so it should not look like the others. Forced colors drops the fill,
-   so it takes the system selection there. */
-const ITEM_CURRENT =
-  /* forced-color-adjust: none keeps the browser's Canvas backplate from hiding the
-     HighlightText number. */
-  "bg-accent text-on-accent forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]";
-/* Dimmed like every unavailable control, not only recolored: a theme's subtle text can
-   sit too close to the live color to read as a dead end on its own. */
-const ITEM_DISABLED = `text-subtle ${DISABLED}`;
+   so it takes the system selection there, and forced-color-adjust: none keeps the
+   browser's Canvas backplate from hiding the HighlightText number. */
+const CURRENT = `shadow-none ${FORCED_COLORS_SELECTED} forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]`;
 
 const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;
 const CHEVRON_RIGHT = <path d="m9 18 6-6-6-6" />;
@@ -197,11 +162,11 @@ export interface PaginationBaseProps extends Omit<
    * @default DEFAULT_PAGINATION_LABELS
    */
   labels?: Partial<PaginationLabels>;
-  /** Leaves out the summary, for a page that already shows where the reader is. */
+  /** Leaves out the summary, for a page that already shows where the reader is. The `numbers` shape has none. */
   hideSummary?: boolean;
   /**
-   * Adds first-page and last-page controls at the ends, in any shape.
-   * @default true for the `edges` shape, false otherwise
+   * Adds first-page and last-page controls outside previous and next, in any shape. For a
+   * long list where the ends matter.
    */
   showEdges?: boolean;
   /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
@@ -240,9 +205,9 @@ export interface PaginationLabels {
   previousText: string;
   /** The next control's visible text, in the `worded` shape. */
   nextText: string;
-  /** The first-page control's name, in the `edges` shape. */
+  /** The first-page control's name, with `showEdges`. */
   first: string;
-  /** The last-page control's name, in the `edges` shape. */
+  /** The last-page control's name, with `showEdges`. */
   last: string;
   /** A page control's name in the `numbers` shape, given its page and whether it's the current one. */
   page: (page: number, isCurrent: boolean) => string;
@@ -276,10 +241,10 @@ export function Pagination({
   size = "md",
   radius = "md",
   label = "Pagination",
-  variant = "worded",
+  variant = "numbers",
   labels: labelOverrides,
   hideSummary = false,
-  showEdges: showEdgesProp,
+  showEdges = false,
   disabled = false,
   className,
   ...props
@@ -293,13 +258,71 @@ export function Pagination({
 
   /* No pages means nothing to move between, so "Page 1 of 0" never shows. */
   if (!(pageCount >= 1)) return null;
-  const showEdges = showEdgesProp ?? variant === "edges";
-  const sizes = SIZES[size];
   const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
   const items =
     variant === "numbers"
       ? getPageItems(clamped, pageCount, { siblingCount, boundaryCount })
       : [];
+
+  const control = (
+    target: number,
+    name: string,
+    content: ReactNode,
+    {
+      isAvailable,
+      isCurrent = false,
+      isWorded = false,
+    }: { isAvailable: boolean; isCurrent?: boolean; isWorded?: boolean },
+  ) => {
+    const look: ButtonStyleProps = {
+      variant: isCurrent ? "solid" : isWorded ? "outline" : "ghost",
+      tone: isCurrent ? "primary" : "neutral",
+      size,
+      radius,
+      className: cn(
+        "shrink-0",
+        !isWorded && ITEM_WIDTHS[size],
+        isCurrent && CURRENT,
+      ),
+    };
+    const shared = {
+      "aria-label": name,
+      "aria-current": isCurrent ? ("page" as const) : undefined,
+      /* One control: previous, next, first, last or a page. */
+      "data-slot": "pagination-item",
+    };
+
+    if (!href) {
+      return (
+        <Button
+          {...look}
+          {...shared}
+          onClick={() => onPageChange?.(target)}
+          /* Keeps focus as it turns dead, such as Next pressed on the second-last page (2.4.3). */
+          disabled={!isAvailable}
+          focusableWhenDisabled
+        >
+          {content}
+        </Button>
+      );
+    }
+    /* A dead end is not a link: an <a> with no href is not focusable, and only the role
+       lets a span carry aria-label. */
+    return isAvailable ? (
+      <Button {...look} {...shared} href={href(target)} linkAs={linkAs}>
+        {content}
+      </Button>
+    ) : (
+      <span
+        {...shared}
+        role="link"
+        aria-disabled="true"
+        className={getButtonClasses(look)}
+      >
+        {content}
+      </span>
+    );
+  };
 
   const step = (
     target: number,
@@ -323,7 +346,7 @@ export function Pagination({
         /* A chevron in a previous, next, first or last control. */
         data-slot="pagination-icon"
         /* Sideways chevrons point the wrong way in RTL, so they flip. */
-        className={cn("shrink-0 rtl:-scale-x-100", sizes.icon)}
+        className="shrink-0 rtl:-scale-x-100"
       >
         {icon}
       </svg>
@@ -338,71 +361,10 @@ export function Pagination({
     ) : (
       chevron
     );
-    const classes = cn(
-      ITEM_BASE,
-      sizes.item,
-      RADIUS_CLASSES[radius],
-      word &&
-        cn(
-          "gap-1.5 border",
-          isDeadEnd ? "border-border" : "border-border-strong",
-        ),
-      isDeadEnd ? ITEM_DISABLED : ITEM_IDLE,
-    );
-
-    /* A dead end is not a link. In link mode the disabled edge becomes a span with
-		   the link role, which is what aria-disabled is for; a hrefless <a> is not
-		   focusable. The role also makes aria-label valid: a bare span may not carry it.
-		   A button stays focusable with aria-disabled and no handler, so Next pressed on
-		   the second-last page keeps focus as it turns dead (2.4.3). */
-    if (isDeadEnd) {
-      return href ? (
-        <span
-          role="link"
-          aria-disabled="true"
-          aria-label={ariaLabel}
-          /* One control: previous, next, first, last or a page. */
-          data-slot="pagination-item"
-          className={classes}
-        >
-          {content}
-        </span>
-      ) : (
-        <button
-          type="button"
-          aria-disabled="true"
-          aria-label={ariaLabel}
-          /* One control: previous, next, first, last or a page. */
-          data-slot="pagination-item"
-          className={classes}
-        >
-          {content}
-        </button>
-      );
-    }
-    return href ? (
-      <Link
-        as={linkAs}
-        href={href(target)}
-        aria-label={ariaLabel}
-        /* One control: previous, next, first, last or a page. */
-        data-slot="pagination-item"
-        className={classes}
-      >
-        {content}
-      </Link>
-    ) : (
-      <button
-        type="button"
-        onClick={() => onPageChange?.(target)}
-        aria-label={ariaLabel}
-        /* One control: previous, next, first, last or a page. */
-        data-slot="pagination-item"
-        className={classes}
-      >
-        {content}
-      </button>
-    );
+    return control(target, ariaLabel, content, {
+      isAvailable: !isDeadEnd,
+      isWorded: Boolean(word),
+    });
   };
 
   return (
@@ -421,10 +383,11 @@ export function Pagination({
         data-slot="pagination-list"
         className={cn(
           "flex list-none items-center",
+          variant === "numbers" && "flex-wrap",
           /* Spread only when there is something between the words to separate
 					   them; without the summary they read as a pair. */
           variant === "worded" && !hideSummary && "w-full justify-between",
-          sizes.gap,
+          GAPS[size],
         )}
       >
         {showEdges && <li>{step(1, labels.first, CHEVRONS_LEFT)}</li>}
@@ -445,7 +408,7 @@ export function Pagination({
             className={cn(
               "flex items-center justify-center px-2 text-text",
               variant === "worded" && "flex-1 text-center",
-              sizes.item,
+              ITEM_WIDTHS[size],
             )}
           >
             {labels.summary(clamped, pageCount)}
@@ -463,14 +426,14 @@ export function Pagination({
                   data-slot="pagination-ellipsis"
                   className={cn(
                     "flex items-center justify-center text-subtle",
-                    sizes.item,
+                    ITEM_WIDTHS[size],
                   )}
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"
-                    className={cn("shrink-0", sizes.icon)}
+                    className={cn("shrink-0", ICON_SIZE_CLASSES[size])}
                   >
                     <circle cx="12" cy="12" r="1.5" />
                     <circle cx="19" cy="12" r="1.5" />
@@ -481,53 +444,12 @@ export function Pagination({
             }
 
             const isCurrent = item === clamped;
-            const classes = cn(
-              ITEM_BASE,
-              sizes.item,
-              RADIUS_CLASSES[radius],
-              isCurrent ? ITEM_CURRENT : disabled ? ITEM_DISABLED : ITEM_IDLE,
-            );
-
             return (
               <li key={item}>
-                {disabled ? (
-                  /* Turned off: marked unavailable and going nowhere, as a dead end is. */
-                  <span
-                    role={href ? "link" : "button"}
-                    aria-disabled="true"
-                    aria-label={labels.page(item, isCurrent)}
-                    /* One control: previous, next, first, last or a page. */
-                    data-slot="pagination-item"
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={classes}
-                  >
-                    {item}
-                  </span>
-                ) : href ? (
-                  <Link
-                    as={linkAs}
-                    href={href(item)}
-                    aria-label={labels.page(item, item === clamped)}
-                    /* One control: previous, next, first, last or a page. */
-                    data-slot="pagination-item"
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={classes}
-                  >
-                    {item}
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onPageChange?.(item)}
-                    aria-label={labels.page(item, item === clamped)}
-                    /* One control: previous, next, first, last or a page. */
-                    data-slot="pagination-item"
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={classes}
-                  >
-                    {item}
-                  </button>
-                )}
+                {control(item, labels.page(item, isCurrent), item, {
+                  isAvailable: !disabled,
+                  isCurrent,
+                })}
               </li>
             );
           })

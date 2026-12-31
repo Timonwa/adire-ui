@@ -388,7 +388,20 @@ describe("runInit", () => {
     );
   });
 
-  it("leaves AI tools' files alone, and names the command that connects one", async () => {
+  it("asks to add the MCP server once setup is done", async () => {
+    const app = nextApp({ "CLAUDE.md": "" });
+    const { io, questions } = makeIo();
+    expect(
+      await runInit({ cwd: app, registry, env: {}, install: () => true }, io),
+    ).toBe(0);
+    expect(questions).toEqual([
+      "Make these changes?",
+      "Add it to Claude Code?",
+    ]);
+    expect(read(app, ".mcp.json")).toContain("adire-ui");
+  });
+
+  it("with --yes, leaves AI tools' files alone and names the command that connects one", async () => {
     const app = nextApp({ ".vscode/settings.json": "{}", "CLAUDE.md": "" });
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
@@ -424,8 +437,8 @@ describe("runInit", () => {
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
     for (const step of steps) {
-      expect(dry.logs.at(-1)).toContain(step);
-      expect(logs.at(-1)).toContain(step);
+      expect(dry.logs.join("\n")).toContain(step);
+      expect(logs.join("\n")).toContain(step);
     }
     expect(read(app, "src/app/globals.css")).toContain(
       css.slice(css.indexOf(":root")),
@@ -435,13 +448,13 @@ describe("runInit", () => {
     rmSync(join(app, "src/ui/base/theme-mode-script.tsx"));
     const again = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, again.io)).toBe(0);
-    expect(again.logs.at(-1)).not.toContain("Left for you");
+    expect(again.logs.join("\n")).not.toContain("Left for you");
   });
 
   it("says nothing is left to do in an app with nothing in the way", async () => {
     const { io, logs } = makeIo();
     await runInit({ cwd: nextApp(), registry, yes: true }, io);
-    expect(logs.at(-1)).not.toContain("Left for you");
+    expect(logs.join("\n")).not.toContain("Left for you");
   });
 
   it("imports a stylesheet an Astro app never loads, and says other pages need it", async () => {
@@ -463,7 +476,7 @@ describe("runInit", () => {
     const init = async (cwd: string) => {
       const { io, logs } = makeIo();
       expect(await runInit({ cwd, registry, yes: true }, io)).toBe(0);
-      return logs.at(-1);
+      return logs.join("\n");
     };
     const page = astro();
     expect(await init(page)).toContain("Other pages need the stylesheet");
@@ -504,7 +517,7 @@ describe("runInit", () => {
       });
       const { io, logs } = makeIo();
       await runInit({ cwd: app, registry, yes: true }, io);
-      return logs.at(-1);
+      return logs.join("\n");
     };
     expect(await left({ next: "16" })).toContain(
       "Import src/app/globals.css in your app's entry file or root layout",
@@ -901,7 +914,7 @@ describe("--ui-package", () => {
         dependencies: { next: "16", react: "19", "next-themes": "1" },
       }),
     });
-    expect((await init(web, "@acme/kit")).logs.at(-1)).toContain(
+    expect((await init(web, "@acme/kit")).logs.join("\n")).toContain(
       "Remove next-themes",
     );
   });

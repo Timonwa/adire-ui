@@ -7,11 +7,11 @@ import { cleanup, render } from "./render";
 
 const {
   Default,
-  Paginated,
+  WithPagination,
   Empty,
   RowLinks,
-  SelectionCountIsAnnounced,
-  WithAListToolbar,
+  AnnouncementsCountTheSelection,
+  WithToolbar,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -36,48 +36,48 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads the table by its caption, then its column headers and each row's header", async () => {
   const phrases = await readStory(<Default />);
   await expect(phrases.slice(0, 13)).toEqual([
-    "region, Recent palettes",
-    "table, Recent palettes",
-    "caption, Recent palettes",
+    "region, Recent patterns",
+    "table, Recent patterns",
+    "caption, Recent patterns",
     "rowgroup",
-    "row, Palette Author Installs Status",
-    "columnheader, Palette",
-    "columnheader, Author",
-    "columnheader, Installs",
+    "row, Pattern Dyer Orders Status",
+    "columnheader, Pattern",
+    "columnheader, Dyer",
+    "columnheader, Orders",
     "columnheader, Status",
-    "end of row, Palette Author Installs Status",
+    "end of row, Pattern Dyer Orders Status",
     "end of rowgroup",
     "rowgroup",
-    "row, Indigo Wax Ada Lovelace 24,000 published",
+    "row, Indigo Wax Adeola Lawal 24,000 published",
   ]);
   await expect(phrases).toContain("rowheader, Indigo Wax");
-  await expect(phrases).toContain("cell, Ada Lovelace");
+  await expect(phrases).toContain("cell, Adeola Lawal");
 });
 
 it("reads the range, then the pages by name", async () => {
-  const phrases = await readStory(<Paginated />);
+  const phrases = await readStory(<WithPagination />);
   const range = phrases.indexOf("1–2 of 4");
   await expect(range).toBeGreaterThan(
-    phrases.indexOf("end of table, Recent palettes"),
+    phrases.indexOf("end of table, Recent patterns"),
   );
-  await expect(phrases).toContain("navigation, Recent palettes pages");
+  await expect(phrases).toContain("navigation, Recent patterns pages");
   await expect(phrases).toContain("button, Next page");
 });
 
 it("reads the sorted column's order, and the list's landmark once", async () => {
-  const phrases = await readStory(<WithAListToolbar />);
+  const phrases = await readStory(<WithToolbar />);
   await expect(phrases).toContain(
-    "columnheader, Palette, sorted in ascending order",
+    "columnheader, Pattern, sorted in ascending order",
   );
-  await expect(phrases).toContain("columnheader, Author");
-  await expect(phrases).toContain("heading, Palettes, level 2");
+  await expect(phrases).toContain("columnheader, Dyer");
+  await expect(phrases).toContain("heading, Patterns, level 2");
   await expect(
     phrases.filter((phrase) => phrase.startsWith("region,")),
-  ).toEqual(["region, Palettes"]);
+  ).toEqual(["region, Patterns"]);
 });
 
 it("reads the selection count and names each row's checkbox", async () => {
-  const phrases = await readStory(<SelectionCountIsAnnounced />);
+  const phrases = await readStory(<AnnouncementsCountTheSelection />);
   await expect(phrases).toContain("2 of 4 selected");
   await expect(
     phrases.some((phrase) => phrase.startsWith("checkbox, Select Indigo Wax")),

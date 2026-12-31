@@ -7,12 +7,14 @@ import { cleanup, render } from "./render";
 
 const {
   Default,
+  WithPlaceholder,
   WithDescriptionAndError,
   WithStartAndEndContent,
   Required,
   ReadOnly,
-  NamedByAriaLabel,
+  WithoutAVisibleLabel,
   WithCount,
+  WithHint,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -34,17 +36,23 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the label, then the field with its name and placeholder", async () => {
+it("reads the label, then the field with its name", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "Email",
-    "textbox, Email, placeholder you@example.com",
+    "textbox, Email",
   ]);
+});
+
+it("reads a placeholder after the field's name", async () => {
+  await expect(readStory(<WithPlaceholder />)).resolves.toContain(
+    "textbox, Email, placeholder you@example.com",
+  );
 });
 
 it("reads the description and the error after the name, and marks it invalid", async () => {
   const phrases = await readStory(<WithDescriptionAndError />);
   await expect(phrases[1]).toBe(
-    "textbox, Email, We never share your email. Enter a valid email address., invalid, placeholder you@example.com",
+    "textbox, Email, We never share your email. Enter a valid email address., invalid",
   );
   /* The error is part of the description, never a live alert of its own. */
   await expect(phrases).not.toContain("alert");
@@ -53,33 +61,39 @@ it("reads the description and the error after the name, and marks it invalid", a
 it("reads a prefix or suffix with the field, and leaves an icon silent", async () => {
   await expect(readStory(<WithStartAndEndContent />)).resolves.toEqual([
     "Email",
-    "textbox, Email, placeholder you@example.com",
+    "textbox, Email",
     "Price",
     "spinbutton, Price, $",
-    "Domain",
-    "textbox, Domain, .com, placeholder acme",
+    "Length",
+    "textbox, Length, yards, placeholder 4",
   ]);
 });
 
 it("reads required and read-only from the control", async () => {
   await expect(readStory(<Required />)).resolves.toContain(
-    "textbox, Email, placeholder you@example.com, required",
+    "textbox, Email, required",
   );
   await virtual.stop();
   await cleanup();
   await expect(readStory(<ReadOnly />)).resolves.toContain(
-    "textbox, Email, ada@example.com, read only",
+    "textbox, Email, adeola@example.com, read only",
   );
 });
 
 it("reads an aria-label as the name of a bare field", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
-    "textbox, Search, placeholder you@example.com",
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
+    "textbox, Search",
   ]);
 });
 
 it("reads the count with the field", async () => {
   await expect(readStory(<WithCount />)).resolves.toContain(
-    "textbox, Palette name, 0/20, placeholder you@example.com",
+    "textbox, Pattern name, 0/20",
+  );
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "textbox, Email, Optional",
   );
 });

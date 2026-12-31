@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/choice-card.stories";
 import { cleanup, render } from "./render";
 
-const { Default, RadioSet } = composeStories(stories);
+const { WithDescription, RadioSet } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -22,7 +22,7 @@ async function readAll(container: HTMLElement, steps: number) {
 }
 
 it("reads the card's box by its title and the line under it", async () => {
-  const phrases = await readAll(await render(<Default />), 4);
+  const phrases = await readAll(await render(<WithDescription />), 4);
   await expect(phrases).toContain(
     "checkbox, Gift wrap the cloth, Folded in kraft paper with a printed tag, not checked",
   );

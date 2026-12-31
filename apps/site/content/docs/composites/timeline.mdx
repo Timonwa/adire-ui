@@ -9,25 +9,9 @@ import { Timeline, TimelineItem } from "@/ui/composites/timeline";
 export default function DyeACloth() {
   return (
     <Timeline aria-label="Dye a cloth" className="w-full">
-      <TimelineItem>
-        <h3 className="font-semibold text-heading">Draw the pattern</h3>
-        <p className="text-muted">
-          Paint the design onto the cloth with cassava paste and let it dry.
-        </p>
-      </TimelineItem>
-      <TimelineItem>
-        <h3 className="font-semibold text-heading">Dip in indigo</h3>
-        <p className="text-muted">
-          Lower the cloth into the dye, lift it out and dip again until the blue
-          is as deep as you want.
-        </p>
-      </TimelineItem>
-      <TimelineItem>
-        <h3 className="font-semibold text-heading">Wash out the paste</h3>
-        <p className="text-muted">
-          Rinse the paste away, and the pattern shows pale against the blue.
-        </p>
-      </TimelineItem>
+      <TimelineItem>Draw the pattern in cassava paste.</TimelineItem>
+      <TimelineItem>Dip the cloth in indigo four times.</TimelineItem>
+      <TimelineItem>Wash the paste out and dry the cloth.</TimelineItem>
     </Timeline>
   );
 }
@@ -49,13 +33,12 @@ Put each item's content in a TimelineItem inside the Timeline, and name the list
 
 ```tsx
 <Timeline aria-label="Dye a cloth">
-  <TimelineItem>
-    <h3>Draw the pattern</h3>
-  </TimelineItem>
+  <TimelineItem>Draw the pattern in cassava paste.</TimelineItem>
+  <TimelineItem>Dip the cloth in indigo four times.</TimelineItem>
 </Timeline>
 ```
 
-Timeline renders an `<ol>` and each TimelineItem an `<li>` with its marker beside your content. Each item numbers itself, so you don't pass an index, and the list works from MDX. Timeline has no `"use client"`, so a server component renders it.
+Timeline renders an `<ol>` and each TimelineItem an `<li>` with its marker beside your content, which can be anything, such as a heading and a paragraph. Each item numbers itself, so you don't pass an index, and the list works from MDX. Timeline has no `"use client"`, so a server component renders it.
 
 ## When to use it
 
@@ -75,7 +58,7 @@ import { Timeline, TimelineItem } from "@/ui/composites/timeline";
 
 export default function DyeWorksYear() {
   return (
-    <Timeline marker="dot" aria-label="Ada's dye works" className="w-full">
+    <Timeline marker="dot" aria-label="Adeola's dye works" className="w-full">
       <TimelineItem>
         <time className="text-sm text-muted" dateTime="2026-03">
           March 2026

@@ -99,43 +99,6 @@ export default function Variants() {
 }
 ```
 
-### Choose a tone
-
-`tone` sets the colors of a pressed chip, from `primary`, the default, to `info`. A chip that isn't pressed stays gray in every tone, as the first chip in this example shows:
-
-```tsx preview
-import { Chip } from "@/ui/base/chip";
-
-export default function Tones() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Chip>Not pressed</Chip>
-      <Chip defaultSelected tone="primary">
-        Primary
-      </Chip>
-      <Chip defaultSelected tone="secondary">
-        Secondary
-      </Chip>
-      <Chip defaultSelected tone="neutral">
-        Neutral
-      </Chip>
-      <Chip defaultSelected tone="success">
-        Success
-      </Chip>
-      <Chip defaultSelected tone="warning">
-        Warning
-      </Chip>
-      <Chip defaultSelected tone="danger">
-        Danger
-      </Chip>
-      <Chip defaultSelected tone="info">
-        Info
-      </Chip>
-    </div>
-  );
-}
-```
-
 ### Add an icon
 
 `start` puts an icon before the text. Chip sizes it to match `size`, so pass it without a size class, and add `aria-hidden` to it, since the text names the chip. A pressed chip shows its check mark before the icon. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.

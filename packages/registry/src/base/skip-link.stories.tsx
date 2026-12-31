@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Link } from "@/ui/base/link";
 import { SkipLink } from "@/ui/base/skip-link";
 
 const meta = {
   title: "Base/Navigation/SkipLink",
   component: SkipLink,
-  args: { href: "#price-list" },
   argTypes: {
     href: {
       control: "text",
@@ -22,9 +22,9 @@ const meta = {
     <>
       <SkipLink {...args} />
       <nav aria-label="Market">
-        <a href="#dyers">Dyers</a> <a href="#cloths">Cloths</a>
+        <Link href="#dyers">Dyers</Link> <Link href="#cloths">Cloths</Link>
       </nav>
-      <main id="price-list" tabIndex={-1} style={{ marginTop: "1rem" }}>
+      <main id="main" tabIndex={-1} style={{ marginTop: "1rem" }}>
         Price list
       </main>
     </>
@@ -38,12 +38,38 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /** Your own words for the link, such as a translation. */
-export const OwnText: Story = {
+export const WithYourOwnText: Story = {
   args: { children: "Skip to the price list" },
 };
 
+/** `className` styles the link, here with a gradient pill. Press Tab to see it. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "focus:rounded-full focus:px-6 focus:bg-linear-to-r focus:from-violet-700 focus:to-fuchsia-700 focus:text-white",
+  },
+};
+
+/**
+ * It points at the main content and comes before the navigation in the Tab order.
+ * Following it navigates the page, which would end the test run, so Enter moving focus to
+ * `<main>` is checked by hand in a browser.
+ */
+export const KeyboardReachesItBeforeTheMenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Skip to main content" });
+    const main = canvas.getByRole("main");
+    await expect(link.getAttribute("href")).toBe(`#${main.id}`);
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Dyers" })).not.toHaveFocus();
+  },
+};
+
 /** Hidden at first, it's the first Tab stop and shows while it has focus. */
-export const ShowsOnFocus: Story = {
+export const FocusShowsTheLink: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole("link", {
@@ -56,24 +82,6 @@ export const ShowsOnFocus: Story = {
     /* Moving on hides it again. */
     await userEvent.tab();
     await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-  },
-};
-
-/**
- * It points at the main content and comes before the navigation in the Tab order.
- * Following it navigates the page, which would end the test run, so Enter moving focus to
- * `<main>` is checked by hand in a browser.
- */
-export const PointsAtTheMainContent: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Skip to main content" });
-    const main = canvas.getByRole("main");
-    await expect(link.getAttribute("href")).toBe(`#${main.id}`);
-    await userEvent.tab();
-    await expect(link).toHaveFocus();
-    await expect(canvas.getByRole("link", { name: "Dyers" })).not.toHaveFocus();
   },
 };
 

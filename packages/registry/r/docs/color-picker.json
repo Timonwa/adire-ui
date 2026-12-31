@@ -40,13 +40,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the fields"
+          "description": "A description under the fields"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -71,6 +71,17 @@
           "description": "The fields' and swatches' size"
         },
         {
+          "name": "variant",
+          "type": "ColorPickerVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "labels",
           "type": "Partial<ColorPickerLabels>",
           "required": false,
@@ -88,45 +99,74 @@
       ]
     }
   ],
-  "setup": "import { ColorPicker } from \"@/ui/composites/color-picker\";\n\nconst DYES = [\n  { color: \"#1e3a8a\", label: \"Indigo\" },\n  { color: \"#9a3412\", label: \"Camwood\" },\n  { color: \"#a16207\", label: \"Kola nut\" },\n  { color: \"#14532d\", label: \"Leaf green\" },\n];",
+  "setup": "import { ColorPicker } from \"@/ui/composites/color-picker\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES = [\n  { color: \"#1e3a8a\", label: \"Indigo\" },\n  { color: \"#9a3412\", label: \"Camwood\" },\n  { color: \"#a16207\", label: \"Kola nut\" },\n  { color: \"#14532d\", label: \"Leaf green\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "The browser's picker, a hex field and swatches of the dyes, all on indigo.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n/>"
+      "description": "The browser's own picker, beside a field for the color's code.",
+      "code": "<ColorPicker label=\"Thread color\" />"
     },
     {
-      "name": "WithoutSwatches",
+      "name": "Variants",
       "kind": "example",
-      "description": "The picker and hex field alone, with no swatches.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  onValueChange={() => {}}\n/>"
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <ColorPicker key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {
-      "name": "WithAnError",
+      "name": "Sizes",
       "kind": "example",
-      "description": "A hint and an error under the fields.",
-      "code": "<ColorPicker\n  label=\"Thread color\"\n  defaultValue=\"#1e3a8a\"\n  swatches={DYES}\n  onValueChange={() => {}}\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <ColorPicker key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
-      "name": "TypingAHexCommits",
+      "name": "WithSwatches",
+      "kind": "example",
+      "description": "Colors to choose from in one press, and the one chosen at first.",
+      "code": "<ColorPicker label=\"Thread color\" defaultValue=\"#1e3a8a\" swatches={DYES} />"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A description and an error under the fields.",
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A color the reader can't change.",
+      "code": "<ColorPicker label=\"Thread color\" disabled defaultValue=\"#1e3a8a\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the color square and the code inside it, here for round ones with a gradient.",
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  className=\"**:data-[slot=color-picker-input]:rounded-full **:data-[slot=color-picker-input]:border-violet-500 **:data-[slot=color-picker-hex]:rounded-full **:data-[slot=color-picker-hex]:border-violet-500 **:data-[slot=color-picker-hex]:bg-linear-to-r **:data-[slot=color-picker-hex]:from-violet-500/20 **:data-[slot=color-picker-hex]:to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsTypingACodeSetsTheColor",
       "kind": "behavior",
       "description": "A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows."
     },
     {
-      "name": "InvalidTextGoesBack",
-      "kind": "behavior",
-      "description": "Text that isn't a color is marked invalid, and leaving puts the color back."
-    },
-    {
-      "name": "SwatchesAndPickerAgree",
+      "name": "ActionsSwatchesAndPickerAgree",
       "kind": "behavior",
       "description": "A swatch sets the color, and the picker's own change moves the swatch off."
     },
     {
-      "name": "SubmitsTheColor",
+      "name": "StatesInvalidTextGoesBack",
+      "kind": "behavior",
+      "description": "Text that isn't a color is marked invalid, and leaving puts the color back."
+    },
+    {
+      "name": "FormsSendTheColor",
       "kind": "behavior",
       "description": "The color submits under `name` as #rrggbb."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

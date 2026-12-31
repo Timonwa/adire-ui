@@ -14,18 +14,9 @@ export default function PatternNotes() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Read the notes</Button>
-      <Modal
-        open={open}
-        onOpenChange={setOpen}
-        title="Notes on Olokun"
-        footer={
-          <div className="flex justify-end">
-            <Button onClick={() => setOpen(false)}>Done</Button>
-          </div>
-        }
-      >
+      <Modal open={open} onOpenChange={setOpen} title="Notes on Olokun">
         <p>
-          Ada draws the pattern in cassava paste, then dips the cloth in the
+          Adeola draws the pattern in cassava paste, then dips the cloth in the
           indigo four times.
         </p>
       </Modal>
@@ -52,7 +43,7 @@ Keep whether it's open in your own state, and pass it as `open` with your setter
 const [open, setOpen] = useState(false);
 
 <Modal open={open} onOpenChange={setOpen} title="Notes on Olokun">
-  <p>Ada draws the pattern in cassava paste before dyeing.</p>
+  <p>Adeola draws the pattern in cassava paste before dyeing.</p>
 </Modal>;
 ```
 
@@ -87,7 +78,7 @@ export default function NamedByHeading() {
       <Button onClick={() => setOpen(true)}>Meet the dyer</Button>
       <Modal open={open} onOpenChange={setOpen} labelledBy={headingId}>
         <h2 id={headingId} className="text-lg font-semibold text-heading">
-          Ada Lovelace
+          Adeola Lawal
         </h2>
         <p className="mt-2">Dyes Olokun and Ibadandun at the Oje market.</p>
       </Modal>
@@ -139,7 +130,7 @@ export default function Looks() {
         onOpenChange={setOpen}
         title="Notes on Olokun"
       >
-        <p>Ada draws the pattern in cassava paste before dyeing.</p>
+        <p>Adeola draws the pattern in cassava paste before dyeing.</p>
       </Modal>
     </div>
   );
@@ -281,7 +272,7 @@ export default function InitialFocus() {
     <>
       <Button onClick={() => setOpen(true)}>Review the order</Button>
       <Modal open={open} onOpenChange={setOpen} title="Review the order">
-        <p>12 yards of Olokun for Katherine Johnson.</p>
+        <p>12 yards of Olokun for Kemi Jimoh.</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button
             variant="outline"
@@ -338,7 +329,7 @@ export default function Busy() {
           </div>
         }
       >
-        <p>Ada draws the pattern in cassava paste before dyeing.</p>
+        <p>Adeola draws the pattern in cassava paste before dyeing.</p>
       </Modal>
     </>
   );
@@ -407,7 +398,7 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Modal } from "@/ui/composites/modal";
 
-const DYERS = ["Ada Lovelace", "Grace Hopper", "Katherine Johnson"];
+const DYERS = ["Adeola Lawal", "Gbemi Haruna", "Kemi Jimoh"];
 
 export default function StepThroughRecords() {
   const [open, setOpen] = useState(false);
@@ -523,7 +514,7 @@ These keys work while the modal is open:
   onOpenChange={setOpen}
   title="Notes on Olokun"
 >
-  <p>Ada draws the pattern in cassava paste before dyeing.</p>
+  <p>Adeola draws the pattern in cassava paste before dyeing.</p>
 </Modal>
 ```
 

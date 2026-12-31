@@ -81,25 +81,6 @@ export const Article: Story = {
       <p id="notes">Dyer's notes follow.</p>
     </ProsePage>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const article = proseIn(canvasElement);
-    /* The first block sits flush; the stack rhythm starts with the second. */
-    await expect(
-      getComputedStyle(article.firstElementChild as Element).marginTop,
-    ).toBe("0px");
-    /* Links take the theme's link color, the same as Link's primary variant. Forced
-       colors paints every link in the system's link color instead. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    const link = canvas.getByRole("link", { name: "dyer's notes" });
-    const probe = document.createElement("span");
-    probe.style.color = "var(--color-link)";
-    article.append(probe);
-    await expect(getComputedStyle(link).color).toBe(
-      getComputedStyle(probe).color,
-    );
-    probe.remove();
-  },
 };
 
 /** Every heading level, with more room above each one than below it. */
@@ -120,12 +101,6 @@ export const Headings: Story = {
       <p>Wait until the cloth is dry.</p>
     </ProsePage>
   ),
-  play: async ({ canvasElement }) => {
-    const article = proseIn(canvasElement);
-    const above = Number.parseFloat(styleOf(article, "h4").marginTop);
-    const below = Number.parseFloat(styleOf(article, "h4 + p").marginTop);
-    await expect(above).toBeGreaterThan(below);
-  },
 };
 
 /** Everything that sits inside a line of text. */
@@ -206,22 +181,6 @@ export const Lists: Story = {
       </dl>
     </ProsePage>
   ),
-  play: async ({ canvasElement }) => {
-    const article = proseIn(canvasElement);
-    await expect(styleOf(article, "ul").listStyleType).toBe("disc");
-    await expect(styleOf(article, "ol").listStyleType).toBe("decimal");
-    /* A task's checkbox takes the bullet's place. */
-    await expect(styleOf(article, "li:has(> input)").listStyleType).toBe(
-      "none",
-    );
-    /* A second paragraph in an item is spaced, and a description sits in from its term. */
-    await expect(
-      Number.parseFloat(styleOf(article, "li p + p").marginTop),
-    ).toBeGreaterThan(0);
-    await expect(
-      Number.parseFloat(styleOf(article, "dd").paddingInlineStart),
-    ).toBeGreaterThan(0);
-  },
 };
 
 /** Quotes, code blocks and a section that opens. */
@@ -249,13 +208,6 @@ export const Blocks: Story = {
       </details>
     </ProsePage>
   ),
-  play: async ({ canvasElement }) => {
-    const article = proseIn(canvasElement);
-    await expect(
-      Number.parseFloat(styleOf(article, "blockquote p + p").marginTop),
-    ).toBeGreaterThan(0);
-    await expect(styleOf(article, "pre").overflowX).toBe("auto");
-  },
 };
 
 /** A picture and a table, each with its caption. */
@@ -301,16 +253,6 @@ export const FiguresAndTables: Story = {
       </table>
     </ProsePage>
   ),
-  play: async ({ canvasElement }) => {
-    const article = proseIn(canvasElement);
-    const image = article.querySelector("img") as HTMLElement;
-    await expect(image.offsetWidth).toBeLessThanOrEqual(article.offsetWidth);
-    await expect(styleOf(article, "caption").captionSide).toBe("bottom");
-    /* A footer row is underlined in one color, its heading cell included. */
-    await expect(styleOf(article, "tfoot th").borderBottomColor).toBe(
-      styleOf(article, "tfoot td").borderBottomColor,
-    );
-  },
 };
 
 /** Components inside an article: `not-prose` around them keeps their own look. */
@@ -334,6 +276,100 @@ export const WithComponents: Story = {
       </div>
     </ProsePage>
   ),
+};
+
+/** The first block sits flush with the top, and a link takes the theme's link color. */
+export const LayoutLinksTakeTheThemesColor: Story = {
+  ...Article,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const article = proseIn(canvasElement);
+    /* The first block sits flush; the stack rhythm starts with the second. */
+    await expect(
+      getComputedStyle(article.firstElementChild as Element).marginTop,
+    ).toBe("0px");
+    /* Links take the theme's link color, the same as Link's primary variant. Forced
+       colors paints every link in the system's link color instead. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const link = canvas.getByRole("link", { name: "dyer's notes" });
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-link)";
+    article.append(probe);
+    await expect(getComputedStyle(link).color).toBe(
+      getComputedStyle(probe).color,
+    );
+    probe.remove();
+  },
+};
+
+/** A heading has more room above it than below it. */
+export const LayoutHeadingsSitNearTheirText: Story = {
+  ...Headings,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const article = proseIn(canvasElement);
+    const above = Number.parseFloat(styleOf(article, "h4").marginTop);
+    const below = Number.parseFloat(styleOf(article, "h4 + p").marginTop);
+    await expect(above).toBeGreaterThan(below);
+  },
+};
+
+/** Lists keep their markers, a task's checkbox takes the bullet's place, and a second paragraph in an item is spaced. */
+export const LayoutListsKeepTheirSpacing: Story = {
+  ...Lists,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const article = proseIn(canvasElement);
+    await expect(styleOf(article, "ul").listStyleType).toBe("disc");
+    await expect(styleOf(article, "ol").listStyleType).toBe("decimal");
+    /* A task's checkbox takes the bullet's place. */
+    await expect(styleOf(article, "li:has(> input)").listStyleType).toBe(
+      "none",
+    );
+    /* A second paragraph in an item is spaced, and a description sits in from its term. */
+    await expect(
+      Number.parseFloat(styleOf(article, "li p + p").marginTop),
+    ).toBeGreaterThan(0);
+    await expect(
+      Number.parseFloat(styleOf(article, "dd").paddingInlineStart),
+    ).toBeGreaterThan(0);
+  },
+};
+
+/** A quotation's paragraphs are spaced, and a long line of code scrolls inside its block. */
+export const LayoutBlocksKeepTheirLook: Story = {
+  ...Blocks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const article = proseIn(canvasElement);
+    await expect(
+      Number.parseFloat(styleOf(article, "blockquote p + p").marginTop),
+    ).toBeGreaterThan(0);
+    await expect(styleOf(article, "pre").overflowX).toBe("auto");
+  },
+};
+
+/** A picture never runs wider than the article, a table's caption sits under it, and its footer row has one line color. */
+export const LayoutFiguresAndTablesFit: Story = {
+  ...FiguresAndTables,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const article = proseIn(canvasElement);
+    const image = article.querySelector("img") as HTMLElement;
+    await expect(image.offsetWidth).toBeLessThanOrEqual(article.offsetWidth);
+    await expect(styleOf(article, "caption").captionSide).toBe("bottom");
+    /* A footer row is underlined in one color, its heading cell included. */
+    await expect(styleOf(article, "tfoot th").borderBottomColor).toBe(
+      styleOf(article, "tfoot td").borderBottomColor,
+    );
+  },
+};
+
+/** A component in `not-prose` keeps its own look and is still spaced like any other block. */
+export const LayoutComponentsKeepTheirOwnLook: Story = {
+  ...WithComponents,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const article = proseIn(canvasElement);
     await expect(styleOf(article, ".not-prose ul").listStyleType).toBe("none");

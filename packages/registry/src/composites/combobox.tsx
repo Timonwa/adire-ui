@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { Tag } from "@/ui/base/tag";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
@@ -10,28 +12,50 @@ import { useDismiss } from "@/lib/utils/dismiss";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
-  FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
+  FIELD_FRAME_VARIANT_CLASSES,
   PANEL,
   TEXT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  type FieldVariant,
   type Size,
+  BARE_INPUT,
+  FIELD_END_ICON,
+  FIELD_FRAME,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+  POPOVER_RESET,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import {
   ListOption,
   OPTION_PADDING,
   flattenOptions,
   getOptionText,
   isOptionGroup,
+  firstEnabledOption,
+  lastEnabledOption,
   moveActiveOption,
   scrollOptionIntoView,
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
 
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "combobox-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "combobox-error",
+  },
+};
+
 /** A value of `size`: the field's height and text, and the options', from `xs` to `3xl`. */
 export type ComboboxSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type ComboboxVariant = FieldVariant;
 
 /** The words Combobox shows and reads, so they can be in your app's language. */
 export interface ComboboxLabels {
@@ -140,14 +164,18 @@ export interface ComboboxBaseProps extends Omit<
   onOpenChange?: (open: boolean) => void;
   /** Shows that the options are arriving: a spinner in the field, and `labels.loading` in the list. */
   loading?: boolean;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits the chosen value, or each one with `multiple`, with a form under this name, through hidden inputs. */
   name?: string;
   /** Sets the field's height and text, and the options', on the same steps as Input. */
   size?: ComboboxSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: ComboboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
   /** The words Combobox shows and reads, merged over `DEFAULT_COMBOBOX_LABELS`. */
@@ -155,23 +183,31 @@ export interface ComboboxBaseProps extends Omit<
 }
 
 /**
- * Combobox's props. Pass a visible `label` or an `aria-label`, and `multiple` to choose
- * several: the value is then a list of strings.
+ * Combobox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at, and
+ * `multiple` to choose several: the value is then a list of strings.
  */
 export type ComboboxProps = ComboboxBaseProps &
   (ComboboxSingleProps | ComboboxMultipleProps) &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -204,6 +240,7 @@ export function Combobox(props: ComboboxProps) {
   const {
     options,
     label,
+    hint,
     inputValue: inputValueProp,
     onInputValueChange,
     filter = matchOptionText,
@@ -215,6 +252,7 @@ export function Combobox(props: ComboboxProps) {
     error,
     name,
     size = "md",
+    variant = "outline",
     maxHeight = "16rem",
     labels,
     disabled,
@@ -241,6 +279,9 @@ export function Combobox(props: ComboboxProps) {
   const inputId = id ?? autoId;
   const listId = `${inputId}-list`;
   const labelId = `${inputId}-label`;
+  /* A Label placed outside has this id too, from the `htmlFor` that points here. */
+  const listNameId = label || !ariaLabel ? labelId : undefined;
+  const hintId = `${inputId}-hint`;
   const descriptionId = `${inputId}-description`;
   const errorId = `${inputId}-error`;
   /* `error={true}` marks the field invalid with no message to show or point at. */
@@ -265,6 +306,7 @@ export function Combobox(props: ComboboxProps) {
         if (props.multiple === true) props.onValueChange?.(next);
         else props.onValueChange?.(next[0] ?? "");
       },
+      resetWith: inputRef,
     },
   );
   const [text, setText] = useControllableState(inputValueProp, {
@@ -285,10 +327,11 @@ export function Combobox(props: ComboboxProps) {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const query = narrowing ? text.trim() : "";
-  const shown =
-    filter === false || query === ""
+  const narrow = (typed: string) =>
+    filter === false || typed === ""
       ? [...options]
-      : filterOptions(options, (option) => filter(option, query));
+      : filterOptions(options, (option) => filter(option, typed));
+  const shown = narrow(query);
   const hasExact = all.some(
     (item) =>
       getOptionText(item).toLocaleLowerCase() === query.toLocaleLowerCase(),
@@ -333,6 +376,16 @@ export function Combobox(props: ComboboxProps) {
     if (settled !== text) setText(settled);
   };
 
+  const [firstChosen] = useState(chosen);
+  useFormReset(inputRef, () => {
+    close();
+    settleText(
+      props.value === undefined
+        ? (toList(props.defaultValue) ?? [])
+        : firstChosen,
+    );
+  });
+
   const choose = (index: number) => {
     const item = items[index];
     if (!item || item.disabled) return;
@@ -368,7 +421,11 @@ export function Combobox(props: ComboboxProps) {
         if (!event.altKey) {
           const at = items.findIndex((item) => chosen.includes(item.value));
           setActiveIndex(
-            at !== -1 ? at : event.key === "ArrowUp" ? items.length - 1 : 0,
+            at !== -1
+              ? at
+              : event.key === "ArrowUp"
+                ? lastEnabledOption(items)
+                : firstEnabledOption(items),
           );
         }
         return;
@@ -437,8 +494,11 @@ export function Combobox(props: ComboboxProps) {
     );
   };
 
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -452,24 +512,18 @@ export function Combobox(props: ComboboxProps) {
   return (
     <div className="flex flex-col">
       {label && (
-        <label
-          htmlFor={inputId}
-          id={labelId}
-          /* The visible label above the field. */
-          data-slot="combobox-label"
-          className={cn(
-            "mb-1.5 font-medium text-text",
-            disabled && "opacity-70",
-            FIELD_LABEL_CLASSES[size],
-          )}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" *"}
-            </span>
-          )}
-        </label>
+        <span className={cn("mb-1.5 block", disabled && "opacity-50")}>
+          <Label
+            id={labelId}
+            htmlFor={inputId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       <div
         ref={frameRef}
@@ -483,11 +537,10 @@ export function Combobox(props: ComboboxProps) {
           }
         }}
         className={cn(
-          "relative flex w-full flex-wrap items-center gap-1 rounded-md border border-border-strong bg-field ps-2 pe-9 transition-colors",
-          "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
-          "has-aria-invalid:border-danger has-aria-invalid:focus-within:ring-danger-soft",
+          `${FIELD_FRAME} relative flex w-full flex-wrap items-center gap-1 ps-2 pe-9`,
+          FIELD_FRAME_VARIANT_CLASSES[variant],
           multiple && chosen.length > 0 && "py-1",
-          disabled && "opacity-70",
+          disabled && DISABLED_BOX,
           MIN_HEIGHTS[size],
         )}
       >
@@ -536,7 +589,13 @@ export function Combobox(props: ComboboxProps) {
             setText(event.target.value);
             setNarrowing(true);
             openList();
-            setActiveIndex(event.target.value.trim() === "" ? -1 : 0);
+            const typed = event.target.value.trim();
+            const matches = flattenOptions(narrow(typed));
+            const first = firstEnabledOption(matches);
+            /* With no match to choose, the "Add" option is next, if there is one. */
+            setActiveIndex(
+              typed === "" ? -1 : first !== -1 ? first : matches.length,
+            );
           }}
           onFocus={onFocus}
           onClick={() => {
@@ -554,12 +613,12 @@ export function Combobox(props: ComboboxProps) {
           }}
           className={cn(
             /* The frame draws the border and ring, so the input drops the field look. */
-            "min-w-16 flex-1 border-0 bg-transparent px-1 py-0 shadow-none outline-hidden focus:border-0 focus:shadow-none focus:ring-0",
+            `${BARE_INPUT} min-w-16 flex-1 px-1 py-0 focus:border-0`,
             TEXT_CLASSES[size],
             className,
           )}
         />
-        <span className="pointer-events-none absolute end-3 top-1/2 flex -translate-y-1/2 text-subtle">
+        <span className={`${FIELD_END_ICON} flex`}>
           {loading ? (
             <Spinner className="size-[1em]" />
           ) : (
@@ -589,7 +648,7 @@ export function Combobox(props: ComboboxProps) {
         /* The panel under the field, in the top layer. */
         data-slot="combobox-panel"
         className={cn(
-          "absolute inset-auto m-0 overflow-y-auto rounded-md p-1",
+          `${POPOVER_RESET} overflow-y-auto rounded-md p-1`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -610,7 +669,7 @@ export function Combobox(props: ComboboxProps) {
           role="listbox"
           /* The list of matching options. */
           data-slot="combobox-list"
-          aria-labelledby={label ? labelId : undefined}
+          aria-labelledby={listNameId}
           aria-label={label ? undefined : ariaLabel}
           aria-multiselectable={multiple || undefined}
         >
@@ -625,20 +684,13 @@ export function Combobox(props: ComboboxProps) {
                   aria-labelledby={groupId}
                   /* A group of options under one heading. */
                   data-slot="combobox-group"
-                  className={
-                    groupIndex > 0
-                      ? "mt-1 border-t border-border pt-1"
-                      : undefined
-                  }
+                  className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
                 >
                   <div
                     id={groupId}
                     /* The group's heading, which names it. */
                     data-slot="combobox-group-label"
-                    className={cn(
-                      "font-medium text-muted text-xs",
-                      OPTION_PADDING[size],
-                    )}
+                    className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
                   >
                     {option.label}
                   </div>
@@ -650,26 +702,14 @@ export function Combobox(props: ComboboxProps) {
         </div>
       </div>
 
-      {description && (
-        <span
-          id={descriptionId}
-          /* The hint under the field. */
-          data-slot="combobox-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the hint. */
-          data-slot="combobox-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined &&
         chosen.map((value) => (
           <input

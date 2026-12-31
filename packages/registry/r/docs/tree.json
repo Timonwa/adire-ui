@@ -77,39 +77,57 @@
       ]
     }
   ],
-  "setup": "import { Tree, type TreeNode } from \"@/ui/composites/tree\";\n\nconst FILES: TreeNode[] = [\n  {\n    id: \"patterns\",\n    label: \"Patterns\",\n    children: [\n      { id: \"eleko\", label: \"Eleko\" },\n      {\n        id: \"tied\",\n        label: \"Tied and stitched\",\n        children: [\n          { id: \"oniko\", label: \"Oniko\" },\n          { id: \"alabere\", label: \"Alabere\" },\n        ],\n      },\n    ],\n  },\n  { id: \"dyes\", label: \"Dyes\", children: [{ id: \"indigo\", label: \"Indigo\" }] },\n  { id: \"notes\", label: \"Notes\" },\n  { id: \"archive\", label: \"Archive\", disabled: true },\n];",
+  "setup": "import { Tree, type TreeNode } from \"@/ui/composites/tree\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst FILES: TreeNode[] = [\n  {\n    id: \"patterns\",\n    label: \"Patterns\",\n    children: [\n      { id: \"eleko\", label: \"Eleko\" },\n      {\n        id: \"tied\",\n        label: \"Tied and stitched\",\n        children: [\n          { id: \"oniko\", label: \"Oniko\" },\n          { id: \"alabere\", label: \"Alabere\" },\n        ],\n      },\n    ],\n  },\n  { id: \"dyes\", label: \"Dyes\", children: [{ id: \"indigo\", label: \"Indigo\" }] },\n  { id: \"notes\", label: \"Notes\" },\n  { id: \"archive\", label: \"Archive\", disabled: true },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Folders of pattern files, with the first open.",
-      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n/>"
+      "description": "Files in folders that open and close.",
+      "code": "<Tree items={FILES} label=\"Pattern files\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the items' height, icons and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tree\n        items={FILES}\n        defaultExpanded={[\"patterns\"]}\n        size={size}\n        label={`Pattern files, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "`defaultExpanded` opens folders at first.",
+      "code": "<Tree items={FILES} label=\"Pattern files\" defaultExpanded={[\"patterns\"]} />"
     },
     {
       "name": "WithASelection",
       "kind": "example",
-      "description": "An item selected and its folder open.",
-      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\", \"tied\"]}\n  onExpandedChange={() => {}}\n  onSelectedChange={() => {}}\n  defaultSelected=\"oniko\"\n/>"
+      "description": "`defaultSelected` selects an item at first. Open the folders around it as well.",
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultExpanded={[\"patterns\", \"tied\"]}\n  defaultSelected=\"oniko\"\n/>"
     },
     {
-      "name": "ArrowsMoveOpenAndClose",
-      "kind": "behavior",
-      "description": "Up and Down move through the open items; Right opens then goes in, Left closes then goes up."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the rows inside it, here for a gradient pill on the selected one.",
+      "code": "<Tree\n  items={FILES}\n  label=\"Pattern files\"\n  defaultSelected=\"notes\"\n  className={\n    \"max-w-xs **:data-[slot=tree-item-row]:rounded-full [&_[aria-selected=true]>[data-slot=tree-item-row]]:bg-linear-to-r [&_[aria-selected=true]>[data-slot=tree-item-row]]:from-violet-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:to-fuchsia-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:text-white [&_[aria-selected=true]>[data-slot=tree-item-row]]:hover:text-white\"\n  }\n/>"
     },
     {
-      "name": "HomeEndAndTyping",
-      "kind": "behavior",
-      "description": "Home and End jump to the first and last open item, and typing jumps to a label."
-    },
-    {
-      "name": "SelectsWithEnterAndClick",
+      "name": "ActionsEnterAndAPressSelect",
       "kind": "behavior",
       "description": "Enter selects an item and a click does too; a disabled item can't be selected."
     },
     {
-      "name": "OneTabStop",
+      "name": "KeyboardStopsOnceInTheTree",
       "kind": "behavior",
       "description": "One Tab stop: only the item focused last is in the Tab order."
+    },
+    {
+      "name": "KeyboardArrowsMoveOpenAndClose",
+      "kind": "behavior",
+      "description": "Up and Down move through the open items; Right opens then goes in, Left closes then goes up."
+    },
+    {
+      "name": "KeyboardReachesTheEndsAndFindsALabel",
+      "kind": "behavior",
+      "description": "Home and End jump to the first and last open item, and typing jumps to a label."
     },
     {
       "name": "RightToLeft",

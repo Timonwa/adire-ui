@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/code-input.stories";
 import { cleanup, render } from "./render";
 
-const { WithADescription, WithAnError } = composeStories(stories);
+const { WithDescription, WithError } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group's name and hint, then each box by its place", async () => {
-  await virtual.start({ container: await render(<WithADescription />) });
+  await virtual.start({ container: await render(<WithDescription />) });
   await expect(await virtual.lastSpokenPhrase()).toBe(
     "group, Verification code, We sent a code to the number ending in 4821.",
   );
@@ -26,7 +26,7 @@ it("reads the group's name and hint, then each box by its place", async () => {
 });
 
 it("reads each box as invalid with an error", async () => {
-  await virtual.start({ container: await render(<WithAnError />) });
+  await virtual.start({ container: await render(<WithError />) });
   const phrases: string[] = [];
   for (let step = 0; step < 4; step++) {
     await virtual.next();

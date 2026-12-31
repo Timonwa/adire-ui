@@ -3,8 +3,8 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Banner } from "@/ui/composites/banner";
 import { Link } from "@/ui/base/link";
-import { ELEVATION_STEPS } from "@/ui/composites/card";
 import {
+  ELEVATION_STEPS,
   PASSIVE_VARIANTS,
   RADIUS_STEPS,
   SIZES,
@@ -30,13 +30,6 @@ const meta = {
   component: Banner,
   args: {
     children: "Workshops are now running in Abuja, every other Saturday.",
-    open: true,
-    label: "Announcement",
-    variant: "soft",
-    tone: "primary",
-    size: "md",
-    radius: "none",
-    elevation: "none",
   },
   argTypes: {
     children: { control: "text", description: "The message" },
@@ -114,19 +107,93 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Square and full-bleed, so it sits flush above a header. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Complementary to the page, and named, so it can be skipped or found. */
-    const region = canvas.getByRole("complementary", { name: "Announcement" });
-    await expect(region).toHaveTextContent("Workshops are now running");
-  },
+export const Default: Story = {};
+
+/** Each look, from the loudest to an outline. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid" }}>
+      {PASSIVE_VARIANTS.map((variant) => (
+        <Banner
+          {...args}
+          key={variant}
+          variant={variant}
+          label={`${variant} announcement`}
+        >
+          <strong>{variant}</strong> {args.children}
+        </Banner>
+      ))}
+    </div>
+  ),
 };
 
 /**
- * An icon to catch the eye and one link out: the shape most product announcements
- * take.
+ * Each tone. Keep the brand tones for news and the rest for what they mean, such as
+ * `danger` for an outage.
  */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid" }}>
+      {TONES.map((tone) => (
+        <Banner {...args} key={tone} tone={tone} label={`${tone} announcement`}>
+          <strong>{tone}</strong> {args.children}
+        </Banner>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the bar's height and its text. A larger one takes space from the page below. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid" }}>
+      {SIZES.map((size) => (
+        <Banner {...args} key={size} size={size} label={`${size} announcement`}>
+          <strong>{size}</strong> {args.children}
+        </Banner>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round, for a bar set inside a page. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", padding: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Banner
+          {...args}
+          key={radius}
+          radius={radius}
+          label={`${radius} announcement`}
+        >
+          <strong>{radius}</strong> {args.children}
+        </Banner>
+      ))}
+    </div>
+  ),
+};
+
+/** Each shadow, for a bar set inside a page. */
+export const Elevations: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", padding: "1rem" }}>
+      {ELEVATION_STEPS.map((elevation) => (
+        <Banner
+          {...args}
+          key={elevation}
+          elevation={elevation}
+          radius="lg"
+          label={`elevation ${elevation}`}
+        >
+          <strong>{elevation}</strong> {args.children}
+        </Banner>
+      ))}
+    </div>
+  ),
+};
+
+/** An icon to catch the eye and one link out. */
 export const WithIconAndAction: Story = {
   args: {
     icon: <SparkIcon />,
@@ -136,13 +203,9 @@ export const WithIconAndAction: Story = {
       </Link>
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: "See dates" })).toBeVisible();
-  },
 };
 
-/** An offsite announcement uses an external Link, which warns about the new tab. */
+/** A link to another site, which says it opens a new tab. */
 export const WithExternalAction: Story = {
   args: {
     tone: "info",
@@ -155,134 +218,16 @@ export const WithExternalAction: Story = {
   },
 };
 
-/** A close button, for an announcement the reader should be able to be rid of. */
-export const Dismissible: Story = {
-  args: { onOpenChange: fn(), icon: <SparkIcon /> },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Close announcement" }),
-    );
-    await expect(args.onOpenChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** `open` is the whole state: false renders nothing at all, not a hidden node. */
-export const Closed: Story = {
-  args: { open: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("complementary")).toBeNull();
-  },
-};
-
-/** What the app owns: whether it comes back. Here it does not, for this session. */
-export const DismissingHidesIt: Story = {
-  args: { icon: <SparkIcon /> },
-  render: function Render(args) {
-    const [open, setOpen] = useState(true);
-    return (
-      <Banner
-        {...args}
-        /* A bar that closes never links, so the story's args can't make it one. */
-        href={undefined}
-        linkAs={undefined}
-        open={open}
-        onOpenChange={setOpen}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Close announcement" }),
-    );
-    await expect(canvas.queryByRole("complementary")).toBeNull();
-  },
-};
-
 /**
- * The tone says what kind of news it is. Keep brand tones for announcements and
- * semantic ones for incidents.
+ * The whole bar as one link. It can't also hold an action or a close button; for a bar
+ * that links and closes, put the link in `action`.
  */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid" }}>
-      {TONES.map((tone) => (
-        <Banner {...args} key={tone} tone={tone} label={`${tone} announcement`}>
-          {`${tone} announcement`}
-        </Banner>
-      ))}
-    </div>
-  ),
-};
-
-/** Solid shouts, soft sits in the page, outline barely interrupts. */
-export const Variants: Story = {
-  render: (args) => (
-    <div style={{ display: "grid" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
-        <Banner
-          {...args}
-          key={variant}
-          variant={variant}
-          label={`${variant} announcement`}
-        >
-          {`${variant} announcement`}
-        </Banner>
-      ))}
-    </div>
-  ),
-};
-
-/** The bar's height and text. Bigger steps take real space from the page below. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid" }}>
-      {SIZES.map((size) => (
-        <Banner {...args} key={size} size={size} label={`${size} announcement`}>
-          {`Size ${size}`}
-        </Banner>
-      ))}
-    </div>
-  ),
-};
-
-/** Rounding, for a bar inset in a page rather than run full-bleed across the top. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", padding: "1rem" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Banner
-          {...args}
-          key={radius}
-          radius={radius}
-          label={`${radius} announcement`}
-        >
-          {`Radius ${radius}`}
-        </Banner>
-      ))}
-    </div>
-  ),
-};
-
-/** Lifts the bar off the page, for one inset in content rather than flush at the top. */
-export const Elevations: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1.25rem", padding: "1rem" }}>
-      {ELEVATION_STEPS.map((elevation) => (
-        <Banner
-          {...args}
-          key={elevation}
-          elevation={elevation}
-          radius="lg"
-          label={`elevation ${elevation}`}
-        >
-          {`Elevation ${elevation}`}
-        </Banner>
-      ))}
-    </div>
-  ),
+export const AsLink: Story = {
+  args: {
+    href: "/launch",
+    icon: <SparkIcon />,
+    children: "Adire UI 1.0 is out: read the notes",
+  },
 };
 
 /** Where it belongs: first in the flow, above the hero, pushing content down. */
@@ -309,17 +254,51 @@ export const AbovePageContent: Story = {
   ),
 };
 
-/**
- * The whole bar as one link. `action` and `onOpenChange` are compile errors here: a control
- * inside an anchor is invalid HTML, and pressing it would follow the link too. A bar
- * that links and can be closed puts its link in `action`.
- */
-export const ClickableBar: Story = {
-  args: {
-    href: "/launch",
-    icon: <SparkIcon />,
-    children: "Adire UI 1.0 is out: read the notes",
+/** A close button, which calls `onOpenChange`. */
+export const Dismissible: Story = {
+  render: function Render({ children }) {
+    const [isOpen, setIsOpen] = useState(true);
+    return (
+      <Banner icon={<SparkIcon />} open={isOpen} onOpenChange={setIsOpen}>
+        {children}
+      </Banner>
+    );
   },
+};
+
+/** `open={false}` renders nothing at all. */
+export const Closed: Story = {
+  args: { open: false },
+};
+
+/** `dismissible` shows the close button, and the bar closes with no state of your own. */
+export const ClosesItself: Story = {
+  args: { open: undefined, dismissible: true },
+};
+
+/** `className` styles the bar, here with a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white",
+  },
+};
+
+/** The bar is a complementary region named "Announcement", so a screen reader can find it or skip it. */
+export const NamesTheRegion: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Complementary to the page, and named, so it can be skipped or found. */
+    const region = canvas.getByRole("complementary", { name: "Announcement" });
+    await expect(region).toHaveTextContent("Workshops are now running");
+  },
+};
+
+/** With `href`, the bar is a link named by the words it shows, with no button inside it. */
+export const NamesTheLinkByItsWords: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* Named by what it shows, so a speech-input user can say the words they see. */
@@ -332,13 +311,62 @@ export const ClickableBar: Story = {
   },
 };
 
-/** A bar that closes itself, with no state of your own: `dismissible` shows the close button. */
-export const ClosesItself: Story = {
-  args: { open: undefined, dismissible: true },
+/** The app keeps the bar open or closed, such as to remember it was closed. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { icon: <SparkIcon /> },
+  render: function Render(args) {
+    const [open, setOpen] = useState(true);
+    return (
+      <Banner
+        {...args}
+        /* A bar that closes never links, so the story's args can't make it one. */
+        href={undefined}
+        linkAs={undefined}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close announcement" }),
+    );
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+  },
+};
+
+/** An uncontrolled bar hides itself when closed, and reports the close if asked. */
+export const ActionsClosingHidesItAndReportsIt: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: undefined, dismissible: true, onOpenChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("complementary")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close announcement" }),
+    );
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
+  },
+};
+
+/** Pressing the close button calls `onOpenChange` once. */
+export const ActionsCloseReportsOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onOpenChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close announcement" }),
+    );
+    await expect(args.onOpenChange).toHaveBeenCalledOnce();
+  },
 };
 
 /** The dismiss control is a real button, so the banner can be cleared by keyboard. */
-export const KeyboardDismisses: Story = {
+export const KeyboardCloses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
@@ -354,7 +382,7 @@ export const KeyboardDismisses: Story = {
  * Closing the bar takes its close button with it, so focus moves on to the first
  * control after the bar rather than falling to the top of the page.
  */
-export const ClosingKeepsFocusNearby: Story = {
+export const FocusMovesOnWhenItCloses: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(true);
@@ -385,23 +413,18 @@ export const ClosingKeepsFocusNearby: Story = {
   },
 };
 
-/** An uncontrolled bar hides itself when closed, and reports the close if asked. */
-export const UncontrolledBarHidesItself: Story = {
+/** With `open={false}`, no region is left on the page for a screen reader to find. */
+export const StatesClosedRendersNothing: Story = {
+  ...Closed,
   tags: ["behavior", "!autodocs"],
-  args: { open: undefined, dismissible: true, onOpenChange: fn() },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("complementary")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Close announcement" }),
-    );
     await expect(canvas.queryByRole("complementary")).toBeNull();
-    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
   },
 };
 
 /** The message is a `<div>`, so it can hold a list or other block content without breaking the HTML. */
-export const MessageHoldsBlockContent: Story = {
+export const LayoutMessageHoldsBlockContent: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     children: (
@@ -414,6 +437,16 @@ export const MessageHoldsBlockContent: Story = {
     const content = canvasElement.querySelector('[data-slot="banner-content"]');
     await expect(content?.tagName).toBe("DIV");
     await expect(within(canvasElement).getByRole("list")).toBeVisible();
+  },
+};
+
+/** The link passed as `action` shows in the bar. */
+export const LayoutShowsItsAction: Story = {
+  ...WithIconAndAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "See dates" })).toBeVisible();
   },
 };
 

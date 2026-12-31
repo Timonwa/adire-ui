@@ -78,13 +78,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the boxes"
+          "description": "A description under the boxes"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "size",
@@ -101,6 +101,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "Each box's size and text"
+        },
+        {
+          "name": "variant",
+          "type": "CodeInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "disabled",
@@ -128,59 +139,97 @@
       ]
     }
   ],
-  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Six boxes for a code sent by text message.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n/>"
+      "code": "<CodeInput label=\"Verification code\" />"
     },
     {
-      "name": "WithADescription",
+      "name": "Variants",
       "kind": "example",
-      "description": "A hint under the boxes, such as where the code was sent.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <CodeInput key={variant} variant={variant} label={variant} length={4} />\n  ))}\n</div>"
     },
     {
-      "name": "WithAnError",
+      "name": "Sizes",
       "kind": "example",
-      "description": "An error under the boxes, which marks every box invalid.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
-    },
-    {
-      "name": "MaskedPin",
-      "kind": "example",
-      "description": "A four-digit PIN, each digit shown as a dot.",
-      "code": "<CodeInput\n  label=\"Stall PIN\"\n  length={4}\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  mask\n  defaultValue=\"73\"\n/>"
+      "description": "Each size sets the boxes and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput key={size} label={size} size={size} length={4} />\n  ))}\n</div>"
     },
     {
       "name": "Alphanumeric",
       "kind": "example",
       "description": "Letters and digits, for a code such as a pickup reference.",
-      "code": "<CodeInput\n  label=\"Pickup reference\"\n  length={5}\n  type=\"alphanumeric\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n/>"
+      "code": "<CodeInput label=\"Pickup reference\" type=\"alphanumeric\" length={5} />"
     },
     {
-      "name": "Sizes",
+      "name": "MaskedPin",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput\n      key={size}\n      onValueChange={() => {}}\n      onComplete={() => {}}\n      label={`Verification code, ${size}`}\n      size={size}\n      length={4}\n    />\n  ))}\n</div>"
+      "description": "A four-digit PIN, each digit shown as a dot.",
+      "code": "<CodeInput label=\"Stall PIN\" length={4} mask defaultValue=\"73\" />"
+    },
+    {
+      "name": "HiddenLabel",
+      "kind": "example",
+      "description": "The label hidden on screen and still read, for a page whose heading already asks for the code.",
+      "code": "<CodeInput label=\"Verification code\" hideLabel />"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A description under the boxes, such as where the code was sent.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the boxes, which marks every box invalid.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Boxes the reader can't change.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  onValueChange={() => {}}\n  onComplete={() => {}}\n  disabled\n  defaultValue=\"4821\"\n/>"
+      "code": "<CodeInput label=\"Verification code\" disabled defaultValue=\"4821\" />"
     },
     {
-      "name": "TypingAdvancesAndCompletes",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the boxes inside it, here for round ones with a gradient.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  className=\"**:data-[slot=code-input-box]:rounded-full **:data-[slot=code-input-box]:border-violet-500 **:data-[slot=code-input-box]:bg-linear-to-r **:data-[slot=code-input-box]:from-violet-500/20 **:data-[slot=code-input-box]:to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsTypingAdvancesAndReportsTheCode",
       "kind": "behavior",
       "description": "Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once."
     },
     {
-      "name": "BackspaceWalksBack",
+      "name": "ActionsPasteFillsEveryBox",
+      "kind": "behavior",
+      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
+    },
+    {
+      "name": "ActionsTypingReplacesACharacter",
+      "kind": "behavior",
+      "description": "Typing in a filled box replaces its character, and a paste with nothing usable changes nothing."
+    },
+    {
+      "name": "KeyboardBackspaceWalksBack",
       "kind": "behavior",
       "description": "Backspace in an empty box clears the one before and moves back to it."
+    },
+    {
+      "name": "KeyboardMovesBetweenBoxes",
+      "kind": "behavior",
+      "description": "The arrows step between boxes, Home goes to the first and End to the first empty one."
+    },
+    {
+      "name": "KeyboardDeleteClosesTheGap",
+      "kind": "behavior",
+      "description": "Delete takes out the box's character and the rest move up; Backspace at the very start does nothing."
     },
     {
       "name": "FocusGoesToTheFirstEmptyBox",
@@ -188,14 +237,14 @@
       "description": "A click on a later empty box lands on the first empty one, so the code has no gaps."
     },
     {
-      "name": "PasteFillsEveryBox",
-      "kind": "behavior",
-      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
-    },
-    {
-      "name": "SubmitsTheCode",
+      "name": "FormsSendTheCode",
       "kind": "behavior",
       "description": "The whole code submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

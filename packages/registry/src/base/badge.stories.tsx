@@ -37,11 +37,6 @@ const meta = {
   component: Badge,
   args: {
     children: "Badge",
-    variant: "soft",
-    tone: "neutral",
-    size: "md",
-    radius: "full",
-    dot: false,
   },
   argTypes: {
     variant: {
@@ -98,29 +93,59 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The resting badge: a soft neutral label, sized to sit inline with body text. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Badge")).toBeVisible();
-  },
+export const Default: Story = {};
+
+/** Each look in one tone, from the loudest to plain text. */
+export const Variants: Story = {
+  args: { tone: "primary" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {BADGE_VARIANTS.map((variant) => (
+        <Badge {...args} key={variant} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
+    </div>
+  ),
 };
 
-/** The full variant × tone matrix. */
-export const VariantsAndTones: Story = {
-  parameters: { layout: "padded" },
+/** Each tone. A status needs its word too, since color alone doesn't reach everyone. */
+export const Tones: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {BADGE_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-        >
-          {TONES.map((tone) => (
-            <Badge {...args} key={tone} variant={variant} tone={tone}>
-              {`${variant} ${tone}`}
-            </Badge>
-          ))}
-        </div>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {TONES.map((tone) => (
+        <Badge {...args} key={tone} tone={tone}>
+          {tone}
+        </Badge>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * Each size sets the padding, text and icons together. Pick it by what the badge sits
+ * beside, not by how important the label is.
+ */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      {SIZES.map((size) => (
+        <Badge {...args} key={size} size={size}>
+          {size}
+        </Badge>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <Badge {...args} key={radius} radius={radius}>
+          {radius}
+        </Badge>
       ))}
     </div>
   ),
@@ -146,55 +171,8 @@ export const WithDot: Story = {
   ),
 };
 
-/**
- * Padding and text move together. Pick by what the badge sits beside, not by how
- * important the label is.
- */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-      {SIZES.map((size) => (
-        <Badge {...args} key={size} size={size}>
-          {size}
-        </Badge>
-      ))}
-    </div>
-  ),
-};
-
-/** Every corner the radius axis can take. */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Badge {...args} key={radius} radius={radius}>
-          {radius}
-        </Badge>
-      ))}
-    </div>
-  ),
-};
-
-/** A number, such as a count of unread messages. */
-export const Count: Story = {
-  args: { children: "3", tone: "danger", variant: "solid", size: "sm" },
-};
-
-/** A count of one or two digits in a circle, as wide as it's tall at every size. */
-export const Circle: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <Badge {...args} key={size} size={size} circle tone="primary">
-          8
-        </Badge>
-      ))}
-    </div>
-  ),
-};
-
 /** An icon before or after the text, sized with the badge. */
-export const StartAndEnd: Story = {
+export const WithIcons: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       <Badge {...args} tone="success" start={<CheckIcon />}>
@@ -207,9 +185,35 @@ export const StartAndEnd: Story = {
   ),
 };
 
+/** A count, such as unread messages. */
+export const Count: Story = {
+  args: { children: "3", tone: "danger", variant: "solid", size: "sm" },
+};
+
+/** A count of one or two digits in a circle, as wide as it's tall at every size. */
+export const Circles: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <Badge {...args} key={size} size={size} circle tone="primary">
+          8
+        </Badge>
+      ))}
+    </div>
+  ),
+};
+
 /** A category badge that links to the category's page. */
 export const AsLink: Story = {
   args: { href: "/patterns/indigo", children: "Indigo" },
+};
+
+/** `className` styles the badge, here with a gradient pill for a new arrival. */
+export const CustomClasses: Story = {
+  args: {
+    className: "bg-linear-to-r from-violet-700 to-fuchsia-700 px-3 text-white",
+    children: "New arrival",
+  },
 };
 
 /**
@@ -217,7 +221,7 @@ export const AsLink: Story = {
  * Whatever a dot's color means has to be in those words, since a screen reader can't
  * pass on a color.
  */
-export const DotIsNotAnnounced: Story = {
+export const NamesLeaveOutTheDot: Story = {
   tags: ["behavior", "!autodocs"],
   args: { dot: true },
   play: async ({ canvasElement }) => {
@@ -229,31 +233,10 @@ export const DotIsNotAnnounced: Story = {
 };
 
 /**
- * The dot is a background color, which forced colors drops, so it takes the system
- * text color there rather than vanishing.
- */
-export const DotShowsInForcedColors: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { dot: true },
-  play: async ({ canvasElement }) => {
-    const dot = canvasElement.querySelector('[data-slot="badge-indicator"]')!;
-    await expect(dot.getBoundingClientRect().width).toBeGreaterThan(0);
-    if (!window.matchMedia("(forced-colors: active)").matches) return;
-    /* A probe painted Canvas gives the page color the dot must differ from. */
-    const probe = document.createElement("span");
-    probe.style.backgroundColor = "Canvas";
-    canvasElement.append(probe);
-    const page = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
-  },
-};
-
-/**
  * With `href`, the badge is a link named by its text that takes keyboard focus; without
  * it, it's plain text that Tab skips.
  */
-export const LinkBadgeIsALink: Story = {
+export const KeyboardReachesALink: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <p>
@@ -273,14 +256,44 @@ export const LinkBadgeIsALink: Story = {
   },
 };
 
+/**
+ * The dot is a background color, which forced colors drops, so it takes the system
+ * text color there rather than vanishing.
+ */
+export const StatesDotShowsInForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { dot: true },
+  play: async ({ canvasElement }) => {
+    const dot = canvasElement.querySelector('[data-slot="badge-indicator"]')!;
+    await expect(dot.getBoundingClientRect().width).toBeGreaterThan(0);
+    if (!window.matchMedia("(forced-colors: active)").matches) return;
+    /* A probe painted Canvas gives the page color the dot must differ from. */
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "Canvas";
+    canvasElement.append(probe);
+    const page = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
+  },
+};
+
 /** A circle badge holding one digit is exactly as wide as it's tall. */
-export const CircleIsSquare: Story = {
+export const LayoutCircleIsSquare: Story = {
   tags: ["behavior", "!autodocs"],
   args: { circle: true, children: "8" },
   play: async ({ canvasElement }) => {
     const badge = within(canvasElement).getByText("8");
     const box = badge.getBoundingClientRect();
     await expect(Math.round(box.width)).toBe(Math.round(box.height));
+  },
+};
+
+/** The badge's words are on the page. */
+export const LayoutShowsItsWords: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Badge")).toBeVisible();
   },
 };
 

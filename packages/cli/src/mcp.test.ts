@@ -300,7 +300,7 @@ describe("get_component", () => {
     expect(examples.every((example) => example.code === undefined)).toBe(true);
     expect(plain.files).toBeUndefined();
     expect(plain.guarantees).toContainEqual(
-      expect.objectContaining({ name: "KeyboardActivates" }),
+      expect.objectContaining({ name: "KeyboardPresses" }),
     );
 
     const full = (
@@ -312,15 +312,15 @@ describe("get_component", () => {
     ).json();
     /* JSX an app can paste, with the imports beside it under this app's aliases. */
     expect((full.examples as { code: string }[])[0]?.code).toBe(
-      '<Button tone="primary" onClick={() => {}}>\n  Dye the cloth\n</Button>',
+      "<Button>Dye the cloth</Button>",
     );
     expect(full.exampleSetup).toContain('from "~/components/ui/base/button"');
     expect(full.exampleSetup).not.toContain('from "@/');
     expect(plain.exampleSetup).toBeUndefined();
     const [file] = full.files as { path: string; content: string }[];
     expect(file?.path).toBe("src/base/button.tsx");
-    expect(file?.content).toContain('from "~/lib/utils/cn"');
-    expect(file?.content).not.toContain('from "@/lib/utils/cn"');
+    expect(file?.content).toContain('from "~/lib/utils/scales"');
+    expect(file?.content).not.toContain('from "@/');
   });
 
   it("reads a Firebase twin by its full name", async () => {

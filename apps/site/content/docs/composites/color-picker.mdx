@@ -6,16 +6,8 @@ description: "A color field with the browser's own color picker, a hex field to 
 ```tsx preview
 import { ColorPicker } from "@/ui/composites/color-picker";
 
-const DYES = [
-  { color: "#1e3a8a", label: "Indigo" },
-  { color: "#9a3412", label: "Camwood" },
-  { color: "#a16207", label: "Kola nut" },
-];
-
 export default function ThreadColor() {
-  return (
-    <ColorPicker label="Thread color" defaultValue="#1e3a8a" swatches={DYES} />
-  );
+  return <ColorPicker label="Thread color" />;
 }
 ```
 
@@ -31,13 +23,13 @@ Import ColorPicker from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { ColorPicker } from "@/ui/composites/color-picker";
 ```
 
-Pass a `label`, and read the color from `onValueChange`:
+Pass a `label`:
 
 ```tsx
-<ColorPicker label="Thread color" onValueChange={(color) => setThread(color)} />
+<ColorPicker label="Thread color" />
 ```
 
-ColorPicker is a `<fieldset>` with `label` as its legend. The browser's own color picker opens the platform's chooser, and the hex field beside it takes a code typed with or without `#`, in three or six digits, committed when the reader presses <kbd>Enter</kbd> or leaves the field. Text that isn't a color is marked invalid while typed, and leaving the field puts the color back. `onValueChange` reports the color as lowercase `#rrggbb`. To keep it in your own state, pass `value` with `onValueChange`.
+ColorPicker is a `<fieldset>` with `label` as its legend. The browser's own color picker opens the platform's chooser, and the hex field beside it takes a code typed with or without `#`, in three or six digits, committed when the reader presses <kbd>Enter</kbd> or leaves the field. Text that isn't a color is marked invalid while typed, and leaving the field puts the color back. `defaultValue` sets the first color, and `onValueChange` reports each new one as lowercase `#rrggbb`. To keep it in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

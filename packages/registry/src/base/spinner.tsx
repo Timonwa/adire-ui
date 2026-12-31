@@ -10,16 +10,7 @@ import { cn } from "@/lib/utils/cn";
 import { SIZES as SIZE_STEPS, TEXT_CLASSES } from "@/lib/utils/scales";
 
 /** The values of `tone`: the spinner's color, or `auto` to take the surrounding text color. */
-export const SPINNER_TONES = [
-  "auto",
-  "primary",
-  "secondary",
-  "neutral",
-  "success",
-  "warning",
-  "danger",
-  "info",
-] as const;
+export const SPINNER_TONES = ["auto", "primary", "neutral"] as const;
 /** A value of `tone`: the spinner's color, or `auto` to take the surrounding text color. */
 export type SpinnerTone = (typeof SPINNER_TONES)[number];
 
@@ -53,12 +44,7 @@ export type SpinnerLabelPlacement = (typeof SPINNER_LABEL_PLACEMENTS)[number];
 const TONES: Record<SpinnerTone, string> = {
   auto: "text-current",
   primary: "text-accent",
-  secondary: "text-secondary",
   neutral: "text-muted",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  info: "text-info",
 };
 
 const SIZES: Record<SpinnerSize, string> = {

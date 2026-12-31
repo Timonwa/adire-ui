@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/progress-circle.stories";
 import { cleanup, render } from "./render";
 
-const { Default, CountedValue } = composeStories(stories);
+const { Default, FormattedValue } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -31,12 +31,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads a progressbar with its name and value", async () => {
   const phrases = await readStory(<Default />);
   expect(phrases[0]).toContain("progressbar");
-  expect(phrases[0]).toContain("Uploading photos");
+  expect(phrases[0]).toContain("Dyeing the cloths");
   expect(phrases[0]).toContain("62%");
 });
 
 it("reads the value in words when valueLabel gives them", async () => {
-  const phrases = await readStory(<CountedValue />);
-  expect(phrases[0]).toContain("3 of 8");
-  expect(phrases[0]).not.toContain("38%");
+  const phrases = await readStory(<FormattedValue />);
+  const count = phrases.find((phrase) =>
+    phrase.startsWith("progressbar, Count"),
+  );
+  expect(count).toContain("3 of 8");
+  expect(count).not.toContain("38%");
 });

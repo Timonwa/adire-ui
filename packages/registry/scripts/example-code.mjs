@@ -37,6 +37,25 @@ const objectOf = (file, name) => {
   }
 };
 
+/* `const PaletteTable = (props) => <DataTable {...props} />` only fixes a generic for the args' types. */
+function unwrapComponent(file, name) {
+  for (const node of file.statements) {
+    if (!ts.isVariableStatement(node)) continue;
+    const { name: declared, initializer } =
+      node.declarationList.declarations[0];
+    if (declared.getText() !== name || !initializer) continue;
+    const body = ts.isArrowFunction(initializer) && unwrap(initializer.body);
+    if (
+      body &&
+      ts.isJsxSelfClosingElement(body) &&
+      body.attributes.properties.length === 1 &&
+      ts.isJsxSpreadAttribute(body.attributes.properties[0])
+    )
+      return body.tagName.getText();
+  }
+  return name;
+}
+
 /* The args written in an object, following `...Default.args` to the story it names. */
 function argsIn(file, object) {
   const args = new Map();
@@ -88,7 +107,13 @@ function namesRead(code) {
 }
 
 /* Writes a node's source, replacing what only means something inside a story. */
-function createWriter({ args, defaults, component }) {
+function createWriter({
+  args,
+  defaults,
+  component,
+  ownArgs = new Set(),
+  required = new Set(),
+}) {
   let rest = null;
   let excluded = new Set();
   let locals = new Map();
@@ -138,6 +163,10 @@ function createWriter({ args, defaults, component }) {
     );
   };
 
+  /* A spy the meta sets feeds the Actions panel; an app writes that callback only when it needs it. */
+  const isPanelSpy = (name, node) =>
+    isSpy(node) && !ownArgs.has(name) && !required.has(name);
+
   const attribute = (name, node) => {
     const value = unwrap(node);
     if (value.kind === ts.SyntaxKind.TrueKeyword) return name;
@@ -153,6 +182,7 @@ function createWriter({ args, defaults, component }) {
           name !== "children" &&
           !skip.has(name) &&
           !excluded.has(name) &&
+          !isPanelSpy(name, node) &&
           !(tag === component && isNoise(name, node)),
       )
       .map(([name, node]) => attribute(name, node))
@@ -173,11 +203,10 @@ function createWriter({ args, defaults, component }) {
       !/[{}<>&\\\n]/.test(value.text)
     )
       return value.text;
-    if (
-      ts.isJsxElement(value) ||
-      ts.isJsxSelfClosingElement(value) ||
-      ts.isJsxFragment(value)
-    )
+    /* The fragment only made several children one arg. */
+    if (ts.isJsxFragment(value))
+      return value.children.map((c) => write(c)).join("");
+    if (ts.isJsxElement(value) || ts.isJsxSelfClosingElement(value))
       return write(value);
     return `{${write(node)}}`;
   };
@@ -319,14 +348,21 @@ const format = async (code) =>
     .trim()
     .replace(/^(<[\s\S]*>);$/, "$1");
 
-/** A story's code as an app would write it. `props` are the documented component's, for its defaults. */
-export async function exampleCode(file, name, props) {
+/**
+ * A story's code as an app would write it. `props` are the documented component's, for its
+ * defaults, and `required` names the ones it needs in at least one form.
+ */
+export async function exampleCode(file, name, props, required) {
   const meta = objectOf(file, "meta");
   const story = objectOf(file, name);
   /* `Combobox as ComponentType<…>` only fixes a generic for the args' types. */
-  const component = unwrap(propertyOf(meta, "component").initializer).getText();
+  const component = unwrapComponent(
+    file,
+    unwrap(propertyOf(meta, "component").initializer).getText(),
+  );
   /* `undefined` in a story takes the meta's arg away, so it goes after the two are merged. */
-  const args = new Map([...argsIn(file, meta), ...argsIn(file, story)]);
+  const storyArgs = argsIn(file, story);
+  const args = new Map([...argsIn(file, meta), ...storyArgs]);
   for (const [name, node] of args)
     if (node.getText() === "undefined") args.delete(name);
   const render =
@@ -335,6 +371,8 @@ export async function exampleCode(file, name, props) {
   const writer = createWriter({
     args,
     component,
+    ownArgs: new Set(storyArgs.keys()),
+    required,
     defaults: new Map(props.map((prop) => [prop.name, prop])),
   });
   return format(render ? writer.fromRender(render) : writer.fromArgs());
@@ -397,4 +435,16 @@ export async function exampleSetup(file, codes) {
       ...declarations.filter((node) => kept.has(node)).map((n) => kept.get(n)),
     ].join("\n\n"),
   );
+}
+
+/** One example as a whole file's worth of code: the imports and sample data it reads, then the code. */
+export async function exampleWithSetup(source, code) {
+  const file = ts.createSourceFile(
+    "story.tsx",
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  return `${await exampleSetup(file, [code])}\n\n${code}`.trim();
 }

@@ -112,11 +112,13 @@
           "name": "radius",
           "type": "PanelRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
@@ -202,79 +204,131 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  ALERT_DIALOG_TONES,\n  ALERT_DIALOG_RADII,\n  ALERT_DIALOG_WIDTHS,\n  type AlertDialogTone,\n  type AlertDialogWidth,\n  AlertDialog,\n  type AlertDialogSize,\n} from \"@/ui/composites/alert-dialog\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport {\n  ALERT_DIALOG_TONES,\n  ALERT_DIALOG_RADII,\n  ALERT_DIALOG_WIDTHS,\n  type AlertDialogTone,\n  type AlertDialogWidth,\n  AlertDialog,\n  type AlertDialogSize,\n} from \"@/ui/composites/alert-dialog\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A question with two answers. Focus starts on the safe one, so Enter never confirms a destruction by accident.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
-    },
-    {
-      "name": "Widths",
-      "kind": "example",
-      "description": "How wide the panel may get, at every step, with the type held at md throughout: room to explain is not the same as bigger words.",
-      "code": "function Example() {\n  const [openWidth, setOpenWidth] = useState<AlertDialogWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenWidth(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {openWidth && (\n        <AlertDialog\n          description=\"Anyone installing from your registry gets it as the default theme.\"\n          confirmLabel=\"Publish palette\"\n          open\n          width={openWidth}\n          size=\"md\"\n          title={`Publish the “Indigo Wax” palette? (${openWidth})`}\n          onOpenChange={() => setOpenWidth(null)}\n          onConfirm={() => setOpenWidth(null)}\n        />\n      )}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Type and padding, at every step. The panel's width is `width` and does not move with it. One at a time, since a dialog owns the top layer.",
-      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<AlertDialogSize | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <AlertDialog\n          description=\"Anyone installing from your registry gets it as the default theme.\"\n          confirmLabel=\"Publish palette\"\n          width=\"md\"\n          open\n          size={openSize}\n          title={`Publish the “Indigo Wax” palette? (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n          onConfirm={() => setOpenSize(null)}\n        />\n      )}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "The rounding the panel accepts. A dialog never goes fully round, so the ladder stops short of it. The theme decides what each step is worth.",
-      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof ALERT_DIALOG_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_RADII.map((radius) => (\n        <Button\n          key={radius}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenRadius(radius)}\n        >\n          {radius}\n        </Button>\n      ))}\n      {openRadius && (\n        <AlertDialog\n          description=\"Anyone installing from your registry gets it as the default theme.\"\n          confirmLabel=\"Publish palette\"\n          width=\"md\"\n          open\n          radius={openRadius}\n          title={`Publish the “Indigo Wax” palette? (${openRadius})`}\n          onOpenChange={() => setOpenRadius(null)}\n          onConfirm={() => setOpenRadius(null)}\n        />\n      )}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "WithBody",
-      "kind": "example",
-      "description": "More than a sentence: what the answer actually covers.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      >\n        <ul className=\"list-disc space-y-1 ps-5 text-muted\">\n          <li>12 swatches</li>\n          <li>The dark-mode overrides</li>\n          <li>A contrast report for every pairing</li>\n        </ul>\n      </AlertDialog>\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Every tone, since the difference is the point. The brand tones carry no icon at all; success, info, warning and danger each say what kind of answer is being asked for before a word of it is read. Which to reach for: **primary** for an ordinary question, **secondary** for a lesser one beside it, **neutral** for a change that costs nothing, **success** for a dialog that reports rather than asks, **info** for a consequence worth stating that is not a risk, **warning** for a loss that is not destruction (unsaved work, a dropped draft) and **danger** for the one that cannot be taken back. Say the noun in the confirm button either way: \"Delete palette\", never \"OK\". Opened one at a time, since a dialog owns the top layer.",
-      "code": "function Example() {\n  const [tone, setTone] = useState<AlertDialogTone | null>(null);\n  const COPY: Record<\n    AlertDialogTone,\n    { title: string; description: string; confirm: string }\n  > = {\n    primary: {\n      title: \"Publish the “Indigo Wax” palette?\",\n      description:\n        \"Anyone installing from your registry gets it as the default.\",\n      confirm: \"Publish palette\",\n    },\n    secondary: {\n      title: \"Duplicate this palette?\",\n      description:\n        \"The copy opens as a draft, so the published one keeps its swatches.\",\n      confirm: \"Duplicate\",\n    },\n    neutral: {\n      title: \"Archive the “Indigo Wax” palette?\",\n      description:\n        \"It leaves the listing. Apps that already installed it keep working.\",\n      confirm: \"Archive\",\n    },\n    success: {\n      title: \"Palette published\",\n      description:\n        \"Indigo Wax is live, and installs as @adire-ui/indigo-wax. Nothing left to do.\",\n      confirm: \"View it in the registry\",\n    },\n    info: {\n      title: \"Rebuild the registry?\",\n      description:\n        \"Every installed component is regenerated. Your source is untouched.\",\n      confirm: \"Rebuild\",\n    },\n    warning: {\n      title: \"Leave without saving?\",\n      description: \"Twelve swatches and the contrast pass are unsaved.\",\n      confirm: \"Leave without saving\",\n    },\n    danger: {\n      title: \"Delete the “Indigo Wax” palette?\",\n      description: \"This cannot be undone. Nobody can install it again.\",\n      confirm: \"Delete palette\",\n    },\n  };\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_TONES.map((each) => (\n        <Button\n          key={each}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setTone(each)}\n        >\n          {each}\n        </Button>\n      ))}\n      {tone && (\n        <AlertDialog\n          width=\"md\"\n          open\n          tone={tone}\n          title={COPY[tone].title}\n          description={COPY[tone].description}\n          confirmLabel={COPY[tone].confirm}\n          onOpenChange={() => setTone(null)}\n          onConfirm={() => setTone(null)}\n        />\n      )}\n    </div>\n  );\n}"
+      "description": "Each tone. `danger` is for what can't be taken back, `warning` for a loss short of that, `success` for a dialog that reports, and the rest for ordinary questions. Name the action on the button whatever the tone: \"Delete pattern\", never \"OK\".",
+      "code": "function Example() {\n  const [tone, setTone] = useState<AlertDialogTone | null>(null);\n  const COPY: Record<\n    AlertDialogTone,\n    { title: string; description: string; confirm: string }\n  > = {\n    primary: {\n      title: \"Publish the “Indigo Wax” pattern?\",\n      description: \"Buyers see it at the market as soon as it's published.\",\n      confirm: \"Publish pattern\",\n    },\n    secondary: {\n      title: \"Duplicate this pattern?\",\n      description:\n        \"The copy opens as a draft, so the published one keeps its colors.\",\n      confirm: \"Duplicate\",\n    },\n    neutral: {\n      title: \"Archive the “Indigo Wax” pattern?\",\n      description:\n        \"Buyers can't order it any more. Orders already placed still ship.\",\n      confirm: \"Archive\",\n    },\n    success: {\n      title: \"Pattern published\",\n      description: \"Indigo Wax is at the market, and buyers can order it now.\",\n      confirm: \"See it at the market\",\n    },\n    info: {\n      title: \"Update every price?\",\n      description:\n        \"Prices change across your stall. Orders already placed keep theirs.\",\n      confirm: \"Update prices\",\n    },\n    warning: {\n      title: \"Leave without saving?\",\n      description: \"The twelve colors you picked are unsaved.\",\n      confirm: \"Leave without saving\",\n    },\n    danger: {\n      title: \"Delete the “Indigo Wax” pattern?\",\n      description: \"This cannot be undone. Nobody can order it again.\",\n      confirm: \"Delete pattern\",\n    },\n  };\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_TONES.map((each) => (\n        <Button\n          key={each}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setTone(each)}\n        >\n          {each}\n        </Button>\n      ))}\n      {tone && (\n        <AlertDialog\n          open\n          tone={tone}\n          title={COPY[tone].title}\n          description={COPY[tone].description}\n          confirmLabel={COPY[tone].confirm}\n          onOpenChange={() => setTone(null)}\n          onConfirm={() => setTone(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size of the text and padding. `width` sets how wide the panel is.",
+      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<AlertDialogSize | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <AlertDialog\n          open\n          size={openSize}\n          title={`Publish the “Indigo Wax” pattern? (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n          onConfirm={() => setOpenSize(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof ALERT_DIALOG_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_RADII.map((radius) => (\n        <Button\n          key={radius}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenRadius(radius)}\n        >\n          {radius}\n        </Button>\n      ))}\n      {openRadius && (\n        <AlertDialog\n          open\n          radius={openRadius}\n          title={`Publish the “Indigo Wax” pattern? (${openRadius})`}\n          onOpenChange={() => setOpenRadius(null)}\n          onConfirm={() => setOpenRadius(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Widths",
+      "kind": "example",
+      "description": "How wide the panel can get. The text stays the same size.",
+      "code": "function Example() {\n  const [openWidth, setOpenWidth] = useState<AlertDialogWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {ALERT_DIALOG_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenWidth(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {openWidth && (\n        <AlertDialog\n          open\n          width={openWidth}\n          size=\"md\"\n          title={`Publish the “Indigo Wax” pattern? (${openWidth})`}\n          onOpenChange={() => setOpenWidth(null)}\n          onConfirm={() => setOpenWidth(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A line under the title that says what happens next, and a button named for the action.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        description=\"Buyers see it at the market as soon as it's published.\"\n        confirmLabel=\"Publish pattern\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+    },
+    {
+      "name": "WithBody",
+      "kind": "example",
+      "description": "A list of what the answer covers.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      >\n        <List size=\"sm\" className=\"text-muted\">\n          <ListItem>Its twelve colors</ListItem>\n          <ListItem>The 4 and 6 yard cloths</ListItem>\n          <ListItem>The washing notes</ListItem>\n        </List>\n      </AlertDialog>\n    </>\n  );\n}"
     },
     {
       "name": "Acknowledgement",
       "kind": "example",
-      "description": "A dialog that reports rather than asks. There is no such thing as a dialog with no button: with nothing to confirm, the one that closes is the answer, so it takes the tone and is worded as an acknowledgement rather than a cancellation.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Palette published\"\n        description=\"Find it in the registry whenever you need it.\"\n        cancelLabel=\"Got it\"\n        tone=\"success\"\n        width=\"md\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "A dialog that reports rather than asks. With nothing to confirm, its one button closes it.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Pattern published\"\n        description=\"Find it at the market whenever you need it.\"\n        cancelLabel=\"Got it\"\n        tone=\"success\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "WithoutACloseButton",
       "kind": "example",
-      "description": "No close button, but still dismissible by the backdrop and Escape, for a question whose answers are the way out, so a third control in the corner only adds noise.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        hideClose\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "No button in the corner. Escape and a press outside still close it.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        hideClose\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
-      "name": "BackdropIgnoresStrayClicks",
+      "name": "StaysOpenWhenPressedOutside",
       "kind": "example",
-      "description": "A stray click on the backdrop no longer discards the question. The close button and Escape still work: this prop guards against the accident, not against leaving. For a dialog that must not be left at all, use `dismissible`.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "A press outside doesn't close it, so a slip doesn't lose the question. The close button and Escape still do.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        closeOnBackdrop={false}\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "MustBeAnswered",
       "kind": "example",
-      "description": "A decision with no way around it: no close button, no backdrop click, and Escape does nothing. The two answers in the footer are the only exits, which is the point: use it where deferring the choice would leave the app in a state it cannot render.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Two themes claim the same name\"\n        description=\"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.\"\n        confirmLabel=\"Replace it\"\n        cancelLabel=\"Keep both\"\n        width=\"md\"\n        dismissible={false}\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "No close button, and neither Escape nor a press outside closes it: only the two answers do. Use it when the app can't go on without one.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Two patterns share a name\"\n        dismissible={false}\n        description=\"“Indigo Wax” is already on your stall. Replace it, or keep both and rename.\"\n        confirmLabel=\"Replace it\"\n        cancelLabel=\"Keep both\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "Confirming",
       "kind": "example",
       "description": "The confirm button waits while the action runs, and cannot be pressed again.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        busy\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        busy\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
-      "name": "ConfirmWaits",
+      "name": "ConfirmDisabled",
       "kind": "example",
-      "description": "The confirm waits on something inside, such as a phrase typed or a box ticked, while cancel stays live: waiting is not the same as running.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        width=\"md\"\n        confirmDisabled\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "The confirm button waits for something inside, such as a box to tick. Cancel still works.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        description=\"Buyers see it at the market as soon as it's published.\"\n        confirmLabel=\"Publish pattern\"\n        confirmDisabled\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+    },
+    {
+      "name": "NamesItByItsQuestion",
+      "kind": "behavior",
+      "description": "Named by its own heading and described by its consequence, so a screen reader reads the question and what confirming does, without hunting for either."
+    },
+    {
+      "name": "ActionsCancelReportsItsReason",
+      "kind": "behavior",
+      "description": "Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button."
+    },
+    {
+      "name": "ActionsPressingThePaddingKeepsItOpen",
+      "kind": "behavior",
+      "description": "A press on the panel's own padding, such as starting to select the title, is not the backdrop, so the dialog stays open."
+    },
+    {
+      "name": "ActionsRefReachesTheDialog",
+      "kind": "behavior",
+      "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
+    },
+    {
+      "name": "ActionsOpenShowsTheQuestion",
+      "kind": "behavior",
+      "description": "Pressing the button opens the dialog, named by its question."
+    },
+    {
+      "name": "ActionsPressOutsideClosesWithoutACloseButton",
+      "kind": "behavior",
+      "description": "`hideClose` takes away only the close button, so a press outside still closes the dialog."
+    },
+    {
+      "name": "ActionsPressOutsideKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `closeOnBackdrop` off, a press outside leaves the dialog open with its close button in place."
+    },
+    {
+      "name": "KeyboardEscapeKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `dismissible` off, Escape leaves the dialog open. There's no close button, and the browser is told to take no close request."
     },
     {
       "name": "FocusStartsOnTheSafeAnswer",
@@ -282,39 +336,34 @@
       "description": "Focus starts on cancel, so pressing Enter on open dismisses rather than confirms. Mark another control `data-initial-focus` to start somewhere else."
     },
     {
-      "name": "NamedForAssistiveTech",
-      "kind": "behavior",
-      "description": "Named by its own heading and described by its consequence, so a screen reader reads the question and what confirming does, without hunting for either."
-    },
-    {
-      "name": "ClosingSyncsStateAndReturnsFocus",
+      "name": "FocusReturnsWhenItCloses",
       "kind": "behavior",
       "description": "Escape is the platform's: a modal `<dialog>` closes itself, and no JS here duplicates that. What this library owns is keeping React's state in step with it and putting focus back, so the test fires the `close` event the platform would fire, because a synthetic Escape cannot trigger a browser behavior reserved for real input. (Verified with real key input separately: Escape closes and focus returns.)"
     },
     {
-      "name": "PageBehindIsInert",
+      "name": "FocusStaysOutOfThePageBehind",
       "kind": "behavior",
       "description": "The page behind is inert while it is open: that is what modal means."
     },
     {
-      "name": "PanelPaddingKeepsItOpen",
-      "kind": "behavior",
-      "description": "A press on the panel's own padding, such as starting to select the title, is not the backdrop, so the dialog stays open."
-    },
-    {
-      "name": "RefReachesTheDialog",
-      "kind": "behavior",
-      "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
-    },
-    {
-      "name": "BusyIsAnnouncedWithoutABody",
+      "name": "AnnouncementsSayItsBusy",
       "kind": "behavior",
       "description": "With no body, the busy label is still announced, from a status region rendered from the start."
     },
     {
-      "name": "CancelReportsItsReason",
+      "name": "StatesBusyCannotBeClosed",
       "kind": "behavior",
-      "description": "Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button."
+      "description": "While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus."
+    },
+    {
+      "name": "StatesConfirmWaitsWhileCancelWorks",
+      "kind": "behavior",
+      "description": "`confirmDisabled` turns off the confirm button and leaves Cancel on."
+    },
+    {
+      "name": "LayoutOnlyOneAnswer",
+      "kind": "behavior",
+      "description": "With no `onConfirm`, the dialog has a single button to close it and nothing to confirm."
     },
     {
       "name": "RightToLeft",

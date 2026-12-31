@@ -11,14 +11,11 @@ import {
   SegmentedControl,
   type SegmentedControlRadius,
   type SegmentedControlSize,
-  type SegmentedControlTone,
 } from "@/ui/composites/segmented-control";
 import { getNodeText } from "@/lib/utils/dom";
 
 /** The toggle's sizes: the size ladder, from `xs` to `3xl`. */
 export type ThemeModeToggleSize = SegmentedControlSize;
-/** The color of the selected option in the `segmented` variant. */
-export type ThemeModeToggleTone = SegmentedControlTone;
 /** The corner steps the toggle takes. */
 export type ThemeModeToggleRadius = SegmentedControlRadius;
 
@@ -138,8 +135,6 @@ export interface ThemeModeToggleBaseProps extends Omit<
   name?: string;
   /** Sets the height, padding, text size and icon size together. */
   size?: ThemeModeToggleSize;
-  /** `segmented` only: the color of the selected option. */
-  tone?: ThemeModeToggleTone;
   /** Unset, it takes the default of the button or segmented control it renders. */
   radius?: ThemeModeToggleRadius;
   /** `segmented` only: stretches the track to fill its container. */
@@ -204,7 +199,6 @@ export function ThemeModeToggle({
   labels,
   name,
   size = "sm",
-  tone = "primary",
   radius,
   fullWidth = false,
   disabled = false,
@@ -218,17 +212,19 @@ export function ThemeModeToggle({
   /* What the button's live region says; empty until a press, so nothing reads on load. */
   const [announcement, setAnnouncement] = useState("");
   const provided = useOptionalThemeMode();
-  if (!(ownMode && onOwnModeChange) && !provided) {
+  /* A stored "system" that isn't on offer shows what it resolved to, so the control
+     matches the screen; the first press moves on from there. */
+  const providedMode =
+    provided && !modes.includes(provided.mode)
+      ? provided.resolvedMode
+      : provided?.mode;
+  const mode = ownMode ?? providedMode;
+  const onModeChange = onOwnModeChange ?? provided?.setMode;
+  if (!mode || !onModeChange) {
     throw new Error(
       "ThemeModeToggle needs mode and onModeChange, or a <ThemeModeProvider> around it.",
     );
   }
-  /* A stored "system" that isn't on offer shows what it resolved to, so the control
-     matches the screen; the first press moves on from there. */
-  const mode =
-    ownMode ??
-    (modes.includes(provided!.mode) ? provided!.mode : provided!.resolvedMode);
-  const onModeChange = onOwnModeChange ?? provided!.setMode;
 
   if (variant === "menu") {
     const current = getNodeText(text[mode]);
@@ -364,7 +360,6 @@ export function ThemeModeToggle({
         icon: ICONS[option],
       }))}
       size={size}
-      tone={tone}
       radius={radius}
       fullWidth={fullWidth}
       disabled={disabled}

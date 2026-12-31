@@ -23,6 +23,9 @@
       "@/lib/utils/scales": ["../../packages/registry/src/lib/scales.ts"],
       "@/lib/utils/number": ["../../packages/registry/src/lib/number.ts"],
       "@/lib/utils/refs": ["../../packages/registry/src/lib/refs.ts"],
+      "@/lib/utils/button-classes": [
+        "../../packages/registry/src/lib/button-classes.ts"
+      ],
       "@/lib/utils/dom": ["../../packages/registry/src/lib/dom.ts"],
       "@/lib/utils/state": ["../../packages/registry/src/lib/state.ts"],
       "@/lib/utils/focus": ["../../packages/registry/src/lib/focus.ts"],

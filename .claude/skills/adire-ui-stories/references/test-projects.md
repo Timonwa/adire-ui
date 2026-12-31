@@ -49,7 +49,7 @@ Before the passes, `apps/storybook/scripts/test-passes.mjs` runs the canary stor
 
 - `pnpm test`, `pnpm test:passes`, `pnpm test:coverage` and `pnpm storybook` regenerate the Storybook style scopes themselves. After a change to CSS, a style or a theme, run `pnpm build` first.
 - Coverage thresholds only rise. Raise them when the suite beats them comfortably; never lower them to pass, and never write a test only to raise the number. CI runs coverage and fails a pull request that drops below them.
-- In Storybook (`pnpm storybook`), the toolbar's Mode, Direction and Style switches show a story in dark, right to left or Compact.
+- In Storybook (`pnpm storybook`), the toolbar's Mode and Direction switches show a story in dark or right to left, and `&globals=style:compact` in its address shows it in Compact.
 
 ## Check by hand
 
@@ -77,6 +77,7 @@ These Node.js checks in `packages/registry/tests/` read the registry's files; th
 | `example-code.test.ts`   | every example in the MCP server's docs compiles against the components, with nothing from Storybook left in it                                                                                                                                              |
 | `slots.test.ts`          | every exported component carries `data-slot="<kebab-name>"`; the `NO_SLOT` exceptions still exist                                                                                                                                                           |
 | `classes.test.ts`        | every themed class a component uses exists in the compiled CSS; the token contract matches the theme; right-to-left selectors use `[dir]`                                                                                                                   |
+| `shared-classes.test.ts` | no component writes out a class string or a size table that `scales.ts` already has                                                                                                                                                                         |
 | `react-compiler.test.ts` | every file in `src/base`, `src/composites` and `src/lib` compiles under the React Compiler with nothing skipped                                                                                                                                             |
 | `themes.test.ts`         | the theme files (the `adire-ui-theme` skill)                                                                                                                                                                                                                |
 | `tokens.test.ts`         | the generated design tokens and Figma files (the `adire-ui-theme` skill)                                                                                                                                                                                    |

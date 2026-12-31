@@ -23,10 +23,6 @@ const meta = {
   title: "Base/Display/IconTile",
   component: IconTile,
   args: {
-    variant: "soft",
-    tone: "primary",
-    size: "md",
-    radius: "lg",
     children: <SparkIcon />,
   },
   argTypes: {
@@ -67,16 +63,44 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {};
 
-/** The full variant × tone matrix. */
-export const VariantsAndTones: Story = {
-  parameters: { layout: "padded" },
+/** Each look in one tone. */
+export const Variants: Story = {
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
       {ICON_TILE_VARIANTS.map((variant) => (
-        <div key={variant} style={{ display: "flex", gap: "0.75rem" }}>
-          {TONES.map((tone) => (
-            <IconTile {...args} key={tone} variant={variant} tone={tone} />
-          ))}
+        <div
+          key={variant}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{variant}</p>
+          <IconTile {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone, such as a status beside words that name it. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{tone}</p>
+          <IconTile {...args} tone={tone} />
         </div>
       ))}
     </div>
@@ -88,7 +112,13 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
       {SIZES.map((size) => (
-        <IconTile {...args} key={size} size={size} />
+        <div
+          key={size}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <IconTile {...args} size={size} />
+        </div>
       ))}
     </div>
   ),
@@ -102,25 +132,41 @@ export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
       {RADIUS_STEPS.map((radius) => (
-        <IconTile {...args} key={radius} radius={radius} />
+        <div
+          key={radius}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <IconTile {...args} radius={radius} />
+        </div>
       ))}
     </div>
   ),
 };
 
+/** `className` styles the tile, here with the look of an app icon. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-lg bg-linear-to-br from-violet-600 to-fuchsia-700 text-white shadow-lg",
+  },
+};
+
 /** Screen readers skip an icon tile unless it has a `label`. */
-export const OnlyLabeledIsAnnounced: Story = {
+export const NamesOnlyALabeledTile: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       <IconTile {...args} />
-      <IconTile {...args} label="Fast setup" tone="success" />
+      <IconTile {...args} label="Fast delivery" tone="success" />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* Only the labeled tile exists to assistive tech. */
     await expect(canvas.getAllByRole("img")).toHaveLength(1);
-    await expect(canvas.getByRole("img", { name: "Fast setup" })).toBeVisible();
+    await expect(
+      canvas.getByRole("img", { name: "Fast delivery" }),
+    ).toBeVisible();
   },
 };

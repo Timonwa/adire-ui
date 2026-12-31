@@ -6,16 +6,32 @@
       "description": "A styled native table for data you show as it is, such as a price list. Build it from TableHeader, TableBody, TableRow, TableHead, TableCell and the other parts. For sorting, paging and selection, use DataTable.",
       "props": [
         {
+          "name": "variant",
+          "type": "TableVariant",
+          "values": [
+            "plain",
+            "outline",
+            "bordered"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Which lines the table draws"
+        },
+        {
           "name": "size",
           "type": "TableSize",
           "values": [
+            "xs",
             "sm",
             "md",
-            "lg"
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "How much room each cell has"
+          "description": "Every cell's padding and text size together"
         },
         {
           "name": "striped",
@@ -98,46 +114,69 @@
       ]
     }
   ],
-  "setup": "import {\n  TABLE_SIZES,\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Ada Lovelace\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Grace Hopper\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Katherine Johnson\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Mary Jackson\", price: \"$32\" },\n];",
+  "setup": "import {\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/ui/base/table\";\nimport { SIZES, TABLE_VARIANTS } from \"@/lib/utils/scales\";\n\nconst PRICES = [\n  { cloth: \"Indigo wax\", dyer: \"Adeola Lawal\", price: \"$40\" },\n  { cloth: \"Kola nut\", dyer: \"Gbemi Haruna\", price: \"$35\" },\n  { cloth: \"Cassava starch\", dyer: \"Kemi Jimoh\", price: \"$28\" },\n  { cloth: \"Camwood\", dyer: \"Musa Jibril\", price: \"$32\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A price list with a caption, a header, rows and a total.",
-      "code": "<Table>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+      "description": "A price list with a caption, a header and rows.",
+      "code": "<Table>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
     },
     {
-      "name": "Striped",
+      "name": "Variants",
       "kind": "example",
-      "description": "Every other body row shaded.",
-      "code": "<Table striped>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+      "description": "Each look: a line between rows, a frame with a filled header, or a line around every cell.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Table variant={variant} aria-label={`Prices, ${variant}`}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>Cloth</TableHead>\n            <TableHead className=\"text-end\">Price</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {PRICES.map((row) => (\n            <TableRow key={row.cloth}>\n              <TableCell>{row.cloth}</TableCell>\n              <TableCell className=\"text-end\">{row.price}</TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, from compact to roomy.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_SIZES.map((size) => (\n    <Table key={size} size={size}>\n      <TableCaption>Size {size}</TableCaption>\n      <TableHeader>\n        <TableRow>\n          <TableHead>Cloth</TableHead>\n          <TableHead className=\"text-end\">Price</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        {PRICES.map((row) => (\n          <TableRow key={row.cloth}>\n            <TableCell>{row.cloth}</TableCell>\n            <TableCell className=\"text-end\">{row.price}</TableCell>\n          </TableRow>\n        ))}\n      </TableBody>\n    </Table>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Table size={size} aria-label={`Prices, ${size}`}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>Cloth</TableHead>\n            <TableHead className=\"text-end\">Price</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {PRICES.map((row) => (\n            <TableRow key={row.cloth}>\n              <TableCell>{row.cloth}</TableCell>\n              <TableCell className=\"text-end\">{row.price}</TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Table>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Striped",
+      "kind": "example",
+      "description": "Every other body row shaded.",
+      "code": "<Table striped>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
+    },
+    {
+      "name": "WithFooter",
+      "kind": "example",
+      "description": "A last row that sums the ones above it.",
+      "code": "<Table>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
     },
     {
       "name": "Scrolls",
       "kind": "example",
       "description": "A table wider than its container scrolls, in a named box keyboard users can reach.",
-      "code": "<Table regionLabel=\"Price list\" wrapperClassName=\"max-w-48\">\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableHead scope=\"row\" colSpan={2}>\n        Total\n      </TableHead>\n      <TableCell className=\"text-end\">$135</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+      "code": "<Table regionLabel=\"Price list\" wrapperClassName=\"max-w-48\">\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
     },
     {
-      "name": "CaptionNamesTheTable",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the table, here with a colored header, and `wrapperClassName` the box it scrolls in.",
+      "code": "<Table\n  className={\n    \"[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_caption]:px-3 [&_caption]:pb-2 [&_thead_th]:text-white\"\n  }\n  wrapperClassName=\"rounded-2xl border border-violet-500\"\n>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
+    },
+    {
+      "name": "NamesTheTableWithItsCaption",
       "kind": "behavior",
       "description": "The caption names the table, and header cells name their columns."
     },
     {
-      "name": "SizeSetsThePadding",
+      "name": "NamesTheFooterRow",
       "kind": "behavior",
-      "description": "Size changes the cells' padding: `sm` is tighter than `lg`."
+      "description": "A screen reader finds the footer's first cell as the header of its row."
     },
     {
-      "name": "ScrollingBoxIsReachable",
+      "name": "KeyboardReachesTheScrollingBox",
       "kind": "behavior",
       "description": "With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't."
+    },
+    {
+      "name": "LayoutSizeSetsThePadding",
+      "kind": "behavior",
+      "description": "Size changes the cells' padding: `sm` is tighter than `lg`."
     },
     {
       "name": "RightToLeft",

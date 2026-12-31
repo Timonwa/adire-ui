@@ -7,9 +7,17 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from "react";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
-import { TEXT_CLASSES, type Size } from "@/lib/utils/scales";
+import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
+import {
+  LABEL_TONE_CLASSES,
+  TEXT_CLASSES,
+  type Size,
+  OPTION_DISABLED,
+  ROW_ICON,
+  TINT_HOVER_TONE_CLASSES,
+} from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: the rows' padding and text, from `xs` to `3xl`. */
@@ -21,7 +29,7 @@ export interface TreeNode {
   id: string;
   /** The item's text, which is also its accessible name and what typing a letter matches. */
   label: ReactNode;
-  /** An icon before the label, such as a folder. Give it `aria-hidden`. */
+  /** An icon before the label, such as a folder, sized to match `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
   /** The items under this one. An item with them opens and closes. */
   children?: readonly TreeNode[];
@@ -152,6 +160,17 @@ export function Tree({
     const at = visible.findIndex((entry) => entry.node.id === node.id);
     const entry = visible[at];
     if (!entry) return;
+    const next = getArrowKeyIndex(event, {
+      from: at,
+      count: visible.length,
+      orientation: "vertical",
+      loop: false,
+    });
+    if (next !== null) {
+      event.preventDefault();
+      focusItem(visible[next]?.node.id);
+      return;
+    }
     /* In and out of a branch follow the reading direction. */
     const rtl = isRightToLeft(event.currentTarget);
     const inward = rtl ? "ArrowLeft" : "ArrowRight";
@@ -159,22 +178,6 @@ export function Tree({
     const isBranch = Boolean(node.children?.length);
     const isOpen = expanded.includes(node.id);
     switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        focusItem(visible[at + 1]?.node.id);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        focusItem(visible[at - 1]?.node.id);
-        break;
-      case "Home":
-        event.preventDefault();
-        focusItem(visible[0]?.node.id);
-        break;
-      case "End":
-        event.preventDefault();
-        focusItem(visible[visible.length - 1]?.node.id);
-        break;
       case inward:
         event.preventDefault();
         if (isBranch && !isOpen) toggle(node.id, true);
@@ -254,16 +257,26 @@ export function Tree({
                 "--tree-indent": `${(level - 1) * 1.25 + 0.25}rem`,
               } as CSSProperties
             }
-            className={cn(
-              "flex cursor-pointer items-center gap-1.5 rounded-sm text-text hover:bg-neutral-soft",
-              /* Indented by the item's level, with room for the arrow at the first. */
-              "ps-(--tree-indent)",
-              /* The ring on the row, not the whole item, which holds the items under it too. */
-              "[li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2 [li:focus-visible>&]:outline-border-focus",
-              isSelected && "bg-accent-soft font-medium text-accent-text",
-              node.disabled && "cursor-not-allowed text-subtle",
-              ROW[size],
-            )}
+            className={getRowClasses({
+              className: cn(
+                "cursor-pointer gap-1.5",
+                ROW_ICON,
+                /* Indented by the item's level, with room for the arrow at the first. */
+                "ps-(--tree-indent)",
+                /* The ring on the row, not the whole item, which holds the items under it too. */
+                "[li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2 [li:focus-visible>&]:outline-border-focus",
+                isSelected && [
+                  "font-medium hover:text-accent-text",
+                  LABEL_TONE_CLASSES.soft.primary,
+                  TINT_HOVER_TONE_CLASSES.primary,
+                ],
+                node.disabled && [
+                  OPTION_DISABLED,
+                  "hover:bg-transparent hover:text-subtle",
+                ],
+                ROW[size],
+              ),
+            })}
           >
             <span
               aria-hidden="true"

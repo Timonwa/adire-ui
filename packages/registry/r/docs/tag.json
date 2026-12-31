@@ -15,10 +15,10 @@
           "name": "variant",
           "type": "TagVariant",
           "values": [
-            "solid",
-            "surface",
+            "outline",
             "soft",
-            "outline"
+            "solid",
+            "surface"
           ],
           "required": false,
           "default": "\"soft\"",
@@ -140,46 +140,40 @@
       "code": "<Tag>indigo</Tag>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "Variants",
       "kind": "example",
-      "description": "Every variant in every tone.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TAG_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}\n    >\n      {TONES.map((tone) => (\n        <Tag key={tone} variant={variant} tone={tone}>\n          {tone}\n        </Tag>\n      ))}\n    </div>\n  ))}\n</div>"
+      "description": "Each look in one tone, from the loudest to an outline.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {TAG_VARIANTS.map((variant) => (\n    <Tag tone=\"primary\" key={variant} variant={variant}>\n      {variant}\n    </Tag>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <Tag key={tone} tone={tone}>\n      {tone}\n    </Tag>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Height and text together. Tags usually sit in a row, so match the row rather than the page.",
+      "description": "Each size sets the height and the text together. Pick it by the row the tag sits in.",
       "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"0.5rem\",\n    alignItems: \"center\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {SIZES.map((size) => (\n    <Tag key={size} size={size}>\n      {size}\n    </Tag>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Rounding; the theme moves every step except `full`, which is always a stadium.",
+      "description": "The corners, from square to round.",
       "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Tag key={radius} radius={radius}>\n      {radius}\n    </Tag>\n  ))}\n</div>"
-    },
-    {
-      "name": "Removable",
-      "kind": "example",
-      "description": "Removable: the remove button's name ends with the tag's text.",
-      "code": "<Tag onRemove={() => {}}>indigo</Tag>"
     },
     {
       "name": "WithStartContent",
       "kind": "example",
-      "description": "Leading icon or avatar.",
-      "code": "<Tag\n  start={\n    <svg viewBox=\"0 0 24 24\" fill=\"currentColor\">\n      <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z\" />\n    </svg>\n  }\n>\n  Ada Lovelace\n</Tag>"
+      "description": "An icon or a small photo before the words.",
+      "code": "<Tag\n  start={\n    <svg viewBox=\"0 0 24 24\" fill=\"currentColor\">\n      <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.625 0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125 0-3.105-3.36-5.625-7.5-5.625Z\" />\n    </svg>\n  }\n>\n  Adeola Lawal\n</Tag>"
     },
     {
-      "name": "Truncated",
+      "name": "WithEndContent",
       "kind": "example",
-      "description": "Long text truncates instead of breaking the layout.",
-      "code": "<div style={{ width: \"12rem\" }}>\n  <Tag>a very long tag value that will not fit in its container</Tag>\n</div>"
-    },
-    {
-      "name": "RemovingOneFromASet",
-      "kind": "example",
-      "description": "The real use: applied filters, each removable.",
-      "code": "<FilterListDemo />"
+      "description": "An icon after the words.",
+      "code": "<Tag\n  end={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n>\n  Hand dyed\n</Tag>"
     },
     {
       "name": "AsLink",
@@ -188,10 +182,44 @@
       "code": "<Tag href=\"/patterns/indigo\">indigo</Tag>"
     },
     {
+      "name": "Truncated",
+      "kind": "example",
+      "description": "Long text truncates instead of breaking the layout.",
+      "code": "<div style={{ width: \"12rem\" }}>\n  <Tag>a very long tag value that will not fit in its container</Tag>\n</div>"
+    },
+    {
+      "name": "Removable",
+      "kind": "example",
+      "description": "A button that takes the tag away. Its name ends with the tag's words.",
+      "code": "function Example() {\n  const [isShown, setIsShown] = useState(true);\n  return <>{isShown && <Tag onRemove={() => setIsShown(false)}>indigo</Tag>}</>;\n}"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
       "code": "<Tag disabled onRemove={() => {}}>\n  indigo\n</Tag>"
+    },
+    {
+      "name": "RemovingOneFromASet",
+      "kind": "example",
+      "description": "Filters the reader chose, each of which they can remove.",
+      "code": "<FilterListDemo />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the tag, here with a gradient.",
+      "code": "<Tag className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  indigo\n</Tag>"
+    },
+    {
+      "name": "ActionsRemoveTellsTheApp",
+      "kind": "behavior",
+      "description": "Pressing the remove button tells the app once. The button's name ends with the tag's words."
+    },
+    {
+      "name": "ActionsRemoveLeavesTheOthers",
+      "kind": "behavior",
+      "description": "Removing one tag from a set takes only that tag away."
     },
     {
       "name": "KeyboardRemoves",
@@ -199,24 +227,24 @@
       "description": "The remove control is its own button, so a tag is dismissible without a mouse."
     },
     {
-      "name": "RemovingKeepsFocusNearby",
-      "kind": "behavior",
-      "description": "Removing a tag takes its button with it, so focus moves on to the next tag's remove button rather than falling to the page, and a keyboard user can clear a row in turn."
-    },
-    {
-      "name": "RemoveHitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "The remove glyph is small, so its hit area is held at 24px at any density: a press just above or below the drawn button still removes the tag."
-    },
-    {
-      "name": "BackspaceRemoves",
+      "name": "KeyboardBackspaceRemoves",
       "kind": "behavior",
       "description": "Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field."
     },
     {
-      "name": "DisabledTagDoesNothing",
+      "name": "FocusMovesToTheNextTag",
+      "kind": "behavior",
+      "description": "Removing a tag takes its button with it, so focus moves on to the next tag's remove button rather than falling to the page, and a keyboard user can clear a row in turn."
+    },
+    {
+      "name": "StatesDisabledDoesNothing",
       "kind": "behavior",
       "description": "A disabled tag's remove button is disabled and its text is plain, not a link."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "The remove glyph is small, so its hit area is held at 24px at any density: a press just above or below the drawn button still removes the tag."
     },
     {
       "name": "RightToLeft",

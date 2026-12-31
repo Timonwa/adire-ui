@@ -23,13 +23,13 @@ Import Checkbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Checkbox } from "@/ui/base/checkbox";
 ```
 
-Pass the text beside the box as `label`, and any `<input>` attribute, such as `name`, `defaultChecked` or `onChange`, as you would on the element:
+Pass the text beside the box as `label`:
 
 ```tsx
-<Checkbox label="Email me when a new pattern is listed" name="updates" />
+<Checkbox label="Email me when a new pattern is listed" />
 ```
 
-Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value` under `name`, or `on` when you set no `value`. `ref` and every `<input>` attribute you pass reach the `<input>`.
+Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value` under `name`, or `on` when you set no `value`. `ref` and every `<input>` attribute you pass, such as `name`, `defaultChecked` or `onChange`, reach the `<input>`.
 
 ## When to use it
 
@@ -203,10 +203,6 @@ export default function Tones() {
       <Checkbox tone="primary" label="Primary" defaultChecked />
       <Checkbox tone="secondary" label="Secondary" defaultChecked />
       <Checkbox tone="neutral" label="Neutral" defaultChecked />
-      <Checkbox tone="success" label="Success" defaultChecked />
-      <Checkbox tone="warning" label="Warning" defaultChecked />
-      <Checkbox tone="danger" label="Danger" defaultChecked />
-      <Checkbox tone="info" label="Info" defaultChecked />
     </div>
   );
 }
@@ -244,8 +240,8 @@ import { Checkbox } from "@/ui/base/checkbox";
 export default function NoVisibleLabel() {
   return (
     <div className="flex items-center gap-3">
-      <Checkbox aria-label="Select Ada Lovelace's order" size="sm" />
-      <span>Ada Lovelace, 4 yards of indigo</span>
+      <Checkbox aria-label="Select Adeola Lawal's order" size="sm" />
+      <span>Adeola Lawal, 4 yards of indigo</span>
     </div>
   );
 }
@@ -300,7 +296,7 @@ Your part:
 
 - Write a `label` that says what ticking the box does, such as "Email me when a new pattern is listed".
 - Wrap a set of boxes that answer one question in a [Fieldset](/docs/composites/fieldset), so screen readers announce the question with each box.
-- Give a box with no visible label an `aria-label` that names its row, such as "Select Ada Lovelace's order", not "Select".
+- Give a box with no visible label an `aria-label` that names its row, such as "Select Adeola Lawal's order", not "Select".
 - Keep `indeterminate` in step with the boxes it stands for, from your own state.
 - When a form has errors on submit, move focus to the first invalid field or an error summary.
 

@@ -7,7 +7,7 @@ description: "Stands in for content still loading, with a spinner and a label it
 import { LoadingState } from "@/ui/composites/loading-state";
 
 export default function LoadingOrders() {
-  return <LoadingState label="Loading orders…" delay={0} />;
+  return <LoadingState />;
 }
 ```
 
@@ -26,7 +26,7 @@ import { LoadingState } from "@/ui/composites/loading-state";
 Wrap the content it stands in for, and pass whether it's still loading:
 
 ```tsx
-<LoadingState loading={isLoading} label="Loading orders…">
+<LoadingState loading={isLoading}>
   <OrderList orders={orders} />
 </LoadingState>
 ```

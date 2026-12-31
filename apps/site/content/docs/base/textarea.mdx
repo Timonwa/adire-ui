@@ -9,10 +9,7 @@ import { Textarea } from "@/ui/base/textarea";
 export default function PatternNotes() {
   return (
     <div className="w-full max-w-sm">
-      <Textarea
-        label="Pattern notes"
-        placeholder="How the cloth was tied before dyeing"
-      />
+      <Textarea label="Pattern notes" />
     </div>
   );
 }
@@ -30,13 +27,13 @@ Import Textarea from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-u
 import { Textarea } from "@/ui/base/textarea";
 ```
 
-Pass the text above the field as `label`, and any `<textarea>` attribute, such as `name` or `maxLength`, as you would on the element:
+Pass the text above the field as `label`:
 
 ```tsx
-<Textarea label="Pattern notes" name="notes" />
+<Textarea label="Pattern notes" />
 ```
 
-Textarea renders a native `<textarea>` with a `<label>` tied to it, and the form submits its text under `name` with no extra code. `ref` and every `<textarea>` attribute you pass reach the `<textarea>`.
+Textarea renders a native `<textarea>` with a `<label>` tied to it. `ref` and every `<textarea>` attribute you pass, such as `name`, `placeholder` or `maxLength`, reach the `<textarea>`. With a `name`, the form submits its text with no extra code.
 
 ## When to use it
 
@@ -204,7 +201,7 @@ import { Textarea } from "@/ui/base/textarea";
 export default function NoVisibleLabel() {
   return (
     <div className="w-full max-w-sm">
-      <Textarea aria-label="Reply to Ada Lovelace" rows={2} />
+      <Textarea aria-label="Reply to Adeola Lawal" rows={2} />
     </div>
   );
 }

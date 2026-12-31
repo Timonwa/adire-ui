@@ -7,7 +7,7 @@ description: "Stars the reader chooses a rating with, each a native radio, with 
 import { Rating } from "@/ui/composites/rating";
 
 export default function RateTheCloth() {
-  return <Rating label="Rate the cloth" defaultValue={3} />;
+  return <Rating label="Rate the cloth" />;
 }
 ```
 
@@ -23,13 +23,13 @@ Import Rating from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Rating } from "@/ui/composites/rating";
 ```
 
-Pass what's rated as `label`, and read the rating from `onValueChange`:
+Pass what's rated as `label`:
 
 ```tsx
-<Rating label="Rate the cloth" onValueChange={(stars) => saveRating(stars)} />
+<Rating label="Rate the cloth" />
 ```
 
-Rating renders a `<fieldset>` with `label` as its legend, hidden unless you pass `showLabel`, and one native radio per star, `max` of them, five unless you set it. `onValueChange` reports the number of stars, and 0 when the reader clears the rating. To keep the rating in your own state, pass `value` with `onValueChange`.
+Rating renders a `<fieldset>` with `label` as its legend, hidden unless you pass `showLabel`, and one native radio per star, `max` of them, five unless you set it. `defaultValue` sets the stars chosen at first, and `onValueChange` reports the number of stars, and 0 when the reader clears the rating. To keep the rating in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 
@@ -76,12 +76,7 @@ export default function Looks() {
   return (
     <div className="grid gap-4">
       <Rating label="Rate the dye" max={10} defaultValue={7} size="sm" />
-      <Rating
-        label="Rate the delivery"
-        defaultValue={4}
-        tone="primary"
-        size="xl"
-      />
+      <Rating label="Rate the delivery" defaultValue={4} size="xl" />
     </div>
   );
 }

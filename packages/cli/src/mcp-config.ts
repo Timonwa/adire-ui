@@ -4,6 +4,7 @@ import { detectWorkspace, readJsonc } from "./detect.js";
 import { applyWrites, describePlan } from "./init.js";
 import type { Io } from "./prompt.js";
 import { PendingFiles } from "./setup.js";
+import { isUnattended } from "./update-notice.js";
 
 const COMMAND = { command: "npx", args: ["-y", "adire-ui", "mcp"] };
 
@@ -45,6 +46,50 @@ export interface McpAddOptions {
   dryRun?: boolean;
 }
 
+/* Tools read the file in the folder they open: the workspace root in a monorepo. */
+const configRoot = (cwd: string) => detectWorkspace(cwd)?.root ?? resolve(cwd);
+
+const isUsed = (root: string, { markers }: Tool) =>
+  markers.some((marker) => existsSync(join(root, marker)));
+
+function hasServer(root: string, tool: Tool): boolean {
+  const current = readJsonc(join(root, tool.file));
+  const servers = isRecord(current) ? current[tool.key] : undefined;
+  return isRecord(servers) && "adire-ui" in servers;
+}
+
+/**
+ * Asks once, after init, whether to add the MCP server to the AI coding tools this project
+ * uses, or to one the user picks. Asks nothing when it's already there or no one can answer.
+ */
+export async function offerMcp(
+  cwd: string,
+  io: Io,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<void> {
+  const root = configRoot(cwd);
+  if (TOOLS.some((tool) => hasServer(root, tool))) return;
+  const later = "npx adire-ui mcp add";
+  if (!io.interactive || isUnattended(env)) {
+    io.log(`Using an AI coding tool? Connect it: ${later}`);
+    return;
+  }
+  const used = TOOLS.filter((tool) => isUsed(root, tool));
+  const names = used.map(({ name }) => name).join(" and ");
+  io.log(
+    "\nAdire UI's MCP server lets an AI coding tool look up the components, their props and examples.",
+  );
+  const isWanted = await io.confirm(
+    names ? `Add it to ${names}?` : "Add it to your AI coding tool?",
+  );
+  if (!isWanted) {
+    io.log(`To add it later: ${later}`);
+    return;
+  }
+  if (used.length === 0) await runMcpAdd({ cwd, yes: true }, io);
+  for (const { id } of used) await runMcpAdd({ cwd, tool: id, yes: true }, io);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -54,8 +99,7 @@ export async function runMcpAdd(
   options: McpAddOptions,
   io: Io,
 ): Promise<number> {
-  /* Tools read the file in the folder they open: the workspace root in a monorepo. */
-  const root = detectWorkspace(options.cwd)?.root ?? resolve(options.cwd);
+  const root = configRoot(options.cwd);
   const ids = TOOLS.map(({ id }) => id).join(", ");
   let tool: Tool | undefined;
   if (options.tool !== undefined) {
@@ -70,9 +114,7 @@ export async function runMcpAdd(
     );
     return 1;
   } else {
-    const used = TOOLS.findIndex(({ markers }) =>
-      markers.some((marker) => existsSync(join(root, marker))),
-    );
+    const used = TOOLS.findIndex((tool) => isUsed(root, tool));
     tool = await io.select(
       "Which AI coding tool do you use?",
       TOOLS.map((value) => ({ label: value.name, value })),
@@ -81,9 +123,7 @@ export async function runMcpAdd(
   }
 
   const path = join(root, tool.file);
-  const current = readJsonc(path);
-  const servers = isRecord(current) ? current[tool.key] : undefined;
-  if (isRecord(servers) && "adire-ui" in servers) {
+  if (hasServer(root, tool)) {
     io.log(`${tool.file} already has Adire UI's MCP server.`);
     return 0;
   }

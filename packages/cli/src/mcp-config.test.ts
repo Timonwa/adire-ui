@@ -8,7 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type McpAddOptions, runMcpAdd } from "./mcp-config.js";
+import { type McpAddOptions, offerMcp, runMcpAdd } from "./mcp-config.js";
 import type { Io } from "./prompt.js";
 
 const COMMAND = { command: "npx", args: ["-y", "adire-ui", "mcp"] };
@@ -137,5 +137,77 @@ describe("mcp add", () => {
     await run({ cwd: join(root, "apps/web"), tool: "claude-code", yes: true });
     expect(existsSync(join(root, ".mcp.json"))).toBe(true);
     expect(existsSync(join(root, "apps/web/.mcp.json"))).toBe(false);
+  });
+});
+
+describe("the offer after init", () => {
+  async function offer(
+    cwd: string,
+    { interactive = true, confirm = true, env = {} } = {},
+  ) {
+    const logs: string[] = [];
+    const questions: string[] = [];
+    const io: Io = {
+      interactive,
+      log: (message) => logs.push(message),
+      select: async (question, options, defaultIndex = 0) => {
+        questions.push(question);
+        return options[defaultIndex]!.value;
+      },
+      pickMany: async () => null,
+      confirm: async (question) => {
+        questions.push(question);
+        return confirm;
+      },
+    };
+    await offerMcp(cwd, io, env);
+    return { logs, questions };
+  }
+
+  it("asks once and adds the server to every tool the project uses", async () => {
+    const cwd = makeProject({ ".cursor/rules": "", "CLAUDE.md": "" });
+    const { questions } = await offer(cwd);
+    expect(questions).toEqual(["Add it to Claude Code and Cursor?"]);
+    expect(read(cwd, ".mcp.json")).toContain("adire-ui");
+    expect(read(cwd, ".cursor/mcp.json")).toContain("adire-ui");
+    expect(existsSync(join(cwd, ".vscode/mcp.json"))).toBe(false);
+  });
+
+  it("asks which tool when the project shows none", async () => {
+    const cwd = makeProject();
+    const { questions } = await offer(cwd);
+    expect(questions).toEqual([
+      "Add it to your AI coding tool?",
+      "Which AI coding tool do you use?",
+    ]);
+    expect(existsSync(join(cwd, ".mcp.json"))).toBe(true);
+  });
+
+  it("adds nothing on a no, and names the command for later", async () => {
+    const cwd = makeProject({ ".cursor/rules": "" });
+    const { logs } = await offer(cwd, { confirm: false });
+    expect(existsSync(join(cwd, ".cursor/mcp.json"))).toBe(false);
+    expect(logs.at(-1)).toContain("npx adire-ui mcp add");
+  });
+
+  it("asks nothing when a tool already has the server", async () => {
+    const cwd = makeProject({
+      ".mcp.json": JSON.stringify({ mcpServers: { "adire-ui": COMMAND } }),
+      ".cursor/rules": "",
+    });
+    expect(await offer(cwd)).toEqual({ logs: [], questions: [] });
+  });
+
+  it.each([
+    { interactive: false },
+    { env: { CI: "1" } },
+    { env: { CLAUDECODE: "1" } },
+  ])("only names the command when no one can answer: %j", async (setting) => {
+    const cwd = makeProject({ ".cursor/rules": "" });
+    const { logs, questions } = await offer(cwd, setting);
+    expect(questions).toEqual([]);
+    expect(logs).toEqual([
+      "Using an AI coding tool? Connect it: npx adire-ui mcp add",
+    ]);
   });
 });

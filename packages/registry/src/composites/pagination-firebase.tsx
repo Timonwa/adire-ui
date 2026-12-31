@@ -1,14 +1,11 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
-import { Link } from "@/ui/base/link";
-import { cn } from "@/lib/utils/cn";
+import { Button } from "@/ui/base/button";
 import {
-  DISABLED,
-  FOCUS_RING,
-  RADIUS_CLASSES,
-  TEXT_DENSE_CLASSES,
-  type Radius,
-  type Size,
-} from "@/lib/utils/scales";
+  getButtonClasses,
+  type ButtonStyleProps,
+} from "@/lib/utils/button-classes";
+import { cn } from "@/lib/utils/cn";
+import { TEXT_DENSE_CLASSES, type Radius, type Size } from "@/lib/utils/scales";
 
 /* For a list paged by Firestore cursor: the API says whether a page exists each way,
    never how many there are. So it takes two flags, reports a direction, and has no
@@ -23,11 +20,9 @@ export type PaginationSize = Size;
  * - `worded`: outlined Previous and Next with the summary between. The default, since it
  *   reads as words rather than a row of chevrons.
  * - `summary`: chevrons around the summary. The same idea, narrower.
- * - `edges`: first and last as double chevrons outside previous and next. For a long
- *   list where the ends matter more than any page in between.
  */
-export const PAGINATION_VARIANTS = ["worded", "summary", "edges"] as const;
-/** A value of `variant`: `worded`, `summary` or `edges`. `PAGINATION_VARIANTS` describes each. */
+export const PAGINATION_VARIANTS = ["worded", "summary"] as const;
+/** A value of `variant`: `worded` or `summary`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 /** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
@@ -35,27 +30,26 @@ export type PaginationRadius = Radius;
 /** The way the reader asked to go. Your code fetches that page with the cursor it holds for it. */
 export type CursorDirection = "first" | "previous" | "next" | "last";
 
-const SIZES: Record<
-  PaginationSize,
-  { item: string; gap: string; icon: string }
-> = {
-  /* Not gap-0.5: on Compact the items are 21px, and only a 24px pitch meets 2.5.8's
-     spacing exception. */
-  xs: { item: "min-h-6 min-w-6 px-1", gap: "gap-1", icon: "size-3" },
-  sm: { item: "min-h-7 min-w-7 px-1.5", gap: "gap-1", icon: "size-3.5" },
-  md: { item: "min-h-9 min-w-9 px-2", gap: "gap-1", icon: "size-4" },
-  lg: { item: "min-h-10 min-w-10 px-2.5", gap: "gap-1.5", icon: "size-4" },
-  xl: { item: "min-h-11 min-w-11 px-3", gap: "gap-1.5", icon: "size-5" },
-  "2xl": { item: "min-h-12 min-w-12 px-3.5", gap: "gap-2", icon: "size-6" },
-  "3xl": { item: "min-h-14 min-w-14 px-4", gap: "gap-2", icon: "size-7" },
+/* The narrowest a page or a chevron gets at each size: as wide as Button is tall. */
+const ITEM_WIDTHS: Record<PaginationSize, string> = {
+  xs: "min-w-7 px-1.5",
+  sm: "min-w-8 px-2",
+  md: "min-w-10 px-2",
+  lg: "min-w-11 px-2.5",
+  xl: "min-w-12 px-3",
+  "2xl": "min-w-14 px-3.5",
+  "3xl": "min-w-16 px-4",
 };
 
-const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
-const ITEM_IDLE =
-  "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
-/* Dimmed like every unavailable control, not only recolored: the theme's subtle text
-   sits too close to the live color to read as a dead end on its own. */
-const ITEM_DISABLED = `text-subtle ${DISABLED}`;
+const GAPS: Record<PaginationSize, string> = {
+  xs: "gap-1",
+  sm: "gap-1",
+  md: "gap-1",
+  lg: "gap-1.5",
+  xl: "gap-1.5",
+  "2xl": "gap-2",
+  "3xl": "gap-2",
+};
 
 const CHEVRON_LEFT = <path d="m15 18-6-6 6-6" />;
 const CHEVRON_RIGHT = <path d="m9 18 6-6-6-6" />;
@@ -97,8 +91,8 @@ export interface PaginationBaseProps extends Omit<
    */
   labels?: Partial<PaginationLabels>;
   /**
-   * Adds first-page and last-page controls at the ends, in any shape.
-   * @default true for the `edges` shape, false otherwise
+   * Adds first-page and last-page controls outside previous and next, in any shape. For a
+   * long list where the ends matter.
    */
   showEdges?: boolean;
   /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
@@ -115,9 +109,9 @@ export interface PaginationLabels {
   previousText: string;
   /** The next control's visible text, in the `worded` shape. */
   nextText: string;
-  /** The first-page control's name, in the `edges` shape. */
+  /** The first-page control's name, with `showEdges`. */
   first: string;
-  /** The last-page control's name, in the `edges` shape. */
+  /** The last-page control's name, with `showEdges`. */
   last: string;
 }
 
@@ -167,7 +161,7 @@ export function Pagination({
   label = "Pagination",
   variant = "worded",
   labels: labelOverrides,
-  showEdges: showEdgesProp,
+  showEdges = false,
   disabled = false,
   className,
   ...props
@@ -179,8 +173,59 @@ export function Pagination({
     onNavigate?: (direction: CursorDirection) => void;
   } & ComponentProps<"nav">;
 
-  const sizes = SIZES[size];
-  const showEdges = showEdgesProp ?? variant === "edges";
+  const control = (
+    target: CursorDirection,
+    name: string,
+    content: ReactNode,
+    {
+      isAvailable,
+      isWorded = false,
+    }: { isAvailable: boolean; isWorded?: boolean },
+  ) => {
+    const look: ButtonStyleProps = {
+      variant: isWorded ? "outline" : "ghost",
+      tone: "neutral",
+      size,
+      radius,
+      className: cn("shrink-0", !isWorded && ITEM_WIDTHS[size]),
+    };
+    const shared = {
+      "aria-label": name,
+      /* One control: previous, next, first or last. */
+      "data-slot": "pagination-item",
+    };
+
+    if (!href) {
+      return (
+        <Button
+          {...look}
+          {...shared}
+          onClick={() => onNavigate?.(target)}
+          /* Keeps focus as it turns dead, such as Next pressed on the second-last page (2.4.3). */
+          disabled={!isAvailable}
+          focusableWhenDisabled
+        >
+          {content}
+        </Button>
+      );
+    }
+    /* A dead end is not a link: an <a> with no href is not focusable, and only the role
+       lets a span carry aria-label. */
+    return isAvailable ? (
+      <Button {...look} {...shared} href={href(target)} linkAs={linkAs}>
+        {content}
+      </Button>
+    ) : (
+      <span
+        {...shared}
+        role="link"
+        aria-disabled="true"
+        className={getButtonClasses(look)}
+      >
+        {content}
+      </span>
+    );
+  };
 
   const step = (
     direction: CursorDirection,
@@ -189,7 +234,6 @@ export function Pagination({
     isAvailable: boolean,
     word?: string,
   ) => {
-    const enabled = isAvailable && !disabled;
     const chevron = (
       <svg
         viewBox="0 0 24 24"
@@ -202,7 +246,7 @@ export function Pagination({
         /* A chevron in a previous, next, first or last control. */
         data-slot="pagination-icon"
         /* Sideways chevrons point the wrong way in RTL, so they flip. */
-        className={cn("shrink-0 rtl:-scale-x-100", sizes.icon)}
+        className="shrink-0 rtl:-scale-x-100"
       >
         {icon}
       </svg>
@@ -218,70 +262,10 @@ export function Pagination({
     ) : (
       chevron
     );
-    const classes = cn(
-      ITEM_BASE,
-      sizes.item,
-      RADIUS_CLASSES[radius],
-      word &&
-        cn(
-          "gap-1.5 border",
-          enabled ? "border-border-strong" : "border-border",
-        ),
-      enabled ? ITEM_IDLE : ITEM_DISABLED,
-    );
-
-    /* A dead end stays in the row and says it is unavailable. In link mode it is a span
-		   with the link role, since a hrefless <a> is not focusable; the role also makes
-		   aria-label valid, which a bare span may not carry. A button stays focusable with
-		   aria-disabled and no handler, so Next keeps focus as the last page arrives (2.4.3). */
-    if (!enabled) {
-      return href ? (
-        <span
-          role="link"
-          aria-disabled="true"
-          aria-label={ariaLabel}
-          /* One control: previous, next, first or last. */
-          data-slot="pagination-item"
-          className={classes}
-        >
-          {content}
-        </span>
-      ) : (
-        <button
-          type="button"
-          aria-disabled="true"
-          aria-label={ariaLabel}
-          /* One control: previous, next, first or last. */
-          data-slot="pagination-item"
-          className={classes}
-        >
-          {content}
-        </button>
-      );
-    }
-    return href ? (
-      <Link
-        as={linkAs}
-        href={href(direction)}
-        aria-label={ariaLabel}
-        /* One control: previous, next, first or last. */
-        data-slot="pagination-item"
-        className={classes}
-      >
-        {content}
-      </Link>
-    ) : (
-      <button
-        type="button"
-        onClick={() => onNavigate?.(direction)}
-        aria-label={ariaLabel}
-        /* One control: previous, next, first or last. */
-        data-slot="pagination-item"
-        className={classes}
-      >
-        {content}
-      </button>
-    );
+    return control(direction, ariaLabel, content, {
+      isAvailable: isAvailable && !disabled,
+      isWorded: Boolean(word),
+    });
   };
 
   return (
@@ -303,7 +287,7 @@ export function Pagination({
           /* Spread only when there is something between the words to separate them;
              without the summary they read as a pair. */
           variant === "worded" && summary && "w-full justify-between",
-          sizes.gap,
+          GAPS[size],
         )}
       >
         {showEdges && (
@@ -326,7 +310,7 @@ export function Pagination({
             className={cn(
               "flex items-center justify-center px-2 text-text",
               variant === "worded" && "flex-1 text-center",
-              sizes.item,
+              ITEM_WIDTHS[size],
             )}
           >
             {summary}

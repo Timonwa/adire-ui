@@ -1932,16 +1932,7 @@
   "surface": {
     "base": {
       "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9765,
-          0.9804,
-          0.9843
-        ],
-        "alpha": 0.18,
-        "hex": "#f9fafb"
-      }
+      "$value": "{color.base.50}"
     },
     "raised": {
       "$type": "color",

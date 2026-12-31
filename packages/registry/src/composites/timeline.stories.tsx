@@ -4,6 +4,7 @@ import {
   TIMELINE_MARKERS,
   Timeline,
   TimelineItem,
+  TIMELINE_TONES,
 } from "@/ui/composites/timeline";
 
 function CheckIcon() {
@@ -24,7 +25,7 @@ function CheckIcon() {
 const meta = {
   title: "Composites/Display/Timeline",
   component: Timeline,
-  args: { marker: "number", "aria-label": "Dye a cloth" },
+  args: { "aria-label": "Dye a cloth" },
   argTypes: {
     marker: {
       control: "inline-radio",
@@ -68,31 +69,59 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The steps of a how-to, numbered, each holding a heading and paragraphs of its own. */
+/** The steps of a how-to, numbered, each with a heading and text of its own. */
 export const Default: Story = {};
 
-/** Dated events with a small dot each, such as a dye works' year. */
-export const Dots: Story = {
-  args: { marker: "dot", "aria-label": "Ada's dye works" },
+/** What marks each item: its number for steps in order, or a dot for events by date. */
+export const Markers: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      {TIMELINE_MARKERS.map((marker) => (
+        <div key={marker} style={{ display: "grid", gap: "0.75rem" }}>
+          <p className="font-semibold text-muted">{marker}</p>
+          <Timeline marker={marker} aria-label={marker}>
+            <TimelineItem>
+              <p className="font-semibold text-heading">Draw the pattern</p>
+            </TimelineItem>
+            <TimelineItem>
+              <p className="font-semibold text-heading">Dip in indigo</p>
+            </TimelineItem>
+            <TimelineItem>
+              <p className="font-semibold text-heading">Wash out the paste</p>
+            </TimelineItem>
+          </Timeline>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone an item's marker can take. */
+export const Tones: Story = {
+  args: { "aria-label": "Tones" },
+  render: (args) => (
+    <Timeline {...args}>
+      {TIMELINE_TONES.map((tone) => (
+        <TimelineItem key={tone} tone={tone}>
+          <p className="font-semibold text-heading">{tone}</p>
+        </TimelineItem>
+      ))}
+    </Timeline>
+  ),
+};
+
+/** A color of your own on one item's marker, through the item's `className`. */
+export const CustomMarkerColor: Story = {
   render: (args) => (
     <Timeline {...args}>
       <TimelineItem>
-        <time className="text-sm text-muted" dateTime="2026-03">
-          March 2026
-        </time>
-        <p className="font-semibold text-heading">Opened at the night market</p>
+        <p className="font-semibold text-heading">Draw the pattern</p>
+      </TimelineItem>
+      <TimelineItem className="**:data-[slot=timeline-marker]:border-violet-700 **:data-[slot=timeline-marker]:bg-violet-700 **:data-[slot=timeline-marker]:text-white">
+        <p className="font-semibold text-heading">Dip in indigo</p>
       </TimelineItem>
       <TimelineItem>
-        <time className="text-sm text-muted" dateTime="2026-07">
-          July 2026
-        </time>
-        <p className="font-semibold text-heading">First indigo harvest</p>
-      </TimelineItem>
-      <TimelineItem>
-        <time className="text-sm text-muted" dateTime="2026-11">
-          November 2026
-        </time>
-        <p className="font-semibold text-heading">A second stall</p>
+        <p className="font-semibold text-heading">Wash out the paste</p>
       </TimelineItem>
     </Timeline>
   ),
@@ -112,35 +141,38 @@ export const WithIcons: Story = {
   ),
 };
 
-/** An item's `tone` colors its marker, such as a delivered order, with the same news in its words. */
-export const Tones: Story = {
+/** Events by date, each with its day in a `<time>` and a dot in place of a number. */
+export const WithDates: Story = {
   args: { marker: "dot", "aria-label": "Order 1042" },
   render: (args) => (
     <Timeline {...args}>
       <TimelineItem>
-        <p className="font-semibold text-heading">Ordered, 2 March</p>
+        <time className="text-sm text-muted" dateTime="2026-03-02">
+          2 March
+        </time>
+        <p className="font-semibold text-heading">Ordered</p>
       </TimelineItem>
       <TimelineItem tone="warning">
-        <p className="font-semibold text-heading">
-          Delayed at the dye works, 4 March
-        </p>
+        <time className="text-sm text-muted" dateTime="2026-03-04">
+          4 March
+        </time>
+        <p className="font-semibold text-heading">Delayed at the dye works</p>
       </TimelineItem>
       <TimelineItem tone="success">
-        <p className="font-semibold text-heading">Delivered, 9 March</p>
+        <time className="text-sm text-muted" dateTime="2026-03-09">
+          9 March
+        </time>
+        <p className="font-semibold text-heading">Delivered</p>
       </TimelineItem>
     </Timeline>
   ),
-  play: async ({ canvasElement }) => {
-    const markers = canvasElement.querySelectorAll<HTMLElement>(
-      '[data-slot="timeline-marker"]',
-    );
-    const [plain, , delivered] = [...markers].map(
-      (marker) => getComputedStyle(marker).backgroundColor,
-    );
-    /* Forced colors paints every dot the system color, by design. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(delivered).not.toBe(plain);
-    }
+};
+
+/** `className` on the component reaches the markers inside it, here for a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=timeline-marker]:border-0 **:data-[slot=timeline-marker]:bg-linear-to-r **:data-[slot=timeline-marker]:from-violet-700 **:data-[slot=timeline-marker]:to-fuchsia-700 **:data-[slot=timeline-marker]:text-white",
   },
 };
 
@@ -148,7 +180,7 @@ export const Tones: Story = {
  * A plain list of three with real headings inside. The markers are hidden, since the
  * list gives the count, a number marker counts its item, and the rule stops at the last.
  */
-export const APlainList: Story = {
+export const NamesAPlainList: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -173,7 +205,7 @@ export const APlainList: Story = {
 };
 
 /** With dots, the marker shows no number and shrinks to a dot. */
-export const DotsHaveNoNumber: Story = {
+export const StatesDotsHaveNoNumber: Story = {
   tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   play: async ({ canvasElement }) => {
@@ -183,6 +215,24 @@ export const DotsHaveNoNumber: Story = {
       /none|normal/,
     );
     await expect(marker.getBoundingClientRect().width).toBeLessThan(20);
+  },
+};
+
+/** A marker with a tone has a different color from a plain one. */
+export const LayoutToneColorsTheMarker: Story = {
+  ...WithDates,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const markers = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="timeline-marker"]',
+    );
+    const [plain, , delivered] = [...markers].map(
+      (marker) => getComputedStyle(marker).backgroundColor,
+    );
+    /* Forced colors paints every dot the system color, by design. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(delivered).not.toBe(plain);
+    }
   },
 };
 

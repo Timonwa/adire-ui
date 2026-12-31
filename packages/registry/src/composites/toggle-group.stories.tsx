@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
   TOGGLE_GROUP_ORIENTATIONS,
   ToggleGroup,
   type ToggleGroupOption,
 } from "@/ui/composites/toggle-group";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -55,12 +55,6 @@ const meta = {
   args: {
     label: "Text style",
     options: STYLES,
-    defaultValue: ["bold"],
-    multiple: false,
-    size: "md",
-    tone: "primary",
-    radius: "md",
-    orientation: "horizontal",
     onValueChange: fn(),
   },
   argTypes: {
@@ -94,11 +88,6 @@ const meta = {
       control: "boolean",
       description: "Shows each button as its icon alone",
     },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a pressed button",
-    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -121,15 +110,59 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A row of toggle buttons where pressing one lifts the one before, with one pressed at first. */
+/** Buttons that stay pressed. Pressing one lifts the one before. */
 export const Default: Story = {};
 
-/** Several buttons pressed at once, such as bold and italic together. */
+/** Each size sets the buttons' padding and text together. */
+export const Sizes: Story = {
+  args: { defaultValue: ["bold"] },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <ToggleGroup {...args} size={size} label={`Text style, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of each button, from square to round. */
+export const Radii: Story = {
+  args: { defaultValue: ["bold"] },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <ToggleGroup
+            {...args}
+            radius={radius}
+            label={`Text style, ${radius}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `defaultValue` presses a button at first. */
+export const Preselected: Story = {
+  args: { defaultValue: ["bold"] },
+};
+
+/** `multiple` lets several stay pressed at once. */
 export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["bold", "italic"] },
 };
 
-/** Buttons shown as their icons alone, each named by its label and titled with it. */
+/** `showLabel` shows the group's name above the buttons. */
+export const WithLabel: Story = {
+  args: { showLabel: true },
+};
+
+/** `hideOptionLabels` leaves the icons alone. Each label stays as the button's name and its tip. */
 export const IconsOnly: Story = {
   args: {
     label: "Alignment",
@@ -139,12 +172,7 @@ export const IconsOnly: Story = {
   },
 };
 
-/** The label shown above the buttons. */
-export const WithLabel: Story = {
-  args: { showLabel: true },
-};
-
-/** A column, where the up and down arrows move focus. */
+/** Buttons in a column. */
 export const Vertical: Story = {
   args: {
     label: "Alignment",
@@ -152,38 +180,6 @@ export const Vertical: Story = {
     defaultValue: ["center"],
     orientation: "vertical",
   },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      {SIZES.map((size) => (
-        <ToggleGroup
-          key={size}
-          {...args}
-          label={`Text style, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Every tone on the pressed button. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      {TONES.map((tone) => (
-        <ToggleGroup
-          key={tone}
-          {...args}
-          label={`Text style, ${tone}`}
-          tone={tone}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** One button the reader can't press. */
@@ -196,9 +192,18 @@ export const WithADisabledButton: Story = {
   },
 };
 
+/** `className` styles the group, here as one gradient bar that holds the buttons. The buttons keep their own look. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-2",
+  },
+};
+
 /** Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it. */
-export const PressingOneLiftsTheOther: Story = {
+export const ActionsPressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...Preselected.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -218,7 +223,7 @@ export const PressingOneLiftsTheOther: Story = {
 };
 
 /** With `multiple`, every pressed button stays pressed, reported in the options' order. */
-export const MultipleReportsInOrder: Story = {
+export const ActionsMultipleReportsInOrder: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true, defaultValue: [] },
   play: async ({ args, canvasElement }) => {
@@ -235,7 +240,7 @@ export const MultipleReportsInOrder: Story = {
 };
 
 /** The group is one Tab stop on the pressed button; the arrows move, wrap and skip a disabled button. */
-export const ArrowsMoveWithinOneTabStop: Story = {
+export const KeyboardMovesBetweenTheButtons: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     defaultValue: ["italic"],
@@ -282,7 +287,7 @@ export const ArrowsMoveWithinOneTabStop: Story = {
 };
 
 /** Each pressed button submits its value under the group's `name`, and a lifted one doesn't. */
-export const SubmitsEveryPressedValue: Story = {
+export const FormsSendEveryPressedValue: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
@@ -313,6 +318,40 @@ export const SubmitsEveryPressedValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^bold$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ToggleGroup {...args} name="choice" defaultValue={["bold"]} />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const toggle = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.click(toggle("Italic"));
+    await expect(sent()).toEqual(["italic"]);
+    await expect(toggle("Italic")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["bold"]));
+    await waitFor(() =>
+      expect(toggle("Bold")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await waitFor(() =>
+      expect(toggle("Italic")).toHaveAttribute("aria-pressed", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(["bold"]),
     );
   },
 };

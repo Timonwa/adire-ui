@@ -4,11 +4,63 @@ description: "A named row of controls, such as formatting buttons over an editor
 ---
 
 ```tsx preview
-import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
+import { Toolbar } from "@/ui/composites/toolbar";
 
 export default function Formatting() {
+  return (
+    <Toolbar label="Text formatting">
+      <Button>Bold</Button>
+      <Button>Italic</Button>
+      <Button>Save pattern</Button>
+    </Toolbar>
+  );
+}
+```
+
+## Install
+
+<Install item="toolbar" />
+
+## Usage
+
+Import Toolbar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Toolbar } from "@/ui/composites/toolbar";
+```
+
+Pass a `label` and put the controls inside, such as [Buttons](/docs/base/button) and [IconButtons](/docs/base/icon-button):
+
+```tsx
+<Toolbar label="Text formatting">
+  <Button onClick={toggleBold}>Bold</Button>
+  <Button onClick={toggleItalic}>Italic</Button>
+</Toolbar>
+```
+
+The whole toolbar is one Tab stop. The arrow keys move between its controls and wrap, skipping disabled ones, and <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends. Tab leaves the toolbar, and coming back lands on the control used last. Toolbar manages only focus: each control keeps its own behavior.
+
+## When to use it
+
+Use Toolbar for a group of three or more controls that act on the same thing, such as the formatting over a pattern's caption. It saves keyboard readers a Tab per control. These do nearby jobs:
+
+- **[ButtonGroup](/docs/base/button-group)** holds a few related buttons, each its own Tab stop.
+- **[ToggleGroup](/docs/composites/toggle-group)** is a set of toggles that keeps their state for you.
+- **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
+
+## Examples
+
+### Make toggles with `pressed`
+
+A button with `pressed` stays pressed, sets `aria-pressed` and shows a bar under its label. Use these rather than a ToggleGroup inside a Toolbar: both move focus with the arrow keys, and one roving group can't hold another. [Button](/docs/base/button#make-it-a-toggle) covers `pressed`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Toolbar } from "@/ui/composites/toolbar";
+
+export default function Toggles() {
   const [bold, setBold] = useState(true);
   const [italic, setItalic] = useState(false);
 
@@ -32,6 +84,28 @@ export default function Formatting() {
       >
         Italic
       </Button>
+    </Toolbar>
+  );
+}
+```
+
+### Separate the groups
+
+`ToolbarSeparator` draws a rule between groups of controls, across the toolbar: a vertical rule in a row and a horizontal one in a column. It reports that direction to screen readers with `aria-orientation`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
+
+export default function Separated() {
+  return (
+    <Toolbar label="Pattern actions">
+      <Button variant="ghost" tone="neutral" size="sm">
+        Undo
+      </Button>
+      <Button variant="ghost" tone="neutral" size="sm">
+        Redo
+      </Button>
       <ToolbarSeparator />
       <Button variant="ghost" tone="neutral" size="sm">
         Save pattern
@@ -40,52 +114,6 @@ export default function Formatting() {
   );
 }
 ```
-
-## Install
-
-<Install item="toolbar" />
-
-## Usage
-
-Import Toolbar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
-
-```tsx
-import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
-```
-
-Pass a `label` and put the controls inside, such as [Buttons](/docs/base/button) and [IconButtons](/docs/base/icon-button):
-
-```tsx
-<Toolbar label="Text formatting">
-  <Button pressed={bold} onClick={() => setBold(!bold)}>
-    Bold
-  </Button>
-  <ToolbarSeparator />
-  <IconButton label="Undo" onClick={undo}>
-    <UndoIcon />
-  </IconButton>
-</Toolbar>
-```
-
-The whole toolbar is one Tab stop. The arrow keys move between its controls and wrap, skipping disabled ones, and <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends. Tab leaves the toolbar, and coming back lands on the control used last. Toolbar manages only focus: each control keeps its own behavior.
-
-## When to use it
-
-Use Toolbar for a group of three or more controls that act on the same thing, such as the formatting over a pattern's caption. It saves keyboard readers a Tab per control. These do nearby jobs:
-
-- **[ButtonGroup](/docs/base/button-group)** holds a few related buttons, each its own Tab stop.
-- **[ToggleGroup](/docs/composites/toggle-group)** is a set of toggles that keeps their state for you.
-- **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
-
-## Examples
-
-### Make toggles with `pressed`
-
-A button with `pressed` stays pressed, sets `aria-pressed` and shows a bar under its label. Use these rather than a ToggleGroup inside a Toolbar: both move focus with the arrow keys, and one roving group can't hold another. [Button](/docs/base/button#make-it-a-toggle) covers `pressed`.
-
-### Separate the groups
-
-`ToolbarSeparator` draws a rule between groups of controls, across the toolbar: a vertical rule in a row and a horizontal one in a column. It reports that direction to screen readers with `aria-orientation`.
 
 ### Lay it out in a column
 

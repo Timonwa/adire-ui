@@ -1,16 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  within,
+  waitFor,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { TimeInput } from "@/ui/base/time-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/TimeInput",
   component: TimeInput,
   args: {
     label: "Rinse time",
-    size: "md",
     onValueChange: fn(),
   },
   argTypes: {
@@ -18,8 +24,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     value: {
       control: false,
       description: "The chosen time, to control the field",
@@ -34,6 +46,11 @@ const meta = {
     step: {
       control: "number",
       description: "The step between times, in seconds",
+    },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",
@@ -52,7 +69,29 @@ type Story = StoryObj<typeof meta>;
 /** A time field with its label, empty at first. */
 export const Default: Story = {};
 
-/** A time chosen at first, inside the hours the market is open. */
+/** Each look: a border, or a tint with no border. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <TimeInput {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <TimeInput key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** Only hours the market is open. Leaving the field with a time outside them shows an error. */
 export const WithARange: Story = {
   args: {
     label: "Pickup time",
@@ -69,24 +108,8 @@ export const WithSeconds: Story = {
 };
 
 /** An error under the field, which marks it invalid. */
-export const WithAnError: Story = {
+export const WithError: Story = {
   args: { error: "Choose a time after the dye has set." },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <TimeInput
-          key={size}
-          {...args}
-          label={`Rinse time, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** A field the reader can't change. */
@@ -94,8 +117,17 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "09:30" },
 };
 
+/** `className` styles the field, here with large numbers, like a clock, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "h-20 rounded-3xl border-0 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 px-6 text-4xl font-semibold",
+    wrapperClassName: "max-w-xs",
+  },
+};
+
 /** The field is a native time input named by its label, and reports the time as 24-hour `HH:mm`. */
-export const ReportsTheTime: Story = {
+export const ActionsReportTheTime: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByLabelText("Rinse time");
@@ -108,22 +140,46 @@ export const ReportsTheTime: Story = {
   },
 };
 
-/** A time before `min` fails the browser's own check, and one inside the range passes. */
-export const KeepsToTheRange: Story = {
+/** A time outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away. */
+export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "08:00", max: "18:00" },
   play: async ({ canvasElement }) => {
     const field =
       within(canvasElement).getByLabelText<HTMLInputElement>("Rinse time");
-    fireEvent.change(field, { target: { value: "07:45" } });
-    await expect(field.validity.rangeUnderflow).toBe(true);
-    fireEvent.change(field, { target: { value: "12:00" } });
-    await expect(field.validity.valid).toBe(true);
+    for (const outside of ["07:45", "22:00"]) {
+      field.focus();
+      fireEvent.change(field, { target: { value: outside } });
+      /* Still in the field, so the reader may not be done. */
+      await expect(field).not.toHaveAttribute("aria-invalid");
+      field.blur();
+      await waitFor(() => expect(field).toBeInvalid());
+      await expect(field.validationMessage).not.toBe("");
+      await expect(field).toHaveAccessibleDescription(field.validationMessage);
+      fireEvent.change(field, { target: { value: "12:00" } });
+      await waitFor(() => expect(field).not.toHaveAttribute("aria-invalid"));
+      await expect(field).toHaveAccessibleDescription("");
+    }
+  },
+};
+
+/** The app's own `error` shows in place of the range message. */
+export const FormsPutTheAppsErrorFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { max: "18:00", error: "The market is closed then." },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Rinse time");
+    field.focus();
+    fireEvent.change(field, { target: { value: "22:00" } });
+    field.blur();
+    await expect(field).toHaveAccessibleDescription(
+      "The market is closed then.",
+    );
   },
 };
 
 /** The time submits under its `name` as 24-hour `HH:mm`. */
-export const SubmitsTheTime: Story = {
+export const FormsSendTheTime: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

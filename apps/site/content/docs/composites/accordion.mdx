@@ -81,10 +81,9 @@ Use Accordion to let the reader open only the sections they need, such as answer
 
 `variant` sets how each panel is painted:
 
-- `soft`, the default, tints the panel.
-- `solid` fills it.
-- `outline` draws its border.
-- `surface` tints it and draws a border in the tone.
+- `plain` draws a line between panels.
+- `outline` draws one border around them all.
+- `separated` tints each panel, with a gap between them.
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
@@ -96,32 +95,9 @@ const items = [
 export default function Variants() {
   return (
     <div className="grid w-full gap-3">
-      <Accordion variant="soft" items={items} />
-      <Accordion variant="solid" items={items} />
+      <Accordion variant="plain" items={items} />
       <Accordion variant="outline" items={items} />
-      <Accordion variant="surface" items={items} />
-    </div>
-  );
-}
-```
-
-### Choose a tone
-
-`tone` sets the color family of each panel and its title, from `primary`, the default, to `info`:
-
-```tsx preview
-import { Accordion } from "@/ui/composites/accordion";
-
-const items = [
-  { id: "a", title: "How is the cloth dyed?", content: "By hand, in indigo." },
-];
-
-export default function Tones() {
-  return (
-    <div className="grid w-full gap-3">
-      <Accordion tone="primary" items={items} />
-      <Accordion tone="secondary" items={items} />
-      <Accordion tone="neutral" items={items} />
+      <Accordion variant="separated" items={items} />
     </div>
   );
 }
@@ -278,7 +254,7 @@ export default function ByHand() {
           <li>Deep indigo</li>
         </ul>
       </AccordionItem>
-      <AccordionItem title="How long is each cloth?" tone="neutral">
+      <AccordionItem title="How long is each cloth?">
         Two yards, or four for a wrapper and top.
       </AccordionItem>
     </div>

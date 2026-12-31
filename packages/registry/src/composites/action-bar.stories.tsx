@@ -13,20 +13,7 @@ const meta = {
   component: ActionBar,
   args: {
     count: 2,
-    total: 4,
-    placement: "inline",
-    size: "md",
-    onClear: fn(),
-    children: (
-      <>
-        <Button size="sm" variant="outline" tone="neutral">
-          Move to collection
-        </Button>
-        <Button size="sm" variant="soft" tone="danger">
-          Delete
-        </Button>
-      </>
-    ),
+    children: <Button>Move to collection</Button>,
   },
   argTypes: {
     count: { control: "number", description: "How many things are selected" },
@@ -58,16 +45,78 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Two of four patterns selected, with their actions and a clear button. */
-export const Default: Story = {};
+export const Default: Story = {
+  /* Fixed to the bottom of the page, so the docs page gives it a frame of its own. */
+  parameters: { docs: { story: { inline: false, height: "8rem" } } },
+};
 
-/** Floating at the bottom of the window, over the page. */
-export const Floating: Story = {
-  args: { placement: "floating" },
+/** Each size sets the bar's padding and its text. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <ActionBar
+            {...args}
+            size={size}
+            placement="inline"
+            labels={{ region: `Actions, ${size}` }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** In the page's flow, such as above the list it acts on. */
+export const Inline: Story = {
+  args: { placement: "inline" },
+};
+
+/** The total beside the count, a button that clears the selection, and more than one action. */
+export const WithATotalAndClear: Story = {
+  args: {
+    placement: "inline",
+    total: 4,
+    onClear: fn(),
+    children: (
+      <>
+        <Button size="sm" variant="outline" tone="neutral">
+          Move to collection
+        </Button>
+        <Button size="sm" variant="soft" tone="danger">
+          Delete
+        </Button>
+      </>
+    ),
+  },
+};
+
+/** `className` styles the bar, here as a gradient pill. */
+export const CustomClasses: Story = {
+  args: {
+    placement: "inline",
+    className:
+      "max-w-md rounded-full border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 ps-6 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
+  },
+};
+
+/** Without `onClear`, there's no clear button. */
+export const ActionsClearNeedsOnClear: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onClear: undefined },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByRole("button", { name: "Clear selection" }),
+    ).toBeNull();
+  },
 };
 
 /** The bar shows only while something is selected, and the status says the count as it changes. */
-export const ShowsWithASelection: Story = {
+export const AnnouncementsSayTheCountAsItChanges: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithATotalAndClear.args },
   render: function Render(args) {
     const [picked, setPicked] = useState<string[]>([]);
     return (
@@ -118,17 +167,6 @@ export const ShowsWithASelection: Story = {
     await expect(args.onClear).toHaveBeenCalled();
     await expect(
       canvas.queryByRole("region", { name: "Selection" }),
-    ).toBeNull();
-  },
-};
-
-/** Without `onClear`, there's no clear button. */
-export const ClearOnlyWithOnClear: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onClear: undefined },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).queryByRole("button", { name: "Clear selection" }),
     ).toBeNull();
   },
 };

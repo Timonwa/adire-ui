@@ -1,20 +1,21 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import {
   DISABLED,
   FOCUS_RING,
+  LABEL_SURFACE_TONE_CLASSES,
+  LABEL_TONE_CLASSES,
   RADIUS_CLASSES,
   TARGET_FLOOR,
+  TINT_HOVER_TONE_CLASSES,
   type Radius,
   type Size,
-  type Tone,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color family a selected chip shows. */
-export type ChipTone = Tone;
 /** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
 export type ChipSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
@@ -22,25 +23,12 @@ export type ChipRadius = Radius;
 
 /** The values of `variant`: how an unselected chip is painted. */
 export const CHIP_VARIANTS = ["outline", "soft"] as const;
-/** A value of `variant`: `outline`, a border, or `soft`, a gray tint. A selected chip takes its tone either way. */
+/** A value of `variant`: `outline`, a border, or `soft`, a gray tint. A selected chip takes your theme's main color either way. */
 export type ChipVariant = (typeof CHIP_VARIANTS)[number];
 
 const IDLE_CLASSES: Record<ChipVariant, string> = {
-  outline:
-    "border-border text-nav-item hover:border-border-strong hover:text-nav-item-hover",
-  soft: "border-transparent bg-neutral-soft text-text hover:bg-neutral-soft-hover",
-};
-
-/* Local: a chip's tone paints a pressed state — border, fill and text at once —
-   which is not any of the three passive patterns. */
-const SELECTED_TONES: Record<ChipTone, string> = {
-  primary: "border-accent bg-accent-soft text-accent-text",
-  secondary: "border-secondary bg-secondary-soft text-secondary-text",
-  neutral: "border-border-strong bg-neutral-soft text-text",
-  success: "border-success bg-success-soft text-success-text",
-  warning: "border-warning-border bg-warning-soft text-warning-text",
-  danger: "border-danger bg-danger-soft text-danger-text",
-  info: "border-info bg-info-soft text-info-text",
+  outline: `border-border ${GHOST_ITEM_CLASSES.self}`,
+  soft: `border-transparent ${LABEL_TONE_CLASSES.soft.neutral} ${TINT_HOVER_TONE_CLASSES.neutral}`,
 };
 
 /* Icons follow the text size, as Button's do. */
@@ -58,7 +46,7 @@ const SIZES: Record<ChipSize, string> = {
 export interface ChipProps extends ComponentProps<"button"> {
   /** The chip's text, which is also its accessible name, so it's required. */
   children: ReactNode;
-  /** Whether the chip is pressed, to control it. Pair it with `onSelectedChange`. A pressed chip shows a check mark and the tone's colors, and sets `aria-pressed`. */
+  /** Whether the chip is pressed, to control it. Pair it with `onSelectedChange`. A pressed chip shows a check mark in your theme's main color, and sets `aria-pressed`. */
   selected?: boolean;
   /** Whether the chip starts pressed, when you don't control it with `selected`. */
   defaultSelected?: boolean;
@@ -71,8 +59,6 @@ export interface ChipProps extends ComponentProps<"button"> {
   variant?: ChipVariant;
   /** An icon before the text, sized to match `size`. Add `aria-hidden` to it, since the text names the chip. */
   start?: ReactNode;
-  /** The color family a selected chip shows. An unselected chip stays gray in every tone. */
-  tone?: ChipTone;
   /** Sets the height, padding, text size and icon size together. */
   size?: ChipSize;
   /** Sets the corners. */
@@ -90,7 +76,6 @@ export function Chip({
   variant = "outline",
   start,
   onClick,
-  tone = "primary",
   size = "md",
   radius = "lg",
   className,
@@ -117,15 +102,15 @@ export function Chip({
         "inline-flex items-center justify-center whitespace-nowrap border font-medium transition-colors",
         /* xs is 21px tall on Compact; the floor holds the hit area at 24px (2.5.8). */
         TARGET_FLOOR,
-        /* forced-colors drops the tone's fill; borrow the system selection. Without
+        /* forced-colors drops the fill; borrow the system selection. Without
            forced-color-adjust: none the browser paints a Canvas backplate behind the
            HighlightText words, and they vanish. */
         "aria-pressed:forced-colors:border-[Highlight] aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
         FOCUS_RING,
         DISABLED,
-        RADIUS_CLASSES[radius],
         SIZES[size],
-        isSelected ? SELECTED_TONES[tone] : IDLE_CLASSES[variant],
+        isSelected ? LABEL_SURFACE_TONE_CLASSES.primary : IDLE_CLASSES[variant],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...props}

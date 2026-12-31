@@ -8,11 +8,20 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import {
-  FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
-  type Size,
-} from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { Label } from "@/ui/base/label";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the control. */
+    "data-slot": "field-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "field-error",
+  },
+};
 
 /** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
 export type FieldSize = Size;
@@ -30,7 +39,7 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
   ref?: Ref<HTMLDivElement>;
   /** The visible label above the control, tied to it through `htmlFor`. Leave it out only when the control names itself with `aria-label`. */
   label?: ReactNode;
-  /** A hint under the control, such as a format or a rule. Screen readers read it with the control, through `aria-describedby`. */
+  /** A description under the control, such as a format or a rule. Screen readers read it with the control, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the control, and screen readers read it with the control. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -38,8 +47,8 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
   required?: boolean;
   /** Turns the control off and dims the label, by setting `disabled` on the control unless it sets its own. */
   disabled?: boolean;
-  /** A note beside the label of a field that isn't required, such as "Optional". It sits outside the `<label>`, so it never joins the control's name. */
-  optionalLabel?: ReactNode;
+  /** A short note at the end of the label's row, such as "Optional" or a character count. Screen readers read it with the control, not as part of its name. It shows only with a `label`. */
+  hint?: ReactNode;
   /**
    * Where the label sits: above the control, or beside it in a column of its own.
    * @default "vertical"
@@ -66,7 +75,7 @@ export function Field({
   error,
   required = false,
   disabled = false,
-  optionalLabel,
+  hint,
   orientation = "vertical",
   size = "md",
   className,
@@ -75,6 +84,7 @@ export function Field({
 }: FieldProps) {
   const id = useId();
   const controlId = `${id}-control`;
+  const hintId = `${id}-hint`;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
   const isHorizontal = orientation === "horizontal";
@@ -85,7 +95,7 @@ export function Field({
 	   real control's id, and aria-describedby has to sit on the control itself —
 	   neither survives being put on a div around it. Anything the caller set
 	   explicitly wins, since they know their control better than this does; its
-	   describedby is the exception, joined with the description and error. */
+	   describedby is the exception, joined with the hint, description and error. */
   const only = Children.toArray(children).find(isValidElement) as
     | ReactElement<
         Pick<
@@ -98,8 +108,11 @@ export function Field({
         >
       >
     | undefined;
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     only?.props["aria-describedby"],
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -115,32 +128,16 @@ export function Field({
     : children;
 
   const helpers = (
-    <>
-      {description && (
-        /* A div, so a description may hold a list or paragraphs of its own. */
-        <div
-          id={descriptionId}
-          /* The hint under the control. */
-          data-slot="field-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </div>
-      )}
-      {errorText && (
-        /* Both, when both are given: the hint states the rule, and the reader
-				   needs that rule most while fixing the error it broke. Described, not
-				   live: a live error can be read twice, so the app moves focus on submit. */
-        <p
-          id={errorId}
-          /* The error message under the hint. */
-          data-slot="field-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </p>
-      )}
-    </>
+    <FieldMessages
+      size={size}
+      description={description}
+      descriptionId={descriptionId}
+      error={errorText}
+      errorId={errorId}
+      slots={MESSAGE_SLOTS}
+      /* A description may hold a list or paragraphs of its own. */
+      as="div"
+    />
   );
 
   return (
@@ -158,40 +155,22 @@ export function Field({
       )}
       {...props}
     >
-      {(label || (optionalLabel && !required)) && (
+      {label && (
         <div
           className={cn(
-            "flex items-baseline justify-between gap-2",
+            "group-data-disabled/field:opacity-50",
             isHorizontal ? "pt-2" : "mb-1.5",
           )}
         >
-          {label && (
-            <label
-              htmlFor={only?.props.id ? only.props.id : controlId}
-              /* The visible label above the control. */
-              data-slot="field-label"
-              className={cn(
-                "font-medium text-text group-data-disabled/field:opacity-60",
-                FIELD_LABEL_CLASSES[size],
-              )}
-            >
-              {label}
-              {required && (
-                <span aria-hidden="true" className="text-danger">
-                  {" *"}
-                </span>
-              )}
-            </label>
-          )}
-          {optionalLabel && !required && (
-            <span
-              /* The note beside the label of a field that isn't required. */
-              data-slot="field-optional"
-              className={cn("text-muted", FIELD_HELPER_CLASSES[size])}
-            >
-              {optionalLabel}
-            </span>
-          )}
+          <Label
+            htmlFor={only?.props.id ? only.props.id : controlId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
         </div>
       )}
 

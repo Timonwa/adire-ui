@@ -12,22 +12,6 @@
           "description": "The trail, from the top level down to the current page, which is the last entry"
         },
         {
-          "name": "tone",
-          "type": "BreadcrumbsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of the current page's text"
-        },
-        {
           "name": "size",
           "type": "BreadcrumbsSize",
           "values": [
@@ -113,7 +97,7 @@
       ]
     }
   ],
-  "setup": "import { Breadcrumbs, type BreadcrumbEntry } from \"@/ui/composites/breadcrumbs\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst HomeIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n    <path d=\"M9 22V12h6v10\" />\n  </svg>\n);\n\nconst ITEMS: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Patterns\", href: \"/patterns\" },\n  { label: \"Indigo wax\" },\n];\n\nconst DEEP: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Markets\", href: \"/markets\" },\n  { label: \"Abeokuta\", href: \"/markets/abeokuta\" },\n  { label: \"Dyers\", href: \"/markets/abeokuta/dyers\" },\n  { label: \"Ada Lovelace\", href: \"/markets/abeokuta/dyers/ada-lovelace\" },\n  { label: \"Moon and stars\" },\n];",
+  "setup": "import { Breadcrumbs, type BreadcrumbEntry } from \"@/ui/composites/breadcrumbs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst HomeIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n    <path d=\"M9 22V12h6v10\" />\n  </svg>\n);\n\nconst ITEMS: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Patterns\", href: \"/patterns\" },\n  { label: \"Indigo wax\" },\n];\n\nconst DEEP: BreadcrumbEntry[] = [\n  { label: \"Home\", href: \"/\" },\n  { label: \"Markets\", href: \"/markets\" },\n  { label: \"Abeokuta\", href: \"/markets/abeokuta\" },\n  { label: \"Dyers\", href: \"/markets/abeokuta/dyers\" },\n  { label: \"Adeola Lawal\", href: \"/markets/abeokuta/dyers/adeola-lawal\" },\n  { label: \"Moon and stars\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -122,68 +106,83 @@
       "code": "<Breadcrumbs items={ITEMS} />"
     },
     {
-      "name": "WithIcon",
+      "name": "Sizes",
       "kind": "example",
-      "description": "An icon on the first crumb, which is almost always home.",
-      "code": "<Breadcrumbs\n  items={[\n    { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n    { label: \"Settings\", href: \"/settings\" },\n    { label: \"Billing\" },\n  ]}\n/>"
+      "description": "Each size sets the text and the separators together. A trail sits above the page's content, so keep it small.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Breadcrumbs\n      key={size}\n      size={size}\n      label={`Breadcrumb ${size}`}\n      items={[\n        { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n        { label: size, href: \"/size\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "CustomSeparator",
+      "name": "WithIcon",
       "kind": "example",
-      "description": "Any node works as a separator. Keep it direction-neutral, as a slash is.",
+      "description": "An icon on the first level, which is usually home.",
+      "code": "<Breadcrumbs\n  items={[\n    { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n    { label: \"Markets\", href: \"/markets\" },\n    { label: \"Abeokuta\" },\n  ]}\n/>"
+    },
+    {
+      "name": "WithYourOwnSeparator",
+      "kind": "example",
+      "description": "Anything can separate the levels. Pick one that points neither way, as a slash does.",
       "code": "<Breadcrumbs items={ITEMS} separator=\"/\" />"
     },
     {
       "name": "Wrapping",
       "kind": "example",
-      "description": "Wrapping is the default: a narrow container gets more lines, never a cut-off path.",
+      "description": "In a narrow space the trail takes more lines, and is never cut off.",
       "code": "<div style={{ maxWidth: \"22rem\" }}>\n  <Breadcrumbs items={DEEP} />\n</div>"
     },
     {
       "name": "Scrolling",
       "kind": "example",
-      "description": "The alternative: one line that scrolls sideways, opening at the current page, with its edges faded.",
+      "description": "`overflow=\"scroll\"` keeps the trail on one line that scrolls sideways, open at the current page.",
       "code": "<div style={{ maxWidth: \"22rem\" }}>\n  <Breadcrumbs items={DEEP} overflow=\"scroll\" />\n</div>"
+    },
+    {
+      "name": "SingleItem",
+      "kind": "example",
+      "description": "One level, for a page with nothing above it.",
+      "code": "<Breadcrumbs items={[{ label: \"Patterns\" }]} />"
     },
     {
       "name": "Collapsed",
       "kind": "example",
-      "description": "Past `maxItems` the middle collapses behind a … button that says how many levels it hides. Clicking it restores the full trail in place.",
+      "description": "Past `maxItems`, the middle hides behind a … button that says how many levels it holds and shows them when pressed.",
       "code": "<Breadcrumbs items={DEEP} maxItems={3} />"
     },
     {
       "name": "CollapsedKeepingMore",
       "kind": "example",
-      "description": "Keep two levels of parent context instead of one.",
+      "description": "`keepStart` and `keepEnd` choose how many levels stay at each end.",
       "code": "<Breadcrumbs items={DEEP} maxItems={4} keepEnd={2} />"
     },
     {
-      "name": "SingleItem",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "One crumb, for a page with nothing above it. The trail renders rather than disappearing.",
-      "code": "<Breadcrumbs items={[{ label: \"Dashboard\" }]} />"
+      "description": "`className` on the component reaches the current page inside it, here for gradient text.",
+      "code": "<Breadcrumbs\n  items={ITEMS}\n  className={\n    \"[&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-gradient dark:[&_[aria-current=page]]:from-violet-300 dark:[&_[aria-current=page]]:to-fuchsia-300\"\n  }\n/>"
     },
     {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The current page's color. The links keep the navigation text color in every tone.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Breadcrumbs\n      key={tone}\n      tone={tone}\n      label={`Breadcrumb ${tone}`}\n      items={[\n        { label: tone, href: \"/\" },\n        { label: \"Section\", href: \"/section\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Text and separator together, on the dense ladder: a trail sits above content and should not compete with it.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Breadcrumbs\n      key={size}\n      size={size}\n      label={`Breadcrumb ${size}`}\n      items={[\n        { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n        { label: size, href: \"/size\" },\n        { label: \"Current\" },\n      ]}\n    />\n  ))}\n</div>"
-    },
-    {
-      "name": "CurrentPageIsNotALink",
+      "name": "NamesTheCurrentPage",
       "kind": "behavior",
       "description": "The page you are on is marked, and is not a link."
     },
     {
-      "name": "SeparatorsAreNotAnnounced",
+      "name": "NamesLeaveOutTheSeparators",
       "kind": "behavior",
       "description": "Separators are decoration, so they never reach the accessible name."
+    },
+    {
+      "name": "NamesTheTrail",
+      "kind": "behavior",
+      "description": "The trail is a navigation landmark named \"Breadcrumb\", with a list inside that holds every level."
+    },
+    {
+      "name": "ActionsReportEachPress",
+      "kind": "behavior",
+      "description": "`onNavigate` hears each press with its entry, and can stop the link to navigate in code."
+    },
+    {
+      "name": "ActionsShowTheHiddenLevels",
+      "kind": "behavior",
+      "description": "The … button says how many levels it hides. Pressing it shows them all and removes the button."
     },
     {
       "name": "KeyboardWalksTheTrail",
@@ -191,29 +190,24 @@
       "description": "Each ancestor is a real link, so the trail is walkable by Tab; the current page is not a link and takes no tab stop, because it goes nowhere."
     },
     {
-      "name": "ExpandingKeepsFocus",
+      "name": "FocusMovesToTheFirstShownLevel",
       "kind": "behavior",
       "description": "Expanding removes the … button, so focus moves to the first crumb it revealed rather than falling to the page."
     },
     {
-      "name": "ExpandHitAreaIsAtLeast24Pixels",
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "The … button takes a press anywhere in a 24px square, even at the smallest size."
     },
     {
-      "name": "LongTrailFitsANarrowScreen",
+      "name": "LayoutLongTrailFitsANarrowScreen",
       "kind": "behavior",
       "description": "On a 320px screen a long trail wraps and a long label breaks, so nothing runs off the side; wrapped rows sit at least 24px apart, so each crumb stays easy to press."
     },
     {
-      "name": "ScrollingShowsTheCurrentPage",
+      "name": "LayoutScrollingShowsTheCurrentPage",
       "kind": "behavior",
       "description": "A scrolling trail opens scrolled to its end, so the current page shows without scrolling."
-    },
-    {
-      "name": "NavigateInCode",
-      "kind": "behavior",
-      "description": "`onNavigate` hears each press with its entry, and can stop the link to navigate in code."
     },
     {
       "name": "RightToLeft",

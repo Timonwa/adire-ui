@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/stat.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithAChange } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the label as a term, then the figure and its change in words", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<WithAChange />) });
   const phrases: string[] = [];
   for (let step = 0; step < 8; step++) {
     await virtual.next();

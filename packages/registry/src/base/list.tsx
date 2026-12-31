@@ -24,8 +24,15 @@ export type ListMarker = (typeof LIST_MARKERS)[number];
 export const LIST_MARKER_ALIGNS = ["start", "center"] as const;
 /** A value of `markerAlign`. */
 export type ListMarkerAlign = (typeof LIST_MARKER_ALIGNS)[number];
-/** A value of `tone`: the markers' color family, such as `primary` or `success`. */
-export type ListTone = Tone;
+/** The values of `tone`: the markers' color. `success` suits a list of what's included, and `danger` what isn't. */
+export const LIST_TONES = [
+  "primary",
+  "neutral",
+  "success",
+  "danger",
+] as const satisfies readonly Tone[];
+/** A value of `tone`: the markers' color, such as `primary` or `success`. */
+export type ListTone = (typeof LIST_TONES)[number];
 /** A value of `size`: the text size, the marker size and the space between items together, from `xs` to `3xl`. */
 export type ListSize = Size;
 
@@ -53,22 +60,16 @@ const MARKER_STYLES: Record<ListMarker, string> = {
 /* Text tones for the browser's markers and for icons, which are drawn in text color. */
 const MARKER_TONES: Record<ListTone, string> = {
   primary: "marker:text-accent-text",
-  secondary: "marker:text-secondary-text",
   neutral: "marker:text-muted",
   success: "marker:text-success-text",
-  warning: "marker:text-warning-text",
   danger: "marker:text-danger-text",
-  info: "marker:text-info-text",
 };
 
 const ICON_TONES: Record<ListTone, string> = {
   primary: "text-accent-text",
-  secondary: "text-secondary-text",
   neutral: "text-muted",
   success: "text-success-text",
-  warning: "text-warning-text",
   danger: "text-danger-text",
-  info: "text-info-text",
 };
 
 const SIZES: Record<ListSize, { list: string; item: string; dot: string }> = {

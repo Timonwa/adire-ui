@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Carousel",
-      "description": "Slides shown one at a time, such as new cloths at the top of a shop, with Previous and Next buttons and a button for each slide. It's the ARIA carousel pattern: a named region of slides named by their place. It never turns on its own unless `autoPlayInterval` is set and the reader presses Play (WCAG 2.2.2).",
+      "description": "Slides shown one at a time, such as new cloths at the top of a shop, with Previous and Next buttons and a button for each slide. It's the ARIA carousel pattern: a named region of slides named by their place. It turns on its own only with `autoPlayInterval`, which adds a button to pause it (WCAG 2.2.2).",
       "props": [
         {
           "name": "children",
@@ -47,7 +47,7 @@
           "name": "autoPlayInterval",
           "type": "number",
           "required": false,
-          "description": "Lets the slides turn on their own, after Play"
+          "description": "Turns the slides on their own, every this many milliseconds"
         },
         {
           "name": "labels",
@@ -61,34 +61,56 @@
       ]
     }
   ],
-  "setup": "import { Carousel } from \"@/ui/composites/carousel\";\n\nconst CLOTHS = [\n  { id: \"eleko\", name: \"Eleko\", note: \"Starch resist, drawn by hand\" },\n  { id: \"oniko\", name: \"Oniko\", note: \"Tied with raffia before dyeing\" },\n  { id: \"alabere\", name: \"Alabere\", note: \"Stitched in rows, then dyed\" },\n];\n\nfunction Slide({ name, note }: { name: string; note: string }) {\n  return (\n    <figure\n      style={{\n        display: \"grid\",\n        placeItems: \"center\",\n        minHeight: \"10rem\",\n        background: \"var(--neutral-soft)\",\n        borderRadius: \"0.75rem\",\n        padding: \"1rem\",\n      }}\n    >\n      <figcaption>\n        <strong>{name}</strong> · {note}\n      </figcaption>\n      <a href=\"#\">See the {name} cloth</a>\n    </figure>\n  );\n}",
+  "setup": "import { Link } from \"@/ui/base/link\";\nimport { Card, CardDescription, CardTitle } from \"@/ui/composites/card\";\nimport { Carousel } from \"@/ui/composites/carousel\";\n\nconst CLOTHS = [\n  { id: \"eleko\", name: \"Eleko\", note: \"Starch resist, drawn by hand\" },\n  { id: \"oniko\", name: \"Oniko\", note: \"Tied with raffia before dyeing\" },\n  { id: \"alabere\", name: \"Alabere\", note: \"Stitched in rows, then dyed\" },\n];\n\nfunction Slide({ name, note }: { name: string; note: string }) {\n  return (\n    <Card className=\"min-h-40 items-center justify-center\">\n      <div className=\"text-center\">\n        <CardTitle>{name}</CardTitle>\n        <CardDescription>{note}</CardDescription>\n      </div>\n      <Link href=\"#\" variant=\"underline\">\n        See the {name} cloth\n      </Link>\n    </Card>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Three cloths, one at a time, with Previous, Next and a button for each.",
-      "code": "<Carousel label=\"New cloths\" onIndexChange={() => {}}>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "code": "<Carousel label=\"New cloths\">\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+    },
+    {
+      "name": "StartsOnAnotherSlide",
+      "kind": "example",
+      "description": "`defaultIndex` picks the slide shown first, counted from 0.",
+      "code": "<Carousel label=\"New cloths\" defaultIndex={1}>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "AutoPlay",
       "kind": "example",
-      "description": "Slides that can turn on their own every four seconds, once the reader presses Play.",
-      "code": "<Carousel\n  label=\"New cloths\"\n  onIndexChange={() => {}}\n  autoPlayInterval={4000}\n  loop\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "description": "Slides that turn on their own every three seconds, with a button to pause them.",
+      "code": "<Carousel label=\"New cloths\" autoPlayInterval={3000} loop>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
-      "name": "ButtonsMoveAndStopAtTheEnds",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the slides and the dots inside it, here for a gradient on both.",
+      "code": "<Carousel\n  label=\"New cloths\"\n  className={\n    \"[&_figure]:bg-linear-to-r! [&_figure]:from-violet-500/20 [&_figure]:to-fuchsia-500/20 [&_[aria-current]>span]:w-8 [&_[aria-current]>span]:bg-linear-to-r [&_[aria-current]>span]:from-violet-600 [&_[aria-current]>span]:to-fuchsia-600\"\n  }\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+    },
+    {
+      "name": "ActionsMoveAndStopAtTheEnds",
       "kind": "behavior",
       "description": "Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus."
     },
     {
-      "name": "PickerShowsASlide",
+      "name": "ActionsPlayUntilPaused",
+      "kind": "behavior",
+      "description": "Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button."
+    },
+    {
+      "name": "AnnouncementsReadTheShownSlide",
       "kind": "behavior",
       "description": "A slide's button shows it, and the slides read aloud as they change."
     },
     {
-      "name": "PlayIsTheReadersChoice",
+      "name": "StatesHoldStillForTheReader",
       "kind": "behavior",
-      "description": "Auto-play waits for Play, turns while playing, and stops with Pause."
+      "description": "The slides hold still while the reader points at them or tabs into the carousel, and go on after."
+    },
+    {
+      "name": "StatesReducedMotionWaitsForPlay",
+      "kind": "behavior",
+      "description": "With reduced motion asked for, the slides wait for Play."
     },
     {
       "name": "RightToLeft",

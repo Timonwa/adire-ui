@@ -23,17 +23,13 @@ Import Switch from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Switch } from "@/ui/base/switch";
 ```
 
-Pass the setting's name as `label`, and read the new state from `onChange`, as you would on a checkbox:
+Pass the setting's name as `label`:
 
 ```tsx
-<Switch
-  label="New pattern alerts"
-  checked={alerts}
-  onChange={(event) => setAlerts(event.target.checked)}
-/>
+<Switch label="New pattern alerts" />
 ```
 
-Switch renders an `<input type="checkbox">` with `role="switch"`, so `checked`, `defaultChecked`, `onChange`, `name` and `ref` work as they do on a checkbox. Pass `defaultChecked` in place of `checked` to let the browser hold the state.
+Switch renders an `<input type="checkbox">` with `role="switch"`, so `checked`, `defaultChecked`, `onChange`, `name` and `ref` work as they do on a checkbox. The browser holds the state, starting off unless you pass `defaultChecked`. To hold it in your own code, pass `checked` with `onChange`, as [Control the switch yourself](#control-the-switch-yourself) does.
 
 ## When to use it
 
@@ -193,9 +189,6 @@ export default function Tones() {
       <Switch tone="secondary" label="Secondary" defaultChecked />
       <Switch tone="neutral" label="Neutral" defaultChecked />
       <Switch tone="success" label="Success" defaultChecked />
-      <Switch tone="warning" label="Warning" defaultChecked />
-      <Switch tone="danger" label="Danger" defaultChecked />
-      <Switch tone="info" label="Info" defaultChecked />
     </div>
   );
 }

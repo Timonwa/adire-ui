@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/list-filter-menu.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Filtered, WithATextTrigger } = composeStories(stories);
+const { WithSort, Filtered, WithATextTrigger } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,7 +27,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the icon trigger by its tip, collapsed", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithSort />)).resolves.toEqual([
     "button, Filter and sort, 1 control, not expanded",
   ]);
 });

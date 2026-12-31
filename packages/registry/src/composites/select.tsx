@@ -1,24 +1,32 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { CloseButton } from "@/ui/base/close-button";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   FIELD_HEIGHT_CLASSES,
   PANEL,
   TEXT_CLASSES,
+  type FieldVariant,
   type Size,
-  FIELD_HELPER_CLASSES,
-  FIELD_LABEL_CLASSES,
+  FIELD_VARIANT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  FIELD_END_ICON,
+  FIELD_INVALID,
+  FIELD_TEXT_CLASSES,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+  POPOVER_RESET,
 } from "@/lib/utils/scales";
 import {
   ListOption,
@@ -36,20 +44,21 @@ import {
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
 
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "select-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "select-error",
+  },
+};
+
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
-
-/* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
-   room for the chevron, which is positioned rather than laid out. */
-const SIZES: Record<SelectSize, string> = {
-  xs: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-  sm: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-  md: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-  lg: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-  xl: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-  "2xl": `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-  "3xl": `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-};
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type SelectVariant = FieldVariant;
 
 /* The slots of each option's parts, which the shared list draws. */
 const OPTION_SLOTS: ListOptionSlots = {
@@ -112,9 +121,11 @@ export interface SelectBaseProps extends Omit<
   readOnly?: boolean;
   /** The text the field shows while nothing is chosen. */
   placeholder?: string;
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` and the danger border on the field. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error. */
   required?: boolean;
@@ -122,6 +133,8 @@ export interface SelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the field's height, padding and text size together, on the same steps as Input and NativeSelect. */
   size?: SelectSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: SelectVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
   /** Submits the chosen value with a form under this name, through a hidden native `<select>`. */
@@ -131,22 +144,30 @@ export interface SelectBaseProps extends Omit<
 }
 
 /**
- * Select's props. Pass a visible `label` or an `aria-label`: the type refuses a field
- * with neither, so every field has an accessible name.
+ * Select's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type SelectProps = SelectBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label, such as a select in a toolbar. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -162,7 +183,7 @@ const CHEVRON = (
     /* The chevron at the field's end. */
     data-slot="select-icon"
     /* At the logical end so it mirrors in RTL; it turns over while the list is open. */
-    className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180"
+    className={`${FIELD_END_ICON} size-[1em] transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180`}
   >
     <path d="m6 9 6 6 6-6" />
   </svg>
@@ -192,12 +213,14 @@ export function Select({
   clearLabel = "Clear selection",
   readOnly = false,
   label,
+  hint,
   placeholder = "Select…",
   description,
   error,
   required,
   loading = false,
   size = "md",
+  variant = "outline",
   maxHeight = "16rem",
   disabled,
   name,
@@ -218,9 +241,11 @@ export function Select({
   const triggerId = id ?? autoId;
   const panelId = `${triggerId}-list`;
   const labelId = `${triggerId}-label`;
+  /* A Label placed outside has this id too, from the `htmlFor` that points here. */
+  const listNameId = label || !ariaLabel ? labelId : undefined;
+  const hintId = `${triggerId}-hint`;
   const descriptionId = `${triggerId}-description`;
   const errorId = `${triggerId}-error`;
-  const sizes = SIZES[size];
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mergedTriggerRef = useMergedRefs(triggerRef, ref);
@@ -231,6 +256,7 @@ export function Select({
   const [current, setValue] = useControllableState<string | undefined>(value, {
     defaultValue,
     onValueChange: (next) => onValueChange?.(next ?? ""),
+    resetWith: triggerRef,
   });
   /* The browser's own message when `required` stops a submit, shown as the field's error. */
   const [invalidMessage, setInvalidMessage] = useState("");
@@ -254,8 +280,11 @@ export function Select({
     invalidMessage !== "" ||
     consumerInvalid === true ||
     consumerInvalid === "true";
+  /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     shownError ? errorId : undefined,
   );
@@ -282,19 +311,7 @@ export function Select({
     onDismiss: () => setOpen(false),
   });
 
-  /* A form reset puts the field back to where it started, as a native select does. */
-  /* It reports the change too, so a controlled owner follows the reset. */
-  const onFormReset = useEffectEvent(() => {
-    setValue(defaultValue ?? "");
-    setInvalidMessage("");
-  });
-  useEffect(() => {
-    const owner = nativeRef.current?.form;
-    if (!owner) return;
-    const reset = () => onFormReset();
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, []);
+  useFormReset(triggerRef, () => setInvalidMessage(""));
 
   const hidePanel = () => {
     const panel = panelRef.current;
@@ -459,6 +476,7 @@ export function Select({
       <button
         ref={mergedTriggerRef}
         type="button"
+        form={form}
         /* The field, a button with the combobox role. */
         data-slot="select"
         id={triggerId}
@@ -503,9 +521,12 @@ export function Select({
         }}
         className={cn(
           "group relative flex w-full items-center text-start text-text",
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
+          /* After the size's own padding, which would win over it. */
           showClear ? "pe-16" : "pe-9",
-          sizes,
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_VARIANT_CLASSES[variant],
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -518,7 +539,7 @@ export function Select({
           {selected ? selected.label : placeholder}
         </span>
         {loading ? (
-          <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+          <Spinner className={`${FIELD_END_ICON} size-[1em]`} />
         ) : (
           CHEVRON
         )}
@@ -547,12 +568,12 @@ export function Select({
         role="listbox"
         /* Named only while shown: the label then names nothing but a disabled field,
            which is what exempts it from contrast (1.4.3). */
-        aria-labelledby={label && open ? labelId : undefined}
+        aria-labelledby={open ? listNameId : undefined}
         aria-label={label ? undefined : ariaLabel}
         /* inset-auto clears the popover's own `inset: 0`: in right to left the leftover
            `right: 0` beats the placed `left`, pinning the list to the window's edge. */
         className={cn(
-          "absolute inset-auto m-0 overflow-y-auto p-1 rounded-md",
+          `${POPOVER_RESET} overflow-y-auto p-1 rounded-md`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -569,18 +590,13 @@ export function Select({
               /* A group of options under one heading. */
               data-slot="select-group"
               /* A rule between groups, drawn rather than a separator element, which a listbox can't hold. */
-              className={
-                groupIndex > 0 ? "mt-1 border-t border-border pt-1" : undefined
-              }
+              className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
             >
               <div
                 id={groupId}
                 /* The group's heading, which names it. */
                 data-slot="select-group-label"
-                className={cn(
-                  "font-medium text-muted text-xs",
-                  OPTION_PADDING[size],
-                )}
+                className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
               >
                 {option.label}
               </div>
@@ -592,59 +608,38 @@ export function Select({
     </div>
   );
 
-  if (!label && !description && !shownError) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <div>
       {label && (
-        <span
-          id={labelId}
-          /* The visible label above the field. */
-          data-slot="select-label"
-          /* Not a <label>: a label element would click the hidden native select. The
-					   field is named through aria-labelledby instead, and a click here focuses it. */
-          onClick={() => triggerRef.current?.focus()}
-          className={cn(
-            "mb-1.5 block font-medium text-text",
-            /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
-            disabled && "opacity-70",
-            FIELD_LABEL_CLASSES[size],
-          )}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
+        /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
+        <span className={cn("mb-1.5 block", disabled && "opacity-50")}>
+          <Label
+            id={labelId}
+            htmlFor={triggerId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+            /* A label presses its button, which would open the list; a native select only takes focus. */
+            onClick={(event) => {
+              event.preventDefault();
+              triggerRef.current?.focus();
+            }}
+          >
+            {label}
+          </Label>
         </span>
       )}
       {field}
-      {description && (
-        <span
-          /* The hint under the field. */
-          data-slot="select-description"
-          id={descriptionId}
-          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {shownError && (
-        <span
-          /* The error message under the hint. */
-          data-slot="select-error"
-          id={errorId}
-          /* Described, not live: a live error can be read twice, so focus moves here on submit. */
-          className={cn(
-            "mt-1.5 block text-danger-text",
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {shownError}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={shownError}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
     </div>
   );
 }

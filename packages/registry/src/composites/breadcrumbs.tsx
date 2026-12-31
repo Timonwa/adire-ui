@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { ComponentProps, ElementType, MouseEvent, ReactNode } from "react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -10,11 +11,9 @@ import {
   TARGET_FLOOR,
   TEXT_DENSE_CLASSES,
   type Size,
-  type Tone,
+  ICON_SIZE_CLASSES,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the current page's text, such as `primary` or `neutral`. */
-export type BreadcrumbsTone = Tone;
 /** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
 export type BreadcrumbsSize = Size;
 /** The values of `overflow`: what a trail too wide for its container does. */
@@ -34,18 +33,6 @@ function scrollToCurrentPage(list: HTMLOListElement | null) {
   list.scrollLeft = isRightToLeft ? -list.scrollWidth : list.scrollWidth;
 }
 
-/* Local: the tone marks where you are as text color alone — a trail is type, not
-   a surface. */
-const CURRENT_TONES: Record<BreadcrumbsTone, string> = {
-  primary: "text-accent-text",
-  secondary: "text-secondary-text",
-  neutral: "text-text",
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-danger-text",
-  info: "text-info-text",
-};
-
 const SIZES: Record<
   BreadcrumbsSize,
   {
@@ -57,45 +44,45 @@ const SIZES: Record<
 > = {
   xs: {
     gap: "gap-1",
-    icon: "[&_svg]:size-3",
+    icon: ICON_SIZE_CLASSES.xs,
     separator: "size-3",
-    ellipsis: "min-h-6 min-w-6 px-1",
+    ellipsis: "size-6 [&_svg]:size-3",
   },
   sm: {
     gap: "gap-1.5",
-    icon: "[&_svg]:size-3.5",
+    icon: ICON_SIZE_CLASSES.sm,
     separator: "size-3.5",
-    ellipsis: "min-h-6 min-w-6 px-1",
+    ellipsis: "size-6 [&_svg]:size-3.5",
   },
   md: {
     gap: "gap-1.5",
-    icon: "[&_svg]:size-4",
+    icon: ICON_SIZE_CLASSES.md,
     separator: "size-4",
-    ellipsis: "min-h-6 min-w-6 px-1.5",
+    ellipsis: "size-6 [&_svg]:size-4",
   },
   lg: {
     gap: "gap-2",
-    icon: "[&_svg]:size-4",
+    icon: ICON_SIZE_CLASSES.lg,
     separator: "size-4",
-    ellipsis: "min-h-7 min-w-7 px-1.5",
+    ellipsis: "size-7 [&_svg]:size-4",
   },
   xl: {
     gap: "gap-2",
-    icon: "[&_svg]:size-5",
+    icon: ICON_SIZE_CLASSES.xl,
     separator: "size-5",
-    ellipsis: "min-h-8 min-w-8 px-2",
+    ellipsis: "size-8 [&_svg]:size-5",
   },
   "2xl": {
     gap: "gap-2.5",
-    icon: "[&_svg]:size-6",
+    icon: ICON_SIZE_CLASSES["2xl"],
     separator: "size-6",
-    ellipsis: "min-h-9 min-w-9 px-2",
+    ellipsis: "size-9 [&_svg]:size-6",
   },
   "3xl": {
     gap: "gap-3",
-    icon: "[&_svg]:size-7",
+    icon: ICON_SIZE_CLASSES["3xl"],
     separator: "size-7",
-    ellipsis: "min-h-10 min-w-10 px-2.5",
+    ellipsis: "size-10 [&_svg]:size-7",
   },
 };
 
@@ -123,8 +110,6 @@ export interface BreadcrumbsProps extends Omit<
 > {
   /** The trail, from the top level down to the current page, which is the last entry. */
   items: BreadcrumbEntry[];
-  /** The color of the current page's text. The links keep the navigation text color. */
-  tone?: BreadcrumbsTone;
   /** Sets the text, icons, separators and spacing together. */
   size?: BreadcrumbsSize;
   /** Replaces the chevron between entries, such as `"/"`. It isn't flipped in right-to-left, so pass one that points no way, or flip it yourself. */
@@ -167,7 +152,6 @@ const defaultExpandLabel = (count: number) => `Show ${count} hidden levels`;
  */
 export function Breadcrumbs({
   items,
-  tone = "primary",
   size = "md",
   separator,
   label = "Breadcrumb",
@@ -279,18 +263,15 @@ export function Breadcrumbs({
                 className={cn("flex items-center", wrap && ITEM_ROW, sizes.gap)}
               >
                 <Separator />
-                <button
+                <IconButton
                   /* The "…" button that shows the hidden entries. */
                   data-slot="breadcrumbs-expand"
-                  type="button"
                   onClick={expand}
                   aria-expanded={false}
-                  aria-label={expandLabel(hiddenCount)}
+                  label={expandLabel(hiddenCount)}
                   className={cn(
-                    "flex shrink-0 items-center justify-center rounded-xs leading-none text-nav-item",
-                    "hover:bg-neutral-soft hover:text-nav-item-hover",
-                    FOCUS_RING,
-                    /* Its min-h-6 is 21px on Compact (2.5.8). */
+                    "shrink-0",
+                    /* Its size-6 is 21px on Compact (2.5.8). */
                     TARGET_FLOOR,
                     sizes.ellipsis,
                   )}
@@ -299,13 +280,12 @@ export function Breadcrumbs({
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"
-                    className={cn("shrink-0", sizes.separator)}
                   >
                     <circle cx="12" cy="12" r="1.5" />
                     <circle cx="19" cy="12" r="1.5" />
                     <circle cx="5" cy="12" r="1.5" />
                   </svg>
-                </button>
+                </IconButton>
               </li>
             );
           }
@@ -327,7 +307,7 @@ export function Breadcrumbs({
                   className={cn(
                     "flex items-center gap-1.5 font-medium",
                     wrap ? LABEL_WRAP : "whitespace-nowrap",
-                    isLast ? CURRENT_TONES[tone] : "text-nav-item",
+                    isLast ? "text-accent-text" : "text-nav-item",
                     sizes.icon,
                   )}
                 >

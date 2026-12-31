@@ -6,10 +6,16 @@
       "description": "A native `<textarea>` for text over more than one line, with its label, description, error and character count wired to it. It can grow with its content.",
       "props": [
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it by screen readers"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
@@ -32,6 +38,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "The padding and text size together"
+        },
+        {
+          "name": "variant",
+          "type": "TextareaVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "autoGrow",
@@ -70,7 +87,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the textarea and the hints"
+          "description": "Classes for the outer box holding the label, the textarea and the lines under it"
         },
         {
           "name": "disabled",
@@ -102,6 +119,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -109,87 +132,155 @@
       ]
     }
   ],
-  "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Label, control and message in one field, wired together.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" />\n</div>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Textarea key={variant} variant={variant} label={variant} rows={2} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the text and the space around it. The number of rows is yours to set.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea key={size} size={size} label={size} rows={2} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" hint=\"Optional\" />\n</div>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance that is not an error, wired as a description.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    description=\"Markdown is supported.\"\n  />\n</div>"
-    },
-    {
-      "name": "WithError",
-      "kind": "example",
-      "description": "The message is announced and the control is marked invalid.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    error=\"Release notes cannot be empty.\"\n  />\n</div>"
+      "description": "A description under the field. A screen reader hears it after the label.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    description=\"Buyers read this at the top of your stall.\"\n  />\n</div>"
     },
     {
       "name": "WithCount",
       "kind": "example",
       "description": "The count, which turns to the danger color at the limit.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n    defaultValue=\"Added the Eleko pattern.\"\n  />\n</div>"
     },
     {
       "name": "AutoGrow",
       "kind": "example",
       "description": "Grows as you type instead of scrolling.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    rows={2}\n    onChange={() => {}}\n    autoGrow\n    maxRows={8}\n    description=\"Grows up to 8 rows.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n    defaultValue={\n      \"Added the Eleko pattern.\\nFixed the price of Oniko cloth.\\nMoved the night market to Friday.\"\n    }\n  />\n</div>"
+    },
+    {
+      "name": "Resizes",
+      "kind": "example",
+      "description": "Which way the reader can drag the corner.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {TEXTAREA_RESIZES.map((resize) => (\n    <Textarea key={resize} resize={resize} label={resize} />\n  ))}\n</div>"
     },
     {
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk on the label as the visual echo.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    required\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" required />\n</div>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The message is announced and the control is marked invalid.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" error=\"Market news cannot be empty.\" />\n</div>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
-      "description": "Read-only, not disabled: the text still submits and stays selectable for copying, as a generated changelog or a license block needs.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    readOnly\n    defaultValue=\"Generated from the commit log.\"\n  />\n</div>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Text size and padding; the number of rows is yours to set.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <Textarea\n      placeholder=\"What changed in this version?\"\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n      rows={2}\n    />\n  ))}\n</div>"
+      "description": "The text can't be changed, but it's still sent with the form and can be reached by Tab and copied.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    readOnly\n    defaultValue=\"Written by the market office.\"\n  />\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not editable and skipped by Tab, with the content still readable.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    placeholder=\"What changed in this version?\"\n    onChange={() => {}}\n    disabled\n    defaultValue=\"Locked content\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    disabled\n    defaultValue=\"The market is closed this week.\"\n  />\n</div>"
     },
     {
-      "name": "Resize",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every `resize` side by side: vertical, none, horizontal and both.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {TEXTAREA_RESIZES.map((resize) => (\n    <Textarea\n      placeholder=\"What changed in this version?\"\n      onChange={() => {}}\n      key={resize}\n      resize={resize}\n      label={`Resize ${resize}`}\n    />\n  ))}\n</div>"
+      "description": "`className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label.",
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    className=\"rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
     },
     {
-      "name": "KeyboardReaches",
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the description after the field's name."
+    },
+    {
+      "name": "ActionsTypingTellsTheApp",
+      "kind": "behavior",
+      "description": "Typing changes the field's value and tells the app."
+    },
+    {
+      "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes."
     },
     {
-      "name": "CountFollowsAControlledValue",
-      "kind": "behavior",
-      "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
-    },
-    {
-      "name": "RefReachesTheTextarea",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the textarea, and the textarea's own ref still grows it."
     },
     {
-      "name": "ResizeFollowsTheProp",
+      "name": "StatesCountFollowsTheAppsValue",
+      "kind": "behavior",
+      "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
+    },
+    {
+      "name": "StatesCountFollowsTheTyping",
+      "kind": "behavior",
+      "description": "The count goes up as text is typed and shows the limit beside it."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "An error marks the field invalid and becomes its description."
+    },
+    {
+      "name": "StatesReadOnlyTakesFocus",
+      "kind": "behavior",
+      "description": "A read-only field is marked as such and can still be focused."
+    },
+    {
+      "name": "StatesDisabledTurnsTheFieldOff",
+      "kind": "behavior",
+      "description": "The disabled prop turns off the native textarea itself."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the text back to where it started, and the count and the height with it."
+    },
+    {
+      "name": "FormsMarkTheFieldRequired",
+      "kind": "behavior",
+      "description": "The field itself is required, so the browser and a screen reader both know."
+    },
+    {
+      "name": "LayoutResizeFollowsTheProp",
       "kind": "behavior",
       "description": "`resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says."
+    },
+    {
+      "name": "LayoutGrowsWithTheText",
+      "kind": "behavior",
+      "description": "The field gets taller as lines are typed."
     },
     {
       "name": "RightToLeft",

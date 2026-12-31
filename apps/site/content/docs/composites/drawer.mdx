@@ -14,20 +14,8 @@ export default function PatternDetails() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Show the details</Button>
-      <Drawer
-        open={open}
-        onOpenChange={setOpen}
-        title="Olokun"
-        description="Drawn in cassava paste, dipped four times."
-      >
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          <dt className="text-muted">Dyer</dt>
-          <dd>Ada Lovelace</dd>
-          <dt className="text-muted">Market</dt>
-          <dd>Oje</dd>
-          <dt className="text-muted">Price</dt>
-          <dd>₦18,000 a yard</dd>
-        </dl>
+      <Drawer open={open} onOpenChange={setOpen} title="Olokun">
+        <p>Drawn in cassava paste, dipped four times.</p>
       </Drawer>
     </>
   );
@@ -56,7 +44,7 @@ const [open, setOpen] = useState(false);
 </Drawer>;
 ```
 
-Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen, the right in a left-to-right page. The title sits in a header row beside the close button, and the body scrolls on its own under it. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`.
+Drawer renders a native `<dialog>`, opens it with `showModal()` and slides it in from the end of the screen, the right in a left-to-right page. The title sits in a header row beside the close button, with a line under it when you pass `description`, and the body scrolls on its own under it. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`.
 
 ## When to use it
 
@@ -226,7 +214,7 @@ export default function Looks() {
         title="Olokun"
         description="Drawn in cassava paste, dipped four times."
       >
-        <p>From Ada's dye works.</p>
+        <p>From Adeola's dye works.</p>
       </Drawer>
     </div>
   );
@@ -358,7 +346,7 @@ export default function MustFinish() {
           </>
         }
       >
-        <p>Grace Hopper ordered 12 yards of Olokun for the Itoku market.</p>
+        <p>Gbemi Haruna ordered 12 yards of Olokun for the Itoku market.</p>
       </Drawer>
     </>
   );
@@ -455,7 +443,7 @@ export default function UnpaddedBody() {
 
 In a right-to-left (RTL) layout, a drawer at `end` comes in from the left edge and one at `start` from the right, and the close button sits at the header's left. The drawer renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside.
 
-This example's Arabic text says "Pattern details", "Dyer: Ada Lovelace" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+This example's Arabic text says "Pattern details", "Dyer: Adeola Lawal" and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { useState } from "react";
@@ -487,7 +475,7 @@ export function English() {
     <div>
       <Button onClick={() => setOpen(true)}>Pattern details</Button>
       <Drawer open={open} onOpenChange={setOpen} title="Pattern details">
-        <p>Dyer: Ada Lovelace</p>
+        <p>Dyer: Adeola Lawal</p>
       </Drawer>
     </div>
   );

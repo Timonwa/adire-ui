@@ -9,6 +9,7 @@ import {
   within,
 } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { DescriptionList } from "@/ui/base/description-list";
 import { Input } from "@/ui/base/input";
 import { Tabs } from "@/ui/composites/tabs";
 import {
@@ -17,6 +18,7 @@ import {
   Drawer,
   type DrawerEdge,
   type DrawerDepth,
+  DRAWER_EDGES,
 } from "@/ui/composites/drawer";
 import { SIZES, type Size } from "@/lib/utils/scales";
 
@@ -25,21 +27,18 @@ import { SIZES, type Size } from "@/lib/utils/scales";
    rows a drawer from the top looks like a bar. */
 function Details() {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-      {[
-        ["Author", "Ada Lovelace"],
-        ["Installs", "24,000"],
-        ["Swatches", "12"],
-        ["Published", "4 March 2026"],
-        ["Lowest contrast", "4.8:1"],
-        ["Registry path", "@adire-ui/indigo-wax"],
-      ].map(([term, value]) => (
-        <div key={term} className="col-span-2 grid grid-cols-subgrid">
-          <dt className="text-muted">{term}</dt>
-          <dd className="text-text">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <DescriptionList
+      orientation="horizontal"
+      className="gap-y-2 text-sm"
+      items={[
+        { term: "Dyer", description: "Adeola Lawal" },
+        { term: "Orders", description: "24,000" },
+        { term: "Colors", description: "12" },
+        { term: "Published", description: "4 March 2026" },
+        { term: "Dips", description: "4" },
+        { term: "Market", description: "Night market, stall 12" },
+      ]}
+    />
   );
 }
 
@@ -48,12 +47,12 @@ function Details() {
 function Fields() {
   return (
     <div className="flex flex-col gap-3">
-      <Input label="Author" placeholder="Ada Lovelace" />
-      <Input label="Minimum installs" placeholder="1,000" />
+      <Input label="Dyer" placeholder="Adeola Lawal" />
+      <Input label="Minimum orders" placeholder="1,000" />
       <Input label="Published after" placeholder="2026-01-01" />
-      <Input label="Swatches" placeholder="12" />
-      <Input label="Contrast at least" placeholder="4.5" />
-      <Input label="Registry path" placeholder="@adire-ui/indigo-wax" />
+      <Input label="Colors" placeholder="12" />
+      <Input label="Dips at least" placeholder="3" />
+      <Input label="Market" placeholder="Night market" />
     </div>
   );
 }
@@ -112,6 +111,30 @@ function WithFooter({
   );
 }
 
+/* A component of its own: Storybook prints a story's code from what it renders, and never
+   finishes printing elements held in a list such as `items`, which freezes the Docs page. */
+function RecordSections() {
+  return (
+    <Tabs
+      label="Record sections"
+      listClassName="sticky top-0 z-10 bg-surface-raised"
+      items={["Overview", "Activity", "Settings"].map((name) => ({
+        value: name.toLowerCase(),
+        label: name,
+        content: (
+          <div className="flex flex-col gap-4 p-4">
+            {Array.from({ length: 30 }, (_, index) => (
+              <p key={index}>
+                {name} line {index + 1}.
+              </p>
+            ))}
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+
 /* A press on the backdrop as a person makes it: once the drawer has finished sliding in
    (fully on screen, and not moved between two frames), on the side away from its edge. */
 async function clickBackdrop(panel: HTMLElement) {
@@ -151,15 +174,6 @@ const meta = {
   component: Drawer,
   args: {
     title: "Indigo Wax",
-    description: "Twelve swatches, published in March.",
-    edge: "end",
-    depth: "md",
-    size: "md",
-    dismissible: true,
-    busy: false,
-    padded: true,
-    hideClose: false,
-    closeOnBackdrop: true,
     open: false,
     onOpenChange: fn(),
     children: null,
@@ -270,9 +284,7 @@ const meta = {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
-          Details
-        </Button>
+        <Button onClick={() => setOpen(true)}>Details</Button>
         <Drawer {...args} open={open} onOpenChange={setOpen}>
           <Details />
         </Drawer>
@@ -284,100 +296,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A drawer from the reading end, with a heading, a scrolling body and pinned actions. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    await waitFor(async () =>
-      expect(
-        await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
-      ).toBeVisible(),
-    );
-  },
-};
+/** A panel from the side, with a heading, a body that scrolls and a close button. */
+export const Default: Story = {};
 
 /**
- * `padded={false}` for content that pins itself to the top: a tab strip has to meet
- * the header, and the body's padding would leave a gap the list scrolls through.
+ * Each size sets the padding, the heading and the close button together. `depth` sets
+ * how far the drawer comes in.
  */
-export const UnpaddedBody: Story = {
-  args: { padded: false },
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <>
-        <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
-          Details
-        </Button>
-        <Drawer {...args} open={open} onOpenChange={setOpen}>
-          <Tabs
-            label="Record sections"
-            listClassName="sticky top-0 z-10 bg-surface-raised"
-            items={["Overview", "Activity", "Settings"].map((name) => ({
-              value: name.toLowerCase(),
-              label: name,
-              content: (
-                <div className="flex flex-col gap-4 p-4">
-                  {Array.from({ length: 30 }, (_, index) => (
-                    <p key={index}>
-                      {name} line {index + 1}.
-                    </p>
-                  ))}
-                </div>
-              ),
-            }))}
-          />
-        </Drawer>
-      </>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const tablist = await canvas.findByRole("tablist");
-    const body = tablist.closest(".overflow-auto") as HTMLElement;
-    await expect(getComputedStyle(body).paddingTop).toBe("0px");
-  },
-};
-
-/**
- * How far it comes in, at every step: a width on the side edges, a height on the others.
- * `full` is on the ladder like the rest; what it does beyond measuring the panel has its
- * own story, Full takeover.
- */
-export const Widths: Story = {
-  render: function Render(args) {
-    const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-        {DRAWER_DEPTHS.map((step) => (
-          <Button
-            key={step}
-            variant="outline"
-            tone="neutral"
-            onClick={() => setOpenDepth(step)}
-          >
-            {step}
-          </Button>
-        ))}
-        {openDepth && (
-          <Drawer
-            {...args}
-            open
-            depth={openDepth}
-            title={`Indigo Wax (${openDepth})`}
-            onOpenChange={() => setOpenDepth(null)}
-          >
-            <Details />
-          </Drawer>
-        )}
-      </div>
-    );
-  },
-};
-
-/** Padding, the heading and the close button, at every step. */
 export const Sizes: Story = {
   render: function Render(args) {
     const [openSize, setOpenSize] = useState<Size | null>(null);
@@ -409,17 +334,47 @@ export const Sizes: Story = {
   },
 };
 
-/**
- * Every edge it comes from. `start` and `end` are logical, so they follow the writing
- * direction rather than meaning left and right; the two of them fill the screen's height,
- * while `top` and `bottom` fill its width and take their measure from the same ladder.
- */
+/** The corners away from the screen's edge, from square to round. */
+export const Radii: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<(typeof DRAWER_RADII)[number] | null>(
+      null,
+    );
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {DRAWER_RADII.map((radius) => (
+          <Button
+            key={radius}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(radius)}
+          >
+            {radius}
+          </Button>
+        ))}
+        {open && (
+          <Drawer
+            {...args}
+            open
+            radius={open}
+            title={`Indigo Wax (${open})`}
+            onOpenChange={() => setOpen(null)}
+          >
+            <Details />
+          </Drawer>
+        )}
+      </div>
+    );
+  },
+};
+
+/** Each edge it can come from. `start` and `end` swap sides in right to left. */
 export const Edges: Story = {
   render: function Render(args) {
     const [openEdge, setOpenEdge] = useState<DrawerEdge | null>(null);
     return (
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-        {(["start", "end", "top", "bottom"] as const).map((edge) => (
+        {DRAWER_EDGES.map((edge) => (
           <Button
             key={edge}
             variant="outline"
@@ -445,11 +400,44 @@ export const Edges: Story = {
   },
 };
 
-/**
- * A footer, for a drawer you submit rather than read. It is pinned below the scrolling
- * body, so the actions stay reachable however long the form is, which is the whole reason
- * a form belongs in a drawer rather than a popover.
- */
+/** How far it comes in: a width from the sides, and a height from the top or bottom. */
+export const Depths: Story = {
+  render: function Render(args) {
+    const [openDepth, setOpenDepth] = useState<DrawerDepth | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {DRAWER_DEPTHS.map((step) => (
+          <Button
+            key={step}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpenDepth(step)}
+          >
+            {step}
+          </Button>
+        ))}
+        {openDepth && (
+          <Drawer
+            {...args}
+            open
+            depth={openDepth}
+            title={`Indigo Wax (${openDepth})`}
+            onOpenChange={() => setOpenDepth(null)}
+          >
+            <Details />
+          </Drawer>
+        )}
+      </div>
+    );
+  },
+};
+
+/** A line under the title. */
+export const WithDescription: Story = {
+  args: { description: "Twelve colors, published in March." },
+};
+
+/** Buttons under the body, which stay in place however long the form is. */
 export const WithAForm: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState(false);
@@ -482,131 +470,72 @@ export const WithAForm: Story = {
       </>
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    await canvas.findByRole("dialog");
-    /* The actions sit outside the scrolling body, so they are reachable without
-		   scrolling to the end of the form. */
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
+};
+
+/** `padded={false}`, for content that has to meet the header, such as a row of tabs. */
+export const WithoutPadding: Story = {
+  args: { padded: false },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+          Details
+        </Button>
+        <Drawer {...args} open={open} onOpenChange={setOpen}>
+          <RecordSections />
+        </Drawer>
+      </>
     );
   },
 };
 
 /**
- * The whole screen, for a step that deserves the viewport, such as an editor or an import
- * wizard.
- * Every edge of the panel meets an edge of the screen, so there is no scrim, no border and
- * no rounded corner: nothing is left showing behind it to dim or to frame.
+ * `depth="full"` takes the whole screen, for a step such as an editor. Nothing shows
+ * behind it, so there's no scrim and no corners.
  */
-export const FullTakeover: Story = {
+export const FullScreen: Story = {
   args: { depth: "full" },
 };
 
-/**
- * No close button, but still dismissible by the backdrop and Escape, for a panel whose
- * footer already offers the way out.
- */
+/** No button in the corner. Escape and a press outside still close it. */
 export const WithoutACloseButton: Story = {
   args: { hideClose: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const panel = await canvas.findByRole("dialog");
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    /* Still leaveable: hideClose takes the button away, not the ways out. */
-    await clickBackdrop(panel);
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-  },
 };
 
 /**
- * A stray click on the backdrop no longer discards a half-filled form. The close button
- * and Escape still work: this prop guards against the accident, not against leaving.
+ * A press outside doesn't close it, so a slip doesn't lose a half-filled form. The close
+ * button and Escape still do.
  */
-export const BackdropIgnoresStrayClicks: Story = {
+export const StaysOpenWhenPressedOutside: Story = {
   args: { closeOnBackdrop: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const panel = await canvas.findByRole("dialog");
-    await clickBackdrop(panel);
-    /* Still open after the time a close would take: a closing drawer stays visible while
-       it slides out, so visibility alone can't tell staying open from leaving. */
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await expect(panel).toHaveAttribute("open");
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
-  },
 };
 
 /**
- * Nothing dismisses it (no close button, no backdrop, no Escape), for a panel that has to
- * be resolved rather than abandoned. Its footer owns the only way out, which is why the
- * actions there are the answers and not a "clear".
+ * No close button, and neither Escape nor a press outside closes it: only the buttons at
+ * the bottom do.
  */
 export const MustBeAnswered: Story = {
   args: { dismissible: false },
   render: (args) => <WithFooter args={args} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const panel = await canvas.findByRole("dialog");
-    /* dismissible wins: no close button, though the meta leaves hideClose off. */
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(panel).toBeVisible());
-    /* The footer still answers it. */
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
-    );
-  },
 };
 
-/**
- * While something inside is running, every way out is shut and the body and footer go with
- * it: a form half-saved with the panel gone is worse than a wait. The footer's own buttons
- * are blocked too, which the panel could not do by disabling them one by one.
- */
+/** While something runs, nothing in the drawer can be pressed and nothing closes it. */
 export const Busy: Story = {
   args: { busy: true },
   render: (args) => <WithFooter args={args} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const panel = await canvas.findByRole("dialog");
-    /* aria-disabled, not disabled: focus on it stays when the work begins. */
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(close).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(close);
-    await waitFor(() => expect(panel).toBeVisible());
-    await expect(panel).toHaveAttribute("closedby", "none");
-    /* The footer sits inside the inert subtree, so its actions cannot be activated or
-		   tabbed to. Testing Library reads roles from the DOM rather than the real
-		   accessibility tree, so the button is still queryable — what proves the block is
-		   the inert ancestor, not its absence. */
-    const apply = canvas.getByRole("button", { name: "Apply" });
-    await expect(apply.closest("[inert]")).not.toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(panel).toBeVisible());
-  },
 };
 
-/** Focus starts on the close button, which is the way out of a panel. */
-export const FocusStartsOnTheWayOut: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    await canvas.findByRole("dialog");
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
-    );
+/** `className` styles the panel, here with your brand's gradient and a line at its edge. Open it to see. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "border-s-8 border-violet-600 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950",
   },
 };
 
 /** Named by its own heading, so the name and the visible title cannot drift apart. */
-export const NamedForAssistiveTech: Story = {
+export const NamesItByItsHeading: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -617,111 +546,22 @@ export const NamedForAssistiveTech: Story = {
   },
 };
 
-/**
- * Closing syncs React's state and hands focus back. Escape is the platform's own and
- * answers real key input only, so the test fires the `close` event it would fire.
- */
-export const ClosingSyncsStateAndReturnsFocus: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Details" });
-    await userEvent.click(trigger);
-    const panel = await canvas.findByRole("dialog");
-    (panel as HTMLDialogElement).close();
-    await fireEvent(panel, new Event("close"));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    await expect(trigger).toHaveFocus();
-  },
-};
-
-/** The page behind is inert while it is open: the platform's doing, not ours. */
-export const PageBehindIsInert: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Details" });
-    await userEvent.click(trigger);
-    await canvas.findByRole("dialog");
-    await userEvent.click(trigger, { pointerEventsCheck: 0 });
-    await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
-  },
-};
-
-/**
- * The body is a named region that takes focus, so a keyboard reader can scroll a body
- * with nothing focusable in it (2.1.1).
- */
-export const BodyIsANamedScrollableRegion: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const body = await canvas.findByRole("region", { name: "Indigo Wax" });
-    await expect(body).toHaveAttribute("tabindex", "0");
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
-    );
-    await userEvent.tab();
-    await expect(body).toHaveFocus();
-  },
-};
-
 /** The description is read with the heading when the drawer opens. */
-export const DescribedByItsDescription: Story = {
+export const NamesReadTheDescription: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
     await expect(panel).toHaveAccessibleDescription(
-      "Twelve swatches, published in March.",
-    );
-  },
-};
-
-/**
- * Pressing Apply makes the body and footer inert, which would drop focus to the page. It
- * waits on the blocked area instead and goes back to Apply when the work ends (2.4.3).
- */
-export const FocusStaysWhenWorkStarts: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <WithFooter args={args} applyingMs={600} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const apply = await canvas.findByRole("button", { name: "Apply" });
-    apply.focus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(apply.closest("[inert]")).not.toBeNull());
-    await expect(
-      canvasElement.querySelector('[data-slot="drawer-busy"]'),
-    ).toHaveFocus();
-    await waitFor(() => expect(apply).toHaveFocus());
-  },
-};
-
-/** Focus starts on the close button itself, not a box around it. */
-export const FocusStartsOnTheCloseButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: ({ onOpenChange }) => (
-    <Drawer open title="Filters" onOpenChange={onOpenChange}>
-      Filter the patterns.
-    </Drawer>
-  ),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole("dialog", { name: "Filters" });
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("button", { name: "Close" }),
-      ).toHaveFocus(),
+      "Twelve colors, published in March.",
     );
   },
 };
 
 /** A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back. */
-export const SwipeDownCloses: Story = {
+export const ActionsSwipeDownCloses: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [open, setOpen] = useState(true);
@@ -773,6 +613,228 @@ export const SwipeDownCloses: Story = {
         "swipe",
       ),
     );
+  },
+};
+
+/** Pressing the button opens the drawer, named by its heading. */
+export const ActionsOpenShowsThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    await waitFor(async () =>
+      expect(
+        await canvas.findByRole("dialog", { name: /Indigo Wax/ }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** `hideClose` takes away only the close button, so a press outside still closes the drawer. */
+export const ActionsPressOutsideClosesWithoutACloseButton: Story = {
+  ...WithoutACloseButton,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    /* Still leaveable: hideClose takes the button away, not the ways out. */
+    await clickBackdrop(panel);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** With `closeOnBackdrop` off, a press outside leaves the drawer open with its close button in place. */
+export const ActionsPressOutsideKeepsItOpen: Story = {
+  ...StaysOpenWhenPressedOutside,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    await clickBackdrop(panel);
+    /* Still open after the time a close would take: a closing drawer stays visible while
+       it slides out, so visibility alone can't tell staying open from leaving. */
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(panel).toHaveAttribute("open");
+    await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+  },
+};
+
+/**
+ * The body is a named region that takes focus, so a keyboard reader can scroll a body
+ * with nothing focusable in it (2.1.1).
+ */
+export const KeyboardScrollsTheBody: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const body = await canvas.findByRole("region", { name: "Indigo Wax" });
+    await expect(body).toHaveAttribute("tabindex", "0");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
+    );
+    await userEvent.tab();
+    await expect(body).toHaveFocus();
+  },
+};
+
+/** With `dismissible` off, Escape leaves the drawer open. There's no close button, and the footer's buttons still show. */
+export const KeyboardEscapeKeepsItOpen: Story = {
+  ...MustBeAnswered,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    /* dismissible wins: no close button, though the meta leaves hideClose off. */
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).toBeVisible());
+    /* The footer still answers it. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
+    );
+  },
+};
+
+/** Focus starts on the close button, which is the way out of a panel. */
+export const FocusStartsOnTheCloseButton: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    await canvas.findByRole("dialog");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus(),
+    );
+  },
+};
+
+/** A drawer that's open as the page loads puts focus on its close button too. */
+export const FocusStartsInsideADrawerOpenAtFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: ({ onOpenChange }) => (
+    <Drawer open title="Filters" onOpenChange={onOpenChange}>
+      Filter the patterns.
+    </Drawer>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", { name: "Filters" });
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Close" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+/**
+ * Closing syncs React's state and hands focus back. Escape is the platform's own and
+ * answers real key input only, so the test fires the `close` event it would fire.
+ */
+export const FocusReturnsWhenItCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Details" });
+    await userEvent.click(trigger);
+    const panel = await canvas.findByRole("dialog");
+    (panel as HTMLDialogElement).close();
+    await fireEvent(panel, new Event("close"));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/**
+ * Pressing Apply makes the body and footer inert, which would drop focus to the page. It
+ * waits on the blocked area instead and goes back to Apply when the work ends (2.4.3).
+ */
+export const FocusStaysWhenWorkStarts: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <WithFooter args={args} applyingMs={600} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const apply = await canvas.findByRole("button", { name: "Apply" });
+    apply.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(apply.closest("[inert]")).not.toBeNull());
+    await expect(
+      canvasElement.querySelector('[data-slot="drawer-busy"]'),
+    ).toHaveFocus();
+    await waitFor(() => expect(apply).toHaveFocus());
+  },
+};
+
+/** The page behind is inert while it is open: the platform's doing, not ours. */
+export const FocusStaysOutOfThePageBehind: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Details" });
+    await userEvent.click(trigger);
+    await canvas.findByRole("dialog");
+    await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
+  },
+};
+
+/** While something runs, the close button and Escape leave the drawer open, and the footer's buttons can't be used. */
+export const StatesBusyCannotBeClosed: Story = {
+  ...Busy,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(close);
+    await waitFor(() => expect(panel).toBeVisible());
+    await expect(panel).toHaveAttribute("closedby", "none");
+    /* The footer sits inside the inert subtree, so its actions cannot be activated or
+		   tabbed to. Testing Library reads roles from the DOM rather than the real
+		   accessibility tree, so the button is still queryable — what proves the block is
+		   the inert ancestor, not its absence. */
+    const apply = canvas.getByRole("button", { name: "Apply" });
+    await expect(apply.closest("[inert]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).toBeVisible());
+  },
+};
+
+/** The footer's buttons show as soon as the drawer opens, with no need to scroll the form. */
+export const LayoutFooterShowsWithoutScrolling: Story = {
+  ...WithAForm,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    await canvas.findByRole("dialog");
+    /* The actions sit outside the scrolling body, so they are reachable without
+		   scrolling to the end of the form. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Apply" })).toBeVisible(),
+    );
+  },
+};
+
+/** With `padded={false}`, the body has no space above its content. */
+export const LayoutBodyMeetsTheHeader: Story = {
+  ...WithoutPadding,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const tablist = await canvas.findByRole("tablist");
+    const body = tablist.closest(".overflow-auto") as HTMLElement;
+    await expect(getComputedStyle(body).paddingTop).toBe("0px");
   },
 };
 

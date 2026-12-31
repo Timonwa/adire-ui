@@ -5,7 +5,7 @@ description: "Holds a list's filters and sort in one panel behind a single butto
 
 ```tsx preview
 import { useState } from "react";
-import { ListFilterMenu, type Sort } from "@/ui/composites/list-filter-menu";
+import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 
 const MARKETS = [
   { value: "", label: "Any market" },
@@ -14,12 +14,98 @@ const MARKETS = [
   { value: "lagos", label: "Lagos" },
 ];
 
+export default function FilterPatterns() {
+  const [market, setMarket] = useState("");
+
+  return (
+    <ListFilterMenu
+      filters={[
+        {
+          key: "market",
+          label: "Market",
+          options: MARKETS,
+          value: market,
+          onValueChange: setMarket,
+        },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="list-filter-menu" />
+
+## Usage
+
+Import ListFilterMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
+```
+
+Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`:
+
+```tsx
+<ListFilterMenu
+  filters={[
+    {
+      key: "market",
+      label: "Market",
+      options: markets,
+      value: market,
+      onValueChange: setMarket,
+    },
+  ]}
+/>
+```
+
+ListFilterMenu renders a button that opens a [Popover](/docs/composites/popover). Inside, each filter is a [Select](/docs/composites/select). Each control reports to your code, and you filter the list.
+
+## When to use it
+
+Use ListFilterMenu to narrow and order a list you build yourself, such as a page of cards. Every control stays in one place at every width. These do nearby jobs:
+
+- **[DataTable](/docs/composites/data-table)** and **[CardGrid](/docs/composites/card-grid)** draw this menu in their own toolbar when you pass them `list`, with chips for the applied filters.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filter, sort and paging state for a list. Its `filters`, `isDirty`, `reset` and `isPending` fit ListFilterMenu's `filters`, `dirty`, `onClear` and `busy` as they are.
+- **[SearchInput](/docs/composites/search-input)** narrows a list by text the reader types.
+- **[SegmentedControl](/docs/composites/segmented-control)** shows a few choices side by side, for one filter the reader changes often.
+
+## Examples
+
+### Show what's applied, and clear it
+
+`dirty` says whether any filter is applied, which puts a dot on the button. `onClear` adds a button at the end of the panel that clears them, turned on while `dirty`:
+
+```tsx
+<ListFilterMenu
+  filters={filters}
+  dirty={market !== ""}
+  onClear={() => setMarket("")}
+/>
+```
+
+### Let the reader sort the list
+
+`sort` adds the sort to the panel: a Select for the field and a [SegmentedControl](/docs/composites/segmented-control) for the order. It takes the fields to sort by as `options`, the current sort as `value`, a `{ columnId, direction }` object, and an `onValueChange` that gets the new one:
+
+```tsx preview
+import { useState } from "react";
+import { ListFilterMenu, type Sort } from "@/ui/composites/list-filter-menu";
+
+const MARKETS = [
+  { value: "", label: "Any market" },
+  { value: "abeokuta", label: "Abeokuta" },
+  { value: "ibadan", label: "Ibadan" },
+];
+
 const SORT_FIELDS = [
   { value: "name", label: "Name" },
   { value: "price", label: "Price" },
 ];
 
-export default function FilterPatterns() {
+export default function FilterAndSort() {
   const [market, setMarket] = useState("");
   const [sort, setSort] = useState<Sort>({
     columnId: "name",
@@ -49,53 +135,7 @@ export default function FilterPatterns() {
 }
 ```
 
-## Install
-
-<Install item="list-filter-menu" />
-
-## Usage
-
-Import ListFilterMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
-
-```tsx
-import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
-```
-
-Describe each filter with a `key`, a `label`, its `options`, the selected `value` and `onValueChange`, and pass them as `filters`. `sort` takes the fields to sort by as `options`, the current sort as `value`, a `{ columnId, direction }` object, and an `onValueChange` that gets the new one. `dirty` says whether anything is applied, and `onClear` clears it:
-
-```tsx
-<ListFilterMenu
-  filters={[
-    {
-      key: "market",
-      label: "Market",
-      options: markets,
-      value: market,
-      onValueChange: setMarket,
-    },
-  ]}
-  sort={{
-    options: sortFields,
-    value: sort,
-    onValueChange: setSort,
-  }}
-  dirty={market !== ""}
-  onClear={() => setMarket("")}
-/>
-```
-
-ListFilterMenu renders a button that opens a [Popover](/docs/composites/popover). Inside, each filter is a [Select](/docs/composites/select), and a clear button sits at the end. The sort is a Select for the field and a [SegmentedControl](/docs/composites/segmented-control) for the order. Each control reports to your code, and you filter and sort the list.
-
-## When to use it
-
-Use ListFilterMenu to narrow and order a list you build yourself, such as a page of cards. Every control stays in one place at every width. These do nearby jobs:
-
-- **[DataTable](/docs/composites/data-table)** and **[CardGrid](/docs/composites/card-grid)** draw this menu in their own toolbar when you pass them `list`, with chips for the applied filters.
-- **[useListControls](/docs/utilities/use-list-controls)** keeps the search, filter, sort and paging state for a list. Its `filters`, `isDirty`, `reset` and `isPending` fit ListFilterMenu's `filters`, `dirty`, `onClear` and `busy` as they are.
-- **[SearchInput](/docs/composites/search-input)** narrows a list by text the reader types.
-- **[SegmentedControl](/docs/composites/segmented-control)** shows a few choices side by side, for one filter the reader changes often.
-
-## Examples
+Without `sort`, the panel holds only the filters, and the trigger's name becomes "Filter" unless you set `label`. With one field in `sort.options`, the panel shows only the order.
 
 ### Let a filter take several values
 
@@ -135,9 +175,9 @@ export default function SeveralValues() {
 
 The count is part of the option's name, so a screen reader hears "Indigo (24)". A value may hold a comma: [useListControls](/docs/utilities/use-list-controls) keeps it whole when it stores the filter.
 
-### Filter without sorting, or sort without filtering
+### Sort without filtering
 
-Leave out `sort` for a list with one fixed order, and the panel holds only the filters; the trigger's name becomes "Filter" unless you set `label`. Pass an empty `filters` array and a `sort` for a menu that only orders the list, and leave out `onClear`, since there's nothing to clear:
+Pass an empty `filters` array and a `sort` for a menu that only orders the list, and leave out `onClear`, since there's nothing to clear:
 
 ```tsx preview
 import { useState } from "react";
@@ -186,8 +226,6 @@ export default function OneOrTheOther() {
   );
 }
 ```
-
-With one field in `sort.options`, the panel shows only the order.
 
 ### Show the trigger as text
 

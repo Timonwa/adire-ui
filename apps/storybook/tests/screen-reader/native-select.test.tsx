@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/native-select.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithError, Loading, Grouped } = composeStories(stories);
+const { WithPlaceholder, WithError, Loading, WithGroups, WithHint } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,7 +28,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the field as a collapsed combobox, then its options", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithPlaceholder />)).resolves.toEqual([
     "Workshop city",
     "combobox, Workshop city, has popup listbox, not expanded",
     "option, Choose a city…, selected, disabled, position 1, set size 4",
@@ -55,7 +56,13 @@ it("reads a loading field as busy and unavailable", async () => {
 });
 
 it("reads option groups by their labels", async () => {
-  const phrases = await readStory(<Grouped />);
-  await expect(phrases).toContain("group, Dyers");
-  await expect(phrases).toContain("group, Curators");
+  const phrases = await readStory(<WithGroups />);
+  await expect(phrases).toContain("group, Abeokuta");
+  await expect(phrases).toContain("group, Ibadan");
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "combobox, Workshop city, lagos, Optional, has popup listbox, not expanded",
+  );
 });

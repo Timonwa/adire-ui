@@ -9,7 +9,7 @@ import { Input } from "@/ui/base/input";
 export default function PatternName() {
   return (
     <div className="w-full max-w-sm">
-      <Input label="Pattern name" placeholder="Olokun" />
+      <Input label="Pattern name" />
     </div>
   );
 }
@@ -27,13 +27,13 @@ Import Input from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Input } from "@/ui/base/input";
 ```
 
-Pass the text above the field as `label`, and any `<input>` attribute, such as `name`, `type` or `autoComplete`, as you would on the element:
+Pass the text above the field as `label`:
 
 ```tsx
-<Input label="Email" name="email" type="email" autoComplete="email" />
+<Input label="Email" />
 ```
 
-Input renders a native `<input>` with a `<label>` tied to it, and the form submits its value under `name` with no extra code. `ref` and every `<input>` attribute you pass reach the `<input>`.
+Input renders a native `<input>` with a `<label>` tied to it. `ref` and every `<input>` attribute you pass, such as `name`, `type`, `placeholder` or `autoComplete`, reach the `<input>`. With a `name`, the form submits its value with no extra code.
 
 ## When to use it
 
@@ -80,9 +80,9 @@ export default function ErrorMessage() {
       <Input
         label="Email"
         type="email"
-        defaultValue="ada.lovelace"
+        defaultValue="adeola.lawal"
         description="We send the dye works' price list here."
-        error="Enter an email address with an @, such as ada@example.com."
+        error="Enter an email address with an @, such as adeola@example.com."
       />
     </div>
   );
@@ -122,7 +122,7 @@ export default function StartAndEnd() {
     <div className="grid w-full max-w-sm gap-4">
       <Input label="Email" type="email" start={<Mail />} />
       <Input label="Price" type="number" placeholder="0.00" start="$" />
-      <Input label="Shop address" placeholder="ada-dye-works" end=".com" />
+      <Input label="Shop address" placeholder="adeola-dye-works" end=".com" />
     </div>
   );
 }
@@ -140,7 +140,7 @@ import { Input } from "@/ui/base/input";
 export default function CheckingName() {
   return (
     <div className="w-full max-w-sm">
-      <Input label="Shop name" defaultValue="ada-dye-works" loading />
+      <Input label="Shop name" defaultValue="adeola-dye-works" loading />
     </div>
   );
 }

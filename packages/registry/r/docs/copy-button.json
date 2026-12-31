@@ -31,22 +31,6 @@
           "description": "How long the button shows `Copied`, in milliseconds"
         },
         {
-          "name": "size",
-          "type": "IconButtonSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"sm\"",
-          "description": "Sets the square's side and the icon's size together, matching Button's height at each step."
-        },
-        {
           "name": "radius",
           "type": "IconButtonRadius",
           "values": [
@@ -64,13 +48,29 @@
           "description": "The corners. `full` makes a round button."
         },
         {
+          "name": "size",
+          "type": "IconButtonSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\"",
+          "description": "Sets the square's side and the icon's size together, matching Button's height at each step."
+        },
+        {
           "name": "variant",
           "type": "IconButtonVariant",
           "values": [
+            "outline",
+            "soft",
             "solid",
             "surface",
-            "soft",
-            "outline",
             "ghost",
             "link"
           ],
@@ -109,27 +109,39 @@
       ]
     }
   ],
-  "setup": "import { CopyButton } from \"@/ui/base/copy-button\";",
+  "setup": "import { Code } from \"@/ui/base/code\";\nimport { CopyButton } from \"@/ui/base/copy-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Copies a command, beside it.",
-      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <code>{\"npx adire-ui add tag\"}</code>\n  <CopyButton value=\"npx adire-ui add tag\" onCopy={() => {}} />\n</p>"
+      "code": "<p style={{ display: \"flex\", alignItems: \"center\", gap: \"0.5rem\" }}>\n  <Code>{\"npx adire-ui add tag\"}</Code>\n  <CopyButton value=\"npx adire-ui add tag\" />\n</p>"
     },
     {
-      "name": "OwnLabels",
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size, matching Button's steps.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <CopyButton value=\"npx adire-ui add tag\" size={size} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithYourOwnLabels",
       "kind": "example",
       "description": "Words that say what's copied, such as \"Copy the command\".",
-      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  onCopy={() => {}}\n  labels={{ copy: \"Copy the command\", copied: \"Command copied\" }}\n/>"
+      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  labels={{ copy: \"Copy the command\", copied: \"Command copied\" }}\n/>"
     },
     {
-      "name": "CopiesAndAnnounces",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the button, here with a gradient circle.",
+      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  className=\"rounded-full border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\"\n/>"
+    },
+    {
+      "name": "ActionsCopyTheValue",
       "kind": "behavior",
       "description": "A press copies the value, shows \"Copied\" with a check, announces it, then goes back."
     },
     {
-      "name": "RefusedClipboardChangesNothing",
+      "name": "ActionsRefusedClipboardChangesNothing",
       "kind": "behavior",
       "description": "A refused clipboard leaves the button as it was and reports nothing."
     },

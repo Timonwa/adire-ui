@@ -159,3 +159,54 @@ describe("formatNumberWithLocale cache", () => {
     expect(first).toBe("1.234,5");
   });
 });
+
+describe("addDecimals", () => {
+  it("adds and subtracts on the printed decimals", () => {
+    expect(addDecimals(0.1, 0.2)).toBe(0.3);
+    expect(addDecimals(4.1, 0.615)).toBe(4.715);
+    expect(addDecimals(0.3, -0.1)).toBe(0.2);
+    expect(addDecimals(1e-7, 1)).toBe(1.0000001);
+  });
+
+  it("gives what + gives for a value with no end", () => {
+    expect(addDecimals(Infinity, 1)).toBe(Infinity);
+    expect(addDecimals(1, Number.NaN)).toBeNaN();
+  });
+});
+
+describe("rounding values it can't round", () => {
+  it("is NaN for a missing value, or a step of nothing", () => {
+    expect(roundNumberToDecimal(null, 2)).toBeNaN();
+    expect(roundNumberToNearest(null, 1)).toBeNaN();
+    expect(roundNumberToNearest(5, 0)).toBeNaN();
+    expect(roundNumberToNearest(5, Infinity)).toBeNaN();
+  });
+
+  it("passes on what has no decimals left to round", () => {
+    expect(roundNumberToDecimal(Infinity, 2)).toBe(Infinity);
+    expect(roundNumberToDecimal(1e300, 2)).toBe(1e300);
+  });
+
+  it("is NaN for a percentage of something that isn't a number", () => {
+    expect(calculateNumberPercentage(Number.NaN, 10)).toBeNaN();
+    expect(calculateNumberPercentage(1, Infinity)).toBeNaN();
+  });
+});
+
+describe("parseStringToNumber separators", () => {
+  it("reads repeated and lone commas as thousands or decimals", () => {
+    expect(parseStringToNumber("1,234,567")).toBe(1234567);
+    expect(parseStringToNumber("1,500")).toBe(1500);
+    expect(parseStringToNumber("4,5")).toBe(4.5);
+  });
+
+  it("is null for groups that aren't thousands, or a number too large to hold", () => {
+    expect(parseStringToNumber("1.2.3")).toBeNull();
+    expect(parseStringToNumber("1,23.4")).toBeNull();
+    expect(parseStringToNumber("1e999")).toBeNull();
+  });
+
+  it("reads the spaces a French reader types between thousands", () => {
+    expect(parseStringToNumber("1 234,5", { locale: "fr-FR" })).toBe(1234.5);
+  });
+});

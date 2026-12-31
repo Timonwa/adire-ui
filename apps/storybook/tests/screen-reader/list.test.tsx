@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/list.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Numbered, Icons } = composeStories(stories);
+const { Default, Numbered, WithIcons } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -55,7 +55,7 @@ it("reads a numbered list the same way, with positions", async () => {
 });
 
 it("reads an icon list with no icons announced", async () => {
-  await expect(readStory(<Icons />)).resolves.toEqual(
+  await expect(readStory(<WithIcons />)).resolves.toEqual(
     expected([
       "Dyed by hand in natural indigo",
       "Cut to any length at the market",

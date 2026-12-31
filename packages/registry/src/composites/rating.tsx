@@ -1,20 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
   FIELD_LABEL_CLASSES,
   FOCUS_RING_PEER,
   type Size,
-  type Tone,
+  FIELD_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: each star's size, from `xs` to `3xl`. */
 export type RatingSize = Size;
-/** A value of `tone`: the color of a filled star. */
-export type RatingTone = Tone;
 
 /** The words for the stars and the value, so they can be in your app's language. */
 export interface RatingLabels {
@@ -30,17 +29,8 @@ export const DEFAULT_RATING_LABELS: RatingLabels = {
   value: (value, max) => `${value} out of ${max} stars`,
 };
 
-/* Local: a filled star's color in each tone, the roles the contrast check holds at 3:1
-   for a graphic, as FILL_TONE_CLASSES uses for fills. */
-const FILLED_TONES: Record<RatingTone, string> = {
-  primary: "text-accent",
-  secondary: "text-secondary",
-  neutral: "text-neutral-tone",
-  success: "text-success",
-  warning: "text-warning-text",
-  danger: "text-danger",
-  info: "text-info",
-};
+/* A filled star's edge, in an amber that reaches 3:1, since the gold inside it can't. */
+const FILLED = "text-warning-fill";
 
 const STAR_SIZES: Record<RatingSize, string> = {
   xs: "size-3.5",
@@ -61,11 +51,15 @@ function Star({ filled }: { filled: boolean }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
+      fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
-      className="size-full"
+      className={cn(
+        "size-full",
+        /* The theme's gold ignores forced colors, so there the star takes its edge's color. */
+        filled && "fill-rating forced-colors:fill-current",
+      )}
     >
       <path d={STAR_PATH} />
     </svg>
@@ -101,8 +95,6 @@ export interface RatingProps extends Omit<
   readOnly?: boolean;
   /** Submits the chosen rating with a form under this name, from the native radios. */
   name?: string;
-  /** The color of a filled star. */
-  tone?: RatingTone;
   /** Sets each star's size. */
   size?: RatingSize;
   /** The words for the stars and the value, merged over `DEFAULT_RATING_LABELS`. */
@@ -124,7 +116,6 @@ export function Rating({
   clearable = false,
   readOnly = false,
   name: nameProp,
-  tone = "warning",
   size = "md",
   labels,
   disabled,
@@ -132,18 +123,30 @@ export function Rating({
   ...props
 }: RatingProps) {
   const words = { ...DEFAULT_RATING_LABELS, ...labels };
+  const labelRef = useRef<HTMLLegendElement>(null);
   const autoName = useId();
   const name = nameProp ?? autoName;
   const [rating, setRating] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* The star under the pointer, previewing the rating it would set. */
   const [hovered, setHovered] = useState<number | null>(null);
+  /* The browser puts the radios back to how they first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(labelRef, () => {
+    const radios =
+      labelRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
+        "input",
+      );
+    for (const radio of radios ?? [])
+      radio.checked = radio.value === `${rating}`;
+  });
   const stars = Array.from({ length: max }, (_, index) => index + 1);
   const labelClasses = cn(
     showLabel
-      ? cn("mb-1.5 block font-medium text-text", FIELD_LABEL_CLASSES[size])
+      ? cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])
       : "sr-only",
   );
   const shown = hovered ?? rating;
@@ -172,7 +175,7 @@ export function Rating({
               <span
                 className={cn(
                   "absolute inset-y-0 start-0 overflow-hidden",
-                  FILLED_TONES[tone],
+                  FILLED,
                 )}
                 style={{ width: `${fill * 100}%` }}
               >
@@ -192,10 +195,10 @@ export function Rating({
       /* The fieldset holding the stars, named by its legend. It takes `className`. */
       data-slot="rating"
       disabled={disabled}
-      className={cn("min-w-0", disabled && "opacity-60", className)}
+      className={cn("min-w-0", disabled && DISABLED_BOX, className)}
       {...props}
     >
-      <legend data-slot="rating-label" className={labelClasses}>
+      <legend ref={labelRef} data-slot="rating-label" className={labelClasses}>
         {label}
       </legend>
       {readOnly ? (
@@ -236,7 +239,7 @@ export function Rating({
               <span
                 className={cn(
                   "block rounded-xs transition-colors duration-fast",
-                  star <= shown ? FILLED_TONES[tone] : "text-border-strong",
+                  star <= shown ? FILLED : "text-border-strong",
                   FOCUS_RING_PEER,
                   STAR_SIZES[size],
                 )}

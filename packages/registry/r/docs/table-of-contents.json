@@ -71,28 +71,33 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A page's headings beside it, with the first marked as current until the reader scrolls.",
-      "code": "<Page>\n  <TableOfContents items={ITEMS} onActiveChange={() => {}} />\n</Page>"
-    },
-    {
-      "name": "Controlled",
-      "kind": "example",
-      "description": "The current heading set from outside, such as by your own scroll tracking.",
-      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    onActiveChange={() => {}}\n    activeId=\"toc-dyeing\"\n  />\n</Page>"
+      "description": "A page's headings beside it, with the one being read marked as you scroll.",
+      "code": "<Page>\n  <TableOfContents items={ITEMS} />\n</Page>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <TableOfContents\n      key={size}\n      items={ITEMS}\n      onActiveChange={() => {}}\n      label={`On this page, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "description": "Each size sets the links' text and the heading above them.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <TableOfContents key={size} items={ITEMS} label={size} size={size} />\n  ))}\n</div>"
     },
     {
-      "name": "NamedLandmarkOfLinks",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the current link inside it, here for a gradient that fades out.",
+      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className={\n      \"[&_[aria-current]]:border-violet-500 [&_[aria-current]]:bg-linear-to-r [&_[aria-current]]:from-violet-500/30 [&_[aria-current]]:to-transparent [&_[aria-current]]:text-text\"\n    }\n  />\n</Page>"
+    },
+    {
+      "name": "NamesTheLinksAndTheCurrentOne",
       "kind": "behavior",
       "description": "A named landmark of in-page links, with exactly one marked as the current location."
     },
     {
-      "name": "ScrollingMarksTheCurrentHeading",
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "`activeId` marks the heading your app says, such as from its own scroll tracking."
+    },
+    {
+      "name": "ActionsScrollingMarksTheCurrentHeading",
       "kind": "behavior",
       "description": "Scrolling a heading past the line marks its link as current and reports it."
     },

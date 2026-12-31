@@ -156,6 +156,8 @@ describe("the generated token contract", () => {
         if (name.startsWith("--tw-")) continue;
         /* The variables a slider sets for the native range in forms.css, not tokens. */
         if (name.startsWith("--slider-")) continue;
+        /* A variable the component sets itself, inline, such as a person's color on Avatar. */
+        if (source.includes(`"${name}":`)) continue;
         missing.push(`${name} (${path.replace("src/", "")})`);
       }
     }

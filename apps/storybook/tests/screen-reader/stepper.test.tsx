@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/stepper.stories";
 import { cleanup, render } from "./render";
 
-const { Default, FinishedStepsAreNavigable, AllComplete } =
+const { Default, FinishedStepsAsButtons, AllComplete } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -53,7 +53,7 @@ it("reads a named list, each step's place, the finished ones in words and the cu
 /* The control is named by its label and status, and the description comes after it as a
    description, so the two never run together. */
 it("reads finished steps as buttons in a landmark once they navigate", async () => {
-  const phrases = await readStory(<FinishedStepsAreNavigable />);
+  const phrases = await readStory(<FinishedStepsAsButtons />);
   await expect(phrases[0]).toBe("navigation, Progress");
   await expect(phrases).toContain(
     "button, Pattern, completed, Pick the pattern",

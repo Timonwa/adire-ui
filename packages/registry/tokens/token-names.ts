@@ -60,6 +60,7 @@ export type SemanticColor =
   | "on-success"
   | "on-warning"
   | "overlay"
+  | "rating"
   | "secondary"
   | "secondary-soft"
   | "secondary-soft-hover"
@@ -196,6 +197,7 @@ export type ThemeToken =
   | "--color-primary-800"
   | "--color-primary-900"
   | "--color-primary-950"
+  | "--color-rating"
   | "--color-secondary"
   | "--color-secondary-100"
   | "--color-secondary-200"
@@ -348,6 +350,7 @@ export type ThemeToken =
   | "--radius-sm"
   | "--radius-xl"
   | "--radius-xs"
+  | "--rating"
   | "--secondary"
   | "--secondary-soft"
   | "--secondary-soft-hover"
@@ -462,6 +465,7 @@ export const SEMANTIC_COLORS: readonly SemanticColor[] = [
   "on-success",
   "on-warning",
   "overlay",
+  "rating",
   "secondary",
   "secondary-soft",
   "secondary-soft-hover",
@@ -598,6 +602,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
   "--color-primary-800",
   "--color-primary-900",
   "--color-primary-950",
+  "--color-rating",
   "--color-secondary",
   "--color-secondary-100",
   "--color-secondary-200",
@@ -750,6 +755,7 @@ export const THEME_TOKENS: readonly ThemeToken[] = [
   "--radius-sm",
   "--radius-xl",
   "--radius-xs",
+  "--rating",
   "--secondary",
   "--secondary-soft",
   "--secondary-soft-hover",

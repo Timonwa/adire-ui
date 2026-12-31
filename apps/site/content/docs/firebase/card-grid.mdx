@@ -39,8 +39,6 @@ export default function PatternGrid() {
       items={page.items}
       itemKey={(pattern) => pattern.id}
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="10rem"
-      pageSize={PAGE_SIZE}
       hasPreviousPage={page.hasPreviousPage}
       hasNextPage={page.hasNextPage}
       onNavigate={(direction) =>
@@ -232,7 +230,7 @@ export default function PageControls() {
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
       pageSize={PAGE_SIZE}
-      paginationVariant="edges"
+      showPaginationEdges
       range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}
@@ -495,9 +493,9 @@ export default function RightToLeft() {
 }
 
 const englishItems: Item[] = [
-  { id: "1", name: "Moon and stars", dyer: "Ada Lovelace" },
-  { id: "2", name: "Stitched waves", dyer: "Grace Hopper" },
-  { id: "3", name: "Folded squares", dyer: "Katherine Johnson" },
+  { id: "1", name: "Moon and stars", dyer: "Adeola Lawal" },
+  { id: "2", name: "Stitched waves", dyer: "Gbemi Haruna" },
+  { id: "3", name: "Folded squares", dyer: "Kemi Jimoh" },
 ];
 
 export function English() {

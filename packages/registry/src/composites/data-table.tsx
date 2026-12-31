@@ -13,22 +13,26 @@ import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import { DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
 import { useControllableState } from "@/lib/utils/state";
 import {
+  BORDER_TONE_CLASSES,
   FOCUS_RING,
   FOCUS_RING_INSET,
   RADIUS_CLASSES,
   type Radius,
   type Size,
+  type TableVariant,
   type Sort,
   type SortDirection,
   SORT_DIRECTIONS,
   TEXT_DENSE_CLASSES,
+  LABEL_TEXT,
+  SUBTITLE_TEXT,
 } from "@/lib/utils/scales";
 import { Checkbox } from "@/ui/base/checkbox";
 import { Link } from "@/ui/base/link";
 import { Skeleton } from "@/ui/base/skeleton";
 import { Tooltip } from "@/ui/composites/tooltip";
 import { Button } from "@/ui/base/button";
-import { Menu } from "@/ui/composites/menu";
+import { Menu, type MenuProps } from "@/ui/composites/menu";
 import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
 import { EmptyState } from "@/ui/composites/empty-state";
 import type { PaginationSize } from "@/ui/composites/pagination";
@@ -97,11 +101,6 @@ export type DataTableSize = Size;
 /** A value of `radius`: the corners of the table's outer edge, every step but `full`. */
 export type DataTableRadius = Exclude<Radius, "full">;
 
-/**
- * A value of `borders`: which rules the body draws. The header keeps its rule at every
- * setting, so it stays separated from the first row.
- */
-export type DataTableBorders = "none" | "rows" | "all";
 export { SORT_DIRECTIONS };
 export type { SortDirection };
 
@@ -110,14 +109,16 @@ export type DataTableSort = Sort;
 
 /** The values `layout` takes. */
 export const DATA_TABLE_LAYOUTS = ["auto", "fixed"] as const;
-/** The values `variant` takes: rules alone, or a frame with a filled header. */
-export const DATA_TABLE_VARIANTS = ["plain", "outline"] as const;
-/** A value of `variant`: `outline` frames the table and fills its header; `plain` draws only its rules. */
-export type DataTableVariant = (typeof DATA_TABLE_VARIANTS)[number];
+/** A value of `variant`: `plain` draws a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
+export type DataTableVariant = TableVariant;
 /** The values a column's `align` takes. */
 export const DATA_COLUMN_ALIGNS = ["start", "center", "end"] as const;
 /** A value of a column's `align`. */
 export type DataColumnAlign = (typeof DATA_COLUMN_ALIGNS)[number];
+
+/* A collapsed row border scrolls away under a sticky cell, so each cell draws the header's line itself. */
+const STICKY_HEAD =
+  "sticky top-0 z-30 bg-bg after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-border-strong";
 
 /* Numbers line up by their digits, so an end-aligned column also gets tabular figures. */
 const ALIGN_CLASSES: Record<DataColumnAlign, string> = {
@@ -125,6 +126,39 @@ const ALIGN_CLASSES: Record<DataColumnAlign, string> = {
   center: "text-center",
   end: "text-end tabular-nums",
 };
+
+/** The values a column's `sticky` takes. */
+export const DATA_COLUMN_STICKY_SIDES = ["start", "end"] as const;
+/** A value of a column's `sticky`: the side of the table the column stays at. */
+export type DataColumnSticky = (typeof DATA_COLUMN_STICKY_SIDES)[number];
+
+/* The line where the frozen columns stop. Drawn on the cell, because a collapsed border scrolls away. */
+const STICKY_EDGE: Record<DataColumnSticky, string> = {
+  start:
+    "before:pointer-events-none before:absolute before:inset-y-0 before:end-0 before:border-e before:border-border-strong",
+  end: "before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:border-s before:border-border-strong",
+};
+
+/* A row's tints are see-through, so a frozen cell lays the row's tint over the page color
+   to hide the cells passing under it. */
+const STICKY_TINT = "bg-bg bg-linear-to-b from-(--row-tint) to-(--row-tint)";
+
+/* The frozen cells cover the outline of a row focused through its link or button, so each draws its own. */
+const STICKY_ROW_FOCUS =
+  "group-has-[[data-row-press]:focus-visible]/row:outline-2 group-has-[[data-row-press]:focus-visible]/row:-outline-offset-2 group-has-[[data-row-press]:focus-visible]/row:outline-border-focus";
+
+/* The two columns DataTable adds itself, which freeze with their neighbors. */
+const SELECT_CELL = "data-table-select";
+const ACTIONS_CELL = "data-table-actions";
+
+/* Frozen columns move to their side, so each one rests where it sticks. */
+const orderBySticky = <Column extends { sticky?: DataColumnSticky }>(
+  columns: Column[],
+): Column[] => [
+  ...columns.filter((column) => column.sticky === "start"),
+  ...columns.filter((column) => column.sticky === undefined),
+  ...columns.filter((column) => column.sticky === "end"),
+];
 
 /* Where a skeleton bar sits in its cell, matching the column's alignment. */
 const SKELETON_ALIGN: Record<DataColumnAlign, string> = {
@@ -169,8 +203,13 @@ export interface DataColumn<Row> {
   /**
    * The narrowest a resizable column gets, in pixels.
    * @default 64
+   */ minWidth?: number;
+  /**
+   * Freezes the column at the `start` or `end` of the table while the rest scrolls
+   * sideways, and moves it to that side. Freeze the row header, so each row keeps its
+   * name. Frozen columns take room from the others, so keep them few and narrow.
    */
-  minWidth?: number;
+  sticky?: DataColumnSticky;
 }
 
 const SIZES: Record<DataTableSize, { cell: string }> = {
@@ -227,9 +266,7 @@ export interface DataTableBaseProps<Row>
   size?: DataTableSize;
   /** Tints every other row. It's decoration only, so never use it to carry meaning. */
   striped?: boolean;
-  /** Which rules the table draws: none, between rows, or around every cell. */
-  borders?: DataTableBorders;
-  /** The corners of the table's outer edge, worked out from your theme's `--radius`. */
+  /** The corners of the table's outer edge, worked out from your theme's `--radius`. They show where the table has a frame or a filled header. */
   radius?: DataTableRadius;
   /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. */
   sort?: DataTableSort;
@@ -246,9 +283,10 @@ export interface DataTableBaseProps<Row>
    */
   loading?: boolean | "skeleton";
   /**
-   * The table's look: `outline` frames it, fills the header row and keeps the page bar
-   * inside the frame; `plain` draws only the rules between rows.
-   * @default "outline"
+   * The lines the table draws: `plain` one between rows, `outline` a
+   * frame, a filled header and the page bar inside it as well, and `bordered` one around
+   * every cell.
+   * @default "plain"
    */
   variant?: DataTableVariant;
   /**
@@ -289,7 +327,7 @@ export interface DataTableBaseProps<Row>
    * holds still. Any column `width` turns on `fixed`.
    */
   layout?: DataTableLayout;
-  /** Tints the header row, a shade deeper than a stripe. */
+  /** Tints the header row, a shade deeper than a stripe. On by default where the table has a frame. */
   headerFilled?: boolean;
   /** Tints the `<tfoot>` row of column footers, matching the header. */
   footerFilled?: boolean;
@@ -432,7 +470,7 @@ export function DataTable<Row>({
   rowKey,
   caption,
   showCaption = false,
-  variant = "outline",
+  variant = "plain",
   onRowAction,
   hiddenColumns: hiddenColumnsProp,
   defaultHiddenColumns = [],
@@ -442,7 +480,6 @@ export function DataTable<Row>({
   selectionActions,
   size = "md",
   striped = false,
-  borders = "rows",
   radius = "lg",
   sort: sortProp,
   fallbackSort,
@@ -463,6 +500,7 @@ export function DataTable<Row>({
   onPageChange: onPageChangeProp,
   onPageSizeChange: onPageSizeChangeProp,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   hideRange,
   locale = DEFAULT_LOCALE,
@@ -498,7 +536,8 @@ export function DataTable<Row>({
     ...labelOverrides,
   };
   const sizes = SIZES[size];
-  const headerFilled = headerFilledProp ?? variant === "outline";
+  const framed = variant === "outline" || variant === "bordered";
+  const headerFilled = headerFilledProp ?? framed;
   const [hiddenColumns, setHiddenColumns] = useControllableState(
     hiddenColumnsProp,
     {
@@ -513,14 +552,16 @@ export function DataTable<Row>({
     onValueChange: onColumnWidthsChange,
   });
   /* A resized column takes its width in pixels, which also switches the table to a fixed layout. */
-  const columns = allColumns
-    .filter((column) => column.rowHeader || !hiddenColumns.includes(column.id))
-    .map((column) => {
-      const resized = columnWidths[column.id];
-      return resized === undefined
-        ? column
-        : { ...column, width: `${resized}px` };
-    });
+  const columns = orderBySticky(
+    allColumns.filter(
+      (column) => column.rowHeader || !hiddenColumns.includes(column.id),
+    ),
+  ).map((column) => {
+    const resized = columnWidths[column.id];
+    return resized === undefined
+      ? column
+      : { ...column, width: `${resized}px` };
+  });
   const hideableColumns = allColumns.filter(
     (column) => column.hideable && !column.rowHeader,
   );
@@ -567,6 +608,85 @@ export function DataTable<Row>({
       observer.disconnect();
     };
   }, [hasTable]);
+  /* The frozen cells on each side, counted from that side's edge. */
+  const getStickyIds = (side: DataColumnSticky, ownCell: string | false) => {
+    const ids = columns
+      .filter((column) => column.sticky === side)
+      .map((column) => column.id);
+    if (ids.length === 0) return ids;
+    if (side === "end") ids.reverse();
+    return ownCell ? [ownCell, ...ids] : ids;
+  };
+  const stickyIds: Record<DataColumnSticky, string[]> = {
+    start: getStickyIds("start", selectedIds !== undefined && SELECT_CELL),
+    end: getStickyIds("end", rowActions !== undefined && ACTIONS_CELL),
+  };
+  const hasSticky = stickyIds.start.length + stickyIds.end.length > 0;
+  const stickyKey = JSON.stringify(stickyIds);
+  /* Each frozen column sits against the one before it, whose width only the browser
+     knows, so the offsets are measured into variables the cells read. */
+  useEffect(() => {
+    const table = regionRef.current?.querySelector("table");
+    if (!hasTable || !hasSticky || !table) return;
+    const getHeads = (side: DataColumnSticky) => {
+      const heads = [
+        ...table.querySelectorAll<HTMLElement>(
+          `thead th[data-sticky="${side}"]`,
+        ),
+      ];
+      return side === "end" ? heads.reverse() : heads;
+    };
+    const measure = () => {
+      for (const side of DATA_COLUMN_STICKY_SIDES) {
+        let offset = 0;
+        getHeads(side).forEach((head, index) => {
+          table.style.setProperty(`--sticky-${side}-${index}`, `${offset}px`);
+          offset += head.getBoundingClientRect().width;
+        });
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    for (const side of DATA_COLUMN_STICKY_SIDES) {
+      getHeads(side).forEach((head) => observer.observe(head));
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [hasTable, hasSticky, stickyKey]);
+  /* What a cell adds when its column is frozen, merged over its own classes. */
+  const getCellProps = (id: string, className: string, stickyClass: string) => {
+    const side = DATA_COLUMN_STICKY_SIDES.find((value) =>
+      stickyIds[value].includes(id),
+    );
+    if (!side) return { className };
+    const index = stickyIds[side].indexOf(id);
+    const offset = `var(--sticky-${side}-${index}, 0px)`;
+    return {
+      "data-sticky": side,
+      style:
+        side === "start"
+          ? { insetInlineStart: offset }
+          : { insetInlineEnd: offset },
+      className: cn(
+        className,
+        "sticky",
+        stickyClass,
+        index === stickyIds[side].length - 1 && STICKY_EDGE[side],
+      ),
+    };
+  };
+  const stickyHeadClass = cn(
+    stickyHeader ? "z-40" : "z-20",
+    headerFilled ? "bg-bg-inset" : "bg-bg",
+  );
+  const stickyFootClass = cn("z-20", footerFilled ? "bg-bg-inset" : "bg-bg");
   /* A row link or action renders in the rowHeader cell, so without one it would
      silently render nothing to press. */
   const hasRowHeader = columns.some((column) => column.rowHeader);
@@ -578,6 +698,12 @@ export function DataTable<Row>({
       );
     }
   }, [isPressable, hasRowHeader]);
+  /* A frozen row header holds its link's stretched area inside itself, so the first
+     scrolling cell carries a second one, for the pointer alone, to cover the row. */
+  const pointerPressId =
+    isPressable && columns.some((column) => column.rowHeader && column.sticky)
+      ? columns.find((column) => !column.sticky && !column.rowHeader)?.id
+      : undefined;
   /* With a list, its state drives sort and paging; the props remain for a table used
 	   without one. */
   const controls = list?.withData({
@@ -642,8 +768,9 @@ export function DataTable<Row>({
 
   /* Safari leaves a focused row behind the pinned header when the row is already inside
      the scroll box, so the box scrolls it clear itself (2.4.11). */
-  const keepFocusClearOfHeader = (event: FocusEvent<HTMLDivElement>) => {
+  const keepFocusInView = (event: FocusEvent<HTMLDivElement>) => {
     const region = event.currentTarget;
+    keepClearOfStickyColumns(region, event.target);
     const row = event.target.closest("tbody tr, tfoot tr");
     const header = region.querySelector("thead th");
     if (!stickyHeader || !row || !header) return;
@@ -782,6 +909,7 @@ export function DataTable<Row>({
       hideRange={hideRange}
       labels={labels}
       paginationVariant={paginationVariant}
+      showPaginationEdges={showPaginationEdges}
       pageHref={pageHref}
       linkAs={linkAs}
       className={cn(
@@ -790,7 +918,7 @@ export function DataTable<Row>({
         /* The bar is the table's last row, so it takes the same rules. Its top
 				   border sits on the table's bottom one, hence the negative margin —
 				   two abutting borders would otherwise read as one thick rule. */
-        borders !== "none" && "-mt-px border-t border-border-strong",
+        "relative -mt-px border-t border-border-strong",
       )}
     />
   );
@@ -829,8 +957,7 @@ export function DataTable<Row>({
              table, so it never stacks against anything else on the page. */
           "isolate overflow-clip",
           RADIUS_CLASSES[radius],
-          (variant === "outline" || borders === "all") &&
-            "border border-border-strong",
+          framed && BORDER_TONE_CLASSES.neutral,
           className,
         )}
       >
@@ -842,9 +969,10 @@ export function DataTable<Row>({
           aria-label={caption}
           tabIndex={isScrollable ? 0 : undefined}
           style={maxHeight ? { maxHeight } : undefined}
-          onFocus={keepFocusClearOfHeader}
+          onFocus={keepFocusInView}
           className={cn(
-            "max-w-full overflow-x-auto",
+            /* isolate keeps the frozen cells under the page bar's top line. */
+            "isolate max-w-full overflow-x-auto",
             maxHeight && "overflow-y-auto",
             /* Inset: the frame clips its corners, which would cut an outside ring off. */
             FOCUS_RING_INSET,
@@ -881,13 +1009,13 @@ export function DataTable<Row>({
             className={cn(
               "w-full border-collapse",
               fixed && "table-fixed",
-
+              hasSticky && "bg-bg",
               /* A cell's border beats the table's when they collapse, so the last
 					   row's light rule would override the strong outer edge. */
-              borders !== "none" && "[&_tbody_tr:last-child]:border-b-0",
+              "[&_tbody_tr:last-child]:border-b-0",
               /* base.css gives a bare table its own th/td borders. This component
 					   draws its own, so it clears those first — otherwise every row
-					   header shows a second rule and borders="none" still shows lines. */
+					   header shows a second rule. */
               "[&_td]:border-0 [&_th]:border-0",
               TEXT_DENSE_CLASSES[size],
               tableClassName,
@@ -928,19 +1056,23 @@ export function DataTable<Row>({
             >
               <tr
                 className={cn(
-                  "border-b border-border-strong",
-                  borders === "all" &&
+                  !stickyHeader && "border-b border-border-strong",
+                  variant === "bordered" &&
                     "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                 )}
               >
                 {selectable && (
                   <th
                     scope="col"
-                    className={cn(
-                      sizes.cell,
-                      "w-0",
-                      stickyHeader && "sticky top-0 bg-bg",
-                      headerFilled && "bg-bg-inset",
+                    {...getCellProps(
+                      SELECT_CELL,
+                      cn(
+                        sizes.cell,
+                        "w-0",
+                        stickyHeader && STICKY_HEAD,
+                        headerFilled && "bg-bg-inset",
+                      ),
+                      stickyHeadClass,
                     )}
                   >
                     <Checkbox
@@ -985,13 +1117,17 @@ export function DataTable<Row>({
                       aria-sort={
                         isSorted ? ARIA_SORT[sort.direction] : undefined
                       }
-                      className={cn(
-                        "font-semibold whitespace-nowrap text-text",
-                        sizes.cell,
-                        ALIGN_CLASSES[column.align ?? "start"],
-                        column.resizable && !stickyHeader && "relative",
-                        stickyHeader && "sticky top-0 bg-bg",
-                        headerFilled && "bg-bg-inset",
+                      {...getCellProps(
+                        column.id,
+                        cn(
+                          `${SUBTITLE_TEXT} whitespace-nowrap`,
+                          sizes.cell,
+                          ALIGN_CLASSES[column.align ?? "start"],
+                          column.resizable && !stickyHeader && "relative",
+                          stickyHeader && STICKY_HEAD,
+                          headerFilled && "bg-bg-inset",
+                        ),
+                        stickyHeadClass,
                       )}
                     >
                       {column.sortable && onSortChange ? (
@@ -1002,7 +1138,6 @@ export function DataTable<Row>({
                           onClick={() => onSortChange(next)}
                           className={cn(
                             "inline-flex items-center gap-1 rounded-xs font-semibold",
-                            "hover:text-nav-item-hover",
                             FOCUS_RING,
                           )}
                         >
@@ -1051,11 +1186,15 @@ export function DataTable<Row>({
                 {rowActions && (
                   <th
                     scope="col"
-                    className={cn(
-                      "w-12",
-                      sizes.cell,
-                      stickyHeader && "sticky top-0 bg-bg",
-                      headerFilled && "bg-bg-inset",
+                    {...getCellProps(
+                      ACTIONS_CELL,
+                      cn(
+                        "w-12",
+                        sizes.cell,
+                        stickyHeader && STICKY_HEAD,
+                        headerFilled && "bg-bg-inset",
+                      ),
+                      stickyHeadClass,
                     )}
                   >
                     {/* The column has no visible header, but it still needs a name. */}
@@ -1080,22 +1219,39 @@ export function DataTable<Row>({
                     key={id}
                     className={cn(
                       isPressable &&
-                        "relative has-[[data-row-press]:focus-visible]:outline-2 has-[[data-row-press]:focus-visible]:-outline-offset-2 has-[[data-row-press]:focus-visible]:outline-border-focus",
-                      borders !== "none" && "border-b border-border",
-                      borders === "all" &&
+                        "group/row relative has-[[data-row-press]:focus-visible]:outline-2 has-[[data-row-press]:focus-visible]:-outline-offset-2 has-[[data-row-press]:focus-visible]:outline-border-focus",
+                      "border-b border-border",
+                      variant === "bordered" &&
                         "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                       /* Odd rows, counting from one. */
                       striped && index % 2 === 0 && "bg-bg-subtle",
+                      hasSticky && "[--row-tint:transparent]",
+                      hasSticky &&
+                        striped &&
+                        index % 2 === 0 &&
+                        "[--row-tint:var(--bg-subtle)]",
+                      hasSticky &&
+                        isPressable &&
+                        "hover:[--row-tint:var(--neutral-soft)]",
                       /* A tint on hover only where a press does something. */
                       isPressable &&
                         "transition-colors duration-fast hover:bg-neutral-soft",
                       /* Selection wins over the stripe, so the selected row still
 									   reads as selected on an even row. */
                       isSelected && "bg-accent-soft",
+                      hasSticky &&
+                        isSelected &&
+                        "[--row-tint:var(--accent-soft)]",
                     )}
                   >
                     {selectable && (
-                      <td className={cn(sizes.cell, "relative z-10 w-0")}>
+                      <td
+                        {...getCellProps(
+                          SELECT_CELL,
+                          cn(sizes.cell, "relative z-10 w-0"),
+                          cn("z-20", STICKY_TINT, STICKY_ROW_FOCUS),
+                        )}
+                      >
                         <SelectionCheckbox
                           label={rowLabel(row)}
                           reason={getSelectionDisabledReason?.(row)}
@@ -1112,11 +1268,15 @@ export function DataTable<Row>({
                           data-slot="data-table-cell"
                           key={column.id}
                           scope="row"
-                          className={cn(
-                            "font-medium text-text",
-                            sizes.cell,
-                            column.nowrap ? "whitespace-nowrap" : undefined,
-                            ALIGN_CLASSES[column.align ?? "start"],
+                          {...getCellProps(
+                            column.id,
+                            cn(
+                              LABEL_TEXT,
+                              sizes.cell,
+                              column.nowrap ? "whitespace-nowrap" : undefined,
+                              ALIGN_CLASSES[column.align ?? "start"],
+                            ),
+                            cn("z-20", STICKY_TINT, STICKY_ROW_FOCUS),
                           )}
                         >
                           {rowHref ? (
@@ -1146,12 +1306,42 @@ export function DataTable<Row>({
                         <td
                           data-slot="data-table-cell"
                           key={column.id}
-                          className={cn(
-                            sizes.cell,
-                            column.nowrap ? "whitespace-nowrap" : undefined,
-                            ALIGN_CLASSES[column.align ?? "start"],
+                          {...getCellProps(
+                            column.id,
+                            cn(
+                              sizes.cell,
+                              column.nowrap ? "whitespace-nowrap" : undefined,
+                              ALIGN_CLASSES[column.align ?? "start"],
+                            ),
+                            /* A press passes through to the row's link or button underneath. */
+                            cn(
+                              "z-20",
+                              STICKY_TINT,
+                              STICKY_ROW_FOCUS,
+                              isPressable && "pointer-events-none",
+                            ),
                           )}
                         >
+                          {column.id === pointerPressId &&
+                            (rowHref ? (
+                              <Link
+                                as={linkAs}
+                                href={rowHref(row)}
+                                aria-hidden="true"
+                                tabIndex={-1}
+                                className="after:absolute after:inset-0"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                aria-hidden="true"
+                                tabIndex={-1}
+                                /* Keeps focus off a button screen readers can't see. */
+                                onMouseDown={(event) => event.preventDefault()}
+                                onClick={() => onRowAction?.(row)}
+                                className="after:absolute after:inset-0"
+                              />
+                            ))}
                           {column.cell(row)}
                         </td>
                       ),
@@ -1159,7 +1349,11 @@ export function DataTable<Row>({
 
                     {rowActions && (
                       <td
-                        className={cn("relative z-10 w-0 text-end", sizes.cell)}
+                        {...getCellProps(
+                          ACTIONS_CELL,
+                          cn("relative z-10 w-0 text-end", sizes.cell),
+                          cn("z-20", STICKY_TINT, STICKY_ROW_FOCUS),
+                        )}
                       >
                         <div
                           /* The box holding a row's actions. */
@@ -1186,24 +1380,44 @@ export function DataTable<Row>({
                   className={cn(
                     "border-t border-border-strong",
                     footerFilled && "bg-bg-inset",
-                    borders === "all" &&
+                    variant === "bordered" &&
                       "[&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-border",
                   )}
                 >
-                  {selectable && <td className={cn(sizes.cell, "w-0")} />}
+                  {selectable && (
+                    <td
+                      {...getCellProps(
+                        SELECT_CELL,
+                        cn(sizes.cell, "w-0"),
+                        stickyFootClass,
+                      )}
+                    />
+                  )}
                   {columns.map((column) => (
                     <td
                       key={column.id}
-                      className={cn(
-                        "font-semibold whitespace-nowrap",
-                        sizes.cell,
-                        ALIGN_CLASSES[column.align ?? "start"],
+                      {...getCellProps(
+                        column.id,
+                        cn(
+                          "font-semibold whitespace-nowrap",
+                          sizes.cell,
+                          ALIGN_CLASSES[column.align ?? "start"],
+                        ),
+                        stickyFootClass,
                       )}
                     >
                       {column.footer?.(rows)}
                     </td>
                   ))}
-                  {rowActions && <td className={cn(sizes.cell, "w-12")} />}
+                  {rowActions && (
+                    <td
+                      {...getCellProps(
+                        ACTIONS_CELL,
+                        cn(sizes.cell, "w-12"),
+                        stickyFootClass,
+                      )}
+                    />
+                  )}
                 </tr>
               </tfoot>
             )}
@@ -1215,8 +1429,32 @@ export function DataTable<Row>({
   );
 }
 
-/** DataTableColumnsMenu's props. */
-export interface DataTableColumnsMenuProps {
+/* A control focused behind the frozen columns scrolls out from under them (2.4.11). */
+const keepClearOfStickyColumns = (region: HTMLElement, target: Element) => {
+  const cell = target.closest("td, th");
+  if (!cell || cell.hasAttribute("data-sticky")) return;
+  const leftSide = isRightToLeft(region) ? "end" : "start";
+  let left = -Infinity;
+  let right = Infinity;
+  for (const sticky of cell.parentElement?.querySelectorAll("[data-sticky]") ??
+    []) {
+    const box = sticky.getBoundingClientRect();
+    if (sticky.getAttribute("data-sticky") === leftSide) {
+      left = Math.max(left, box.right);
+    } else {
+      right = Math.min(right, box.left);
+    }
+  }
+  const box = target.getBoundingClientRect();
+  if (box.left < left) region.scrollLeft -= left - box.left;
+  else if (box.right > right) region.scrollLeft += box.right - right;
+};
+
+/** DataTableColumnsMenu's props. Every other Menu prop, `ref` included, passes through to the menu. */
+export interface DataTableColumnsMenuProps extends Omit<
+  MenuProps,
+  "trigger" | "items" | "label"
+> {
   /** The columns the reader can show or hide, each with its `id` and `header`. */
   columns: { id: string; header: ReactNode }[];
   /** The ids of the hidden columns. */
@@ -1239,9 +1477,11 @@ export function DataTableColumnsMenu({
   hiddenColumns,
   onHiddenColumnsChange,
   label = "Columns",
+  ...props
 }: DataTableColumnsMenuProps) {
   return (
     <Menu
+      {...props}
       label={label}
       trigger={
         <Button variant="outline" tone="neutral" size="sm">
@@ -1388,10 +1628,15 @@ export interface DataTableSkeletonColumn {
   width?: string;
   /** Aligns the column's bars, as in `DataColumn`. */
   align?: DataColumnAlign;
+  /** Moves the column to the side it's frozen at, as in `DataColumn`. */
+  sticky?: DataColumnSticky;
 }
 
-/** DataTableSkeleton's props. */
-export interface DataTableSkeletonProps {
+/** DataTableSkeleton's props. Every other `<div>` prop passes through to the outer box. */
+export interface DataTableSkeletonProps extends Omit<
+  ComponentProps<"div">,
+  "children"
+> {
   /** The columns, usually the same array the table gets. */
   columns: DataTableSkeletonColumn[];
   /** How many placeholder rows to draw. */
@@ -1414,21 +1659,24 @@ export interface DataTableSkeletonProps {
  * announce the loading yourself, such as with `aria-busy` on the area.
  */
 export function DataTableSkeleton({
-  columns,
+  columns: columnsProp,
   rows = 5,
   size = "md",
   rowActions = false,
   pageBar = true,
   className,
   ref,
+  ...props
 }: DataTableSkeletonProps) {
   const sizes = SIZES[size];
+  const columns = orderBySticky(columnsProp);
   const fixed = columns.some((column) => column.width);
 
   return (
     <div
       /* `DataTableSkeleton`'s outer box. */
       data-slot="data-table-skeleton"
+      {...props}
       ref={ref}
       aria-hidden="true"
       className={cn("w-full overflow-clip", className)}

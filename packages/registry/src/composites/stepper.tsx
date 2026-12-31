@@ -2,7 +2,15 @@ import { useId } from "react";
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  FOCUS_RING,
+  LABEL_TONE_CLASSES,
+  SOLID_TONE_CLASSES,
+  type BrandTone,
+  type Size,
+  TEXT_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
@@ -10,10 +18,8 @@ export type StepperSize = Size;
 export const STEPPER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
 export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
-/** The values of `tone`: the color of finished steps, the current step and the rules between them. */
-export const STEPPER_TONES = TONES;
-/** A value of `tone`: the color of the progress through the steps. */
-export type StepperTone = Tone;
+/** A value of `tone`: the color of the progress through the steps, `primary`, `secondary` or `neutral`. */
+export type StepperTone = BrandTone;
 /** The values of a step's `status`: what to say about a step beyond where it sits in the flow. */
 export const STEPPER_STEP_STATUSES = ["error", "optional"] as const;
 /** A value of a step's `status`: `error` for a step that needs fixing, `optional` for one the reader may skip. */
@@ -25,40 +31,19 @@ const TONE_CLASSES: Record<
   { done: string; current: string; rule: string }
 > = {
   primary: {
-    done: "bg-accent text-on-accent",
+    done: SOLID_TONE_CLASSES.primary,
     current: "border-accent text-accent-text",
     rule: "bg-accent",
   },
   secondary: {
-    done: "bg-secondary text-on-secondary",
+    done: SOLID_TONE_CLASSES.secondary,
     current: "border-secondary text-secondary-text",
     rule: "bg-secondary",
   },
   neutral: {
-    done: "bg-neutral-tone text-on-neutral",
+    done: SOLID_TONE_CLASSES.neutral,
     current: "border-neutral-tone text-text",
     rule: "bg-neutral-tone",
-  },
-  success: {
-    done: "bg-success text-on-success",
-    current: "border-success text-success-text",
-    rule: "bg-success",
-  },
-  /* The yellow can't reach 3:1 as a ring or rule, so warning draws with its text color. */
-  warning: {
-    done: "bg-warning text-on-warning",
-    current: "border-warning-text text-warning-text",
-    rule: "bg-warning-text",
-  },
-  danger: {
-    done: "bg-danger text-on-danger",
-    current: "border-danger text-danger-text",
-    rule: "bg-danger",
-  },
-  info: {
-    done: "bg-info text-on-info",
-    current: "border-info text-info-text",
-    rule: "bg-info",
   },
 };
 
@@ -103,8 +88,8 @@ const SIZES: Record<
   xs: {
     marker: "size-5",
     markerText: "text-2xs",
-    label: "text-xs",
-    description: "text-xs",
+    label: TEXT_CLASSES.xs,
+    description: TEXT_SUPPORTING_CLASSES.xs,
     gap: "gap-1.5",
     gapWide: "@md:gap-2",
     railTopWide: "@md:top-2.5",
@@ -117,8 +102,8 @@ const SIZES: Record<
   sm: {
     marker: "size-6",
     markerText: "text-xs",
-    label: "text-sm",
-    description: "text-xs",
+    label: TEXT_CLASSES.sm,
+    description: TEXT_SUPPORTING_CLASSES.sm,
     gap: "gap-2",
     gapWide: "@md:gap-2.5",
     railTopWide: "@md:top-3",
@@ -131,8 +116,8 @@ const SIZES: Record<
   md: {
     marker: "size-8",
     markerText: "text-sm",
-    label: "text-sm",
-    description: "text-sm",
+    label: TEXT_CLASSES.md,
+    description: TEXT_SUPPORTING_CLASSES.md,
     gap: "gap-2.5",
     gapWide: "@md:gap-3",
     railTopWide: "@md:top-4",
@@ -145,8 +130,8 @@ const SIZES: Record<
   lg: {
     marker: "size-9",
     markerText: "text-sm",
-    label: "text-base",
-    description: "text-sm",
+    label: TEXT_CLASSES.lg,
+    description: TEXT_SUPPORTING_CLASSES.lg,
     gap: "gap-3",
     gapWide: "@md:gap-3.5",
     railTopWide: "@md:top-4.5",
@@ -159,8 +144,8 @@ const SIZES: Record<
   xl: {
     marker: "size-10",
     markerText: "text-base",
-    label: "text-base",
-    description: "text-base",
+    label: TEXT_CLASSES.xl,
+    description: TEXT_SUPPORTING_CLASSES.xl,
     gap: "gap-3",
     gapWide: "@md:gap-4",
     railTopWide: "@md:top-5",
@@ -173,8 +158,8 @@ const SIZES: Record<
   "2xl": {
     marker: "size-12",
     markerText: "text-lg",
-    label: "text-lg",
-    description: "text-base",
+    label: TEXT_CLASSES["2xl"],
+    description: TEXT_SUPPORTING_CLASSES["2xl"],
     gap: "gap-3.5",
     gapWide: "@md:gap-5",
     railTopWide: "@md:top-6",
@@ -187,8 +172,8 @@ const SIZES: Record<
   "3xl": {
     marker: "size-14",
     markerText: "text-xl",
-    label: "text-xl",
-    description: "text-lg",
+    label: TEXT_CLASSES["3xl"],
+    description: TEXT_SUPPORTING_CLASSES["3xl"],
     gap: "gap-4",
     gapWide: "@md:gap-6",
     railTopWide: "@md:top-7",
@@ -255,7 +240,8 @@ export interface StepperBaseProps extends Omit<
    */
   labels?: Partial<StepperLabels>;
   /**
-   * The color of finished steps, the current step and the rules between them.
+   * The color of finished steps, the current step and the rules between them. For a color
+   * of your own, set `--accent`, `--on-accent` and `--accent-text` in `className`.
    * @default "primary"
    */
   tone?: StepperTone;
@@ -354,13 +340,13 @@ export function Stepper({
               sizes.marker,
               sizes.markerText,
               isError
-                ? "border-2 border-danger bg-danger-soft text-danger-text"
+                ? cn("border-2 border-danger", LABEL_TONE_CLASSES.soft.danger)
                 : complete
                   ? tones.done
                   : isCurrent
                     ? cn("border-2 bg-bg", tones.current)
                     : "border border-border bg-bg-subtle text-muted",
-              step.disabled && "opacity-60",
+              step.disabled && "opacity-50",
             )}
           >
             {isError ? "!" : complete ? CHECK : index + 1}

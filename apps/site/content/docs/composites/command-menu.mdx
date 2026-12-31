@@ -20,12 +20,7 @@ export default function Palette() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open the command menu</Button>
-      <CommandMenu
-        open={open}
-        onOpenChange={setOpen}
-        items={COMMANDS}
-        shortcut="k"
-      />
+      <CommandMenu open={open} onOpenChange={setOpen} items={COMMANDS} />
     </>
   );
 }
@@ -51,7 +46,6 @@ const [open, setOpen] = useState(false);
 <CommandMenu
   open={open}
   onOpenChange={setOpen}
-  shortcut="k"
   items={[
     {
       value: "new-pattern",
@@ -63,7 +57,7 @@ const [open, setOpen] = useState(false);
 />;
 ```
 
-CommandMenu opens in a [Modal](/docs/composites/modal) with focus in its search field. Typing narrows the commands, the arrows move through them, and <kbd>Enter</kbd> runs the active one and closes the menu. `shortcut` opens it from anywhere on the page with <kbd>Cmd</kbd> on a Mac or <kbd>Ctrl</kbd> elsewhere, and pressing it again closes it.
+CommandMenu opens in a [Modal](/docs/composites/modal) with focus in its search field. Typing narrows the commands, the arrows move through them, and <kbd>Enter</kbd> runs the active one and closes the menu.
 
 ## When to use it
 
@@ -73,6 +67,35 @@ Use CommandMenu to give keyboard users a fast way to any action or page in an ap
 - **[Combobox](/docs/composites/combobox)** chooses a value for a form field by typing.
 
 ## Examples
+
+### Open it with a shortcut
+
+`shortcut` takes a key that opens the menu from anywhere on the page, with <kbd>Cmd</kbd> on a Mac or <kbd>Ctrl</kbd> elsewhere. Pressing it again closes the menu:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function WithShortcut() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        shortcut="k"
+        items={[
+          { value: "new-pattern", label: "New pattern" },
+          { value: "orders", label: "Go to orders" },
+        ]}
+      />
+    </>
+  );
+}
+```
 
 ### Group the commands
 

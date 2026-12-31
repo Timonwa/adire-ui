@@ -1,15 +1,19 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import {
+  INNER_RADIUS_CLASSES,
+  RADIUS_CLASSES,
   FOCUS_RING_PEER,
   type Radius,
   type Size,
-  type Tone,
+  FIELD_LABEL,
+  ICON_SIZE_CLASSES,
+  FIELD_LABEL_CLASSES,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected option's text. */
-export type SegmentedControlTone = Tone;
 /** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
 /** A value of `radius`: the corners of the track, from `none` to `full`. */
@@ -23,83 +27,52 @@ export const SEGMENTED_CONTROL_ORIENTATIONS = [
 export type SegmentedControlOrientation =
   (typeof SEGMENTED_CONTROL_ORIENTATIONS)[number];
 
-/* Local: peer-checked: variants again. The selected segment sits raised on the track,
-   and the tone colors its text. */
-const TONES: Record<SegmentedControlTone, string> = {
-  primary: "peer-checked:text-accent-text",
-  secondary: "peer-checked:text-secondary-text",
-  neutral: "peer-checked:text-heading",
-  success: "peer-checked:text-success-text",
-  warning: "peer-checked:text-warning-text",
-  danger: "peer-checked:text-danger-text",
-  info: "peer-checked:text-info-text",
-};
-
 const SIZES: Record<
   SegmentedControlSize,
   { segment: string; icon: string; legend: string; pad: string }
 > = {
   xs: {
     segment: "h-6 px-2 text-xs",
-    icon: "[&_svg]:size-3",
-    legend: "text-xs",
+    icon: ICON_SIZE_CLASSES.xs,
+    legend: FIELD_LABEL_CLASSES.xs,
     pad: "p-1",
   },
   sm: {
     segment: "h-7 px-2.5 text-xs",
-    icon: "[&_svg]:size-3.5",
-    legend: "text-xs",
+    icon: ICON_SIZE_CLASSES.sm,
+    legend: FIELD_LABEL_CLASSES.sm,
     pad: "p-1",
   },
   md: {
     segment: "h-9 px-3 text-sm",
-    icon: "[&_svg]:size-4",
-    legend: "text-sm",
+    icon: ICON_SIZE_CLASSES.md,
+    legend: FIELD_LABEL_CLASSES.md,
     pad: "p-1",
   },
   lg: {
     segment: "h-10 px-3.5 text-sm",
-    icon: "[&_svg]:size-4",
-    legend: "text-sm",
+    icon: ICON_SIZE_CLASSES.lg,
+    legend: FIELD_LABEL_CLASSES.lg,
     pad: "p-1",
   },
   xl: {
     segment: "h-11 px-4 text-base",
-    icon: "[&_svg]:size-5",
-    legend: "text-base",
+    icon: ICON_SIZE_CLASSES.xl,
+    legend: FIELD_LABEL_CLASSES.xl,
     pad: "p-1",
   },
   "2xl": {
     segment: "h-13 px-5 text-lg",
-    icon: "[&_svg]:size-6",
-    legend: "text-lg",
+    icon: ICON_SIZE_CLASSES["2xl"],
+    legend: FIELD_LABEL_CLASSES["2xl"],
     pad: "p-1.5",
   },
   "3xl": {
     segment: "h-15 px-6 text-xl",
-    icon: "[&_svg]:size-7",
-    legend: "text-xl",
+    icon: ICON_SIZE_CLASSES["3xl"],
+    legend: FIELD_LABEL_CLASSES["3xl"],
     pad: "p-1.5",
   },
-};
-
-/* Segment sits one step tighter so its corners follow the track's. */
-/* Radius pairs: the outer track, and the segment inside it one step tighter so the
-   two curves nest. Edit here rather than in scales — the shared radii set the track's
-   value, this sets the relationship. */
-const TRACK_RADII: Record<
-  SegmentedControlRadius,
-  { track: string; segment: string }
-> = {
-  none: { track: "rounded-none", segment: "rounded-none" },
-  xs: { track: "rounded-xs", segment: "rounded-xs" },
-  sm: { track: "rounded-sm", segment: "rounded-xs" },
-  md: { track: "rounded-md", segment: "rounded-sm" },
-  lg: { track: "rounded-lg", segment: "rounded-md" },
-  xl: { track: "rounded-xl", segment: "rounded-lg" },
-  "2xl": { track: "rounded-2xl", segment: "rounded-xl" },
-  "3xl": { track: "rounded-3xl", segment: "rounded-2xl" },
-  full: { track: "rounded-full", segment: "rounded-full" },
 };
 
 /** One option in `options`. */
@@ -136,14 +109,15 @@ export interface SegmentedControlProps extends Omit<
    * @default A name generated for this control
    */
   name?: string;
-  /** The option chosen at first, when you don't keep the value yourself. It works with no JavaScript. */
+  /**
+   * The option chosen at first, when you don't keep the value yourself. It works with no JavaScript.
+   * @default The first option that isn't disabled
+   */
   defaultValue?: string;
   /** The chosen option's value, when you keep it yourself. Pair it with `onValueChange`. */
   value?: string;
   /** Called with the option's `value` when the reader chooses one. */
   onValueChange?: (value: string) => void;
-  /** The color of the selected option's text. */
-  tone?: SegmentedControlTone;
   /** Sets each option's height, padding, text size and icon size together. */
   size?: SegmentedControlSize;
   /** Sets the track's corners. The selected option's corners sit one step tighter, so the two curves nest. */
@@ -175,7 +149,6 @@ export function SegmentedControl({
   defaultValue,
   value,
   onValueChange,
-  tone = "primary",
   size = "md",
   radius = "md",
   fullWidth = false,
@@ -190,8 +163,10 @@ export function SegmentedControl({
   const name = nameProp ?? baseId;
   const vertical = orientation === "vertical";
   const sizes = SIZES[size];
-  const radii = TRACK_RADII[radius];
   const controlled = value !== undefined;
+  /* One view is always showing, so one option is always chosen. */
+  const initialValue =
+    defaultValue ?? options.find((option) => !option.disabled)?.value;
 
   return (
     <fieldset
@@ -212,11 +187,7 @@ export function SegmentedControl({
       <legend
         /* The `<legend>` that names the group. */
         data-slot="segmented-control-label"
-        className={cn(
-          hideLabel
-            ? "sr-only"
-            : cn("mb-1.5 font-medium text-text", sizes.legend),
-        )}
+        className={cn(hideLabel ? "sr-only" : cn(FIELD_LABEL, sizes.legend))}
       >
         {label}
       </legend>
@@ -231,16 +202,16 @@ export function SegmentedControl({
 					   layout bug. */
           "max-w-full overflow-x-auto scrollbar-none",
           fullWidth && cn("flex w-full", vertical && "flex-col"),
-          radii.track,
+          RADIUS_CLASSES[radius],
           sizes.pad,
-          disabled && "cursor-not-allowed opacity-70",
+          disabled && CHOICE_DISABLED,
         )}
       >
         {options.map((option, index) => {
           /* From the index, not the value: a value with a space would make an invalid id. */
           const id = `${baseId}-${index}`;
           const checked = controlled ? value === option.value : undefined;
-          const isChosen = (controlled ? value : defaultValue) === option.value;
+          const isChosen = (controlled ? value : initialValue) === option.value;
           /* Read-only with no handler, so it stays server-safe: only the chosen radio stays
              enabled, focusable and submitted; the others can't be picked. */
           const isLocked = readOnly && !isChosen;
@@ -272,7 +243,7 @@ export function SegmentedControl({
                 {...(controlled
                   ? { checked, onChange: () => onValueChange?.(option.value) }
                   : {
-                      defaultChecked: defaultValue === option.value,
+                      defaultChecked: initialValue === option.value,
                       onChange: onValueChange
                         ? () => onValueChange(option.value)
                         : undefined,
@@ -289,28 +260,29 @@ export function SegmentedControl({
                     : undefined
                 }
                 className={cn(
-                  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-nav-item",
+                  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium",
                   "transition-colors duration-fast",
                   /* Unselected only: hovering the selected segment would imply it
 									   can be activated again. */
-                  "peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
-                  "peer-checked:bg-surface-raised peer-checked:shadow-1",
+                  GHOST_ITEM_CLASSES.peer,
+                  "peer-checked:bg-surface-raised peer-checked:text-accent-text peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
                   FOCUS_RING_PEER,
-                  /* forced-colors drops the tone; borrow the system selection. Without
+                  /* forced-colors drops the color; borrow the system selection. Without
                      forced-color-adjust: none the browser paints a Canvas backplate
                      behind the HighlightText words, and they vanish; the ring then needs
                      a system color of its own. */
                   "peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText] peer-checked:forced-colors:forced-color-adjust-none forced-colors:peer-focus-visible:outline-[CanvasText]",
                   isLocked
                     ? "cursor-default"
-                    : "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+                    : "peer-disabled:cursor-not-allowed",
+                  /* With the whole control off, its track fades instead. */
+                  !isLocked && !disabled && "peer-disabled:opacity-50",
                   !disabled &&
                     !option.disabled &&
                     !readOnly &&
                     "cursor-pointer",
-                  TONES[tone],
-                  radii.segment,
+                  INNER_RADIUS_CLASSES[radius],
                   sizes.segment,
                   sizes.icon,
                 )}

@@ -43,10 +43,13 @@ export default defineConfig({
 		   story file is the test, so counting it would report its own execution. */
     coverage: {
       provider: "v8",
+      /* The registry sits outside this folder, and without this nothing is measured. */
+      allowExternal: true,
       include: [`${registry("src")}/**/*.{ts,tsx}`],
       exclude: [
         `${registry("src")}/**/*.stories.tsx`,
         `${registry("src")}/**/*.test.ts`,
+        `${registry("src")}/**/*.d.ts`,
         `${registry("src")}/css/**`,
       ],
       reporter: ["text", "html"],
@@ -87,6 +90,7 @@ export default defineConfig({
             "@/lib/utils/scales": registry("src/lib/scales.ts"),
             "@/lib/utils/number": registry("src/lib/number.ts"),
             "@/lib/utils/refs": registry("src/lib/refs.ts"),
+            "@/lib/utils/button-classes": registry("src/lib/button-classes.ts"),
             "@/lib/utils/dom": registry("src/lib/dom.ts"),
             "@/lib/utils/state": registry("src/lib/state.ts"),
             "@/lib/utils/focus": registry("src/lib/focus.ts"),
@@ -111,6 +115,7 @@ export default defineConfig({
             "@/lib/utils/scales": registry("src/lib/scales.ts"),
             "@/lib/utils/number": registry("src/lib/number.ts"),
             "@/lib/utils/refs": registry("src/lib/refs.ts"),
+            "@/lib/utils/button-classes": registry("src/lib/button-classes.ts"),
             "@/lib/utils/dom": registry("src/lib/dom.ts"),
             "@/lib/utils/state": registry("src/lib/state.ts"),
             "@/lib/utils/focus": registry("src/lib/focus.ts"),

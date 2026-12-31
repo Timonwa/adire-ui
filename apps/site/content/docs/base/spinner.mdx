@@ -7,7 +7,7 @@ description: "Shows that something is loading as a spinning ring, pulsing dots o
 import { Spinner } from "@/ui/base/spinner";
 
 export default function Loading() {
-  return <Spinner tone="primary" label="Loading swatches…" showLabel />;
+  return <Spinner label="Loading swatches…" />;
 }
 ```
 
@@ -27,7 +27,7 @@ Render it while something loads, with a `label` that says what's loading:
 
 ```tsx
 {
-  isLoading && <Spinner label="Loading swatches…" showLabel />;
+  isLoading && <Spinner label="Loading swatches…" />;
 }
 ```
 
@@ -154,12 +154,7 @@ export default function Tones() {
     <div className="flex flex-wrap items-center gap-3">
       <Spinner tone="auto" />
       <Spinner tone="primary" />
-      <Spinner tone="secondary" />
       <Spinner tone="neutral" />
-      <Spinner tone="success" />
-      <Spinner tone="warning" />
-      <Spinner tone="danger" />
-      <Spinner tone="info" />
     </div>
   );
 }

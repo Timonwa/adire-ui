@@ -7,15 +7,7 @@ description: "A link to another page in your app or to another site, styled as u
 import { Link } from "@/ui/base/link";
 
 export default function PricingLink() {
-  return (
-    <p>
-      Indigo cloth is sold by the length. See the{" "}
-      <Link href="#" variant="underline">
-        price list
-      </Link>{" "}
-      for each pattern.
-    </p>
-  );
+  return <Link href="#">See the price list</Link>;
 }
 ```
 
@@ -34,9 +26,7 @@ import { Link } from "@/ui/base/link";
 Pass the address as `href` and the link text as `children`:
 
 ```tsx
-<Link href="/patterns" variant="underline">
-  See the patterns
-</Link>
+<Link href="/patterns">See the patterns</Link>
 ```
 
 Link renders your router's link, and moving between pages doesn't reload the app. You set the router once for your whole app with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows. Until you do, Link renders a plain `<a>`.
@@ -67,10 +57,10 @@ export default function Variants() {
   return (
     <div className="flex gap-6">
       <Link href="#" variant="underline">
-        Primary
+        Underline
       </Link>
       <Link href="#" variant="plain">
-        None
+        Plain
       </Link>
     </div>
   );

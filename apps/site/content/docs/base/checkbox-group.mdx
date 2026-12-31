@@ -13,9 +13,7 @@ const DYES = [
 ];
 
 export default function ChooseDyes() {
-  return (
-    <CheckboxGroup label="Dyes" options={DYES} defaultValue={["indigo"]} />
-  );
+  return <CheckboxGroup label="Dyes" options={DYES} />;
 }
 ```
 
@@ -31,18 +29,13 @@ Import CheckboxGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/ad
 import { CheckboxGroup } from "@/ui/base/checkbox-group";
 ```
 
-Pass the question as `label` and the checkboxes as `options`, each with a `value` and a `label`. Read the ticked values from `onValueChange`:
+Pass the question as `label` and the checkboxes as `options`, each with a `value` and a `label`:
 
 ```tsx
-<CheckboxGroup
-  label="Dyes"
-  options={dyes}
-  defaultValue={["indigo"]}
-  onValueChange={(ticked) => saveDyes(ticked)}
-/>
+<CheckboxGroup label="Dyes" options={dyes} />
 ```
 
-CheckboxGroup renders a `<fieldset>` with `label` as its `<legend>`, and a [Checkbox](/docs/base/checkbox) for each option. `onValueChange` reports the whole list each time, in the options' order. To keep the list in your own state, pass `value` with `onValueChange`.
+CheckboxGroup renders a `<fieldset>` with `label` as its `<legend>`, and a [Checkbox](/docs/base/checkbox) for each option. `defaultValue` lists the values ticked at first, none unless you set it. `onValueChange` reports the whole list of ticked values each time, in the options' order. To keep the list in your own state, pass `value` with `onValueChange`.
 
 ## When to use it
 

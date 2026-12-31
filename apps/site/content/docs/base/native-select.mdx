@@ -11,7 +11,6 @@ export default function WorkshopCity() {
     <div className="w-full max-w-sm">
       <NativeSelect
         label="Workshop city"
-        placeholder="Choose a city…"
         options={[
           { value: "abeokuta", label: "Abeokuta" },
           { value: "ibadan", label: "Ibadan" },
@@ -40,7 +39,6 @@ Pass the text above the field as `label`, and the options as `options`, each wit
 ```tsx
 <NativeSelect
   label="Workshop city"
-  name="city"
   options={[
     { value: "abeokuta", label: "Abeokuta" },
     { value: "ibadan", label: "Ibadan" },
@@ -48,7 +46,7 @@ Pass the text above the field as `label`, and the options as `options`, each wit
 />
 ```
 
-NativeSelect renders a native `<select>` with a `<label>` tied to it, and the form submits the chosen `value` under `name` with no extra code. `ref` and every `<select>` attribute you pass reach the `<select>`. The open list is the browser's, which on a phone is the system's own picker.
+NativeSelect renders a native `<select>` with a `<label>` tied to it. `ref` and every `<select>` attribute you pass reach the `<select>`. With a `name`, the form submits the chosen `value` with no extra code. The open list is the browser's, which on a phone is the system's own picker.
 
 You can also pass `<option>` and `<optgroup>` elements as `children`, in place of `options` or after them.
 
@@ -106,15 +104,15 @@ export default function GroupOptions() {
           {
             label: "Dyers",
             options: [
-              { value: "ada", label: "Ada Lovelace" },
-              { value: "grace", label: "Grace Hopper" },
+              { value: "adeola", label: "Adeola Lawal" },
+              { value: "gbemi", label: "Gbemi Haruna" },
             ],
           },
           {
             label: "Pattern makers",
             options: [
-              { value: "katherine", label: "Katherine Johnson" },
-              { value: "mary", label: "Mary Jackson" },
+              { value: "kemi", label: "Kemi Jimoh" },
+              { value: "musa", label: "Musa Jibril" },
             ],
           },
         ]}

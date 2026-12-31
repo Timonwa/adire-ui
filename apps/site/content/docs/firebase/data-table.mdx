@@ -21,8 +21,6 @@ export default function PatternTable() {
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      pageSize={PAGE_SIZE}
-      range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={(index + 1) * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
@@ -279,7 +277,7 @@ export default function PageControls() {
       rows={rows}
       rowKey={(pattern) => pattern.id}
       pageSize={PAGE_SIZE}
-      paginationVariant="edges"
+      showPaginationEdges
       range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}
@@ -636,9 +634,9 @@ export default function RightToLeft() {
 }
 
 const englishRows: Row[] = [
-  { id: "1", name: "Moon and stars", dyer: "Ada Lovelace", price: 24000 },
-  { id: "2", name: "Stitched waves", dyer: "Grace Hopper", price: 18500 },
-  { id: "3", name: "Folded squares", dyer: "Katherine Johnson", price: 12000 },
+  { id: "1", name: "Moon and stars", dyer: "Adeola Lawal", price: 24000 },
+  { id: "2", name: "Stitched waves", dyer: "Gbemi Haruna", price: 18500 },
+  { id: "3", name: "Folded squares", dyer: "Kemi Jimoh", price: 12000 },
 ];
 
 const englishColumns: DataColumn<Row>[] = [

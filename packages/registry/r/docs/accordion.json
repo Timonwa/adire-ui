@@ -61,30 +61,13 @@
           "name": "variant",
           "type": "AccordionVariant",
           "values": [
-            "solid",
-            "surface",
-            "soft",
-            "outline"
+            "plain",
+            "outline",
+            "separated"
           ],
           "required": false,
-          "default": "\"soft\"",
-          "description": "How the panel is painted: `solid` fills it, `soft` tints it and `outline` draws its border."
-        },
-        {
-          "name": "tone",
-          "type": "AccordionTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color family of the panel and its title."
+          "default": "\"separated\"",
+          "description": "How the panels are set apart: `plain` draws a line between them, `outline` adds one border around them all, and `separated` tints each one with a gap between."
         },
         {
           "name": "size",
@@ -118,7 +101,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The corners of the panel."
+          "description": "The corners of each `separated` panel, or of the border around an `outline` accordion. `plain` has none."
         }
       ],
       "passesThrough": [
@@ -160,30 +143,13 @@
           "name": "variant",
           "type": "AccordionVariant",
           "values": [
-            "solid",
-            "surface",
-            "soft",
-            "outline"
+            "plain",
+            "outline",
+            "separated"
           ],
           "required": false,
-          "default": "\"soft\"",
-          "description": "How each panel is painted: `solid` fills it, `soft` tints it, `outline` draws its border and `surface` does both"
-        },
-        {
-          "name": "tone",
-          "type": "AccordionTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color family of each panel and its title"
+          "default": "\"separated\"",
+          "description": "How the panels are set apart: a line between them, one border around them all, or a tint on each"
         },
         {
           "name": "size",
@@ -225,7 +191,7 @@
       ]
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({\n  variant,\n  tone,\n  size,\n  radius,\n  headingLevel,\n}: AccordionProps) => ({\n  variant,\n  tone,\n  size,\n  radius,\n  headingLevel,\n});",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({\n  variant,\n  size,\n  radius,\n  headingLevel,\n});",
   "stories": [
     {
       "name": "Default",
@@ -234,10 +200,40 @@
       "code": "<Accordion items={ITEMS} />"
     },
     {
-      "name": "HeadingSemantics",
+      "name": "Variants",
       "kind": "example",
-      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list.",
-      "code": "<Accordion items={ITEMS} headingLevel={4} />"
+      "description": "Each look: lines between the panels, one border around them all, or each panel on its own.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {ACCORDION_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Accordion items={ITEMS} variant={variant} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the title, its padding and the panel together.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <AccordionItem {...axes(args)} key={size} size={size} title={size}>\n          Content at the {size} step.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of each panel, from square to round.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={radius}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "One panel open on arrival, for the answer most readers came for.",
+      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 }))}\n/>"
+    },
+    {
+      "name": "WithYourOwnMarkup",
+      "kind": "example",
+      "description": "Panels put together by hand, for one that holds more than text.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <List size=\"sm\">\n          <ListItem>Card</ListItem>\n          <ListItem>Bank transfer</ListItem>\n          <ListItem>Cash at the market</ListItem>\n        </List>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Delivery\">\n        Cloth ships from Abeokuta within three days.\n      </AccordionItem>\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithYourOwnIcon",
+      "kind": "example",
+      "description": "Your own icon in place of the arrow. It still turns over while the panel is open.",
+      "code": "<Accordion\n  items={ITEMS}\n  chevron={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M12 5v14M5 12h14\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "Exclusive",
@@ -246,70 +242,54 @@
       "code": "<Accordion items={ITEMS} exclusive />"
     },
     {
-      "name": "DefaultOpen",
-      "kind": "example",
-      "description": "One panel open on arrival, for the answer most readers came for.",
-      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 }))}\n/>"
-    },
-    {
-      "name": "VariantsAndTones",
-      "kind": "example",
-      "description": "The full variant × tone matrix, every panel open so the surfaces are comparable.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = {\n    items: ITEMS,\n    variant: \"soft\",\n    tone: \"primary\",\n    size: \"md\",\n    radius: \"lg\",\n    headingLevel: 3,\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {ACCORDION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <AccordionItem\n              {...axes(args)}\n              key={tone}\n              variant={variant}\n              tone={tone}\n              defaultOpen\n              title={`${variant} · ${tone}`}\n            >\n              Panel content in the {tone} tone.\n            </AccordionItem>\n          ))}\n        </div>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Trigger padding and text together; the panel follows the trigger.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = {\n    items: ITEMS,\n    variant: \"soft\",\n    tone: \"primary\",\n    size: \"md\",\n    radius: \"lg\",\n    headingLevel: 3,\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <AccordionItem\n          {...axes(args)}\n          key={size}\n          size={size}\n          title={`Size ${size}`}\n        >\n          Content at the {size} step.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "Rounding of the whole item, trigger and panel as one box.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = {\n    items: ITEMS,\n    variant: \"soft\",\n    tone: \"primary\",\n    size: \"md\",\n    radius: \"lg\",\n    headingLevel: 3,\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={`Radius ${radius}`}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "ManualComposition",
-      "kind": "example",
-      "description": "Compose by hand when a panel needs its own markup rather than a content string.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = {\n    items: ITEMS,\n    variant: \"soft\",\n    tone: \"primary\",\n    size: \"md\",\n    radius: \"lg\",\n    headingLevel: 3,\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <ul style={{ margin: 0, paddingInlineStart: \"1.25rem\" }}>\n          <li>Card</li>\n          <li>Bank transfer</li>\n          <li>Apple Pay</li>\n        </ul>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Invoices\" tone=\"neutral\">\n        Every component ships with its own story.\n      </AccordionItem>\n    </div>\n  );\n}"
-    },
-    {
-      "name": "DisabledPanel",
+      "name": "WithADisabledPanel",
       "kind": "example",
       "description": "A disabled panel stays in place, dimmed, and can't be opened.",
       "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, disabled: index === 1 }))}\n/>"
     },
     {
-      "name": "CustomChevron",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Your own icon in place of the chevron; it still turns over while the panel is open.",
-      "code": "<Accordion\n  items={ITEMS}\n  chevron={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M12 5v14M5 12h14\" />\n    </svg>\n  }\n/>"
+      "description": "`className` on the component reaches every panel inside it, here for a gradient title over a matching tint. An AccordionItem takes its own.",
+      "code": "<Accordion\n  items={ITEMS}\n  className=\"max-w-lg **:data-[slot=accordion-item]:bg-linear-to-r **:data-[slot=accordion-item]:from-violet-500/20 **:data-[slot=accordion-item]:to-fuchsia-500/20 **:data-[slot=accordion-trigger]:bg-linear-to-r **:data-[slot=accordion-trigger]:from-violet-700 **:data-[slot=accordion-trigger]:to-fuchsia-700 **:data-[slot=accordion-trigger]:text-white **:data-[slot=accordion-trigger]:hover:text-white\"\n/>"
     },
     {
-      "name": "Controlled",
-      "kind": "example",
-      "description": "A panel whose open state lives in your component, reported through `onOpenChange`.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = {\n    items: ITEMS,\n    variant: \"soft\",\n    tone: \"primary\",\n    size: \"md\",\n    radius: \"lg\",\n    headingLevel: 3,\n  };\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <button type=\"button\" onClick={() => setOpen(!open)}>\n        {open ? \"Hide the washing notes\" : \"Show the washing notes\"}\n      </button>\n      <AccordionItem\n        {...axes(args)}\n        title=\"How do I wash it?\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        Wash it by hand in cold water.\n      </AccordionItem>\n    </div>\n  );\n}"
-    },
-    {
-      "name": "KeyboardFocus",
+      "name": "NamesEachPanelWithAHeading",
       "kind": "behavior",
-      "description": "Tab reaches each title in order with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list."
     },
     {
-      "name": "ExclusiveAccordionsStayApart",
+      "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
-      "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
+      "description": "The app keeps one panel open or closed, with `open` and `onOpenChange`."
     },
     {
-      "name": "OpenStateIsReported",
+      "name": "ActionsReportOpening",
       "kind": "behavior",
       "description": "`onOpenChange` reports each open and close, and `open` from outside opens the panel."
     },
     {
-      "name": "DisabledPanelStaysShut",
+      "name": "ActionsExclusiveAccordionsStayApart",
+      "kind": "behavior",
+      "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
+    },
+    {
+      "name": "ActionsPressOpensAndCloses",
+      "kind": "behavior",
+      "description": "Pressing a panel's title opens it, and pressing it again closes it."
+    },
+    {
+      "name": "ActionsOpeningOneClosesTheOther",
+      "kind": "behavior",
+      "description": "With `exclusive`, opening a second panel closes the first."
+    },
+    {
+      "name": "KeyboardReachesEachTitle",
+      "kind": "behavior",
+      "description": "Tab reaches each title in order with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. ActionsPressOpensAndCloses covers the same toggle by a press."
+    },
+    {
+      "name": "StatesDisabledPanelStaysShut",
       "kind": "behavior",
       "description": "A disabled panel ignores a press and leaves the Tab order; its neighbors still open."
     },

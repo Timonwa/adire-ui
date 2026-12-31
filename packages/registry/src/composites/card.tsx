@@ -16,20 +16,15 @@ import {
   type Elevation,
   type Radius,
   type Size,
-  type Tone,
+  FORCED_COLORS_EDGE,
+  HEADING_RESET,
 } from "@/lib/utils/scales";
 
 export { ELEVATION_STEPS };
 
 /** The values of `variant`: how the card is painted. */
-export const CARD_VARIANTS = [
-  "solid",
-  "soft",
-  "outline",
-  "raised",
-  "ghost",
-] as const;
-/** A value of `variant`: a fill, a tint, an outline, `raised` (an opaque surface with a border) or `ghost` (no surface at all). */
+export const CARD_VARIANTS = ["outline", "raised"] as const;
+/** A value of `variant`: `outline` or `raised`. */
 export type CardVariant = (typeof CARD_VARIANTS)[number];
 
 /** The values of `orientation`: whether the card's parts stack or sit side by side. */
@@ -37,18 +32,14 @@ export const CARD_ORIENTATIONS = ["vertical", "horizontal"] as const;
 /** A value of `orientation`: `vertical` stacks the parts; `horizontal` puts a `CardImage` beside the rest. */
 export type CardOrientation = (typeof CARD_ORIENTATIONS)[number];
 
-/* raised and ghost take no tone: raised is the theme's opaque raised surface, for a
-   translucent theme where every tinted card shows the page through it; ghost is bare. */
-const PLAIN_VARIANTS: Record<"raised" | "ghost", string> = {
-  raised: "border border-card-border bg-surface-raised text-text",
-  ghost: "text-text",
+const VARIANTS: Record<CardVariant, string> = {
+  outline: SURFACE_TONE_CLASSES.outline.neutral,
+  raised: cn(SURFACE_TONE_CLASSES.outline.neutral, ELEVATION_CLASSES[3]),
 };
-/** A value of `tone`: the color family, such as `neutral` or `primary`. */
-export type CardTone = Tone;
 /** A value of `size`: the card's padding, from `xs` to `3xl`. */
 export type CardSize = Size;
-/** A value of `radius`: the corners, from `none` to `full`. */
-export type CardRadius = Radius;
+/** A value of `radius`: the corners, from `none` to `3xl`. There's no `full`, whose curve would cut into the card's text. */
+export type CardRadius = Exclude<Radius, "full">;
 /** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
 export type CardElevation = Elevation;
 
@@ -67,15 +58,13 @@ const SIZES: Record<CardSize, string> = {
 
 /** The props that set a card's look, whether it renders a link or another element. */
 export interface CardAxes {
-  /** How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border on your theme's surface, `raised` is an opaque raised surface and `ghost` has none. */
+  /** How the card is painted: `outline` draws a border around your theme's card surface, and `raised` adds a shadow to it. */
   variant?: CardVariant;
-  /** The color family. With `soft`, `neutral` is your theme's card surface, read from its card tokens. `raised` and `ghost` take no tone. */
-  tone?: CardTone;
   /** Sets the padding, which `CardImage` and a divided `CardFooter` reach past to the card's edge. */
   size?: CardSize;
   /** The corners. Content that reaches the edge, such as a `CardImage`, is clipped to them. */
   radius?: CardRadius;
-  /** Adds a shadow from your theme's ramp. The `soft` `neutral` card has a shadow of its own, so it needs none. */
+  /** Adds a shadow from your theme's ramp. The `raised` card has a shadow of its own, which this replaces. */
   elevation?: CardElevation;
 }
 
@@ -119,8 +108,7 @@ export type CardProps = CardOwnProps &
  * link, so its title, image and text are one Tab stop instead of three.
  */
 export function Card({
-  variant = "soft",
-  tone = "neutral",
+  variant = "outline",
   size = "md",
   radius = "lg",
   elevation = "none",
@@ -135,15 +123,13 @@ export function Card({
 		   its sides. */
     "group/card flex gap-(--card-pad) overflow-hidden",
     orientation === "horizontal" ? "flex-row" : "flex-col",
-    variant === "raised" || variant === "ghost"
-      ? PLAIN_VARIANTS[variant]
-      : SURFACE_TONE_CLASSES[variant][tone],
+    VARIANTS[variant],
     SIZES[size],
     RADIUS_CLASSES[radius],
-    /* The house panel already carries a shadow, so only add one when asked. */
+    /* Left out at `none`, which would otherwise remove the raised card's own shadow. */
     elevation !== "none" && ELEVATION_CLASSES[elevation],
     /* forced-colors drops backgrounds; the edge keeps the card a card. */
-    "forced-colors:border forced-colors:border-[CanvasText]",
+    FORCED_COLORS_EDGE,
     className,
   );
 
@@ -153,6 +139,7 @@ export function Card({
       <Link
         /* The card, or the link when it has `href`. */
         data-slot="card"
+        data-variant={variant}
         data-orientation={orientation}
         as={linkAs}
         href={href}
@@ -175,6 +162,7 @@ export function Card({
     <Element
       /* The card, or the link when it has `href`. */
       data-slot="card"
+      data-variant={variant}
       data-orientation={orientation}
       className={surface}
       {...elementProps}
@@ -271,10 +259,7 @@ export function CardTitle({
       data-slot="card-title"
       /* Inherits size and color so the card's own scale and tone win over the
 			   global heading styles. */
-      className={cn(
-        "[font-size:inherit] font-semibold text-inherit",
-        className,
-      )}
+      className={cn(`${HEADING_RESET} font-semibold`, className)}
       {...props}
     >
       {children}
@@ -288,7 +273,7 @@ export interface CardDescriptionProps extends ComponentProps<"p"> {
   children?: ReactNode;
 }
 
-/** Text under the title, as a `<p>` in your theme's muted text color. */
+/** Text under the title, as a `<p>` in your theme's muted text color, or the card's own on a `solid` card. */
 export function CardDescription({
   className,
   children,

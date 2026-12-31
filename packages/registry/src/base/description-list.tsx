@@ -14,7 +14,7 @@ export type DescriptionListOrientation =
 export interface DescriptionListEntry {
   /** The term, such as "Dyer". */
   term: ReactNode;
-  /** What the term holds, such as "Ada Lovelace". */
+  /** What the term holds, such as "Adeola Lawal". */
   description: ReactNode;
 }
 
@@ -88,7 +88,7 @@ export function DescriptionListItem({
       /* One term and its description. */
       data-slot="description-list-item"
       className={cn(
-        "grid gap-1 group-data-[orientation=horizontal]/description-list:col-span-2 group-data-[orientation=horizontal]/description-list:grid-cols-subgrid",
+        "grid gap-y-1 group-data-[orientation=horizontal]/description-list:col-span-2 group-data-[orientation=horizontal]/description-list:grid-cols-subgrid",
         className,
       )}
       {...props}

@@ -22,8 +22,8 @@ import { getAvatarToneFromName, getInitialsFromName } from "@/ui/base/avatar";
 Pass each a name:
 
 ```tsx
-getInitialsFromName("Ada Lovelace"); // "AL"
-getAvatarToneFromName("Ada Lovelace"); // "primary"
+getInitialsFromName("Adeola Lawal"); // "AL"
+getAvatarToneFromName("Adeola Lawal"); // "secondary"
 ```
 
 Both are plain functions that keep no state. `avatar.tsx` starts with `"use client"`, so in an app with React Server Components, call them from a client component.
@@ -42,19 +42,19 @@ Use these helpers to show a person's initials or color outside Avatar, so a list
 `getInitialsFromName` takes the first letter of the first and last words and uppercases them. Middle names drop out, and a one-word name gives one initial:
 
 ```tsx
-getInitialsFromName("Ada Byron Lovelace"); // "AL"
-getInitialsFromName("grace hopper"); // "GH"
-getInitialsFromName("Katherine"); // "K"
+getInitialsFromName("Adeola Bisi Lawal"); // "AL"
+getInitialsFromName("gbemi haruna"); // "GH"
+getInitialsFromName("Kemi"); // "K"
 ```
 
-It trims the name and splits it on any run of spaces or tabs, so `"  Ada   Lovelace  "` also gives `"AL"`.
+It trims the name and splits it on any run of spaces or tabs, so `"  Adeola   Lawal  "` also gives `"AL"`.
 
 ### Handle names in any script
 
 Each initial is the first letter or digit of its word, so punctuation before a word is skipped. An accented letter, or a letter outside the Latin alphabet, stays whole:
 
 ```tsx
-getInitialsFromName("(Ada) Lovelace"); // "AL"
+getInitialsFromName("(Adeola) Lawal"); // "AL"
 getInitialsFromName("Ọlábísí Adéyẹmí"); // "ỌA"
 getInitialsFromName("Ада Лавлейс"); // "АЛ"
 getInitialsFromName("陈 伟"); // "陈伟"
@@ -88,12 +88,12 @@ return <span>{initials || "?"}</span>;
 `getAvatarToneFromName` returns the tone Avatar picks when `tone` is `auto`, its default. The same name always returns the same tone, so you don't need to store it:
 
 ```tsx
-getAvatarToneFromName("Ada Lovelace"); // "primary"
-getAvatarToneFromName("Grace Hopper"); // "success"
-getAvatarToneFromName("Katherine Johnson"); // "secondary"
+getAvatarToneFromName("Adeola Lawal"); // "secondary"
+getAvatarToneFromName("Gbemi Haruna"); // "success"
+getAvatarToneFromName("Musa Jibril"); // "primary"
 ```
 
-It reads the name exactly as given, with no trimming or change of case, so `"ada lovelace"` returns `"secondary"`. Pass the same string you pass to Avatar's `name`.
+It reads the name exactly as given, with no trimming or change of case, so `"adeola lawal"` returns `"success"`. Pass the same string you pass to Avatar's `name`.
 
 ### Pick from fewer tones
 
@@ -102,8 +102,8 @@ It reads the name exactly as given, with no trimming or change of case, so `"ada
 ```tsx
 const BRAND = ["primary", "secondary"] as const;
 
-getAvatarToneFromName("Ada Lovelace", { tones: BRAND }); // "primary"
-getAvatarToneFromName("Grace Hopper", { tones: BRAND }); // "secondary"
+getAvatarToneFromName("Adeola Lawal", { tones: BRAND }); // "secondary"
+getAvatarToneFromName("Gbemi Haruna", { tones: BRAND }); // "primary"
 ```
 
 An empty list returns `neutral`. When you pass the helper to `map`, wrap it in a function, such as `names.map((name) => getAvatarToneFromName(name))`. Passed on its own, `map` would hand it each item's index as the options.

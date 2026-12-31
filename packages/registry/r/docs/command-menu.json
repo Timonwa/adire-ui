@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "CommandMenu",
-      "description": "A command palette: a search field over a list of commands in a modal, such as \"New pattern\" or \"Go to orders\". Typing narrows the list by each word, the arrows move, and Enter runs the command and closes the menu. `shortcut` opens it from anywhere.",
+      "description": "A command palette: a search field over a list of commands in a modal, such as \"New pattern\" or \"Go to orders\". Typing narrows the list by each word, the arrows move, and Enter runs the command and closes the menu. A footer shows those keys. `shortcut` opens it from anywhere.",
       "props": [
         {
           "name": "open",
@@ -50,6 +50,12 @@
           "description": "The text in the empty search field"
         },
         {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The row under the commands: the keys by default, your own content, or `null` for none"
+        },
+        {
           "name": "size",
           "type": "CommandMenuSize",
           "values": [
@@ -81,39 +87,74 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuProps,\n} from \"@/ui/composites/command-menu\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuProps,\n  type CommandMenuSize,\n} from \"@/ui/composites/command-menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A button that opens the menu, which Cmd+K or Ctrl+K also opens.",
-      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu items={COMMANDS} open={open} onOpenChange={setOpen} />\n    </>\n  );\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the search text and the commands together.",
+      "code": "function Example() {\n  const [open, setOpen] = useState<CommandMenuSize | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpen(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {open && (\n        <CommandMenu\n          items={COMMANDS}\n          open\n          size={open}\n          label={`Command menu (${open})`}\n          onOpenChange={() => setOpen(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithShortcut",
+      "kind": "example",
+      "description": "`shortcut` opens the menu from anywhere on the page, with ⌘ and the key on a Mac or Ctrl and the key elsewhere.",
+      "code": "<Demo open={false} items={COMMANDS} onOpenChange={() => {}} shortcut=\"k\" />"
+    },
+    {
+      "name": "WithYourOwnFooter",
+      "kind": "example",
+      "description": "`footer` puts your own content under the commands in place of the keys, such as a link to help. Open it to see.",
+      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  onOpenChange={() => {}}\n  footer={\n    <>\n      Can’t find a command?{\" \"}\n      <Link href=\"#help\" variant=\"underline\">\n        Ask for help\n      </Link>\n    </>\n  }\n/>"
+    },
+    {
+      "name": "WithoutAFooter",
+      "kind": "example",
+      "description": "`footer={null}` leaves only the search and the commands. Open it to see.",
+      "code": "<Demo open={false} items={COMMANDS} onOpenChange={() => {}} footer={null} />"
     },
     {
       "name": "Open",
       "kind": "example",
-      "description": "The menu open, with its commands in groups.",
-      "code": "<Demo\n  open\n  items={COMMANDS}\n  shortcut=\"k\"\n  size=\"md\"\n  onOpenChange={() => {}}\n  onSelect={() => {}}\n/>"
+      "description": "The menu as it opens, with its commands in groups.",
+      "code": "<Demo open items={COMMANDS} onOpenChange={() => {}} />"
     },
     {
-      "name": "ShortcutOpensWithFocusInSearch",
-      "kind": "behavior",
-      "description": "The shortcut opens a named dialog with focus in the search field."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "<Demo\n  open={false}\n  items={COMMANDS}\n  onOpenChange={() => {}}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950\"\n/>"
     },
     {
-      "name": "SearchNarrowsAndEnterRuns",
+      "name": "ActionsSearchNarrowsAndEnterRuns",
       "kind": "behavior",
       "description": "Typing narrows the commands by each word and their keywords; Enter runs the first and closes."
     },
     {
-      "name": "ArrowsMoveAndSkipDisabled",
+      "name": "KeyboardArrowsSkipADisabledCommand",
       "kind": "behavior",
       "description": "The arrows move the active command and skip a disabled one."
     },
     {
-      "name": "SaysWhenNothingMatches",
+      "name": "FocusStartsInTheSearch",
+      "kind": "behavior",
+      "description": "The shortcut opens a named dialog with focus in the search field."
+    },
+    {
+      "name": "AnnouncementsSayWhenNothingMatches",
       "kind": "behavior",
       "description": "With nothing matching, the menu says so."
+    },
+    {
+      "name": "LayoutFooterStaysAsTheCommandsScroll",
+      "kind": "behavior",
+      "description": "The footer stays in view under the commands as they scroll."
     },
     {
       "name": "RightToLeft",

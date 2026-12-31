@@ -7,7 +7,7 @@ import { cleanup, render } from "./render";
 
 const {
   Default,
-  Underline,
+  Variants,
   External,
   ExternalWithoutIcon,
   Disabled,
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 it("reads a link by its text", async () => {
   await virtual.start({ container: await render(<Default />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Pricing");
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Price list");
 });
 
 /* Everything a reader hears walking the story once from the top, in order. Moving on
@@ -69,7 +69,5 @@ it("reads the current page's link as the current page", async () => {
 });
 
 it("reads an underlined link in a sentence as a link, since the variant is only a look", async () => {
-  await expect(readStory(<Underline />)).resolves.toContain(
-    "link, events page",
-  );
+  await expect(readStory(<Variants />)).resolves.toContain("link, events page");
 });

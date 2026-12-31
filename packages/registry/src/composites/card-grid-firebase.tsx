@@ -172,9 +172,10 @@ export function CardGrid<Row>({
   hasNextPage: hasNextPageProp,
   onNavigate: onNavigateProp,
   onPageSizeChange: onPageSizeChangeProp,
-  page,
+  page: pageProp,
   totalCount,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   linkAs,
   range,
@@ -209,6 +210,7 @@ export function CardGrid<Row>({
     isLoading: loading,
   });
   const listPaging = controls?.pagination;
+  const page = listPaging ? listPaging.page : pageProp;
   const hasPreviousPage = listPaging
     ? listPaging.hasPreviousPage
     : hasPreviousPageProp;
@@ -401,6 +403,7 @@ export function CardGrid<Row>({
           hideRange={hideRange}
           labels={labels}
           paginationVariant={paginationVariant}
+          showPaginationEdges={showPaginationEdges}
           pageHref={pageHref}
           linkAs={linkAs}
           /* The bar keeps its own gaps; the grid's would compete with them. */

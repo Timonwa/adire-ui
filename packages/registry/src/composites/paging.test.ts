@@ -54,6 +54,16 @@ describe("usePaging range", () => {
     expect(result.to).toBe(0);
     expect(result.range).toBe("0 of 10");
   });
+
+  it("never runs past the total while the last page still shows the rows before it", () => {
+    const { result } = renderPaging(rows(1, 4), {
+      page: 2,
+      pageSize: 4,
+      totalCount: 5,
+    });
+    expect(result.to).toBe(5);
+    expect(result.range).toBe("5–5 of 5");
+  });
 });
 
 describe("usePaging announcement", () => {

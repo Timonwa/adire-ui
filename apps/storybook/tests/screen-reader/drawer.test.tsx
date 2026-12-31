@@ -37,25 +37,25 @@ it("reads the drawer named by its heading and described, then its body as a regi
       <Drawer
         open
         title="Indigo Wax"
-        description="Twelve swatches, published in March."
+        description="Twelve colors, published in March."
         onOpenChange={() => {}}
       >
-        <p>Ada Lovelace dyed this set.</p>
+        <p>Adeola Lawal dyed this set.</p>
       </Drawer>,
     ),
   ).resolves.toEqual([
-    "dialog, Indigo Wax, Twelve swatches, published in March.",
+    "dialog, Indigo Wax, Twelve colors, published in March.",
     "heading, Indigo Wax, level 2",
     "paragraph",
-    "Twelve swatches, published in March.",
+    "Twelve colors, published in March.",
     "end of paragraph",
     "button, Close",
     "region, Indigo Wax",
     "paragraph",
-    "Ada Lovelace dyed this set.",
+    "Adeola Lawal dyed this set.",
     "end of paragraph",
     "end of region, Indigo Wax",
     "paragraph",
-    "end of dialog, Indigo Wax, Twelve swatches, published in March.",
+    "end of dialog, Indigo Wax, Twelve colors, published in March.",
   ]);
 });

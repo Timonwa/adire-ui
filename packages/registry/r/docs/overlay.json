@@ -43,44 +43,61 @@
       ]
     }
   ],
-  "setup": "import { Overlay } from \"@/ui/base/overlay\";",
+  "setup": "import { OVERLAY_OPACITIES, Overlay } from \"@/ui/base/overlay\";\nimport { Card } from \"@/ui/composites/card\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A scrim over the page: dims, blurs, and carries no semantics of its own.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open />\n</div>"
+      "description": "A layer that dims and blurs the page behind it.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open />\n</div>"
     },
     {
       "name": "Opacities",
       "kind": "example",
-      "description": "All three scrim strengths.",
-      "code": "<div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n  {([\"light\", \"medium\", \"dark\"] as const).map((opacity) => (\n    <div\n      key={opacity}\n      style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n    >\n      <div style={{ padding: \"1rem\" }}>\n        <strong>{opacity}</strong>\n        <p>Content behind the scrim.</p>\n      </div>\n\n      <Overlay open opacity={opacity} className=\"absolute\" />\n    </div>\n  ))}\n</div>"
+      "description": "Each strength.",
+      "code": "<div style={{ display: \"grid\", gridTemplateColumns: \"repeat(3, 1fr)\" }}>\n  {OVERLAY_OPACITIES.map((opacity) => (\n    <div\n      key={opacity}\n      style={{ position: \"relative\", height: \"10rem\", overflow: \"hidden\" }}\n    >\n      <div style={{ padding: \"1rem\" }}>\n        <strong>{opacity}</strong>\n        <p>Content behind the scrim.</p>\n      </div>\n\n      <Overlay open opacity={opacity} className=\"absolute\" />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "Hidden",
+      "name": "WithoutBlur",
       "kind": "example",
-      "description": "With `open` false, Overlay renders nothing at all.",
-      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay to show the dim and blur.</p>\n  <Overlay open={false} />\n</div>"
+      "description": "`blur={false}` dims the page and leaves it sharp.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open blur={false} />\n</div>"
     },
     {
       "name": "Contained",
       "kind": "example",
       "description": "A scrim over one card while it saves, in place of the whole page.",
-      "code": "<div\n  style={{\n    position: \"relative\",\n    width: \"16rem\",\n    padding: \"1rem\",\n    border: \"1px solid var(--color-border)\",\n  }}\n>\n  <p>Saving the indigo pattern…</p>\n  <Overlay open contained data-testid=\"scrim\" />\n</div>"
+      "code": "<Card className=\"relative w-64\">\n  <p>Saving the indigo pattern…</p>\n  <Overlay open contained data-testid=\"scrim\" />\n</Card>"
     },
     {
-      "name": "NotAnnounced",
+      "name": "Hidden",
+      "kind": "example",
+      "description": "With `open` false, Overlay renders nothing at all.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay open={false} />\n</div>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the layer, here with a gradient.",
+      "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n    opacity=\"light\"\n  />\n</div>"
+    },
+    {
+      "name": "NamesNothingToAScreenReader",
       "kind": "behavior",
       "description": "The scrim is presentational: it dims the page without becoming a thing a screen reader has to walk past. Whatever it covers is made unreachable by the dialog or drawer above it, not by the overlay."
     },
     {
-      "name": "ClickToDismiss",
+      "name": "ActionsClickClosesIt",
       "kind": "behavior",
       "description": "A click on the scrim closes it, through the app's own onClick and state."
     },
     {
-      "name": "ContainedCoversItsParent",
+      "name": "StatesClosedRendersNothing",
+      "kind": "behavior",
+      "description": "With open set to false, nothing is added to the page."
+    },
+    {
+      "name": "LayoutContainedCoversItsParent",
       "kind": "behavior",
       "description": "A contained scrim covers only its parent, not the viewport."
     }

@@ -194,6 +194,29 @@
   }
 }
 
+/* How far each end of a sideways scroller fades, for the overflow-fade utility.
+   Registered as lengths, because an unregistered property can't animate smoothly. */
+@property --overflow-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --overflow-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes overflow-fade-start {
+  to {
+    --overflow-fade-start: 0.75rem;
+  }
+}
+@keyframes overflow-fade-end {
+  from {
+    --overflow-fade-end: 0.75rem;
+  }
+}
+
 /* --- Overlays arriving and leaving ---
    An overlay that appears instantly reads as a jump, and one that vanishes reads as a
    glitch — the leaving matters more, because the eye has nothing to follow.

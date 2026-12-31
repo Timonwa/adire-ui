@@ -2,18 +2,25 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
+  type BrandTone,
   type Size,
-  type Tone,
+  CHOICE_BOX_CLASSES,
+  CHOICE_INVALID,
+  CHOICE_LABEL_CLASSES,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the box when it's ticked, such as `primary` or `danger`. */
-export type CheckboxTone = Tone;
+/** A value of `tone`: the color of the box when it's ticked, `primary`, `secondary` or `neutral`. */
+export type CheckboxTone = BrandTone;
 /** A value of `size`: the box and its text together, from `xs` to `3xl`. */
 export type CheckboxSize = Size;
 
@@ -26,13 +33,41 @@ const SIZES: Record<
   CheckboxSize,
   { box: string; label: string; description: string }
 > = {
-  xs: { box: "size-3.5", label: "text-xs", description: "text-2xs" },
-  sm: { box: "size-4", label: "text-sm", description: "text-xs" },
-  md: { box: "size-4.5", label: "text-sm", description: "text-xs" },
-  lg: { box: "size-5", label: "text-base", description: "text-sm" },
-  xl: { box: "size-6", label: "text-lg", description: "text-base" },
-  "2xl": { box: "size-7", label: "text-xl", description: "text-lg" },
-  "3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
+  xs: {
+    box: CHOICE_BOX_CLASSES.xs,
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
+  },
+  sm: {
+    box: CHOICE_BOX_CLASSES.sm,
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
+  },
+  md: {
+    box: CHOICE_BOX_CLASSES.md,
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
+  },
+  lg: {
+    box: CHOICE_BOX_CLASSES.lg,
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
+  },
+  xl: {
+    box: CHOICE_BOX_CLASSES.xl,
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
+  },
+  "2xl": {
+    box: CHOICE_BOX_CLASSES["2xl"],
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
+  },
+  "3xl": {
+    box: CHOICE_BOX_CLASSES["3xl"],
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
+  },
 };
 
 /** The props Checkbox takes besides its name, plus every `<input>` attribute except `size` and `type`. */
@@ -40,7 +75,7 @@ export interface CheckboxBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** A hint under the label. Screen readers read it with the checkbox, through `aria-describedby`. It shows only with a visible `label`. */
+  /** A description under the label. Screen readers read it with the checkbox, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
   /** The color of the box when it's ticked, set through the CSS `accent-color`. */
   tone?: CheckboxTone;
@@ -65,22 +100,30 @@ export interface CheckboxBaseProps extends Omit<
 }
 
 /**
- * Checkbox's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * checkbox with neither, so every checkbox has an accessible name.
+ * Checkbox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a checkbox with none of them, so every checkbox has an accessible name.
  */
 export type CheckboxProps = CheckboxBaseProps &
   (
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label`. */
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -126,14 +169,14 @@ export function Checkbox({
     if (inputRef.current) inputRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
-  /* A form reset puts the box back to `defaultChecked`, so the hidden value follows it. */
-  useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form || uncheckedValue === undefined) return;
-    const reset = () => setOwnChecked(Boolean(defaultChecked));
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [defaultChecked, uncheckedValue]);
+  /* A form reset puts the box back to how it first rendered: the hidden value follows it,
+     and a box your app controls goes on showing `checked`. */
+  useFormReset(inputRef, () => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (checked === undefined) setOwnChecked(input.checked);
+    else input.checked = checked;
+  });
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
@@ -175,7 +218,7 @@ export function Checkbox({
         SIZES[size].box,
         ACCENT_TONE_CLASSES[tone],
         /* accent-color can't draw an error, so the box gets a danger outline. */
-        "aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-danger",
+        CHOICE_INVALID,
       )}
       {...props}
     />
@@ -214,7 +257,7 @@ export function Checkbox({
         "flex items-start gap-2.5",
         /* Visual order only; one focusable inside, so the DOM order can stay box-first. */
         labelPlacement === "start" && "flex-row-reverse justify-end",
-        disabled && "cursor-not-allowed opacity-70",
+        disabled && CHOICE_DISABLED,
         className,
       )}
     >
@@ -226,7 +269,7 @@ export function Checkbox({
           data-slot="checkbox-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !disabled && "cursor-pointer",
             SIZES[size].label,
           )}
@@ -242,7 +285,7 @@ export function Checkbox({
         </label>
         {description && (
           <span
-            /* The hint under the label. */
+            /* The description under the label. */
             data-slot="checkbox-description"
             id={descriptionId}
             className={cn("block text-muted", SIZES[size].description)}

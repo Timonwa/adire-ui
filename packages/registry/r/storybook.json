@@ -1,6 +1,6 @@
 {
-  "stories": 1426,
-  "playTests": 936,
+  "stories": 2066,
+  "playTests": 1069,
   "pages": {
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",
@@ -16,9 +16,12 @@
     "base/close-button": "base-forms-closebutton",
     "base/code": "base-display-code",
     "base/collapsible": "base-disclosure-collapsible",
+    "base/color-input": "base-forms-colorinput",
     "base/copy-button": "base-forms-copybutton",
     "base/date-input": "base-forms-dateinput",
     "base/description-list": "base-display-descriptionlist",
+    "base/figure": "base-display-figure",
+    "base/file-input": "base-forms-fileinput",
     "base/icon-button": "base-forms-iconbutton",
     "base/icon-tile": "base-display-icontile",
     "base/image": "base-display-image",

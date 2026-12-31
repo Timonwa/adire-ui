@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/indicator.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Dot } = composeStories(stories);
+const { WithCount, Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,11 +29,11 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the button, then the label in place of the badge", async () => {
-  const phrases = await readStory(<Default />);
-  expect(phrases).toEqual(["button, Messages", "3 unread messages"]);
+  const phrases = await readStory(<WithCount />);
+  expect(phrases).toEqual(["button, Order updates", "3 new order updates"]);
 });
 
 it("reads a dot's label", async () => {
-  const phrases = await readStory(<Dot />);
-  expect(phrases).toEqual(["button, Messages", "New messages"]);
+  const phrases = await readStory(<Default />);
+  expect(phrases).toEqual(["button, Order updates", "New order updates"]);
 });

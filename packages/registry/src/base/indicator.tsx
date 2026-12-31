@@ -1,6 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { LABEL_TONE_CLASSES, TONES, type Tone } from "@/lib/utils/scales";
+import {
+  LABEL_TONE_CLASSES,
+  TONES,
+  type Tone,
+  FORCED_COLORS_SELECTED,
+} from "@/lib/utils/scales";
 
 /** The values of `tone`: the badge's color. */
 export const INDICATOR_TONES = TONES;
@@ -93,7 +98,7 @@ export function Indicator({
             LABEL_TONE_CLASSES.solid[tone],
             PLACEMENTS[placement],
             /* Forced colors drops the fill, so a system color keeps the badge visible. */
-            "forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+            `${FORCED_COLORS_SELECTED} forced-color-adjust-none`,
           )}
         >
           {text}

@@ -9,7 +9,7 @@ import {
   ThemeModeToggle,
   type ThemeModeToggleBaseProps,
 } from "@/ui/composites/theme-mode-toggle";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 /* As the controls panel sees the props: a story sets mode and onModeChange together or not at all. */
 type ThemeModeToggleStoryArgs = ThemeModeToggleBaseProps & {
@@ -27,15 +27,6 @@ const meta = {
           "Inside `ThemeModeProvider` it reads and saves the provider's mode. An app that keeps the mode itself, on its server say, passes `mode` and `onModeChange` together.",
       },
     },
-  },
-  args: {
-    variant: "segmented",
-    showModeLabel: false,
-    showNextMode: false,
-    label: "Theme",
-    showGroupLabel: false,
-    size: "sm",
-    tone: "primary",
   },
   argTypes: {
     modes: {
@@ -87,11 +78,6 @@ const meta = {
       options: [...SIZES],
       description: "Height, padding, text size and icon size together",
     },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "Segmented shape: the color of the selected option",
-    },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
@@ -122,58 +108,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three real radios in a named group, reading and saving `ThemeModeProvider`'s mode. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Theme" })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
-    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
-    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
-    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
-  },
-};
-
-/** The legend shown, for a settings page where the row needs its name. */
-export const WithVisibleLabel: Story = {
-  args: { showGroupLabel: true },
-};
-
-/** Wording of your own. */
-export const CustomLabels: Story = {
-  args: { labels: { light: "Day", dark: "Night", system: "Auto" } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Auto" })).toBeChecked();
-  },
-};
-
-/** Every step of the ladder. */
-export const Sizes: Story = {
-  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
-    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
-      {SIZES.map((size) => (
-        <ThemeModeToggle
-          {...args}
-          key={size}
-          size={size}
-          label={`Theme ${size}`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Stretched across a settings row. */
-export const FullWidth: Story = {
-  args: { fullWidth: true },
-  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
-    <div style={{ width: "24rem" }}>
-      <ThemeModeToggle {...args} />
-    </div>
-  ),
-};
-
 function AppKeepsTheMode() {
   /* Stands in for an app that keeps the mode itself, on its server say. */
   const [mode, setMode] = useState<ThemeMode>("system");
@@ -185,8 +119,186 @@ function AppKeepsTheMode() {
   );
 }
 
-/** Kept by the app: with `mode` and `onModeChange`, the checked option follows the app's state. */
-export const KeptByTheApp: Story = {
+/** Light, dark or whatever the reader's device uses. `ThemeModeProvider` saves the choice. */
+export const Default: Story = {};
+
+/** Each look: every mode side by side, one button that moves to the next, or a menu. */
+export const Variants: Story = {
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {THEME_MODE_TOGGLE_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "start" }}
+        >
+          <p className="font-semibold text-muted">{variant}</p>
+          <ThemeModeToggle
+            {...args}
+            variant={variant}
+            label={`Theme, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the control's height, icons and text together. */
+export const Sizes: Story = {
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      {SIZES.map((size) => (
+        <div
+          key={size}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "start" }}
+        >
+          <p className="font-semibold text-muted">{size}</p>
+          <ThemeModeToggle {...args} size={size} label={`Theme, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The corners of the control, from square to round. */
+export const Radii: Story = {
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "start" }}
+        >
+          <p className="font-semibold text-muted">{radius}</p>
+          <ThemeModeToggle
+            {...args}
+            radius={radius}
+            label={`Theme, ${radius}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `showGroupLabel` shows the name, for a settings page. */
+export const WithVisibleLabel: Story = {
+  args: { showGroupLabel: true },
+};
+
+/** `labels` renames the modes. */
+export const WithYourOwnWords: Story = {
+  args: { labels: { light: "Day", dark: "Night", system: "Auto" } },
+};
+
+/**
+ * `hideOptionLabels` leaves the icons alone, for a tight toolbar. A screen reader still
+ * reads each name.
+ */
+export const IconsOnly: Story = {
+  args: { hideOptionLabels: true, mode: "light", onModeChange: fn() },
+};
+
+/** `showModeLabel` puts the mode's name beside the button's icon. */
+export const ButtonWithTheModesName: Story = {
+  args: {
+    variant: "button",
+    showModeLabel: true,
+    mode: "dark",
+    onModeChange: fn(),
+  },
+};
+
+/** `showNextMode` shows the mode a press moves to, not the one in use, for a menu of actions. */
+export const ButtonShowingTheNextMode: Story = {
+  args: {
+    variant: "button",
+    showModeLabel: true,
+    showNextMode: true,
+    modes: ["light", "dark"],
+    labels: { light: "Light mode", dark: "Dark mode" },
+    mode: "light",
+    onModeChange: fn(),
+  },
+};
+
+/** Light and dark alone, for an app that doesn't follow the device. */
+export const TwoModes: Story = {
+  args: { variant: "button", modes: ["light", "dark"] },
+};
+
+/** `fullWidth` fills the space, such as a row of settings. */
+export const FullWidth: Story = {
+  args: { fullWidth: true },
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ width: "24rem" }}>
+      <ThemeModeToggle {...args} />
+    </div>
+  ),
+};
+
+/** `className` styles the control, here with a rounded tray. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
+};
+
+/** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */
+export const NamesAndIdsReachTheControl: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
+    <div style={{ display: "flex", gap: "1rem" }}>
+      <ThemeModeToggle
+        {...args}
+        id="site-theme"
+        mode="light"
+        onModeChange={fn()}
+      />
+      <ThemeModeToggle
+        {...args}
+        id="site-theme-button"
+        variant="button"
+        mode="light"
+        onModeChange={fn()}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector("fieldset#site-theme"),
+    ).not.toBeNull();
+    await expect(
+      canvasElement.querySelector("button#site-theme-button"),
+    ).not.toBeNull();
+  },
+};
+
+/** A mode takes its name from the words you pass. */
+export const NamesReadYourOwnWords: Story = {
+  ...WithYourOwnWords,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Auto" })).toBeChecked();
+  },
+};
+
+/** A mode shown as an icon keeps its name. */
+export const NamesIconsByTheirMode: Story = {
+  ...IconsOnly,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Dark" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** The app keeps the mode itself, with `mode` and `onModeChange`. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: () => <AppKeepsTheMode />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -198,18 +310,26 @@ export const KeptByTheApp: Story = {
   },
 };
 
-/** Icons alone in the segmented shape, for a tight toolbar; each radio still has its name. */
-export const IconsOnly: Story = {
-  args: { hideOptionLabels: true, mode: "light", onModeChange: fn() },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Dark" }),
-    ).toBeInTheDocument();
+/**
+ * A press on the button moves to the next mode. Its name says the mode in use and the
+ * one that comes next.
+ */
+export const ActionsButtonMovesToTheNextMode: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "button", mode: "light", onModeChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", {
+      name: "Theme: Light. Switch to Dark",
+    });
+    await userEvent.click(button);
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
   },
 };
 
-/** One button that opens a menu of the modes, showing the current one as its icon. */
-export const MenuShape: Story = {
+/** The menu marks the mode in use, and choosing another tells the app. */
+export const ActionsMenuChoosesAMode: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { variant: "menu", mode: "light", onModeChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -225,100 +345,14 @@ export const MenuShape: Story = {
   },
 };
 
-/**
- * One button for a navbar: the icon shows the mode in force, and a press moves to the
- * next (light, dark, system, then round again). Its name says both.
- */
-export const ButtonShape: Story = {
-  args: { variant: "button", mode: "light", onModeChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", {
-      name: "Theme: Light. Switch to Dark",
-    });
-    await userEvent.click(button);
-    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
-  },
-};
-
-/** The same button with the mode's name beside the icon, for a navbar with the room. */
-export const ButtonShapeWithLabel: Story = {
-  args: {
-    variant: "button",
-    showModeLabel: true,
-    mode: "dark",
-    onModeChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Dark")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
-    );
-    await expect(args.onModeChange).toHaveBeenCalledWith("system");
-  },
-};
-
-/**
- * The button drawn as its action: in light mode it shows a moon and "Dark mode", and its
- * name says "Switch to Dark mode". For a menu, where a control reads as what it does.
- */
-export const ButtonShowingTheNextMode: Story = {
-  args: {
-    variant: "button",
-    showModeLabel: true,
-    showNextMode: true,
-    modes: ["light", "dark"],
-    labels: { light: "Light mode", dark: "Dark mode" },
-    mode: "light",
-    onModeChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Switch to Dark mode" });
-    await expect(button).toHaveTextContent("Dark mode");
-    /* The mode in force is neither shown nor named. */
-    await expect(button).not.toHaveTextContent("Light mode");
-    await expect(button).not.toHaveAccessibleName(/Light/);
-    await userEvent.click(button);
-    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
-  },
-};
-
-/** An app that offers light and dark only; "system" is never named. */
-export const TwoModes: Story = {
-  args: { variant: "button", modes: ["light", "dark"] },
-};
-
-/** Tab lands on the checked option; the arrow keys move the choice without leaving the group. */
-export const ArrowKeysMoveTheChoice: Story = {
+/** Choosing a mode through the provider writes it to the page, so every toggle agrees. */
+export const ActionsChoosingAModeChangesThePage: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { mode: "system", onModeChange: fn() },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("radio", { name: "System" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
-  },
-};
-
-/** A product with no "follow the OS": only two modes on offer, and the button never lands on system. */
-export const LightAndDarkOnly: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    variant: "button",
-    mode: "dark",
-    onModeChange: fn(),
-    modes: ["light", "dark"],
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button"));
-
-    await expect(args.onModeChange).toHaveBeenCalledWith("light");
-    await expect(args.onModeChange).not.toHaveBeenCalledWith("system");
+    await userEvent.click(canvas.getByRole("radio", { name: /dark/i }));
+    await expect(document.documentElement).toHaveAttribute("data-mode", "dark");
+    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
   },
 };
 
@@ -326,7 +360,7 @@ export const LightAndDarkOnly: Story = {
  * Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two
  * radio groups, so choosing in one leaves the other alone.
  */
-export const TwoOnOnePage: Story = {
+export const ActionsTwoOnOnePageStayApart: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render({
     mode: _mode,
@@ -362,19 +396,64 @@ export const TwoOnOnePage: Story = {
   },
 };
 
-/** Choosing a mode through the provider writes it to the page, so every toggle agrees. */
-export const ChoosingAMode: Story = {
+/** It starts on the device's mode. Choosing another one selects it and saves it. */
+export const ActionsChoosingAModeSavesIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("radio", { name: /dark/i }));
-    await expect(document.documentElement).toHaveAttribute("data-mode", "dark");
+    await expect(canvas.getByRole("group", { name: "Theme" })).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
+    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
     await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
   },
 };
 
+/** The button shows the mode in use, and pressing it tells the app the next one. */
+export const ActionsButtonShowsTheModeAndReportsTheNext: Story = {
+  ...ButtonWithTheModesName,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Dark")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
+    );
+    await expect(args.onModeChange).toHaveBeenCalledWith("system");
+  },
+};
+
+/** The button shows and names only the mode it moves to, and pressing it tells the app that mode. */
+export const ActionsButtonOffersTheNextMode: Story = {
+  ...ButtonShowingTheNextMode,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Switch to Dark mode" });
+    await expect(button).toHaveTextContent("Dark mode");
+    /* The mode in force is neither shown nor named. */
+    await expect(button).not.toHaveTextContent("Light mode");
+    await expect(button).not.toHaveAccessibleName(/Light/);
+    await userEvent.click(button);
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
+  },
+};
+
+/** Tab lands on the checked option; the arrow keys move the choice without leaving the group. */
+export const KeyboardArrowsMoveTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { mode: "system", onModeChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("radio", { name: "System" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
+  },
+};
+
 /** The button shape cycles by keyboard through the provider. */
-export const CyclingByKeyboard: Story = {
+export const KeyboardPressesTheButton: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
@@ -389,25 +468,10 @@ export const CyclingByKeyboard: Story = {
 };
 
 /**
- * A stored "system" with only light and dark on offer shows the mode it resolved to,
- * so the control matches the screen rather than naming a choice it doesn't offer.
- */
-export const SystemNotOnOffer: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "button", modes: ["light", "dark"] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("button");
-    await expect(toggle).toHaveAccessibleName(/^Theme: (Light|Dark)\./);
-    await expect(toggle).not.toHaveAccessibleName(/System/);
-  },
-};
-
-/**
  * A press on the button says the new mode through a polite status region that was on
  * the page from the start, since a changed name isn't read on its own (4.1.3).
  */
-export const ButtonAnnouncesTheNewMode: Story = {
+export const AnnouncementsSayTheNewMode: Story = {
   tags: ["behavior", "!autodocs"],
   args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
@@ -423,33 +487,37 @@ export const ButtonAnnouncesTheNewMode: Story = {
   },
 };
 
-/** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */
-export const AttributesReachTheControl: Story = {
+/** A product with no "follow the OS": only two modes on offer, and the button never lands on system. */
+export const StatesTwoModesNeverOfferTheDevices: Story = {
   tags: ["behavior", "!autodocs"],
-  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <ThemeModeToggle
-        {...args}
-        id="site-theme"
-        mode="light"
-        onModeChange={fn()}
-      />
-      <ThemeModeToggle
-        {...args}
-        id="site-theme-button"
-        variant="button"
-        mode="light"
-        onModeChange={fn()}
-      />
-    </div>
-  ),
+  args: {
+    variant: "button",
+    mode: "dark",
+    onModeChange: fn(),
+    modes: ["light", "dark"],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button"));
+
+    await expect(args.onModeChange).toHaveBeenCalledWith("light");
+    await expect(args.onModeChange).not.toHaveBeenCalledWith("system");
+  },
+};
+
+/**
+ * A stored "system" with only light and dark on offer shows the mode it resolved to,
+ * so the control matches the screen rather than naming a choice it doesn't offer.
+ */
+export const StatesShowTheModeOnScreen: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "button", modes: ["light", "dark"] },
   play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector("fieldset#site-theme"),
-    ).not.toBeNull();
-    await expect(
-      canvasElement.querySelector("button#site-theme-button"),
-    ).not.toBeNull();
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("button");
+    await expect(toggle).toHaveAccessibleName(/^Theme: (Light|Dark)\./);
+    await expect(toggle).not.toHaveAccessibleName(/System/);
   },
 };
 

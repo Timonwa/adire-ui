@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { Code } from "@/ui/base/code";
 import { CopyButton } from "@/ui/base/copy-button";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/CopyButton",
@@ -38,19 +40,49 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <p style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-      <code>{args.value}</code>
+      <Code>{args.value}</Code>
       <CopyButton {...args} />
     </p>
   ),
 };
 
+/** Each size, matching Button's steps. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SIZES.map((size) => (
+        <div
+          key={size}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <CopyButton {...args} size={size} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 /** Words that say what's copied, such as "Copy the command". */
-export const OwnLabels: Story = {
+export const WithYourOwnLabels: Story = {
   args: { labels: { copy: "Copy the command", copied: "Command copied" } },
 };
 
+/** `className` styles the button, here with a gradient circle. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-full border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
+  },
+};
+
 /** A press copies the value, shows "Copied" with a check, announces it, then goes back. */
-export const CopiesAndAnnounces: Story = {
+export const ActionsCopyTheValue: Story = {
   tags: ["behavior", "!autodocs"],
   args: { resetAfter: 300 },
   play: async ({ args, canvasElement }) => {
@@ -72,7 +104,7 @@ export const CopiesAndAnnounces: Story = {
 };
 
 /** A refused clipboard leaves the button as it was and reports nothing. */
-export const RefusedClipboardChangesNothing: Story = {
+export const ActionsRefusedClipboardChangesNothing: Story = {
   tags: ["behavior", "!autodocs"],
   beforeEach: () => {
     if (!navigator.clipboard) return;

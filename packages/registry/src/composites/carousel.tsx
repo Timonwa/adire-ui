@@ -7,6 +7,7 @@ import {
   useEffectEvent,
   useId,
   useState,
+  useSyncExternalStore,
 } from "react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { Button } from "@/ui/base/button";
@@ -21,7 +22,7 @@ export interface CarouselLabels {
   previous: string;
   /** The button to the next slide. */
   next: string;
-  /** The button that starts the slides turning on their own. */
+  /** The button that starts the slides turning again after a pause. */
   play: string;
   /** The button that stops them. */
   pause: string;
@@ -62,13 +63,21 @@ export interface CarouselProps extends Omit<
   /** Goes from the last slide back to the first, and the other way. */
   loop?: boolean;
   /**
-   * Lets the slides turn on their own, every this many milliseconds, once the reader
-   * presses Play. They start paused, and pause while the pointer or focus is on them.
+   * Turns the slides on their own, every this many milliseconds, and adds a Pause button.
+   * They hold still while the reader points at or tabs into the carousel, and wait for
+   * Play when the reader's device asks for reduced motion.
    */
   autoPlayInterval?: number;
   /** The words Carousel shows and reads, merged over `DEFAULT_CAROUSEL_LABELS`. */
   labels?: Partial<CarouselLabels>;
 }
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const subscribeToReducedMotion = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
 
 const ARROW = (direction: "previous" | "next") => (
   <svg
@@ -89,8 +98,8 @@ const ARROW = (direction: "previous" | "next") => (
 /**
  * Slides shown one at a time, such as new cloths at the top of a shop, with Previous and
  * Next buttons and a button for each slide. It's the ARIA carousel pattern: a named
- * region of slides named by their place. It never turns on its own unless
- * `autoPlayInterval` is set and the reader presses Play (WCAG 2.2.2).
+ * region of slides named by their place. It turns on its own only with
+ * `autoPlayInterval`, which adds a button to pause it (WCAG 2.2.2).
  */
 export function Carousel({
   children,
@@ -102,8 +111,8 @@ export function Carousel({
   autoPlayInterval,
   labels,
   className,
-  onMouseEnter,
-  onMouseLeave,
+  onPointerEnter,
+  onPointerLeave,
   onFocus,
   onBlur,
   ...props
@@ -117,7 +126,14 @@ export function Carousel({
     onValueChange: onIndexChange,
   });
   const index = Math.min(Math.max(rawIndex, 0), Math.max(total - 1, 0));
-  const [playing, setPlaying] = useState(false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
+  /* Undefined until the reader presses Play or Pause, which then decides over the device. */
+  const [playChoice, setPlayChoice] = useState<boolean>();
+  const playing = playChoice ?? !prefersReducedMotion;
   /* Paused while the reader points at or works inside the carousel, so it never moves under them. */
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -145,17 +161,23 @@ export function Carousel({
       aria-label={label}
       /* The carousel: the slides and their controls. It takes `className`. */
       data-slot="carousel"
-      onMouseEnter={(event) => {
-        onMouseEnter?.(event);
-        setHovered(true);
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        /* A tap has no pointer to move away, so it would hold the slides for good. */
+        if (event.pointerType !== "touch") setHovered(true);
       }}
-      onMouseLeave={(event) => {
-        onMouseLeave?.(event);
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
         setHovered(false);
       }}
       onFocus={(event) => {
         onFocus?.(event);
-        setFocused(true);
+        /* Only keyboard focus holds them: a click leaves focus behind on the button.
+           The Play button never does, or pressing it would start nothing. */
+        setFocused(
+          event.target.matches(":focus-visible") &&
+            !event.target.matches('[data-slot="carousel-play"]'),
+        );
       }}
       onBlur={(event) => {
         onBlur?.(event);
@@ -225,7 +247,14 @@ export function Carousel({
               size="sm"
               variant="ghost"
               tone="neutral"
-              onClick={() => setPlaying(!playing)}
+              /* The button that pauses and plays the slides. */
+              data-slot="carousel-play"
+              onClick={() => setPlayChoice(!playing)}
+              /* Pointing at this button doesn't hold the slides, so Play starts them at once. */
+              onPointerEnter={() => setHovered(false)}
+              onPointerLeave={(event) =>
+                setHovered(event.pointerType !== "touch")
+              }
             >
               {playing ? words.pause : words.play}
             </Button>

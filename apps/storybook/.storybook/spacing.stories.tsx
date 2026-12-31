@@ -167,6 +167,12 @@ export const DensityStaysInsideComponents: Story = {
       </p>
     </div>
   ),
+};
+
+/** The same padding class gives twice the room inside a component, and the app's own elements keep theirs. */
+export const LayoutDensityOnlyReachesComponents: Story = {
+  ...DensityStaysInsideComponents,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const padding = (id: string) =>

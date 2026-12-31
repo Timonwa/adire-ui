@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "DateInput",
-      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, hint and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.",
+      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, description and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen. Leaving the field with a date outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
@@ -51,6 +51,16 @@
           "description": "The field's height, padding and text size"
         },
         {
+          "name": "variant",
+          "type": "DateInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "start",
           "type": "ReactNode",
           "required": false,
@@ -81,16 +91,10 @@
           "description": "Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`."
         },
         {
-          "name": "description",
+          "name": "endAction",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
-        },
-        {
-          "name": "error",
-          "type": "ReactNode",
-          "required": false,
-          "description": "An error message under the hint"
+          "description": "A button inside the field at its end, such as an IconButton that clears it, in place of `end`. It can be pressed, and screen readers read it as a control of its own. Use `FIELD_BUTTON_SIZE_FOR` for its size, and set its own `loading` with the field's."
         },
         {
           "name": "loadingPlacement",
@@ -104,10 +108,28 @@
           "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as \"Optional\". Screen readers read it as part of the field's description, never its name. It needs a `label`."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A description under the field"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description"
+        },
+        {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the hints. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
@@ -120,6 +142,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -127,50 +155,67 @@
       ]
     }
   ],
-  "setup": "import { DateInput } from \"@/ui/base/date-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { DateInput } from \"@/ui/base/date-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A date field with its label, empty at first.",
-      "code": "<DateInput label=\"Dyeing day\" size=\"md\" onValueChange={() => {}} />"
+      "code": "<DateInput label=\"Dyeing day\" />"
     },
     {
-      "name": "WithARange",
+      "name": "Variants",
       "kind": "example",
-      "description": "A date chosen at first, inside the dates the market is open.",
-      "code": "<DateInput\n  label=\"Market day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  defaultValue=\"2026-12-29\"\n  min=\"2026-12-01\"\n  max=\"2026-12-31\"\n  description=\"Any day in December.\"\n/>"
-    },
-    {
-      "name": "WithAnError",
-      "kind": "example",
-      "description": "An error under the field, which marks it invalid.",
-      "code": "<DateInput\n  label=\"Dyeing day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  error=\"Choose a day after the cloth is waxed.\"\n/>"
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <DateInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <DateInput\n      key={size}\n      onValueChange={() => {}}\n      label={`Dyeing day, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <DateInput key={size} label={size} size={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithARange",
+      "kind": "example",
+      "description": "Only dates the market is open. Leaving the field with a date outside them shows an error.",
+      "code": "<DateInput\n  label=\"Market day\"\n  defaultValue=\"2026-12-29\"\n  min=\"2026-12-01\"\n  max=\"2026-12-31\"\n  description=\"Any day in December.\"\n/>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the field, which marks it invalid.",
+      "code": "<DateInput label=\"Dyeing day\" error=\"Choose a day after the cloth is waxed.\" />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "A field the reader can't change.",
-      "code": "<DateInput\n  label=\"Dyeing day\"\n  size=\"md\"\n  onValueChange={() => {}}\n  disabled\n  defaultValue=\"2026-12-29\"\n/>"
+      "code": "<DateInput label=\"Dyeing day\" disabled defaultValue=\"2026-12-29\" />"
     },
     {
-      "name": "ReportsTheDate",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label.",
+      "code": "<DateInput\n  label=\"Dyeing day\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n/>"
+    },
+    {
+      "name": "ActionsReportTheDate",
       "kind": "behavior",
       "description": "The field is a native date input named by its label, and reports the date as `YYYY-MM-DD`."
     },
     {
-      "name": "KeepsToTheRange",
+      "name": "FormsKeepToTheRange",
       "kind": "behavior",
-      "description": "A date before `min` fails the browser's own check, and one inside the range passes."
+      "description": "A date outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away."
     },
     {
-      "name": "SubmitsTheDate",
+      "name": "FormsPutTheAppsErrorFirst",
+      "kind": "behavior",
+      "description": "The app's own `error` shows in place of the range message."
+    },
+    {
+      "name": "FormsSendTheDate",
       "kind": "behavior",
       "description": "The date submits under its `name` as `YYYY-MM-DD`."
     }

@@ -9,10 +9,10 @@
           "name": "variant",
           "type": "IconTileVariant",
           "values": [
-            "solid",
-            "surface",
+            "outline",
             "soft",
-            "outline"
+            "solid",
+            "surface"
           ],
           "required": false,
           "default": "\"soft\"",
@@ -89,25 +89,37 @@
       "code": "<IconTile>\n  <SparkIcon />\n</IconTile>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "Variants",
       "kind": "example",
-      "description": "The full variant × tone matrix.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {ICON_TILE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <IconTile key={tone} variant={variant} tone={tone}>\n          <SparkIcon />\n        </IconTile>\n      ))}\n    </div>\n  ))}\n</div>"
+      "description": "Each look in one tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {ICON_TILE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <IconTile variant={variant}>\n        <SparkIcon />\n      </IconTile>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone, such as a status beside words that name it.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <IconTile tone={tone}>\n        <SparkIcon />\n      </IconTile>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "The box and the icon inside it scale together.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <IconTile key={size} size={size}>\n      <SparkIcon />\n    </IconTile>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <IconTile size={size}>\n        <SparkIcon />\n      </IconTile>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "From a square tile to a circle. A circle reads as an avatar, so prefer it when the badge stands for a person.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <IconTile key={radius} radius={radius}>\n      <SparkIcon />\n    </IconTile>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <IconTile radius={radius}>\n        <SparkIcon />\n      </IconTile>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "OnlyLabeledIsAnnounced",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the tile, here with the look of an app icon.",
+      "code": "<IconTile className=\"rounded-lg bg-linear-to-br from-violet-600 to-fuchsia-700 text-white shadow-lg\">\n  <SparkIcon />\n</IconTile>"
+    },
+    {
+      "name": "NamesOnlyALabeledTile",
       "kind": "behavior",
       "description": "Screen readers skip an icon tile unless it has a `label`."
     }

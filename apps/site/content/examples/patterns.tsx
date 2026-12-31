@@ -17,7 +17,7 @@ export const patterns: Pattern[] = [
   {
     id: "p1",
     name: "Moon and stars",
-    dyer: "Ada Lovelace",
+    dyer: "Adeola Lawal",
     market: "Abeokuta",
     price: 24000,
     stock: 6,
@@ -25,7 +25,7 @@ export const patterns: Pattern[] = [
   {
     id: "p2",
     name: "Stitched waves",
-    dyer: "Grace Hopper",
+    dyer: "Gbemi Haruna",
     market: "Ibadan",
     price: 18500,
     stock: 0,
@@ -33,7 +33,7 @@ export const patterns: Pattern[] = [
   {
     id: "p3",
     name: "Folded squares",
-    dyer: "Katherine Johnson",
+    dyer: "Kemi Jimoh",
     market: "Lagos",
     price: 12000,
     stock: 9,
@@ -41,7 +41,7 @@ export const patterns: Pattern[] = [
   {
     id: "p4",
     name: "Indigo dots",
-    dyer: "Annie Easley",
+    dyer: "Amaka Eze",
     market: "Abeokuta",
     price: 9500,
     stock: 14,
@@ -49,7 +49,7 @@ export const patterns: Pattern[] = [
   {
     id: "p5",
     name: "Palm leaves",
-    dyer: "Dorothy Vaughan",
+    dyer: "Dumisani Vilakazi",
     market: "Ibadan",
     price: 21000,
     stock: 3,
@@ -57,7 +57,7 @@ export const patterns: Pattern[] = [
   {
     id: "p6",
     name: "River lines",
-    dyer: "Mary Jackson",
+    dyer: "Musa Jibril",
     market: "Lagos",
     price: 15000,
     stock: 0,
@@ -65,7 +65,7 @@ export const patterns: Pattern[] = [
   {
     id: "p7",
     name: "Market stripes",
-    dyer: "Ada Lovelace",
+    dyer: "Adeola Lawal",
     market: "Lagos",
     price: 8000,
     stock: 22,
@@ -73,7 +73,7 @@ export const patterns: Pattern[] = [
   {
     id: "p8",
     name: "Sun circles",
-    dyer: "Grace Hopper",
+    dyer: "Gbemi Haruna",
     market: "Abeokuta",
     price: 17500,
     stock: 5,
@@ -81,7 +81,7 @@ export const patterns: Pattern[] = [
   {
     id: "p9",
     name: "Tied rings",
-    dyer: "Katherine Johnson",
+    dyer: "Kemi Jimoh",
     market: "Ibadan",
     price: 11000,
     stock: 11,
@@ -89,7 +89,7 @@ export const patterns: Pattern[] = [
   {
     id: "p10",
     name: "Wax birds",
-    dyer: "Annie Easley",
+    dyer: "Amaka Eze",
     market: "Lagos",
     price: 26000,
     stock: 2,
@@ -97,7 +97,7 @@ export const patterns: Pattern[] = [
   {
     id: "p11",
     name: "Starch grid",
-    dyer: "Dorothy Vaughan",
+    dyer: "Dumisani Vilakazi",
     market: "Abeokuta",
     price: 13500,
     stock: 8,
@@ -105,7 +105,7 @@ export const patterns: Pattern[] = [
   {
     id: "p12",
     name: "Night sky",
-    dyer: "Mary Jackson",
+    dyer: "Musa Jibril",
     market: "Ibadan",
     price: 30000,
     stock: 1,

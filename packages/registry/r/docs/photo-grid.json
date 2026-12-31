@@ -70,6 +70,7 @@
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
@@ -202,6 +203,7 @@
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
@@ -224,122 +226,149 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { Lightbox } from \"@/ui/composites/lightbox\";\nimport { type Photo, PhotoGrid } from \"@/ui/composites/photo-grid\";\nimport { cn } from \"@/lib/utils/cn\";\n\nconst CheckIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"3\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3\"\n  >\n    <path d=\"M20 6 9 17l-5-5\" />\n  </svg>\n);\n\nconst TrashIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3.5\"\n  >\n    <path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\" />\n  </svg>\n);\n\nconst swatch = (w: number, h: number, hue: number) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(${hue} 45% 62%)\"/></svg>`,\n  )}`;\n\nconst PHOTOS: Photo[] = [\n  {\n    src: swatch(1600, 1000, 20),\n    alt: \"Indigo pot, wide\",\n    width: 1600,\n    height: 1000,\n  },\n  {\n    src: swatch(900, 1200, 200),\n    alt: \"Cloth drying, tall\",\n    width: 900,\n    height: 1200,\n  },\n  {\n    src: swatch(1200, 1200, 140),\n    alt: \"Folded wrapper\",\n    width: 1200,\n    height: 1200,\n  },\n  {\n    src: swatch(1800, 900, 300),\n    alt: \"Workshop bench\",\n    width: 1800,\n    height: 900,\n  },\n  {\n    src: swatch(1000, 1400, 40),\n    alt: \"Tied resist pattern\",\n    width: 1000,\n    height: 1400,\n  },\n  {\n    src: swatch(1500, 1100, 260),\n    alt: \"Stamped motif\",\n    width: 1500,\n    height: 1100,\n  },\n  { src: swatch(1300, 800, 90), alt: \"Dye trays\", width: 1300, height: 800 },\n];",
+  "setup": "import { useState } from \"react\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { Lightbox } from \"@/ui/composites/lightbox\";\nimport {\n  type Photo,\n  PHOTO_GRID_LAYOUTS,\n  PHOTO_GRID_RADII,\n  PhotoGrid,\n} from \"@/ui/composites/photo-grid\";\nimport { GAPS } from \"@/lib/utils/scales\";\n\nconst CheckIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"3\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3\"\n  >\n    <path d=\"M20 6 9 17l-5-5\" />\n  </svg>\n);\n\nconst TrashIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3.5\"\n  >\n    <path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\" />\n  </svg>\n);\n\nconst swatch = (w: number, h: number, hue: number) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(${hue} 45% 62%)\"/></svg>`,\n  )}`;\n\nconst PHOTOS: Photo[] = [\n  {\n    src: swatch(1600, 1000, 20),\n    alt: \"Indigo pot, wide\",\n    width: 1600,\n    height: 1000,\n  },\n  {\n    src: swatch(900, 1200, 200),\n    alt: \"Cloth drying, tall\",\n    width: 900,\n    height: 1200,\n  },\n  {\n    src: swatch(1200, 1200, 140),\n    alt: \"Folded wrapper\",\n    width: 1200,\n    height: 1200,\n  },\n  {\n    src: swatch(1800, 900, 300),\n    alt: \"Workshop bench\",\n    width: 1800,\n    height: 900,\n  },\n  {\n    src: swatch(1000, 1400, 40),\n    alt: \"Tied resist pattern\",\n    width: 1000,\n    height: 1400,\n  },\n  {\n    src: swatch(1500, 1100, 260),\n    alt: \"Stamped motif\",\n    width: 1500,\n    height: 1100,\n  },\n  { src: swatch(1300, 800, 90), alt: \"Dye trays\", width: 1300, height: 800 },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Each row's height is computed so the row fills the width; nothing is cropped.",
-      "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" rowHeight={180} />"
+      "description": "Photos in rows that fill the width. Each row takes the height that fits, so no photo is cropped.",
+      "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" />"
     },
     {
-      "name": "TallerRows",
+      "name": "Radii",
       "kind": "example",
-      "description": "Taller rows show fewer, larger photos per row.",
+      "description": "The corners of each photo, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {PHOTO_GRID_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <PhotoGrid\n        radius={radius}\n        label={`Adire workshop, ${radius}`}\n        photos={PHOTOS.slice(0, 3)}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Gaps",
+      "kind": "example",
+      "description": "The space between photos.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <PhotoGrid\n        gap={gap}\n        label={`Adire workshop, ${gap}`}\n        photos={PHOTOS.slice(0, 3)}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Layouts",
+      "kind": "example",
+      "description": "Rows that fill the width, columns filled in order, or `masonry`, which fills the shortest column first.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {PHOTO_GRID_LAYOUTS.map((layout) => (\n    <div key={layout} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{layout}</p>\n      <PhotoGrid\n        photos={PHOTOS}\n        layout={layout}\n        label={`Adire workshop, ${layout}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomColumns",
+      "kind": "example",
+      "description": "`columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid picks by its width.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {[2, 3, 4].map((columns) => (\n    <div key={columns} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{columns}</p>\n      <PhotoGrid\n        photos={PHOTOS}\n        layout=\"masonry\"\n        columns={columns}\n        label={`Adire workshop, ${columns} columns`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomRowHeight",
+      "kind": "example",
+      "description": "`rowHeight` sets how tall the rows aim to be, so a larger one puts fewer and larger photos in each.",
       "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" rowHeight={260} />"
-    },
-    {
-      "name": "TightGap",
-      "kind": "example",
-      "description": "No gap and no rounding, for a mosaic that reads as one surface.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  gap=\"none\"\n  radius=\"none\"\n/>"
     },
     {
       "name": "WithCaptions",
       "kind": "example",
-      "description": "Captions surface on hover and on keyboard focus, over a scrim.",
-      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo) => ({ ...photo, caption: photo.alt }))}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  onPhotoClick={() => {}}\n/>"
-    },
-    {
-      "name": "ClickingReportsTheIndex",
-      "kind": "example",
-      "description": "Each tile is a button reporting its index; what that means is the caller's.",
-      "code": "function Example() {\n  const [opened, setOpened] = useState<number>();\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"text-muted text-sm\">\n        {opened === undefined\n          ? \"Click a photo\"\n          : `Clicked ${PHOTOS[opened]?.alt}`}\n      </p>\n      <PhotoGrid\n        photos={PHOTOS}\n        label=\"Adire workshop\"\n        rowHeight={180}\n        onPhotoClick={(index) => {\n          setOpened(index);\n        }}\n      />\n    </div>\n  );\n}"
+      "description": "Each photo's caption shows over it on hover and on keyboard focus.",
+      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo) => ({ ...photo, caption: photo.alt }))}\n  label=\"Adire workshop\"\n  onPhotoClick={() => {}}\n/>"
     },
     {
       "name": "SinglePhoto",
       "kind": "example",
-      "description": "One photo still lays out as a row rather than stretching to fill the width.",
-      "code": "<PhotoGrid\n  photos={PHOTOS.slice(0, 1)}\n  label=\"Adire workshop\"\n  rowHeight={180}\n/>"
+      "description": "One photo keeps its shape instead of stretching across the page.",
+      "code": "<PhotoGrid photos={PHOTOS.slice(0, 1)} label=\"Adire workshop\" />"
+    },
+    {
+      "name": "WithALockedPhoto",
+      "kind": "example",
+      "description": "A `disabled` photo is dimmed and can't be opened, and `overlayVisible` keeps the reason on it.",
+      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo, index) =>\n    index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,\n  )}\n  label=\"Adire workshop\"\n  onPhotoClick={() => {}}\n  renderOverlay={(photo) =>\n    photo.disabled ? (\n      <span className=\"absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs\">\n        Working…\n      </span>\n    ) : null\n  }\n/>"
     },
     {
       "name": "Loading",
       "kind": "example",
-      "description": "Bones in the same justified rows, so nothing shifts when the photos arrive.",
-      "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" rowHeight={180} loading />"
+      "description": "The first load: gray shapes in the same rows.",
+      "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" loading />"
     },
     {
       "name": "Busy",
       "kind": "example",
-      "description": "Refetching, where `loading` is a first load. The photos stay where they are, dimmed and inert: swapping a measured grid for bones and back is what makes an album jump on every filter.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  busy\n  busyLabel=\"Updating the album\"\n/>"
-    },
-    {
-      "name": "Columns",
-      "kind": "example",
-      "description": "`columns` lays the photos in columns of equal width, filled in order.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  layout=\"columns\"\n  columns={3}\n/>"
-    },
-    {
-      "name": "Masonry",
-      "kind": "example",
-      "description": "`masonry` fills the shortest column first, for photos of very different heights.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  layout=\"masonry\"\n  columns={3}\n/>"
-    },
-    {
-      "name": "EmptyByDefault",
-      "kind": "example",
-      "description": "With no photos and no `empty`, the grid shows its own empty state in the same named region.",
-      "code": "<PhotoGrid photos={[]} label=\"Adire workshop\" rowHeight={180} />"
+      "description": "New photos on their way: the ones here stay in place, dimmed, until they arrive.",
+      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  busy\n  busyLabel=\"Updating the album\"\n/>"
     },
     {
       "name": "Empty",
       "kind": "example",
-      "description": "Nothing to show: your own empty state stands in for the rows.",
-      "code": "<PhotoGrid\n  photos={[]}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  empty={\n    <EmptyState\n      title=\"No photos yet\"\n      description=\"Upload the first one to start the gallery.\"\n    />\n  }\n/>"
+      "description": "Nothing to show.",
+      "code": "<PhotoGrid photos={[]} label=\"Adire workshop\" />"
     },
     {
-      "name": "LockedTile",
+      "name": "WithYourOwnEmptyState",
       "kind": "example",
-      "description": "A locked tile dims; `overlayVisible` keeps its reason on screen without a hover.",
-      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo, index) =>\n    index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,\n  )}\n  label=\"Adire workshop\"\n  rowHeight={180}\n  onPhotoClick={() => {}}\n  renderOverlay={(photo) =>\n    photo.disabled ? (\n      <span className=\"absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs\">\n        Working…\n      </span>\n    ) : null\n  }\n/>"
+      "description": "`empty` takes the place of the line that says there's nothing.",
+      "code": "<PhotoGrid\n  photos={[]}\n  label=\"Adire workshop\"\n  empty={\n    <EmptyState\n      title=\"No photos yet\"\n      description=\"Upload the first one to start the gallery.\"\n    />\n  }\n/>"
     },
     {
-      "name": "SelectableWithActions",
+      "name": "OpeningAPhoto",
       "kind": "example",
-      "description": "Clicking a tile ticks it, and `renderOverlay` carries the rest of its controls.",
-      "code": "function Example() {\n  const [selected, setSelected] = useState<string[]>([]);\n  const [removed, setRemoved] = useState<string[]>([]);\n  const photos = PHOTOS.filter((photo) => !removed.includes(photo.src)).map(\n    (photo) => ({ ...photo, overlayVisible: selected.includes(photo.src) }),\n  );\n  const toggle = (src: string) =>\n    setSelected((current) =>\n      current.includes(src)\n        ? current.filter((item) => item !== src)\n        : [...current, src],\n    );\n\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"text-muted text-sm\">\n        {selected.length === 0\n          ? \"Nothing selected\"\n          : `${selected.length} selected`}\n      </p>\n      <PhotoGrid\n        label=\"Adire workshop\"\n        rowHeight={180}\n        photos={photos}\n        onPhotoClick={(index) => {\n          const photo = photos[index];\n          if (photo) toggle(photo.src);\n        }}\n        renderOverlay={(photo) => {\n          const isSelected = selected.includes(photo.src);\n          return (\n            <>\n              <button\n                type=\"button\"\n                aria-pressed={isSelected}\n                aria-label={`Select ${photo.alt}`}\n                onClick={() => toggle(photo.src)}\n                className={cn(\n                  \"pointer-events-auto absolute start-2 top-2 flex size-6 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs border-2 border-on-media\",\n                  isSelected ? \"bg-on-media text-heading\" : \"bg-media-scrim\",\n                )}\n              >\n                {isSelected && <CheckIcon />}\n              </button>\n              <button\n                type=\"button\"\n                aria-label={`Remove ${photo.alt}`}\n                onClick={() => setRemoved((current) => [...current, photo.src])}\n                className=\"pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs bg-media-scrim text-on-media\"\n              >\n                <TrashIcon />\n              </button>\n            </>\n          );\n        }}\n      />\n    </div>\n  );\n}"
+      "description": "With `onPhotoClick`, each photo is a button that tells your app which one was pressed.",
+      "code": "function Example() {\n  const [opened, setOpened] = useState<number>();\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"text-muted text-sm\">\n        {opened === undefined\n          ? \"Click a photo\"\n          : `Clicked ${PHOTOS[opened]?.alt}`}\n      </p>\n      <PhotoGrid\n        photos={PHOTOS}\n        label=\"Adire workshop\"\n        onPhotoClick={(index) => {\n          setOpened(index);\n        }}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "PairedWithALightbox",
+      "name": "SelectingPhotos",
       "kind": "example",
-      "description": "The grid ships no viewer; this is what pairing it with Lightbox looks like.",
-      "code": "function Example() {\n  const [opened, setOpened] = useState<number>();\n  return (\n    <>\n      <PhotoGrid\n        photos={PHOTOS}\n        label=\"Adire workshop\"\n        rowHeight={180}\n        onPhotoClick={(index) => {\n          setOpened(index);\n        }}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        open={opened !== undefined}\n        index={opened}\n        onIndexChange={setOpened}\n        onOpenChange={() => setOpened(undefined)}\n      />\n    </>\n  );\n}"
+      "description": "`renderOverlay` puts your own controls on each photo, here a tick and a remove button.",
+      "code": "function Example() {\n  const [selected, setSelected] = useState<string[]>([]);\n  const [removed, setRemoved] = useState<string[]>([]);\n  const photos = PHOTOS.filter((photo) => !removed.includes(photo.src)).map(\n    (photo) => ({ ...photo, overlayVisible: selected.includes(photo.src) }),\n  );\n  const toggle = (src: string) =>\n    setSelected((current) =>\n      current.includes(src)\n        ? current.filter((item) => item !== src)\n        : [...current, src],\n    );\n\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"text-muted text-sm\">\n        {selected.length === 0\n          ? \"Nothing selected\"\n          : `${selected.length} selected`}\n      </p>\n      <PhotoGrid\n        label=\"Adire workshop\"\n        photos={photos}\n        onPhotoClick={(index) => {\n          const photo = photos[index];\n          if (photo) toggle(photo.src);\n        }}\n        renderOverlay={(photo) => {\n          const isSelected = selected.includes(photo.src);\n          return (\n            <>\n              <IconButton\n                label={`Select ${photo.alt}`}\n                variant=\"solid\"\n                tone={isSelected ? \"primary\" : \"neutral\"}\n                size=\"xs\"\n                pressed={isSelected}\n                onClick={() => toggle(photo.src)}\n                className=\"pointer-events-auto absolute start-2 top-2 border-2 border-on-media\"\n              >\n                {isSelected && <CheckIcon />}\n              </IconButton>\n              <IconButton\n                label={`Remove ${photo.alt}`}\n                variant=\"solid\"\n                size=\"xs\"\n                onClick={() => setRemoved((current) => [...current, photo.src])}\n                className=\"pointer-events-auto absolute end-2 bottom-2\"\n              >\n                <TrashIcon />\n              </IconButton>\n            </>\n          );\n        }}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "NamedGalleryRegion",
+      "name": "WithALightbox",
+      "kind": "example",
+      "description": "A Lightbox beside the grid opens the photo that was pressed.",
+      "code": "function Example() {\n  const [opened, setOpened] = useState<number>();\n  return (\n    <>\n      <PhotoGrid\n        photos={PHOTOS}\n        label=\"Adire workshop\"\n        onPhotoClick={(index) => {\n          setOpened(index);\n        }}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        open={opened !== undefined}\n        index={opened}\n        onIndexChange={setOpened}\n        onOpenChange={() => setOpened(undefined)}\n      />\n    </>\n  );\n}"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the photos inside it, here for a gradient frame around each one.",
+      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"**:data-[slot=photo-grid-item]:bg-linear-to-br **:data-[slot=photo-grid-item]:from-violet-600 **:data-[slot=photo-grid-item]:to-fuchsia-600 **:data-[slot=photo-grid-item]:p-1.5 **:data-[slot=photo-grid-image]:rounded-sm\"\n/>"
+    },
+    {
+      "name": "NamesTheGallery",
       "kind": "behavior",
       "description": "A named region rather than a list: the rows are a layout, not an ordered set, and each photo carries its own alt text. The name is what a screen reader offers when skipping between regions of the page."
     },
     {
-      "name": "OverlayControlsAreReachable",
-      "kind": "behavior",
-      "description": "An overlay control is the tile button's sibling, so both are reachable by Tab."
-    },
-    {
-      "name": "KeyboardActivatesATile",
-      "kind": "behavior",
-      "description": "Clickable tiles are real buttons: walkable by Tab, fired by Enter."
-    },
-    {
-      "name": "UntitledPhotosStillHaveNames",
+      "name": "NamesAPhotoWithNoAltText",
       "kind": "behavior",
       "description": "A photo with no alt text still opens from a named button: its place in the gallery names it, so a screen reader never meets a button called nothing."
     },
     {
-      "name": "TileIsNamedOnce",
+      "name": "NamesEachPhotoOnce",
       "kind": "behavior",
       "description": "A tile's button holds its image, so the alt text is the button's name and is read once, not as an image and then again as the button."
+    },
+    {
+      "name": "ActionsPressingAPhotoReportsIt",
+      "kind": "behavior",
+      "description": "Pressing a photo tells the app which one it was."
+    },
+    {
+      "name": "ActionsOverlayControlWinsThePress",
+      "kind": "behavior",
+      "description": "A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is."
+    },
+    {
+      "name": "ActionsAPhotoOpensTheLightbox",
+      "kind": "behavior",
+      "description": "Pressing a photo opens the Lightbox."
+    },
+    {
+      "name": "KeyboardOpensAPhoto",
+      "kind": "behavior",
+      "description": "Clickable tiles are real buttons: walkable by Tab, fired by Enter."
+    },
+    {
+      "name": "KeyboardReachesTheOverlaysControls",
+      "kind": "behavior",
+      "description": "An overlay control is the tile button's sibling, so both are reachable by Tab."
     },
     {
       "name": "FocusShowsInsideTheTile",
@@ -347,19 +376,29 @@
       "description": "The focus ring sits inside the tile's edge, where the tile's clipping can't cut it off."
     },
     {
-      "name": "CaptionsShowWithoutAPointer",
-      "kind": "behavior",
-      "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
-    },
-    {
-      "name": "LoadingKeepsTheRegion",
+      "name": "StatesLoadingKeepsTheRegion",
       "kind": "behavior",
       "description": "While `loading`, the named region stays, says it's busy and announces the wait."
     },
     {
-      "name": "BusyPropsReachTheLayer",
+      "name": "StatesBusyPropsReachTheLayer",
       "kind": "behavior",
       "description": "`spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner."
+    },
+    {
+      "name": "StatesCaptionsShowWithoutAPointer",
+      "kind": "behavior",
+      "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
+    },
+    {
+      "name": "StatesBusyKeepsThePhotos",
+      "kind": "behavior",
+      "description": "While new photos are on their way, the ones here stay."
+    },
+    {
+      "name": "StatesEmptySaysSo",
+      "kind": "behavior",
+      "description": "With no photos, the named region says there are none."
     },
     {
       "name": "RightToLeft",

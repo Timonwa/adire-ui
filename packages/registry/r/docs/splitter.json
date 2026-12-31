@@ -79,27 +79,45 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A pattern list beside the pattern it opens, the list taking 40% at first.",
-      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+      "description": "Two panels side by side, with a line between them to drag.",
+      "code": "<Splitter label=\"Resize the pattern list\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "WithLimits",
+      "kind": "example",
+      "description": "`defaultSize` sets the first panel's share, and `min` and `max` how small and large it can get, all in percent.",
+      "code": "<Splitter label=\"Resize the pattern list\" defaultSize={40} min={20} max={80}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "CustomStep",
+      "kind": "example",
+      "description": "`step` sets how far one press of an arrow key moves the line, here 20% of the space in place of 5%. Click the line, then press the left and right arrow keys. Dragging isn't affected.",
+      "code": "<Splitter label=\"Resize the pattern list\" step={20}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "One panel above the other.",
-      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  orientation=\"vertical\"\n  defaultSize={40}\n  min={20}\n  max={80}\n  onSizeChange={() => {}}\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+      "code": "<Splitter label=\"Resize the pattern list\" orientation=\"vertical\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
-      "name": "KeysResize",
-      "kind": "behavior",
-      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the handle inside it, here for a thicker one with a gradient.",
+      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  className=\"**:data-[slot=splitter-handle]:w-1.5 **:data-[slot=splitter-handle]:bg-linear-to-b **:data-[slot=splitter-handle]:from-violet-600 **:data-[slot=splitter-handle]:to-fuchsia-600 **:data-[slot=splitter-handle]:*:hidden\"\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
     },
     {
-      "name": "DragResizes",
+      "name": "ActionsDraggingResizes",
       "kind": "behavior",
       "description": "Dragging the separator resizes the first panel to where the pointer is."
     },
     {
-      "name": "VerticalUsesUpAndDown",
+      "name": "KeyboardResizes",
+      "kind": "behavior",
+      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+    },
+    {
+      "name": "KeyboardVerticalUsesUpAndDown",
       "kind": "behavior",
       "description": "In a column, Down grows the first panel and the separator runs across."
     },

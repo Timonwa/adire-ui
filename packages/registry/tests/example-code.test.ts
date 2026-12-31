@@ -114,11 +114,17 @@ describe("the examples in the MCP server's docs", () => {
   });
 
   it("write a story's args as props, leaving out the ones that match a default", () => {
-    expect(codeOf("button", "Default")).toBe(
-      '<Button tone="primary" onClick={() => {}}>\n  Dye the cloth\n</Button>',
-    );
+    expect(codeOf("button", "Default")).toBe("<Button>Dye the cloth</Button>");
+    expect(codeOf("button", "Loading")).toContain("<Button loading");
     /* This story takes the arg away, so it's gone rather than undefined. */
     expect(codeOf("pagination", "RealLinks")).not.toContain("onPageChange");
+  });
+
+  it("leave out a callback that only feeds the Actions panel, but not one the component needs", () => {
+    expect(codeOf("checkbox", "Default")).not.toContain("onChange");
+    expect(codeOf("pagination", "Default")).toContain("onPageChange");
+    /* Set by the story itself, so it's what the story shows. */
+    expect(codeOf("action-bar", "WithATotalAndClear")).toContain("onClear");
   });
 
   it("keep the state a controlled component needs, without the calls that only log", () => {

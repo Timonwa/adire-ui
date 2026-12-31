@@ -100,7 +100,6 @@ export const ZIndex: Story = {
               </li>
             ))}
           </ol>
-          {/* bg-surface is see-through; an opaque fill shows each layer covering the last. */}
           <div
             aria-hidden="true"
             className="relative h-60 rounded-lg border border-border bg-bg-subtle"

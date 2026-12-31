@@ -9,7 +9,7 @@ import { SearchInput } from "@/ui/composites/search-input";
 export default function SearchPatterns() {
   return (
     <div className="w-full max-w-xs">
-      <SearchInput label="Search patterns" placeholder="Moon and stars" />
+      <SearchInput label="Search patterns" />
     </div>
   );
 }
@@ -27,19 +27,13 @@ Import SearchInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adir
 import { SearchInput } from "@/ui/composites/search-input";
 ```
 
-Pass a `label`, and read the text from `onChange` or from the form it sits in:
+Pass a `label`:
 
 ```tsx
-const [query, setQuery] = useState("");
-
-<SearchInput
-  label="Search patterns"
-  value={query}
-  onChange={(event) => setQuery(event.target.value)}
-/>;
+<SearchInput label="Search patterns" />
 ```
 
-SearchInput renders an `<input type="search">` with a magnifier at its start. Once the field holds text, a clear button shows at its end. Every other `<input>` attribute, `ref` and `className` reach the input, so it works controlled with `value` or uncontrolled with `defaultValue`.
+SearchInput renders an `<input type="search">` with a magnifier at its start. Once the field holds text, a clear button shows at its end. Every other `<input>` attribute, `ref` and `className` reach the input, so it works controlled with `value` and `onChange`, or uncontrolled with `defaultValue`, and submits with a form under `name`.
 
 ## When to use it
 

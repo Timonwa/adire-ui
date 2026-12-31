@@ -109,27 +109,6 @@ export default function Sizes() {
 }
 ```
 
-### Fit a dense row
-
-`compact` makes the button shorter and its padding tighter while keeping the text size. Use it where space is tight, such as a toolbar or a table row:
-
-```tsx preview
-import { Button } from "@/ui/base/button";
-
-export default function Compact() {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" tone="neutral">
-        Edit
-      </Button>
-      <Button variant="outline" tone="neutral" compact>
-        Edit
-      </Button>
-    </div>
-  );
-}
-```
-
 ### Round the corners
 
 `radius` sets the corners, from `none` to `full`. It defaults to `md`, the step form fields use, so a button beside an input shares its corners. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:

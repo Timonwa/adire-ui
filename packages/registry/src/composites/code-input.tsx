@@ -11,14 +11,31 @@ import type {
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
   type Size,
+  FIELD_INVALID,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useControllableState } from "@/lib/utils/state";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the boxes. */
+    "data-slot": "code-input-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "code-input-error",
+  },
+};
 
 /** A value of `size`: each box's size and text, and the label's, from `xs` to `3xl`. */
 export type CodeInputSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type CodeInputVariant = FieldVariant;
 /** The values of `type`: which characters the boxes take. */
 export const CODE_INPUT_TYPES = ["numeric", "alphanumeric"] as const;
 /** A value of `type`: `numeric` for digits alone, `alphanumeric` for letters and digits. */
@@ -85,12 +102,14 @@ export interface CodeInputProps extends Omit<
   name?: string;
   /** Shows each character as a dot, for a PIN. */
   mask?: boolean;
-  /** A hint under the boxes. Screen readers read it on entering the group. */
+  /** A description under the boxes. Screen readers read it on entering the group. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on every box. Pass `true` to mark them invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on every box. Pass `true` to mark them invalid with no message. */
   error?: ReactNode;
   /** Sets each box's size and text, and the label's. */
   size?: CodeInputSize;
+  /** How each box is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: CodeInputVariant;
   /** Turns off every box. */
   disabled?: boolean;
   /** Focuses the first box when the boxes first render, for a screen that asks for the code alone. */
@@ -119,6 +138,7 @@ export function CodeInput({
   description,
   error,
   size = "md",
+  variant = "outline",
   disabled = false,
   autoFocus = false,
   labels,
@@ -140,6 +160,7 @@ export function CodeInput({
   const [codeRaw, setCode] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: boxesRef,
   });
   const allowed = ALLOWED[type];
   const keep = (text: string) =>
@@ -235,6 +256,7 @@ export function CodeInput({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={describedBy}
+      aria-disabled={disabled || undefined}
       /* The group holding the label, the boxes and the lines under them. It takes `className`. */
       data-slot="code-input"
       className={cn("flex flex-col", className)}
@@ -245,10 +267,8 @@ export function CodeInput({
         /* The group's name above the boxes. */
         data-slot="code-input-label"
         className={cn(
-          hideLabel
-            ? "sr-only"
-            : cn("mb-1.5 font-medium text-text", FIELD_LABEL_CLASSES[size]),
-          disabled && "opacity-70",
+          hideLabel ? "sr-only" : cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size]),
+          disabled && "opacity-50",
         )}
       >
         {label}
@@ -291,33 +311,22 @@ export function CodeInput({
               onPaste={(event) => handlePaste(index, event)}
               className={cn(
                 "px-0 text-center font-medium tabular-nums",
-                "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+                FIELD_VARIANT_CLASSES[variant],
+                FIELD_INVALID,
                 BOX_SIZES[size],
               )}
             />
           );
         })}
       </div>
-      {description && (
-        <span
-          id={descriptionId}
-          /* The hint under the boxes. */
-          data-slot="code-input-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the hint. Described, not live, as on every field. */
-          data-slot="code-input-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined && (
         <input type="hidden" name={name} value={code} disabled={disabled} />
       )}

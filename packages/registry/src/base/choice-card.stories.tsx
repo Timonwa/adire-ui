@@ -3,7 +3,8 @@ import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHOICE_CARD_TYPES, ChoiceCard } from "@/ui/base/choice-card";
-import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
+import { Fieldset } from "@/ui/composites/fieldset";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 function Truck() {
   return (
@@ -40,11 +41,6 @@ const meta = {
   component: ChoiceCard,
   args: {
     label: "Gift wrap the cloth",
-    description: "Folded in kraft paper with a printed tag",
-    type: "checkbox",
-    tone: "primary",
-    size: "md",
-    radius: "lg",
     onChange: fn(),
   },
   argTypes: {
@@ -55,11 +51,6 @@ const meta = {
       control: "inline-radio",
       options: [...CHOICE_CARD_TYPES],
       description: "A checkbox, or a radio in a set",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of a chosen card",
     },
     size: {
       control: "select",
@@ -89,16 +80,45 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One checkbox card with a title and a line under it. */
+/** One card to tick, with its label. */
 export const Default: Story = {};
+
+/** Each size sets the padding, the box and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {SIZES.map((size) => (
+        <ChoiceCard key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <ChoiceCard {...args} key={radius} radius={radius} label={radius} />
+      ))}
+    </div>
+  ),
+};
+
+/** A second line under the label. */
+export const WithDescription: Story = {
+  args: { description: "Folded in kraft paper with a printed tag" },
+};
+
+/** A card the reader can't choose. */
+export const Disabled: Story = {
+  args: { disabled: true, description: "Not available for indigo cloth" },
+};
 
 /** A set of radio cards sharing a `name` inside a fieldset, one chosen at first. */
 export const RadioSet: Story = {
   render: (args) => (
-    <fieldset style={{ display: "grid", gap: "0.75rem" }}>
-      <legend style={{ marginBlockEnd: "0.5rem", fontWeight: 500 }}>
-        Delivery
-      </legend>
+    <Fieldset legend="Delivery">
       {DELIVERY.map((option) => (
         <ChoiceCard
           key={option.value}
@@ -112,51 +132,22 @@ export const RadioSet: Story = {
           defaultChecked={option.value === "rider"}
         />
       ))}
-    </fieldset>
+    </Fieldset>
   ),
 };
 
-/** Every tone on a chosen card. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {TONES.map((tone) => (
-        <ChoiceCard
-          key={tone}
-          {...args}
-          label={`Gift wrap, ${tone}`}
-          tone={tone}
-          defaultChecked
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <ChoiceCard
-          key={size}
-          {...args}
-          label={`Gift wrap, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** A card the reader can't choose. */
-export const Disabled: Story = {
-  args: { disabled: true, description: "Not available for indigo cloth" },
+/** `className` styles the card, here with a stronger frame, for the choice you recommend. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-3xl border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5",
+  },
 };
 
 /** A click anywhere on the card ticks its box, named by the title and described by the line under it. */
-export const TheWholeCardChooses: Story = {
+export const ActionsTheWholeCardChooses: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { ...WithDescription.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const box = canvas.getByRole("checkbox", { name: "Gift wrap the cloth" });
@@ -172,33 +163,8 @@ export const TheWholeCardChooses: Story = {
   },
 };
 
-/** A chosen card's border takes the tone, and an unchosen one keeps the plain border. */
-export const ChosenCardShowsItsTone: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      <ChoiceCard {...args} label="Chosen" defaultChecked />
-      <ChoiceCard {...args} label="Not chosen" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const card = (name: string) =>
-      canvas.getByRole("checkbox", { name }).closest("label") as HTMLElement;
-    const chosen = getComputedStyle(card("Chosen")).borderTopColor;
-    const plain = getComputedStyle(card("Not chosen")).borderTopColor;
-    /* Forced colors paints both borders in system colors; the box still shows the state. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(chosen).not.toBe(plain);
-    }
-    await expect(
-      canvas.getByRole("checkbox", { name: "Chosen" }),
-    ).toBeChecked();
-  },
-};
-
 /** In a radio set, the arrow keys move the choice between cards, and the chosen value submits. */
-export const RadioSetMovesWithArrowsAndSubmits: Story = {
+export const KeyboardMovesAcrossARadioSet: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");
@@ -244,6 +210,31 @@ export const RadioSetMovesWithArrowsAndSubmits: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^rider$/,
     );
+  },
+};
+
+/** A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border. */
+export const StatesChosenCardTakesTheMainColor: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <ChoiceCard {...args} label="Chosen" defaultChecked />
+      <ChoiceCard {...args} label="Not chosen" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = (name: string) =>
+      canvas.getByRole("checkbox", { name }).closest("label") as HTMLElement;
+    const chosen = getComputedStyle(card("Chosen")).borderTopColor;
+    const plain = getComputedStyle(card("Not chosen")).borderTopColor;
+    /* Forced colors paints both borders in system colors; the box still shows the state. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(chosen).not.toBe(plain);
+    }
+    await expect(
+      canvas.getByRole("checkbox", { name: "Chosen" }),
+    ).toBeChecked();
   },
 };
 

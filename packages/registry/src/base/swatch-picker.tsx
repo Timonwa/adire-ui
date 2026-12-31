@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+} from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { cn } from "@/lib/utils/cn";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import {
   FOCUS_RING,
   SWATCHES,
@@ -98,13 +104,17 @@ export function SwatchPicker<Key extends string = SwatchKey>({
   name,
   className,
   style,
+  ref,
   ...props
 }: SwatchPickerProps<Key>) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(groupRef, ref);
   /* Without `swatches`, Key stays SwatchKey, so the default palette matches it. */
   const items = swatches ?? (SWATCHES as unknown as readonly Swatch<Key>[]);
   const [value, setValue] = useControllableState<Key | "">(valueProp, {
     defaultValue,
     onValueChange,
+    resetWith: groupRef,
   });
   /* The swatch focused last, so Tab returns to it; until one is, the chosen one. */
   const [focusedKey, setFocusedKey] = useState<Key | null>(null);
@@ -116,24 +126,6 @@ export function SwatchPicker<Key extends string = SwatchKey>({
     enabled[0]?.key;
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const reversed = isRightToLeft(event.currentTarget);
-    const step =
-      event.key === "ArrowRight"
-        ? reversed
-          ? -1
-          : 1
-        : event.key === "ArrowLeft"
-          ? reversed
-            ? 1
-            : -1
-          : event.key === "ArrowDown"
-            ? (columns ?? 1)
-            : event.key === "ArrowUp"
-              ? -(columns ?? 1)
-              : 0;
-    if (step === 0 && event.key !== "Home" && event.key !== "End") return;
-    event.preventDefault();
-
     /* Read from the DOM so the order matches the screen; disabled swatches stay in the
        list, so a step by a row lands in the same column. */
     const buttons = Array.from(
@@ -141,42 +133,21 @@ export function SwatchPicker<Key extends string = SwatchKey>({
         '[data-slot="swatch-picker-item"]',
       ) ?? [],
     );
-    const isOpen = (button: HTMLButtonElement | undefined) =>
-      button !== undefined && !button.disabled;
-    const from = buttons.indexOf(event.currentTarget);
-    let target: HTMLButtonElement | undefined;
-    if (event.key === "Home") target = buttons.find(isOpen);
-    else if (event.key === "End") target = [...buttons].reverse().find(isOpen);
-    else if (Math.abs(step) === 1) {
-      /* One step wraps at either end, as a toolbar's arrows do. */
-      for (let offset = 1; offset <= buttons.length; offset += 1) {
-        const candidate =
-          buttons[
-            (from + step * offset + buttons.length * offset) % buttons.length
-          ];
-        if (isOpen(candidate)) {
-          target = candidate;
-          break;
-        }
-      }
-    } else {
-      /* A row step stops at the first or last row rather than wrapping. */
-      for (
-        let index = from + step;
-        index >= 0 && index < buttons.length;
-        index += step
-      ) {
-        if (isOpen(buttons[index])) {
-          target = buttons[index];
-          break;
-        }
-      }
-    }
-    target?.focus();
+    const index = getArrowKeyIndex(event, {
+      from: buttons.indexOf(event.currentTarget),
+      count: buttons.length,
+      orientation: "both",
+      columns,
+      isDisabled: (at) => Boolean(buttons[at]?.disabled),
+    });
+    if (index === null) return;
+    event.preventDefault();
+    buttons[index]?.focus();
   };
 
   return (
     <div
+      ref={mergedRef}
       /* The group holding every swatch. */
       data-slot="swatch-picker"
       role="group"
@@ -225,7 +196,7 @@ export function SwatchPicker<Key extends string = SwatchKey>({
               /* The color is the content, so forced colors keeps it; the rings and the
                  focus outline take system colors to stay visible on any contrast theme. */
               "forced-color-adjust-none forced-colors:ring-[CanvasText] forced-colors:ring-offset-[Canvas] forced-colors:focus-visible:outline-[Highlight]",
-              "disabled:cursor-not-allowed disabled:opacity-40",
+              "disabled:cursor-not-allowed disabled:opacity-50",
               selected
                 ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
                 : "enabled:hover:scale-110",

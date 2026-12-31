@@ -13,27 +13,22 @@ import {
   type Radius,
   type Size,
   type Tone,
+  FIELD_BUTTON_SIZE_FOR,
+  BORDER_TONE_CLASSES,
+  FORCED_COLORS_EDGE,
+  HEADING_RESET,
 } from "@/lib/utils/scales";
 import { ButtonToneContext } from "@/ui/base/button";
 import { CloseButton } from "@/ui/base/close-button";
 import type { IconButtonSize } from "@/ui/base/icon-button";
 import { LiveText } from "@/ui/composites/live-shared";
+import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
 /** The values of `variant`: how the alert is painted. */
 export const ALERT_VARIANTS = ["solid", "soft", "outline", "surface"] as const;
 /** How the alert is painted: `solid` fills it with the tone, `soft` tints it, `outline` draws a border and `surface` does both. */
 export type AlertVariant = (typeof ALERT_VARIANTS)[number];
 
-/* surface is the soft tint with a border in the tone. */
-const SURFACE_BORDERS: Record<AlertTone, string> = {
-  primary: "border border-accent",
-  secondary: "border border-secondary",
-  neutral: "border border-border-strong",
-  success: "border border-success",
-  warning: "border border-warning-border",
-  danger: "border border-danger",
-  info: "border border-info",
-};
 /** The color family, from `primary` to `info`. The four status tones also bring their own icon. */
 export type AlertTone = Tone;
 /** The size steps, from `xs` to `3xl`: padding, gaps, text and icon size together. */
@@ -61,75 +56,55 @@ const SIZES: Record<
     gap: "gap-1.5",
     icon: "size-3.5",
     dismissIcon: "[&_svg]:size-3.5",
-    dismiss: "xs",
+    dismiss: FIELD_BUTTON_SIZE_FOR.xs,
   },
   sm: {
     box: "p-2.5",
     gap: "gap-2",
     icon: "size-4",
     dismissIcon: "[&_svg]:size-4",
-    dismiss: "xs",
+    dismiss: FIELD_BUTTON_SIZE_FOR.sm,
   },
   md: {
     box: "p-3",
     gap: "gap-2.5",
     icon: "size-5",
     dismissIcon: "[&_svg]:size-5",
-    dismiss: "sm",
+    dismiss: FIELD_BUTTON_SIZE_FOR.md,
   },
   lg: {
     box: "p-3.5",
     gap: "gap-3",
     icon: "size-5",
     dismissIcon: "[&_svg]:size-5",
-    dismiss: "sm",
+    dismiss: FIELD_BUTTON_SIZE_FOR.lg,
   },
   xl: {
     box: "p-4",
     gap: "gap-3",
     icon: "size-6",
     dismissIcon: "[&_svg]:size-6",
-    dismiss: "md",
+    dismiss: FIELD_BUTTON_SIZE_FOR.xl,
   },
   "2xl": {
     box: "p-5",
     gap: "gap-4",
     icon: "size-7",
     dismissIcon: "[&_svg]:size-7",
-    dismiss: "md",
+    dismiss: FIELD_BUTTON_SIZE_FOR["2xl"],
   },
   "3xl": {
     box: "p-6",
     gap: "gap-4",
     icon: "size-8",
     dismissIcon: "[&_svg]:size-8",
-    dismiss: "lg",
+    dismiss: FIELD_BUTTON_SIZE_FOR["3xl"],
   },
 };
 
 const ICON_PATHS: Partial<Record<AlertTone, ReactNode>> = {
+  ...STATUS_ICON_PATHS,
   success: <path d="M20 6 9 17l-5-5" />,
-  warning: (
-    <>
-      <path d="M12 9v4" />
-      <path d="M12 17h.01" />
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-    </>
-  ),
-  danger: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m15 9-6 6" />
-      <path d="m9 9 6 6" />
-    </>
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
-    </>
-  ),
 };
 
 /** Alert's props, on top of the `<div>`'s own. */
@@ -231,7 +206,7 @@ export function Alert({
         <Title
           /* The bold title, a paragraph or a heading at `headingLevel`. */
           data-slot="alert-title"
-          className="font-semibold text-inherit [font-size:inherit]"
+          className={`${HEADING_RESET} font-semibold`}
         >
           {title}
         </Title>
@@ -261,12 +236,12 @@ export function Alert({
         sizes.gap,
         TEXT_CLASSES[size],
         variant === "surface"
-          ? cn(MESSAGE_TONE_CLASSES.soft[tone], SURFACE_BORDERS[tone])
+          ? cn(MESSAGE_TONE_CLASSES.soft[tone], BORDER_TONE_CLASSES[tone])
           : MESSAGE_TONE_CLASSES[variant][tone],
         RADIUS_CLASSES[radius],
         /* forced-colors drops the background, so the tone would vanish; the
 				   border keeps the banner readable as a distinct block. */
-        "forced-colors:border forced-colors:border-[CanvasText]",
+        FORCED_COLORS_EDGE,
         className,
       )}
       {...props}

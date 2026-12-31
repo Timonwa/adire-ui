@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type {
   ComponentProps,
   KeyboardEvent,
@@ -109,6 +109,14 @@ export function ContextMenu({
   };
   useEffect(() => cancelPress, []);
 
+  /* In the top layer the point is placed from the screen's corner, even inside a transformed parent. A layout effect, so it's there before the menu measures it. */
+  useLayoutEffect(() => {
+    const spot = pointRef.current;
+    if (!open || !spot || typeof spot.showPopover !== "function") return;
+    spot.showPopover();
+    return () => spot.hidePopover();
+  }, [open]);
+
   const openAt = (x: number, y: number) => {
     setPoint({ x, y });
     setOpen(true);
@@ -179,8 +187,9 @@ export function ContextMenu({
         <span
           ref={pointRef}
           aria-hidden="true"
+          popover="manual"
           /* A point with no size where the menu opens, fixed so it holds while the page scrolls under the open menu. */
-          className="pointer-events-none fixed size-0"
+          className="pointer-events-none fixed inset-auto m-0 size-0 border-0 p-0"
           style={{ left: point.x, top: point.y }}
         />
         <MenuList

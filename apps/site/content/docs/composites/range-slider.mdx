@@ -9,7 +9,7 @@ import { RangeSlider } from "@/ui/composites/range-slider";
 export default function SwatchCount() {
   return (
     <div className="w-full max-w-sm">
-      <RangeSlider label="Swatches" min={0} max={100} defaultValue={[20, 60]} />
+      <RangeSlider label="Swatches" min={0} max={100} />
     </div>
   );
 }
@@ -21,30 +21,19 @@ export default function SwatchCount() {
 
 ## Usage
 
-Import RangeSlider, and the `RangeSliderValue` type for your state, from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import RangeSlider from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import {
-  RangeSlider,
-  type RangeSliderValue,
-} from "@/ui/composites/range-slider";
+import { RangeSlider } from "@/ui/composites/range-slider";
 ```
 
-Pass a `label`, the `min` and `max` of the track, and either a `defaultValue` to start from or a `value` you keep in state as `[low, high]` with `onValueChange`:
+Pass a `label`, and the `min` and `max` of the track:
 
 ```tsx
-const [swatches, setSwatches] = useState<RangeSliderValue>([20, 60]);
-
-<RangeSlider
-  label="Swatches"
-  min={0}
-  max={100}
-  value={swatches}
-  onValueChange={setSwatches}
-/>;
+<RangeSlider label="Swatches" min={0} max={100} />
 ```
 
-RangeSlider renders a `<fieldset>` with `label` as its legend, the range as text above the track, two thumbs and a typed field for each bound. Dragging a thumb, pressing a key on it, pressing the track or typing a bound all call `onValueChange` with the new pair. The low value never passes the high one. Without `value` or `defaultValue`, the range starts at `[min, max]`.
+RangeSlider renders a `<fieldset>` with `label` as its legend, the range as text above the track, two thumbs and a typed field for each bound. Dragging a thumb, pressing a key on it, pressing the track or typing a bound all call `onValueChange` with the new pair. The low value never passes the high one. The range starts at `[min, max]` unless you pass `defaultValue`. To keep it in your own state, pass `value`, a `[low, high]` pair typed `RangeSliderValue`, with `onValueChange`.
 
 ## When to use it
 
@@ -254,8 +243,8 @@ export default function ToneAndSize() {
         hideFields
       />
       <RangeSlider
-        label="Success, large"
-        tone="success"
+        label="Neutral, large"
+        tone="neutral"
         size="lg"
         min={0}
         max={100}

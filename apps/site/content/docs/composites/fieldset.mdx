@@ -10,8 +10,8 @@ import { Fieldset } from "@/ui/composites/fieldset";
 export default function DeliveryAddress() {
   return (
     <Fieldset legend="Delivery address" className="w-full max-w-sm">
-      <Input label="Street" name="street" autoComplete="address-line1" />
-      <Input label="City" name="city" autoComplete="address-level2" />
+      <Input label="Street" />
+      <Input label="City" />
     </Fieldset>
   );
 }
@@ -33,8 +33,8 @@ Pass the question the controls answer as `legend`, and the controls as `children
 
 ```tsx
 <Fieldset legend="Delivery address">
-  <Input label="Street" name="street" />
-  <Input label="City" name="city" />
+  <Input label="Street" />
+  <Input label="City" />
 </Fieldset>
 ```
 

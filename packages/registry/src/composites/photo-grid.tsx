@@ -15,29 +15,21 @@ import { BusyWrap, type BusyProps } from "@/ui/composites/busy-shared";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { cn } from "@/lib/utils/cn";
 import {
+  BOX_RADII,
   FOCUS_RING_INSET,
   GAP_PX,
   RADIUS_CLASSES,
   type Gap,
-  type Radius,
+  type BoxRadius,
 } from "@/lib/utils/scales";
 
 /** A value of `gap`: the space between photos, from `none` to `3xl`. */
 export type PhotoGridGap = Gap;
 
-/* The rounding steps a tile accepts. `satisfies` checks each one is a real radius. */
-/** The values `radius` takes, from `none` to `2xl`. */
-export const PHOTO_GRID_RADII = [
-  "none",
-  "xs",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-  "2xl",
-] as const satisfies readonly Radius[];
+/** The values `radius` takes, from `none` to `3xl`. */
+export const PHOTO_GRID_RADII = BOX_RADII;
 /** A value of `radius`: the corners of each photo. */
-export type PhotoGridRadius = (typeof PHOTO_GRID_RADII)[number];
+export type PhotoGridRadius = BoxRadius;
 
 /** One photo in the grid. */
 export interface Photo {

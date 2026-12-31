@@ -1,14 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/utils/scales";
+import { FOCUS_RING_INSET, DISCLOSURE_ARROW } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import { IconTile } from "@/ui/base/icon-tile";
 import { CopyButton } from "@/ui/base/copy-button";
 import { StatePanel, type StatePanelProps } from "@/ui/composites/state-shared";
+import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
-/* Lucide `triangle-alert`. */
 const DEFAULT_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -19,9 +20,7 @@ const DEFAULT_ICON = (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-    <path d="M12 9v4" />
-    <path d="M12 17h.01" />
+    {STATUS_ICON_PATHS.warning}
   </svg>
 );
 
@@ -153,14 +152,14 @@ export function ErrorState({
           className="group w-full max-w-[46ch] text-start"
         >
           <summary
-            className={cn(
-              "flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-xs text-muted text-sm",
-              "hover:underline",
-              FOCUS_RING,
-              /* Safari draws its own triangle without this. */
-              "[&::-webkit-details-marker]:hidden",
-              "mx-auto",
-            )}
+            className={getButtonClasses({
+              variant: "ghost",
+              tone: "neutral",
+              size: "sm",
+              /* Safari draws its own triangle unless its marker is hidden. */
+              className:
+                "mx-auto flex w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+            })}
           >
             {labels.details}
             <svg
@@ -171,7 +170,7 @@ export function ErrorState({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="size-[1.15em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180"
+              className={`${DISCLOSURE_ARROW} shrink-0`}
             >
               <path d="m6 9 6 6 6-6" />
             </svg>

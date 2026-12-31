@@ -30,14 +30,10 @@ Import Image from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Image } from "@/ui/base/image";
 ```
 
-Pass the file as `src`, a description as `alt` and the width as a class in `wrapperClassName`:
+Pass the file as `src` and a description as `alt`:
 
 ```tsx
-<Image
-  src="/cloth/indigo.jpg"
-  alt="Indigo cloth printed with white circles"
-  wrapperClassName="w-80"
-/>
+<Image src="/cloth/indigo.jpg" alt="Indigo cloth printed with white circles" />
 ```
 
 Image renders a `<span>` frame with the picture inside it. The frame sets the size, shape and corners, so size it with `wrapperClassName`. `className` and the `<img>` props, such as `width` and `loading`, go to the picture.

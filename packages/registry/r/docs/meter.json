@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Meter",
-      "description": "Shows how much of a quota is used: a labeled bar with the numbers beside it, which turns amber and then red as it fills. It renders `role=\"meter\"`, a level within a range; use ProgressBar for a task moving to completion. The numbers are always shown and read to screen readers, so the state never depends on color alone.",
+      "description": "Shows how much of a quota is used: a labeled bar with the numbers beside it. Set `thresholds` to take it from green to amber and then red as it fills. It renders `role=\"meter\"`, a level within a range; use ProgressBar for a task moving to completion. The numbers are always shown and read to screen readers, so the state never depends on color alone.",
       "props": [
         {
           "name": "value",
@@ -33,8 +33,8 @@
           "name": "thresholds",
           "type": "{ warning: number; danger: number } | false",
           "required": false,
-          "default": "{ warning: 0.8, danger: 0.95 }",
-          "description": "The fractions of the limit at which the bar turns amber, then red, or false for one tone"
+          "default": "false",
+          "description": "The fractions of the limit at which the bar goes from green to amber, then red; left out, it keeps its tone"
         },
         {
           "name": "tone",
@@ -46,8 +46,14 @@
             "info"
           ],
           "required": false,
-          "default": "\"primary\"",
-          "description": "The fill's color below the thresholds"
+          "default": "\"primary\", or green with `thresholds`",
+          "description": "The fill's color, and where it starts when there are thresholds"
+        },
+        {
+          "name": "thresholdTones",
+          "type": "{ warning?: Tone; danger?: Tone }",
+          "required": false,
+          "description": "Your own tones past each threshold, for amber and red"
         },
         {
           "name": "sections",
@@ -128,130 +134,156 @@
       ]
     }
   ],
-  "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst gb = (amount: number) => `${amount} GB`;",
+  "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst kg = (amount: number) => `${amount} kg`;\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n  maximumFractionDigits: 0,\n});\n\nconst THRESHOLDS = { warning: 0.8, danger: 0.95 };\n\nconst LEVELS = [\n  { name: \"Empty\", value: 0 },\n  { name: \"Light\", value: 2 },\n  { name: \"Halfway\", value: 5 },\n  { name: \"Nearly full\", value: 8.4 },\n  { name: \"Almost full\", value: 9.8 },\n  { name: \"Over the limit\", value: 11.5 },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Usage against a limit, as a meter rather than a progress bar: nothing here is progressing.",
-      "code": "<Meter label=\"Gallery storage\" value={4.2} limit={10} formatValue={gb} />"
-    },
-    {
-      "name": "NearingTheLimit",
-      "kind": "example",
-      "description": "Past 80% it turns amber: a quota filling up is news, unlike progress.",
-      "code": "<Meter label=\"Gallery storage\" value={8.4} limit={10} formatValue={gb} />"
-    },
-    {
-      "name": "AlmostFull",
-      "kind": "example",
-      "description": "Past 95% it turns red.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.8}\n  limit={10}\n  formatValue={gb}\n  description=\"Uploads stop at 10 GB.\"\n/>"
-    },
-    {
-      "name": "OverTheLimit",
-      "kind": "example",
-      "description": "Over the limit is said in words: a full bar cannot show by how much.",
-      "code": "<Meter label=\"Gallery storage\" value={11.5} limit={10} formatValue={gb} />"
-    },
-    {
-      "name": "Empty",
-      "kind": "example",
-      "description": "Nothing used yet, which still draws the track so the limit is visible.",
-      "code": "<Meter label=\"Gallery storage\" value={0} limit={10} formatValue={gb} />"
-    },
-    {
-      "name": "WithoutThresholds",
-      "kind": "example",
-      "description": "With thresholds off the bar keeps its tone however full it gets.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={9.5}\n  limit={10}\n  formatValue={gb}\n  thresholds={false}\n/>"
-    },
-    {
-      "name": "SeatCount",
-      "kind": "example",
-      "description": "Counts rather than sizes: the formatter decides how both numbers read.",
-      "code": "<Meter\n  label=\"Seats\"\n  value={18}\n  limit={20}\n  formatValue={(amount: number) => `${amount}`}\n  description=\"Add more galleries on a larger plan.\"\n/>"
-    },
-    {
-      "name": "CustomSummary",
-      "kind": "example",
-      "description": "Replace the numbers line when the quota is better said another way.",
-      "code": "<Meter\n  label=\"Installs\"\n  value={742_000}\n  limit={1_000_000}\n  formatValue={(amount: number) =>\n    new Intl.NumberFormat(\"en-US\", { notation: \"compact\" }).format(amount)\n  }\n  summary=\"742K of 1M this month\"\n/>"
+      "description": "How much of a limit is used.",
+      "code": "<Meter label=\"Indigo used\" value={4.2} limit={10} />"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "The tones a resting meter takes. Success, warning and danger are left out because the meter reaches for those itself as usage crosses a threshold.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n  {METER_TONES.map((tone) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={tone}\n      tone={tone}\n      label={`Tone ${tone}`}\n    />\n  ))}\n</div>"
+      "description": "Each tone it can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"26rem\" }}>\n  {METER_TONES.map((tone) => (\n    <Meter value={4.2} limit={10} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Bar thickness and the text around it.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      formatValue={gb}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n    />\n  ))}\n</div>"
+      "description": "Each size sets the bar and the text around it.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Meter value={4.2} limit={10} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
-      "name": "Sections",
+      "name": "Radii",
       "kind": "example",
-      "description": "The parts of a storage quota, each in its own tone, named with its amount under the bar.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  sections={[\n    { label: \"Photos\", value: 4.1 },\n    { label: \"Patterns\", value: 2.3 },\n    { label: \"Orders\", value: 0.8 },\n  ]}\n/>"
+      "description": "The corners of the bar, from square to round, at a size that shows them.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      size=\"2xl\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "SquareCorners",
+      "name": "FormattedValue",
       "kind": "example",
-      "description": "Square corners on the bar.",
-      "code": "<Meter\n  label=\"Gallery storage\"\n  value={4.2}\n  limit={10}\n  formatValue={gb}\n  radius=\"none\"\n/>"
+      "description": "`formatValue` writes each amount your way, such as a currency or a unit, and `amountLabel` writes the whole line, such as a count of bags.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  <Meter\n    label=\"Currency\"\n    value={32_000}\n    limit={50_000}\n    formatValue={(naira) => NAIRA.format(naira)}\n  />\n  <Meter\n    value={4.2}\n    limit={10}\n    label=\"Unit\"\n    formatValue={(amount) => `${amount} kg`}\n  />\n  <Meter\n    label=\"Count\"\n    value={14}\n    limit={20}\n    amountLabel={(used, limit) => `${used} of ${limit} bags`}\n  />\n</div>"
     },
     {
-      "name": "OtherLocale",
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A line under the bar, such as what to do before the limit.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  description=\"Order more before the next workshop.\"\n/>"
+    },
+    {
+      "name": "WithYourOwnWords",
+      "kind": "example",
+      "description": "`summary` replaces the line of numbers.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  formatValue={kg}\n  summary=\"5.8 kg left\"\n/>"
+    },
+    {
+      "name": "InAnotherLocale",
       "kind": "example",
       "description": "Numbers written in another locale by the default formatter, such as German's \"1.234\".",
-      "code": "<Meter\n  label=\"API-Aufrufe\"\n  value={742000}\n  limit={1000000}\n  locale=\"de-DE\"\n  amountLabel={(used: string, limit: string) => `${used} von ${limit}`}\n/>"
+      "code": "<Meter\n  label=\"Indigo verbraucht\"\n  value={1234}\n  limit={5000}\n  locale=\"de-DE\"\n  amountLabel={(used: string, limit: string) => `${used} von ${limit}`}\n/>"
     },
     {
-      "name": "AnnouncedAsAMeter",
+      "name": "WithSections",
+      "kind": "example",
+      "description": "What the indigo went on, each in its own tone, named with its amount under the bar.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  sections={[\n    { label: \"Wraps\", value: 4.1 },\n    { label: \"Scarves\", value: 2.3 },\n    { label: \"Bedding\", value: 0.8 },\n  ]}\n/>"
+    },
+    {
+      "name": "WithThresholds",
+      "kind": "example",
+      "description": "`thresholds` takes the bar from green to amber, then to red, here at 80% and 95% of the limit.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"26rem\" }}>\n  {LEVELS.map(({ name, value }) => (\n    <Meter\n      limit={10}\n      formatValue={kg}\n      thresholds={THRESHOLDS}\n      key={name}\n      label={name}\n      value={value}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithThresholdTones",
+      "kind": "example",
+      "description": "`tone` and `thresholdTones` replace the green, amber and red, here for a meter where filling up is good news.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  formatValue={kg}\n  thresholds={THRESHOLDS}\n  tone=\"neutral\"\n  thresholdTones={{ warning: \"primary\", danger: \"success\" }}\n/>"
+    },
+    {
+      "name": "Empty",
+      "kind": "example",
+      "description": "Nothing used, with the empty bar still there to show the limit.",
+      "code": "<Meter label=\"Indigo used\" value={0} limit={10} />"
+    },
+    {
+      "name": "OverTheLimit",
+      "kind": "example",
+      "description": "Over the limit, it says by how much, since a full bar can't.",
+      "code": "<Meter label=\"Indigo used\" value={11.5} limit={10} formatValue={kg} />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the fill inside it, here for a gradient.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  className=\"max-w-md **:data-[slot=meter-fill]:bg-linear-to-r **:data-[slot=meter-fill]:from-violet-600 **:data-[slot=meter-fill]:to-fuchsia-600\"\n/>"
+    },
+    {
+      "name": "NamesItAsAMeter",
       "kind": "behavior",
       "description": "A meter, not a progress bar: progress measures a task moving to completion, a meter a level within a range. The value read out is the formatted line, not a percentage, so it matches what is on screen."
     },
     {
-      "name": "NotToneAlone",
-      "kind": "behavior",
-      "description": "The numbers are always on screen, so the tone is never the only warning."
-    },
-    {
-      "name": "NamedByARichLabel",
+      "name": "NamesItByItsLabel",
       "kind": "behavior",
       "description": "A label that isn't plain text still names the meter: the meter points at the label on screen rather than copying a string into its own name."
     },
     {
-      "name": "OverTheLimitStaysInRange",
-      "kind": "behavior",
-      "description": "Over the limit the meter's value stays inside its range, as a meter's must, while the real figure is read out and the overage is its description."
-    },
-    {
-      "name": "LabelsCanBeTranslated",
-      "kind": "behavior",
-      "description": "The words around the numbers come from `amountLabel` and `overLabel`, so an app can translate them; the bar's value and its description read the same words."
-    },
-    {
-      "name": "FillStandsOutFromTheTrack",
-      "kind": "behavior",
-      "description": "The fill is what shows how much is used, so it keeps 3:1 against the track in every tone and level (1.4.11); the warning level fills with its text color, since its yellow can't."
-    },
-    {
-      "name": "FillShowsInForcedColors",
-      "kind": "behavior",
-      "description": "Forced colors drops background colors, so the fill takes Highlight there and the track keeps a border; outside it, the fill still differs from the track."
-    },
-    {
-      "name": "SectionsSumAndAreNamed",
+      "name": "NamesEachSection",
       "kind": "behavior",
       "description": "Sections add up to the amount used, and each is named with its amount in words, not by color alone."
     },
     {
-      "name": "LocaleReachesTheNumbers",
+      "name": "NamesReadYourOwnWords",
+      "kind": "behavior",
+      "description": "The words around the numbers come from `amountLabel` and `overLabel`, so an app can translate them; the bar's value and its description read the same words."
+    },
+    {
+      "name": "NamesFollowTheLocale",
       "kind": "behavior",
       "description": "The default formatter writes numbers in `locale`, unlike the fixed default."
+    },
+    {
+      "name": "StatesNumbersAreAlwaysShown",
+      "kind": "behavior",
+      "description": "The numbers are always on screen, so the tone is never the only warning."
+    },
+    {
+      "name": "StatesOverTheLimitStaysInRange",
+      "kind": "behavior",
+      "description": "Over the limit the meter's value stays inside its range, as a meter's must, while the real figure is read out and the overage is its description."
+    },
+    {
+      "name": "StatesKeepsItsToneByDefault",
+      "kind": "behavior",
+      "description": "Without `thresholds`, a meter that's nearly full looks the same as one that's nearly empty."
+    },
+    {
+      "name": "StatesTurnsAtEachThreshold",
+      "kind": "behavior",
+      "description": "With `thresholds`, the fill changes at each one and nowhere else."
+    },
+    {
+      "name": "StatesTakesYourOwnTones",
+      "kind": "behavior",
+      "description": "Your own tones reach the fill at each level, matched against plain meters in the same tones."
+    },
+    {
+      "name": "StatesFillStandsOutFromTheTrack",
+      "kind": "behavior",
+      "description": "The fill is what shows how much is used, so it keeps 3:1 against the track in every tone and level (1.4.11); the warning level fills with a deeper amber, since its yellow can't."
+    },
+    {
+      "name": "StatesFillShowsInForcedColors",
+      "kind": "behavior",
+      "description": "Forced colors drops background colors, so the fill takes Highlight there and the track keeps a border; outside it, the fill still differs from the track."
+    },
+    {
+      "name": "StatesOverTheLimitSaysByHowMuch",
+      "kind": "behavior",
+      "description": "Past the limit, the words say how much it's over by."
     },
     {
       "name": "RightToLeft",

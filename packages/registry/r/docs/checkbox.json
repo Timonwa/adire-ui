@@ -9,7 +9,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label, read with the checkbox by screen readers"
+          "description": "A description under the label, read with the checkbox by screen readers"
         },
         {
           "name": "tone",
@@ -17,11 +17,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -97,6 +93,12 @@
           "type": "string",
           "required": false,
           "description": "The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -104,109 +106,154 @@
       ]
     }
   ],
-  "setup": "import { Checkbox } from \"@/ui/base/checkbox\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import { Checkbox } from \"@/ui/base/checkbox\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "The label is tied to the box, so the words are part of the target.",
-      "code": "<Checkbox label=\"Email me when a palette is published\" onChange={() => {}} />"
-    },
-    {
-      "name": "WithDescription",
-      "kind": "example",
-      "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
-      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  onChange={() => {}}\n  description=\"We only send one digest per week, and no marketing.\"\n/>"
-    },
-    {
-      "name": "Indeterminate",
-      "kind": "example",
-      "description": "The parent of a partly-selected set: neither on nor off, and it reports that rather than guessing.",
-      "code": "<Checkbox label=\"Select all\" indeterminate onChange={() => {}} />"
-    },
-    {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "Locked by something outside this form, with its current value still readable.",
-      "code": "<Checkbox\n  label=\"Locked by the registry owner\"\n  onChange={() => {}}\n  disabled\n  defaultChecked\n/>"
-    },
-    {
-      "name": "Required",
-      "kind": "example",
-      "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
-      "code": "<Checkbox label=\"I accept the terms\" onChange={() => {}} required />"
+      "code": "<Checkbox label=\"Email me when a pattern is published\" />"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Every tone the check can take (pre-checked to show the color).",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <Checkbox\n      onChange={() => {}}\n      key={tone}\n      tone={tone}\n      label={tone}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "description": "Each tone a ticked box can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <Checkbox key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Box and label scale together, so a column of options stays aligned.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Checkbox\n      onChange={() => {}}\n      key={size}\n      size={size}\n      label={`Size ${size}`}\n      defaultChecked\n    />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Checkbox key={size} size={size} label={size} defaultChecked />\n  ))}\n</div>"
     },
     {
-      "name": "NamedByAriaLabel",
+      "name": "WithDescription",
       "kind": "example",
-      "description": "A box on its own with no visible label, named through `aria-label` instead.",
-      "code": "<Checkbox onChange={() => {}} aria-label=\"Select row\" />"
-    },
-    {
-      "name": "DescriptionWithAriaLabel",
-      "kind": "example",
-      "description": "description without label: the id must not dangle (nothing renders it).",
-      "code": "<Checkbox\n  onChange={() => {}}\n  description=\"Ignored without a visible label.\"\n  aria-label=\"Standalone\"\n/>"
-    },
-    {
-      "name": "WithError",
-      "kind": "example",
-      "description": "An error under the label, for a box the reader has to tick before going on.",
-      "code": "<Checkbox\n  label=\"I accept the terms\"\n  onChange={() => {}}\n  required\n  error=\"Tick the box to accept the terms.\"\n/>"
+      "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
+      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  description=\"One message a week, with the dates and places.\"\n/>"
     },
     {
       "name": "LabelAtStart",
       "kind": "example",
       "description": "The label before the box, as in a settings row.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  onChange={() => {}}\n  labelPlacement=\"start\"\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  labelPlacement=\"start\"\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "A box on its own with no visible label, named through `aria-label` instead.",
+      "code": "<Checkbox aria-label=\"Select row\" />"
+    },
+    {
+      "name": "Indeterminate",
+      "kind": "example",
+      "description": "The parent of a partly-selected set: neither on nor off, and it reports that rather than guessing.",
+      "code": "<Checkbox label=\"Select all\" indeterminate />"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
+      "code": "<Checkbox label=\"I accept the terms\" required />"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the label, for a box the reader has to tick before going on.",
+      "code": "<Checkbox\n  label=\"I accept the terms\"\n  required\n  error=\"Tick the box to accept the terms.\"\n/>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  onChange={() => {}}\n  readOnly\n  defaultChecked\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  readOnly\n  defaultChecked\n/>"
     },
     {
-      "name": "KeyboardToggles",
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Locked by something outside this form, with its current value still readable.",
+      "code": "<Checkbox label=\"Locked by the market owner\" disabled defaultChecked />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the checkbox, here with a gradient behind it once it's ticked.",
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  defaultChecked\n  className={\n    \"w-fit rounded-lg px-3 py-2 [&_input]:accent-violet-500 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20\"\n  }\n/>"
+    },
+    {
+      "name": "NamesLeaveOutAMissingDescription",
       "kind": "behavior",
-      "description": "Space toggles, because it is a real checkbox and not a styled div."
+      "description": "Without a visible label the description isn't shown, so the box doesn't point at one."
     },
     {
-      "name": "RefReachesTheCheckbox",
-      "kind": "behavior",
-      "description": "A ref reaches the input, and the checkbox's own ref still sets indeterminate."
-    },
-    {
-      "name": "HitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "A box with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the box still ticks it."
-    },
-    {
-      "name": "ReadOnlyKeepsItsState",
-      "kind": "behavior",
-      "description": "A read-only checkbox stays focusable and keeps its state when clicked or pressed with Space, and screen readers hear it's read-only."
-    },
-    {
-      "name": "ErrorIsDescribed",
+      "name": "NamesTheError",
       "kind": "behavior",
       "description": "The error reaches the checkbox as its description and marks it invalid, without a live alert."
     },
     {
-      "name": "UncheckedValueSubmits",
+      "name": "NamesTheDescription",
+      "kind": "behavior",
+      "description": "The box is named by its label alone, and the helper line is its description."
+    },
+    {
+      "name": "NamesTheBoxWithoutALabel",
+      "kind": "behavior",
+      "description": "With no label on screen, `aria-label` names the box."
+    },
+    {
+      "name": "ActionsLabelTicksTheBox",
+      "kind": "behavior",
+      "description": "Pressing the label's words ticks the box and tells the app once."
+    },
+    {
+      "name": "KeyboardTicks",
+      "kind": "behavior",
+      "description": "Space toggles, because it is a real checkbox and not a styled div."
+    },
+    {
+      "name": "FocusReachesItThroughARef",
+      "kind": "behavior",
+      "description": "A ref reaches the input, and the checkbox's own ref still sets indeterminate."
+    },
+    {
+      "name": "FocusShowsWhileInError",
+      "kind": "behavior",
+      "description": "The focus ring takes the place of the error outline, so a keyboard user still sees where they are."
+    },
+    {
+      "name": "StatesReadOnlyKeepsItsState",
+      "kind": "behavior",
+      "description": "A read-only checkbox stays focusable and keeps its state when clicked or pressed with Space, and screen readers hear it's read-only."
+    },
+    {
+      "name": "StatesIndeterminateReachesTheBox",
+      "kind": "behavior",
+      "description": "The native checkbox is set to indeterminate, which is what screen readers report as mixed."
+    },
+    {
+      "name": "StatesDisabledReachesTheBox",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native checkbox, so the browser and screen readers both know."
+    },
+    {
+      "name": "FormsSendAnUncheckedValue",
       "kind": "behavior",
       "description": "With `uncheckedValue`, a form submits that value while the box is clear and the box's own value once it's ticked, never both."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the box back to where it started, and what it sends goes with it."
+    },
+    {
+      "name": "FormsRequireTheBox",
+      "kind": "behavior",
+      "description": "`required` lands on the checkbox itself, so the browser and screen readers both know."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "A box with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the box still ticks it."
     },
     {
       "name": "RightToLeft",

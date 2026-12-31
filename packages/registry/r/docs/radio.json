@@ -15,7 +15,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label. Screen readers read it on entering the group, through `aria-describedby`."
+          "description": "A description under the label. Screen readers read it on entering the group, through `aria-describedby`."
         },
         {
           "name": "error",
@@ -53,11 +53,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -127,7 +123,7 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`."
+          "description": "A description under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`."
         },
         {
           "name": "tone",
@@ -135,11 +131,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "RadioGroup's tone, or \"primary\"",
@@ -176,13 +168,19 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`."
+          "description": "The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own."
         },
         {
           "name": "aria-label",
           "type": "string",
           "required": false,
           "description": "The radio's accessible name when it has no visible label, such as a color swatch."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -190,19 +188,31 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledDemo() {\n  const [plan, setPlan] = useState(\"morning\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <RadioGroup label=\"Workshop session\" value={plan} onValueChange={setPlan}>\n        <Radio value=\"morning\" label=\"Morning\" />\n        <Radio value=\"afternoon\" label=\"Afternoon\" />\n      </RadioGroup>\n      <output>Selected: {plan}</output>\n    </div>\n  );\n}",
+  "setup": "import { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A named group, so a screen reader announces the question before the options.",
-      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
-      "name": "Controlled",
+      "name": "Tones",
       "kind": "example",
-      "description": "`value` and `onValueChange` on the group, so one piece of state holds the whole set.",
-      "code": "<ControlledDemo />"
+      "description": "Each tone a chosen option can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <RadioGroup key={tone} tone={tone} label={tone}>\n      <Radio value=\"a\" label=\"Selected\" defaultChecked />\n      <Radio value=\"b\" label=\"Unselected\" />\n    </RadioGroup>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the dots and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <RadioGroup key={size} size={size} label={size}>\n      <Radio value=\"a\" label=\"Option\" defaultChecked />\n    </RadioGroup>\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` on the group chooses the first answer.",
+      "code": "<RadioGroup label=\"Workshop session\" defaultValue=\"afternoon\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "Horizontal",
@@ -211,52 +221,61 @@
       "code": "<RadioGroup label=\"Size\" orientation=\"horizontal\">\n  <Radio value=\"s\" label=\"S\" />\n  <Radio value=\"m\" label=\"M\" defaultChecked />\n  <Radio value=\"l\" label=\"L\" />\n</RadioGroup>"
     },
     {
+      "name": "LabelAtStart",
+      "kind": "example",
+      "description": "Labels before their radios, as in a settings list.",
+      "code": "<RadioGroup label=\"Workshop session\" labelPlacement=\"start\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+    },
+    {
+      "name": "WithOptionDescriptions",
+      "kind": "example",
+      "description": "A second line under an option's label.",
+      "code": "<RadioGroup label=\"Workshop session\">\n  <Radio\n    value=\"morning\"\n    label=\"Morning\"\n    description=\"One indigo dip, home by noon.\"\n  />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+    },
+    {
       "name": "Required",
       "kind": "example",
-      "description": "HTML has no required fieldset, so the group marks every radio in it: one required radio is what makes the whole group required. The asterisk sits on the legend.",
-      "code": "<RadioGroup label=\"Workshop session\" required>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Every tone (each group pre-selected to show the dot color).",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <RadioGroup key={tone} tone={tone} label={tone}>\n      <Radio value=\"a\" label=\"Selected\" defaultChecked />\n      <Radio value=\"b\" label=\"Unselected\" />\n    </RadioGroup>\n  ))}\n</div>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Control and label together, matched to the other form controls at the same step.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <RadioGroup key={size} size={size} label={`Size ${size}`}>\n      <Radio value=\"a\" label=\"Option\" defaultChecked />\n    </RadioGroup>\n  ))}\n</div>"
-    },
-    {
-      "name": "DisabledGroup",
-      "kind": "example",
-      "description": "Disabling the group disables every option, as a native fieldset does.",
-      "code": "<RadioGroup label=\"Workshop session\" disabled>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "description": "The group is marked required, with the asterisk on its question.",
+      "code": "<RadioGroup label=\"Workshop session\" required>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "The group carries the rule and the error, read when a screen reader enters it; the error marks the group invalid.",
+      "description": "A description and an error for the whole group, read as a screen reader enters it.",
       "code": "<RadioGroup\n  label=\"Workshop session\"\n  description=\"Each session dyes one length of cloth.\"\n  error=\"Choose a session to book your place.\"\n>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
-    },
-    {
-      "name": "DefaultValue",
-      "kind": "example",
-      "description": "The group picks its first selection with `defaultValue`, so no radio needs `defaultChecked`.",
-      "code": "<RadioGroup label=\"Workshop session\" defaultValue=\"afternoon\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
-    },
-    {
-      "name": "LabelAtStart",
-      "kind": "example",
-      "description": "Labels before their radios, as in a settings list.",
-      "code": "<RadioGroup label=\"Workshop session\" labelPlacement=\"start\">\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A booking the reader can see but not change.",
-      "code": "<RadioGroup label=\"Workshop session\" readOnly>\n  <Radio value=\"morning\" label=\"Morning\" defaultChecked />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
+      "code": "<RadioGroup label=\"Workshop session\" readOnly defaultValue=\"morning\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Turning the group off turns off every option.",
+      "code": "<RadioGroup label=\"Workshop session\" disabled>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on a Radio, here for a violet circle and a gradient behind the one that's chosen.",
+      "code": "function Example() {\n  const violetRadio =\n    \"rounded-lg px-3 py-2 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500\";\n  return (\n    <RadioGroup label=\"Workshop session\" defaultValue=\"morning\">\n      <Radio value=\"morning\" label=\"Morning\" className={violetRadio} />\n      <Radio value=\"afternoon\" label=\"Afternoon\" className={violetRadio} />\n    </RadioGroup>\n  );\n}"
+    },
+    {
+      "name": "NamesReadAnOptionsDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the second line as the option's description."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the answer, with `value` and `onValueChange` on the group."
+    },
+    {
+      "name": "ActionsLabelPicksAnOption",
+      "kind": "behavior",
+      "description": "Clicking an option's label picks it and leaves the others unpicked. The options sit in a group named by its question."
     },
     {
       "name": "KeyboardMovesWithinTheGroup",
@@ -264,19 +283,34 @@
       "description": "One tab stop for the whole group, then arrows move and select within it: the platform's radio behavior, which a group of styled divs would have to reinvent."
     },
     {
-      "name": "HitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "A radio with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the dot still selects it."
-    },
-    {
-      "name": "ReadOnlyKeepsTheSelection",
+      "name": "StatesReadOnlyKeepsTheChoice",
       "kind": "behavior",
       "description": "A read-only group keeps its selection when another radio is clicked, stays focusable, and takes the radiogroup role with `aria-readonly`."
     },
     {
-      "name": "DisabledGroupDims",
+      "name": "StatesDisabledDimsTheLabels",
       "kind": "behavior",
       "description": "A disabled group dims each radio's label, not only the inputs the fieldset disables, so the options look as unavailable as they are."
+    },
+    {
+      "name": "StatesErrorMarksTheGroup",
+      "kind": "behavior",
+      "description": "An error marks the group invalid, is read after the group's description and outlines every circle. It isn't a live region, so it's never read twice."
+    },
+    {
+      "name": "StatesDisabledTurnsOffEveryOption",
+      "kind": "behavior",
+      "description": "Turning the group off disables every radio in it."
+    },
+    {
+      "name": "FormsMarkEveryOptionRequired",
+      "kind": "behavior",
+      "description": "Marking the group required makes every radio in it required."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "A radio with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the dot still selects it."
     },
     {
       "name": "RightToLeft",

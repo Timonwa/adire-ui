@@ -60,26 +60,11 @@
           "name": "variant",
           "type": "ChipGroupVariant",
           "values": [
-            "soft",
-            "outline"
+            "outline",
+            "soft"
           ],
           "required": false,
           "description": "How a chip looks while it isn't pressed"
-        },
-        {
-          "name": "tone",
-          "type": "ChipGroupTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "description": "The color of a pressed chip"
         },
         {
           "name": "size",
@@ -127,57 +112,86 @@
       ]
     }
   ],
-  "setup": "import { ChipGroup, type ChipGroupOption } from \"@/ui/base/chip-group\";\n\nconst PATTERNS: ChipGroupOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"batik\", label: \"Batik\" },\n];",
+  "setup": "import { CHIP_VARIANTS } from \"@/ui/base/chip\";\nimport { ChipGroup, type ChipGroupOption } from \"@/ui/base/chip-group\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: ChipGroupOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"batik\", label: \"Batik\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A row of chips where pressing one lifts the one pressed before, with one pressed at first.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
+      "description": "A row of chips where pressing one lifts the one pressed before.",
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look, with one chip pressed.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <ChipGroup\n      options={PATTERNS}\n      defaultValue={[\"eleko\"]}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <ChipGroup options={PATTERNS} key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <ChipGroup options={PATTERNS} key={radius} radius={radius} label={radius} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "A chip pressed at first, when you don't keep the value yourself.",
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} defaultValue={[\"eleko\"]} />"
     },
     {
       "name": "Multiple",
       "kind": "example",
       "description": "Several chips pressed at once, such as filters over a list of cloths.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\", \"batik\"]}\n  multiple\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
-    },
-    {
-      "name": "Soft",
-      "kind": "example",
-      "description": "The soft look, tinted while not pressed.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"soft\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"batik\"]}\n/>"
     },
     {
       "name": "HiddenLabel",
       "kind": "example",
       "description": "A label hidden from view, for chips a heading nearby already names.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n  hideLabel\n/>"
+      "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} hideLabel />"
     },
     {
       "name": "WithADisabledChip",
       "kind": "example",
       "description": "One chip the reader can't press, here a pattern that's sold out.",
-      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={[\n    ...PATTERNS,\n    { value: \"adire-oko\", label: \"Adire oko (sold out)\", disabled: true },\n  ]}\n  defaultValue={[\"eleko\"]}\n  tone=\"primary\"\n  variant=\"outline\"\n  onValueChange={() => {}}\n/>"
+      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={[\n    ...PATTERNS,\n    { value: \"adire-oko\", label: \"Adire oko (sold out)\", disabled: true },\n  ]}\n/>"
     },
     {
-      "name": "PressingOneLiftsTheOther",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here as one gradient box that holds the chips. The chips keep their own look.",
+      "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  className=\"w-fit rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3 [--border:var(--color-violet-500)]\"\n/>"
+    },
+    {
+      "name": "ActionsPressingOneLiftsTheOther",
       "kind": "behavior",
       "description": "Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it."
     },
     {
-      "name": "MultipleReportsInOrder",
+      "name": "ActionsMultipleReportInOrder",
       "kind": "behavior",
       "description": "With `multiple`, every pressed chip stays pressed, reported in the options' order."
     },
     {
-      "name": "SubmitsEveryPressedValue",
+      "name": "KeyboardPresses",
+      "kind": "behavior",
+      "description": "The chips are reached with Tab and pressed with Space or Enter."
+    },
+    {
+      "name": "FormsSendEveryPressedValue",
       "kind": "behavior",
       "description": "Each pressed chip submits its value under the group's `name`, and a lifted one doesn't."
     },
     {
-      "name": "PressesFromTheKeyboard",
+      "name": "FormsResetToTheStart",
       "kind": "behavior",
-      "description": "The chips are reached with Tab and pressed with Space or Enter."
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

@@ -11,6 +11,11 @@ import {
   type Radius,
   type Size,
   type Tone,
+  LABEL_TEXT,
+  TINT_TONE_CLASSES,
+  FILL_TONE_CLASSES,
+  FORCED_COLORS_FILL,
+  FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
 /** A value of `tone`: the color family of the track and fill, such as `primary` or `danger`. */
@@ -21,18 +26,30 @@ export type ProgressBarSize = Size;
 export type ProgressBarRadius = Radius;
 
 const TONES: Record<ProgressBarTone, { track: string; fill: string }> = {
-  primary: { track: "bg-accent-soft", fill: "bg-accent" },
-  secondary: { track: "bg-secondary-soft", fill: "bg-secondary" },
-  neutral: { track: "bg-neutral-soft", fill: "bg-neutral-tone" },
-  success: { track: "bg-success-soft", fill: "bg-success" },
-  /* The yellow can't reach 3:1 on its track, so warning fills with its text color. */
-  warning: { track: "bg-warning-soft", fill: "bg-warning-text" },
-  danger: { track: "bg-danger-soft", fill: "bg-danger" },
-  info: { track: "bg-info-soft", fill: "bg-info" },
-};
+  primary: {
+    track: TINT_TONE_CLASSES.primary,
+    fill: FILL_TONE_CLASSES.primary,
+  },
+  secondary: {
+    track: TINT_TONE_CLASSES.secondary,
+    fill: FILL_TONE_CLASSES.secondary,
+  },
+  neutral: {
+    track: TINT_TONE_CLASSES.neutral,
+    fill: FILL_TONE_CLASSES.neutral,
+  },
+  success: {
+    track: TINT_TONE_CLASSES.success,
+    fill: FILL_TONE_CLASSES.success,
+  },
 
-/* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
-const FORCED_FILL = "forced-colors:bg-[Highlight]";
+  warning: {
+    track: TINT_TONE_CLASSES.warning,
+    fill: FILL_TONE_CLASSES.warning,
+  },
+  danger: { track: TINT_TONE_CLASSES.danger, fill: FILL_TONE_CLASSES.danger },
+  info: { track: TINT_TONE_CLASSES.info, fill: FILL_TONE_CLASSES.info },
+};
 
 /** The values of `orientation`: a bar across, filling from the start, or up, filling from the bottom. */
 export const PROGRESS_BAR_ORIENTATIONS = ["horizontal", "vertical"] as const;
@@ -148,7 +165,7 @@ export function ProgressBar({
           /* The visible label, with `showLabel`. */
           data-slot="progress-bar-label"
           id={labelId}
-          className="text-sm font-medium text-text"
+          className={`${LABEL_TEXT} text-sm`}
         >
           {label}
         </span>
@@ -176,7 +193,7 @@ export function ProgressBar({
             vertical ? "h-full min-h-16" : "w-full",
             /* forced-colors strips background colors; the border keeps the
 					   track visible in High Contrast Mode. */
-            "forced-colors:border forced-colors:border-[ButtonBorder]",
+            FORCED_COLORS_CONTROL_EDGE,
             tones.track,
             SIZES[size][orientation],
             RADIUS_CLASSES[radius],
@@ -199,7 +216,7 @@ export function ProgressBar({
                     ),
                 striped && STRIPES,
                 tones.fill,
-                FORCED_FILL,
+                FORCED_COLORS_FILL,
                 RADIUS_CLASSES[radius],
               )}
             />
@@ -212,7 +229,7 @@ export function ProgressBar({
                   ? "absolute inset-x-0 bottom-0 transition-[height] duration-slow ease-out-expo"
                   : "block h-full transition-[width] duration-slow ease-out-expo",
                 tones.fill,
-                FORCED_FILL,
+                FORCED_COLORS_FILL,
                 striped && STRIPES,
                 RADIUS_CLASSES[radius],
               )}

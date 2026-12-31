@@ -173,8 +173,7 @@ export function DocsSidebar({
                 Boolean(query) ||
                 group.links.some((link) => contains(link, path))
               }
-              variant="soft"
-              tone="neutral"
+              variant="plain"
               size="sm"
               className="rounded-none border-t border-border bg-transparent pt-1 pb-2 [&>[data-slot=accordion-content]]:p-0 [&>[data-slot=accordion-trigger]]:rounded-md [&>[data-slot=accordion-trigger]]:px-3 [&>[data-slot=accordion-trigger]]:py-2 [&>[data-slot=accordion-trigger]]:text-2xs [&>[data-slot=accordion-trigger]]:font-semibold [&>[data-slot=accordion-trigger]]:tracking-[0.08em] [&>[data-slot=accordion-trigger]]:text-subtle [&>[data-slot=accordion-trigger]]:uppercase [&>[data-slot=accordion-trigger]]:hover:text-text"
             >

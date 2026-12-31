@@ -95,10 +95,10 @@
           "name": "side",
           "type": "AnchorSide",
           "values": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ],
           "required": false,
           "default": "\"bottom\"",
@@ -108,9 +108,9 @@
           "name": "align",
           "type": "AnchorAlign",
           "values": [
+            "center",
             "start",
-            "end",
-            "center"
+            "end"
           ],
           "required": false,
           "default": "\"start\"",
@@ -136,11 +136,13 @@
           "name": "radius",
           "type": "PopoverRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
@@ -177,56 +179,50 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A panel anchored to its trigger, holding content the reader interacts with, while the page behind stays usable.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      showLabel\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Filter\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
-    },
-    {
-      "name": "WithoutVisibleLabel",
-      "kind": "example",
-      "description": "Without the heading the panel is bare, and the close button goes with it, since they share a row. Escape and a click outside are then the only ways out, which is enough for a panel holding one control, and not enough for one holding a form.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={\n        <Button variant=\"outline\" tone=\"neutral\">\n          Filter\n        </Button>\n      }\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
-    },
-    {
-      "name": "Sides",
-      "kind": "example",
-      "description": "Every edge it can take. Each is a preference rather than a promise: the panel flips to the opposite edge when there is no room, which is why a story cannot assert where one lands without owning the space around it.",
-      "code": "function Example() {\n  const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Popover\n          showLabel\n          key={side}\n          side={side}\n          label={`Filter to the ${side}`}\n          open={openSide === side}\n          onOpenChange={(next) => setOpenSide(next ? side : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {side}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Aligns",
-      "kind": "example",
-      "description": "Where it sits along that edge. Shown against triggers spread across the row, since against a single centered trigger all three alignments look alike.",
-      "code": "function Example() {\n  const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n  return (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"32rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Popover\n          showLabel\n          key={align}\n          align={align}\n          label={`Filter aligned ${align}`}\n          open={openAlign === align}\n          onOpenChange={(next) => setOpenAlign(next ? align : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {align}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "The rounding the panel accepts. A popover is small, so it stops short of round.",
-      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof POPOVER_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {POPOVER_RADII.map((radius) => (\n        <Popover\n          showLabel\n          key={radius}\n          radius={radius}\n          label={`Filter at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
+      "description": "A panel beside the button that opens it. The page behind can still be used.",
+      "code": "<Popover label=\"Filter patterns\" trigger={<Button>Filter</Button>}>\n  Patterns by Adeola Lawal, newest first.\n</Popover>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Panel width and the text inside it. A popover is not modal, so one trigger per step can sit in a row: open any two to compare them.",
-      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <Popover\n          showLabel\n          key={size}\n          size={size}\n          label={`Filter at ${size}`}\n          open={openSize === size}\n          onOpenChange={(next) => setOpenSize(next ? size : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\" size={size}>\n              {size}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
+      "description": "Each size sets the panel's width and its text.",
+      "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <Popover\n          key={size}\n          size={size}\n          label={`Filter at ${size}`}\n          open={openSize === size}\n          onOpenChange={(next) => setOpenSize(next ? size : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\" size={size}>\n              {size}\n            </Button>\n          }\n        >\n          <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "PageBehindStaysUsable",
+      "name": "Radii",
       "kind": "example",
-      "description": "Non-modal: the page behind stays scrollable and clickable while the panel is open. A dialog does the opposite: everything behind it is inert until it closes.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  const [count, setCount] = useState(0);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n      <Popover\n        label=\"Filter patterns\"\n        showLabel\n        trigger={\n          <Button variant=\"outline\" tone=\"neutral\">\n            Filter\n          </Button>\n        }\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Input label=\"Author\" placeholder=\"Ada Lovelace\" size=\"sm\" />\n      </Popover>\n      <Button\n        variant=\"ghost\"\n        tone=\"neutral\"\n        onClick={() => setCount(count + 1)}\n      >\n        {`Clicked ${count} times`}\n      </Button>\n    </div>\n  );\n}"
+      "description": "The corners of the panel, from square to round.",
+      "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof POPOVER_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {POPOVER_RADII.map((radius) => (\n        <Popover\n          key={radius}\n          radius={radius}\n          label={`Filter at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        >\n          <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "Uncontrolled",
+      "name": "OpenAtFirst",
       "kind": "example",
-      "description": "With no state of your own: `defaultOpen` opens it at first, and it keeps its own state after.",
-      "code": "<Popover\n  label=\"Dyer\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Ada Lovelace\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
+      "description": "`defaultOpen` opens it at first.",
+      "code": "<Popover\n  label=\"Dyer\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Adeola Lawal\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
     },
     {
-      "name": "OpenOnHover",
+      "name": "Sides",
       "kind": "example",
-      "description": "Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too.",
-      "code": "<Popover\n  label=\"Dyer\"\n  openOnHover\n  arrow\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Ada Lovelace\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
+      "description": "Each side it can open from. With no room there, it opens on the opposite side.",
+      "code": "function Example() {\n  const [openSide, setOpenSide] = useState<AnchorSide | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Popover\n          key={side}\n          side={side}\n          label={`Filter to the ${side}`}\n          open={openSide === side}\n          onOpenChange={(next) => setOpenSide(next ? side : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {side}\n            </Button>\n          }\n        >\n          <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Aligns",
+      "kind": "example",
+      "description": "Where it sits along that side.",
+      "code": "function Example() {\n  const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n  return (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"32rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Popover\n          key={align}\n          align={align}\n          label={`Filter aligned ${align}`}\n          open={openAlign === align}\n          onOpenChange={(next) => setOpenAlign(next ? align : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {align}\n            </Button>\n          }\n        >\n          <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithArrow",
+      "kind": "example",
+      "description": "`arrow` adds a small arrow that points at the button.",
+      "code": "<Popover\n  label=\"Filter patterns\"\n  trigger={<Button>Filter</Button>}\n  arrow\n  defaultOpen\n>\n  Patterns by Adeola Lawal, newest first.\n</Popover>"
+    },
+    {
+      "name": "WithVisibleLabel",
+      "kind": "example",
+      "description": "The label shown as a heading at the top of the panel.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      showLabel\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
     },
     {
       "name": "MatchesTheTriggerWidth",
@@ -235,9 +231,71 @@
       "code": "<Popover\n  label=\"Recent searches\"\n  matchAnchorWidth\n  size=\"xs\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\" className=\"w-80\">\n      Search patterns\n    </Button>\n  }\n>\n  Indigo wax, kola nut.\n</Popover>"
     },
     {
-      "name": "FocusMovesIntoThePanel",
+      "name": "OpenOnHover",
+      "kind": "example",
+      "description": "Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too.",
+      "code": "<Popover\n  label=\"Dyer\"\n  openOnHover\n  arrow\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Adeola Lawal\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
+    },
+    {
+      "name": "NamesThePanel",
       "kind": "behavior",
-      "description": "Focus moves into the panel, because the panel holds controls to reach."
+      "description": "Without the heading the panel is bare, and the close button goes with it, since they share a row. Escape and a click outside are then the only ways out, which is enough for a panel holding one control, and not enough for one holding a form."
+    },
+    {
+      "name": "NamesTheButtonsState",
+      "kind": "behavior",
+      "description": "The trigger says whether it is open, and what it controls."
+    },
+    {
+      "name": "NamesTheButtonsStateInsideATooltip",
+      "kind": "behavior",
+      "description": "A tooltip between the two still lets the state reach the button."
+    },
+    {
+      "name": "ActionsOpenAndCloseWithoutYourState",
+      "kind": "behavior",
+      "description": "With no state of your own, the trigger opens and closes the panel itself."
+    },
+    {
+      "name": "ActionsPressingOutsideCloses",
+      "kind": "behavior",
+      "description": "A click outside closes it too, since nothing is blocking the page."
+    },
+    {
+      "name": "ActionsPageBehindStaysUsable",
+      "kind": "behavior",
+      "description": "The page behind can still be scrolled and pressed while the panel is open."
+    },
+    {
+      "name": "ActionsTheButtonKeepsItsOwnClick",
+      "kind": "behavior",
+      "description": "The trigger keeps its own click handler: the panel's toggle runs beside it, even through a tooltip wrapped around the trigger."
+    },
+    {
+      "name": "ActionsHoverOpensAndCloses",
+      "kind": "behavior",
+      "description": "Resting the pointer on the trigger opens the panel after the delay, and leaving closes it."
+    },
+    {
+      "name": "ActionsHoverAloneOpensNothing",
+      "kind": "behavior",
+      "description": "Without `openOnHover`, resting the pointer opens nothing."
+    },
+    {
+      "name": "ActionsTextTriggerWarns",
+      "kind": "behavior",
+      "description": "A trigger that isn't an element can't open the panel, so the console says so while you develop."
+    },
+    {
+      "name": "ActionsTheButtonOpensThePanel",
+      "kind": "behavior",
+      "description": "Pressing the button opens the named panel."
     },
     {
       "name": "KeyboardEscapeCloses",
@@ -245,64 +303,34 @@
       "description": "Escape closes it and hands focus back to the trigger."
     },
     {
-      "name": "TabbingOutCloses",
-      "kind": "behavior",
-      "description": "Tabbing out closes it, so it never stays open behind the reader's focus. Focus stays where they moved it rather than jumping back to the trigger."
-    },
-    {
-      "name": "EscapeClosesOneLayerAtATime",
+      "name": "KeyboardEscapeClosesOneLayerAtATime",
       "kind": "behavior",
       "description": "Escape closes one layer at a time: a tooltip inside the panel goes first, and only the next press closes the panel."
     },
     {
-      "name": "ClickOutsideCloses",
+      "name": "KeyboardTabbingOutCloses",
       "kind": "behavior",
-      "description": "A click outside closes it too, since nothing is blocking the page."
+      "description": "Tabbing out closes it, so it never stays open behind the reader's focus. Focus stays where they moved it rather than jumping back to the trigger."
     },
     {
-      "name": "TriggerAnnouncesState",
+      "name": "FocusMovesIntoThePanel",
       "kind": "behavior",
-      "description": "The trigger says whether it is open, and what it controls."
+      "description": "Focus moves into the panel, because the panel holds controls to reach."
     },
     {
-      "name": "TriggerInsideATooltip",
-      "kind": "behavior",
-      "description": "A tooltip between the two still lets the state reach the button."
-    },
-    {
-      "name": "TriggerKeepsItsOwnClick",
-      "kind": "behavior",
-      "description": "The trigger keeps its own click handler: the panel's toggle runs beside it, even through a tooltip wrapped around the trigger."
-    },
-    {
-      "name": "FitsANarrowScreen",
-      "kind": "behavior",
-      "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
-    },
-    {
-      "name": "HoverOpensAndCloses",
-      "kind": "behavior",
-      "description": "Resting the pointer on the trigger opens the panel after the delay, and leaving closes it."
-    },
-    {
-      "name": "HoverAloneOpensNothing",
-      "kind": "behavior",
-      "description": "Without `openOnHover`, resting the pointer opens nothing."
-    },
-    {
-      "name": "UncontrolledTogglesItself",
-      "kind": "behavior",
-      "description": "With no state of your own, the trigger opens and closes the panel itself."
-    },
-    {
-      "name": "InitialFocusWins",
+      "name": "FocusStartsWhereYouSay",
       "kind": "behavior",
       "description": "`initialFocus` decides where focus lands when the panel opens, in place of its first control."
     },
     {
-      "name": "TextTriggerWarns",
+      "name": "LayoutFitsANarrowScreen",
       "kind": "behavior",
-      "description": "A trigger that isn't an element can't open the panel, so the console says so while you develop."
+      "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
+    },
+    {
+      "name": "LayoutArrowPointsAtTheButton",
+      "kind": "behavior",
+      "description": "The arrow sticks out of the panel toward the button and lines up with its middle."
     },
     {
       "name": "RightToLeft",

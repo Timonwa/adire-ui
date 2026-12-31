@@ -79,50 +79,68 @@
       ]
     }
   ],
-  "setup": "import {\n  INDICATOR_PLACEMENTS,\n  INDICATOR_TONES,\n  Indicator,\n} from \"@/ui/base/indicator\";\n\nfunction BellButton({ label = \"Messages\" }: { label?: string }) {\n  return (\n    <button\n      type=\"button\"\n      aria-label={label}\n      style={{\n        display: \"inline-grid\",\n        placeItems: \"center\",\n        width: \"2.5rem\",\n        height: \"2.5rem\",\n        borderRadius: \"0.5rem\",\n        border: \"1px solid var(--color-border)\",\n      }}\n    >\n      <svg\n        viewBox=\"0 0 24 24\"\n        width=\"18\"\n        height=\"18\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\" />\n      </svg>\n    </button>\n  );\n}",
+  "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport {\n  INDICATOR_PLACEMENTS,\n  INDICATOR_TONES,\n  Indicator,\n} from \"@/ui/base/indicator\";\n\nfunction BellButton({ label = \"Order updates\" }: { label?: string }) {\n  return (\n    <IconButton label={label} variant=\"outline\">\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\" />\n      </svg>\n    </IconButton>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A count of unread messages on a bell button.",
-      "code": "<Indicator count={3} label=\"3 unread messages\">\n  <BellButton />\n</Indicator>"
-    },
-    {
-      "name": "Dot",
-      "kind": "example",
-      "description": "Without `count`, a dot that says something new is there.",
-      "code": "<Indicator label=\"New messages\">\n  <BellButton />\n</Indicator>"
-    },
-    {
-      "name": "OverMax",
-      "kind": "example",
-      "description": "Above `max`, the count shows `max` and a plus.",
-      "code": "<Indicator count={140} label=\"140 unread messages\">\n  <BellButton />\n</Indicator>"
-    },
-    {
-      "name": "Placements",
-      "kind": "example",
-      "description": "Each corner.",
-      "code": "<div style={{ display: \"flex\", gap: \"2rem\", padding: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <Indicator count={3} key={placement} placement={placement}>\n      <BellButton label={`Messages, ${placement}`} />\n    </Indicator>\n  ))}\n</div>"
+      "description": "A dot on a bell button, for new messages.",
+      "code": "<Indicator label=\"New order updates\">\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone.",
-      "code": "<div style={{ display: \"flex\", gap: \"1.5rem\", padding: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <Indicator count={3} key={tone} tone={tone}>\n      <BellButton label={`Messages, ${tone}`} />\n    </Indicator>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Indicator tone={tone} count={3}>\n        <BellButton label={`Order updates, ${tone}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "LabelIsRead",
+      "name": "Placements",
+      "kind": "example",
+      "description": "Each corner.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <div\n      key={placement}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{placement}</p>\n      <Indicator placement={placement} count={3}>\n        <BellButton label={`Order updates, ${placement}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithCount",
+      "kind": "example",
+      "description": "A count in the badge, with a label that says it in words.",
+      "code": "<Indicator label=\"3 new order updates\" count={3}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "OverMax",
+      "kind": "example",
+      "description": "Above `max`, the count shows `max` and a plus.",
+      "code": "<Indicator label=\"140 new order updates\" count={140}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "CustomMax",
+      "kind": "example",
+      "description": "`max` sets where the count stops, here at 9.",
+      "code": "<Indicator label=\"12 new order updates\" count={12} max={9}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "ShowingZero",
+      "kind": "example",
+      "description": "`showZero` keeps the badge at 0, which it hides otherwise.",
+      "code": "<Indicator label=\"No new order updates\" count={0} showZero>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble.",
+      "code": "<Indicator\n  label=\"New order updates\"\n  count={3}\n  className=\"**:data-[slot=indicator-badge]:rounded-es-none **:data-[slot=indicator-badge]:bg-linear-to-r **:data-[slot=indicator-badge]:from-violet-700 **:data-[slot=indicator-badge]:to-fuchsia-700 **:data-[slot=indicator-badge]:text-white\"\n>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "NamesReadTheLabelNotTheBadge",
       "kind": "behavior",
       "description": "The badge is hidden from screen readers, and `label` is read in its place."
     },
     {
-      "name": "ZeroHidesTheBadge",
+      "name": "StatesZeroHidesTheBadge",
       "kind": "behavior",
       "description": "A count of 0 hides the badge and its label, unless `showZero` is set."
     },
     {
-      "name": "CapsAtMax",
+      "name": "StatesCountStopsAtMax",
       "kind": "behavior",
       "description": "Above `max`, the badge reads \"99+\", not the full count."
     },

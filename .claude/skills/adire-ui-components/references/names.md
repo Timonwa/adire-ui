@@ -17,7 +17,7 @@ Each row is one kind of name, its pattern and real examples.
 | Other type                 | a noun, never ending in `Props` or `Type`         | `SelectOption`, `TabsItem`, `PhotoGridLabels`                        |
 | Word-set constant          | `UPPER_SNAKE_CASE`, plural                        | `SIZES`, `TONES`, `INTERACTIVE_VARIANTS`, `POPOVER_RADII`            |
 | Word-set type              | PascalCase, derived from the constant             | `type Size = (typeof SIZES)[number]`                                 |
-| Component's axis type      | `<Component><Axis>`                               | `ButtonSize = Size`, `CardTone = Tone`, `DataTableRadius`            |
+| Component's axis type      | `<Component><Axis>`                               | `ButtonSize = Size`, `BadgeTone = Tone`, `DataTableRadius`           |
 | Class map                  | `UPPER_SNAKE_CASE` record                         | `RADIUS_CLASSES`, `FIELD_TEXT_CLASSES`, `SURFACE_TONE_CLASSES`       |
 | Class getter               | `get<Thing>Classes`                               | `getButtonClasses`, `getTabListClasses`                              |
 | Hook                       | `use<Subject>`                                    | `useDismiss`, `useMergedRefs`, `useModalDialog`                      |
@@ -59,10 +59,13 @@ These are the shared ladders and their types, from `packages/registry/src/lib/sc
 | Constant               | Type                 | Words                                                                     | Class maps that read it                                                                                   |
 | ---------------------- | -------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `SIZES`                | `Size`               | `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`                                | `TEXT_CLASSES`, `TEXT_DENSE_CLASSES`, `FIELD_HEIGHT_CLASSES`, `FIELD_TEXT_CLASSES`, `SLIDER_SIZE_CLASSES` |
-| `TONES`                | `Tone`               | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` | `SOLID_TONE_CLASSES`, `FILL_TONE_CLASSES`, `ACCENT_TONE_CLASSES`                                          |
+| `TONES`                | `Tone`               | `primary`, `secondary`, `neutral`, `success`, `warning`, `danger`, `info` | `SOLID_TONE_CLASSES`, `FILL_TONE_CLASSES`                                                                 |
+| `BRAND_TONES`          | `BrandTone`          | `primary`, `secondary`, `neutral`                                         | `ACCENT_TONE_CLASSES`                                                                                     |
 | `RADIUS_STEPS`         | `Radius`             | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `full`                | `RADIUS_CLASSES`                                                                                          |
 | `GAPS`                 | `Gap`                | `none` and the `SIZES` steps                                              | `GAP_CLASSES`, `GAP_PX`                                                                                   |
 | `PASSIVE_VARIANTS`     | `PassiveVariant`     | `solid`, `soft`, `outline`                                                | `LABEL_TONE_CLASSES`, `MESSAGE_TONE_CLASSES`, `SURFACE_TONE_CLASSES`                                      |
+| `FIELD_VARIANTS`       | `FieldVariant`       | `outline`, `soft`                                                         | `FIELD_VARIANT_CLASSES`, `FIELD_FRAME_VARIANT_CLASSES`                                                    |
+| `TABLE_VARIANTS`       | `TableVariant`       | `plain`, `outline`, `bordered`                                            | none, since each table draws its own lines                                                                |
 | `LIVE_LEVELS`          | `LiveLevel`          | `off`, `polite`, `assertive`                                              | `LIVE_ROLES`                                                                                              |
 | `PANEL_WIDTHS`         | `PanelWidth`         | the `SIZES` steps                                                         | `PANEL_WIDTH_CLASSES`                                                                                     |
 | `SWATCHES`             | `SwatchKey`          | the decorative palette's keys                                             | `SWATCH_COLORS`                                                                                           |
@@ -77,4 +80,4 @@ Pick the tone map by what the component is:
 
 - **`LABEL_TONE_CLASSES`** for something that is the tone: a badge, a tag.
 - **`MESSAGE_TONE_CLASSES`** for something that carries a tone: an alert.
-- **`SURFACE_TONE_CLASSES`** for something the tone sits behind: a card.
+- **`SURFACE_TONE_CLASSES`** for something the tone sits behind: a banner.

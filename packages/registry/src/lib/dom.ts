@@ -1,4 +1,9 @@
-import { isValidElement, type ReactNode, type SyntheticEvent } from "react";
+import {
+  isValidElement,
+  type KeyboardEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 
 /**
  * Joins element ids into one space-separated list for an attribute such as
@@ -25,6 +30,75 @@ export function getNodeText(node: ReactNode): string {
 /** Whether an element lays out right to left, from the `dir` it inherits, so arrow keys and placement can mirror. */
 export function isRightToLeft(element: Element): boolean {
   return element.matches(":dir(rtl)");
+}
+
+/** The options `getArrowKeyIndex` takes. */
+export interface ArrowKeyOptions {
+  /** The index of the item the reader is on. */
+  from: number;
+  /** How many items there are. */
+  count: number;
+  /**
+   * The arrow keys that move: left and right for `horizontal`, up and down for `vertical`,
+   * or all four for `both`.
+   * @default "horizontal"
+   */
+  orientation?: "horizontal" | "vertical" | "both";
+  /**
+   * How many items the up and down arrows pass over with `both`, for items in a grid.
+   * @default 1
+   */
+  columns?: number;
+  /**
+   * Whether a step past either end comes round to the other. A step by a whole row never does.
+   * @default true
+   */
+  loop?: boolean;
+  /** Says which items to pass over. */
+  isDisabled?: (index: number) => boolean;
+}
+
+/**
+ * Returns the index an arrow key, Home or End moves to among a set of items, or `null` when
+ * the key isn't one of them. Left and right follow the reading direction. It returns `from`
+ * when there's nowhere to go, and leaves moving focus and `preventDefault()` to you.
+ */
+export function getArrowKeyIndex(
+  event: KeyboardEvent<HTMLElement>,
+  {
+    from,
+    count,
+    orientation = "horizontal",
+    columns = 1,
+    loop = true,
+    isDisabled = () => false,
+  }: ArrowKeyOptions,
+): number | null {
+  const find = (start: number, step: number, wraps: boolean) => {
+    for (let moved = 0; moved < count; moved += 1) {
+      const at = start + step * moved;
+      const index = wraps ? ((at % count) + count) % count : at;
+      if (index < 0 || index >= count) return from;
+      if (!isDisabled(index)) return index;
+    }
+    return from;
+  };
+  if (event.key === "Home") return find(0, 1, false);
+  if (event.key === "End") return find(count - 1, -1, false);
+
+  let step = 0;
+  if (orientation !== "vertical") {
+    const forward = isRightToLeft(event.currentTarget) ? -1 : 1;
+    if (event.key === "ArrowRight") step = forward;
+    if (event.key === "ArrowLeft") step = -forward;
+  }
+  if (orientation !== "horizontal") {
+    const row = orientation === "both" ? columns : 1;
+    if (event.key === "ArrowDown") step = row;
+    if (event.key === "ArrowUp") step = -row;
+  }
+  if (step === 0) return null;
+  return find(from + step, step, loop && Math.abs(step) === 1);
 }
 
 /**

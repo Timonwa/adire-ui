@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/input-group.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithError, TextAddons } = composeStories(stories);
+const { SelectAtEnd, WithError, TextAddons } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,7 +27,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the input and the select as two named controls in one field", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<SelectAtEnd />)).resolves.toEqual([
     "Price",
     "textbox, Price, placeholder 0.00",
     "combobox, Currency, has popup listbox, not expanded, 1 control",
@@ -52,7 +52,7 @@ it("reads text addons in order around the input", async () => {
   await expect(readStory(<TextAddons />)).resolves.toEqual([
     "Shop address",
     "https://",
-    "textbox, Shop address, placeholder ada-dye-works",
+    "textbox, Shop address, placeholder adeola-dye-works",
     ".example.com",
   ]);
 });

@@ -88,7 +88,7 @@ export function DemoStateSwitch({
         hideLabel
         name={name}
         size="xs"
-        tone="neutral"
+        className="[&_:checked+label]:text-heading"
         options={options}
         value={value}
         onValueChange={onValueChange}

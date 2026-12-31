@@ -8,7 +8,7 @@ import { Radio, RadioGroup } from "@/ui/base/radio";
 
 export default function WorkshopSession() {
   return (
-    <RadioGroup label="Workshop session" defaultValue="morning">
+    <RadioGroup label="Workshop session">
       <Radio value="morning" label="Morning" />
       <Radio value="afternoon" label="Afternoon" />
     </RadioGroup>
@@ -31,7 +31,7 @@ import { Radio, RadioGroup } from "@/ui/base/radio";
 Wrap the radios in a RadioGroup, and pass the question they answer as its `label`. Give each Radio a `value` and the text beside it as `label`:
 
 ```tsx
-<RadioGroup label="Workshop session" name="session">
+<RadioGroup label="Workshop session">
   <Radio value="morning" label="Morning" />
   <Radio value="afternoon" label="Afternoon" />
 </RadioGroup>
@@ -221,18 +221,6 @@ export default function Tones() {
         <Radio value="indigo" label="Indigo" />
       </RadioGroup>
       <RadioGroup tone="neutral" label="Neutral" defaultValue="indigo">
-        <Radio value="indigo" label="Indigo" />
-      </RadioGroup>
-      <RadioGroup tone="success" label="Success" defaultValue="indigo">
-        <Radio value="indigo" label="Indigo" />
-      </RadioGroup>
-      <RadioGroup tone="warning" label="Warning" defaultValue="indigo">
-        <Radio value="indigo" label="Indigo" />
-      </RadioGroup>
-      <RadioGroup tone="danger" label="Danger" defaultValue="indigo">
-        <Radio value="indigo" label="Indigo" />
-      </RadioGroup>
-      <RadioGroup tone="info" label="Info" defaultValue="indigo">
         <Radio value="indigo" label="Indigo" />
       </RadioGroup>
     </div>

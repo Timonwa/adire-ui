@@ -32,9 +32,9 @@ it("reads the group by its legend, then each control inside it", async () => {
     "group, Delivery address",
     "Delivery address",
     "Street",
-    "textbox, Street, placeholder 12 Marina Road",
+    "textbox, Street",
     "City",
-    "textbox, City, placeholder Lagos",
+    "textbox, City",
     "end of group, Delivery address",
   ]);
 });
@@ -42,7 +42,7 @@ it("reads the group by its legend, then each control inside it", async () => {
 it("reads the description with the group's name", async () => {
   const phrases = await readStory(<WithDescription />);
   await expect(phrases[0]).toBe(
-    "group, Delivery address, Where the palette gets published.",
+    "group, Delivery address, Where the cloth gets delivered.",
   );
 });
 

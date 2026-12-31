@@ -1,14 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { Button } from "@/ui/base/button";
 import { Tag } from "@/ui/base/tag";
-import { EmptyState } from "@/ui/composites/empty-state";
+import { EmptyState, type EmptyStateProps } from "@/ui/composites/empty-state";
 import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 import { SearchInput } from "@/ui/composites/search-input";
 import { cn } from "@/lib/utils/cn";
+import { composeEventHandlers } from "@/lib/utils/dom";
 import { DEFAULT_LOCALE, formatCountWithNoun } from "@/lib/utils/number";
+import { TITLE_TEXT } from "@/lib/utils/scales";
 
 /** A value of `headingLevel`: the level of the toolbar's title, to fit your page's outline. */
 export type DataTableHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -48,8 +50,11 @@ export const DEFAULT_LIST_LABELS: DataTableListLabels = getListLabels();
 /** The list result the parts read, with the page's data already handed over. */
 export type DataTableListControls = UseListControlsResult<string>;
 
-/** DataTableToolbar's props. */
-export interface DataTableToolbarProps {
+/** DataTableToolbar's props. Every other `<div>` prop passes through to the toolbar's row. */
+export interface DataTableToolbarProps extends Omit<
+  ComponentProps<"div">,
+  "title"
+> {
   /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
   /** A visible title at the toolbar's start, as a heading at `headingLevel`. */
@@ -76,6 +81,7 @@ export function DataTableToolbar({
   headingLevel = 2,
   children,
   className,
+  ...props
 }: DataTableToolbarProps) {
   const controls = children ?? (
     <>
@@ -95,28 +101,35 @@ export function DataTableToolbar({
     <div
       /* The toolbar above the table, with `list`. */
       data-slot="data-table-toolbar"
+      {...props}
       className={cn("@container flex flex-wrap items-center gap-2", className)}
     >
       {title && (
-        <Title className="me-auto font-semibold text-heading text-lg">
-          {title}
-        </Title>
+        <Title className={`${TITLE_TEXT} me-auto text-lg`}>{title}</Title>
       )}
       {controls}
     </div>
   );
 }
 
-/** The props the toolbar's parts share. */
-export interface DataTablePartProps {
+/** DataTableSearch's props. Every other `<form>` prop passes through to the search form. */
+export interface DataTableSearchProps extends Omit<
+  ComponentProps<"form">,
+  "children"
+> {
   /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
-  /** Classes for the part's root, merged with its own. */
+  /** Classes for the search form, merged with its own. */
   className?: string;
 }
 
 /** The list's search box, as a search landmark; Enter submits. Nothing when the list has no search. */
-export function DataTableSearch({ list, className }: DataTablePartProps) {
+export function DataTableSearch({
+  list,
+  className,
+  onSubmit,
+  ...props
+}: DataTableSearchProps) {
   const { search } = list;
   if (!search) return null;
   return (
@@ -124,11 +137,12 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
       /* The search form in the toolbar. */
       data-slot="data-table-search"
       role="search"
+      {...props}
       className={cn("w-full @lg:w-80", className)}
-      onSubmit={(event) => {
+      onSubmit={composeEventHandlers(onSubmit, (event) => {
         event.preventDefault();
         search.submit();
-      }}
+      })}
     >
       <SearchInput
         aria-label={search.label}
@@ -143,12 +157,28 @@ export function DataTableSearch({ list, className }: DataTablePartProps) {
   );
 }
 
+/** The props the toolbar's filter and sort buttons share. */
+export interface DataTablePartProps {
+  /** The list's state from `useListControls`, with the page's data handed over. */
+  list: DataTableListControls;
+  /** Classes for the panel the button opens, merged with its own. */
+  className?: string;
+  /** A ref to the button that opens the panel. */
+  ref?: Ref<HTMLButtonElement>;
+}
+
 /** Every filter and the sort in one panel behind an icon button. Nothing when the list has neither. */
-export function DataTableFilterMenu({ list }: DataTablePartProps) {
+export function DataTableFilterMenu({
+  list,
+  className,
+  ref,
+}: DataTablePartProps) {
   const { filters, sort } = list;
   if (filters.length === 0 && !sort) return null;
   return (
     <ListFilterMenu
+      ref={ref}
+      className={className}
       filters={filters}
       sort={sort}
       dirty={list.isDirty}
@@ -165,12 +195,19 @@ export interface DataTableFilterProps extends DataTablePartProps {
 }
 
 /** One filter behind a button carrying its name, for a toolbar that shows each filter on its own. */
-export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
+export function DataTableFilter({
+  list,
+  filter: key,
+  className,
+  ref,
+}: DataTableFilterProps) {
   const filter = list.filters.find((entry) => entry.key === key);
   if (!filter) return null;
   const applied = list.activeFilters.filter((entry) => entry.key === key);
   return (
     <ListFilterMenu
+      ref={ref}
+      className={className}
       triggerVariant="text"
       label={filter.label}
       filters={[filter]}
@@ -184,14 +221,27 @@ export function DataTableFilter({ list, filter: key }: DataTableFilterProps) {
   );
 }
 
+/** DataTableSortMenu's props: the shared part props and the button's text. */
+export interface DataTableSortMenuProps extends DataTablePartProps {
+  /**
+   * The button's text and the panel's name.
+   * @default "Sort"
+   */
+  label?: string;
+}
+
 /** The sort alone, behind a "Sort" button. Nothing when the list has one fixed order. */
 export function DataTableSortMenu({
   list,
   label = "Sort",
-}: DataTablePartProps & { label?: string }) {
+  className,
+  ref,
+}: DataTableSortMenuProps) {
   if (!list.sort) return null;
   return (
     <ListFilterMenu
+      ref={ref}
+      className={className}
       triggerVariant="text"
       label={label}
       filters={[]}
@@ -201,8 +251,11 @@ export function DataTableSortMenu({
   );
 }
 
-/** DataTableChips's props. */
-export interface DataTableChipsProps {
+/** DataTableChips's props. Every other `<div>` prop passes through to the row of chips. */
+export interface DataTableChipsProps extends Omit<
+  ComponentProps<"div">,
+  "children"
+> {
   /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
   /** The chips' words, to replace any of the English defaults. */
@@ -216,6 +269,7 @@ export function DataTableChips({
   list,
   labels,
   className,
+  ...props
 }: DataTableChipsProps) {
   const text = { ...DEFAULT_LIST_LABELS, ...labels };
   if (list.activeFilters.length === 0) return null;
@@ -224,6 +278,7 @@ export function DataTableChips({
     <div
       /* The row of applied-filter chips. */
       data-slot="data-table-chips"
+      {...props}
       className={cn("flex flex-wrap items-center gap-2", className)}
     >
       {/* role="list" survives list-none — Safari drops list semantics without it. */}
@@ -251,8 +306,11 @@ export function DataTableChips({
   );
 }
 
-/** DataTableNoMatches's props. */
-export interface DataTableNoMatchesProps {
+/** DataTableNoMatches's props. Every other EmptyState prop, such as `size` or `icon`, passes through to the panel. */
+export interface DataTableNoMatchesProps extends Omit<
+  EmptyStateProps,
+  "title" | "description" | "actions"
+> {
   /** Called when the reader presses the button that clears the search and filters. */
   onClear: () => void;
   /** The state's words, to replace any of the English defaults. */
@@ -263,12 +321,14 @@ export interface DataTableNoMatchesProps {
 export function DataTableNoMatches({
   onClear,
   labels,
+  ...props
 }: DataTableNoMatchesProps) {
   const text = { ...DEFAULT_LIST_LABELS, ...labels };
   return (
     <EmptyState
       /* The state shown when a search or filter matches nothing. */
       data-slot="data-table-no-matches"
+      {...props}
       title={text.noMatchesTitle}
       description={text.noMatchesDescription}
       actions={
@@ -280,8 +340,11 @@ export function DataTableNoMatches({
   );
 }
 
-/** DataTableAnnouncer's props. */
-export interface DataTableAnnouncerProps {
+/** DataTableAnnouncer's props. Every other `<p>` prop passes through to the status line. */
+export interface DataTableAnnouncerProps extends Omit<
+  ComponentProps<"p">,
+  "children"
+> {
   /** The list's state from `useListControls`, with the page's data handed over. */
   list: DataTableListControls;
   /** The announcement's words, such as `results`, to replace the English default. */
@@ -293,7 +356,12 @@ export interface DataTableAnnouncerProps {
  * search, filter or page change (WCAG 4.1.3), so the reader hears the outcome
  * without leaving the search box.
  */
-export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
+export function DataTableAnnouncer({
+  list,
+  labels,
+  className,
+  ...props
+}: DataTableAnnouncerProps) {
   const text = { ...DEFAULT_LIST_LABELS, ...labels };
   const { range, status } = list;
   const count =
@@ -303,7 +371,7 @@ export function DataTableAnnouncer({ list, labels }: DataTableAnnouncerProps) {
         ? 0
         : undefined;
   return (
-    <p role="status" className="sr-only">
+    <p role="status" {...props} className={cn("sr-only", className)}>
       {count === undefined
         ? ""
         : count === 0

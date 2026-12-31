@@ -23,13 +23,13 @@ Import Badge from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-j
 import { Badge } from "@/ui/base/badge";
 ```
 
-Pass the text as `children`, and a `tone` when the badge shows a status:
+Pass the text as `children`:
 
 ```tsx
-<Badge tone="success">Dyed</Badge>
+<Badge>Dyed</Badge>
 ```
 
-Badge renders a `<span>`, so it sits inside a line of text or a table cell. Its text doesn't wrap, and its digits all have the same width, so counts line up in a column. Badge has no `"use client"`, so a server component renders it.
+Badge renders a `<span>` in the `neutral` tone, and `tone` gives a status its color. It's inline, so it sits inside a line of text or a table cell. Its text doesn't wrap, and its digits all have the same width, so counts line up in a column. Badge has no `"use client"`, so a server component renders it.
 
 ## When to use it
 

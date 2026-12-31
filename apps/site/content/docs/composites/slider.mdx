@@ -9,7 +9,7 @@ import { Slider } from "@/ui/composites/slider";
 export default function DyeDepth() {
   return (
     <div className="w-full max-w-sm">
-      <Slider label="Dye depth" defaultValue={40} />
+      <Slider label="Dye depth" />
     </div>
   );
 }
@@ -27,13 +27,13 @@ Import Slider from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-
 import { Slider } from "@/ui/composites/slider";
 ```
 
-Pass a `label` that names the value, and a `defaultValue` to start from:
+Pass a `label` that names the value:
 
 ```tsx
-<Slider label="Dye depth" defaultValue={40} />
+<Slider label="Dye depth" />
 ```
 
-Slider renders a native `<input type="range">` under a [Label](/docs/base/label), so the keys, form submission and what a screen reader says come from the browser. It runs from 0 to 100 in steps of 1 unless you set `min`, `max` and `step`, and shows the current value beside the label. Without `defaultValue` or `value`, the thumb starts at `min`.
+Slider renders a native `<input type="range">` under a [Label](/docs/base/label), so the keys, form submission and what a screen reader says come from the browser. It runs from 0 to 100 in steps of 1 unless you set `min`, `max` and `step`, and shows the current value beside the label. The thumb starts at `min` unless you pass `defaultValue`.
 
 ## When to use it
 
@@ -192,8 +192,8 @@ export default function ToneAndSize() {
         defaultValue={60}
       />
       <Slider
-        label="Success, large"
-        tone="success"
+        label="Neutral, large"
+        tone="neutral"
         size="lg"
         defaultValue={60}
       />

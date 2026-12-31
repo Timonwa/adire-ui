@@ -68,8 +68,6 @@ const meta = {
   component: Toolbar,
   args: {
     label: "Text formatting",
-    orientation: "horizontal",
-    gap: "xs",
     children: <Formatting />,
     onKeyDown: fn(),
   },
@@ -94,16 +92,50 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A row of formatting toggles and actions, with a separator between the groups. */
+/**
+ * Controls in one row, with a line between the groups. The whole row is one stop for the
+ * Tab key.
+ */
 export const Default: Story = {};
 
-/** A column, where the up and down arrows move focus. */
+/** The space between controls. */
+export const Gaps: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {GAPS.map((gap) => (
+        <div key={gap} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{gap}</p>
+          <Toolbar {...args} gap={gap} label={`Text formatting, ${gap}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Controls in a column. */
 export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
+/** `className` styles the toolbar, here with a rounded tray. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 px-4 py-2",
+  },
+};
+
+/** A separator reports the direction across the toolbar: vertical in a row. */
+export const NamesTheSeparatorsDirection: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const separator = within(canvasElement).getByRole("separator");
+    await expect(separator).toHaveAttribute("aria-orientation", "vertical");
+  },
+};
+
 /** One Tab stop: the arrows move between the controls, skipping a disabled one, and wrap. */
-export const ArrowsMoveWithinOneTabStop: Story = {
+export const KeyboardMovesBetweenTheControls: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     /* The button after the toolbar re-renders it, to prove the stop survives a render. */
@@ -161,7 +193,7 @@ export const ArrowsMoveWithinOneTabStop: Story = {
 };
 
 /** Home and End jump to the ends, and a toggle inside still presses with Space. */
-export const HomeEndAndToggles: Story = {
+export const KeyboardReachesTheEndsAndPresses: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -179,17 +211,8 @@ export const HomeEndAndToggles: Story = {
   },
 };
 
-/** A separator reports the direction across the toolbar: vertical in a row. */
-export const SeparatorRunsAcross: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const separator = within(canvasElement).getByRole("separator");
-    await expect(separator).toHaveAttribute("aria-orientation", "vertical");
-  },
-};
-
 /** A text field inside keeps its own arrow keys, so the caret moves and focus stays. */
-export const TextFieldKeepsItsArrows: Story = {
+export const KeyboardTextFieldKeepsItsArrows: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     children: (

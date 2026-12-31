@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/rating.stories";
 import { cleanup, render } from "./render";
 
-const { Default, ReadOnly } = composeStories(stories);
+const { Preselected, ReadOnly } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group by its label, then each star as a radio", async () => {
-  await virtual.start({ container: await render(<Default />) });
+  await virtual.start({ container: await render(<Preselected />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Rate the cloth");
   const phrases: string[] = [];
   for (let step = 0; step < 6; step++) {

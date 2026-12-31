@@ -8,11 +8,7 @@ const meta = {
   component: ProgressBar,
   args: {
     value: 62,
-    label: "Uploading photos",
-    showValue: false,
-    tone: "primary",
-    size: "md",
-    radius: "full",
+    label: "Dyeing the cloths",
   },
   argTypes: {
     locale: {
@@ -81,131 +77,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Determinate progress, reported as numbers a screen reader can read out. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
-    /* Real progress semantics — a screen reader hears the numbers. */
-    await expect(bar).toHaveAttribute("aria-valuenow", "62");
-    await expect(bar).toHaveAttribute("aria-valuemax", "100");
-  },
-};
-
-/**
- * Shows the percentage on screen as well, for a wait long enough that the reader wants
- * a figure.
- */
-export const WithValue: Story = {
-  args: { showValue: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("62%")).toBeVisible();
-  },
-};
-
-/** No `value`: a bar sweeps the track while the length of the wait is unknown. */
-export const Indeterminate: Story = {
-  args: { value: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
-    await expect(bar).not.toHaveAttribute("aria-valuenow");
-  },
-};
-
-/** Every tone, with the track and fill changing together. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-      {TONES.map((tone) => (
-        <ProgressBar
-          {...args}
-          key={tone}
-          tone={tone}
-          label={`${tone} progress`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** The bar's thickness. Thicker reads as more important, not as further along. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-      {SIZES.map((size) => (
-        <ProgressBar
-          {...args}
-          key={size}
-          size={size}
-          label={`${size} progress`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Rounding of both track and fill; visible only once the bar is thick enough to have
- * corners.
- */
-export const Radii: Story = {
-  args: { size: "2xl" },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <ProgressBar
-          {...args}
-          key={radius}
-          radius={radius}
-          label={`${radius} progress`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** The label shown above the bar, and the value in words: "8 of 12 photos". */
-export const LabelAndValueText: Story = {
-  args: {
-    value: 8,
-    max: 12,
-    showLabel: true,
-    showValue: true,
-    valueLabel: (_percent: number, value: number, _min: number, max: number) =>
-      `${value} of ${max} photos`,
-  },
-};
-
-/** Diagonal stripes on the fill. */
-export const Striped: Story = {
-  args: { striped: true },
-};
-
-/** Upright, filling from the bottom, as in a column of stock levels. */
-export const Vertical: Story = {
-  args: { orientation: "vertical", showValue: true },
-  render: (args) => (
-    <div style={{ height: "10rem" }}>
-      <ProgressBar {...args} />
-    </div>
-  ),
-};
-
-/** Values clamp, so the fill never overflows the track or reports more than `max`. */
-export const Clamped: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { value: 250, showValue: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("progressbar")).toHaveAttribute(
-      "aria-valuenow",
-      "100",
-    );
-  },
-};
-
 /* The color a box shows, read back through a canvas: its background painted over every
    ancestor's, so a translucent track is measured as it is seen, in any color syntax. */
 function shownColor(element: Element) {
@@ -234,11 +105,186 @@ function contrast(one: Element, two: Element) {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
+/** Determinate progress, reported as numbers a screen reader can read out. */
+export const Default: Story = {};
+
+/** Each tone, on the track and the fill together. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
+      {TONES.map((tone) => (
+        <ProgressBar {...args} key={tone} tone={tone} label={tone} showLabel />
+      ))}
+    </div>
+  ),
+};
+
+/** Each thickness. A thicker bar reads as more important, not as further along. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
+      {SIZES.map((size) => (
+        <ProgressBar {...args} key={size} size={size} label={size} showLabel />
+      ))}
+    </div>
+  ),
+};
+
+/** The corners, from square to round, on a bar thick enough to show them. */
+export const Radii: Story = {
+  args: { size: "2xl" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <ProgressBar
+          {...args}
+          key={radius}
+          radius={radius}
+          label={radius}
+          showLabel
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** The percentage beside the bar, for a wait long enough to want a figure. */
+export const WithValue: Story = {
+  args: { showValue: true },
+};
+
+/** `valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text. */
+export const FormattedValue: Story = {
+  args: { showLabel: true, showValue: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
+      <ProgressBar {...args} label="Percent" />
+      <ProgressBar
+        {...args}
+        label="Count"
+        value={8}
+        max={12}
+        valueLabel={(_percent, value, _min, max) => `${value} of ${max} cloths`}
+      />
+      <ProgressBar
+        {...args}
+        label="Unit"
+        value={4.5}
+        max={6}
+        valueLabel={(_percent, value) => `${value} m`}
+      />
+    </div>
+  ),
+};
+
+/** `showLabel` shows the label above the bar. */
+export const WithLabel: Story = {
+  args: { showLabel: true },
+};
+
+/** Diagonal stripes on the fill. */
+export const Striped: Story = {
+  args: { striped: true },
+};
+
+/** Upright, filling from the bottom, as in a column of stock levels. */
+export const Vertical: Story = {
+  args: { orientation: "vertical", showValue: true },
+  render: (args) => (
+    <div style={{ height: "10rem" }}>
+      <ProgressBar {...args} />
+    </div>
+  ),
+};
+
+/** No `value`: a bar sweeps the track while the length of the wait is unknown. */
+export const Indeterminate: Story = {
+  args: { value: undefined },
+};
+
+/** `className` on the component reaches the fill inside it, here for a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "max-w-md **:data-[slot=progress-bar-fill]:bg-linear-to-r **:data-[slot=progress-bar-fill]:from-violet-600 **:data-[slot=progress-bar-fill]:to-fuchsia-600",
+  },
+};
+
+/**
+ * `valueLabel` reaches screen readers as `aria-valuetext`, `min` shifts the start, and with
+ * `showLabel` the bar is named by the visible label.
+ */
+export const NamesReadTheValueInWords: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    value: 15,
+    min: 10,
+    max: 20,
+    showLabel: true,
+    valueLabel: (percent: number) => `${percent} percent dyed`,
+  },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("progressbar", {
+      name: "Dyeing the cloths",
+    });
+    await expect(bar).toHaveAttribute("aria-valuemin", "10");
+    await expect(bar).toHaveAttribute("aria-valuetext", "50 percent dyed");
+    await expect(bar).toHaveAttribute("aria-labelledby");
+    await expect(bar).not.toHaveAttribute("aria-label");
+  },
+};
+
+/** `locale` puts the percent sign where the language puts it, here Turkish, which writes "%62". */
+export const NamesFollowTheLocale: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { locale: "tr-TR", showValue: true },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole("progressbar");
+    await expect(bar).toHaveAttribute("aria-valuetext", "%62");
+  },
+};
+
+/** A screen reader hears the bar's label, its value and its maximum. */
+export const NamesReportTheNumbers: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
+    /* Real progress semantics — a screen reader hears the numbers. */
+    await expect(bar).toHaveAttribute("aria-valuenow", "62");
+    await expect(bar).toHaveAttribute("aria-valuemax", "100");
+  },
+};
+
+/** Without a value, the bar keeps its label and reports no number. */
+export const NamesLeaveOutAnUnknownValue: Story = {
+  ...Indeterminate,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
+    await expect(bar).not.toHaveAttribute("aria-valuenow");
+  },
+};
+
+/** Values clamp, so the fill never overflows the track or reports more than `max`. */
+export const StatesValueStaysInRange: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { value: 250, showValue: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
+  },
+};
+
 /**
  * The fill is what tells how far along it is, so it keeps 3:1 against its own track in
- * every tone (1.4.11); warning fills with its text color, since its yellow can't.
+ * every tone (1.4.11); warning fills with a deeper amber, since its yellow can't.
  */
-export const FillStandsOutFromTheTrack: Story = {
+export const StatesFillStandsOutFromTheTrack: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
@@ -253,7 +299,7 @@ export const FillStandsOutFromTheTrack: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    /* Forced colors paints its own pair; FillShowsInForcedColors checks it there. */
+    /* Forced colors paints its own pair; StatesFillShowsInForcedColors checks it there. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
     /* Each tone under 3:1, with its ratio, so a failure names the tone. */
     const low = TONES.map((tone) => {
@@ -271,7 +317,7 @@ export const FillStandsOutFromTheTrack: Story = {
  * Forced colors drops background colors, so the fill takes Highlight there and the
  * track keeps its border; outside it, the fill still differs from the track.
  */
-export const FillShowsInForcedColors: Story = {
+export const StatesFillShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
   args: { value: 40 },
   play: async ({ canvasElement }) => {
@@ -299,7 +345,7 @@ export const FillShowsInForcedColors: Story = {
  * where it can't be read as 40% done. The passes don't emulate reduced motion, so the
  * position is measured only where it is on.
  */
-export const StillBarSitsInTheMiddle: Story = {
+export const StatesStillBarSitsInTheMiddle: Story = {
   tags: ["behavior", "!autodocs"],
   args: { value: undefined },
   play: async ({ canvasElement }) => {
@@ -315,37 +361,13 @@ export const StillBarSitsInTheMiddle: Story = {
   },
 };
 
-/**
- * `valueLabel` reaches screen readers as `aria-valuetext`, `min` shifts the start, and with
- * `showLabel` the bar is named by the visible label.
- */
-export const ValueTextAndMinimum: Story = {
+/** The percentage is shown on screen when showValue is set. */
+export const LayoutValueShowsAsAPercentage: Story = {
+  ...WithValue,
   tags: ["behavior", "!autodocs"],
-  args: {
-    value: 15,
-    min: 10,
-    max: 20,
-    showLabel: true,
-    valueLabel: (percent: number) => `${percent} percent dyed`,
-  },
   play: async ({ canvasElement }) => {
-    const bar = within(canvasElement).getByRole("progressbar", {
-      name: "Uploading photos",
-    });
-    await expect(bar).toHaveAttribute("aria-valuemin", "10");
-    await expect(bar).toHaveAttribute("aria-valuetext", "50 percent dyed");
-    await expect(bar).toHaveAttribute("aria-labelledby");
-    await expect(bar).not.toHaveAttribute("aria-label");
-  },
-};
-
-/** `locale` puts the percent sign where the language puts it, here Turkish, which writes "%62". */
-export const PercentFollowsTheLocale: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { locale: "tr-TR", showValue: true },
-  play: async ({ canvasElement }) => {
-    const bar = within(canvasElement).getByRole("progressbar");
-    await expect(bar).toHaveAttribute("aria-valuetext", "%62");
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("62%")).toBeVisible();
   },
 };
 

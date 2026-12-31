@@ -41,6 +41,6 @@ it("reads an attributed quote in a figure, with the attribution after the quote"
   const text = phrases.join(" | ");
   expect(phrases[0]).toMatch(/^figure/);
   expect(text.indexOf("hand of the dyer")).toBeLessThan(
-    text.indexOf("Ada Lovelace, dyer at the night market"),
+    text.indexOf("Adeola Lawal, dyer at the night market"),
   );
 });

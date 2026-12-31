@@ -291,6 +291,7 @@ export function IndigoHouse() {
                 columns={COLUMNS}
                 rows={ORDERS}
                 rowKey={(order) => order.id}
+                variant="outline"
                 size="lg"
                 radius="none"
                 pageBar={false}
