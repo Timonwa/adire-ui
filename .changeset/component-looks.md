@@ -14,7 +14,11 @@ Avatar's `tone` is `auto`, `primary`, `secondary` or `neutral`. `auto`, the defa
 
 Tabs, TabsNav, Breadcrumbs, SegmentedControl, ToggleGroup, ThemeModeToggle and Rating have no `tone`. Slider and RangeSlider take `primary`, `secondary` or `neutral`, and Stepper takes `primary` or `success`.
 
-Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warning: 0.8, danger: 0.95 }`, to take it from green to amber and then red as it fills, and `tone` and `thresholdTones` to use your own tones in their place. A warning fill is now amber rather than brown, in Meter, ProgressBar, ProgressCircle, List and Timeline, and so are the stars in Rating.
+Meter keeps its `tone` however full it gets. Pass `thresholds`, such as `{ warning: 0.8, danger: 0.95 }`, to take it from green to amber and then red as it fills, and `tone` and `thresholdTones` to use your own tones in their place. A warning fill is now amber rather than brown, in Meter, ProgressBar, ProgressCircle, List and Timeline.
+
+Rating's filled stars are gold with an amber edge. The gold is a new theme variable, `--rating`, so a theme of your own needs it too: add `--rating: #ffc107;` to its `:root` block and `--color-rating: var(--rating);` beside its other `--color-*` lines.
+
+Menu, ContextMenu, Menubar, Select, Combobox, Listbox and Tree size the icons you give them to match the text, so an SVG with no size of its own no longer fills the row.
 
 Stat takes `variant`: `plain`, as before, or `outline` or `raised`, which put the figure in a card that matches Card, with `radius` for its corners.
 

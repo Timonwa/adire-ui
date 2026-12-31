@@ -463,6 +463,8 @@ const STATUS_LIGHT: Declarations = [
   ["--warning-strong", "var(--color-warning-500)"],
   ["--warning-soft", mix("--color-warning-500", 20)],
   ["--on-warning", "var(--color-warning-950)"],
+  /* A filled rating star. Its amber edge carries the contrast. */
+  ["--rating", "#ffc107"],
   ["--danger", "var(--color-danger-600)"],
   ["--danger-strong", "var(--color-danger-700)"],
   ["--danger-soft", mix("--color-danger-600", 14)],

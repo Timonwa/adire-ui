@@ -29,7 +29,7 @@ export const DEFAULT_RATING_LABELS: RatingLabels = {
   value: (value, max) => `${value} out of ${max} stars`,
 };
 
-/* The warning fill's amber, since the plain yellow can't reach 3:1 as a graphic. */
+/* A filled star's edge, in an amber that reaches 3:1, since the gold inside it can't. */
 const FILLED = "text-warning-fill";
 
 const STAR_SIZES: Record<RatingSize, string> = {
@@ -51,11 +51,15 @@ function Star({ filled }: { filled: boolean }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
+      fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
-      className="size-full"
+      className={cn(
+        "size-full",
+        /* The theme's gold ignores forced colors, so there the star takes its edge's color. */
+        filled && "fill-rating forced-colors:fill-current",
+      )}
     >
       <path d={STAR_PATH} />
     </svg>
