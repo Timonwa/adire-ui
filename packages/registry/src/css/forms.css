@@ -263,10 +263,10 @@
     border-radius: calc(infinity * 1px);
   }
 
-  /* The file input's button reads as a quiet secondary button. */
+  /* The browser draws this button, so a Button can't replace it: it takes the colors of Button's soft look. */
   ::file-selector-button {
     font: inherit;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     background: var(--color-accent-soft);
     border: none;
     border-radius: var(--radius-2xl);
@@ -276,14 +276,8 @@
     transition: background-color var(--duration-fast) ease;
   }
 
-  ::file-selector-button:hover {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  ::file-selector-button:active {
-    background: var(--color-accent-strong);
-    color: var(--color-on-accent);
+  input[type="file"]:enabled::file-selector-button:hover {
+    background: var(--color-accent-soft-hover);
   }
 
   input[type="file"]:disabled::file-selector-button {

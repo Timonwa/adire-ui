@@ -102,7 +102,7 @@ export function FileInput({
       className={cn(
         /* The forms stylesheet leaves file inputs alone, so the field's box is drawn here. */
         "block cursor-pointer overflow-hidden rounded-md border ps-0 text-muted transition-[border-color,box-shadow] duration-fast disabled:cursor-not-allowed",
-        "file:h-full file:rounded-none file:py-0 file:font-semibold file:text-accent-text",
+        "file:h-full file:rounded-none file:py-0 file:font-semibold",
         FIELD_FOCUS,
         BUTTON_SIZES[size],
         className,

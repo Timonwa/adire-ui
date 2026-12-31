@@ -9,3 +9,4 @@ Adds `FileInput`, and makes the whole of FileUpload's drop area open the file pi
 - **FileUpload's `minSize`:** the smallest file taken, in bytes.
 - **FileUpload's rejection reasons:** `size` is now `too-large`, beside a new `too-small`.
 - **FileUpload's slots:** `file-upload-button` is now `file-upload-choose`, and `file-upload-limits` is new.
+- **Plain file fields:** the button the browser draws in an `<input type="file">` takes the colors of a soft Button, and a slightly deeper tint under the pointer.
