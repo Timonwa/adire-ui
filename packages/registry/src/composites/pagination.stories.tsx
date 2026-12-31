@@ -66,7 +66,7 @@ const meta = {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
       description:
-        "The shape the controls take: `worded`, `summary`, `numbers` or `edges`",
+        "The shape the controls take: `numbers`, `worded` or `summary`",
     },
     label: {
       control: "text",
@@ -80,7 +80,7 @@ const meta = {
     hideSummary: {
       control: "boolean",
       description:
-        "Leaves out the summary, for a page that already shows where the reader is",
+        "Leaves out the summary, for a page that already shows where the reader is. The `numbers` shape has none",
     },
     onPageChange: {
       control: false,
@@ -103,10 +103,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Previous and Next, with the page you're on between them. */
+/** Previous and Next, with the page numbers between them. */
 export const Default: Story = {};
 
-/** Each look: words, small arrows around the page, page numbers, or arrows to both ends as well. */
+/** Each look: page numbers, words, or small arrows around the page. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
@@ -162,35 +162,97 @@ export const Radii: Story = {
 
 /** `hideSummary` leaves the two buttons alone, for a bar that already says which page this is. */
 export const WithoutSummary: Story = {
-  args: { hideSummary: true },
+  args: { variant: "worded", hideSummary: true },
 };
 
-/** `variant="numbers"` with few enough pages to show them all. */
-export const NumbersEveryPageFits: Story = {
-  args: { variant: "numbers", page: 2, pageCount: 5 },
+/** With few pages, every number shows. With many, dots stand for the ones left out. */
+export const PageCounts: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {[5, 100].map((pageCount) => (
+        <div key={pageCount} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{pageCount}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            page={Math.ceil(pageCount / 2)}
+            pageCount={pageCount}
+            label={`Pagination, ${pageCount}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/**
- * With many pages, the first, the last and the ones around you show, and dots stand for
- * the rest.
- */
-export const NumbersWithManyPages: Story = {
-  args: { variant: "numbers", page: 50, pageCount: 100 },
+/** `siblingCount` is how many pages show on each side of the one you're on. */
+export const SiblingCounts: Story = {
+  args: { page: 50, pageCount: 100 },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {[0, 1, 2].map((siblingCount) => (
+        <div key={siblingCount} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{siblingCount}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            siblingCount={siblingCount}
+            label={`Pagination, ${siblingCount}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** `siblingCount` shows more pages on each side of the one you're on. */
-export const NumbersWithMoreNeighbors: Story = {
-  args: { variant: "numbers", page: 50, pageCount: 100, siblingCount: 3 },
+/** `boundaryCount` is how many pages always show at each end. */
+export const BoundaryCounts: Story = {
+  args: { page: 50, pageCount: 100 },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {[1, 2, 3].map((boundaryCount) => (
+        <div key={boundaryCount} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{boundaryCount}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            boundaryCount={boundaryCount}
+            label={`Pagination, ${boundaryCount}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** `boundaryCount` shows more pages at each end. */
-export const NumbersWithMoreAtEachEnd: Story = {
-  args: { variant: "numbers", page: 50, pageCount: 100, boundaryCount: 3 },
+/** `showEdges` adds buttons to the first and last pages, in any variant. */
+export const WithEdges: Story = {
+  args: { showEdges: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
+      {PAGINATION_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            variant={variant}
+            label={`Pagination, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** `showEdges` adds buttons to the first and last pages. */
-export const NumbersWithEdges: Story = {
-  args: { variant: "numbers", showEdges: true },
+/** `labels` replaces the words, such as for a translation or a list in date order. */
+export const WithYourOwnWords: Story = {
+  args: {
+    variant: "worded",
+    labels: {
+      previous: "Newer patterns",
+      previousText: "Newer",
+      next: "Older patterns",
+      nextText: "Older",
+      summary: (page, pageCount) => `${page} of ${pageCount}`,
+    },
+  },
 };
 
 /** With `href`, each page is a real link, so it can be bookmarked or opened in a new tab. */
@@ -210,14 +272,14 @@ export const LastPage: Story = {
 
 /** Every control turned off, such as while the next page loads. */
 export const Disabled: Story = {
-  args: { variant: "numbers", disabled: true },
+  args: { disabled: true },
 };
 
 /** `className` on the component reaches the page buttons inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20",
+      "**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20 [&_[data-slot=pagination-item][aria-current]]:from-violet-700 [&_[data-slot=pagination-item][aria-current]]:to-fuchsia-700 [&_[data-slot=pagination-item][aria-current]]:text-white",
   },
 };
 
@@ -259,7 +321,6 @@ export const ActionsLetTheAppKeepTheValue: Story = {
         <p className="text-muted text-sm">Items {rows.join(", ")}</p>
         <Pagination
           {...(args as ButtonMode)}
-          variant="numbers"
           page={page}
           pageCount={8}
           onPageChange={setPage}
@@ -276,10 +337,10 @@ export const ActionsLetTheAppKeepTheValue: Story = {
   },
 };
 
-/** In the `edges` look, the outer arrows go to the first and last pages. */
+/** With `showEdges`, the outer arrows go to the first and last pages. */
 export const ActionsJumpToTheEnds: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "edges" },
+  args: { showEdges: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
@@ -295,9 +356,10 @@ export const ActionsNextReportsThePage: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvas.getByRole("navigation", { name: "Pagination" });
-    await expect(within(nav).getByText("Page 4 of 20")).toBeVisible();
+    await expect(
+      within(nav).getByRole("button", { name: "Page 4" }),
+    ).toHaveAttribute("aria-current", "page");
 
-    /* The word is what a reader sees; the accessible name says which page. */
     await userEvent.click(
       within(nav).getByRole("button", { name: "Next page" }),
     );
@@ -311,7 +373,7 @@ export const ActionsNextReportsThePage: Story = {
  */
 export const KeyboardReachesEveryControl: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { page: 1, onPageChange: fn() },
+  args: { page: 1, pageCount: 3, onPageChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const previous = canvas.getByRole("button", { name: "Previous page" });
@@ -320,6 +382,10 @@ export const KeyboardReachesEveryControl: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onPageChange).not.toHaveBeenCalled();
 
+    for (const name of ["Page 1", "Go to page 2", "Go to page 3"]) {
+      await userEvent.tab();
+      await expect(canvas.getByRole("button", { name })).toHaveFocus();
+    }
     await userEvent.tab();
     const next = canvas.getByRole("button", { name: "Next page" });
     await expect(next).toHaveFocus();
@@ -354,7 +420,9 @@ export const FocusStaysOnTheLastPage: Story = {
     const next = canvas.getByRole("button", { name: "Next page" });
     next.focus();
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByText("Page 20 of 20")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Page 20" }),
+    ).toHaveAttribute("aria-current", "page");
     await expect(next).toHaveFocus();
     await expect(next).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard("{Enter}");
@@ -365,7 +433,7 @@ export const FocusStaysOnTheLastPage: Story = {
 /** On the first page, the way to the start is off as well as Previous. */
 export const StatesEdgesAreOffAtTheStart: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "edges", page: 1 },
+  args: { showEdges: true, page: 1 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -386,7 +454,7 @@ export const StatesEdgesAreOffAtTheStart: Story = {
  */
 export const StatesCurrentPageStandsApart: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "numbers", page: 3, pageCount: 5 },
+  args: { page: 3, pageCount: 5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* Named as where the reader is, not as a place to go. */
@@ -416,7 +484,7 @@ export const StatesCurrentPageStandsApart: Story = {
 /** A turned-off control stays focusable, says it's unavailable and reports no page. */
 export const StatesDisabledGoesNowhere: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "numbers", page: 3, pageCount: 5, disabled: true },
+  args: { page: 3, pageCount: 5, disabled: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const next = canvas.getByRole("button", { name: "Next page" });
@@ -471,7 +539,7 @@ export const StatesNextIsOffOnTheLastPage: Story = {
  */
 export const LayoutPagesAreSpacedForPointers: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "numbers", page: 3, pageCount: 5, size: "xs" },
+  args: { page: 3, pageCount: 5, size: "xs" },
   play: async ({ canvasElement }) => {
     const items = Array.from(
       canvasElement.querySelectorAll('[data-slot="pagination-item"]'),
@@ -503,8 +571,8 @@ export const LayoutHidesTheSummary: Story = {
 
 /** With few pages, every number shows between Previous and Next. */
 export const LayoutShowsEveryPageThatFits: Story = {
-  ...NumbersEveryPageFits,
   tags: ["behavior", "!autodocs"],
+  args: { page: 2, pageCount: 5 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvas.getByRole("navigation");
@@ -512,9 +580,28 @@ export const LayoutShowsEveryPageThatFits: Story = {
   },
 };
 
+/** Where a row of numbers can't fit, such as on a phone, it wraps rather than running off the page. */
+export const LayoutWrapsWhereItCantFit: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div data-testid="narrow" style={{ width: "12rem" }}>
+      <Pagination {...(args as ButtonMode)} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByTestId("narrow");
+    await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+    const top = (name: string) =>
+      canvas.getByRole("button", { name }).getBoundingClientRect().top;
+    await expect(top("Next page")).toBeGreaterThan(top("Previous page"));
+  },
+};
+
 /** In right-to-left Previous sits at the right with its chevron flipped to point right. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { variant: "worded" },
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");

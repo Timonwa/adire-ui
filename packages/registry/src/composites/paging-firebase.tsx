@@ -83,6 +83,8 @@ export interface PagingProps {
    * @default "summary"
    */
   paginationVariant?: PaginationVariant;
+  /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. */
+  showPaginationEdges?: boolean;
   /** Returns the address for each direction, from your cursors, so the controls are links instead of buttons. */
   pageHref?: (direction: CursorDirection) => string;
   /**
@@ -305,6 +307,7 @@ export function PageBar<Item>({
   label,
   size = "sm",
   paginationVariant = "summary",
+  showPaginationEdges = false,
   pageSizeOptions = [],
   hideRange = false,
   labels: labelOverrides,
@@ -362,6 +365,7 @@ export function PageBar<Item>({
         hasPreviousPage={paging.hasPreviousPage}
         hasNextPage={paging.hasNextPage}
         variant={paginationVariant}
+        showEdges={showPaginationEdges}
         size={size}
         label={label}
         labels={labels}

@@ -77,13 +77,12 @@
           "type": "PaginationVariant",
           "values": [
             "summary",
-            "worded",
             "numbers",
-            "edges"
+            "worded"
           ],
           "required": false,
-          "default": "\"worded\"",
-          "description": "The shape the controls take: `worded`, `summary`, `numbers` or `edges`"
+          "default": "\"numbers\"",
+          "description": "The shape the controls take: `numbers`, `worded` or `summary`"
         },
         {
           "name": "labels",
@@ -97,13 +96,13 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Leaves out the summary, for a page that already shows where the reader is"
+          "description": "Leaves out the summary, for a page that already shows where the reader is. The `numbers` shape has none"
         },
         {
           "name": "showEdges",
           "type": "boolean",
           "required": false,
-          "default": "true for the `edges` shape, false otherwise",
+          "default": "false",
           "description": "Adds first-page and last-page controls at the ends, in any shape"
         },
         {
@@ -143,13 +142,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Previous and Next, with the page you're on between them.",
+      "description": "Previous and Next, with the page numbers between them.",
       "code": "<Pagination page={4} pageCount={20} onPageChange={() => {}} />"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: words, small arrows around the page, page numbers, or arrows to both ends as well.",
+      "description": "Each look: page numbers, words, or small arrows around the page.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 4,\n    pageCount: 20,\n    onPageChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"34rem\" }}>\n      {PAGINATION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{variant}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            variant={variant}\n            label={`Pagination, ${variant}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
@@ -168,37 +167,37 @@
       "name": "WithoutSummary",
       "kind": "example",
       "description": "`hideSummary` leaves the two buttons alone, for a bar that already says which page this is.",
-      "code": "<Pagination page={4} pageCount={20} onPageChange={() => {}} hideSummary />"
+      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  variant=\"worded\"\n  hideSummary\n/>"
     },
     {
-      "name": "NumbersEveryPageFits",
+      "name": "PageCounts",
       "kind": "example",
-      "description": "`variant=\"numbers\"` with few enough pages to show them all.",
-      "code": "<Pagination page={2} pageCount={5} onPageChange={() => {}} variant=\"numbers\" />"
+      "description": "With few pages, every number shows. With many, dots stand for the ones left out.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 4,\n    pageCount: 20,\n    onPageChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {[5, 100].map((pageCount) => (\n        <div key={pageCount} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{pageCount}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            page={Math.ceil(pageCount / 2)}\n            pageCount={pageCount}\n            label={`Pagination, ${pageCount}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "NumbersWithManyPages",
+      "name": "SiblingCounts",
       "kind": "example",
-      "description": "With many pages, the first, the last and the ones around you show, and dots stand for the rest.",
-      "code": "<Pagination\n  page={50}\n  pageCount={100}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n/>"
+      "description": "`siblingCount` is how many pages show on each side of the one you're on.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 50,\n    pageCount: 100,\n    onPageChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {[0, 1, 2].map((siblingCount) => (\n        <div key={siblingCount} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{siblingCount}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            siblingCount={siblingCount}\n            label={`Pagination, ${siblingCount}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "NumbersWithMoreNeighbors",
+      "name": "BoundaryCounts",
       "kind": "example",
-      "description": "`siblingCount` shows more pages on each side of the one you're on.",
-      "code": "<Pagination\n  page={50}\n  pageCount={100}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  siblingCount={3}\n/>"
+      "description": "`boundaryCount` is how many pages always show at each end.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 50,\n    pageCount: 100,\n    onPageChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {[1, 2, 3].map((boundaryCount) => (\n        <div key={boundaryCount} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{boundaryCount}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            boundaryCount={boundaryCount}\n            label={`Pagination, ${boundaryCount}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "NumbersWithMoreAtEachEnd",
+      "name": "WithEdges",
       "kind": "example",
-      "description": "`boundaryCount` shows more pages at each end.",
-      "code": "<Pagination\n  page={50}\n  pageCount={100}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  boundaryCount={3}\n/>"
+      "description": "`showEdges` adds buttons to the first and last pages, in any variant.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 4,\n    pageCount: 20,\n    onPageChange: () => {},\n    showEdges: true,\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"34rem\" }}>\n      {PAGINATION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{variant}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            variant={variant}\n            label={`Pagination, ${variant}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "NumbersWithEdges",
+      "name": "WithYourOwnWords",
       "kind": "example",
-      "description": "`showEdges` adds buttons to the first and last pages.",
-      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  showEdges\n/>"
+      "description": "`labels` replaces the words, such as for a translation or a list in date order.",
+      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  variant=\"worded\"\n  labels={{\n    previous: \"Newer patterns\",\n    previousText: \"Newer\",\n    next: \"Older patterns\",\n    nextText: \"Older\",\n    summary: (page, pageCount) => `${page} of ${pageCount}`,\n  }}\n/>"
     },
     {
       "name": "RealLinks",
@@ -222,13 +221,13 @@
       "name": "Disabled",
       "kind": "example",
       "description": "Every control turned off, such as while the next page loads.",
-      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  disabled\n/>"
+      "code": "<Pagination page={4} pageCount={20} onPageChange={() => {}} disabled />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the page buttons inside it, here for a gradient.",
-      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className=\"**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20\"\n/>"
+      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className={\n    \"**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20 [&_[data-slot=pagination-item][aria-current]]:from-violet-700 [&_[data-slot=pagination-item][aria-current]]:to-fuchsia-700 [&_[data-slot=pagination-item][aria-current]]:text-white\"\n  }\n/>"
     },
     {
       "name": "NamesThePageBetweenTheArrows",
@@ -248,7 +247,7 @@
     {
       "name": "ActionsJumpToTheEnds",
       "kind": "behavior",
-      "description": "In the `edges` look, the outer arrows go to the first and last pages."
+      "description": "With `showEdges`, the outer arrows go to the first and last pages."
     },
     {
       "name": "ActionsNextReportsThePage",
@@ -309,6 +308,11 @@
       "name": "LayoutShowsEveryPageThatFits",
       "kind": "behavior",
       "description": "With few pages, every number shows between Previous and Next."
+    },
+    {
+      "name": "LayoutWrapsWhereItCantFit",
+      "kind": "behavior",
+      "description": "Where a row of numbers can't fit, such as on a phone, it wraps rather than running off the page."
     },
     {
       "name": "RightToLeft",

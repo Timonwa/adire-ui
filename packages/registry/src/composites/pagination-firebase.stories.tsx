@@ -64,8 +64,7 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
-      description:
-        "The shape the controls take: `worded`, `summary` or `edges`",
+      description: "The shape the controls take: `worded` or `summary`",
     },
     label: {
       control: "text",
@@ -122,7 +121,8 @@ function CursorList() {
         ))}
       </List>
       <Pagination
-        variant="edges"
+        variant="summary"
+        showEdges
         hasPreviousPage={page > 0}
         hasNextPage={page < lastPage}
         summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PATTERNS.length}`}
@@ -135,7 +135,7 @@ function CursorList() {
 /** Previous and Next, each reporting the direction asked for. */
 export const Default: Story = {};
 
-/** Each look: words, small arrows around the page, or arrows to both ends as well. */
+/** Each look: words, or small arrows around the page. */
 export const Variants: Story = {
   args: { summary: "Page 4" },
   render: (args) => (
@@ -196,9 +196,23 @@ export const WithSummary: Story = {
   args: { summary: "Page 4" },
 };
 
-/** `showEdges` adds buttons to the first and last pages. */
+/** `showEdges` adds buttons to the first and last pages, in any variant. */
 export const WithEdges: Story = {
-  args: { showEdges: true },
+  args: { showEdges: true, summary: "Page 4" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "34rem" }}>
+      {PAGINATION_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <Pagination
+            {...(args as ButtonMode)}
+            variant={variant}
+            label={`Pagination, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 /** With `href`, each direction is a real link, so it can be bookmarked or opened in a new tab. */
@@ -262,10 +276,10 @@ export const ActionsLetTheAppKeepTheValue: Story = {
   },
 };
 
-/** In the `edges` look, the outer arrows ask for the first and last pages. */
+/** With `showEdges`, the outer arrows ask for the first and last pages. */
 export const ActionsJumpToTheEnds: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...WithSummary.args, variant: "edges" },
+  args: { ...WithSummary.args, showEdges: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "First page" }));
@@ -377,7 +391,12 @@ export const StatesNextIsOffOnTheLastPage: Story = {
  */
 export const LayoutStepsAreSpacedForPointers: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "edges", summary: undefined, size: "xs" },
+  args: {
+    variant: "summary",
+    showEdges: true,
+    summary: undefined,
+    size: "xs",
+  },
   play: async ({ canvasElement }) => {
     const items = Array.from(
       canvasElement.querySelectorAll('[data-slot="pagination-item"]'),

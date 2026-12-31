@@ -20,21 +20,13 @@ export type PaginationSize = Size;
  * The values of `variant`, the shape the controls take. Every shape moves between pages
  * the same way; they differ in how much room they need and how much they show.
  *
- * - `worded`: outlined Previous and Next with the summary between. The default, since it
- *   reads as words rather than a row of numbers.
+ * - `numbers`: a button or link for each page, so any page is one click away. The default.
+ *   It needs the most room, and wraps onto a second line where it can't fit.
+ * - `worded`: outlined Previous and Next with the summary between.
  * - `summary`: chevrons around "Page 4 of 20". The same idea, narrower.
- * - `numbers`: a button or link for each page, so any page is one click away. It needs
- *   the most room.
- * - `edges`: first and last as double chevrons outside previous and next, around the
- *   summary. For a long list where the ends matter more than any page in between.
  */
-export const PAGINATION_VARIANTS = [
-  "worded",
-  "summary",
-  "numbers",
-  "edges",
-] as const;
-/** A value of `variant`: `worded`, `summary`, `numbers` or `edges`. `PAGINATION_VARIANTS` describes each. */
+export const PAGINATION_VARIANTS = ["numbers", "worded", "summary"] as const;
+/** A value of `variant`: `numbers`, `worded` or `summary`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 /** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
@@ -170,11 +162,11 @@ export interface PaginationBaseProps extends Omit<
    * @default DEFAULT_PAGINATION_LABELS
    */
   labels?: Partial<PaginationLabels>;
-  /** Leaves out the summary, for a page that already shows where the reader is. */
+  /** Leaves out the summary, for a page that already shows where the reader is. The `numbers` shape has none. */
   hideSummary?: boolean;
   /**
-   * Adds first-page and last-page controls at the ends, in any shape.
-   * @default true for the `edges` shape, false otherwise
+   * Adds first-page and last-page controls outside previous and next, in any shape. For a
+   * long list where the ends matter.
    */
   showEdges?: boolean;
   /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
@@ -213,9 +205,9 @@ export interface PaginationLabels {
   previousText: string;
   /** The next control's visible text, in the `worded` shape. */
   nextText: string;
-  /** The first-page control's name, in the `edges` shape. */
+  /** The first-page control's name, with `showEdges`. */
   first: string;
-  /** The last-page control's name, in the `edges` shape. */
+  /** The last-page control's name, with `showEdges`. */
   last: string;
   /** A page control's name in the `numbers` shape, given its page and whether it's the current one. */
   page: (page: number, isCurrent: boolean) => string;
@@ -249,10 +241,10 @@ export function Pagination({
   size = "md",
   radius = "md",
   label = "Pagination",
-  variant = "worded",
+  variant = "numbers",
   labels: labelOverrides,
   hideSummary = false,
-  showEdges: showEdgesProp,
+  showEdges = false,
   disabled = false,
   className,
   ...props
@@ -266,7 +258,6 @@ export function Pagination({
 
   /* No pages means nothing to move between, so "Page 1 of 0" never shows. */
   if (!(pageCount >= 1)) return null;
-  const showEdges = showEdgesProp ?? variant === "edges";
   const clamped = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
   const items =
     variant === "numbers"
@@ -392,6 +383,7 @@ export function Pagination({
         data-slot="pagination-list"
         className={cn(
           "flex list-none items-center",
+          variant === "numbers" && "flex-wrap",
           /* Spread only when there is something between the words to separate
 					   them; without the summary they read as a pair. */
           variant === "worded" && !hideSummary && "w-full justify-between",

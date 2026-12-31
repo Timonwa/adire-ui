@@ -20,11 +20,9 @@ export type PaginationSize = Size;
  * - `worded`: outlined Previous and Next with the summary between. The default, since it
  *   reads as words rather than a row of chevrons.
  * - `summary`: chevrons around the summary. The same idea, narrower.
- * - `edges`: first and last as double chevrons outside previous and next. For a long
- *   list where the ends matter more than any page in between.
  */
-export const PAGINATION_VARIANTS = ["worded", "summary", "edges"] as const;
-/** A value of `variant`: `worded`, `summary` or `edges`. `PAGINATION_VARIANTS` describes each. */
+export const PAGINATION_VARIANTS = ["worded", "summary"] as const;
+/** A value of `variant`: `worded` or `summary`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 /** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
@@ -93,8 +91,8 @@ export interface PaginationBaseProps extends Omit<
    */
   labels?: Partial<PaginationLabels>;
   /**
-   * Adds first-page and last-page controls at the ends, in any shape.
-   * @default true for the `edges` shape, false otherwise
+   * Adds first-page and last-page controls outside previous and next, in any shape. For a
+   * long list where the ends matter.
    */
   showEdges?: boolean;
   /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
@@ -111,9 +109,9 @@ export interface PaginationLabels {
   previousText: string;
   /** The next control's visible text, in the `worded` shape. */
   nextText: string;
-  /** The first-page control's name, in the `edges` shape. */
+  /** The first-page control's name, with `showEdges`. */
   first: string;
-  /** The last-page control's name, in the `edges` shape. */
+  /** The last-page control's name, with `showEdges`. */
   last: string;
 }
 
@@ -163,7 +161,7 @@ export function Pagination({
   label = "Pagination",
   variant = "worded",
   labels: labelOverrides,
-  showEdges: showEdgesProp,
+  showEdges = false,
   disabled = false,
   className,
   ...props
@@ -174,8 +172,6 @@ export function Pagination({
     linkAs?: ElementType;
     onNavigate?: (direction: CursorDirection) => void;
   } & ComponentProps<"nav">;
-
-  const showEdges = showEdgesProp ?? variant === "edges";
 
   const control = (
     target: CursorDirection,

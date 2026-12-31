@@ -69,12 +69,11 @@
           "type": "PaginationVariant",
           "values": [
             "summary",
-            "worded",
-            "edges"
+            "worded"
           ],
           "required": false,
           "default": "\"worded\"",
-          "description": "The shape the controls take: `worded`, `summary` or `edges`"
+          "description": "The shape the controls take: `worded` or `summary`"
         },
         {
           "name": "labels",
@@ -87,7 +86,7 @@
           "name": "showEdges",
           "type": "boolean",
           "required": false,
-          "default": "true for the `edges` shape, false otherwise",
+          "default": "false",
           "description": "Adds first-page and last-page controls at the ends, in any shape"
         },
         {
@@ -133,7 +132,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: words, small arrows around the page, or arrows to both ends as well.",
+      "description": "Each look: words, or small arrows around the page.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    onNavigate: () => {},\n    summary: \"Page 4\",\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"34rem\" }}>\n      {PAGINATION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{variant}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            variant={variant}\n            label={`Pagination, ${variant}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
@@ -157,8 +156,8 @@
     {
       "name": "WithEdges",
       "kind": "example",
-      "description": "`showEdges` adds buttons to the first and last pages.",
-      "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} showEdges />"
+      "description": "`showEdges` adds buttons to the first and last pages, in any variant.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    hasPreviousPage: true,\n    hasNextPage: true,\n    onNavigate: () => {},\n    showEdges: true,\n    summary: \"Page 4\",\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"34rem\" }}>\n      {PAGINATION_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">{variant}</p>\n          <Pagination\n            {...(args as ButtonMode)}\n            variant={variant}\n            label={`Pagination, ${variant}`}\n          />\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "RealLinks",
@@ -203,7 +202,7 @@
     {
       "name": "ActionsJumpToTheEnds",
       "kind": "behavior",
-      "description": "In the `edges` look, the outer arrows ask for the first and last pages."
+      "description": "With `showEdges`, the outer arrows ask for the first and last pages."
     },
     {
       "name": "ActionsNextReportsTheDirection",

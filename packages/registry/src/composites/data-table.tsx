@@ -500,6 +500,7 @@ export function DataTable<Row>({
   onPageChange: onPageChangeProp,
   onPageSizeChange: onPageSizeChangeProp,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   hideRange,
   locale = DEFAULT_LOCALE,
@@ -908,6 +909,7 @@ export function DataTable<Row>({
       hideRange={hideRange}
       labels={labels}
       paginationVariant={paginationVariant}
+      showPaginationEdges={showPaginationEdges}
       pageHref={pageHref}
       linkAs={linkAs}
       className={cn(

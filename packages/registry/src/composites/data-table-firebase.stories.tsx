@@ -404,6 +404,10 @@ const meta = {
       options: [...PAGINATION_VARIANTS],
       description: "The shape of the page control",
     },
+    showPaginationEdges: {
+      control: "boolean",
+      description: "Adds first-page and last-page controls to the page control",
+    },
     pageHref: {
       control: false,
       description:
@@ -746,6 +750,30 @@ export const RowLinks: Story = {
 /** The table pages its own rows. Set how many show at first with `defaultPageSize`. */
 export const WithPagination: Story = {
   args: { defaultPageSize: 2 },
+};
+
+/** `paginationVariant` sets the shape of the page controls: words, or arrows alone, the default here. */
+export const PaginationVariants: Story = {
+  args: { rows: MANY_PATTERNS, defaultPageSize: 3 },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {PAGINATION_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <PatternTable
+            {...args}
+            paginationVariant={variant}
+            caption={`Recent patterns, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `showPaginationEdges` adds buttons to the first and last pages. */
+export const WithPaginationEdges: Story = {
+  args: { rows: MANY_PATTERNS, defaultPageSize: 3, showPaginationEdges: true },
 };
 
 /**
@@ -1377,7 +1405,7 @@ export const ActionsRowsPerPageStartOver: Story = {
   args: {
     defaultPageSize: 1,
     pageSizeOptions: [1, 2, 4],
-    paginationVariant: "edges",
+    showPaginationEdges: true,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -204,6 +204,10 @@ const meta = {
       description:
         "The shape of the page controls, as Pagination's variant takes it",
     },
+    showPaginationEdges: {
+      control: "boolean",
+      description: "Adds first-page and last-page controls to the page control",
+    },
     pageHref: {
       control: false,
       description:
@@ -265,6 +269,31 @@ export const CustomCardWidth: Story = {
 /** `defaultPageSize` splits the items into pages, with the controls under the grid. */
 export const WithPagination: Story = {
   args: { defaultPageSize: 2 },
+};
+
+/** `paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, the default here. */
+export const PaginationVariants: Story = {
+  args: { defaultPageSize: 2 },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {PAGINATION_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <CardGrid
+            {...args}
+            paginationVariant={variant}
+            items={PATTERNS}
+            label={`Patterns, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `showPaginationEdges` adds buttons to the first and last pages. */
+export const WithPaginationEdges: Story = {
+  args: { defaultPageSize: 2, showPaginationEdges: true },
 };
 
 /** `paged={false}` shows every item, with no page controls. */

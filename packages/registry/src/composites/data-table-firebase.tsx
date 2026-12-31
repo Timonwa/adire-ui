@@ -505,6 +505,7 @@ export function DataTable<Row>({
   page: pageProp,
   totalCount,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   range,
   hideRange,
@@ -929,6 +930,7 @@ export function DataTable<Row>({
       hideRange={hideRange}
       labels={labels}
       paginationVariant={paginationVariant}
+      showPaginationEdges={showPaginationEdges}
       pageHref={pageHref}
       linkAs={linkAs}
       className={cn(
