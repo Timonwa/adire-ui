@@ -20,6 +20,6 @@ it("reads the area's content and nothing of the closed menu", async () => {
     phrases.push(await virtual.lastSpokenPhrase());
   }
   const spoken = phrases.join(" | ");
-  await expect(spoken).toMatch(/button, Eleko pattern/);
+  await expect(spoken).toMatch(/link, Eleko pattern/);
   await expect(spoken).not.toMatch(/menu/);
 });

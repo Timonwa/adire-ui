@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from "storybook/test";
-import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
 import { ContextMenu } from "@/ui/composites/context-menu";
 import { MENU_RADII, type MenuItem } from "@/ui/composites/menu";
 import { SIZES } from "@/lib/utils/scales";
@@ -32,18 +32,29 @@ const ITEMS: MenuItem[] = [
   },
 ];
 
-function Area() {
+function Area({
+  hint = "Right-click here, or press and hold on a touch screen",
+}: {
+  hint?: string;
+}) {
   return (
     <div
       style={{
         display: "grid",
-        placeItems: "center",
+        placeContent: "center",
+        justifyItems: "center",
+        gap: "0.25rem",
+        padding: "1rem",
+        textAlign: "center",
         minHeight: "10rem",
         border: "1px dashed var(--border-strong)",
         borderRadius: "0.75rem",
       }}
     >
-      <Button variant="outline">Eleko pattern</Button>
+      <Link href="#eleko" variant="underline">
+        Eleko pattern
+      </Link>
+      <p className="text-muted">{hint}</p>
     </div>
   );
 }
@@ -103,7 +114,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An area that opens a menu of actions where the reader right-clicks or long-presses. */
+/**
+ * A menu of actions for one thing on the page, as a right-click on a file gives. Right-click
+ * the area, or press and hold it on a touch screen. A plain click does nothing.
+ */
 export const Default: Story = {};
 
 /** Each size sets the menu's padding and text. Right-click an area to see it. */
@@ -145,7 +159,10 @@ export const StaysOpenAfterAChoice: Story = {
 
 /** `disabled` leaves the browser's own menu in place. */
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: {
+    disabled: true,
+    children: <Area hint="Right-click here for the browser's own menu" />,
+  },
 };
 
 /** `className` styles the area the menu opens over, not the menu, here with a gradient and rounder corners. */
@@ -269,8 +286,8 @@ export const KeyboardShiftF10OpensIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Eleko pattern" });
-    button.focus();
+    const link = canvas.getByRole("link", { name: "Eleko pattern" });
+    link.focus();
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
     await waitFor(() =>
@@ -280,7 +297,7 @@ export const KeyboardShiftF10OpensIt: Story = {
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-    await expect(button).toHaveFocus();
+    await expect(link).toHaveFocus();
   },
 };
 
@@ -289,7 +306,7 @@ export const KeyboardMenuKeyOpensIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Eleko pattern" }).focus();
+    canvas.getByRole("link", { name: "Eleko pattern" }).focus();
     await userEvent.keyboard("{F10}a");
     await expect(args.onOpenChange).not.toHaveBeenCalled();
     await userEvent.keyboard("{ContextMenu}");
@@ -318,11 +335,37 @@ export const StatesDisabledLeavesTheBrowsersMenu: Story = {
     await expect(event.defaultPrevented).toBe(false);
     fireEvent.pointerDown(area, { pointerType: "touch" });
     await new Promise((resolve) => setTimeout(resolve, 120));
-    within(canvasElement)
-      .getByRole("button", { name: "Eleko pattern" })
-      .focus();
+    within(canvasElement).getByRole("link", { name: "Eleko pattern" }).focus();
     await userEvent.keyboard("{Shift>}{F10}{/Shift}");
     await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Inside a parent that's moved and scaled, the menu still opens at the pointer. */
+export const LayoutOpensAtThePointerInAScaledParent: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ transform: "translate(20px, 30px) scale(0.9)" }}>
+      <ContextMenu {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = canvasElement.querySelector(
+      '[data-slot="context-menu"]',
+    ) as HTMLElement;
+    const box = area.getBoundingClientRect();
+    const y = box.top + 20;
+    fireEvent.contextMenu(area, {
+      clientX: box.left + box.width / 2,
+      clientY: y,
+    });
+    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
+    await waitFor(() => {
+      const gap = menu.getBoundingClientRect().top - y;
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(12);
+    });
   },
 };
 
