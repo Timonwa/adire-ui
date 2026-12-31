@@ -258,7 +258,7 @@ export function CodeInput({
         data-slot="code-input-label"
         className={cn(
           hideLabel ? "sr-only" : cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size]),
-          disabled && "opacity-70",
+          disabled && "opacity-50",
         )}
       >
         {label}

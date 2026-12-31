@@ -14,7 +14,6 @@ import {
   LABEL_TEXT,
   TEXT_SMALL_CLASSES,
   THUMB,
-  CHOICE_DISABLED,
   FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
@@ -234,7 +233,6 @@ export function Switch({
           FORCED_COLORS_CONTROL_EDGE,
           TONES[tone],
           FOCUS_RING_PEER,
-          "peer-disabled:opacity-50",
           /* The track's own fill can't show an error, so it takes a danger outline. */
           CHOICE_INVALID_PEER,
         )}
@@ -249,7 +247,6 @@ export function Switch({
           "flex items-center justify-center text-text [&_svg]:size-[70%]",
           sizes.thumb,
           sizes.travel,
-          "peer-disabled:opacity-70",
         )}
       >
         {thumbIcon}
@@ -269,7 +266,12 @@ export function Switch({
     <label
       /* The switch, with its hit area grown to 24px. It takes `className`. */
       data-slot="switch"
-      className={cn(trackClasses, TARGET_FLOOR, className)}
+      className={cn(
+        trackClasses,
+        TARGET_FLOOR,
+        "has-disabled:opacity-50",
+        className,
+      )}
     >
       {parts}
     </label>
@@ -291,7 +293,8 @@ export function Switch({
 				   center the control against the whole text block, iOS-style. */
         labelPlacement === "start" &&
           "flex-row-reverse items-center justify-between",
-        disabled && CHOICE_DISABLED,
+        /* Read from the input, so a disabled fieldset around it counts too. */
+        "has-disabled:cursor-not-allowed has-disabled:opacity-50",
         className,
       )}
     >

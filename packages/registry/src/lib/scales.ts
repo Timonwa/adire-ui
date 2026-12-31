@@ -384,8 +384,16 @@ export const SUBTITLE_TEXT = "font-semibold text-text";
 /** Takes a heading's own size and color off, so it reads like the text around it. */
 export const HEADING_RESET = "[font-size:inherit] text-inherit";
 
+/**
+ * Dims a box that holds an unavailable control and its words. It fades as much as
+ * `DISABLED`, once: whatever fades on its own inside keeps the box's fade alone, and a hidden
+ * control stays hidden.
+ */
+export const DISABLED_BOX =
+  "opacity-50 [&_:is(:disabled,[aria-disabled=true],.opacity-50):not(.opacity-0)]:opacity-100";
+
 /** How a choice looks while it can't be changed, on the row that holds its box and its label. */
-export const CHOICE_DISABLED = "cursor-not-allowed opacity-70";
+export const CHOICE_DISABLED = `cursor-not-allowed ${DISABLED_BOX}`;
 
 /** How an item in a list looks while it can't be picked. */
 export const OPTION_DISABLED = "cursor-not-allowed text-subtle";
@@ -403,9 +411,6 @@ export const FORCED_COLORS_FILL = "forced-colors:bg-[Highlight]";
 
 /** Marks the current or selected item in forced colors. */
 export const FORCED_COLORS_SELECTED = `${FORCED_COLORS_FILL} forced-colors:text-[HighlightText]`;
-
-/** A link or button that moves around an app, at rest and under the pointer. */
-export const NAV_ITEM = "text-nav-item hover:text-nav-item-hover";
 
 /** The arrow on something that opens in place, which turns over while its `<details>` is open. */
 export const DISCLOSURE_ARROW =

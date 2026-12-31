@@ -15,6 +15,7 @@ import {
   FIELD_DESCRIPTION,
   FIELD_ERROR,
   FIELD_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
@@ -153,7 +154,7 @@ export function ColorPicker({
       data-slot="color-picker"
       disabled={disabled}
       aria-describedby={describedBy}
-      className={cn("min-w-0", disabled && "opacity-70", className)}
+      className={cn("min-w-0", disabled && DISABLED_BOX, className)}
     >
       <legend
         ref={labelRef}

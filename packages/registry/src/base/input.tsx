@@ -16,6 +16,7 @@ import {
   FIELD_INVALID,
   FIELD_HELPER_CLASSES,
   FIELD_SLOT,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
@@ -244,7 +245,7 @@ export function Input({
       data-slot="input-field"
       className={cn(
         "block",
-        disabled && (label || hasHelper || showCount) && "opacity-70",
+        disabled && (label || hasHelper || showCount) && DISABLED_BOX,
         wrapperClassName,
       )}
     >

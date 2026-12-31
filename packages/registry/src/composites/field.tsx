@@ -167,7 +167,7 @@ export function Field({
       {label && (
         <div
           className={cn(
-            "group-data-disabled/field:opacity-60",
+            "group-data-disabled/field:opacity-50",
             isHorizontal ? "pt-2" : "mb-1.5",
           )}
         >

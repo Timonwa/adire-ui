@@ -181,7 +181,7 @@ export function AccordionItem({
   );
   const summaryClasses = cn(
     "flex cursor-pointer list-none items-center justify-between",
-    disabled && "cursor-not-allowed opacity-60",
+    disabled && "cursor-not-allowed opacity-50",
     /* Suppressed only because the panel above draws the ring instead. */
     "focus-visible:outline-none",
     "[&::-webkit-details-marker]:hidden",

@@ -414,7 +414,7 @@ export function FileUpload({
         id={`${inputId}-label`}
         className={cn(
           FIELD_LABEL,
-          disabled && "opacity-70",
+          disabled && "opacity-50",
           FIELD_LABEL_CLASSES[size],
         )}
       >

@@ -186,7 +186,9 @@ export function ChoiceSwitch({
           className={cn(
             "rounded-sm font-medium transition-colors duration-fast",
             FOCUS_RING_PEER,
-            isDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+            isDisabled ? "cursor-not-allowed" : "cursor-pointer",
+            /* With both off, the whole group fades instead. */
+            isDisabled && !disabled && "opacity-50",
             sizes.label,
             isSelected ? "text-nav-item-hover" : "text-nav-item",
           )}

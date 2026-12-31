@@ -27,6 +27,7 @@ import {
   OPTION_GROUP_DIVIDER,
   OPTION_GROUP_LABEL,
   POPOVER_RESET,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 import {
@@ -502,7 +503,7 @@ export function Combobox(props: ComboboxProps) {
   return (
     <div className="flex flex-col">
       {label && (
-        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+        <span className={cn("mb-1.5 block", disabled && "opacity-50")}>
           <Label
             id={labelId}
             htmlFor={inputId}
@@ -530,7 +531,7 @@ export function Combobox(props: ComboboxProps) {
           `${FIELD_FRAME} relative flex w-full flex-wrap items-center gap-1 ps-2 pe-9`,
           FIELD_FRAME_VARIANT_CLASSES[variant],
           multiple && chosen.length > 0 && "py-1",
-          disabled && "opacity-70",
+          disabled && DISABLED_BOX,
           MIN_HEIGHTS[size],
         )}
       >

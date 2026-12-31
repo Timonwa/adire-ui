@@ -13,6 +13,7 @@ import {
   type Size,
   FIELD_HELPER_CLASSES,
   FIELD_INVALID,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { Label } from "@/ui/base/label";
 
@@ -193,7 +194,7 @@ export function Textarea({
     <span
       /* The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`. */
       data-slot="textarea-field"
-      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+      className={cn("block", disabled && DISABLED_BOX, wrapperClassName)}
     >
       {label && (
         <span className="mb-1.5 block">

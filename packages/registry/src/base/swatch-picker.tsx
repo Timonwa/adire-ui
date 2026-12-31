@@ -236,7 +236,7 @@ export function SwatchPicker<Key extends string = SwatchKey>({
               /* The color is the content, so forced colors keeps it; the rings and the
                  focus outline take system colors to stay visible on any contrast theme. */
               "forced-color-adjust-none forced-colors:ring-[CanvasText] forced-colors:ring-offset-[Canvas] forced-colors:focus-visible:outline-[Highlight]",
-              "disabled:cursor-not-allowed disabled:opacity-40",
+              "disabled:cursor-not-allowed disabled:opacity-50",
               selected
                 ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
                 : "enabled:hover:scale-110",

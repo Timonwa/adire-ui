@@ -177,7 +177,7 @@ export function Tag({
             /* Padding gives the glyph room to sit in; TARGET_FLOOR keeps the hit area
                24px at any density, where the padding alone is 21px on Compact (2.5.8). */
             TARGET_FLOOR,
-            "-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-40",
+            "-me-1.5 box-content flex shrink-0 items-center justify-center rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50",
             sizes.close,
           )}
         >

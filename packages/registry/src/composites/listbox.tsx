@@ -20,6 +20,7 @@ import {
   FIELD_LABEL,
   OPTION_GROUP_DIVIDER,
   OPTION_GROUP_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
@@ -256,7 +257,7 @@ export function Listbox(props: ListboxProps) {
   const active = items[activeIndex];
 
   return (
-    <div className={cn("flex flex-col", disabled && "opacity-70")}>
+    <div className={cn("flex flex-col", disabled && DISABLED_BOX)}>
       {label && (
         <span
           id={labelId}

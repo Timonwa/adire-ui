@@ -16,6 +16,7 @@ import {
   FIELD_DESCRIPTION,
   FIELD_ERROR,
   FIELD_FRAME,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { Label } from "@/ui/base/label";
 import { Select, type SelectProps } from "@/ui/composites/select";
@@ -161,7 +162,7 @@ export function InputGroup({
           `${FIELD_FRAME} flex w-full items-stretch overflow-hidden`,
           FIELD_FRAME_VARIANT_CLASSES[variant],
           /* On the frame, not the wrapper, so a group with no label dims too. */
-          disabled && "opacity-70",
+          disabled && DISABLED_BOX,
         )}
       >
         {start && (
@@ -184,8 +185,7 @@ export function InputGroup({
           className={cn(
             FIELD_HEIGHT_CLASSES[size],
             BARE_CONTROL,
-            /* The frame already dims when disabled; the forms layer's dim on the input would fade it twice. */
-            "min-w-0 flex-1 disabled:opacity-100",
+            "min-w-0 flex-1",
             FIELD_TEXT_CLASSES[size],
             className,
           )}
@@ -208,7 +208,7 @@ export function InputGroup({
   return (
     <span className={cn("block", !label && !description && "w-full")}>
       {label && (
-        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+        <span className={cn("mb-1.5 block", disabled && "opacity-50")}>
           <Label
             htmlFor={inputId}
             size={size}
@@ -299,8 +299,7 @@ export function InputGroupSelect({
         /* The frame shows focus for the group, so the select also rings itself when the
            keyboard reaches it: otherwise only the caret's absence says focus moved. */
         FOCUS_RING_INSET,
-        /* The frame already dims when disabled; a second dim would fade it twice. */
-        "text-text focus-visible:outline-solid disabled:opacity-100",
+        "text-text focus-visible:outline-solid",
         ADDON_PADDING[group.size].select,
         className,
       )}

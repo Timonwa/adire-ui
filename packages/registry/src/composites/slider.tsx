@@ -13,6 +13,7 @@ import {
   SLIDER_SIZE_CLASSES,
   type Size,
   type BrandTone,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size and label text together. */
@@ -197,6 +198,7 @@ export function Slider({
         SLIDER_SIZE_CLASSES[size],
         TONES[tone],
         LOOK,
+        disabled && DISABLED_BOX,
         className,
       )}
       {...props}

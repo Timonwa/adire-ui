@@ -8,6 +8,7 @@ import {
   FOCUS_RING_PEER,
   type Size,
   FIELD_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
@@ -190,7 +191,7 @@ export function Rating({
       /* The fieldset holding the stars, named by its legend. It takes `className`. */
       data-slot="rating"
       disabled={disabled}
-      className={cn("min-w-0", disabled && "opacity-60", className)}
+      className={cn("min-w-0", disabled && DISABLED_BOX, className)}
       {...props}
     >
       <legend ref={labelRef} data-slot="rating-label" className={labelClasses}>

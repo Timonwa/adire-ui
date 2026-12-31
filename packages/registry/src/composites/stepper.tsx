@@ -342,7 +342,7 @@ export function Stepper({
                   : isCurrent
                     ? cn("border-2 bg-bg", tones.current)
                     : "border border-border bg-bg-subtle text-muted",
-              step.disabled && "opacity-60",
+              step.disabled && "opacity-50",
             )}
           >
             {isError ? "!" : complete ? CHECK : index + 1}

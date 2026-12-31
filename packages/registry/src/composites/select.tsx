@@ -604,7 +604,7 @@ export function Select({
     <div>
       {label && (
         /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
-        <span className={cn("mb-1.5 block", disabled && "opacity-70")}>
+        <span className={cn("mb-1.5 block", disabled && "opacity-50")}>
           <Label
             id={labelId}
             htmlFor={triggerId}

@@ -16,6 +16,7 @@ import {
   FIELD_HELPER_CLASSES,
   FIELD_TEXT_CLASSES,
   FIELD_SLOT,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
@@ -289,7 +290,7 @@ export function NativeSelect({
       data-slot="native-select-field"
       className={cn(
         "block",
-        disabled && (label || hasHelper) && "opacity-70",
+        disabled && (label || hasHelper) && DISABLED_BOX,
         wrapperClassName,
       )}
     >

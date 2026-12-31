@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import {
   RADIUS_CLASSES,
@@ -271,11 +272,11 @@ export function SegmentedControl({
                     : undefined
                 }
                 className={cn(
-                  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium text-nav-item",
+                  "flex w-full items-center justify-center gap-1.5 whitespace-nowrap font-medium",
                   "transition-colors duration-fast",
                   /* Unselected only: hovering the selected segment would imply it
 									   can be activated again. */
-                  "peer-not-checked:hover:bg-neutral-soft-hover peer-not-checked:hover:text-nav-item-hover",
+                  GHOST_ITEM_CLASSES.peer,
                   "peer-checked:bg-surface-raised peer-checked:text-accent-text peer-checked:shadow-1",
                   /* Ring on the label — the radio itself is sr-only. */
                   FOCUS_RING_PEER,
@@ -286,7 +287,9 @@ export function SegmentedControl({
                   "peer-checked:forced-colors:bg-[Highlight] peer-checked:forced-colors:text-[HighlightText] peer-checked:forced-colors:forced-color-adjust-none forced-colors:peer-focus-visible:outline-[CanvasText]",
                   isLocked
                     ? "cursor-default"
-                    : "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+                    : "peer-disabled:cursor-not-allowed",
+                  /* With the whole control off, its track fades instead. */
+                  !isLocked && !disabled && "peer-disabled:opacity-50",
                   !disabled &&
                     !option.disabled &&
                     !readOnly &&

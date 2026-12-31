@@ -92,7 +92,7 @@ export function ChoiceCard({
         "has-checked:border-accent has-checked:ring-accent",
         /* forced-colors drops the color; a chosen card takes the system's selection border. */
         "forced-colors:has-checked:border-[Highlight] forced-colors:has-checked:ring-[Highlight]",
-        "has-disabled:cursor-not-allowed has-disabled:opacity-60",
+        "has-disabled:cursor-not-allowed has-disabled:opacity-50",
         PADDING[size],
         RADIUS_CLASSES[radius],
         className,
@@ -144,7 +144,7 @@ export function ChoiceCard({
         aria-describedby={describedBy}
         className={cn(
           /* A peer for the focus ring, which the whole card shows through :has. */
-          "peer mt-0.5 shrink-0 cursor-pointer accent-accent disabled:cursor-not-allowed",
+          "peer mt-0.5 shrink-0 cursor-pointer accent-accent disabled:cursor-not-allowed disabled:opacity-100",
           CHOICE_BOX_CLASSES[size],
         )}
         {...props}

@@ -29,6 +29,7 @@ import {
   THUMB,
   FORCED_COLORS_EDGE,
   FORCED_COLORS_FILL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size, legend and fields together. */
@@ -432,7 +433,12 @@ export function RangeSlider({
       data-slot="range-slider"
       size={size}
       disabled={disabled}
-      className={cn("w-full", SLIDER_SIZE_CLASSES[size], className)}
+      className={cn(
+        "w-full",
+        SLIDER_SIZE_CLASSES[size],
+        disabled && DISABLED_BOX,
+        className,
+      )}
       {...props}
     >
       <output
