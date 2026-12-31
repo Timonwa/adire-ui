@@ -18,6 +18,8 @@ import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
+const CARD_RADII = RADIUS_STEPS.filter((radius) => radius !== "full");
+
 /* A generated swatch, so the story needs no network and no binary in the repo. */
 const PHOTO =
   "data:image/svg+xml;utf8," +
@@ -52,8 +54,8 @@ const meta = {
     },
     radius: {
       control: "select",
-      options: [...RADIUS_STEPS],
-      description: "The corners, from `none` to `full`",
+      options: [...CARD_RADII],
+      description: "The corners, from `none` to `3xl`",
     },
     elevation: {
       control: "select",
@@ -151,16 +153,10 @@ export const Radii: Story = {
   args: { children: undefined },
   render: (args) => (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
-      {RADIUS_STEPS.map((radius) => (
+      {CARD_RADII.map((radius) => (
         <div key={radius} className="grid gap-2">
           <p className="text-sm text-muted">{radius}</p>
-          {/* Roomy and centered, so the roundest corners stay clear of the text. */}
-          <Card
-            {...axes(args)}
-            size="2xl"
-            radius={radius}
-            className="text-center"
-          >
+          <Card {...axes(args)} radius={radius}>
             <WorkshopParts />
           </Card>
         </div>

@@ -38,8 +38,8 @@ const VARIANTS: Record<CardVariant, string> = {
 };
 /** A value of `size`: the card's padding, from `xs` to `3xl`. */
 export type CardSize = Size;
-/** A value of `radius`: the corners, from `none` to `full`. */
-export type CardRadius = Radius;
+/** A value of `radius`: the corners, from `none` to `3xl`. There's no `full`, whose curve would cut into the card's text. */
+export type CardRadius = Exclude<Radius, "full">;
 /** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
 export type CardElevation = Elevation;
 
