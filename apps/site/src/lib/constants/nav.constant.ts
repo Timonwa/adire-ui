@@ -24,7 +24,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Docs",
     links: [
-      { title: "Get started", href: ROUTES.docs.installation },
+      { title: "Set up Adire UI", href: ROUTES.docs.installation },
       { title: "Theming", href: "/docs/theming" },
       { title: "Theme modes", href: "/docs/theme-modes" },
       { title: "CLI", href: ROUTES.docs.cli },
@@ -47,12 +47,12 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { title: "Theme builder", href: ROUTES.site.builder },
       { title: "Storybook", href: STORYBOOK_URL, external: true },
-      { title: "Figma tokens", href: "/docs/resources/figma-tokens" },
+      { title: "Figma variables", href: "/docs/resources/figma-tokens" },
       { title: "MCP server", href: "/docs/get-started/mcp-server" },
     ],
   },
   {
-    title: "Project",
+    title: "About Adire UI",
     links: [
       { title: "Blog", href: ROUTES.site.blog },
       // Hidden until the showcase holds more than Adire UI's own site.

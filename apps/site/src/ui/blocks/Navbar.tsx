@@ -15,13 +15,10 @@ export async function Navbar() {
   const stars = await fetchStarCount();
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-bg/80 backdrop-blur-lg">
-      <nav
-        aria-label="Main"
-        className="flex h-16 items-center gap-3 px-4 md:gap-6 md:px-6"
-      >
+      <div className="flex h-16 items-center gap-3 px-4 md:gap-6 md:px-6">
         <Link
           href={ROUTES.site.home}
-          className="flex items-center gap-2 rounded-md"
+          className="flex shrink-0 items-center gap-2 rounded-md"
         >
           <SiteLogo />
         </Link>
@@ -41,7 +38,7 @@ export async function Navbar() {
             tone="neutral"
             size="sm"
             start={<GitHubMark />}
-            className="border-border bg-surface-raised px-2.5 font-normal text-text hover:border-border-strong"
+            className="bg-surface-raised"
             aria-label={
               stars === null
                 ? "Star Adire UI on GitHub (opens in a new tab)"
@@ -65,7 +62,7 @@ export async function Navbar() {
           </Button>
           <SiteMenu />
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

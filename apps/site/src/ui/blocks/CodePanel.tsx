@@ -8,7 +8,7 @@ import {
 } from "react";
 import { cn, highlightCode } from "@/lib/utils";
 import type { CodeLang, HighlightedLine } from "@/lib/types";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
 
 export type CodeTone = "light" | "dark";
 
@@ -87,7 +87,15 @@ export function CodeFrame({
           )}
         >
           <span className="font-mono text-xs text-muted">{title}</span>
-          {showCopy && <CopyButton text={copyText} />}
+          {showCopy && (
+            <CopyButton
+              value={copyText}
+              labels={{ copy: "Copy the code" }}
+              variant="ghost"
+              tone="neutral"
+              size="xs"
+            />
+          )}
         </div>
       )}
       <pre
@@ -95,7 +103,7 @@ export function CodeFrame({
           CODE_TEXT,
           /* Long code scrolls inside the panel rather than stretching the page. */
           "max-h-96",
-          showCopy && !title && "pe-20",
+          showCopy && !title && "pe-14",
           className,
         )}
         {...props}
@@ -103,7 +111,14 @@ export function CodeFrame({
         {children}
       </pre>
       {showCopy && !title && (
-        <CopyButton text={copyText} className="absolute end-2.5 top-2.5" />
+        <CopyButton
+          value={copyText}
+          labels={{ copy: "Copy the code" }}
+          variant="ghost"
+          tone="neutral"
+          size="xs"
+          className="absolute end-2.5 top-2.5"
+        />
       )}
     </CodeSurface>
   );

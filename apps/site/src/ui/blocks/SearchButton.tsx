@@ -1,13 +1,23 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { useSearch } from "@/ui/providers/SearchProvider";
 
+/* The device never changes, so there's nothing to follow; the server draws the Mac's key. */
+const followNothing = () => () => {};
+const isApple = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
+
 /** Opens search: an icon on phones, a field-shaped button with its shortcut from lg up. */
 export function SearchButton() {
   const { openSearch } = useSearch();
+  const hasCommandKey = useSyncExternalStore(
+    followNothing,
+    isApple,
+    () => true,
+  );
   return (
     <>
       <IconButton
@@ -31,10 +41,11 @@ export function SearchButton() {
         end={
           /* Plain text, as the design draws it: a span, so the keycap every kbd takes stays off. */
           <span aria-hidden="true" className="ms-auto font-mono text-xs">
-            ⌘K
+            {hasCommandKey ? "⌘K" : "Ctrl K"}
           </span>
         }
-        className="hidden w-64 justify-start border-border bg-surface-raised px-2.5 font-normal text-subtle hover:border-border-strong hover:bg-surface-raised lg:inline-flex"
+        justify="start"
+        className="hidden w-44 bg-surface-raised lg:inline-flex xl:w-64"
       >
         Search the docs
       </Button>

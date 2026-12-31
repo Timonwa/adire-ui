@@ -41,8 +41,8 @@ function SocialLinks() {
   );
 }
 
-export const FOOTER_LINK =
-  "text-muted underline-offset-4 transition-colors hover:text-heading hover:underline";
+/** The one touch a list of plain links needs: which one the pointer is on. */
+export const FOOTER_LINK = "hover:underline";
 
 export function Footer() {
   return (
@@ -53,8 +53,8 @@ export function Footer() {
             <SiteLogo />
           </Link>
           <p className="mt-2 max-w-xs text-muted">
-            Named for adire, the resist-dyed cloth of Yoruba women dyers: many
-            patterns, one dye pot.
+            React components you own, for Tailwind CSS v4. Named after adire,
+            the indigo-dyed cloth Yoruba women make in Nigeria.
           </p>
           <div className="mt-4 -ms-1.5">
             <SocialLinks />
@@ -63,7 +63,7 @@ export function Footer() {
         {FOOTER_COLUMNS.map((column) => (
           <div key={column.title}>
             <h2 className="text-sm font-medium text-heading">{column.title}</h2>
-            <ul className="mt-3 flex flex-col gap-2">
+            <ul className="mt-3 flex flex-col gap-2 text-muted">
               {column.links.map((link) => (
                 <li key={link.title}>
                   {link.external ? (
@@ -89,37 +89,32 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border px-6 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {SITE_NAME}. Released under the{" "}
+          © {new Date().getFullYear()} {SITE_NAME}. Open source under the{" "}
           <Link
             external
-            variant="plain"
+            variant="underline"
             href={LICENSE_URL}
             externalIcon={null}
-            className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
           >
             MIT license
           </Link>
           .
         </p>
-        <div className="flex items-center gap-5">
-          <p>
-            Built with{" "}
-            <span role="img" aria-label="love">
-              💜
-            </span>{" "}
-            by{" "}
-            <Link
-              external
-              variant="plain"
-              href={AUTHOR_URL}
-              externalIcon={null}
-              className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
-            >
-              Timonwa
-            </Link>
-          </p>
-          <SocialLinks />
-        </div>
+        <p>
+          Made with{" "}
+          <span role="img" aria-label="love">
+            💜
+          </span>{" "}
+          by{" "}
+          <Link
+            external
+            variant="underline"
+            href={AUTHOR_URL}
+            externalIcon={null}
+          >
+            Timonwa
+          </Link>
+        </p>
       </div>
     </footer>
   );

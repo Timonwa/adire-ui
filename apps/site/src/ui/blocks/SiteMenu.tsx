@@ -49,20 +49,18 @@ export function SiteMenu() {
         className="max-h-dvh"
       >
         <nav aria-label="Site">
-          <ul className="flex flex-col text-base">
+          <ul className="flex flex-col gap-1">
             {MAIN_NAV.map((link) => (
-              <li
-                key={link.href}
-                className="border-b border-border last:border-b-0"
-              >
+              <li key={link.href}>
                 <Button
                   href={link.href}
-                  variant="ghost"
-                  tone="neutral"
+                  variant={link.section === section ? "soft" : "ghost"}
+                  tone={link.section === section ? "primary" : "neutral"}
+                  size="lg"
                   fullWidth
+                  justify="start"
                   onClick={() => setOpen(false)}
                   aria-current={link.section === section ? "page" : undefined}
-                  className="h-12 justify-start text-base font-normal text-text aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent-text"
                 >
                   {link.title}
                 </Button>
@@ -73,24 +71,18 @@ export function SiteMenu() {
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
           {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
           <ThemeModeToggle
-            variant="button"
+            variant="segmented"
             modes={["light", "dark"]}
             mode={resolvedMode}
             onModeChange={(next) => {
               setMode(next);
               setOpen(false);
             }}
-            showModeLabel
-            showNextMode
-            labels={{ light: "Light mode", dark: "Dark mode" }}
             size="sm"
-            radius="md"
-            /* Drawn as the action, outlined, in the links' weight rather than a quieter ghost. */
-            className="border border-border px-2.5 font-normal text-text"
           />
         </div>
         <div className="mt-4 border-t border-border pt-4">
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
             <Link
               external
               variant="plain"
@@ -127,7 +119,8 @@ export function SiteMenu() {
             </Link>
           </div>
           <p className="mt-3 text-xs text-subtle">
-            © 2026 {SITE_NAME}. Released under the MIT license.
+            © {new Date().getFullYear()} {SITE_NAME}. Open source under the MIT
+            license.
           </p>
         </div>
       </Drawer>

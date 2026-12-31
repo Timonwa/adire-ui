@@ -1,7 +1,7 @@
 import { DOCS_EXAMPLES } from "@/generated/examples";
 import { highlightCode } from "@/lib/utils";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
 import { Tabs } from "@/ui/composites/tabs";
 import {
   ExampleLanguageDemo,
@@ -39,10 +39,22 @@ export async function Example({ id, code, title }: ExampleProps) {
         English ? (
           <span className="flex items-center gap-2">
             <ExampleLanguagePicker />
-            <CopyButton text={code} />
+            <CopyButton
+              value={code}
+              labels={{ copy: "Copy the code" }}
+              variant="ghost"
+              tone="neutral"
+              size="xs"
+            />
           </span>
         ) : (
-          <CopyButton text={code} />
+          <CopyButton
+            value={code}
+            labels={{ copy: "Copy the code" }}
+            variant="ghost"
+            tone="neutral"
+            size="xs"
+          />
         )
       }
       items={[

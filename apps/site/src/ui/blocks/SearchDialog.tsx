@@ -13,13 +13,15 @@ import {
   BookOpen,
   FileText,
   LayoutGrid,
-  Search,
   SquareTerminal,
+  X,
 } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
-import { Input } from "@/ui/base/input";
-import { Spinner } from "@/ui/base/spinner";
+import { Kbd } from "@/ui/base/kbd";
+import { Mark } from "@/ui/base/mark";
 import { Modal } from "@/ui/composites/modal";
+import { SearchInput } from "@/ui/composites/search-input";
 import {
   SEARCH_SECTIONS,
   loadPagefind,
@@ -49,16 +51,7 @@ function Excerpt({ html }: { html: string }) {
           .replace(/&gt;/g, ">")
           .replace(/&quot;/g, '"')
           .replace(/&#39;/g, "'");
-        return index % 2 === 1 ? (
-          <mark
-            key={index}
-            className="rounded-sm bg-accent-soft px-0.5 text-accent-text"
-          >
-            {text}
-          </mark>
-        ) : (
-          text
-        );
+        return index % 2 === 1 ? <Mark key={index}>{text}</Mark> : text;
       })}
     </>
   );
@@ -155,11 +148,9 @@ export function SearchDialog({
       hideClose
       className="max-h-[min(38rem,calc(100vh-1.5rem))] w-[calc(100%-1.5rem)] max-sm:mt-3 sm:mt-24 sm:mb-auto"
       header={
-        <div className="flex items-center gap-2.5 px-4">
-          <Search aria-hidden="true" className="size-4 shrink-0 text-subtle" />
+        <div className="flex items-center gap-2.5 p-3">
           <div className="min-w-0 flex-1">
-            <Input
-              type="search"
+            <SearchInput
               aria-label="Search the docs"
               placeholder="Search the docs"
               data-initial-focus
@@ -171,27 +162,35 @@ export function SearchDialog({
               value={query}
               onChange={(event) => onQueryChange(event.currentTarget.value)}
               onKeyDown={onKeyDown}
-              /* A bare field: the dialog's own border frames it, as the design draws it. */
-              className="h-12 rounded-none border-0 bg-transparent p-0 text-base text-text shadow-none outline-none placeholder:text-subtle focus:shadow-none [&::-webkit-search-cancel-button]:hidden"
+              loading={status === "searching"}
             />
           </div>
-          {status === "searching" && <Spinner size="sm" label="Searching" />}
-          <kbd>Esc</kbd>
+          <Kbd className="max-sm:hidden">Esc</Kbd>
+          {/* A phone has no Esc key, so it gets a button to close with. */}
+          <IconButton
+            label="Close search"
+            variant="ghost"
+            tone="neutral"
+            onClick={() => onOpenChange(false)}
+            className="sm:hidden"
+          >
+            <X />
+          </IconButton>
         </div>
       }
       footer={
         <div className="hidden items-center gap-5 bg-bg-inset px-4 py-2.5 text-xs text-muted sm:flex">
           <span className="flex items-center gap-1.5">
-            <kbd>↑</kbd>
-            <kbd>↓</kbd>
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd>
             to move
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd>Enter</kbd>
+            <Kbd>Enter</Kbd>
             to open
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd>Esc</kbd>
+            <Kbd>Esc</Kbd>
             to close
           </span>
         </div>
@@ -226,7 +225,7 @@ export function SearchDialog({
         )}
         {status === "idle" && (
           <p className="px-6 py-14 text-center text-muted">
-            Search the docs, the components and the guides.
+            Search components, commands and guides.
           </p>
         )}
         <div
