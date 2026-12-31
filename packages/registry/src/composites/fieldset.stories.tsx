@@ -41,7 +41,12 @@ const meta = {
       control: "inline-radio",
       options: [...FIELDSET_LAYOUTS],
       description:
-        "How the controls are arranged: down, along a wrapping line, or in a grid",
+        "How the controls are arranged: one under another, side by side, or in equal columns",
+    },
+    columns: {
+      control: "number",
+      description:
+        "How many columns the `columns` layout has, with fewer on a narrow screen",
     },
     variant: {
       control: "inline-radio",
@@ -54,8 +59,7 @@ const meta = {
     },
     minColumnWidth: {
       control: "text",
-      description:
-        "The narrowest a column gets in the `columns` layout before one drops",
+      description: "The narrowest a column gets in the `columns` layout",
     },
     size: {
       control: "select",
@@ -101,39 +105,71 @@ export const Sizes: Story = {
   ),
 };
 
-/** `layout="row"` puts short fields on one line. */
-export const RowLayout: Story = {
-  args: {
-    legend: "Date of birth",
-    layout: "row",
-    children: (
-      <>
-        <Input label="Day" placeholder="04" className="w-20" />
-        <Input label="Month" placeholder="08" className="w-20" />
-        <Input label="Year" placeholder="1994" className="w-24" />
-      </>
-    ),
-  },
+const ADDRESS_FIELDS = (
+  <>
+    <Input label="Street" placeholder="12 Marina Road" />
+    <Input label="City" placeholder="Lagos" />
+    <Input label="State" placeholder="Lagos" />
+    <Input label="Postcode" placeholder="101241" />
+  </>
+);
+
+/** Each layout: `stack` puts the fields one under another, `row` puts them side by side and wraps, and `columns` lines them up in equal columns. */
+export const Layouts: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem", maxWidth: "40rem" }}>
+      {FIELDSET_LAYOUTS.map((layout) => (
+        <Fieldset
+          {...args}
+          key={layout}
+          legend={layout}
+          layout={layout}
+          columns={2}
+        >
+          {ADDRESS_FIELDS}
+        </Fieldset>
+      ))}
+    </div>
+  ),
 };
 
-/** `layout="columns"` fills the width, and drops to fewer columns as the space narrows. */
-export const ColumnsLayout: Story = {
-  args: {
-    layout: "columns",
-    children: (
-      <>
-        <Input label="Street" placeholder="12 Marina Road" />
-        <Input label="City" placeholder="Lagos" />
-        <Input label="State" placeholder="Lagos" />
-        <Input label="Postcode" placeholder="101241" />
-      </>
-    ),
-  },
+/** `columns` sets how many columns the `columns` layout has. A narrow screen gets fewer. */
+export const Columns: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      {[2, 3, 4].map((columns) => (
+        <Fieldset
+          {...args}
+          key={columns}
+          legend={`${columns} columns`}
+          layout="columns"
+          columns={columns}
+          minColumnWidth="8rem"
+        >
+          {ADDRESS_FIELDS}
+        </Fieldset>
+      ))}
+    </div>
+  ),
 };
 
-/** `minColumnWidth` sets how narrow a column may get, so a smaller one fits more in a row. */
-export const CustomColumnWidth: Story = {
-  args: { ...ColumnsLayout.args, minColumnWidth: "8rem" },
+/** `minColumnWidth` sets the column width instead, and as many columns as fit go side by side. */
+export const ColumnWidths: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem", maxWidth: "40rem" }}>
+      {["8rem", "12rem", "20rem"].map((width) => (
+        <Fieldset
+          {...args}
+          key={width}
+          legend={width}
+          layout="columns"
+          minColumnWidth={width}
+        >
+          {ADDRESS_FIELDS}
+        </Fieldset>
+      ))}
+    </div>
+  ),
 };
 
 /** The legend hidden on screen and still read, for a group that a heading nearby already names. */
@@ -259,6 +295,34 @@ export const StatesDisabledReachesEveryField: Story = {
     for (const field of canvas.getAllByRole("textbox")) {
       await expect(field).toBeDisabled();
     }
+  },
+};
+
+/** `columns` gives that many equal columns, and one where the space is too narrow for two. */
+export const LayoutColumnsFollowTheNumber: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <>
+      {["48rem", "15rem"].map((width) => (
+        <div key={width} style={{ width }}>
+          <Fieldset {...args} legend={width} layout="columns" columns={3}>
+            {ADDRESS_FIELDS}
+          </Fieldset>
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rows = (name: string) =>
+      new Set(
+        within(canvas.getByRole("group", { name }))
+          .getAllByRole("textbox")
+          .map((field) => Math.round(field.getBoundingClientRect().top)),
+      ).size;
+    /* Four fields: three columns take two rows, and one column takes four. */
+    await expect(rows("48rem")).toBe(2);
+    await expect(rows("15rem")).toBe(4);
   },
 };
 

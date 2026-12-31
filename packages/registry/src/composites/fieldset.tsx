@@ -13,7 +13,7 @@ import {
 
 /** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
 export type FieldsetSize = Size;
-/** The values `layout` takes: how the controls inside the group are arranged. */
+/** The values `layout` takes: one under another, side by side, or in equal columns. */
 export const FIELDSET_LAYOUTS = ["stack", "row", "columns"] as const;
 /** A value of `layout`: how the controls inside the group are arranged. */
 export type FieldsetLayout = (typeof FIELDSET_LAYOUTS)[number];
@@ -63,6 +63,8 @@ const SIZES: Record<
   },
 };
 
+const WIDEST_GAP = "1.5rem";
+
 /** Fieldset's props, plus every `<fieldset>` attribute, such as `disabled`. */
 export interface FieldsetProps extends Omit<
   ComponentProps<"fieldset">,
@@ -77,12 +79,16 @@ export interface FieldsetProps extends Omit<
   /** Sets the text size of the legend and the lines under it, and the gap between controls. Each control keeps its own `size`. */
   size?: FieldsetSize;
   /**
-   * How the controls are arranged: `stack` runs down, `row` wraps along a line, and
-   * `columns` fills a grid that drops columns as the space narrows, for short fields
-   * such as address lines.
+   * How the controls are arranged: `stack` puts one under another, `row` puts them side
+   * by side and wraps when there's no space, and `columns` lines them up in equal columns.
    */
   layout?: FieldsetLayout;
-  /** The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length. */
+  /**
+   * How many columns the `columns` layout has. It has fewer where a column would be
+   * narrower than `minColumnWidth`, such as on a phone. Unset, it has as many as fit.
+   */
+  columns?: number;
+  /** The narrowest a column gets in the `columns` layout, as a CSS length. */
   minColumnWidth?: string;
   /**
    * `outline` draws a border around the group, with the legend set into its top edge,
@@ -109,6 +115,7 @@ export function Fieldset({
   layout = "stack",
   variant = "plain",
   hideLegend = false,
+  columns,
   minColumnWidth = "12rem",
   className,
   children,
@@ -121,6 +128,10 @@ export function Fieldset({
   /* `error={true}` marks the group invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
   const sizes = SIZES[size];
+  /* The widest gap, so a column's share of the width never rounds up and drops the last one. */
+  const columnShare = columns
+    ? `max(${minColumnWidth}, (100% - ${columns - 1} * ${WIDEST_GAP}) / ${columns})`
+    : minColumnWidth;
 
   /* The caller's ids first, then both lines, never one instead of the other: the
 	   description carries the rule the group answers to, and an error appears exactly
@@ -191,7 +202,7 @@ export function Fieldset({
         style={
           layout === "columns"
             ? {
-                gridTemplateColumns: `repeat(auto-fit, minmax(min(${minColumnWidth}, 100%), 1fr))`,
+                gridTemplateColumns: `repeat(${columns ? "auto-fill" : "auto-fit"}, minmax(min(${columnShare}, 100%), 1fr))`,
               }
             : undefined
         }

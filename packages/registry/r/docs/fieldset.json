@@ -43,20 +43,26 @@
           "name": "layout",
           "type": "FieldsetLayout",
           "values": [
+            "columns",
             "stack",
-            "row",
-            "columns"
+            "row"
           ],
           "required": false,
           "default": "\"stack\"",
-          "description": "How the controls are arranged: down, along a wrapping line, or in a grid"
+          "description": "How the controls are arranged: one under another, side by side, or in equal columns"
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "How many columns the `columns` layout has, with fewer on a narrow screen"
         },
         {
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
           "default": "\"12rem\"",
-          "description": "The narrowest a column gets in the `columns` layout before one drops"
+          "description": "The narrowest a column gets in the `columns` layout"
         },
         {
           "name": "variant",
@@ -88,7 +94,7 @@
       ]
     }
   ],
-  "setup": "import { Input } from \"@/ui/base/input\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { FIELDSET_VARIANTS, Fieldset } from \"@/ui/composites/fieldset\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Input } from \"@/ui/base/input\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport {\n  FIELDSET_LAYOUTS,\n  FIELDSET_VARIANTS,\n  Fieldset,\n} from \"@/ui/composites/fieldset\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ADDRESS_FIELDS = (\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n    <Input label=\"State\" placeholder=\"Lagos\" />\n    <Input label=\"Postcode\" placeholder=\"101241\" />\n  </>\n);",
   "stories": [
     {
       "name": "Default",
@@ -109,22 +115,22 @@
       "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Fieldset key={size} size={size} legend={size}>\n      <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    </Fieldset>\n  ))}\n</div>"
     },
     {
-      "name": "RowLayout",
+      "name": "Layouts",
       "kind": "example",
-      "description": "`layout=\"row\"` puts short fields on one line.",
-      "code": "<Fieldset legend=\"Date of birth\" layout=\"row\">\n  <Input label=\"Day\" placeholder=\"04\" className=\"w-20\" />\n  <Input label=\"Month\" placeholder=\"08\" className=\"w-20\" />\n  <Input label=\"Year\" placeholder=\"1994\" className=\"w-24\" />\n</Fieldset>"
+      "description": "Each layout: `stack` puts the fields one under another, `row` puts them side by side and wraps, and `columns` lines them up in equal columns.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\", maxWidth: \"40rem\" }}>\n  {FIELDSET_LAYOUTS.map((layout) => (\n    <Fieldset key={layout} legend={layout} layout={layout} columns={2}>\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
     },
     {
-      "name": "ColumnsLayout",
+      "name": "Columns",
       "kind": "example",
-      "description": "`layout=\"columns\"` fills the width, and drops to fewer columns as the space narrows.",
-      "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\">\n  <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n  <Input label=\"City\" placeholder=\"Lagos\" />\n  <Input label=\"State\" placeholder=\"Lagos\" />\n  <Input label=\"Postcode\" placeholder=\"101241\" />\n</Fieldset>"
+      "description": "`columns` sets how many columns the `columns` layout has. A narrow screen gets fewer.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {[2, 3, 4].map((columns) => (\n    <Fieldset\n      key={columns}\n      legend={`${columns} columns`}\n      layout=\"columns\"\n      columns={columns}\n      minColumnWidth=\"8rem\"\n    >\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
     },
     {
-      "name": "CustomColumnWidth",
+      "name": "ColumnWidths",
       "kind": "example",
-      "description": "`minColumnWidth` sets how narrow a column may get, so a smaller one fits more in a row.",
-      "code": "<Fieldset legend=\"Delivery address\" layout=\"columns\" minColumnWidth=\"8rem\">\n  <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n  <Input label=\"City\" placeholder=\"Lagos\" />\n  <Input label=\"State\" placeholder=\"Lagos\" />\n  <Input label=\"Postcode\" placeholder=\"101241\" />\n</Fieldset>"
+      "description": "`minColumnWidth` sets the column width instead, and as many columns as fit go side by side.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\", maxWidth: \"40rem\" }}>\n  {[\"8rem\", \"12rem\", \"20rem\"].map((width) => (\n    <Fieldset\n      key={width}\n      legend={width}\n      layout=\"columns\"\n      minColumnWidth={width}\n    >\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
     },
     {
       "name": "HiddenLegend",
@@ -186,6 +192,11 @@
       "name": "StatesDisabledReachesEveryField",
       "kind": "behavior",
       "description": "`disabled` on the group turns off every field inside it."
+    },
+    {
+      "name": "LayoutColumnsFollowTheNumber",
+      "kind": "behavior",
+      "description": "`columns` gives that many equal columns, and one where the space is too narrow for two."
     },
     {
       "name": "LayoutOnlyOutlineDrawsABorder",
