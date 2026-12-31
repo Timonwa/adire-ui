@@ -125,6 +125,18 @@
       "code": "<Rating label=\"Rate the cloth\" showLabel />"
     },
     {
+      "name": "CustomStarCount",
+      "kind": "example",
+      "description": "`max` sets how many stars there are.",
+      "code": "<Rating label=\"Rate the cloth\" max={10} />"
+    },
+    {
+      "name": "Clearable",
+      "kind": "example",
+      "description": "`clearable` lets the reader take the rating back by pressing the chosen star again.",
+      "code": "<Rating label=\"Rate the cloth\" clearable defaultValue={3} />"
+    },
+    {
       "name": "ReadOnly",
       "kind": "example",
       "description": "A review's average, read-only, filled to a fraction and named in words.",

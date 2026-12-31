@@ -28,8 +28,8 @@ export const DEFAULT_RATING_LABELS: RatingLabels = {
   value: (value, max) => `${value} out of ${max} stars`,
 };
 
-/* Gold, in the warning text color, since the plain yellow can't reach 3:1 as a graphic. */
-const FILLED = "text-warning-text";
+/* The warning fill's amber, since the plain yellow can't reach 3:1 as a graphic. */
+const FILLED = "text-warning-fill";
 
 const STAR_SIZES: Record<RatingSize, string> = {
   xs: "size-3.5",

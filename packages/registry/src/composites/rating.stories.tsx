@@ -75,6 +75,16 @@ export const WithLabel: Story = {
   args: { showLabel: true },
 };
 
+/** `max` sets how many stars there are. */
+export const CustomStarCount: Story = {
+  args: { max: 10 },
+};
+
+/** `clearable` lets the reader take the rating back by pressing the chosen star again. */
+export const Clearable: Story = {
+  args: { clearable: true, defaultValue: 3 },
+};
+
 /** A review's average, read-only, filled to a fraction and named in words. */
 export const ReadOnly: Story = {
   args: { label: "Average rating", readOnly: true, defaultValue: 4.5 },
@@ -227,7 +237,7 @@ export const FormsResetToTheStart: Story = {
     /* The stars are drawn from the rating, so they have to follow the radios back. */
     const filled = () =>
       canvasElement.querySelectorAll(
-        '[data-slot="rating-star"] .text-warning-text',
+        '[data-slot="rating-star"] .text-warning-fill',
       ).length;
     await userEvent.click(star("4 stars"));
     await userEvent.unhover(star("4 stars"));
