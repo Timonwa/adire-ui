@@ -11,7 +11,9 @@ import {
 } from "storybook/test";
 import {
   DataTable,
+  DataTableColumnsMenu,
   DataTableFilter,
+  DataTableFilterMenu,
   DataTableSearch,
   DataTableSkeleton,
   DataTableSortMenu,
@@ -2131,6 +2133,62 @@ export const LayoutClassesReachTheirElements: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="data-table"]'),
     ).toHaveClass("rounded-2xl");
+  },
+};
+
+/** Each part takes a `ref` and its element's own props, so an app can focus, measure or label it. */
+export const LayoutRefsReachEachPart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => {
+    const mark = (name: string) => (node: HTMLElement | null) =>
+      node?.setAttribute("data-ref", name);
+    return (
+      <ListTable
+        parts={(list) => ({
+          toolbar: (
+            <DataTableToolbar list={list} ref={mark("toolbar")} id="toolbar">
+              <DataTableSearch list={list} ref={mark("search")} id="search" />
+              <DataTableFilterMenu list={list} ref={mark("filter-menu")} />
+              <DataTableFilter
+                list={list}
+                filter="status"
+                ref={mark("filter")}
+              />
+              <DataTableSortMenu list={list} ref={mark("sort")} />
+              <DataTableColumnsMenu
+                ref={mark("columns")}
+                id="columns"
+                columns={[{ id: "dyer", header: "Dyer" }]}
+                hiddenColumns={[]}
+                onHiddenColumnsChange={() => {}}
+              />
+            </DataTableToolbar>
+          ),
+        })}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const marked = (name: string) =>
+      canvasElement.querySelector(`[data-ref="${name}"]`);
+    await expect(marked("toolbar")).toHaveAttribute("id", "toolbar");
+    await expect(marked("search")).toBe(canvas.getByRole("search"));
+    await expect(marked("search")).toHaveAttribute("id", "search");
+    await expect(marked("filter-menu")).toBe(
+      canvas.getByRole("button", { name: "Filter and sort" }),
+    );
+    await expect(marked("filter")).toBe(
+      canvas.getByRole("button", { name: "Status" }),
+    );
+    await expect(marked("sort")).toBe(
+      canvas.getByRole("button", { name: "Sort" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    await expect(marked("columns")).toBe(
+      await canvas.findByRole("menu", { name: "Columns" }),
+    );
+    await expect(marked("not-a-part")).toBeNull();
   },
 };
 

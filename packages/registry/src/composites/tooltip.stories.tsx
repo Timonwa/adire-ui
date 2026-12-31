@@ -492,6 +492,23 @@ export const LayoutFillsItsShareOfARow: Story = {
   },
 };
 
+/** A `ref` reaches the tip, not the control, so an app can measure it. */
+export const LayoutRefReachesTheTip: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    defaultOpen: true,
+    ref: (node) => node?.setAttribute("data-ref", "tip"),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("tooltip")).toHaveAttribute(
+      "data-ref",
+      "tip",
+    );
+    await expect(canvas.getByRole("button")).not.toHaveAttribute("data-ref");
+  },
+};
+
 /**
  * In right-to-left a start-aligned tip meets its trigger's right edge, and `side="end"`
  * opens to the trigger's left.

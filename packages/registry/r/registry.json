@@ -2871,6 +2871,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/empty-state",
         "@adire-ui/list-controls",
         "@adire-ui/list-filter-menu",
@@ -3273,6 +3274,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],

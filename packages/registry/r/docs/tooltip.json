@@ -136,6 +136,12 @@
           "type": "string",
           "required": false,
           "description": "Classes for the box around the child, such as `flex-1` where the child must fill a flex row"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "A ref to the tip itself, the element that takes `className`. For the control, put a ref on the child."
         }
       ],
       "passesThrough": []
@@ -273,6 +279,11 @@
       "name": "LayoutFillsItsShareOfARow",
       "kind": "behavior",
       "description": "A button with a tooltip is as wide as the one beside it without."
+    },
+    {
+      "name": "LayoutRefReachesTheTip",
+      "kind": "behavior",
+      "description": "A `ref` reaches the tip, not the control, so an app can measure it."
     },
     {
       "name": "RightToLeft",

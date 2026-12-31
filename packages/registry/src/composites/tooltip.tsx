@@ -6,6 +6,7 @@ import type {
   MouseEventHandler,
   ReactElement,
   ReactNode,
+  Ref,
 } from "react";
 import {
   ANCHOR_ARROW_CLASSES,
@@ -18,6 +19,7 @@ import { useEscapeKey } from "@/lib/utils/dismiss";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
 import { POPOVER_RESET, FORCED_COLORS_EDGE } from "@/lib/utils/scales";
 
@@ -93,6 +95,8 @@ export interface TooltipProps extends AriaAttributes {
    * `w-full` there. A grid track already stretches it.
    */
   wrapperClassName?: string;
+  /** A ref to the tip itself, the element that takes `className`. For the control, put a ref on the child. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -123,12 +127,14 @@ export function Tooltip({
   className,
   wrapperClassName,
   onClick,
+  ref,
   ...aria
 }: TooltipProps) {
   const id = useId();
   const tipId = `${id}-tip`;
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  const mergedTipRef = useMergedRefs(tipRef, ref);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [isOpen, setOpen] = useControllableState(openProp, {
     defaultValue: defaultOpen,
@@ -232,7 +238,7 @@ export function Tooltip({
       </span>
 
       <div
-        ref={tipRef}
+        ref={mergedTipRef}
         popover="manual"
         id={tipId}
         role="tooltip"

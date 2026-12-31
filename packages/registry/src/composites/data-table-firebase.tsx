@@ -60,7 +60,7 @@ import type { UseListControlsResult } from "@/ui/composites/list-controls";
 import { LoadingState } from "@/ui/composites/loading-state";
 import { Tooltip } from "@/ui/composites/tooltip";
 import { Button } from "@/ui/base/button";
-import { Menu } from "@/ui/composites/menu";
+import { Menu, type MenuProps } from "@/ui/composites/menu";
 
 /* The parts, so a page can build its own toolbar or lay them out elsewhere. */
 export {
@@ -1471,8 +1471,11 @@ const keepClearOfStickyColumns = (region: HTMLElement, target: Element) => {
   else if (box.right > right) region.scrollLeft += box.right - right;
 };
 
-/** DataTableColumnsMenu's props. */
-export interface DataTableColumnsMenuProps {
+/** DataTableColumnsMenu's props. Every other Menu prop, `ref` included, passes through to the menu. */
+export interface DataTableColumnsMenuProps extends Omit<
+  MenuProps,
+  "trigger" | "items" | "label"
+> {
   /** The columns the reader can show or hide, each with its `id` and `header`. */
   columns: { id: string; header: ReactNode }[];
   /** The ids of the hidden columns. */
@@ -1495,9 +1498,11 @@ export function DataTableColumnsMenu({
   hiddenColumns,
   onHiddenColumnsChange,
   label = "Columns",
+  ...props
 }: DataTableColumnsMenuProps) {
   return (
     <Menu
+      {...props}
       label={label}
       trigger={
         <Button variant="outline" tone="neutral" size="sm">
@@ -1648,8 +1653,11 @@ export interface DataTableSkeletonColumn {
   sticky?: DataColumnSticky;
 }
 
-/** DataTableSkeleton's props. */
-export interface DataTableSkeletonProps {
+/** DataTableSkeleton's props. Every other `<div>` prop passes through to the outer box. */
+export interface DataTableSkeletonProps extends Omit<
+  ComponentProps<"div">,
+  "children"
+> {
   /** The columns, usually the same array the table gets. */
   columns: DataTableSkeletonColumn[];
   /** How many placeholder rows to draw. */
@@ -1679,6 +1687,7 @@ export function DataTableSkeleton({
   pageBar = true,
   className,
   ref,
+  ...props
 }: DataTableSkeletonProps) {
   const sizes = SIZES[size];
   const columns = orderBySticky(columnsProp);
@@ -1688,6 +1697,7 @@ export function DataTableSkeleton({
     <div
       /* `DataTableSkeleton`'s outer box. */
       data-slot="data-table-skeleton"
+      {...props}
       ref={ref}
       aria-hidden="true"
       className={cn("w-full overflow-clip", className)}

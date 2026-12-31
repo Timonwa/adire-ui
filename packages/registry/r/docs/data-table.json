@@ -459,9 +459,102 @@
           "required": false,
           "default": "\"Columns\"",
           "description": "The menu button's text and the menu's name."
+        },
+        {
+          "name": "radius",
+          "type": "MenuRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "description": "Rounds the panel's corners. The items' own corners follow, square at `none`."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the menu panel, merged after Menu's own."
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: MenuItem) => void",
+          "required": false,
+          "description": "Called with the item the reader chose, after the item's own `onSelect`, for one handler for the whole menu."
+        },
+        {
+          "name": "size",
+          "type": "MenuSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "description": "Sets the items' padding, the text size and the panel's width together."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the menu is open, for a menu you control. Pair it with `onOpenChange`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the menu is open at first, when `open` isn't passed."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed."
+        },
+        {
+          "name": "align",
+          "type": "AnchorAlign",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ],
+          "required": false,
+          "description": "Where the menu sits along that edge: lined up with the trigger's start, center or end."
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether choosing an action closes the menu. An item's own `closeOnSelect` wins."
+        },
+        {
+          "name": "side",
+          "type": "AnchorSide",
+          "values": [
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ],
+          "required": false,
+          "description": "The edge of the trigger the menu opens from. It flips to the opposite edge when there's no room."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableSkeleton",
@@ -523,7 +616,9 @@
           "description": "A ref to the skeleton's outer `<div>`."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     }
   ],
   "setup": "import { useState } from \"react\";\nimport {\n  DataTable,\n  DataTableFilter,\n  DataTableSearch,\n  DataTableSkeleton,\n  DataTableSortMenu,\n  DataTableToolbar,\n  type DataColumn,\n  type DataTableBaseProps,\n  type DataTableRadius,\n  type DataTableProps,\n  type DataTableSort,\n} from \"@/ui/composites/data-table\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from \"@/lib/utils/scales\";\nimport {\n  getFilterValues,\n  useListControls,\n  type UseListControlsResult,\n} from \"@/ui/composites/list-controls\";\nimport { PAGINATION_VARIANTS } from \"@/ui/composites/pagination\";\n\nconst TABLE_RADII = RADIUS_STEPS.filter(\n  (step): step is DataTableRadius => step !== \"full\",\n);\n\ninterface Pattern {\n  id: string;\n  name: string;\n  dyer: string;\n  orders: number;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PATTERNS: Pattern[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    dyer: \"Adeola Lawal\",\n    orders: 24000,\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    dyer: \"Gbemi Haruna\",\n    orders: 8500,\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    dyer: \"Kemi Jimoh\",\n    orders: 15200,\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    dyer: \"Amaka Eze\",\n    orders: 3000,\n    status: \"archived\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst orders = (value: number) => value.toLocaleString();\n\nconst COLUMNS: DataColumn<Pattern>[] = [\n  {\n    id: \"name\",\n    header: \"Pattern\",\n    cell: (p) => p.name,\n    rowHeader: true,\n    sortable: true,\n  },\n  {\n    id: \"dyer\",\n    header: \"Dyer\",\n    cell: (p) => p.dyer,\n    sortable: true,\n  },\n  {\n    id: \"orders\",\n    header: \"Orders\",\n    cell: (p) => orders(p.orders),\n    align: \"end\",\n    sortable: true,\n  },\n  {\n    id: \"status\",\n    header: \"Status\",\n    cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,\n  },\n];\n\nconst PatternTable = (props: DataTableProps<Pattern>) => (\n  <DataTable {...props} />\n);\n\nconst STICKY_COLUMNS: DataColumn<Pattern>[] = [\n  ...COLUMNS.map((column): DataColumn<Pattern> =>\n    column.id === \"name\"\n      ? { ...column, width: \"10rem\", sticky: \"start\" }\n      : column.id === \"status\"\n        ? { ...column, width: \"8rem\", sticky: \"end\" }\n        : { ...column, width: \"14rem\" },\n  ),\n  {\n    id: \"earned\",\n    header: \"Earned\",\n    cell: (p) => `$${orders(p.orders * 2)}`,\n    align: \"end\",\n    width: \"14rem\",\n  },\n];\n\nconst MANY_PATTERNS: Pattern[] = [1, 2, 3, 4].flatMap((round) =>\n  PATTERNS.map((pattern) => ({\n    ...pattern,\n    id: `${round}-${pattern.id}`,\n    name: round === 1 ? pattern.name : `${pattern.name} ${round}`,\n  })),\n);\n\nconst STATUS_OPTIONS = [\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nfunction ListTable({\n  loading = false,\n  parts,\n}: {\n  loading?: boolean;\n\n  parts?: (\n    list: UseListControlsResult<\"status\", \"paged\">,\n  ) => Pick<DataTableBaseProps<Pattern>, \"toolbar\" | \"chips\" | \"pageBar\">;\n}) {\n  const list = useListControls({\n    search: {\n      label: \"Search patterns\",\n      placeholder: \"Search by name\",\n      mode: \"submit\",\n    },\n    filters: [\n      {\n        key: \"status\",\n        label: \"Status\",\n        options: STATUS_OPTIONS,\n        multiple: true,\n      },\n    ],\n    sortOptions: [\n      { value: \"name\", label: \"Name\" },\n      { value: \"orders\", label: \"Orders\" },\n    ],\n    defaultSortBy: \"name\",\n    pageSize: 5,\n    pageSizeOptions: [5, 10],\n  });\n  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;\n  const statuses = getFilterValues(filters, \"status\");\n  const matched = MANY_PATTERNS.filter(\n    (pattern) =>\n      pattern.name.toLowerCase().includes(search.toLowerCase()) &&\n      (statuses.length === 0 || statuses.includes(pattern.status)),\n  );\n  const factor = sortOrder === \"asc\" ? 1 : -1;\n  const sorted = [...matched].sort((a, b) =>\n    sortBy === \"orders\"\n      ? (a.orders - b.orders) * factor\n      : sortBy === \"dyer\"\n        ? a.dyer.localeCompare(b.dyer) * factor\n        : a.name.localeCompare(b.name) * factor,\n  );\n  return (\n    <DataTable\n      list={list}\n      title=\"Patterns\"\n      caption=\"Patterns\"\n      columns={COLUMNS}\n      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}\n      totalCount={matched.length}\n      loading={loading}\n      rowKey={(pattern) => pattern.id}\n      {...parts?.(list)}\n    />\n  );\n}",
@@ -1024,6 +1119,11 @@
       "name": "LayoutClassesReachTheirElements",
       "kind": "behavior",
       "description": "`className` lands on the frame and `tableClassName` on the table alone."
+    },
+    {
+      "name": "LayoutRefsReachEachPart",
+      "kind": "behavior",
+      "description": "Each part takes a `ref` and its element's own props, so an app can focus, measure or label it."
     },
     {
       "name": "RightToLeft",
