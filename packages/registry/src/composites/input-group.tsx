@@ -158,6 +158,8 @@ export function InputGroup({
     /* Stretched, so a Button or a select inside fills the frame's height. */
     "flex shrink-0 items-stretch text-muted [&>*]:rounded-none",
     attached && "bg-bg-subtle",
+    /* Soft has no outer border to match, so its dividers are faint. */
+    variant === "soft" ? "border-border-strong/40" : "border-border-strong",
   );
 
   const field = (
@@ -178,7 +180,7 @@ export function InputGroup({
           <span
             /* What sits before the input, divided from it by a rule. */
             data-slot="input-group-start"
-            className={cn(addonClasses, "border-e border-border-strong")}
+            className={cn(addonClasses, "border-e")}
           >
             {start}
           </span>
@@ -204,7 +206,7 @@ export function InputGroup({
           <span
             /* What sits after the input, divided from it by a rule. */
             data-slot="input-group-end"
-            className={cn(addonClasses, "border-s border-border-strong")}
+            className={cn(addonClasses, "border-s")}
           >
             {end}
           </span>
