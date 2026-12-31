@@ -28,6 +28,31 @@ const ITEMS: TabsNavItem[] = [
   },
 ];
 
+/* One icon per item: four squares, a drop, a person and two sliders. */
+const ICON_PATHS: Record<string, string> = {
+  overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  colors: "M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z",
+  dyers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4",
+};
+
+const ICON_ITEMS: TabsNavItem[] = ITEMS.map((item) => ({
+  ...item,
+  icon: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICON_PATHS[item.value]} />
+    </svg>
+  ),
+}));
+
 const BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>
   item.value === "dyers"
     ? {
@@ -137,6 +162,11 @@ export const Vertical: Story = {
 /** `fullWidth` shares the row evenly between the links. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
+};
+
+/** An icon before each link's label, sized with the link. */
+export const WithIcons: Story = {
+  args: { items: ICON_ITEMS },
 };
 
 /** A count or a status after a link's label. */

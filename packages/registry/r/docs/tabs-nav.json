@@ -81,7 +81,7 @@
       ]
     }
   ],
-  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport {\n  TABS_VARIANTS,\n  TabsNav,\n  type TabsNavItem,\n} from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/patterns/indigo-wax\" },\n  {\n    value: \"colors\",\n    label: \"Colors\",\n    href: \"/patterns/indigo-wax/colors\",\n  },\n  {\n    value: \"dyers\",\n    label: \"Dyers\",\n    href: \"/patterns/indigo-wax/dyers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/patterns/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"dyers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport {\n  TABS_VARIANTS,\n  TabsNav,\n  type TabsNavItem,\n} from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/patterns/indigo-wax\" },\n  {\n    value: \"colors\",\n    label: \"Colors\",\n    href: \"/patterns/indigo-wax/colors\",\n  },\n  {\n    value: \"dyers\",\n    label: \"Dyers\",\n    href: \"/patterns/indigo-wax/dyers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/patterns/indigo-wax/settings\",\n  },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  overview: \"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\",\n  colors: \"M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z\",\n  dyers: \"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0\",\n  settings: \"M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4\",\n};\n\nconst ICON_ITEMS: TabsNavItem[] = ITEMS.map((item) => ({\n  ...item,\n  icon: (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d={ICON_PATHS[item.value]} />\n    </svg>\n  ),\n}));\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"dyers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
   "stories": [
     {
       "name": "Default",
@@ -112,6 +112,12 @@
       "kind": "example",
       "description": "`fullWidth` shares the row evenly between the links.",
       "code": "<TabsNav items={ITEMS} label=\"Pattern sections\" current=\"colors\" fullWidth />"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "An icon before each link's label, sized with the link.",
+      "code": "<TabsNav items={ICON_ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
       "name": "WithBadges",

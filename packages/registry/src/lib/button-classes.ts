@@ -202,7 +202,7 @@ export function getButtonClasses({
 export const GHOST_ITEM_CLASSES = {
   self: "text-muted hover:not-disabled:not-aria-disabled:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-text",
   inset:
-    "text-muted hover:not-disabled:not-aria-disabled:before:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-text",
+    "relative isolate text-muted before:absolute before:-z-10 before:rounded-md before:transition-colors before:duration-fast hover:not-disabled:not-aria-disabled:before:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-text",
   peer: "text-muted peer-not-checked:peer-enabled:hover:bg-neutral-soft peer-not-checked:peer-enabled:hover:text-text",
 } as const;
 

@@ -30,6 +30,30 @@ const ITEMS: TabsItem[] = [
   },
 ];
 
+/* One icon per item: four squares, a pulse and two sliders. */
+const ICON_PATHS: Record<string, string> = {
+  overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4",
+};
+
+const ICON_ITEMS: TabsItem[] = ITEMS.map((item) => ({
+  ...item,
+  icon: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICON_PATHS[item.value]} />
+    </svg>
+  ),
+}));
+
 const BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>
   item.value === "activity"
     ? {
@@ -175,6 +199,11 @@ export const Vertical: Story = {
 /** `fullWidth` shares the row evenly between the tabs. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
+};
+
+/** An icon before each tab's label, sized with the tab. */
+export const WithIcons: Story = {
+  args: { items: ICON_ITEMS },
 };
 
 /** A count or a status after a tab's label. */

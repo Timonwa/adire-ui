@@ -137,7 +137,7 @@ export function getTabClasses({
       : cn(
           "border-transparent font-medium",
           /* The hover fill is a pill inset from the tab's edges, so it never touches the rule. */
-          "relative isolate before:absolute before:inset-1 before:-z-10 before:rounded-md before:transition-colors before:duration-fast",
+          "before:inset-1",
           GHOST_ITEM_CLASSES.inset,
         ),
     /* forced-colors drops the underline's color, so the selection needs a non-color cue. */

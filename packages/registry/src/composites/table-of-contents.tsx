@@ -3,9 +3,9 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import type { ComponentProps } from "react";
 import { Link } from "@/ui/base/link";
-import { getRowClasses } from "@/lib/utils/button-classes";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { type Size, TEXT_SMALL_CLASSES } from "@/lib/utils/scales";
+import { FOCUS_RING, type Size, TEXT_SMALL_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the links, from `xs` to `3xl`. */
 export type TableOfContentsSize = Size;
@@ -158,16 +158,21 @@ export function TableOfContents({
                 /* One heading's link. */
                 data-slot="table-of-contents-link"
                 aria-current={isCurrent ? "location" : undefined}
-                className={getRowClasses({
-                  className: cn(
-                    "-ms-px w-auto rounded-s-none border-s-2 border-transparent py-1 pe-2 text-muted",
-                    /* The current link takes the accent rule and a heavier weight, so it never rests on color alone. */
-                    "aria-[current=location]:border-accent aria-[current=location]:font-medium aria-[current=location]:text-accent-text",
-                    "forced-colors:aria-[current=location]:border-[Highlight]",
-                    INDENTS[depth],
-                    text.link,
-                  ),
-                })}
+                className={cn(
+                  "-ms-px flex items-center rounded-e-md border-s-2 py-1 pe-2 text-start no-underline transition-colors",
+                  FOCUS_RING,
+                  isCurrent
+                    ? /* The accent rule and a heavier weight, so it never rests on color alone. */
+                      "border-accent font-medium text-accent-text forced-colors:border-[Highlight]"
+                    : cn(
+                        "border-transparent",
+                        /* The hover fill is a pill inset from the link's edges, as TabsNav's is, so it never touches the rule. */
+                        "before:inset-x-1 before:inset-y-0.5",
+                        GHOST_ITEM_CLASSES.inset,
+                      ),
+                  INDENTS[depth],
+                  text.link,
+                )}
               >
                 {item.label}
               </Link>
