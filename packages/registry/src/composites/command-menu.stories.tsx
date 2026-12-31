@@ -279,6 +279,13 @@ export const LayoutFooterStaysAsTheCommandsScroll: Story = {
     const list = await body.findByRole("listbox");
     const link = body.getByRole("link", { name: "Ask for help" });
     await expect(list.contains(link)).toBe(false);
+    /* The window grows as it opens, which would move the footer between the two reads. */
+    await Promise.all(
+      body
+        .getByRole("dialog")
+        .getAnimations()
+        .map((motion) => motion.finished),
+    );
     const before = link.getBoundingClientRect().top;
     await expect(before).toBeGreaterThanOrEqual(
       list.getBoundingClientRect().bottom,
