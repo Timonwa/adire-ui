@@ -146,6 +146,7 @@ These are Adire UI's naming decisions.
 
 ## Copy and Markdown
 
+- Every word a person reads follows Adire UI's voice and its shared wording, in `.claude/skills/adire-ui-docs/references/voice.md`: the website, the docs, the READMEs, the CLI's messages, the blog and the agent skill (31 December 2026).
 - Use American English everywhere: docs, story copy, default labels, comments and identifiers (color, gray, behavior, center).
 - Everything is named Adire UI (decided 26 December 2026): text, messages and comments say "Adire UI", and code names say `adire-ui` (`npx adire-ui`, `adire-ui.json`, `@adire-ui/…`, the registry package `adire-ui-registry`). Only "adire" the cloth in sample data stays.
 - Write every tool and framework name the way it writes itself: Next.js, Tailwind CSS, Node.js, React Router, TanStack Start, Vite, Astro, Storybook, Figma.

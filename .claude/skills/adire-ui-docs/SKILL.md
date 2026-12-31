@@ -1,14 +1,15 @@
 ---
 name: adire-ui-docs
-description: How Adire UI's technical documentation is written. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING.md, SECURITY.md, the AGENTS.md files and project skills, code and prop comments, registry.json descriptions, changesets, commits and PRs. Use before writing or updating any of them. Not for marketing copy such as the landing page.
+description: How Adire UI's technical documentation is written. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING.md, SECURITY.md, the AGENTS.md files and project skills, code and prop comments, registry.json descriptions, changesets, commits and PRs. Also holds Adire UI's voice and its shared wording, which the website's own copy, the blog and the CLI's messages follow too. Use before writing or updating any of them.
 ---
 
 # Write Adire UI's documentation
 
-Use this skill when you write or update any of Adire UI's technical documentation: a docs page on the website, a README, `CONTRIBUTING.md`, `SECURITY.md`, an `AGENTS.md` or a project skill, a code comment, a `registry.json` description, a changeset, a commit message or a pull request. It's for maintainers, outside contributors and the coding agents they work with. Marketing copy, such as the website's landing page, is out of scope.
+Use this skill when you write or update any of Adire UI's technical documentation: a docs page on the website, a README, `CONTRIBUTING.md`, `SECURITY.md`, an `AGENTS.md` or a project skill, a code comment, a `registry.json` description, a changeset, a commit message or a pull request. It's for maintainers, outside contributors and the coding agents they work with. For the website's own copy, such as the landing page, the blog and the CLI's messages, follow [references/voice.md](references/voice.md); the rest of this skill is about documentation.
 
 The rules here apply every time. Lookup material is in `references/`:
 
+- [references/voice.md](references/voice.md): how Adire UI sounds, the sentence that introduces it, what it says about itself and one word for each thing. Read it before writing anything.
 - [references/where-it-goes.md](references/where-it-goes.md): which file each reader opens, and where each kind of text shows up (cards, props tables, the MCP server, `llms.txt`).
 - [references/site-docs.md](references/site-docs.md): how a docs page is built: frontmatter, `meta.json`, the MDX components, preview blocks, the Markdown copy for AI tools and moving a page.
 - [references/word-lists.md](references/word-lists.md): words and phrases to cut, with plain replacements.
