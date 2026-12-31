@@ -477,15 +477,6 @@ export function MenuList({
 
     const body = (
       <>
-        {hasToggles && (
-          <span
-            /* The space for a checkbox or radio item's tick, kept on every item so labels line up. */
-            data-slot="menu-item-indicator"
-            className="me-2 inline-flex w-[1em] shrink-0 justify-center"
-          >
-            {isToggle && item.checked ? CHECK : null}
-          </span>
-        )}
         {item.icon}
         <span className="flex min-w-0 flex-1 flex-col">
           <span
@@ -523,6 +514,15 @@ export function MenuList({
             className="ps-3 text-subtle"
           >
             {SUBMENU_ARROW}
+          </span>
+        )}
+        {hasToggles && (
+          <span
+            /* The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up. */
+            data-slot="menu-item-indicator"
+            className="inline-flex w-[1em] shrink-0 justify-center text-accent-text"
+          >
+            {isToggle && item.checked ? CHECK : null}
           </span>
         )}
       </>
