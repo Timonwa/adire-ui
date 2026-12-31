@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "TimeInput",
-      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, hint and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen.",
+      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, hint and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen. Leaving the field with a time outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
@@ -167,7 +167,7 @@
     {
       "name": "WithARange",
       "kind": "example",
-      "description": "A time chosen at first, inside the hours the market is open.",
+      "description": "Only hours the market is open. Leaving the field with a time outside them shows an error.",
       "code": "<TimeInput\n  label=\"Pickup time\"\n  defaultValue=\"09:30\"\n  min=\"08:00\"\n  max=\"18:00\"\n  description=\"Between 8 in the morning and 6 in the evening.\"\n/>"
     },
     {
@@ -202,7 +202,12 @@
     {
       "name": "FormsKeepToTheRange",
       "kind": "behavior",
-      "description": "A time before `min` fails the browser's own check, and one inside the range passes."
+      "description": "A time outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away."
+    },
+    {
+      "name": "FormsPutTheAppsErrorFirst",
+      "kind": "behavior",
+      "description": "The app's own `error` shows in place of the range message."
     },
     {
       "name": "FormsSendTheTime",

@@ -327,6 +327,33 @@ export const FocusReachesItThroughARef: Story = {
   },
 };
 
+/** An error that appears leaves the field alone, so its focus and what was typed stay, even with no label. */
+export const FocusStaysWhenAnErrorAppears: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { label: undefined, "aria-label": "Email" },
+  render: function Render(args) {
+    const [error, setError] = useState<string>();
+    return (
+      <Input
+        {...args}
+        error={error}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") setError("Add the part after the @.");
+        }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox", { name: "Email" });
+    await userEvent.type(field, "amaka{Enter}");
+    await waitFor(() =>
+      expect(within(canvasElement).getByRole("textbox")).toBeInvalid(),
+    );
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveValue("amaka");
+  },
+};
+
 /** A controlled value is counted as given, so a reset from outside moves the count too. */
 export const StatesCountFollowsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],

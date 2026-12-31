@@ -159,6 +159,7 @@
       ],
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
+        "@adire-ui/list",
         "@adire-ui/scales"
       ],
       "files": [

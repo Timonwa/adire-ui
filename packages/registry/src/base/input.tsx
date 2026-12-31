@@ -152,10 +152,7 @@ export function Input({
     <span
       /* The box holding the input with its start and end content. */
       data-slot="input-control"
-      className={cn(
-        "relative block",
-        !label && !hasHelper && !showCount && wrapperClassName,
-      )}
+      className="relative block"
     >
       {startContent && (
         <span
@@ -210,13 +207,16 @@ export function Input({
     </span>
   );
 
-  if (!label && !hasHelper && !showCount) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <span
       /* The field's outer box: its label, the input and its hints. It takes `wrapperClassName`. */
       data-slot="input-field"
-      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+      className={cn(
+        "block",
+        disabled && (label || hasHelper || showCount) && "opacity-70",
+        wrapperClassName,
+      )}
     >
       {label && (
         <label

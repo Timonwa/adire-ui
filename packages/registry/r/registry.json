@@ -301,7 +301,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset.",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -790,6 +790,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/description-list",
         "@adire-ui/kbd"
       ],
       "files": [
@@ -893,6 +894,8 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/link",
         "@adire-ui/visually-hidden"
       ],
       "files": [
@@ -1040,11 +1043,47 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/choice-card",
+        "@adire-ui/fieldset",
         "@adire-ui/scales"
       ],
       "files": [
         {
           "path": "src/base/choice-card.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "figure",
+      "type": "registry:ui",
+      "title": "Figure",
+      "description": "A picture, quotation or code sample with a caption under it, on a native <figure> and <figcaption>.",
+      "registryDependencies": [
+        "@adire-ui/cn"
+      ],
+      "files": [
+        {
+          "path": "src/base/figure.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "figure-story",
+      "type": "registry:item",
+      "title": "Figure — Storybook story",
+      "description": "Optional: the Figure story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
+      "registryDependencies": [
+        "@adire-ui/figure",
+        "@adire-ui/image"
+      ],
+      "files": [
+        {
+          "path": "src/base/figure.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -1129,9 +1168,11 @@
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
-      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD.",
+      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD. A date outside min and max shows an error.",
       "registryDependencies": [
-        "@adire-ui/input"
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1165,9 +1206,11 @@
       "name": "time-input",
       "type": "registry:ui",
       "title": "Time input",
-      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm.",
+      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm. A time outside min and max shows an error.",
       "registryDependencies": [
-        "@adire-ui/input"
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1245,7 +1288,8 @@
         "storybook"
       ],
       "registryDependencies": [
-        "@adire-ui/collapsible"
+        "@adire-ui/collapsible",
+        "@adire-ui/list"
       ],
       "files": [
         {
@@ -1264,6 +1308,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/link",
         "@adire-ui/skip-link"
       ],
       "files": [
@@ -1440,6 +1485,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/code",
         "@adire-ui/copy-button",
         "@adire-ui/scales"
       ],
@@ -1476,6 +1522,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/icon-button",
         "@adire-ui/indicator"
       ],
       "files": [
@@ -1547,6 +1594,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/list",
         "@adire-ui/scroll-area"
       ],
       "files": [
@@ -2016,7 +2064,9 @@
         "storybook"
       ],
       "registryDependencies": [
-        "@adire-ui/carousel"
+        "@adire-ui/card",
+        "@adire-ui/carousel",
+        "@adire-ui/link"
       ],
       "files": [
         {
@@ -2054,6 +2104,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/card",
         "@adire-ui/splitter"
       ],
       "files": [
@@ -2591,6 +2642,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/scales",
         "@adire-ui/slider"
       ],
@@ -3244,6 +3296,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/context-menu",
         "@adire-ui/menu",
         "@adire-ui/scales"
@@ -3551,6 +3604,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/input",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3571,6 +3625,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/avatar",
+        "@adire-ui/button",
         "@adire-ui/image",
         "@adire-ui/scales"
       ],
@@ -3692,6 +3747,8 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/figure",
         "@adire-ui/image",
         "@adire-ui/scales"
       ],
@@ -3753,6 +3810,8 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/card",
         "@adire-ui/overlay"
       ],
       "files": [
@@ -3832,6 +3891,7 @@
         "storybook"
       ],
       "registryDependencies": [
+        "@adire-ui/card",
         "@adire-ui/separator"
       ],
       "files": [
@@ -3994,6 +4054,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/accordion",
+        "@adire-ui/list",
         "@adire-ui/scales"
       ],
       "files": [
@@ -4296,6 +4357,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/card",
         "@adire-ui/input",
         "@adire-ui/loading-state",
         "@adire-ui/scales",
@@ -4320,6 +4382,8 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/error-state",
+        "@adire-ui/link",
+        "@adire-ui/list",
         "@adire-ui/scales",
         "@adire-ui/state-shared"
       ],
@@ -4402,8 +4466,8 @@
         "storybook"
       ],
       "registryDependencies": [
-        "@adire-ui/cn",
         "@adire-ui/empty-state",
+        "@adire-ui/icon-button",
         "@adire-ui/lightbox",
         "@adire-ui/photo-grid",
         "@adire-ui/scales"
@@ -4581,6 +4645,7 @@
       "registryDependencies": [
         "@adire-ui/alert-dialog",
         "@adire-ui/button",
+        "@adire-ui/list",
         "@adire-ui/scales"
       ],
       "files": [
@@ -4601,6 +4666,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/image",
         "@adire-ui/input",
         "@adire-ui/modal",
         "@adire-ui/scales"
@@ -4623,6 +4689,7 @@
       ],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/description-list",
         "@adire-ui/drawer",
         "@adire-ui/input",
         "@adire-ui/scales",

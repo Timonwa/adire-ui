@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  within,
+  waitFor,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { DateInput } from "@/ui/base/date-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -74,7 +81,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** A date chosen at first, inside the dates the market is open. */
+/** Only dates the market is open. Leaving the field with a date outside them shows an error. */
 export const WithARange: Story = {
   args: {
     label: "Market day",
@@ -118,17 +125,41 @@ export const ActionsReportTheDate: Story = {
   },
 };
 
-/** A date before `min` fails the browser's own check, and one inside the range passes. */
+/** A date outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away. */
 export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "2026-12-01", max: "2026-12-31" },
   play: async ({ canvasElement }) => {
     const field =
       within(canvasElement).getByLabelText<HTMLInputElement>("Dyeing day");
-    fireEvent.change(field, { target: { value: "2026-11-30" } });
-    await expect(field.validity.rangeUnderflow).toBe(true);
-    fireEvent.change(field, { target: { value: "2026-12-15" } });
-    await expect(field.validity.valid).toBe(true);
+    for (const outside of ["2026-11-30", "2027-01-02"]) {
+      field.focus();
+      fireEvent.change(field, { target: { value: outside } });
+      /* Still in the field, so the reader may not be done. */
+      await expect(field).not.toHaveAttribute("aria-invalid");
+      field.blur();
+      await waitFor(() => expect(field).toBeInvalid());
+      await expect(field.validationMessage).not.toBe("");
+      await expect(field).toHaveAccessibleDescription(field.validationMessage);
+      fireEvent.change(field, { target: { value: "2026-12-15" } });
+      await waitFor(() => expect(field).not.toHaveAttribute("aria-invalid"));
+      await expect(field).toHaveAccessibleDescription("");
+    }
+  },
+};
+
+/** The app's own `error` shows in place of the range message. */
+export const FormsPutTheAppsErrorFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { max: "2026-12-31", error: "The market is closed then." },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Dyeing day");
+    field.focus();
+    fireEvent.change(field, { target: { value: "2027-01-02" } });
+    field.blur();
+    await expect(field).toHaveAccessibleDescription(
+      "The market is closed then.",
+    );
   },
 };
 

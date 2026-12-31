@@ -1,10 +1,14 @@
-import type { ChangeEvent, ReactNode } from "react";
+"use client";
+
+import { useRef, type ReactNode } from "react";
 import {
   Input,
   type InputBaseProps,
   type InputSize,
   type InputVariant,
 } from "@/ui/base/input";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useRangeMessage } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type DateInputSize = InputSize;
@@ -22,9 +26,9 @@ export interface DateInputBaseProps extends Omit<
   defaultValue?: string;
   /** Called with the new date as `YYYY-MM-DD`, or an empty string when the reader clears it. */
   onValueChange?: (value: string) => void;
-  /** The earliest date the reader may choose, as `YYYY-MM-DD`. */
+  /** The earliest date the reader may choose, as `YYYY-MM-DD`. An earlier one can still be typed, and shows an error. */
   min?: string;
-  /** The latest date the reader may choose, as `YYYY-MM-DD`. */
+  /** The latest date the reader may choose, as `YYYY-MM-DD`. A later one can still be typed, and shows an error. */
   max?: string;
   /** Sets the height, padding and text size together, matching Input. */
   size?: DateInputSize;
@@ -56,27 +60,42 @@ export type DateInputProps = DateInputBaseProps &
  * A field for one date, on the browser's own `<input type="date">`, with Input's label,
  * hint and error. The browser shows the date in the reader's own format and opens its
  * own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.
+ * Leaving the field with a date outside `min` and `max` shows the browser's own message.
  */
 export function DateInput({
   onValueChange,
   onChange,
+  onBlur,
+  onInvalid,
+  error,
+  ref,
   ...props
 }: DateInputProps) {
-  /* Attached only when asked for, so a server component can render it. */
-  const handleChange =
-    onValueChange || onChange
-      ? (event: ChangeEvent<HTMLInputElement>) => {
-          onChange?.(event);
-          onValueChange?.(event.target.value);
-        }
-      : undefined;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+  const { rangeMessage, checkRange } = useRangeMessage(inputRef, props);
   return (
     <Input
       {...props}
+      ref={mergedRef}
       /* The `<input type="date">` itself, renamed from Input's slot; the label and hints keep Input's. */
       data-slot="date-input"
       type="date"
-      onChange={handleChange}
+      error={error || rangeMessage}
+      onChange={(event) => {
+        onChange?.(event);
+        onValueChange?.(event.target.value);
+        /* Only once it shows, so a date half typed isn't called wrong. */
+        if (rangeMessage) checkRange();
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        checkRange();
+      }}
+      onInvalid={(event) => {
+        onInvalid?.(event);
+        checkRange();
+      }}
     />
   );
 }

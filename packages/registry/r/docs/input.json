@@ -232,6 +232,11 @@
       "description": "A ref reaches the input itself, so an app can focus the field after a failed submit."
     },
     {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus and what was typed stay, even with no label."
+    },
+    {
       "name": "StatesCountFollowsTheAppsValue",
       "kind": "behavior",
       "description": "A controlled value is counted as given, so a reset from outside moves the count too."

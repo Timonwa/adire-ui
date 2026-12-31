@@ -1,7 +1,12 @@
 import { act, createElement, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useControllableState, useFormReset } from "@/lib/utils/state";
+import {
+  useControllableState,
+  useFormReset,
+  useRangeMessage,
+  type RangeMessage,
+} from "@/lib/utils/state";
 
 /* Tells React these updates are wrapped in act, so it doesn't warn and flushes them. */
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -158,5 +163,61 @@ describe("useFormReset", () => {
     input.value = "kola";
     await reset(own);
     expect(seen).toEqual(["indigo"]);
+  });
+});
+
+describe("useRangeMessage", () => {
+  function renderField(props: { value: string; min?: string; max?: string }) {
+    const container = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(container);
+    const latest: { current?: RangeMessage } = {};
+    function Probe(given: { value: string; min?: string; max?: string }) {
+      const ref = useRef<HTMLInputElement>(null);
+      latest.current = useRangeMessage(ref, given);
+      return createElement("input", {
+        ...given,
+        ref,
+        type: "time",
+        onChange: () => {},
+      });
+    }
+    const render = (next: typeof props) =>
+      act(() => root.render(createElement(Probe, next)));
+    render(props);
+    cleanups.push(() => {
+      act(() => root.unmount());
+      container.remove();
+    });
+    return {
+      render,
+      check: () => act(() => latest.current?.checkRange()),
+      get message() {
+        return latest.current?.rangeMessage;
+      },
+    };
+  }
+
+  it("says nothing until it's asked, then gives the browser's message", () => {
+    const field = renderField({ value: "22:00", max: "18:00" });
+    expect(field.message).toBeUndefined();
+    field.check();
+    expect(field.message).toBeTruthy();
+  });
+
+  it("finds nothing wrong at the ends of the range", () => {
+    const field = renderField({ value: "18:00", min: "08:00", max: "18:00" });
+    field.check();
+    expect(field.message).toBeUndefined();
+  });
+
+  it("drops the message when the app changes the value or the range", () => {
+    const field = renderField({ value: "22:00", max: "18:00" });
+    field.check();
+    field.render({ value: "12:00", max: "18:00" });
+    expect(field.message).toBeUndefined();
+    field.render({ value: "22:00", max: "18:00" });
+    field.check();
+    field.render({ value: "22:00", max: "23:00" });
+    expect(field.message).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "DateInput",
-      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, hint and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.",
+      "description": "A field for one date, on the browser's own `<input type=\"date\">`, with Input's label, hint and error. The browser shows the date in the reader's own format and opens its own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen. Leaving the field with a date outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
@@ -160,7 +160,7 @@
     {
       "name": "WithARange",
       "kind": "example",
-      "description": "A date chosen at first, inside the dates the market is open.",
+      "description": "Only dates the market is open. Leaving the field with a date outside them shows an error.",
       "code": "<DateInput\n  label=\"Market day\"\n  defaultValue=\"2026-12-29\"\n  min=\"2026-12-01\"\n  max=\"2026-12-31\"\n  description=\"Any day in December.\"\n/>"
     },
     {
@@ -189,7 +189,12 @@
     {
       "name": "FormsKeepToTheRange",
       "kind": "behavior",
-      "description": "A date before `min` fails the browser's own check, and one inside the range passes."
+      "description": "A date outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away."
+    },
+    {
+      "name": "FormsPutTheAppsErrorFirst",
+      "kind": "behavior",
+      "description": "The app's own `error` shows in place of the range message."
     },
     {
       "name": "FormsSendTheDate",

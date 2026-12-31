@@ -111,7 +111,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { LoadingState } from \"@/ui/composites/loading-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Card } from \"@/ui/composites/card\";\nimport { LoadingState } from \"@/ui/composites/loading-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {
       "name": "Default",
@@ -165,13 +165,13 @@
       "name": "InPlaceOfContent",
       "kind": "example",
       "description": "With `loading` and `children`, it stands in for the content until that arrives.",
-      "code": "function Example() {\n  const [loading, setLoading] = useState(true);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <button type=\"button\" onClick={() => setLoading(!loading)}>\n        {loading ? \"Finish loading\" : \"Load again\"}\n      </button>\n      <LoadingState delay={0} loading={loading} minDuration={400}>\n        <p>Twelve dyers have stalls open tonight.</p>\n      </LoadingState>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const [loading, setLoading] = useState(true);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <Button\n        variant=\"outline\"\n        className=\"justify-self-start\"\n        onClick={() => setLoading(!loading)}\n      >\n        {loading ? \"Finish loading\" : \"Load again\"}\n      </Button>\n      <LoadingState delay={0} loading={loading} minDuration={400}>\n        <p>Twelve dyers have stalls open tonight.</p>\n      </LoadingState>\n    </div>\n  );\n}"
     },
     {
       "name": "OverContent",
       "kind": "example",
       "description": "With `overlay`, the content stays in place, dimmed and out of reach, while it's saved or refreshed.",
-      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <div className=\"grid gap-4 rounded-lg border border-border p-6\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n    <Button>Save pattern</Button>\n  </div>\n</LoadingState>"
+      "code": "<LoadingState overlay delay={0} size=\"sm\" label=\"Saving the pattern…\">\n  <Card variant=\"outline\">\n    <Input label=\"Pattern name\" defaultValue=\"Night market\" />\n    <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n    <Button>Save pattern</Button>\n  </Card>\n</LoadingState>"
     },
     {
       "name": "CustomClasses",

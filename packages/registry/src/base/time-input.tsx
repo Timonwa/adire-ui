@@ -1,10 +1,14 @@
-import type { ChangeEvent, ReactNode } from "react";
+"use client";
+
+import { useRef, type ReactNode } from "react";
 import {
   Input,
   type InputBaseProps,
   type InputSize,
   type InputVariant,
 } from "@/ui/base/input";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useRangeMessage } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type TimeInputSize = InputSize;
@@ -22,9 +26,9 @@ export interface TimeInputBaseProps extends Omit<
   defaultValue?: string;
   /** Called with the new time in 24-hour `HH:mm`, or an empty string when the reader clears it. */
   onValueChange?: (value: string) => void;
-  /** The earliest time the reader may choose, as `HH:mm`. */
+  /** The earliest time the reader may choose, as `HH:mm`. A browser's picker can still offer earlier ones, which show an error. */
   min?: string;
-  /** The latest time the reader may choose, as `HH:mm`. */
+  /** The latest time the reader may choose, as `HH:mm`. A browser's picker can still offer later ones, which show an error. */
   max?: string;
   /**
    * The step between times, in seconds. A step under 60 adds a seconds part.
@@ -61,27 +65,42 @@ export type TimeInputProps = TimeInputBaseProps &
  * A field for one time of day, on the browser's own `<input type="time">`, with Input's
  * label, hint and error. The browser shows the time in the reader's own 12- or 24-hour
  * clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen.
+ * Leaving the field with a time outside `min` and `max` shows the browser's own message.
  */
 export function TimeInput({
   onValueChange,
   onChange,
+  onBlur,
+  onInvalid,
+  error,
+  ref,
   ...props
 }: TimeInputProps) {
-  /* Attached only when asked for, so a server component can render it. */
-  const handleChange =
-    onValueChange || onChange
-      ? (event: ChangeEvent<HTMLInputElement>) => {
-          onChange?.(event);
-          onValueChange?.(event.target.value);
-        }
-      : undefined;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+  const { rangeMessage, checkRange } = useRangeMessage(inputRef, props);
   return (
     <Input
       {...props}
+      ref={mergedRef}
       /* The `<input type="time">` itself, renamed from Input's slot; the label and hints keep Input's. */
       data-slot="time-input"
       type="time"
-      onChange={handleChange}
+      error={error || rangeMessage}
+      onChange={(event) => {
+        onChange?.(event);
+        onValueChange?.(event.target.value);
+        /* Only once it shows, so a time half typed isn't called wrong. */
+        if (rangeMessage) checkRange();
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        checkRange();
+      }}
+      onInvalid={(event) => {
+        onInvalid?.(event);
+        checkRange();
+      }}
     />
   );
 }

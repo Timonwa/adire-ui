@@ -166,6 +166,7 @@ const NOTHING_MIRRORS = new Set([
   "copy-button",
   "date-input",
   "fieldset",
+  "figure",
   "file-input",
   "icon-tile",
   "image",

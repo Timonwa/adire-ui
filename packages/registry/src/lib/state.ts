@@ -49,6 +49,61 @@ export function useFormReset(
   }, [ref]);
 }
 
+/** What `useRangeMessage` takes besides the field: the props its message depends on. */
+export interface RangeMessageOptions {
+  /** The value, when the caller controls it. */
+  value?: string;
+  /** The field's lowest value. */
+  min?: string;
+  /** The field's highest value. */
+  max?: string;
+}
+
+/** What `useRangeMessage` returns. */
+export interface RangeMessage {
+  /** The browser's own message, in the reader's language, or `undefined` while the value is in range. */
+  rangeMessage: string | undefined;
+  /** Reads the field again. Call it when the reader leaves the field and when the form is sent. */
+  checkRange: () => void;
+}
+
+/**
+ * The browser's message for a native field whose value is outside its `min` and `max`, for
+ * a field whose picker still offers those values. It clears when the value or the range
+ * changes from outside, and when the form is reset.
+ */
+export function useRangeMessage(
+  ref: RefObject<HTMLInputElement | null>,
+  { value, min, max }: RangeMessageOptions = {},
+): RangeMessage {
+  const [found, setFound] = useState<
+    RangeMessageOptions & { message: string }
+  >();
+  useFormReset(ref, () => setFound(undefined));
+
+  const checkRange = () => {
+    const field = ref.current;
+    if (!field) return;
+    const { rangeUnderflow, rangeOverflow } = field.validity;
+    const isOutside = field.willValidate && (rangeUnderflow || rangeOverflow);
+    setFound(
+      isOutside
+        ? {
+            message: field.validationMessage,
+            value: value === undefined ? undefined : field.value,
+            min,
+            max,
+          }
+        : undefined,
+    );
+  };
+
+  /* Found for another value or range, so it may no longer be true. */
+  const isStale =
+    found?.value !== value || found?.min !== min || found?.max !== max;
+  return { rangeMessage: isStale ? undefined : found?.message, checkRange };
+}
+
 /* A fresh list with the same items is the same value, so a reset that changes nothing stays quiet. */
 function isSameValue(one: unknown, two: unknown): boolean {
   if (Array.isArray(one) && Array.isArray(two))

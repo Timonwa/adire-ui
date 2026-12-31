@@ -285,7 +285,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset.",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -737,7 +737,7 @@
       "title": "Kbd — Storybook story",
       "description": "Optional: the Kbd story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/kbd"],
+      "registryDependencies": ["@adire-ui/description-list", "@adire-ui/kbd"],
       "files": [
         {
           "path": "src/base/kbd.stories.tsx",
@@ -818,7 +818,11 @@
       "title": "Visually hidden — Storybook story",
       "description": "Optional: the VisuallyHidden story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/visually-hidden"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/link",
+        "@adire-ui/visually-hidden"
+      ],
       "files": [
         {
           "path": "src/base/visually-hidden.stories.tsx",
@@ -947,11 +951,39 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/choice-card",
+        "@adire-ui/fieldset",
         "@adire-ui/scales"
       ],
       "files": [
         {
           "path": "src/base/choice-card.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "figure",
+      "type": "registry:ui",
+      "title": "Figure",
+      "description": "A picture, quotation or code sample with a caption under it, on a native <figure> and <figcaption>.",
+      "files": [
+        {
+          "path": "src/base/figure.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn"]
+    },
+    {
+      "name": "figure-story",
+      "type": "registry:item",
+      "title": "Figure — Storybook story",
+      "description": "Optional: the Figure story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": ["@adire-ui/figure", "@adire-ui/image"],
+      "files": [
+        {
+          "path": "src/base/figure.stories.tsx",
           "type": "registry:file"
         }
       ]
@@ -1030,14 +1062,18 @@
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
-      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD.",
+      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD. A date outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/date-input.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/input"]
+      "registryDependencies": [
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
+      ]
     },
     {
       "name": "date-input-story",
@@ -1061,14 +1097,18 @@
       "name": "time-input",
       "type": "registry:ui",
       "title": "Time input",
-      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm.",
+      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm. A time outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/time-input.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/input"]
+      "registryDependencies": [
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
+      ]
     },
     {
       "name": "time-input-story",
@@ -1126,7 +1166,7 @@
       "title": "Collapsible — Storybook story",
       "description": "Optional: the Collapsible story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/collapsible"],
+      "registryDependencies": ["@adire-ui/collapsible", "@adire-ui/list"],
       "files": [
         {
           "path": "src/base/collapsible.stories.tsx",
@@ -1140,7 +1180,7 @@
       "title": "Skip link — Storybook story",
       "description": "Optional: the SkipLink story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/skip-link"],
+      "registryDependencies": ["@adire-ui/link", "@adire-ui/skip-link"],
       "files": [
         {
           "path": "src/base/skip-link.stories.tsx",
@@ -1279,7 +1319,11 @@
       "title": "Copy button — Storybook story",
       "description": "Optional: the CopyButton story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/copy-button", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/code",
+        "@adire-ui/copy-button",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/copy-button.stories.tsx",
@@ -1306,7 +1350,7 @@
       "title": "Indicator — Storybook story",
       "description": "Optional: the Indicator story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/indicator"],
+      "registryDependencies": ["@adire-ui/icon-button", "@adire-ui/indicator"],
       "files": [
         {
           "path": "src/base/indicator.stories.tsx",
@@ -1360,7 +1404,11 @@
       "title": "Scroll area — Storybook story",
       "description": "Optional: the ScrollArea story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scroll-area"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/list",
+        "@adire-ui/scroll-area"
+      ],
       "files": [
         {
           "path": "src/base/scroll-area.stories.tsx",
@@ -1800,7 +1848,11 @@
       "title": "Carousel — Storybook story",
       "description": "Optional: the Carousel story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/carousel"],
+      "registryDependencies": [
+        "@adire-ui/card",
+        "@adire-ui/carousel",
+        "@adire-ui/link"
+      ],
       "files": [
         {
           "path": "src/composites/carousel.stories.tsx",
@@ -1833,7 +1885,7 @@
       "title": "Splitter — Storybook story",
       "description": "Optional: the Splitter story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/splitter"],
+      "registryDependencies": ["@adire-ui/card", "@adire-ui/splitter"],
       "files": [
         {
           "path": "src/composites/splitter.stories.tsx",
@@ -2315,7 +2367,11 @@
       "title": "Slider — Storybook story",
       "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/scales", "@adire-ui/slider"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/scales",
+        "@adire-ui/slider"
+      ],
       "files": [
         {
           "path": "src/composites/slider.stories.tsx",
@@ -2943,6 +2999,7 @@
       "description": "Optional: the ContextMenu story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/context-menu",
         "@adire-ui/menu",
         "@adire-ui/scales"
@@ -3223,7 +3280,11 @@
       "title": "Button — Storybook story",
       "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/button", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/button.stories.tsx",
@@ -3239,6 +3300,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/avatar",
+        "@adire-ui/button",
         "@adire-ui/image",
         "@adire-ui/scales"
       ],
@@ -3329,7 +3391,12 @@
       "title": "Image — Storybook story",
       "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/image", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/figure",
+        "@adire-ui/image",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/image.stories.tsx",
@@ -3375,7 +3442,11 @@
       "title": "Overlay — Storybook story",
       "description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/overlay"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/card",
+        "@adire-ui/overlay"
+      ],
       "files": [
         {
           "path": "src/base/overlay.stories.tsx",
@@ -3431,7 +3502,7 @@
       "title": "Separator — Storybook story",
       "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/separator"],
+      "registryDependencies": ["@adire-ui/card", "@adire-ui/separator"],
       "files": [
         {
           "path": "src/base/separator.stories.tsx",
@@ -3551,7 +3622,11 @@
       "title": "Accordion — Storybook story",
       "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/accordion", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/accordion",
+        "@adire-ui/list",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/accordion.stories.tsx",
@@ -3804,6 +3879,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/card",
         "@adire-ui/input",
         "@adire-ui/loading-state",
         "@adire-ui/scales",
@@ -3825,6 +3901,8 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/error-state",
+        "@adire-ui/link",
+        "@adire-ui/list",
         "@adire-ui/scales",
         "@adire-ui/state-shared"
       ],
@@ -3892,8 +3970,8 @@
       "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/cn",
         "@adire-ui/empty-state",
+        "@adire-ui/icon-button",
         "@adire-ui/lightbox",
         "@adire-ui/photo-grid",
         "@adire-ui/scales"
@@ -4041,6 +4119,7 @@
       "registryDependencies": [
         "@adire-ui/alert-dialog",
         "@adire-ui/button",
+        "@adire-ui/list",
         "@adire-ui/scales"
       ],
       "files": [
@@ -4058,6 +4137,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/image",
         "@adire-ui/input",
         "@adire-ui/modal",
         "@adire-ui/scales"
@@ -4077,6 +4157,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/description-list",
         "@adire-ui/drawer",
         "@adire-ui/input",
         "@adire-ui/scales",

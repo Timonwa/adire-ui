@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  within,
+  waitFor,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { TimeInput } from "@/ui/base/time-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
@@ -78,7 +85,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** A time chosen at first, inside the hours the market is open. */
+/** Only hours the market is open. Leaving the field with a time outside them shows an error. */
 export const WithARange: Story = {
   args: {
     label: "Pickup time",
@@ -127,17 +134,41 @@ export const ActionsReportTheTime: Story = {
   },
 };
 
-/** A time before `min` fails the browser's own check, and one inside the range passes. */
+/** A time outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away. */
 export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "08:00", max: "18:00" },
   play: async ({ canvasElement }) => {
     const field =
       within(canvasElement).getByLabelText<HTMLInputElement>("Rinse time");
-    fireEvent.change(field, { target: { value: "07:45" } });
-    await expect(field.validity.rangeUnderflow).toBe(true);
-    fireEvent.change(field, { target: { value: "12:00" } });
-    await expect(field.validity.valid).toBe(true);
+    for (const outside of ["07:45", "22:00"]) {
+      field.focus();
+      fireEvent.change(field, { target: { value: outside } });
+      /* Still in the field, so the reader may not be done. */
+      await expect(field).not.toHaveAttribute("aria-invalid");
+      field.blur();
+      await waitFor(() => expect(field).toBeInvalid());
+      await expect(field.validationMessage).not.toBe("");
+      await expect(field).toHaveAccessibleDescription(field.validationMessage);
+      fireEvent.change(field, { target: { value: "12:00" } });
+      await waitFor(() => expect(field).not.toHaveAttribute("aria-invalid"));
+      await expect(field).toHaveAccessibleDescription("");
+    }
+  },
+};
+
+/** The app's own `error` shows in place of the range message. */
+export const FormsPutTheAppsErrorFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { max: "18:00", error: "The market is closed then." },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Rinse time");
+    field.focus();
+    fireEvent.change(field, { target: { value: "22:00" } });
+    field.blur();
+    await expect(field).toHaveAccessibleDescription(
+      "The market is closed then.",
+    );
   },
 };
 

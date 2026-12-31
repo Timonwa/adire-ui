@@ -134,7 +134,7 @@
       ]
     }
   ],
-  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ErrorState } from \"@/ui/composites/error-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport { ErrorState } from \"@/ui/composites/error-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {
       "name": "Default",
@@ -188,13 +188,13 @@
       "name": "WithDetailsAsNodes",
       "kind": "example",
       "description": "Details that aren't plain text have nothing to copy, so there's no Copy button.",
-      "code": "<ErrorState\n  details={\n    <ul>\n      <li>Request 8f21c0</li>\n      <li>Region eu-west-1</li>\n    </ul>\n  }\n/>"
+      "code": "<ErrorState\n  details={\n    <List size=\"xs\">\n      <ListItem>Request 8f21c0</ListItem>\n      <ListItem>Region eu-west-1</ListItem>\n    </List>\n  }\n/>"
     },
     {
       "name": "WithYourOwnContent",
       "kind": "example",
       "description": "Your own content under the words, such as a link to the help page, alongside the details.",
-      "code": "<ErrorState details=\"Request id: 7f3c-indigo\">\n  <a href=\"/help\">Read the help page</a>\n</ErrorState>"
+      "code": "<ErrorState details=\"Request id: 7f3c-indigo\">\n  <Link href=\"/help\" variant=\"underline\">\n    Read the help page\n  </Link>\n</ErrorState>"
     },
     {
       "name": "AnnouncedAssertively",

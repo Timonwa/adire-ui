@@ -1,6 +1,6 @@
 {
-  "stories": 1673,
-  "playTests": 1031,
+  "stories": 1685,
+  "playTests": 1041,
   "pages": {
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",
@@ -20,6 +20,7 @@
     "base/copy-button": "base-forms-copybutton",
     "base/date-input": "base-forms-dateinput",
     "base/description-list": "base-display-descriptionlist",
+    "base/figure": "base-display-figure",
     "base/file-input": "base-forms-fileinput",
     "base/icon-button": "base-forms-iconbutton",
     "base/icon-tile": "base-display-icontile",
