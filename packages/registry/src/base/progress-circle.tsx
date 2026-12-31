@@ -30,8 +30,8 @@ const TONE_CLASSES: Record<
   secondary: { track: "text-secondary-soft", ring: "text-secondary" },
   neutral: { track: "text-neutral-soft", ring: "text-neutral-tone" },
   success: { track: "text-success-soft", ring: "text-success" },
-  /* The yellow can't reach 3:1 on its track, so warning draws with its text color. */
-  warning: { track: "text-warning-soft", ring: "text-warning-text" },
+  /* The yellow can't reach 3:1 on its track, so warning draws in a deeper amber. */
+  warning: { track: "text-warning-soft", ring: "text-warning-fill" },
   danger: { track: "text-danger-soft", ring: "text-danger" },
   info: { track: "text-info-soft", ring: "text-info" },
 };

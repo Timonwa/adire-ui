@@ -24,7 +24,7 @@ const DOT_TONES: Record<TimelineTone, string> = {
   secondary: "in-data-[marker=dot]:bg-secondary",
   neutral: "in-data-[marker=dot]:bg-neutral-tone",
   success: "in-data-[marker=dot]:bg-success",
-  warning: "in-data-[marker=dot]:bg-warning-text",
+  warning: "in-data-[marker=dot]:bg-warning-fill",
   danger: "in-data-[marker=dot]:bg-danger",
   info: "in-data-[marker=dot]:bg-info",
 };

@@ -8,7 +8,7 @@ const meta = {
   component: ProgressBar,
   args: {
     value: 62,
-    label: "Uploading photos",
+    label: "Dyeing the cloths",
   },
   argTypes: {
     locale: {
@@ -153,7 +153,7 @@ export const WithValue: Story = {
   args: { showValue: true },
 };
 
-/** The label shown above the bar, and the value in words: "8 of 12 photos". */
+/** The label shown above the bar, and the value in words: "8 of 12 cloths". */
 export const WithLabelAndValueInWords: Story = {
   args: {
     value: 8,
@@ -161,7 +161,7 @@ export const WithLabelAndValueInWords: Story = {
     showLabel: true,
     showValue: true,
     valueLabel: (_percent: number, value: number, _min: number, max: number) =>
-      `${value} of ${max} photos`,
+      `${value} of ${max} cloths`,
   },
 };
 
@@ -208,7 +208,7 @@ export const NamesReadTheValueInWords: Story = {
   },
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("progressbar", {
-      name: "Uploading photos",
+      name: "Dyeing the cloths",
     });
     await expect(bar).toHaveAttribute("aria-valuemin", "10");
     await expect(bar).toHaveAttribute("aria-valuetext", "50 percent dyed");
@@ -232,7 +232,7 @@ export const NamesReportTheNumbers: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
+    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
     /* Real progress semantics — a screen reader hears the numbers. */
     await expect(bar).toHaveAttribute("aria-valuenow", "62");
     await expect(bar).toHaveAttribute("aria-valuemax", "100");
@@ -245,7 +245,7 @@ export const NamesLeaveOutAnUnknownValue: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
+    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
     await expect(bar).not.toHaveAttribute("aria-valuenow");
   },
 };
@@ -265,7 +265,7 @@ export const StatesValueStaysInRange: Story = {
 
 /**
  * The fill is what tells how far along it is, so it keeps 3:1 against its own track in
- * every tone (1.4.11); warning fills with its text color, since its yellow can't.
+ * every tone (1.4.11); warning fills with a deeper amber, since its yellow can't.
  */
 export const StatesFillStandsOutFromTheTrack: Story = {
   tags: ["behavior", "!autodocs"],

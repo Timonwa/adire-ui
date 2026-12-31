@@ -30,20 +30,20 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the name and the value of determinate progress", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "progressbar, Uploading photos, max value 100, min value 0, current value 62%",
+    "progressbar, Dyeing the cloths, max value 100, min value 0, current value 62%",
   ]);
 });
 
 it("reads no value while the length is unknown", async () => {
   await expect(readStory(<Indeterminate />)).resolves.toEqual([
     /* The range is ARIA's implied default; no current value is read. */
-    "progressbar, Uploading photos, max value 100, min value 0",
+    "progressbar, Dyeing the cloths, max value 100, min value 0",
   ]);
 });
 
 it("reads the shown figure after the bar", async () => {
   await expect(readStory(<WithValue />)).resolves.toEqual([
-    "progressbar, Uploading photos, max value 100, min value 0, current value 62%",
+    "progressbar, Dyeing the cloths, max value 100, min value 0, current value 62%",
     "62%",
   ]);
 });

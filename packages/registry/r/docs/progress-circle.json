@@ -108,7 +108,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A ring that's 62% full.",
-      "code": "<ProgressCircle value={62} label=\"Uploading photos\" />"
+      "code": "<ProgressCircle value={62} label=\"Dyeing the cloths\" />"
     },
     {
       "name": "Tones",
@@ -132,7 +132,7 @@
       "name": "WithValue",
       "kind": "example",
       "description": "The value in the middle, at a size with room for it.",
-      "code": "<ProgressCircle value={62} label=\"Uploading photos\" showValue size=\"xl\" />"
+      "code": "<ProgressCircle value={62} label=\"Dyeing the cloths\" showValue size=\"xl\" />"
     },
     {
       "name": "WithValueInWords",
@@ -144,7 +144,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the ring inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page.",
-      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"ring-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <ProgressCircle\n    value={62}\n    label=\"Uploading photos\"\n    className=\"**:data-[slot=progress-circle-fill]:stroke-[url(#ring-gradient)]\"\n    size=\"xl\"\n  />\n</>"
+      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"ring-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <ProgressCircle\n    value={62}\n    label=\"Dyeing the cloths\"\n    className=\"**:data-[slot=progress-circle-fill]:stroke-[url(#ring-gradient)]\"\n    size=\"xl\"\n  />\n</>"
     },
     {
       "name": "NamesReadTheProgress",

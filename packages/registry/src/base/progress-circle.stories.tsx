@@ -10,7 +10,7 @@ import { SIZES } from "@/lib/utils/scales";
 const meta = {
   title: "Base/Feedback/ProgressCircle",
   component: ProgressCircle,
-  args: { value: 62, label: "Uploading photos" },
+  args: { value: 62, label: "Dyeing the cloths" },
   argTypes: {
     locale: {
       control: "text",
@@ -172,7 +172,7 @@ export const NamesReadTheProgress: Story = {
   args: { value: 140 },
   play: async ({ canvasElement }) => {
     const circle = within(canvasElement).getByRole("progressbar", {
-      name: "Uploading photos",
+      name: "Dyeing the cloths",
     });
     await expect(circle).toHaveAttribute("aria-valuenow", "100");
     await expect(circle).toHaveAttribute("aria-valuemax", "100");

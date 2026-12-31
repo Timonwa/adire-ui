@@ -31,7 +31,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads a progressbar with its name and value", async () => {
   const phrases = await readStory(<Default />);
   expect(phrases[0]).toContain("progressbar");
-  expect(phrases[0]).toContain("Uploading photos");
+  expect(phrases[0]).toContain("Dyeing the cloths");
   expect(phrases[0]).toContain("62%");
 });
 

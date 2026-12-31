@@ -97,6 +97,20 @@
   padding: 0.125em 0.375em;
 }
 
+/* The warning tone as a plain fill or stroke. Its yellow can't reach 3:1 on a light track, and its
+   text color reads as brown; between the two is an amber that passes in every mode. */
+@utility bg-warning-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--warning) 45%,
+    var(--warning-text)
+  );
+}
+
+@utility text-warning-fill {
+  color: color-mix(in oklab, var(--warning) 45%, var(--warning-text));
+}
+
 /* Skeleton loading surface — shimmer over the subtle background. */
 @utility skeleton {
   background: linear-gradient(

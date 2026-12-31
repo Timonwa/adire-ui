@@ -3,13 +3,13 @@ import { expect, within } from "storybook/test";
 import { METER_TONES, Meter } from "@/ui/composites/meter";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
-const gb = (amount: number) => `${amount} GB`;
+const kg = (amount: number) => `${amount} kg`;
 
 const meta = {
   title: "Composites/Display/Meter",
   component: Meter,
   args: {
-    label: "Gallery storage",
+    label: "Indigo used",
     value: 4.2,
     limit: 10,
   },
@@ -44,12 +44,17 @@ const meta = {
     thresholds: {
       control: false,
       description:
-        "The fractions of the limit at which the bar turns amber, then red, or false for one tone",
+        "The fractions of the limit at which the bar goes from green to amber, then red; left out, it keeps its tone",
     },
     tone: {
       control: "inline-radio",
       options: [...METER_TONES],
-      description: "The fill's color below the thresholds",
+      description:
+        "The fill's color, and where it starts when there are thresholds",
+    },
+    thresholdTones: {
+      control: false,
+      description: "Your own tones past each threshold, for amber and red",
     },
     size: {
       control: "select",
@@ -108,17 +113,36 @@ function contrast(one: Element, two: Element) {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
+/* An amount in each part of the range, on both sides of the two thresholds, and one past it. */
+const THRESHOLDS = { warning: 0.8, danger: 0.95 };
+const LEVELS = [
+  { name: "Empty", value: 0 },
+  { name: "Light", value: 2 },
+  { name: "Halfway", value: 5 },
+  { name: "Nearly full", value: 8.4 },
+  { name: "Almost full", value: 9.8 },
+  { name: "Over the limit", value: 11.5 },
+];
+
 /* Every fill a meter can show: each resting tone, then the warning and danger levels. */
 const FILLS = [
   ...METER_TONES.map((tone) => ({ name: tone, tone, value: 4.2 })),
+  { name: "success", tone: undefined, value: 4.2 },
   { name: "warning", tone: "primary" as const, value: 8.4 },
   { name: "danger", tone: "primary" as const, value: 9.8 },
 ];
 
+/* The color of each meter's fill, in the order they're drawn. */
+function fillColors(canvasElement: HTMLElement) {
+  return [...canvasElement.querySelectorAll('[data-slot="meter-fill"]')].map(
+    (fill) => getComputedStyle(fill).backgroundColor,
+  );
+}
+
 /** How much of a limit is used. */
 export const Default: Story = {};
 
-/** Each tone it can start in. It turns amber and then red by itself as the limit gets near. */
+/** Each tone it can take. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
@@ -154,74 +178,73 @@ export const Radii: Story = {
 
 /** The amount in its unit, written by your own function. */
 export const WithAUnit: Story = {
-  args: { formatValue: gb },
+  args: { formatValue: kg },
 };
 
-/** Things counted one by one, such as seats. */
+/** Things counted one by one, such as bags. */
 export const WithCounts: Story = {
   args: {
-    label: "Seats",
+    label: "Bags of indigo used",
     value: 18,
     limit: 20,
     formatValue: (amount: number) => `${amount}`,
-    description: "Add more galleries on a larger plan.",
+    description: "Order more before the next workshop.",
   },
 };
 
 /** `summary` replaces the line of numbers. */
 export const WithYourOwnWords: Story = {
-  args: {
-    label: "Installs",
-    value: 742_000,
-    limit: 1_000_000,
-    /* The meter still reads its numbers through `formatValue`, so they match the summary. */
-    formatValue: (amount: number) =>
-      new Intl.NumberFormat("en-US", { notation: "compact" }).format(amount),
-    summary: "742K of 1M this month",
-  },
+  args: { ...WithAUnit.args, summary: "5.8 kg left" },
 };
 
 /** Numbers written in another locale by the default formatter, such as German's "1.234". */
 export const InAnotherLocale: Story = {
   args: {
     formatValue: undefined,
-    label: "API-Aufrufe",
-    value: 742000,
-    limit: 1000000,
+    label: "Indigo verbraucht",
+    value: 1234,
+    limit: 5000,
     locale: "de-DE",
     amountLabel: (used: string, limit: string) => `${used} von ${limit}`,
   },
 };
 
-/** The parts of a storage quota, each in its own tone, named with its amount under the bar. */
+/** What the indigo went on, each in its own tone, named with its amount under the bar. */
 export const WithSections: Story = {
   args: {
     sections: [
-      { label: "Photos", value: 4.1 },
-      { label: "Patterns", value: 2.3 },
-      { label: "Orders", value: 0.8 },
+      { label: "Wraps", value: 4.1 },
+      { label: "Scarves", value: 2.3 },
+      { label: "Bedding", value: 0.8 },
     ],
   },
 };
 
-/** `thresholds={false}` keeps the tone however full it gets. */
-export const WithoutThresholds: Story = {
-  args: { value: 9.5, thresholds: false },
+/** `thresholds` takes the bar from green to amber, then to red, here at 80% and 95% of the limit. */
+export const WithThresholds: Story = {
+  args: { ...WithAUnit.args, thresholds: THRESHOLDS },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "26rem" }}>
+      {LEVELS.map(({ name, value }) => (
+        <Meter {...args} key={name} label={name} value={value} />
+      ))}
+    </div>
+  ),
+};
+
+/** `tone` and `thresholdTones` replace the green, amber and red, here for a meter where filling up is good news. */
+export const WithThresholdTones: Story = {
+  ...WithThresholds,
+  args: {
+    ...WithThresholds.args,
+    tone: "neutral",
+    thresholdTones: { warning: "primary", danger: "success" },
+  },
 };
 
 /** Nothing used, with the empty bar still there to show the limit. */
 export const Empty: Story = {
   args: { value: 0 },
-};
-
-/** Past 80%, it turns amber. */
-export const NearingTheLimit: Story = {
-  args: { value: 8.4 },
-};
-
-/** Past 95%, it turns red. */
-export const AlmostFull: Story = {
-  args: { value: 9.8, description: "Uploads stop at 10 GB." },
 };
 
 /** Over the limit, it says by how much, since a full bar can't. */
@@ -247,10 +270,10 @@ export const NamesItAsAMeter: Story = {
   args: { ...WithAUnit.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const meter = canvas.getByRole("meter", { name: "Gallery storage" });
+    const meter = canvas.getByRole("meter", { name: "Indigo used" });
     await expect(meter).toHaveAttribute("aria-valuenow", "4.2");
     await expect(meter).toHaveAttribute("aria-valuemax", "10");
-    await expect(meter).toHaveAttribute("aria-valuetext", "4.2 GB of 10 GB");
+    await expect(meter).toHaveAttribute("aria-valuetext", "4.2 kg of 10 kg");
   },
 };
 
@@ -264,14 +287,14 @@ export const NamesItByItsLabel: Story = {
     ...WithAUnit.args,
     label: (
       <>
-        <strong>Gallery</strong> storage
+        <strong>Indigo</strong> used
       </>
     ),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("meter", { name: "Gallery storage" }),
+      canvas.getByRole("meter", { name: "Indigo used" }),
     ).toBeVisible();
   },
 };
@@ -281,8 +304,8 @@ export const NamesEachSection: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     sections: [
-      { label: "Photos", value: 4 },
-      { label: "Patterns", value: 2 },
+      { label: "Wraps", value: 4 },
+      { label: "Scarves", value: 2 },
     ],
   },
   play: async ({ canvasElement }) => {
@@ -293,10 +316,10 @@ export const NamesEachSection: Story = {
     );
     const legend = canvasElement.querySelector('[data-slot="meter-legend"]')!;
     await expect(
-      within(legend as HTMLElement).getByText("Photos"),
+      within(legend as HTMLElement).getByText("Wraps"),
     ).toBeVisible();
     await expect(
-      within(legend as HTMLElement).getByText("Patterns"),
+      within(legend as HTMLElement).getByText("Scarves"),
     ).toBeVisible();
     await expect(
       canvasElement.querySelectorAll('[data-slot="meter-section"]'),
@@ -316,17 +339,17 @@ export const NamesReadYourOwnWords: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     ...WithAUnit.args,
-    label: "Stockage de la galerie",
+    label: "Indigo utilisé",
     value: 11.5,
     amountLabel: (used: string, limit: string) => `${used} sur ${limit}`,
     overLabel: (amount: string) => `Dépassé de ${amount}`,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const meter = canvas.getByRole("meter", { name: "Stockage de la galerie" });
-    await expect(meter).toHaveAttribute("aria-valuetext", "11.5 GB sur 10 GB");
-    await expect(meter).toHaveAccessibleDescription("Dépassé de 1.5 GB");
-    await expect(canvas.getByText("11.5 GB sur 10 GB")).toBeVisible();
+    const meter = canvas.getByRole("meter", { name: "Indigo utilisé" });
+    await expect(meter).toHaveAttribute("aria-valuetext", "11.5 kg sur 10 kg");
+    await expect(meter).toHaveAccessibleDescription("Dépassé de 1.5 kg");
+    await expect(canvas.getByText("11.5 kg sur 10 kg")).toBeVisible();
     await expect(canvas.queryByText(/ of |Over by/)).toBeNull();
   },
 };
@@ -354,7 +377,7 @@ export const StatesNumbersAreAlwaysShown: Story = {
   args: { ...WithAUnit.args },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("4.2 GB of 10 GB")).toBeVisible();
+    await expect(canvas.getByText("4.2 kg of 10 kg")).toBeVisible();
   },
 };
 
@@ -367,22 +390,81 @@ export const StatesOverTheLimitStaysInRange: Story = {
   args: { ...WithAUnit.args, value: 11.5 },
   play: async ({ canvasElement }) => {
     const meter = within(canvasElement).getByRole("meter", {
-      name: "Gallery storage",
+      name: "Indigo used",
     });
     await expect(meter).toHaveAttribute("aria-valuenow", "10");
     await expect(meter).toHaveAttribute("aria-valuemax", "10");
-    await expect(meter).toHaveAttribute("aria-valuetext", "11.5 GB of 10 GB");
-    await expect(meter).toHaveAccessibleDescription("Over by 1.5 GB");
+    await expect(meter).toHaveAttribute("aria-valuetext", "11.5 kg of 10 kg");
+    await expect(meter).toHaveAccessibleDescription("Over by 1.5 kg");
+  },
+};
+
+/** Without `thresholds`, a meter that's nearly full looks the same as one that's nearly empty. */
+export const StatesKeepsItsToneByDefault: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
+      {LEVELS.map(({ name, value }) => (
+        <Meter {...args} key={name} label={name} value={value} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(new Set(fillColors(canvasElement)).size).toBe(1);
+  },
+};
+
+/** With `thresholds`, the fill changes at each one and nowhere else. */
+export const StatesTurnsAtEachThreshold: Story = {
+  ...WithThresholds,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const [empty, light, halfway, nearlyFull, almostFull, over] =
+      fillColors(canvasElement);
+    await expect([light, halfway]).toEqual([empty, empty]);
+    await expect(over).toBe(almostFull);
+    /* Forced colors paints every fill Highlight, so the numbers carry the level there. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(new Set([empty, nearlyFull, almostFull]).size).toBe(3);
+  },
+};
+
+/** Your own tones reach the fill at each level, matched against plain meters in the same tones. */
+export const StatesTakesYourOwnTones: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
+      {[8.4, 9.8].map((value) => (
+        <Meter
+          {...args}
+          key={value}
+          label={`${value} kg`}
+          value={value}
+          thresholds={THRESHOLDS}
+          thresholdTones={{ warning: "neutral", danger: "primary" }}
+        />
+      ))}
+      <Meter {...args} label="neutral" tone="neutral" />
+      <Meter {...args} label="primary" tone="primary" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [warning, danger, neutral, primary] = fillColors(canvasElement);
+    await expect([warning, danger]).toEqual([neutral, primary]);
+    /* Forced colors paints every fill Highlight. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    await expect(warning).not.toBe(danger);
   },
 };
 
 /**
  * The fill is what shows how much is used, so it keeps 3:1 against the track in every
- * tone and level (1.4.11); the warning level fills with its text color, since its
+ * tone and level (1.4.11); the warning level fills with a deeper amber, since its
  * yellow can't.
  */
 export const StatesFillStandsOutFromTheTrack: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { thresholds: THRESHOLDS },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
       {FILLS.map((fill) => (
@@ -441,7 +523,7 @@ export const StatesOverTheLimitSaysByHowMuch: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Over by 1.5 GB")).toBeVisible();
+    await expect(canvas.getByText("Over by 1.5 kg")).toBeVisible();
   },
 };
 

@@ -1,6 +1,6 @@
 {
-  "stories": 1993,
-  "playTests": 1043,
+  "stories": 1995,
+  "playTests": 1046,
   "pages": {
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",

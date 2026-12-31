@@ -744,15 +744,15 @@ export const SURFACE_TONE_CLASSES: Record<
 };
 
 /**
- * The tone as a plain fill, for a dot or a track with no text of its own. Warning fills
- * with its text color: the yellow can't reach 3:1 against a light track or page.
+ * The tone as a plain fill, for a dot or a track with no text of its own. Warning takes
+ * a deeper amber: the yellow can't reach 3:1 against a light track or page.
  */
 export const FILL_TONE_CLASSES: Record<Tone, string> = {
   primary: "bg-accent",
   secondary: "bg-secondary",
   neutral: "bg-neutral-tone",
   success: "bg-success",
-  warning: "bg-warning-text",
+  warning: "bg-warning-fill",
   danger: "bg-danger",
   info: "bg-info",
 };

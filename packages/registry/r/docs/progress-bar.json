@@ -139,7 +139,7 @@
       "name": "Default",
       "kind": "example",
       "description": "Determinate progress, reported as numbers a screen reader can read out.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Dyeing the cloths\" />\n</div>"
     },
     {
       "name": "Tones",
@@ -163,37 +163,37 @@
       "name": "WithValue",
       "kind": "example",
       "description": "The percentage beside the bar, for a wait long enough to want a figure.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" showValue />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Dyeing the cloths\" showValue />\n</div>"
     },
     {
       "name": "WithLabelAndValueInWords",
       "kind": "example",
-      "description": "The label shown above the bar, and the value in words: \"8 of 12 photos\".",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Uploading photos\"\n    max={12}\n    showLabel\n    showValue\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} photos`\n    }\n  />\n</div>"
+      "description": "The label shown above the bar, and the value in words: \"8 of 12 cloths\".",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Dyeing the cloths\"\n    max={12}\n    showLabel\n    showValue\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} cloths`\n    }\n  />\n</div>"
     },
     {
       "name": "Striped",
       "kind": "example",
       "description": "Diagonal stripes on the fill.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Uploading photos\" striped />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Dyeing the cloths\" striped />\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "Upright, filling from the bottom, as in a column of stock levels.",
-      "code": "<div style={{ height: \"10rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    orientation=\"vertical\"\n    showValue\n  />\n</div>"
+      "code": "<div style={{ height: \"10rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Dyeing the cloths\"\n    orientation=\"vertical\"\n    showValue\n  />\n</div>"
     },
     {
       "name": "Indeterminate",
       "kind": "example",
       "description": "No `value`: a bar sweeps the track while the length of the wait is unknown.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar label=\"Uploading photos\" />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar label=\"Dyeing the cloths\" />\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the fill inside it, here for a gradient.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    className=\"max-w-md **:data-[slot=progress-bar-fill]:bg-linear-to-r **:data-[slot=progress-bar-fill]:from-violet-600 **:data-[slot=progress-bar-fill]:to-fuchsia-600\"\n  />\n</div>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Dyeing the cloths\"\n    className=\"max-w-md **:data-[slot=progress-bar-fill]:bg-linear-to-r **:data-[slot=progress-bar-fill]:from-violet-600 **:data-[slot=progress-bar-fill]:to-fuchsia-600\"\n  />\n</div>"
     },
     {
       "name": "NamesReadTheValueInWords",
@@ -223,7 +223,7 @@
     {
       "name": "StatesFillStandsOutFromTheTrack",
       "kind": "behavior",
-      "description": "The fill is what tells how far along it is, so it keeps 3:1 against its own track in every tone (1.4.11); warning fills with its text color, since its yellow can't."
+      "description": "The fill is what tells how far along it is, so it keeps 3:1 against its own track in every tone (1.4.11); warning fills with a deeper amber, since its yellow can't."
     },
     {
       "name": "StatesFillShowsInForcedColors",

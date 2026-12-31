@@ -2798,7 +2798,7 @@
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
-      "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it that turns amber and then red as it fills, or split into named parts with `sections`. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
+      "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it, which can go from green to amber and then red as it fills, or split into named parts with `sections`. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/number",
