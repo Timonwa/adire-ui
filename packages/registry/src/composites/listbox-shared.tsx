@@ -2,7 +2,11 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { getNodeText } from "@/lib/utils/dom";
 import type { SelectOption, SelectOptionGroup, Size } from "@/lib/utils/scales";
-import { OPTION_DISABLED, ROW_ICON } from "@/lib/utils/scales";
+import {
+  INNER_RADIUS_CLASSES,
+  OPTION_DISABLED,
+  ROW_ICON,
+} from "@/lib/utils/scales";
 
 /* The list Select, Combobox and Listbox share: their options, how the keys step through
    them, typeahead, and how one option draws. One copy, so the three never drift. */
@@ -236,7 +240,8 @@ export function ListOption({
       }}
       className={cn(
         /* In px, so the smallest step stays a 24px target at any density (2.5.8). */
-        "flex min-h-[24px] cursor-pointer items-center gap-2 rounded-sm",
+        "flex min-h-[24px] cursor-pointer items-center gap-2",
+        INNER_RADIUS_CLASSES.md,
         OPTION_PADDING[size],
         ROW_ICON,
         /* The tint alone is under 3:1 on the list, and this is the keyboard's only

@@ -9,6 +9,7 @@ import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
 import {
+  INNER_RADIUS_CLASSES,
   PANEL,
   TEXT_CLASSES,
   type Size,
@@ -158,9 +159,10 @@ function NavigationMenuGroup({
                 aria-current={link.href === currentHref ? "page" : undefined}
                 onClick={onClose}
                 className={getRowClasses({
-                  radius: "sm",
-                  className:
+                  className: cn(
                     "flex-col items-start px-3 py-2 aria-[current=page]:font-semibold aria-[current=page]:text-accent-text",
+                    INNER_RADIUS_CLASSES.md,
+                  ),
                 })}
               >
                 <span>{link.label}</span>

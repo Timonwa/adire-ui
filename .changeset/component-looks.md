@@ -36,4 +36,4 @@ The line spacing of a description and error is now the same under every field, a
 
 A toggle that's on looks pushed in, in place of the bar under its label: a `pressed` Button or IconButton keeps its `variant` and takes an inner shadow, and so do ToggleGroup's buttons, in your theme's main color. The `link` variant ignores `pressed`. `getButtonClasses` takes `pressed` too.
 
-Menu's checkbox and radio items show their tick at the end of the row, as Select's options do, and so does ThemeModeToggle's `menu`.
+Menu's checkbox and radio items show their tick at the end of the row, as Select's options do, and so does ThemeModeToggle's `menu`. The items' corners follow the menu's `radius`, so the highlight under the pointer nests inside the panel; ContextMenu, Menubar and ThemeModeToggle do the same. Menubar's `radius` sets the corners of its bar too, not only its menus. The rows in a `md` panel are a little rounder, there and in Select, Combobox, Listbox, CommandMenu and NavigationMenu, and so are SegmentedControl's options.

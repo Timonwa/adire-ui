@@ -331,6 +331,11 @@
       "description": "A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen reader user hears it is there; Enter and a click leave it unrun and the menu open."
     },
     {
+      "name": "StatesItemCornersFollowTheRadius",
+      "kind": "behavior",
+      "description": "The items' corners grow with the panel's, so the highlight under the pointer nests inside it."
+    },
+    {
       "name": "StatesDisabledLinkHasNoAddress",
       "kind": "behavior",
       "description": "A disabled link has no address, so neither a click nor a middle-click opens it."

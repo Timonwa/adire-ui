@@ -68,7 +68,7 @@ const meta = {
     radius: {
       control: "select",
       options: [...MENU_RADII],
-      description: "The menus' corners",
+      description: "The bar's and menus' corners",
     },
   },
   parameters: { layout: "padded" },
@@ -94,7 +94,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** The corners of the menus, from square to round. Open one to see it. */
+/** The corners of the bar and its menus, from square to round. Open one to see its menu. */
 export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -246,6 +246,31 @@ export const FocusReturnsToTheBarAfterAChoice: Story = {
     );
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
     await expect(edit).toHaveFocus();
+  },
+};
+
+/** The bar and the menus' names in it follow `radius`, as the open menu does. */
+export const StatesBarFollowsTheRadius: Story = {
+  ...Radii,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const corner = (element: HTMLElement) =>
+      parseFloat(getComputedStyle(element).borderTopLeftRadius);
+    const corners = MENU_RADII.map((radius) => {
+      const bar = canvas.getByRole("menubar", {
+        name: `Pattern editor, ${radius}`,
+      });
+      const file = within(bar).getByRole("menuitem", { name: "File" });
+      return { bar: corner(bar), file: corner(file) };
+    });
+    await expect(corners[0]).toEqual({ bar: 0, file: 0 });
+    for (const [index, { bar, file }] of corners.entries()) {
+      if (index === 0) continue;
+      await expect(file).toBeLessThan(bar);
+      await expect(bar).toBeGreaterThan(corners[index - 1]?.bar ?? 0);
+      await expect(file).toBeGreaterThan(corners[index - 1]?.file ?? 0);
+    }
   },
 };
 

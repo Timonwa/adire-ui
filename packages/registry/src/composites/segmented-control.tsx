@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import {
+  INNER_RADIUS_CLASSES,
   RADIUS_CLASSES,
   FOCUS_RING_PEER,
   type Radius,
@@ -72,19 +73,6 @@ const SIZES: Record<
     legend: FIELD_LABEL_CLASSES["3xl"],
     pad: "p-1.5",
   },
-};
-
-/* A segment sits one step tighter than its track, so the two curves nest. */
-const SEGMENT_RADII: Record<SegmentedControlRadius, string> = {
-  none: "rounded-none",
-  xs: "rounded-xs",
-  sm: "rounded-xs",
-  md: "rounded-sm",
-  lg: "rounded-md",
-  xl: "rounded-lg",
-  "2xl": "rounded-xl",
-  "3xl": "rounded-2xl",
-  full: "rounded-full",
 };
 
 /** One option in `options`. */
@@ -294,7 +282,7 @@ export function SegmentedControl({
                     !option.disabled &&
                     !readOnly &&
                     "cursor-pointer",
-                  SEGMENT_RADII[radius],
+                  INNER_RADIUS_CLASSES[radius],
                   sizes.segment,
                   sizes.icon,
                 )}

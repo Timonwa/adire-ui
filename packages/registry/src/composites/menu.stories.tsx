@@ -943,6 +943,34 @@ export const StatesDisabledItemTakesFocusButDoesNotRun: Story = {
   },
 };
 
+/** The items' corners grow with the panel's, so the highlight under the pointer nests inside it. */
+export const StatesItemCornersFollowTheRadius: Story = {
+  ...Radii,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const corners: number[] = [];
+    for (const radius of MENU_RADII) {
+      await userEvent.click(canvas.getByRole("button", { name: radius }));
+      const menu = await canvas.findByRole("menu", {
+        name: `Actions at ${radius}`,
+      });
+      const item = within(menu).getByRole("menuitem", { name: "Duplicate" });
+      const corner = parseFloat(getComputedStyle(item).borderTopLeftRadius);
+      if (radius === "none") await expect(corner).toBe(0);
+      else
+        await expect(corner).toBeLessThan(
+          parseFloat(getComputedStyle(menu).borderTopLeftRadius),
+        );
+      corners.push(corner);
+      await userEvent.keyboard("{Escape}");
+    }
+    /* Each step rounder than the one before. */
+    await expect(corners).toEqual([...corners].sort((a, b) => a - b));
+    await expect(new Set(corners).size).toBe(corners.length);
+  },
+};
+
 /** A disabled link has no address, so neither a click nor a middle-click opens it. */
 export const StatesDisabledLinkHasNoAddress: Story = {
   tags: ["behavior", "!autodocs"],

@@ -203,6 +203,20 @@ export const RADIUS_CLASSES: Record<Radius, string> = {
   full: "rounded-full",
 };
 
+/** The corners of something inside a rounded box, such as a menu's row, by the box's `radius`: a little tighter, so the two curves nest. */
+export const INNER_RADIUS_CLASSES: Record<Radius, string> = {
+  none: "rounded-none",
+  xs: "rounded-xs",
+  sm: "rounded-xs",
+  /* Two-thirds of the box: the step below is half of it, which looks square inside. */
+  md: "rounded-[calc(var(--radius-md)*0.67)]",
+  lg: "rounded-md",
+  xl: "rounded-lg",
+  "2xl": "rounded-xl",
+  "3xl": "rounded-2xl",
+  full: "rounded-full",
+};
+
 /** The gap ladder: `none`, then the size ladder. */
 export const GAPS = ["none", ...SIZES] as const;
 /** A step on the gap ladder, from `none` to `3xl`. */

@@ -51,7 +51,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The menus' corners"
+          "description": "The bar's and menus' corners"
         }
       ],
       "passesThrough": [
@@ -76,7 +76,7 @@
     {
       "name": "Radii",
       "kind": "example",
-      "description": "The corners of the menus, from square to round. Open one to see it.",
+      "description": "The corners of the bar and its menus, from square to round. Open one to see its menu.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {MENU_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <Menubar\n        menus={MENUS}\n        radius={radius}\n        label={`Pattern editor, ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
@@ -114,6 +114,11 @@
       "name": "FocusReturnsToTheBarAfterAChoice",
       "kind": "behavior",
       "description": "Choosing an item runs it, closes the menu and returns focus to the bar."
+    },
+    {
+      "name": "StatesBarFollowsTheRadius",
+      "kind": "behavior",
+      "description": "The bar and the menus' names in it follow `radius`, as the open menu does."
     },
     {
       "name": "RightToLeft",

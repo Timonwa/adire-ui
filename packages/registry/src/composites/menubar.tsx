@@ -5,7 +5,11 @@ import type { ComponentProps, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
 import { getArrowKeyIndex } from "@/lib/utils/dom";
-import { TEXT_CLASSES } from "@/lib/utils/scales";
+import {
+  INNER_RADIUS_CLASSES,
+  RADIUS_CLASSES,
+  TEXT_CLASSES,
+} from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import {
   MenuList,
@@ -16,7 +20,7 @@ import {
 
 /** A value of `size`: the bar's and the menus' padding and text, from `xs` to `3xl`. */
 export type MenubarSize = MenuSize;
-/** A value of `radius`: the menus' corners. */
+/** A value of `radius`: the corners of the bar and its menus. */
 export type MenubarRadius = MenuRadius;
 
 /** One menu in the bar: its name in the bar and its items. */
@@ -44,7 +48,7 @@ export interface MenubarProps extends Omit<
   onSelect?: (item: MenuItem) => void;
   /** Sets the bar's and the menus' padding and text together. */
   size?: MenubarSize;
-  /** Rounds the menus' corners. */
+  /** Sets the corners of the bar and its menus together. */
   radius?: MenubarRadius;
 }
 
@@ -135,7 +139,8 @@ export function Menubar({
         /* The bar holding the menus' names. It takes `className`. */
         data-slot="menubar"
         className={cn(
-          "inline-flex items-center gap-0.5 rounded-md border border-border bg-surface p-0.5",
+          "inline-flex items-center gap-0.5 border border-border bg-surface p-0.5",
+          RADIUS_CLASSES[radius],
           TEXT_CLASSES[size],
           className,
         )}
@@ -148,7 +153,6 @@ export function Menubar({
               variant="ghost"
               tone="neutral"
               size={size}
-              radius="sm"
               ref={(node) => {
                 barItems.current[index] = node;
               }}
@@ -176,7 +180,10 @@ export function Menubar({
                   setOpenIndex(index);
                 }
               }}
-              className="aria-expanded:bg-neutral-soft-hover aria-expanded:text-text"
+              className={cn(
+                "aria-expanded:bg-neutral-soft-hover aria-expanded:text-text",
+                INNER_RADIUS_CLASSES[radius],
+              )}
             >
               {menu.label}
             </Button>

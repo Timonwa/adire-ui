@@ -15,6 +15,7 @@ import { useMergedRefs } from "@/lib/utils/refs";
 import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
   FOCUS_RING_INSET,
+  INNER_RADIUS_CLASSES,
   PANEL,
   RADIUS_CLASSES,
   TEXT_CLASSES,
@@ -458,9 +459,9 @@ export function MenuList({
         itemsRef.current[index] = node;
       },
       className: getRowClasses({
-        radius: radius === "none" ? "none" : "sm",
         className: cn(
           "cursor-pointer",
+          INNER_RADIUS_CLASSES[radius],
           sizes.item,
           ROW_ICON,
           FOCUS_RING_INSET,
