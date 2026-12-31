@@ -101,6 +101,7 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 
 ## Write sample text and wrapper markup
 
+- **Build examples from Adire UI's own components**, never plain HTML that one of them covers: `Button`, `Link`, `Input`, `List`, `DescriptionList`, `Image`, `Card`. A base story may import a composite. Plain elements stay for page structure such as headings, for an element standing in for a framework's own, and where the story is about the plain element (`ButtonClassesOnALabel` in `button.stories.tsx`).
 - **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” palette?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
 - **Use African names for people**, from across the continent, such as Adeola Lawal, Gbemi Haruna, Amaka Eze or Dumisani Vilakazi. Never use a famous person's name.
 - **Write labels in sentence case with the noun in the action:** "Delete palette", never "OK".
