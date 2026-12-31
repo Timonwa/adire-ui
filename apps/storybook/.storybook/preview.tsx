@@ -11,7 +11,7 @@ const pass: Pass = isPassName(passName) ? PASSES[passName] : PASSES.light;
 
 /* Mode, direction and style are attributes on <html>, the way an app sets them, so the
    built-in backgrounds addon is disabled: it would fight the token model. The toolbar
-   drives the attributes, and a test pass sets their starting values. Every story
+   drives the mode and direction, and a test pass sets their starting values. Every story
    renders in the default theme, the one index.css imports. */
 const withPage: Decorator = (Story, context) => {
   const root = document.documentElement;
@@ -64,7 +64,10 @@ const preview: Preview = {
       toolbar: {
         title: "Mode",
         icon: "mirror",
-        items: ["light", "dark"],
+        items: [
+          { value: "light", title: "Light" },
+          { value: "dark", title: "Dark" },
+        ],
         dynamicTitle: true,
       },
     },
@@ -80,20 +83,8 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    style: {
-      description:
-        "The default theme's style, or Compact, the smallest density",
-      toolbar: {
-        title: "Style",
-        icon: "component",
-        items: [
-          { value: "default", title: "Default" },
-          { value: "compact", title: "Compact" },
-        ],
-        dynamicTitle: true,
-      },
-    },
   },
+  /* `style` has no button: the Styles page and the theme builder show every style, and the Compact pass and the gallery set it here. */
   initialGlobals: { mode: pass.mode, dir: pass.dir, style: pass.style },
   decorators: [withPage],
   parameters: {
@@ -134,7 +125,7 @@ const preview: Preview = {
             "Navigation",
             "Overlay",
           ],
-          /* Adire UI's own brand assets, last: nothing in it installs into an app. */
+          /* Shown only with ADIRE_UI_BRAND=1: nothing in it installs into an app. */
           "Brand",
           ["AdireUiLogo", "Usage", "Rules"],
         ],

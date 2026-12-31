@@ -1,4 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Code } from "@/ui/base/code";
+import { CopyButton } from "@/ui/base/copy-button";
+import {
+  DescriptionList,
+  DescriptionListItem,
+} from "@/ui/base/description-list";
+import { Link } from "@/ui/base/link";
 import { Page, Section } from "./foundation-shared";
 
 const meta = {
@@ -13,77 +20,130 @@ type Story = StoryObj<typeof meta>;
 
 const DOCS_URL = "https://www.adire-ui.com/docs";
 
-const LINK = "font-medium text-link underline underline-offset-2";
-
-const SECTIONS = [
+const COMMANDS = [
   {
-    name: "Foundations",
-    text: "The tokens every component reads: the styles, colors, type, spacing, depth and motion.",
+    command: "npx adire-ui init",
+    text: "Sets Adire UI up. Run it once, in your app’s folder.",
   },
   {
-    name: "Base",
-    text: "Components that render one element, such as a button or an input.",
-  },
-  {
-    name: "Composites",
-    text: "Components built from base, such as a dialog or a data table.",
-  },
-  {
-    name: "Brand",
-    text: "Adire UI's own logo and how to use it. Nothing here installs into your app.",
+    command: "npx adire-ui add button",
+    text: "Adds a component, with everything it needs.",
   },
 ];
 
+const SIDEBAR = [
+  {
+    term: "Foundations",
+    description:
+      "What every component is styled with: colors, type, spacing, shadows and motion.",
+  },
+  {
+    term: "Base",
+    description: "Single elements, such as a button, an input or a badge.",
+  },
+  {
+    term: "Composites",
+    description:
+      "Components built from base ones, such as a dialog, a menu or a data table.",
+  },
+];
+
+const PANELS = [
+  {
+    term: "Docs",
+    description:
+      "The first page under its name, with every example and every prop.",
+  },
+  {
+    term: "Controls",
+    description:
+      "The panel under an example. Change a prop and watch the component update.",
+  },
+  {
+    term: "Code",
+    description: "In the same panel: the example’s code, ready to copy.",
+  },
+];
+
+/* Named by what each button shows at first, since that's all the toolbar prints. */
 const TOOLBAR = [
-  { name: "Mode", text: "Shows the page in light or dark mode." },
+  { term: "Light", description: "Switches between light and dark mode." },
   {
-    name: "Direction",
-    text: "Lays the page out left to right or right to left.",
-  },
-  {
-    name: "Style",
-    text: "Shows the default theme's style, or Compact, the smallest spacing.",
+    term: "Left to right",
+    description: "Switches to right to left, for languages such as Arabic.",
   },
 ];
 
-/** What Adire UI's Storybook holds, and how to browse it. */
+function Terms({
+  items,
+}: {
+  items: readonly { term: string; description: string }[];
+}) {
+  return (
+    <DescriptionList orientation="horizontal">
+      {items.map(({ term, description }) => (
+        <DescriptionListItem
+          key={term}
+          term={
+            <span className="text-base font-semibold text-heading">{term}</span>
+          }
+        >
+          {description}
+        </DescriptionListItem>
+      ))}
+    </DescriptionList>
+  );
+}
+
+/** What Adire UI is, how to add it to an app and how to find your way around its Storybook. */
 export const Introduction: Story = {
   render: () => (
     <Page>
-      <div className="flex flex-col gap-3">
+      <div className="flex max-w-prose flex-col gap-3">
         <h1 className="text-3xl text-heading">Adire UI</h1>
-        <p className="max-w-prose">
-          Every Adire UI component, with its variations and the tests that check
-          its behavior. You install components into your app as files you own,
-          with Adire UI&apos;s CLI. The{" "}
-          <a href={DOCS_URL} target="_top" className={LINK}>
+        <p>
+          React components for Tailwind CSS v4. Each one is added to your app as
+          a file you own and can edit, and one theme file sets how they all
+          look.
+        </p>
+        <p>
+          Try every component here, then read the{" "}
+          <Link href={DOCS_URL} target="_top" variant="underline">
             Adire UI docs
-          </a>{" "}
-          cover setting it up.
+          </Link>{" "}
+          to use them in your app.
         </p>
       </div>
-      <Section title="What's in the sidebar">
-        <dl className="flex flex-col gap-3">
-          {SECTIONS.map((section) => (
-            <div key={section.name}>
-              <dt className="font-semibold text-heading">{section.name}</dt>
-              <dd className="text-muted">{section.text}</dd>
-            </div>
+      <Section title="Add it to your app">
+        <ul className="flex flex-col gap-4">
+          {COMMANDS.map(({ command, text }) => (
+            <li key={command} className="flex flex-col gap-1">
+              <span className="flex items-center gap-2">
+                <Code>{command}</Code>
+                <CopyButton
+                  value={command}
+                  labels={{ copy: `Copy ${command}` }}
+                />
+              </span>
+              <span>{text}</span>
+            </li>
           ))}
-        </dl>
+        </ul>
       </Section>
-      <Section title="Change how the stories show">
-        <p className="max-w-prose">
-          The toolbar at the top of each story changes every story at once:
+      <Section title="Find a component">
+        <p>The sidebar has three parts:</p>
+        <Terms items={SIDEBAR} />
+      </Section>
+      <Section title="Try it out">
+        <p>Open a component in the sidebar and you’ll find:</p>
+        <Terms items={PANELS} />
+      </Section>
+      <Section title="See it another way">
+        <p>
+          Two buttons above each example change how every example looks. They
+          start as:
         </p>
-        <dl className="flex flex-col gap-3">
-          {TOOLBAR.map((item) => (
-            <div key={item.name}>
-              <dt className="font-semibold text-heading">{item.name}</dt>
-              <dd className="text-muted">{item.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <Terms items={TOOLBAR} />
       </Section>
     </Page>
   ),

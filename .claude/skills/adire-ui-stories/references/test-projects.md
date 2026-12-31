@@ -49,7 +49,7 @@ Before the passes, `apps/storybook/scripts/test-passes.mjs` runs the canary stor
 
 - `pnpm test`, `pnpm test:passes`, `pnpm test:coverage` and `pnpm storybook` regenerate the Storybook style scopes themselves. After a change to CSS, a style or a theme, run `pnpm build` first.
 - Coverage thresholds only rise. Raise them when the suite beats them comfortably; never lower them to pass, and never write a test only to raise the number. CI runs coverage and fails a pull request that drops below them.
-- In Storybook (`pnpm storybook`), the toolbar's Mode, Direction and Style switches show a story in dark, right to left or Compact.
+- In Storybook (`pnpm storybook`), the toolbar's Mode and Direction switches show a story in dark or right to left, and `&globals=style:compact` in its address shows it in Compact.
 
 ## Check by hand
 

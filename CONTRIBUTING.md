@@ -46,7 +46,7 @@ cd apps/storybook
 ADIRE_UI_PASS=rtl pnpm exec vitest run --project storybook ../../packages/registry/src/base/switch.stories.tsx
 ```
 
-The pass names are in `apps/storybook/.storybook/passes.ts`. In Storybook, the toolbar's Mode, Direction and Style switches show a story the same way.
+The pass names are in `apps/storybook/.storybook/passes.ts`. In Storybook, the toolbar's Mode and Direction switches show a story in dark or right to left, and `&globals=style:compact` at the end of its address shows it in Compact.
 
 Every component also needs:
 

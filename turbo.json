@@ -18,7 +18,7 @@
     },
     "build-storybook": {
       "dependsOn": ["^build"],
-      "env": ["VERCEL_ENV"],
+      "env": ["VERCEL_ENV", "ADIRE_UI_BRAND", "ADIRE_UI_FIREBASE"],
       "outputs": ["storybook-static/**"]
     },
     "transit": { "dependsOn": ["^transit"] },

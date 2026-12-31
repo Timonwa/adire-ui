@@ -6,32 +6,61 @@ import { storyCode } from "./story-code.ts";
 const UMAMI_URL = "https://analytics.timonwa.com";
 const UMAMI_WEBSITE_ID = "85cfdc99-8c84-4040-8efd-a8c1175e40b0";
 
+/* `storybook build` sets it; `storybook dev` doesn't. */
+const isBuild = process.env.NODE_ENV === "production";
+const isLive = process.env.VERCEL_ENV === "production";
+
+/* Storybook has no setting for either: it draws a logo as wide as it can, and always shows
+   the filter, which lists only tests and changed stories. */
+const MANAGER_CSS =
+  "<style>.sidebar-header img { width: auto; height: 1.75rem; }</style>";
+const HIDE_FILTER_CSS =
+  '<style>button[aria-label*="tag filter" i] { display: none; }</style>';
+
+// Pageviews only, in the manager (the outer page) so each visit counts once and every
+// story opened shows as its own ?path= page.
+const ANALYTICS = `<script defer src="${UMAMI_URL}/script.js" data-website-id="${UMAMI_WEBSITE_ID}"></script>`;
+
 const config: StorybookConfig = {
-  // Pageviews only, in the manager (the outer page) so each visit counts once
-  // and every story opened shows as its own ?path= page. Live deploy only.
   managerHead: (head) =>
-    process.env.VERCEL_ENV === "production" && UMAMI_WEBSITE_ID
-      ? `${head}<script defer src="${UMAMI_URL}/script.js" data-website-id="${UMAMI_WEBSITE_ID}"></script>`
-      : head,
+    [head, MANAGER_CSS, isBuild && HIDE_FILTER_CSS, isLive && ANALYTICS]
+      .filter(Boolean)
+      .join("\n"),
   framework: "@storybook/react-vite",
   // Stories are colocated beside each component; the sidebar comes from titles.
-  // The brand package's logo stories sit beside its component too. The last entry
-  // documents the library rather than a component: it leans on
-  // Storybook-only scaffolding ([data-style] scoping), so it never ships.
+  // The pages in this folder document the library rather than a component: they lean on
+  // Storybook-only scaffolding ([data-style] scoping), so they never ship.
   stories: [
     // The Firebase twins are a second, unlisted registry: their stories run as tests, and
     // show in Storybook only when asked for (ADIRE_UI_FIREBASE=1 pnpm storybook).
     process.env.VITEST || process.env.ADIRE_UI_FIREBASE
       ? "../../../packages/registry/src/**/*.stories.@(ts|tsx)"
       : "../../../packages/registry/src/**/!(*-firebase).stories.@(ts|tsx)",
-    "../../../packages/brand/src/**/*.stories.@(ts|tsx)",
-    "./*.stories.@(ts|tsx)",
+    // Adire UI's own logo installs into no app, so its stories and pages run as tests, and
+    // show only when asked for (ADIRE_UI_BRAND=1 pnpm storybook).
+    ...(process.env.VITEST || process.env.ADIRE_UI_BRAND
+      ? [
+          "../../../packages/brand/src/**/*.stories.@(ts|tsx)",
+          "./*.stories.@(ts|tsx)",
+        ]
+      : ["./!(brand-*).stories.@(ts|tsx)"]),
     // The canary fails on purpose; only scripts/test-passes.mjs loads it.
     ...(process.env.ADIRE_UI_CANARY ? ["../canary/*.stories.tsx"] : []),
   ],
   // Stories that only test behavior still run, but stay out of the sidebar until
   // the reader picks their tag in its filter.
   tags: { behavior: { defaultFilterSelection: "exclude" } },
+  features: {
+    sidebarOnboardingChecklist: false,
+    menuOnboardingChecklist: false,
+    // The panel lists a test's steps, and the built Storybook shows no tests.
+    interactions: !isBuild,
+  },
+  // The logo and the tab's icon, for manager.ts and the browser.
+  staticDirs: [
+    { from: "../../../packages/brand/svg", to: "/brand" },
+    { from: "../../../packages/brand/svg/icon.svg", to: "/favicon.svg" },
+  ],
   addons: [
     "@storybook/addon-a11y",
     "@storybook/addon-vitest",
