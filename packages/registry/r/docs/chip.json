@@ -140,8 +140,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the chip, here with your brand's color.",
-      "code": "<Chip className=\"border-violet-700 bg-violet-700 px-4 text-white\">Filter</Chip>"
+      "description": "`className` styles the chip, here with a gradient.",
+      "code": "<Chip className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\">\n  Filter\n</Chip>"
     },
     {
       "name": "ActionsKeepItsOwnState",

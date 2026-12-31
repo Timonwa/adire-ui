@@ -233,11 +233,11 @@ export const OverTheLimit: Story = {
   },
 };
 
-/** `className` styles the box around the bar and its text, here with a tinted panel. */
+/** `className` on the component reaches the fill inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-md rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+      "max-w-md **:data-[slot=meter-fill]:bg-linear-to-r **:data-[slot=meter-fill]:from-violet-600 **:data-[slot=meter-fill]:to-fuchsia-600",
   },
 };
 

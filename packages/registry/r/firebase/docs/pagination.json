@@ -122,7 +122,7 @@
       ]
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport {\n  PAGINATION_VARIANTS,\n  Pagination,\n  type CursorDirection,\n  type PaginationProps,\n} from \"@/ui/composites/pagination-firebase\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onNavigate: (direction: CursorDirection) => void }\n>;\n\nconst PALETTES = Array.from(\n  { length: 47 },\n  (_, index) => `Palette ${index + 1}`,\n);\n\nconst PAGE_SIZE = 10;\n\nfunction CursorList() {\n  const [page, setPage] = useState(0);\n  const lastPage = Math.ceil(PALETTES.length / PAGE_SIZE) - 1;\n  const targets: Record<CursorDirection, number> = {\n    first: 0,\n    previous: Math.max(0, page - 1),\n    next: Math.min(lastPage, page + 1),\n    last: lastPage,\n  };\n  const visible = PALETTES.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);\n  return (\n    <div className=\"flex w-96 max-w-full flex-col gap-3\">\n      <ul className=\"grid gap-1 text-sm text-text\">\n        {visible.map((palette) => (\n          <li key={palette}>{palette}</li>\n        ))}\n      </ul>\n      <Pagination\n        variant=\"edges\"\n        hasPreviousPage={page > 0}\n        hasNextPage={page < lastPage}\n        summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PALETTES.length}`}\n        onNavigate={(direction) => setPage(targets[direction])}\n      />\n    </div>\n  );\n}",
+  "setup": "import type { ComponentProps } from \"react\";\nimport {\n  PAGINATION_VARIANTS,\n  Pagination,\n  type CursorDirection,\n  type PaginationProps,\n} from \"@/ui/composites/pagination-firebase\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onNavigate: (direction: CursorDirection) => void }\n>;",
   "stories": [
     {
       "name": "Default",
@@ -185,16 +185,15 @@
       "code": "<Pagination hasPreviousPage hasNextPage onNavigate={() => {}} disabled />"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the cursor and picks the items. Pagination only says which direction was asked for.",
-      "code": "<CursorList />"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole bar, here with a rounded tray.",
-      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  className=\"rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
+      "description": "`className` on the component reaches the page buttons inside it, here for a gradient.",
+      "code": "<Pagination\n  hasPreviousPage\n  hasNextPage\n  onNavigate={() => {}}\n  className=\"**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the cursor and picks the items. Pagination only says which direction was asked for."
     },
     {
       "name": "ActionsJumpToTheEnds",

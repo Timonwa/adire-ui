@@ -12,9 +12,12 @@ import {
   ELEVATION_STEPS,
   FOCUS_RING,
   RADIUS_CLASSES,
+  SURFACE_TONE_CLASSES,
   type Elevation,
   type Radius,
   type Size,
+  FORCED_COLORS_EDGE,
+  HEADING_RESET,
 } from "@/lib/utils/scales";
 
 export { ELEVATION_STEPS };
@@ -39,9 +42,9 @@ export type CardOrientation = (typeof CARD_ORIENTATIONS)[number];
    soft card shows the page through it. */
 const VARIANTS: Record<CardVariant, string> = {
   plain: "text-text",
-  outline: "border border-card-border bg-surface text-text",
-  soft: "card-surface text-text",
-  solid: "bg-accent text-on-accent",
+  outline: SURFACE_TONE_CLASSES.outline.neutral,
+  soft: SURFACE_TONE_CLASSES.soft.neutral,
+  solid: SURFACE_TONE_CLASSES.solid.primary,
   raised: "border border-card-border bg-surface-raised text-text",
 };
 /** A value of `size`: the card's padding, from `xs` to `3xl`. */
@@ -137,7 +140,7 @@ export function Card({
     /* The house panel already carries a shadow, so only add one when asked. */
     elevation !== "none" && ELEVATION_CLASSES[elevation],
     /* forced-colors drops backgrounds; the edge keeps the card a card. */
-    "forced-colors:border forced-colors:border-[CanvasText]",
+    FORCED_COLORS_EDGE,
     className,
   );
 
@@ -267,10 +270,7 @@ export function CardTitle({
       data-slot="card-title"
       /* Inherits size and color so the card's own scale and tone win over the
 			   global heading styles. */
-      className={cn(
-        "[font-size:inherit] font-semibold text-inherit",
-        className,
-      )}
+      className={cn(`${HEADING_RESET} font-semibold`, className)}
       {...props}
     >
       {children}

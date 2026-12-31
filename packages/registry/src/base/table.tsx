@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
+  BORDER_TONE_CLASSES,
   TEXT_DENSE_CLASSES,
   type Size,
   type TableVariant,
@@ -62,7 +63,7 @@ export function Table({
       })}
       className={cn(
         "w-full overflow-x-auto",
-        framed && "rounded-lg border border-border-strong",
+        framed && `rounded-lg ${BORDER_TONE_CLASSES.neutral}`,
         wrapperClassName,
       )}
     >

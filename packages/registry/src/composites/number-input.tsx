@@ -22,7 +22,7 @@ import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the field's height, padding and text size, and the step buttons' with them. */
 export type NumberInputSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type NumberInputVariant = FieldVariant;
 
 /** The step buttons' accessible names. */
@@ -85,7 +85,7 @@ export interface NumberInputBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the step buttons' with them. */
   size?: NumberInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: NumberInputVariant;
   /** Hides the step buttons, for a field changed by typing and the arrow keys alone. */
   hideStepButtons?: boolean;

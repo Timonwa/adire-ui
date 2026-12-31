@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Collapsible } from "@/ui/base/collapsible";
 
 const meta = {
@@ -52,18 +52,28 @@ type Story = StoryObj<typeof meta>;
 /** One section that shows and hides its content, closed at first. */
 export const Default: Story = {};
 
-/** No chevron, for a trigger whose words already say it opens. */
-export const WithoutTheChevron: Story = {
-  args: { trigger: "Show more", hideChevron: true },
-};
-
 /** Open at first, for content most readers want but some will hide. */
 export const OpenAtFirst: Story = {
   args: { defaultOpen: true },
 };
 
+/** No chevron, for a trigger whose words already say it opens. */
+export const WithoutTheChevron: Story = {
+  args: { trigger: "Show more", hideChevron: true },
+};
+
+/** `className` styles the whole panel, and reaches the trigger and the content inside it. */
+export const CustomClasses: Story = {
+  args: {
+    defaultOpen: true,
+    className:
+      "max-w-md overflow-hidden rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 **:data-[slot=collapsible-trigger]:flex **:data-[slot=collapsible-trigger]:justify-between **:data-[slot=collapsible-trigger]:rounded-none **:data-[slot=collapsible-trigger]:px-4 **:data-[slot=collapsible-trigger]:py-3 **:data-[slot=collapsible-trigger]:bg-linear-to-r **:data-[slot=collapsible-trigger]:from-violet-700 **:data-[slot=collapsible-trigger]:to-fuchsia-700 **:data-[slot=collapsible-trigger]:text-white **:data-[slot=collapsible-trigger]:hover:text-white **:data-[slot=collapsible-content]:p-4",
+  },
+};
+
 /** Kept in your state, such as to open it from a link elsewhere on the page. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -82,12 +92,16 @@ export const KeptByTheApp: Story = {
       </div>
     );
   },
-};
-
-/** `className` styles the box around the trigger and its content, here with a tinted panel. */
-export const CustomClasses: Story = {
-  args: {
-    className: "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const details = canvasElement.querySelector("details");
+    await expect(details).not.toHaveAttribute("open");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open the steps" }),
+    );
+    await waitFor(() => expect(details).toHaveAttribute("open"));
+    await userEvent.click(canvas.getByText("Show the dyeing steps"));
+    await waitFor(() => expect(details).not.toHaveAttribute("open"));
   },
 };
 

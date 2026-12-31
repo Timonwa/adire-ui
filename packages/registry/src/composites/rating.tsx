@@ -7,6 +7,7 @@ import {
   FIELD_LABEL_CLASSES,
   FOCUS_RING_PEER,
   type Size,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
@@ -140,7 +141,7 @@ export function Rating({
   const stars = Array.from({ length: max }, (_, index) => index + 1);
   const labelClasses = cn(
     showLabel
-      ? cn("mb-1.5 block font-medium text-text", FIELD_LABEL_CLASSES[size])
+      ? cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])
       : "sr-only",
   );
   const shown = hovered ?? rating;

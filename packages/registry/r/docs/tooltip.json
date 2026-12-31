@@ -150,6 +150,12 @@
       "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Tooltip key={size} size={size} content={size}>\n      <Button variant=\"outline\" tone=\"neutral\" size={size}>\n        {size}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
     },
     {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "`defaultOpen` shows it from the start, such as to point out something new.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
       "name": "Sides",
       "kind": "example",
       "description": "Each side it can show on. With no room there, it shows on the opposite side.",
@@ -186,16 +192,10 @@
       "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Tooltipped\n    </button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Untooltipped\n    </button>\n  </div>\n</div>"
     },
     {
-      "name": "OpenAtFirst",
-      "kind": "example",
-      "description": "`defaultOpen` shows it from the start, such as to point out something new.",
-      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the control, not the tip, here with a tinted circle around it.",
-      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  className=\"rounded-full bg-violet-500/15 p-3\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
+      "description": "`className` styles the box around the control, and from there reaches the tip beside it, here for a gradient.",
+      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  defaultOpen\n  className={\n    \"[&+[data-slot=tooltip-content]]:bg-linear-to-r [&+[data-slot=tooltip-content]]:from-violet-700 [&+[data-slot=tooltip-content]]:to-fuchsia-700 [&+[data-slot=tooltip-content]]:text-white\"\n  }\n>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "NamesReadTheTipAfterTheControl",

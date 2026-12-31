@@ -259,18 +259,6 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        hideClose\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
-      "name": "ConfirmDisabled",
-      "kind": "example",
-      "description": "The confirm button waits for something inside, such as a box to tick. Cancel still works.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        confirmDisabled\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
-    },
-    {
-      "name": "Confirming",
-      "kind": "example",
-      "description": "The confirm button waits while the action runs, and cannot be pressed again.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        busy\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
-    },
-    {
       "name": "StaysOpenWhenPressedOutside",
       "kind": "example",
       "description": "A press outside doesn't close it, so a slip doesn't lose the question. The close button and Escape still do.",
@@ -283,10 +271,22 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Two themes claim the same name\"\n        dismissible={false}\n        description=\"“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.\"\n        confirmLabel=\"Replace it\"\n        cancelLabel=\"Keep both\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
+      "name": "Confirming",
+      "kind": "example",
+      "description": "The confirm button waits while the action runs, and cannot be pressed again.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        busy\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+    },
+    {
+      "name": "ConfirmDisabled",
+      "kind": "example",
+      "description": "The confirm button waits for something inside, such as a box to tick. Cancel still works.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        description=\"Anyone installing from your registry gets it as the default theme.\"\n        confirmLabel=\"Publish palette\"\n        confirmDisabled\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” palette?\"\n        className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
       "name": "NamesItByItsQuestion",

@@ -144,10 +144,12 @@ export const OverMax: Story = {
   args: { count: 140, label: "140 unread messages" },
 };
 
-/** `className` styles the box around the button and its badge, here with a tinted circle. */
+/** `className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full bg-violet-500/15 p-2",
+    count: 3,
+    className:
+      "**:data-[slot=indicator-badge]:rounded-es-none **:data-[slot=indicator-badge]:bg-linear-to-r **:data-[slot=indicator-badge]:from-violet-700 **:data-[slot=indicator-badge]:to-fuchsia-700 **:data-[slot=indicator-badge]:text-white",
   },
 };
 

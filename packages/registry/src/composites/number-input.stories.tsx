@@ -80,7 +80,7 @@ type Story = StoryObj<typeof meta>;
 /** A number, with buttons that step it down and up. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -155,7 +155,8 @@ export const Disabled: Story = {
 export const CustomClasses: Story = {
   args: {
     defaultValue: 4,
-    className: "bg-violet-500/15 text-center text-xl font-bold",
+    className:
+      "bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-center text-xl font-bold",
   },
 };
 

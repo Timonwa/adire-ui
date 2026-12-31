@@ -182,7 +182,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledDemo() {\n  const [plan, setPlan] = useState(\"morning\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <RadioGroup label=\"Workshop session\" value={plan} onValueChange={setPlan}>\n        <Radio value=\"morning\" label=\"Morning\" />\n        <Radio value=\"afternoon\" label=\"Afternoon\" />\n      </RadioGroup>\n      <output>Selected: {plan}</output>\n    </div>\n  );\n}",
+  "setup": "import { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -203,6 +203,12 @@
       "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <RadioGroup key={size} size={size} label={size}>\n      <Radio value=\"a\" label=\"Option\" defaultChecked />\n    </RadioGroup>\n  ))}\n</div>"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` on the group chooses the first answer.",
+      "code": "<RadioGroup label=\"Workshop session\" defaultValue=\"afternoon\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+    },
+    {
       "name": "Horizontal",
       "kind": "example",
       "description": "For two or three short options that read as one line, such as sizes or a billing cycle.",
@@ -219,18 +225,6 @@
       "kind": "example",
       "description": "A second line under an option's label.",
       "code": "<RadioGroup label=\"Workshop session\">\n  <Radio\n    value=\"morning\"\n    label=\"Morning\"\n    description=\"One indigo dip, home by noon.\"\n  />\n  <Radio\n    value=\"afternoon\"\n    label=\"Afternoon\"\n    description=\"Two indigo dips instead of one.\"\n  />\n</RadioGroup>"
-    },
-    {
-      "name": "ChosenAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` on the group chooses the first answer.",
-      "code": "<RadioGroup label=\"Workshop session\" defaultValue=\"afternoon\">\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
-    },
-    {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the answer, with `value` and `onValueChange` on the group.",
-      "code": "<ControlledDemo />"
     },
     {
       "name": "Required",
@@ -259,8 +253,13 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with a colored line down its side.",
-      "code": "<RadioGroup\n  label=\"Workshop session\"\n  className=\"border-s-4 border-violet-500 ps-5\"\n>\n  <Radio value=\"morning\" label=\"Morning\" />\n  <Radio value=\"afternoon\" label=\"Afternoon\" />\n</RadioGroup>"
+      "description": "`className` on a Radio, here for a violet circle and a gradient behind the one that's chosen.",
+      "code": "function Example() {\n  const violetRadio =\n    \"rounded-lg px-3 py-2 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500\";\n  return (\n    <RadioGroup label=\"Workshop session\" defaultValue=\"morning\">\n      <Radio value=\"morning\" label=\"Morning\" className={violetRadio} />\n      <Radio value=\"afternoon\" label=\"Afternoon\" className={violetRadio} />\n    </RadioGroup>\n  );\n}"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the answer, with `value` and `onValueChange` on the group."
     },
     {
       "name": "KeyboardMovesWithinTheGroup",

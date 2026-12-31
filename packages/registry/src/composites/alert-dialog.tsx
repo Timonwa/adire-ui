@@ -14,7 +14,14 @@ import {
   type PanelWidth,
 } from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
-import { TONES, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  TONES,
+  type Size,
+  type Tone,
+  PANEL_HEADER,
+  TITLE_TEXT,
+} from "@/lib/utils/scales";
+import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
 /** A value of `size`: the padding, text, buttons and icon together, from `xs` to `3xl`. */
 export type AlertDialogSize = Size;
@@ -75,26 +82,7 @@ const ICONS: Record<AlertDialogTone, ReactNode> = {
   primary: null,
   secondary: null,
   neutral: null,
-  success: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m9 12 2 2 4-4" />
-    </>
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
-    </>
-  ),
-  warning: (
-    <>
-      <path d="M12 9v4" />
-      <path d="M12 17h.01" />
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-    </>
-  ),
+  ...STATUS_ICON_PATHS,
   danger: (
     <>
       <path d="M3 6h18" />
@@ -206,7 +194,7 @@ export function AlertDialog({
           <div
             /* The row with the icon, the title and the close button. */
             data-slot="alert-dialog-header"
-            className="flex items-start justify-between gap-4"
+            className={PANEL_HEADER}
           >
             <div className="flex min-w-0 items-start gap-3">
               {ICONS[tone] && (
@@ -229,7 +217,7 @@ export function AlertDialog({
                 /* The title. */
                 data-slot="alert-dialog-title"
                 id={titleId}
-                className={cn("font-semibold text-heading", sizes.title)}
+                className={cn(TITLE_TEXT, sizes.title)}
               >
                 {title}
               </Heading>

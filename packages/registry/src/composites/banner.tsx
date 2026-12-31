@@ -10,6 +10,7 @@ import {
   TEXT_DENSE_CLASSES,
   type PassiveVariant,
   type Tone,
+  FIELD_BUTTON_SIZE_FOR,
 } from "@/lib/utils/scales";
 import { Card, type CardAxes } from "@/ui/composites/card";
 import { CloseButton } from "@/ui/base/close-button";
@@ -18,13 +19,13 @@ const SIZES: Record<
   NonNullable<CardAxes["size"]>,
   { icon: string; dismiss: "xs" | "sm" | "md" | "lg" }
 > = {
-  xs: { icon: "size-3.5", dismiss: "xs" },
-  sm: { icon: "size-4", dismiss: "xs" },
-  md: { icon: "size-4", dismiss: "sm" },
-  lg: { icon: "size-5", dismiss: "sm" },
-  xl: { icon: "size-5", dismiss: "md" },
-  "2xl": { icon: "size-6", dismiss: "md" },
-  "3xl": { icon: "size-7", dismiss: "lg" },
+  xs: { icon: "size-3.5", dismiss: FIELD_BUTTON_SIZE_FOR.xs },
+  sm: { icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.sm },
+  md: { icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.md },
+  lg: { icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.lg },
+  xl: { icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.xl },
+  "2xl": { icon: "size-6", dismiss: FIELD_BUTTON_SIZE_FOR["2xl"] },
+  "3xl": { icon: "size-7", dismiss: FIELD_BUTTON_SIZE_FOR["3xl"] },
 };
 
 /** A value of `variant`: how the bar is painted, `solid`, `soft` or `outline`. */

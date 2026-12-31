@@ -178,8 +178,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the spinner, here with your brand's color.",
-      "code": "<Spinner className=\"size-16 text-fuchsia-600\" size=\"xl\" />"
+      "description": "`className` styles the spinner, here with a ring that fades from one color to the next.",
+      "code": "<Spinner\n  size=\"xl\"\n  className=\"rounded-full bg-conic from-transparent via-violet-500 to-fuchsia-600 mask-[radial-gradient(closest-side,transparent_70%,black_72%)] text-transparent\"\n/>"
     },
     {
       "name": "NamesNothingWithoutALabel",

@@ -191,7 +191,7 @@
       ]
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({\n  variant,\n  size,\n  radius,\n  headingLevel,\n});",
+  "setup": "import type { ComponentProps } from \"react\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({\n  variant,\n  size,\n  radius,\n  headingLevel,\n});",
   "stories": [
     {
       "name": "Default",
@@ -218,6 +218,12 @@
       "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={radius}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
     },
     {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "One panel open on arrival, for the answer most readers came for.",
+      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 }))}\n/>"
+    },
+    {
       "name": "WithYourOwnMarkup",
       "kind": "example",
       "description": "Panels put together by hand, for one that holds more than text.",
@@ -230,10 +236,10 @@
       "code": "<Accordion\n  items={ITEMS}\n  chevron={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M12 5v14M5 12h14\" />\n    </svg>\n  }\n/>"
     },
     {
-      "name": "OpenAtFirst",
+      "name": "Exclusive",
       "kind": "example",
-      "description": "One panel open on arrival, for the answer most readers came for.",
-      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 }))}\n/>"
+      "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
+      "code": "<Accordion items={ITEMS} exclusive />"
     },
     {
       "name": "WithADisabledPanel",
@@ -242,27 +248,20 @@
       "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, disabled: index === 1 }))}\n/>"
     },
     {
-      "name": "Exclusive",
-      "kind": "example",
-      "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
-      "code": "<Accordion items={ITEMS} exclusive />"
-    },
-    {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps one panel open or closed, with `open` and `onOpenChange`.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  const [open, setOpen] = useState(false);\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <button type=\"button\" onClick={() => setOpen(!open)}>\n        {open ? \"Hide the washing notes\" : \"Show the washing notes\"}\n      </button>\n      <AccordionItem\n        {...axes(args)}\n        title=\"How do I wash it?\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        Wash it by hand in cold water.\n      </AccordionItem>\n    </div>\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around every panel, here with your brand's color. An AccordionItem takes its own.",
-      "code": "<Accordion\n  items={ITEMS}\n  className=\"max-w-lg [--accent-soft:var(--color-violet-200)] [--accent-text:var(--color-violet-800)] dark:[--accent-soft:var(--color-violet-900)] dark:[--accent-text:var(--color-violet-200)]\"\n/>"
+      "description": "`className` on the component reaches every panel inside it, here for a gradient title over a matching tint. An AccordionItem takes its own.",
+      "code": "<Accordion\n  items={ITEMS}\n  className=\"max-w-lg **:data-[slot=accordion-item]:bg-linear-to-r **:data-[slot=accordion-item]:from-violet-500/20 **:data-[slot=accordion-item]:to-fuchsia-500/20 **:data-[slot=accordion-trigger]:bg-linear-to-r **:data-[slot=accordion-trigger]:from-violet-700 **:data-[slot=accordion-trigger]:to-fuchsia-700 **:data-[slot=accordion-trigger]:text-white **:data-[slot=accordion-trigger]:hover:text-white\"\n/>"
     },
     {
       "name": "NamesEachPanelWithAHeading",
       "kind": "behavior",
       "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps one panel open or closed, with `open` and `onOpenChange`."
     },
     {
       "name": "ActionsReportOpening",

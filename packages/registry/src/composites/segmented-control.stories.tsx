@@ -175,6 +175,18 @@ export const Radii: Story = {
   ),
 };
 
+/** `defaultValue` chooses the first answer. */
+export const Preselected: Story = {
+  args: { defaultValue: "popular" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
+  },
+};
+
 /** An icon beside each word. */
 export const WithIcons: Story = {
   args: {
@@ -248,20 +260,42 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/** `defaultValue` chooses the first answer. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "popular" },
+/** The choice shown but locked, such as on a page the reader can't edit. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+};
+
+/** One option unavailable while the rest stay pickable. */
+export const WithADisabledOption: Story = {
+  args: {
+    options: [
+      { value: "newest", label: "Newest" },
+      { value: "popular", label: "Popular", disabled: true },
+      { value: "price", label: "Price" },
+    ],
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
+  },
+};
+
+/** The whole control is locked, with the current choice still readable. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+/** `className` styles the group, here with a fully round track. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-linear-to-r *:data-[slot=segmented-control-track]:from-violet-500/30 *:data-[slot=segmented-control-track]:to-fuchsia-500/30 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
   },
 };
 
 /** The app keeps the choice, with `value` and `onValueChange`. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { onValueChange: fn() },
   render: function Render(args) {
     const [value, setValue] = useState("popular");
@@ -281,39 +315,6 @@ export const KeptByTheApp: Story = {
     await userEvent.click(canvas.getByText("Price"));
     await expect(args.onValueChange).toHaveBeenCalledWith("price");
     await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-  },
-};
-
-/** One option unavailable while the rest stay pickable. */
-export const WithADisabledOption: Story = {
-  args: {
-    options: [
-      { value: "newest", label: "Newest" },
-      { value: "popular", label: "Popular", disabled: true },
-      { value: "price", label: "Price" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
-  },
-};
-
-/** The choice shown but locked, such as on a page the reader can't edit. */
-export const ReadOnly: Story = {
-  args: { readOnly: true },
-};
-
-/** The whole control is locked, with the current choice still readable. */
-export const Disabled: Story = {
-  args: { disabled: true },
-};
-
-/** `className` styles the group, here with a fully round track. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-violet-500/25 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
   },
 };
 

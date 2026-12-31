@@ -157,10 +157,11 @@ export const Open: Story = {
   args: { open: true },
 };
 
-/** `className` styles the panel, here with your brand's tint and rounder corners. Open it to see. */
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950",
   },
 };
 

@@ -116,10 +116,6 @@ const meta = {
       description:
         "Where a full-width button puts its content: `between` pushes `start` and `end` to the edges",
     },
-    compact: {
-      control: "boolean",
-      description: "Less height and padding at the same text size",
-    },
     loadingText: {
       control: "text",
       description: "The label while `loading`, in place of `children`",
@@ -258,19 +254,6 @@ export const WithIcons: Story = {
   ),
 };
 
-/** Compact at every size: the same text in less height, for a dense toolbar or table row. */
-export const Compact: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <Button {...args} key={size} size={size} compact>
-          {`Compact ${size}`}
-        </Button>
-      ))}
-    </div>
-  ),
-};
-
 /** Stretches to the container's width, for a form's main action or a narrow column on a phone. */
 export const FullWidth: Story = {
   args: { fullWidth: true },
@@ -288,6 +271,40 @@ export const JustifyBetween: Story = {
     end: <ChevronIcon />,
   },
   parameters: { layout: "padded" },
+};
+
+/**
+ * With href it renders an anchor, which brings Enter, the context menu and
+ * open-in-new-tab with it.
+ */
+export const AsLink: Story = {
+  args: { href: "https://example.com", children: "Visit site" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Visit site" });
+    await expect(link).toHaveAttribute("href", "https://example.com");
+  },
+};
+
+/**
+ * `linkAs="a"` swaps the router's link for a plain anchor on this one button, so the
+ * browser downloads the file instead of the router treating it as a page.
+ */
+export const DownloadLink: Story = {
+  args: {
+    href: "/patterns.pdf",
+    linkAs: "a",
+    download: true,
+    variant: "soft",
+    start: <DownloadIcon />,
+    children: "Download the patterns",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Download the patterns" });
+    await expect(link).toHaveAttribute("download");
+    await expect(link).toHaveAttribute("href", "/patterns.pdf");
+  },
 };
 
 /** Announced as busy and inert to clicks while it works, without dropping focus. */
@@ -320,6 +337,32 @@ export const CenteredSpinner: Story = {
   args: { loading: true, loadingPlacement: "center" },
 };
 
+/** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
+export const Pressed: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed
+      >
+        Bold
+      </Button>
+      <Button
+        size={args.size}
+        radius={args.radius}
+        variant="ghost"
+        tone="neutral"
+        pressed={false}
+      >
+        Italic
+      </Button>
+    </div>
+  ),
+};
+
 /**
  * Unavailable and skipped by Tab, while staying in the accessibility tree so it is
  * still reported.
@@ -348,32 +391,6 @@ export const FocusableWhileDisabled: Story = {
     await userEvent.click(button);
     await expect(args.onClick).not.toHaveBeenCalled();
   },
-};
-
-/** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
-export const Pressed: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem" }}>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed
-      >
-        Bold
-      </Button>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed={false}
-      >
-        Italic
-      </Button>
-    </div>
-  ),
 };
 
 /**
@@ -411,40 +428,6 @@ export const SubmitsAForm: Story = {
     const before = saves;
     await userEvent.click(button);
     await waitFor(() => expect(saves).toBe(before + 1));
-  },
-};
-
-/**
- * With href it renders an anchor, which brings Enter, the context menu and
- * open-in-new-tab with it.
- */
-export const AsLink: Story = {
-  args: { href: "https://example.com", children: "Visit site" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Visit site" });
-    await expect(link).toHaveAttribute("href", "https://example.com");
-  },
-};
-
-/**
- * `linkAs="a"` swaps the router's link for a plain anchor on this one button, so the
- * browser downloads the file instead of the router treating it as a page.
- */
-export const DownloadLink: Story = {
-  args: {
-    href: "/patterns.pdf",
-    linkAs: "a",
-    download: true,
-    variant: "soft",
-    start: <DownloadIcon />,
-    children: "Download the patterns",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Download the patterns" });
-    await expect(link).toHaveAttribute("download");
-    await expect(link).toHaveAttribute("href", "/patterns.pdf");
   },
 };
 

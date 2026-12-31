@@ -14,17 +14,21 @@ import { Field } from "@/ui/composites/field";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
+  FIELD_BUTTON_ROOM_CLASSES,
   FIELD_BUTTON_SIZE_FOR,
   FIELD_HEIGHT_CLASSES,
   FIELD_TEXT_CLASSES,
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_END_ICON,
+  FIELD_INVALID,
+  FIELD_SLOT,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type SearchInputSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type SearchInputVariant = FieldVariant;
 
 /* Lucide `search` and `x`. */
@@ -68,7 +72,7 @@ export interface SearchInputBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the field's height, padding and text size, and the clear button's size with them. */
   size?: SearchInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: SearchInputVariant;
   /**
    * Marks results as on their way: the input sets `aria-busy` and a spinner shows at the
@@ -164,7 +168,7 @@ function SearchControl({
         /* The magnifier icon inside the field at its start. */
         data-slot="search-input-icon"
         className={cn(
-          "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
+          `${FIELD_SLOT} start-3`,
           variant === "soft" ? "text-muted" : "text-subtle",
         )}
       >
@@ -196,20 +200,22 @@ function SearchControl({
         }}
         aria-busy={loading || undefined}
         className={cn(
-          "w-full ps-9",
+          "w-full",
           FIELD_HEIGHT_CLASSES[size],
           FIELD_TEXT_CLASSES[size],
-          (showClear || loading) && "pe-10",
+          /* After the size's own padding, which would win over it. */
+          "ps-9",
+          (showClear || loading) && FIELD_BUTTON_ROOM_CLASSES[size],
           /* One clear control, ours — the browser's cancel button would be a second. */
           "[&::-webkit-search-cancel-button]:hidden",
           FIELD_VARIANT_CLASSES[variant],
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_INVALID,
           className,
         )}
         {...props}
       />
       {loading && !showClear && (
-        <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+        <Spinner className={`${FIELD_END_ICON} size-[1em]`} />
       )}
       {showClear && (
         /* While loading the button stays and shows the spinner, so a focused clear

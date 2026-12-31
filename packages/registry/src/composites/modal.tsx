@@ -15,7 +15,12 @@ import {
   type PanelWidth,
 } from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_INSET,
+  type Size,
+  PANEL_HEADER,
+  TITLE_TEXT,
+} from "@/lib/utils/scales";
 
 /* The panel's own vocabularies, re-exported under this component's name so a consumer
    narrowing a prop has one place to look. They are the shared ones, not copies. */
@@ -55,8 +60,8 @@ export interface ModalBaseProps extends PanelAxes {
   /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
   busyLabel?: string;
   /**
-   * A row pinned above the body, with the close button beside it. With `header` or
-   * `footer`, the body scrolls on its own between them.
+   * A row pinned above the body, with the close button beside it. The body scrolls on its
+   * own under it. Without a header or `title`, the row holds only the close button.
    */
   header?: ReactNode;
   /** A row pinned below the body, for the actions. It's dimmed and blocked while `busy`. */
@@ -77,7 +82,7 @@ export interface ModalBaseProps extends PanelAxes {
 export type ModalProps = ModalBaseProps &
   (
     | {
-        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. Required unless you pass `labelledBy` or `title`. */
+        /** The modal's accessible name. It also names the scrolling body. Required unless you pass `labelledBy` or `title`. */
         label: string;
         /** The id of a heading inside the modal that names it, used instead of `label` when set. */
         labelledBy?: string;
@@ -85,7 +90,7 @@ export type ModalProps = ModalBaseProps &
         title?: ReactNode;
       }
     | {
-        /** The modal's accessible name. With `header` or `footer`, it also names the scrolling body. */
+        /** The modal's accessible name. It also names the scrolling body. */
         label?: string;
         /** The id of a heading inside the modal that names it, so the name and the heading can't differ. Required unless you pass `label` or `title`. */
         labelledBy: string;
@@ -141,7 +146,7 @@ export function Modal({
         id={titleId}
         /* The title, a heading at `headingLevel`. */
         data-slot="modal-title"
-        className="font-semibold text-heading text-lg"
+        className={`${TITLE_TEXT} text-lg`}
       >
         {title}
       </Heading>
@@ -155,7 +160,10 @@ export function Modal({
     inert: Boolean(panel.busy),
   });
 
-  if (header !== undefined || footer !== undefined) {
+  const hasHeader = header !== undefined;
+  const hasClose = rest.dismissible !== false && !rest.hideClose;
+
+  if (hasHeader || footer !== undefined || hasClose) {
     const pad = padded ? PANEL_SIZE[panel.size ?? "md"].pad : undefined;
     return (
       <ModalPanel
@@ -175,13 +183,18 @@ export function Modal({
       >
         {(close) => (
           <>
-            {header !== undefined && (
+            {(hasHeader || close) && (
               <div
-                /* The row pinned above the body, with `header` and the close button. */
+                /* The row pinned above the body, with `header` and the close button, so neither covers the other or the content. */
                 data-slot="modal-header"
                 className={cn(
-                  "flex shrink-0 items-start justify-between gap-4 border-b border-border",
-                  pad,
+                  `${PANEL_HEADER} shrink-0`,
+                  /* Without padding a header sets its own, but the title and the button alone have none. */
+                  pad ??
+                    (hasTitle
+                      ? PANEL_SIZE[panel.size ?? "md"].pad
+                      : !hasHeader && "p-2"),
+                  hasHeader ? "border-b border-border" : "pb-2",
                 )}
               >
                 <div className="min-w-0 flex-1">{header}</div>
@@ -202,15 +215,9 @@ export function Modal({
                 "min-h-0 flex-1 overflow-y-auto",
                 FOCUS_RING_INSET,
                 pad,
+                pad && !hasHeader && close && "pt-0",
               )}
             >
-              {close && header === undefined && (
-                <div className="sticky top-0 z-10 h-0 self-stretch">
-                  <span className="absolute end-0 top-0 bg-surface-raised">
-                    {close}
-                  </span>
-                </div>
-              )}
               <BusyWrap
                 /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
                 data-slot="modal-busy"
@@ -259,29 +266,14 @@ export function Modal({
       }}
       padding={padded ? undefined : "p-0"}
     >
-      {(close) => (
-        <>
-          {close && (
-            <div className="sticky top-0 z-10 h-0 self-stretch">
-              <span className="absolute end-0 top-0 bg-surface-raised">
-                {close}
-              </span>
-            </div>
-          )}
-          {/* Dimmed, inert and announced while work runs. The close button stays
-					    outside it, disabled rather than removed from the tree — inert would
-					    take it out of the accessibility tree instead of marking it
-					    unavailable. */}
-          <BusyWrap
-            /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
-            data-slot="modal-busy"
-            busy={panel.busy}
-            busyLabel={busyLabel}
-          >
-            {children}
-          </BusyWrap>
-        </>
-      )}
+      <BusyWrap
+        /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+        data-slot="modal-busy"
+        busy={panel.busy}
+        busyLabel={busyLabel}
+      >
+        {children}
+      </BusyWrap>
     </ModalPanel>
   );
 }

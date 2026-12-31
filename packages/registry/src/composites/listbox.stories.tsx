@@ -105,7 +105,7 @@ type Story = StoryObj<typeof meta>;
 /** A list of markets shown in place, where the reader chooses one. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -132,14 +132,19 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` chooses the first answer. */
+export const Preselected: Story = {
+  args: { defaultValue: "itoku" },
+};
+
+/** Several markets chosen at once. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["oje", "bodija"] },
+};
+
 /** Options under group headings. */
 export const WithGroups: Story = {
   args: { options: GROUPED },
-};
-
-/** `defaultValue` chooses the first answer. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "itoku" },
 };
 
 /** A hint and an error under the list. */
@@ -155,16 +160,11 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "oje" },
 };
 
-/** Several markets chosen at once. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["oje", "bodija"] },
-};
-
-/** `className` styles the list, here with a tint and rounder corners, short enough to scroll. */
+/** `className` styles the list, here with a gradient and rounder corners, short enough to scroll. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-h-40 rounded-3xl border-violet-500 bg-violet-500/10 dark:bg-violet-500/20",
+      "max-h-40 rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
   },
 };
 

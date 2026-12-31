@@ -88,8 +88,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and rounder corners.",
-      "code": "<Demo\n  steps={STEPS}\n  open\n  onOpenChange={() => {}}\n  className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n/>"
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners.",
+      "code": "<Demo\n  steps={STEPS}\n  open\n  onOpenChange={() => {}}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n/>"
     },
     {
       "name": "ActionsMoveThroughTheStepsAndFinish",

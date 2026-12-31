@@ -191,10 +191,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here with a colored line down its side. */
+/** `className` on the component reaches the legend inside it, here for large gradient text. */
 export const CustomClasses: Story = {
   args: {
-    className: "max-w-sm border-s-4 border-violet-500 ps-5",
+    className:
+      "max-w-sm **:data-[slot=fieldset-legend]:text-2xl **:data-[slot=fieldset-legend]:bg-linear-to-r **:data-[slot=fieldset-legend]:from-violet-700 **:data-[slot=fieldset-legend]:to-fuchsia-700 **:data-[slot=fieldset-legend]:text-gradient dark:**:data-[slot=fieldset-legend]:from-violet-300 dark:**:data-[slot=fieldset-legend]:to-fuchsia-300",
   },
 };
 

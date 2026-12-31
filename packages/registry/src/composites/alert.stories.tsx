@@ -151,9 +151,7 @@ export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {ALERT_VARIANTS.map((variant) => (
-        <Alert {...args} key={variant} variant={variant}>
-          {variant}
-        </Alert>
+        <Alert {...args} key={variant} variant={variant} title={variant} />
       ))}
     </div>
   ),
@@ -167,9 +165,7 @@ export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       {TONES.map((tone) => (
-        <Alert {...args} key={tone} tone={tone}>
-          {tone}
-        </Alert>
+        <Alert {...args} key={tone} tone={tone} title={tone} />
       ))}
     </div>
   ),
@@ -180,9 +176,13 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <Alert {...args} key={size} size={size} onOpenChange={fn()}>
-          {size}
-        </Alert>
+        <Alert
+          {...args}
+          key={size}
+          size={size}
+          title={size}
+          onOpenChange={fn()}
+        />
       ))}
     </div>
   ),
@@ -193,9 +193,7 @@ export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {RADIUS_STEPS.map((radius) => (
-        <Alert {...args} key={radius} radius={radius}>
-          {radius}
-        </Alert>
+        <Alert {...args} key={radius} radius={radius} title={radius} />
       ))}
     </div>
   ),
@@ -314,7 +312,7 @@ export const Dismissible: Story = {
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-violet-500/15",
+      "max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-800 dark:text-violet-200",
   },
 };
 

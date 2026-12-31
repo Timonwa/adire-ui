@@ -107,7 +107,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  STEPPER_TONES,\n  Stepper,\n  type StepperStep,\n} from \"@/ui/composites/stepper\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst STEPS: StepperStep[] = [\n  { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n  { id: \"cloth\", label: \"Cloth\", description: \"Choose the length\" },\n  { id: \"delivery\", label: \"Delivery\", description: \"Where it goes\" },\n  { id: \"placed\", label: \"Placed\" },\n];",
+  "setup": "import {\n  STEPPER_TONES,\n  Stepper,\n  type StepperStep,\n} from \"@/ui/composites/stepper\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst STEPS: StepperStep[] = [\n  { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n  { id: \"cloth\", label: \"Cloth\", description: \"Choose the length\" },\n  { id: \"delivery\", label: \"Delivery\", description: \"Where it goes\" },\n  { id: \"placed\", label: \"Placed\" },\n];",
   "stories": [
     {
       "name": "Default",
@@ -146,6 +146,18 @@
       "code": "<Stepper\n  steps={STEPS}\n  current={2}\n  href={(step: StepperStep) => `#/order/${step.id}`}\n/>"
     },
     {
+      "name": "FinishedStepsAsButtons",
+      "kind": "example",
+      "description": "With `onStepChange`, each finished step is a button that goes back to it.",
+      "code": "<Stepper steps={STEPS} current={2} onStepChange={() => {}} />"
+    },
+    {
+      "name": "StepsAheadReachable",
+      "kind": "example",
+      "description": "`allowAhead` lets the reader jump ahead as well, for a flow that checks nothing along the way.",
+      "code": "<Stepper steps={STEPS} current={1} onStepChange={() => {}} allowAhead />"
+    },
+    {
       "name": "FirstStep",
       "kind": "example",
       "description": "At the start, with nothing behind to go back to.",
@@ -164,33 +176,20 @@
       "code": "<Stepper\n  steps={[\n    { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n    {\n      id: \"cloth\",\n      label: \"Cloth\",\n      description: \"Choose the length\",\n      status: \"error\",\n    },\n    {\n      id: \"note\",\n      label: \"Note\",\n      description: \"A note for the dyer\",\n      status: \"optional\",\n    },\n    { id: \"placed\", label: \"Placed\" },\n  ]}\n  current={2}\n/>"
     },
     {
-      "name": "FinishedStepsAsButtons",
-      "kind": "example",
-      "description": "With `onStepChange`, each finished step is a button that goes back to it.",
-      "code": "<Stepper steps={STEPS} current={2} onStepChange={() => {}} />"
-    },
-    {
-      "name": "StepsAheadReachable",
-      "kind": "example",
-      "description": "`allowAhead` lets the reader jump ahead as well, for a flow that checks nothing along the way.",
-      "code": "<Stepper steps={STEPS} current={1} onStepChange={() => {}} allowAhead />"
-    },
-    {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the step, here with its own Back and Continue buttons.",
-      "code": "function Example() {\n  const [current, setCurrent] = useState(0);\n  return (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      <Stepper steps={STEPS} current={current} />\n      <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n        <Button\n          variant=\"outline\"\n          disabled={current === 0}\n          onClick={() => setCurrent(current - 1)}\n        >\n          Back\n        </Button>\n        <Button\n          disabled={current === STEPS.length}\n          onClick={() => setCurrent(current + 1)}\n        >\n          Continue\n        </Button>\n      </div>\n    </div>\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the steps, here with a tinted panel.",
-      "code": "<Stepper\n  steps={STEPS}\n  current={1}\n  className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n/>"
+      "description": "`className` on the component reaches the finished steps inside it, here for a gradient.",
+      "code": "<Stepper\n  steps={STEPS}\n  current={1}\n  className={\n    \"[&_[data-slot=stepper-indicator]:has(svg)]:bg-linear-to-r [&_[data-slot=stepper-indicator]:has(svg)]:from-violet-700 [&_[data-slot=stepper-indicator]:has(svg)]:to-fuchsia-700 [&_[data-slot=stepper-indicator]:has(svg)]:text-white [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n  }\n/>"
     },
     {
       "name": "NamesEachStepsState",
       "kind": "behavior",
       "description": "No state rides on color alone: a finished step says \"completed\" in words, since no ARIA state means done, and the current step carries `aria-current=\"step\"`, which a screen reader announces in its own language."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the step, here with its own Back and Continue buttons."
     },
     {
       "name": "KeyboardGoesBack",

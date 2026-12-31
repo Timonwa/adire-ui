@@ -839,7 +839,8 @@
       "title": "Mark",
       "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's main color and the system's highlight color in forced colors mode.",
       "registryDependencies": [
-        "@adire-ui/cn"
+        "@adire-ui/cn",
+        "@adire-ui/scales"
       ],
       "files": [
         {
@@ -1000,6 +1001,7 @@
       "registryDependencies": [
         "@adire-ui/chip",
         "@adire-ui/cn",
+        "@adire-ui/scales",
         "@adire-ui/state"
       ],
       "files": [
@@ -1054,7 +1056,8 @@
       "description": "A field for one color on the browser's own color input, with a label, hint and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
       "registryDependencies": [
         "@adire-ui/cn",
-        "@adire-ui/input"
+        "@adire-ui/input",
+        "@adire-ui/scales"
       ],
       "files": [
         {
@@ -1238,7 +1241,8 @@
       "title": "Blockquote",
       "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with attribution, who said it underneath in a <figure>.",
       "registryDependencies": [
-        "@adire-ui/cn"
+        "@adire-ui/cn",
+        "@adire-ui/scales"
       ],
       "files": [
         {
@@ -1601,7 +1605,8 @@
         "@adire-ui/icon-button",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -2210,6 +2215,22 @@
       ]
     },
     {
+      "name": "status-icons-shared",
+      "type": "registry:ui",
+      "title": "Status icons (shared)",
+      "description": "The success, warning, danger and info icons Alert, AlertDialog, ErrorState and Toast draw. Installed with any of them.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/composites/status-icons-shared.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "support": true
+      }
+    },
+    {
       "name": "tabs-shared",
       "type": "registry:ui",
       "title": "Tabs — shared strip",
@@ -2710,6 +2731,7 @@
         "@adire-ui/list-controls",
         "@adire-ui/list-filter-menu",
         "@adire-ui/number",
+        "@adire-ui/scales",
         "@adire-ui/search-input",
         "@adire-ui/tag"
       ],
@@ -2901,6 +2923,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/combobox",
+        "@adire-ui/input",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2916,6 +2939,7 @@
       "title": "Command menu",
       "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, and each command can show its own keyboard shortcut.",
       "registryDependencies": [
+        "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/kbd",
         "@adire-ui/listbox-shared",
@@ -2999,7 +3023,8 @@
         "@adire-ui/cn",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -3279,7 +3304,8 @@
         "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/modal-dialog",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -3394,7 +3420,8 @@
         "@adire-ui/copy-button",
         "@adire-ui/icon-tile",
         "@adire-ui/scales",
-        "@adire-ui/state-shared"
+        "@adire-ui/state-shared",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {

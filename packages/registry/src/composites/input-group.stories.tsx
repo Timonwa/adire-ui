@@ -94,7 +94,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -103,6 +103,22 @@ export const Variants: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const styleOf = (name: string) =>
+      getComputedStyle(
+        canvas.getByLabelText(name).closest('[data-slot="input-group-frame"]')!,
+      );
+    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
+    /* One color on every edge, so no line is left on any of them. */
+    await expect(soft.borderColor).toBe(soft.borderTopColor);
+    await expect(soft.borderRadius).toBe(outline.borderRadius);
+    /* Forced colors draws every border and drops the tint. */
+    if (matchMedia("(forced-colors: active)").matches) return;
+    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
+  },
 };
 
 /** Each size lines up with an Input or a Button of the same size. */
@@ -246,11 +262,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the input inside the frame, here with a large price at the end. */
+/** `className` styles the input inside the frame, here with a large gradient price at the end. */
 export const CustomClasses: Story = {
   args: {
     defaultValue: "12,500",
-    className: "text-end text-2xl font-bold tabular-nums",
+    className:
+      "text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
   },
 };
 

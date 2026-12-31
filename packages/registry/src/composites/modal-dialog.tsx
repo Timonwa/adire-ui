@@ -14,6 +14,7 @@ import {
   type PanelWidth,
   type Radius,
   type Size,
+  FIELD_BUTTON_SIZE_FOR,
 } from "@/lib/utils/scales";
 
 /** What `useModalDialog` takes besides the dialog. */
@@ -155,13 +156,13 @@ export type { PanelWidth };
 
 /** The padding class and the close button's size for each `size` step of a modal panel. */
 export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
-  xs: { pad: "p-4", close: "xs" },
-  sm: { pad: "p-5", close: "xs" },
-  md: { pad: "p-6", close: "sm" },
-  lg: { pad: "p-6", close: "sm" },
-  xl: { pad: "p-7", close: "md" },
-  "2xl": { pad: "p-8", close: "md" },
-  "3xl": { pad: "p-10", close: "lg" },
+  xs: { pad: "p-4", close: FIELD_BUTTON_SIZE_FOR.xs },
+  sm: { pad: "p-5", close: FIELD_BUTTON_SIZE_FOR.sm },
+  md: { pad: "p-6", close: FIELD_BUTTON_SIZE_FOR.md },
+  lg: { pad: "p-6", close: FIELD_BUTTON_SIZE_FOR.lg },
+  xl: { pad: "p-7", close: FIELD_BUTTON_SIZE_FOR.xl },
+  "2xl": { pad: "p-8", close: FIELD_BUTTON_SIZE_FOR["2xl"] },
+  "3xl": { pad: "p-10", close: FIELD_BUTTON_SIZE_FOR["3xl"] },
 };
 
 /** The props AlertDialog, Modal and Drawer share: the panel's size and every way it can be closed. */

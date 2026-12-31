@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING_INSET, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_INSET,
+  type Size,
+  ICON_SIZE_CLASSES,
+  FORCED_COLORS_EDGE,
+  FORCED_COLORS_SELECTED,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: each tab's padding, text and icon size together, from `xs` to `3xl`. */
 export type TabsSize = Size;
@@ -23,13 +29,25 @@ export const TAB_SIZE_CLASSES: Record<
   TabsSize,
   { tab: string; icon: string; panel: string }
 > = {
-  xs: { tab: "px-2 py-1.5 text-xs", icon: "[&_svg]:size-3", panel: "pt-2" },
-  sm: { tab: "px-4 py-2 text-xs", icon: "[&_svg]:size-3.5", panel: "pt-2.5" },
-  md: { tab: "px-3 py-2.5 text-sm", icon: "[&_svg]:size-4", panel: "pt-3" },
-  lg: { tab: "px-3.5 py-3 text-sm", icon: "[&_svg]:size-4", panel: "pt-3.5" },
-  xl: { tab: "px-4 py-3 text-base", icon: "[&_svg]:size-5", panel: "pt-4" },
-  "2xl": { tab: "px-5 py-3.5 text-lg", icon: "[&_svg]:size-6", panel: "pt-5" },
-  "3xl": { tab: "px-6 py-4 text-xl", icon: "[&_svg]:size-7", panel: "pt-6" },
+  xs: { tab: "px-2 py-1.5 text-xs", icon: ICON_SIZE_CLASSES.xs, panel: "pt-2" },
+  sm: { tab: "px-4 py-2 text-xs", icon: ICON_SIZE_CLASSES.sm, panel: "pt-2.5" },
+  md: { tab: "px-3 py-2.5 text-sm", icon: ICON_SIZE_CLASSES.md, panel: "pt-3" },
+  lg: {
+    tab: "px-3.5 py-3 text-sm",
+    icon: ICON_SIZE_CLASSES.lg,
+    panel: "pt-3.5",
+  },
+  xl: { tab: "px-4 py-3 text-base", icon: ICON_SIZE_CLASSES.xl, panel: "pt-4" },
+  "2xl": {
+    tab: "px-5 py-3.5 text-lg",
+    icon: ICON_SIZE_CLASSES["2xl"],
+    panel: "pt-5",
+  },
+  "3xl": {
+    tab: "px-6 py-4 text-xl",
+    icon: ICON_SIZE_CLASSES["3xl"],
+    panel: "pt-6",
+  },
 };
 
 /** The look Tabs and TabsNav share: size, orientation and full width. */
@@ -60,7 +78,7 @@ export function getTabListClasses({
       vertical ? "w-fit flex-col" : "max-w-full overflow-x-auto scrollbar-none",
       fullWidth && !vertical && "w-full",
       /* forced-colors drops the tray's fill, so a border keeps it a tray. */
-      "forced-colors:border forced-colors:border-[CanvasText]",
+      FORCED_COLORS_EDGE,
     );
   }
   return cn(
@@ -102,8 +120,7 @@ export function getTabClasses({
         ? "bg-surface-raised text-heading shadow-1"
         : "text-nav-item hover:not-disabled:not-aria-disabled:text-nav-item-hover",
       /* forced-colors drops the raised fill, so the selection takes the system's colors. */
-      selected &&
-        "forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+      selected && `${FORCED_COLORS_SELECTED} forced-color-adjust-none`,
       fullWidth && !vertical && "flex-1",
       !vertical && "shrink-0",
       sizes.tab,

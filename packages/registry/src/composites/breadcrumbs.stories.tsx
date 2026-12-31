@@ -209,11 +209,11 @@ export const CollapsedKeepingMore: Story = {
   args: { items: DEEP, maxItems: 4, keepStart: 1, keepEnd: 2 },
 };
 
-/** `className` styles the trail, here with a rounded tray. */
+/** `className` on the component reaches the current page inside it, here for gradient text. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "w-fit rounded-full bg-violet-500/15 px-5 py-2 [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+      "[&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-gradient dark:[&_[aria-current=page]]:from-violet-300 dark:[&_[aria-current=page]]:to-fuchsia-300",
   },
 };
 

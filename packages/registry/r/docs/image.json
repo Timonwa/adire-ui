@@ -160,8 +160,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the picture, here with an old photo's color, and `wrapperClassName` the frame around it.",
-      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  className=\"sepia\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
+      "description": "`wrapperClassName` styles the frame around the picture, here with a tilted white print. `className` styles the picture itself.",
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
     },
     {
       "name": "ActionsRunYourHandlersToo",

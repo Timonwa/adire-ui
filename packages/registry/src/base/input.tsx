@@ -12,60 +12,23 @@ import {
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_INVALID,
+  FIELD_LABEL,
+  FIELD_LABEL_CLASSES,
+  FIELD_HELPER_CLASSES,
+  FIELD_SLOT,
 } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type InputVariant = FieldVariant;
 
 /** The values of `loadingPlacement`: the side of the field the spinner shows on. */
 export const INPUT_LOADING_PLACEMENTS = ["end", "start"] as const;
 /** A value of `loadingPlacement`: `end`, in place of `end`, or `start`, in place of `start`. */
 export type InputLoadingPlacement = (typeof INPUT_LOADING_PLACEMENTS)[number];
-
-/* Field heights match the Button ladder, so input + button rows sit flush. */
-const SIZES: Record<
-  InputSize,
-  { field: string; label: string; helper: string }
-> = {
-  xs: {
-    field: `${FIELD_HEIGHT_CLASSES["xs"]} ${FIELD_TEXT_CLASSES["xs"]}`,
-    label: "text-xs",
-    helper: "text-2xs",
-  },
-  sm: {
-    field: `${FIELD_HEIGHT_CLASSES["sm"]} ${FIELD_TEXT_CLASSES["sm"]}`,
-    label: "text-xs",
-    helper: "text-xs",
-  },
-  md: {
-    field: `${FIELD_HEIGHT_CLASSES["md"]} ${FIELD_TEXT_CLASSES["md"]}`,
-    label: "text-sm",
-    helper: "text-xs",
-  },
-  lg: {
-    field: `${FIELD_HEIGHT_CLASSES["lg"]} ${FIELD_TEXT_CLASSES["lg"]}`,
-    label: "text-sm",
-    helper: "text-sm",
-  },
-  xl: {
-    field: `${FIELD_HEIGHT_CLASSES["xl"]} ${FIELD_TEXT_CLASSES["xl"]}`,
-    label: "text-base",
-    helper: "text-sm",
-  },
-  "2xl": {
-    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ${FIELD_TEXT_CLASSES["2xl"]}`,
-    label: "text-lg",
-    helper: "text-base",
-  },
-  "3xl": {
-    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ${FIELD_TEXT_CLASSES["3xl"]}`,
-    label: "text-xl",
-    helper: "text-lg",
-  },
-};
 
 /** The props Input takes besides its name, plus every `<input>` attribute except `size`. */
 export interface InputBaseProps extends Omit<
@@ -84,7 +47,7 @@ export interface InputBaseProps extends Omit<
   showCount?: boolean;
   /** Sets the height, padding and text size together, matching Button's heights at the same step. */
   size?: InputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: InputVariant;
   /** Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`. */
   loading?: boolean;
@@ -153,7 +116,6 @@ export function Input({
   const countId = `${inputId}-count`;
   const startId = `${inputId}-start`;
   const endId = `${inputId}-end`;
-  const sizes = SIZES[size];
   const hasHelper = Boolean(errorText || description);
   /* The subtle gray is too light to read on the soft tint. */
   const hintColor = variant === "soft" ? "text-muted" : "text-subtle";
@@ -201,10 +163,7 @@ export function Input({
           data-slot="input-start"
           id={startId}
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
-            hintColor,
-          )}
+          className={cn(`${FIELD_SLOT} start-3`, hintColor)}
         >
           {startContent}
         </span>
@@ -225,13 +184,14 @@ export function Input({
         }}
         className={cn(
           "w-full",
-          sizes.field,
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
           startContent && "ps-9",
           endContent && "pe-9",
           FIELD_VARIANT_CLASSES[variant],
           /* aria-invalid styling, not error-prop styling — form libraries that
 					   only set the attribute get the same treatment. */
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -242,10 +202,7 @@ export function Input({
           data-slot="input-end"
           id={endId}
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-y-0 end-3 flex items-center [&_svg]:size-[1.1em]",
-            hintColor,
-          )}
+          className={cn(`${FIELD_SLOT} end-3`, hintColor)}
         >
           {endContent}
         </span>
@@ -266,7 +223,7 @@ export function Input({
           /* The visible label above the field. */
           data-slot="input-label"
           htmlFor={inputId}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
         >
           {label}
           {required && (
@@ -282,7 +239,7 @@ export function Input({
         <span
           className={cn(
             "mt-1.5 flex items-baseline justify-between gap-3",
-            sizes.helper,
+            FIELD_HELPER_CLASSES[size],
           )}
         >
           <span className="flex flex-col gap-1">

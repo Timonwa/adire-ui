@@ -6,7 +6,7 @@ import {
   DEFAULT_LOCALE,
   formatNumberAsPercent,
 } from "@/lib/utils/number";
-import { TONES, type Size, type Tone } from "@/lib/utils/scales";
+import { TONES, type Size, type Tone, LABEL_TEXT } from "@/lib/utils/scales";
 
 /** The values of `tone`: the color family of the ring and its track. */
 export const PROGRESS_CIRCLE_TONES = TONES;
@@ -178,7 +178,7 @@ export function ProgressCircle({
           /* The value in the middle of the circle, with `showValue`. */
           data-slot="progress-circle-value"
           className={cn(
-            "relative font-medium tabular-nums text-text",
+            `${LABEL_TEXT} relative tabular-nums`,
             SIZES[size].text,
           )}
         >

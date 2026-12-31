@@ -6,8 +6,10 @@
    browser auto-contrasts the checkmark per theme and keeps indeterminate,
    forced-colors, and print behavior — appearance:none would forfeit all that. */
 
-/* Shared by every theme: inline, so it reads each theme's own danger-soft in light and dark. */
+/* A field's focus ring, and the one it takes while in error. Shared by every theme: inline,
+   so each reads the theme's own colors in light and dark. */
 @theme inline {
+  --shadow-focus: 0 0 0 3px var(--color-accent-soft);
   --shadow-focus-danger: 0 0 0 3px var(--color-danger-soft);
   /* Never under 16px: iOS Safari zooms into any field set smaller when it takes focus. */
   --text-control: max(1rem, var(--text-base));
@@ -49,44 +51,12 @@
   button[data-slot="select"],
   textarea {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
+    border-width: 1px;
     border-radius: var(--radius-md);
-    /* See-through: a solid fill vanishes on any surface that matches it. */
-    background: var(--color-field);
+    @apply field-outline;
     transition:
       border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease;
-  }
-
-  input:where(
-      :not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
-    ):hover:not(:disabled, :focus, :read-only),
-  select:hover:not(:disabled, :focus),
-  button[data-slot="select"]:hover:not(
-      :disabled,
-      :focus,
-      [aria-disabled="true"]
-    ),
-  textarea:hover:not(:disabled, :focus, :read-only) {
-    border-color: var(--color-accent);
-  }
-
-  /* Read-only is set, not off: still focusable and selectable, but filled so it
-	   doesn't pass for a field waiting for input, and no hover invites typing. */
-  input:where(
-      :not(
-        [type="checkbox"],
-        [type="radio"],
-        [type="range"],
-        [type="file"],
-        [type="button"],
-        [type="submit"],
-        [type="reset"],
-        [type="color"]
-      )
-    ):read-only:not(:disabled),
-  textarea:read-only:not(:disabled) {
-    background: var(--color-bg-subtle);
   }
 
   input:where(
@@ -99,8 +69,7 @@
        draws this outline, so the field still shows focus there. */
     outline: 2px solid transparent;
     outline-offset: 2px;
-    border-color: var(--color-border-focus);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: var(--shadow-focus);
   }
 
   /* Checkboxes and radios — sized and aligned; color comes from accent-color.

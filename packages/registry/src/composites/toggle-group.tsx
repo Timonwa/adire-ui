@@ -12,6 +12,8 @@ import {
   TARGET_FLOOR,
   type Radius,
   type Size,
+  LABEL_TEXT,
+  TEXT_DENSE_CLASSES,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
@@ -44,37 +46,37 @@ const SIZES: Record<
   xs: {
     button: "h-6 gap-1 px-2 text-xs [&_svg]:size-3",
     square: "w-6",
-    label: "text-xs",
+    label: TEXT_DENSE_CLASSES.xs,
   },
   sm: {
     button: "h-7 gap-1.5 px-2.5 text-xs [&_svg]:size-3.5",
     square: "w-7",
-    label: "text-xs",
+    label: TEXT_DENSE_CLASSES.sm,
   },
   md: {
     button: "h-9 gap-1.5 px-3 text-sm [&_svg]:size-4",
     square: "w-9",
-    label: "text-sm",
+    label: TEXT_DENSE_CLASSES.md,
   },
   lg: {
     button: "h-10 gap-2 px-3.5 text-sm [&_svg]:size-4",
     square: "w-10",
-    label: "text-sm",
+    label: TEXT_DENSE_CLASSES.lg,
   },
   xl: {
     button: "h-11 gap-2 px-4 text-base [&_svg]:size-5",
     square: "w-11",
-    label: "text-base",
+    label: TEXT_DENSE_CLASSES.xl,
   },
   "2xl": {
     button: "h-13 gap-2.5 px-5 text-lg [&_svg]:size-6",
     square: "w-13",
-    label: "text-lg",
+    label: TEXT_DENSE_CLASSES["2xl"],
   },
   "3xl": {
     button: "h-15 gap-3 px-6 text-xl [&_svg]:size-7",
     square: "w-15",
-    label: "text-xl",
+    label: TEXT_DENSE_CLASSES["3xl"],
   },
 };
 
@@ -223,9 +225,7 @@ export function ToggleGroup({
         id={labelId}
         /* The group's name, hidden unless `showLabel`. */
         data-slot="toggle-group-label"
-        className={cn(
-          showLabel ? cn("font-medium text-text", sizes.label) : "sr-only",
-        )}
+        className={cn(showLabel ? cn(LABEL_TEXT, sizes.label) : "sr-only")}
       >
         {label}
       </span>

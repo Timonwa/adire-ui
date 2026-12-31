@@ -11,8 +11,12 @@ import { cn } from "@/lib/utils/cn";
 import {
   DISABLED,
   FOCUS_RING,
+  LABEL_SURFACE_TONE_CLASSES,
+  LABEL_TONE_CLASSES,
   PRESSED_MARK,
   RADIUS_CLASSES,
+  TEXT_TONE_CLASSES,
+  TINT_HOVER_TONE_CLASSES,
   type Radius,
   type Size,
   type Tone,
@@ -48,71 +52,50 @@ export const ButtonToneContext = createContext<ButtonTone | undefined>(
   undefined,
 );
 
-/* Local, and interactive: five variants each carrying hover and active states,
-   which the passive matrices in scales have no business describing. */
+/* The shared looks, so a button matches a badge, a tag and a field in the same tone. */
 const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
+  solid: LABEL_TONE_CLASSES.solid,
+  surface: LABEL_SURFACE_TONE_CLASSES,
+  soft: LABEL_TONE_CLASSES.soft,
+  outline: LABEL_TONE_CLASSES.outline,
+  ghost: { ...TEXT_TONE_CLASSES, neutral: "text-muted" },
+  link: TEXT_TONE_CLASSES,
+};
+
+/* A look with no fill of its own takes the tint under the pointer. */
+const HOVER_FILL: Record<ButtonTone, string> = {
+  primary: "hover:bg-accent-soft",
+  secondary: "hover:bg-secondary-soft",
+  neutral: "hover:bg-neutral-soft",
+  success: "hover:bg-success-soft",
+  warning: "hover:bg-warning-soft",
+  danger: "hover:bg-danger-soft",
+  info: "hover:bg-info-soft",
+};
+
+/* What pressing adds to each look: the hover, and the shadow that lifts the main action. */
+const INTERACTION_CLASSES: Record<ButtonVariant, Record<ButtonTone, string>> = {
   solid: {
-    primary: "bg-accent text-on-accent shadow-cta hover:bg-accent-strong",
-    secondary: "bg-secondary text-on-secondary hover:bg-secondary-strong",
-    neutral: "bg-neutral-tone text-on-neutral hover:bg-neutral-strong",
-    success: "bg-success text-on-success hover:bg-success-strong",
-    warning: "bg-warning text-on-warning hover:bg-warning-strong",
-    danger: "bg-danger text-on-danger hover:bg-danger-strong",
-    info: "bg-info text-on-info hover:bg-info-strong",
+    primary: "shadow-cta hover:bg-accent-strong",
+    secondary: "hover:bg-secondary-strong",
+    neutral: "hover:bg-neutral-strong",
+    success: "hover:bg-success-strong",
+    warning: "hover:bg-warning-strong",
+    danger: "hover:bg-danger-strong",
+    info: "hover:bg-info-strong",
   },
-  surface: {
-    primary:
-      "border border-accent bg-accent-soft text-accent-text hover:bg-accent-soft-hover",
-    secondary:
-      "border border-secondary bg-secondary-soft text-secondary-text hover:bg-secondary-soft-hover",
-    neutral:
-      "border border-border-strong bg-neutral-soft text-text hover:bg-neutral-soft-hover",
-    success:
-      "border border-success bg-success-soft text-success-text hover:bg-success-soft-hover",
-    warning:
-      "border border-warning-border bg-warning-soft text-warning-text hover:bg-warning-soft-hover",
-    danger:
-      "border border-danger bg-danger-soft text-danger-text hover:bg-danger-soft-hover",
-    info: "border border-info bg-info-soft text-info-text hover:bg-info-soft-hover",
-  },
-  soft: {
-    primary: "bg-accent-soft text-accent-text hover:bg-accent-soft-hover",
-    secondary:
-      "bg-secondary-soft text-secondary-text hover:bg-secondary-soft-hover",
-    neutral: "bg-neutral-soft text-text hover:bg-neutral-soft-hover",
-    success: "bg-success-soft text-success-text hover:bg-success-soft-hover",
-    warning: "bg-warning-soft text-warning-text hover:bg-warning-soft-hover",
-    danger: "bg-danger-soft text-danger-text hover:bg-danger-soft-hover",
-    info: "bg-info-soft text-info-text hover:bg-info-soft-hover",
-  },
-  outline: {
-    primary: "border border-accent text-accent-text hover:bg-accent-soft",
-    secondary:
-      "border border-secondary text-secondary-text hover:bg-secondary-soft",
-    neutral: "border border-border-strong text-text hover:bg-neutral-soft",
-    success: "border border-success text-success-text hover:bg-success-soft",
-    warning:
-      "border border-warning-border text-warning-text hover:bg-warning-soft",
-    danger: "border border-danger text-danger-text hover:bg-danger-soft",
-    info: "border border-info text-info-text hover:bg-info-soft",
-  },
-  ghost: {
-    primary: "text-accent-text hover:bg-accent-soft",
-    secondary: "text-secondary-text hover:bg-secondary-soft",
-    neutral: "text-muted hover:bg-neutral-soft hover:text-text",
-    success: "text-success-text hover:bg-success-soft",
-    warning: "text-warning-text hover:bg-warning-soft",
-    danger: "text-danger-text hover:bg-danger-soft",
-    info: "text-info-text hover:bg-info-soft",
-  },
+  surface: TINT_HOVER_TONE_CLASSES,
+  soft: TINT_HOVER_TONE_CLASSES,
+  outline: HOVER_FILL,
+  ghost: { ...HOVER_FILL, neutral: "hover:bg-neutral-soft hover:text-text" },
   link: {
-    primary: "text-accent-text underline-offset-4 hover:underline",
-    secondary: "text-secondary-text underline-offset-4 hover:underline",
-    neutral: "text-text underline-offset-4 hover:underline",
-    success: "text-success-text underline-offset-4 hover:underline",
-    warning: "text-warning-text underline-offset-4 hover:underline",
-    danger: "text-danger-text underline-offset-4 hover:underline",
-    info: "text-info-text underline-offset-4 hover:underline",
+    primary: "underline-offset-4 hover:underline",
+    secondary: "underline-offset-4 hover:underline",
+    neutral: "underline-offset-4 hover:underline",
+    success: "underline-offset-4 hover:underline",
+    warning: "underline-offset-4 hover:underline",
+    danger: "underline-offset-4 hover:underline",
+    info: "underline-offset-4 hover:underline",
   },
 };
 
@@ -127,17 +110,6 @@ const SIZES: Record<ButtonSize, string> = {
   xl: "h-12 gap-2.5 px-6 text-base [&_svg]:size-5",
   "2xl": "h-14 gap-3 px-8 text-lg [&_svg]:size-5",
   "3xl": "h-16 gap-3 px-10 text-xl [&_svg]:size-6",
-};
-
-/* One step tighter than SIZES at the same text size, for a dense toolbar or table row. */
-const COMPACT_SIZES: Record<ButtonSize, string> = {
-  xs: "h-6 gap-1 px-1.5 text-xs [&_svg]:size-3.5",
-  sm: "h-7 gap-1 px-2 text-sm [&_svg]:size-4",
-  md: "h-8 gap-1.5 px-2.5 text-sm [&_svg]:size-4",
-  lg: "h-10 gap-1.5 px-3 text-base [&_svg]:size-5",
-  xl: "h-11 gap-2 px-4 text-base [&_svg]:size-5",
-  "2xl": "h-12 gap-2.5 px-5 text-lg [&_svg]:size-5",
-  "3xl": "h-14 gap-2.5 px-6 text-xl [&_svg]:size-6",
 };
 
 const JUSTIFY_CLASSES: Record<ButtonJustify, string> = {
@@ -169,8 +141,6 @@ export interface ButtonStyleProps {
    * @default "center"
    */
   justify?: ButtonJustify;
-  /** Uses less height and padding at the same text size, for a dense toolbar or table row. */
-  compact?: boolean;
   /** Classes added after Button's own, which win where they clash. */
   className?: string;
 }
@@ -183,13 +153,13 @@ export function getButtonClasses({
   radius = "md",
   fullWidth = false,
   justify = "center",
-  compact = false,
   className,
 }: ButtonStyleProps = {}): string {
   return cn(
     BASE,
     VARIANTS[variant][tone],
-    compact ? COMPACT_SIZES[size] : SIZES[size],
+    INTERACTION_CLASSES[variant][tone],
+    SIZES[size],
     JUSTIFY_CLASSES[justify],
     RADIUS_CLASSES[radius],
     fullWidth && "w-full",
@@ -259,7 +229,6 @@ export function Button(props: ButtonProps) {
     radius = "md",
     fullWidth = false,
     justify = "center",
-    compact = false,
     loading = false,
     loadingText,
     loadingPlacement = "start",
@@ -278,7 +247,6 @@ export function Button(props: ButtonProps) {
     radius,
     fullWidth,
     justify,
-    compact,
     className,
   });
   /* The spinner takes the start icon's place rather than sitting beside it, so

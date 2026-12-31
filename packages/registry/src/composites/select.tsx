@@ -21,6 +21,15 @@ import {
   FIELD_VARIANT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  FIELD_DESCRIPTION,
+  FIELD_END_ICON,
+  FIELD_ERROR,
+  FIELD_INVALID,
+  FIELD_LABEL,
+  FIELD_TEXT_CLASSES,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+  POPOVER_RESET,
 } from "@/lib/utils/scales";
 import {
   ListOption,
@@ -40,20 +49,8 @@ import {
 
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type SelectVariant = FieldVariant;
-
-/* The field ladder NativeSelect and Input use, so form rows sit flush; `pe-9` leaves
-   room for the chevron, which is positioned rather than laid out. */
-const SIZES: Record<SelectSize, string> = {
-  xs: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-  sm: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-  md: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-  lg: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-  xl: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-  "2xl": `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-  "3xl": `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-};
 
 /* The slots of each option's parts, which the shared list draws. */
 const OPTION_SLOTS: ListOptionSlots = {
@@ -126,7 +123,7 @@ export interface SelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the field's height, padding and text size together, on the same steps as Input and NativeSelect. */
   size?: SelectSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: SelectVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
@@ -168,7 +165,7 @@ const CHEVRON = (
     /* The chevron at the field's end. */
     data-slot="select-icon"
     /* At the logical end so it mirrors in RTL; it turns over while the list is open. */
-    className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180"
+    className={`${FIELD_END_ICON} size-[1em] transition-transform duration-fast group-aria-expanded:-translate-y-1/2 group-aria-expanded:rotate-180`}
   >
     <path d="m6 9 6 6 6-6" />
   </svg>
@@ -227,7 +224,6 @@ export function Select({
   const labelId = `${triggerId}-label`;
   const descriptionId = `${triggerId}-description`;
   const errorId = `${triggerId}-error`;
-  const sizes = SIZES[size];
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mergedTriggerRef = useMergedRefs(triggerRef, ref);
@@ -500,10 +496,12 @@ export function Select({
         }}
         className={cn(
           "group relative flex w-full items-center text-start text-text",
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
+          /* After the size's own padding, which would win over it. */
           showClear ? "pe-16" : "pe-9",
-          sizes,
           FIELD_VARIANT_CLASSES[variant],
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -516,7 +514,7 @@ export function Select({
           {selected ? selected.label : placeholder}
         </span>
         {loading ? (
-          <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+          <Spinner className={`${FIELD_END_ICON} size-[1em]`} />
         ) : (
           CHEVRON
         )}
@@ -550,7 +548,7 @@ export function Select({
         /* inset-auto clears the popover's own `inset: 0`: in right to left the leftover
            `right: 0` beats the placed `left`, pinning the list to the window's edge. */
         className={cn(
-          "absolute inset-auto m-0 overflow-y-auto p-1 rounded-md",
+          `${POPOVER_RESET} overflow-y-auto p-1 rounded-md`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -567,18 +565,13 @@ export function Select({
               /* A group of options under one heading. */
               data-slot="select-group"
               /* A rule between groups, drawn rather than a separator element, which a listbox can't hold. */
-              className={
-                groupIndex > 0 ? "mt-1 border-t border-border pt-1" : undefined
-              }
+              className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
             >
               <div
                 id={groupId}
                 /* The group's heading, which names it. */
                 data-slot="select-group-label"
-                className={cn(
-                  "font-medium text-muted text-xs",
-                  OPTION_PADDING[size],
-                )}
+                className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
               >
                 {option.label}
               </div>
@@ -603,7 +596,7 @@ export function Select({
 					   field is named through aria-labelledby instead, and a click here focuses it. */
           onClick={() => triggerRef.current?.focus()}
           className={cn(
-            "mb-1.5 block font-medium text-text",
+            `${FIELD_LABEL} block`,
             /* Only disabled dims: a loading field is still in use, so its label keeps full contrast. */
             disabled && "opacity-70",
             FIELD_LABEL_CLASSES[size],
@@ -624,7 +617,10 @@ export function Select({
           /* The hint under the field. */
           data-slot="select-description"
           id={descriptionId}
-          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(
+            `${FIELD_DESCRIPTION} block`,
+            FIELD_HELPER_CLASSES[size],
+          )}
         >
           {description}
         </span>
@@ -635,10 +631,7 @@ export function Select({
           data-slot="select-error"
           id={errorId}
           /* Described, not live: a live error can be read twice, so focus moves here on submit. */
-          className={cn(
-            "mt-1.5 block text-danger-text",
-            FIELD_HELPER_CLASSES[size],
-          )}
+          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
         >
           {shownError}
         </span>

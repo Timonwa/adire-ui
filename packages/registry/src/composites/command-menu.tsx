@@ -2,10 +2,19 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { CloseButton } from "@/ui/base/close-button";
 import { Kbd } from "@/ui/base/kbd";
 import { Modal } from "@/ui/composites/modal";
 import { cn } from "@/lib/utils/cn";
-import { TEXT_CLASSES, type SelectOption, type Size } from "@/lib/utils/scales";
+import {
+  TEXT_CLASSES,
+  type SelectOption,
+  type Size,
+  BARE_INPUT,
+  FIELD_BUTTON_SIZE_FOR,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+} from "@/lib/utils/scales";
 import {
   ListOption,
   OPTION_PADDING,
@@ -39,6 +48,8 @@ export interface CommandMenuGroup {
 
 /** The words CommandMenu shows and reads, so they can be in your app's language. */
 export interface CommandMenuLabels {
+  /** The close button's accessible name. */
+  close: string;
   /** Shown when no command matches the search. */
   empty: string;
   /** The search field's accessible name. */
@@ -47,6 +58,7 @@ export interface CommandMenuLabels {
 
 /** The English words, which `labels` overrides one by one. */
 export const DEFAULT_COMMAND_MENU_LABELS: CommandMenuLabels = {
+  close: "Close",
   empty: "No commands found",
   search: "Search commands",
 };
@@ -222,6 +234,8 @@ export function CommandMenu({
       }}
       label={label}
       padded={false}
+      /* It sits beside the search field instead, in the menu's own row. */
+      hideClose
       width="md"
       /* Near the top rather than centered, so the list grows down without the field moving. */
       className={cn("mt-[12vh] self-start", className)}
@@ -231,34 +245,43 @@ export function CommandMenu({
         data-slot="command-menu"
         className={cn("flex flex-col", TEXT_CLASSES[size])}
       >
-        <input
-          /* The search field, a combobox whose list is always open. */
-          data-slot="command-menu-search"
-          data-initial-focus=""
-          type="text"
-          role="combobox"
-          aria-label={words.search}
-          aria-autocomplete="list"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={
-            commands[active] ? `${listId}-${active}` : undefined
-          }
-          autoComplete="off"
-          placeholder={placeholder}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(0);
-          }}
-          onKeyDown={handleKeyDown}
-          className={cn(
-            /* The panel draws the frame, so the field is a bare line with a rule under it. */
-            "w-full rounded-none border-0 border-b border-border bg-transparent pe-12 shadow-none focus:border-border focus:shadow-none focus:ring-0 focus:outline-hidden",
-            OPTION_PADDING[size],
-            "py-3",
-          )}
-        />
+        <div className="flex items-center border-b border-border pe-2">
+          <input
+            /* The search field, a combobox whose list is always open. */
+            data-slot="command-menu-search"
+            data-initial-focus=""
+            type="text"
+            role="combobox"
+            aria-label={words.search}
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-activedescendant={
+              commands[active] ? `${listId}-${active}` : undefined
+            }
+            autoComplete="off"
+            placeholder={placeholder}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            className={cn(
+              /* The panel draws the frame, so the field is a bare line. */
+              `${BARE_INPUT} min-w-0 flex-1`,
+              OPTION_PADDING[size],
+              "py-3",
+            )}
+          />
+          <CloseButton
+            /* The close button. */
+            data-slot="command-menu-close"
+            label={words.close}
+            size={FIELD_BUTTON_SIZE_FOR[size]}
+            onClick={close}
+          />
+        </div>
         <div
           ref={listRef}
           id={listId}
@@ -278,20 +301,13 @@ export function CommandMenu({
                 aria-labelledby={groupId}
                 /* Commands under one heading. */
                 data-slot="command-menu-group"
-                className={
-                  groupIndex > 0
-                    ? "mt-1 border-t border-border pt-1"
-                    : undefined
-                }
+                className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
               >
                 <div
                   id={groupId}
                   /* The group's heading, which names it. */
                   data-slot="command-menu-group-label"
-                  className={cn(
-                    "font-medium text-muted text-xs",
-                    OPTION_PADDING[size],
-                  )}
+                  className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
                 >
                   {item.label}
                 </div>

@@ -8,6 +8,7 @@ import {
   TEXT_DENSE_CLASSES,
   type Radius,
   type Size,
+  NAV_ITEM,
 } from "@/lib/utils/scales";
 
 /* For a list paged by Firestore cursor: the API says whether a page exists each way,
@@ -51,8 +52,7 @@ const SIZES: Record<
 };
 
 const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
-const ITEM_IDLE =
-  "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
+const ITEM_IDLE = `${NAV_ITEM} hover:bg-neutral-soft`;
 /* Dimmed like every unavailable control, not only recolored: the theme's subtle text
    sits too close to the live color to read as a dead end on its own. */
 const ITEM_DISABLED = `text-subtle ${DISABLED}`;

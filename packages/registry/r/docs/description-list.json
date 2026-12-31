@@ -85,8 +85,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the list, here with a tinted panel.",
-      "code": "<DescriptionList\n  items={ORDER}\n  className=\"max-w-md rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n/>"
+      "description": "`className` on the component reaches the terms inside it, here for gradient text.",
+      "code": "<DescriptionList\n  items={ORDER}\n  className=\"**:data-[slot=description-list-term]:w-fit **:data-[slot=description-list-term]:bg-linear-to-r **:data-[slot=description-list-term]:from-violet-700 **:data-[slot=description-list-term]:to-fuchsia-700 **:data-[slot=description-list-term]:text-gradient dark:**:data-[slot=description-list-term]:from-violet-300 dark:**:data-[slot=description-list-term]:to-fuchsia-300\"\n/>"
     },
     {
       "name": "NamesPairTermsWithDescriptions",

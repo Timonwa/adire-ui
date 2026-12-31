@@ -138,7 +138,7 @@
       ]
     }
   ],
-  "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport {\n  Pagination,\n  PAGINATION_VARIANTS,\n  type PaginationProps,\n} from \"@/ui/composites/pagination\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onPageChange: (page: number) => void }\n>;",
+  "setup": "import type { ComponentProps } from \"react\";\nimport {\n  Pagination,\n  PAGINATION_VARIANTS,\n  type PaginationProps,\n} from \"@/ui/composites/pagination\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onPageChange: (page: number) => void }\n>;",
   "stories": [
     {
       "name": "Default",
@@ -219,21 +219,20 @@
       "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  variant=\"numbers\"\n  disabled\n/>"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the page and picks the items. Pagination only says which page was asked for.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Pagination> = {\n    page: 4,\n    pageCount: 20,\n    onPageChange: () => {},\n  };\n  const [page, setPage] = useState(1);\n  const rows = Array.from(\n    { length: 3 },\n    (_, index) => (page - 1) * 3 + index + 1,\n  );\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"text-muted text-sm\">Items {rows.join(\", \")}</p>\n      <Pagination\n        {...(args as ButtonMode)}\n        variant=\"numbers\"\n        page={page}\n        pageCount={8}\n        onPageChange={setPage}\n      />\n    </div>\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole bar, here with a rounded tray.",
-      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className=\"rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
+      "description": "`className` on the component reaches the page buttons inside it, here for a gradient.",
+      "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className=\"**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20\"\n/>"
     },
     {
       "name": "NamesThePageBetweenTheArrows",
       "kind": "behavior",
       "description": "The `summary` look says which page this is, and offers no page numbers."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the page and picks the items. Pagination only says which page was asked for."
     },
     {
       "name": "ActionsJumpToTheEnds",

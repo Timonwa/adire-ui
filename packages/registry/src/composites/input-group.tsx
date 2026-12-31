@@ -13,12 +13,17 @@ import {
   FOCUS_RING_INSET,
   type FieldVariant,
   type Size,
+  BARE_INPUT,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  FIELD_FRAME,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 import { Select, type SelectProps } from "@/ui/composites/select";
 
 /** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
 export type InputGroupSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type InputGroupVariant = FieldVariant;
 
 /* Padding for a text addon and for the select, on the same ladder as the input's. */
@@ -35,8 +40,7 @@ const ADDON_PADDING: Record<InputGroupSize, { text: string; select: string }> =
 
 /* The frame owns the chrome, so the controls inside drop the forms layer's border, ring
    and background. outline-hidden, not outline-none: it still shows in forced colors. */
-const BARE_CONTROL =
-  "rounded-none border-0 bg-transparent shadow-none hover:border-0 focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden";
+const BARE_CONTROL = `${BARE_INPUT} rounded-none hover:border-0 focus:border-0`;
 
 interface InputGroupContextValue {
   size: InputGroupSize;
@@ -63,7 +67,7 @@ export interface InputGroupBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the frame's height and the text size together, on the same steps as Input. */
   size?: InputGroupSize;
-  /** How the frame is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the frame is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: InputGroupVariant;
   /** What sits before the input, inside the frame: text through `InputGroupText`, an `InputGroupSelect`, a Button or an IconButton. */
   start?: ReactNode;
@@ -141,11 +145,8 @@ export function InputGroup({
         /* The frame holding the input and its addons, which draws the border and focus ring. */
         data-slot="input-group-frame"
         className={cn(
-          "flex w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-field transition-colors",
-          "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
+          `${FIELD_FRAME} flex w-full items-stretch overflow-hidden`,
           FIELD_FRAME_VARIANT_CLASSES[variant],
-          /* From the attribute, so a form library that sets only aria-invalid gets the look. */
-          "has-aria-invalid:border-danger has-aria-invalid:focus-within:border-danger has-aria-invalid:focus-within:ring-danger-soft",
           /* On the frame, not the wrapper, so a group with no label dims too. */
           disabled && "opacity-70",
         )}
@@ -200,7 +201,7 @@ export function InputGroup({
           /* The visible label above the frame. */
           data-slot="input-group-label"
           className={cn(
-            "mb-1.5 block font-medium text-text",
+            `${FIELD_LABEL} block`,
             disabled && "opacity-70",
             FIELD_LABEL_CLASSES[size],
           )}
@@ -219,7 +220,10 @@ export function InputGroup({
           id={descriptionId}
           /* The hint under the frame. */
           data-slot="input-group-description"
-          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(
+            `${FIELD_DESCRIPTION} block`,
+            FIELD_HELPER_CLASSES[size],
+          )}
         >
           {description}
         </span>
@@ -230,10 +234,7 @@ export function InputGroup({
           /* The error message under the hint. */
           data-slot="input-group-error"
           /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-          className={cn(
-            "mt-1.5 block text-danger-text",
-            FIELD_HELPER_CLASSES[size],
-          )}
+          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

@@ -100,16 +100,11 @@ export const Sizes: Story = {
   ),
 };
 
-/** `activeId` marks the heading your app says, such as from its own scroll tracking. */
-export const KeptByTheApp: Story = {
-  args: { activeId: "toc-dyeing" },
-};
-
-/** `className` styles the box around the links, here with a tinted panel. */
+/** `className` on the component reaches the current link inside it, here for a gradient that fades out. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+      "[&_[aria-current]]:border-violet-500 [&_[aria-current]]:bg-linear-to-r [&_[aria-current]]:from-violet-500/30 [&_[aria-current]]:to-transparent [&_[aria-current]]:text-text",
   },
 };
 
@@ -125,6 +120,22 @@ export const NamesTheLinksAndTheCurrentOne: Story = {
     await expect(
       links.filter((link) => link.hasAttribute("aria-current")),
     ).toHaveLength(1);
+  },
+};
+
+/** `activeId` marks the heading your app says, such as from its own scroll tracking. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { activeId: "toc-dyeing" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The page is at its first heading, and the app's choice still wins. */
+    await expect(
+      canvas.getByRole("link", { name: "Dyeing in indigo" }),
+    ).toHaveAttribute("aria-current");
+    await expect(
+      canvas.getByRole("link", { name: "Waxing the cloth" }),
+    ).not.toHaveAttribute("aria-current");
   },
 };
 

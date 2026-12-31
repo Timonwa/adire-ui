@@ -233,8 +233,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the viewer, here with a violet frame. Press a photo to see it.",
-      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        className=\"border-8 border-violet-600\"\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+      "description": "`className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        className=\"bg-linear-to-br from-violet-950 to-fuchsia-900\"\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
       "name": "ActionsOpenOnThePressedPhoto",

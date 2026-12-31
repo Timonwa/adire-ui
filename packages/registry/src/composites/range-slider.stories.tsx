@@ -203,6 +203,30 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` chooses the first range. */
+export const Preselected: Story = {
+  render: (args) => (
+    <div style={{ width: "24rem", maxWidth: "100%" }}>
+      <RangeSlider
+        label={args.label}
+        min={0}
+        max={100}
+        defaultValue={[30, 70]}
+        onValueChange={args.onValueChange}
+      />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
+    minimum.focus();
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
+  },
+};
+
 /** `hideFields` leaves the track alone, for a narrow space such as a sidebar of filters. */
 export const WithoutFields: Story = {
   args: { hideFields: true },
@@ -284,30 +308,6 @@ export const FullSpan: Story = {
   args: { value: [0, 100] },
 };
 
-/** `defaultValue` chooses the first range. */
-export const ChosenAtFirst: Story = {
-  render: (args) => (
-    <div style={{ width: "24rem", maxWidth: "100%" }}>
-      <RangeSlider
-        label={args.label}
-        min={0}
-        max={100}
-        defaultValue={[30, 70]}
-        onValueChange={args.onValueChange}
-      />
-    </div>
-  ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
-    minimum.focus();
-    await userEvent.keyboard("{PageUp}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
-  },
-};
-
 /** Guidance and a group-level error, wired through the fieldset. */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -338,11 +338,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here with your brand's color. */
+/** `className` on the component reaches the fill inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+      "max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600",
   },
 };
 

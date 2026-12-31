@@ -9,6 +9,7 @@ import { ListFilterMenu } from "@/ui/composites/list-filter-menu";
 import { SearchInput } from "@/ui/composites/search-input";
 import { cn } from "@/lib/utils/cn";
 import { DEFAULT_LOCALE, formatCountWithNoun } from "@/lib/utils/number";
+import { TITLE_TEXT } from "@/lib/utils/scales";
 
 /** A value of `headingLevel`: the level of the toolbar's title, to fit your page's outline. */
 export type DataTableHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -98,9 +99,7 @@ export function DataTableToolbar({
       className={cn("@container flex flex-wrap items-center gap-2", className)}
     >
       {title && (
-        <Title className="me-auto font-semibold text-heading text-lg">
-          {title}
-        </Title>
+        <Title className={`${TITLE_TEXT} me-auto text-lg`}>{title}</Title>
       )}
       {controls}
     </div>

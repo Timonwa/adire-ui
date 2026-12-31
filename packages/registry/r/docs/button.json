@@ -147,13 +147,6 @@
           "description": "Where a full-width button puts its content: `between` pushes `start` and `end` to the edges"
         },
         {
-          "name": "compact",
-          "type": "boolean",
-          "required": false,
-          "default": "false",
-          "description": "Less height and padding at the same text size"
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -230,12 +223,6 @@
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  <Button start={<PlusIcon />}>New event</Button>\n  <Button variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n    Continue\n  </Button>\n</div>"
     },
     {
-      "name": "Compact",
-      "kind": "example",
-      "description": "Compact at every size: the same text in less height, for a dense toolbar or table row.",
-      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size} compact>\n      {`Compact ${size}`}\n    </Button>\n  ))}\n</div>"
-    },
-    {
       "name": "FullWidth",
       "kind": "example",
       "description": "Stretches to the container's width, for a form's main action or a narrow column on a phone.",
@@ -246,6 +233,18 @@
       "kind": "example",
       "description": "A full-width button with its label at the start and a chevron pushed to the end, as in a settings list.",
       "code": "<Button\n  fullWidth\n  justify=\"between\"\n  variant=\"outline\"\n  tone=\"neutral\"\n  end={<ChevronIcon />}\n>\n  Dye works settings\n</Button>"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "With href it renders an anchor, which brings Enter, the context menu and open-in-new-tab with it.",
+      "code": "<Button href=\"https://example.com\">Visit site</Button>"
+    },
+    {
+      "name": "DownloadLink",
+      "kind": "example",
+      "description": "`linkAs=\"a\"` swaps the router's link for a plain anchor on this one button, so the browser downloads the file instead of the router treating it as a page.",
+      "code": "<Button\n  href=\"/patterns.pdf\"\n  linkAs=\"a\"\n  download\n  variant=\"soft\"\n  start={<DownloadIcon />}\n>\n  Download the patterns\n</Button>"
     },
     {
       "name": "Loading",
@@ -266,6 +265,12 @@
       "code": "<Button loading loadingPlacement=\"center\">\n  Dye the cloth\n</Button>"
     },
     {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed>\n    Bold\n  </Button>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed={false}>\n    Italic\n  </Button>\n</div>"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "Unavailable and skipped by Tab, while staying in the accessibility tree so it is still reported.",
@@ -278,28 +283,10 @@
       "code": "<Button disabled focusableWhenDisabled>\n  Dye the cloth\n</Button>"
     },
     {
-      "name": "Pressed",
-      "kind": "example",
-      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed>\n    Bold\n  </Button>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed={false}>\n    Italic\n  </Button>\n</div>"
-    },
-    {
       "name": "SubmitsAForm",
       "kind": "example",
       "description": "A submit button that shows its form's action running: `useFormStatus` reports the pending form, and `loading` turns it into the spinner, so a second click can't submit again.",
       "code": "<form action={savePattern}>\n  <SavePatternButton />\n</form>"
-    },
-    {
-      "name": "AsLink",
-      "kind": "example",
-      "description": "With href it renders an anchor, which brings Enter, the context menu and open-in-new-tab with it.",
-      "code": "<Button href=\"https://example.com\">Visit site</Button>"
-    },
-    {
-      "name": "DownloadLink",
-      "kind": "example",
-      "description": "`linkAs=\"a\"` swaps the router's link for a plain anchor on this one button, so the browser downloads the file instead of the router treating it as a page.",
-      "code": "<Button\n  href=\"/patterns.pdf\"\n  linkAs=\"a\"\n  download\n  variant=\"soft\"\n  start={<DownloadIcon />}\n>\n  Download the patterns\n</Button>"
     },
     {
       "name": "BesideAField",

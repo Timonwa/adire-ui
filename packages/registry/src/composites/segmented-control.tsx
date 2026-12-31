@@ -1,7 +1,16 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING_PEER, type Radius, type Size } from "@/lib/utils/scales";
+import {
+  RADIUS_CLASSES,
+  FOCUS_RING_PEER,
+  type Radius,
+  type Size,
+  FIELD_LABEL,
+  ICON_SIZE_CLASSES,
+  FIELD_LABEL_CLASSES,
+  CHOICE_DISABLED,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
@@ -22,65 +31,59 @@ const SIZES: Record<
 > = {
   xs: {
     segment: "h-6 px-2 text-xs",
-    icon: "[&_svg]:size-3",
-    legend: "text-xs",
+    icon: ICON_SIZE_CLASSES.xs,
+    legend: FIELD_LABEL_CLASSES.xs,
     pad: "p-1",
   },
   sm: {
     segment: "h-7 px-2.5 text-xs",
-    icon: "[&_svg]:size-3.5",
-    legend: "text-xs",
+    icon: ICON_SIZE_CLASSES.sm,
+    legend: FIELD_LABEL_CLASSES.sm,
     pad: "p-1",
   },
   md: {
     segment: "h-9 px-3 text-sm",
-    icon: "[&_svg]:size-4",
-    legend: "text-sm",
+    icon: ICON_SIZE_CLASSES.md,
+    legend: FIELD_LABEL_CLASSES.md,
     pad: "p-1",
   },
   lg: {
     segment: "h-10 px-3.5 text-sm",
-    icon: "[&_svg]:size-4",
-    legend: "text-sm",
+    icon: ICON_SIZE_CLASSES.lg,
+    legend: FIELD_LABEL_CLASSES.lg,
     pad: "p-1",
   },
   xl: {
     segment: "h-11 px-4 text-base",
-    icon: "[&_svg]:size-5",
-    legend: "text-base",
+    icon: ICON_SIZE_CLASSES.xl,
+    legend: FIELD_LABEL_CLASSES.xl,
     pad: "p-1",
   },
   "2xl": {
     segment: "h-13 px-5 text-lg",
-    icon: "[&_svg]:size-6",
-    legend: "text-lg",
+    icon: ICON_SIZE_CLASSES["2xl"],
+    legend: FIELD_LABEL_CLASSES["2xl"],
     pad: "p-1.5",
   },
   "3xl": {
     segment: "h-15 px-6 text-xl",
-    icon: "[&_svg]:size-7",
-    legend: "text-xl",
+    icon: ICON_SIZE_CLASSES["3xl"],
+    legend: FIELD_LABEL_CLASSES["3xl"],
     pad: "p-1.5",
   },
 };
 
-/* Segment sits one step tighter so its corners follow the track's. */
-/* Radius pairs: the outer track, and the segment inside it one step tighter so the
-   two curves nest. Edit here rather than in scales — the shared radii set the track's
-   value, this sets the relationship. */
-const TRACK_RADII: Record<
-  SegmentedControlRadius,
-  { track: string; segment: string }
-> = {
-  none: { track: "rounded-none", segment: "rounded-none" },
-  xs: { track: "rounded-xs", segment: "rounded-xs" },
-  sm: { track: "rounded-sm", segment: "rounded-xs" },
-  md: { track: "rounded-md", segment: "rounded-sm" },
-  lg: { track: "rounded-lg", segment: "rounded-md" },
-  xl: { track: "rounded-xl", segment: "rounded-lg" },
-  "2xl": { track: "rounded-2xl", segment: "rounded-xl" },
-  "3xl": { track: "rounded-3xl", segment: "rounded-2xl" },
-  full: { track: "rounded-full", segment: "rounded-full" },
+/* A segment sits one step tighter than its track, so the two curves nest. */
+const SEGMENT_RADII: Record<SegmentedControlRadius, string> = {
+  none: "rounded-none",
+  xs: "rounded-xs",
+  sm: "rounded-xs",
+  md: "rounded-sm",
+  lg: "rounded-md",
+  xl: "rounded-lg",
+  "2xl": "rounded-xl",
+  "3xl": "rounded-2xl",
+  full: "rounded-full",
 };
 
 /** One option in `options`. */
@@ -171,7 +174,6 @@ export function SegmentedControl({
   const name = nameProp ?? baseId;
   const vertical = orientation === "vertical";
   const sizes = SIZES[size];
-  const radii = TRACK_RADII[radius];
   const controlled = value !== undefined;
   /* One view is always showing, so one option is always chosen. */
   const initialValue =
@@ -196,11 +198,7 @@ export function SegmentedControl({
       <legend
         /* The `<legend>` that names the group. */
         data-slot="segmented-control-label"
-        className={cn(
-          hideLabel
-            ? "sr-only"
-            : cn("mb-1.5 font-medium text-text", sizes.legend),
-        )}
+        className={cn(hideLabel ? "sr-only" : cn(FIELD_LABEL, sizes.legend))}
       >
         {label}
       </legend>
@@ -215,9 +213,9 @@ export function SegmentedControl({
 					   layout bug. */
           "max-w-full overflow-x-auto scrollbar-none",
           fullWidth && cn("flex w-full", vertical && "flex-col"),
-          radii.track,
+          RADIUS_CLASSES[radius],
           sizes.pad,
-          disabled && "cursor-not-allowed opacity-70",
+          disabled && CHOICE_DISABLED,
         )}
       >
         {options.map((option, index) => {
@@ -293,7 +291,7 @@ export function SegmentedControl({
                     !option.disabled &&
                     !readOnly &&
                     "cursor-pointer",
-                  radii.segment,
+                  SEGMENT_RADII[radius],
                   sizes.segment,
                   sizes.icon,
                 )}

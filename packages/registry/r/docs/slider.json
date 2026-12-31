@@ -167,7 +167,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Slider, type SliderProps } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSlider(props: Partial<SliderProps>) {\n  const [opacity, setOpacity] = useState(0.6);\n  return (\n    <Slider\n      label=\"Wax opacity\"\n      min={0}\n      max={1}\n      step={0.05}\n      {...props}\n      value={opacity}\n      onValueChange={setOpacity}\n      formatValue={(value) => `${Math.round(value * 100)}%`}\n    />\n  );\n}",
+  "setup": "import { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -198,6 +198,12 @@
       "kind": "example",
       "description": "`hideValue` leaves out the number beside the label.",
       "code": "<Slider label=\"Dye depth\" hideValue />"
+    },
+    {
+      "name": "FormattedValue",
+      "kind": "example",
+      "description": "`formatValue` writes the value your way, here as a percentage.",
+      "code": "<Slider\n  label=\"Wax opacity\"\n  max={1}\n  step={0.05}\n  defaultValue={0.6}\n  formatValue={(value) => `${Math.round(value * 100)}%`}\n/>"
     },
     {
       "name": "HiddenLabel",
@@ -236,16 +242,10 @@
       "code": "<Slider label=\"Dye depth\" disabled />"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the value, and `formatValue` shows it as a percentage.",
-      "code": "<ControlledSlider />"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the label and the track, here with your brand's color.",
-      "code": "<Slider\n  label=\"Dye depth\"\n  defaultValue={60}\n  className=\"max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--color-accent:var(--color-violet-600)] dark:[--color-accent:var(--color-violet-400)]\"\n/>"
+      "description": "`className` on the component reaches the track inside it, here for a thick one in your brand's color.",
+      "code": "<Slider\n  label=\"Dye depth\"\n  defaultValue={60}\n  className={\n    \"max-w-md [&_input]:[--slider-track:1rem] [&_input]:[--slider-fill:var(--color-violet-500)] [&_input]:[--slider-thumb-border:2px_solid_var(--color-violet-600)]\"\n  }\n/>"
     },
     {
       "name": "NamesReadTheFormattedValue",
@@ -256,6 +256,11 @@
       "name": "NamesFollowTheLocale",
       "kind": "behavior",
       "description": "`locale` sets how the default formatter writes the value, here German, with a dot between thousands."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the value, with `value` and `onValueChange`."
     },
     {
       "name": "ActionsReportWhenLetGo",

@@ -11,6 +11,12 @@ import {
   TARGET_FLOOR,
   type BrandTone,
   type Size,
+  CHOICE_BOX_CLASSES,
+  CHOICE_INVALID,
+  CHOICE_LABEL_CLASSES,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
 /** A value of `tone`: the color of the box when it's ticked, `primary`, `secondary` or `neutral`. */
@@ -27,13 +33,41 @@ const SIZES: Record<
   CheckboxSize,
   { box: string; label: string; description: string }
 > = {
-  xs: { box: "size-3.5", label: "text-xs", description: "text-2xs" },
-  sm: { box: "size-4", label: "text-sm", description: "text-xs" },
-  md: { box: "size-4.5", label: "text-sm", description: "text-xs" },
-  lg: { box: "size-5", label: "text-base", description: "text-sm" },
-  xl: { box: "size-6", label: "text-lg", description: "text-base" },
-  "2xl": { box: "size-7", label: "text-xl", description: "text-lg" },
-  "3xl": { box: "size-8", label: "text-2xl", description: "text-xl" },
+  xs: {
+    box: CHOICE_BOX_CLASSES.xs,
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
+  },
+  sm: {
+    box: CHOICE_BOX_CLASSES.sm,
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
+  },
+  md: {
+    box: CHOICE_BOX_CLASSES.md,
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
+  },
+  lg: {
+    box: CHOICE_BOX_CLASSES.lg,
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
+  },
+  xl: {
+    box: CHOICE_BOX_CLASSES.xl,
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
+  },
+  "2xl": {
+    box: CHOICE_BOX_CLASSES["2xl"],
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
+  },
+  "3xl": {
+    box: CHOICE_BOX_CLASSES["3xl"],
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
+  },
 };
 
 /** The props Checkbox takes besides its name, plus every `<input>` attribute except `size` and `type`. */
@@ -176,7 +210,7 @@ export function Checkbox({
         SIZES[size].box,
         ACCENT_TONE_CLASSES[tone],
         /* accent-color can't draw an error, so the box gets a danger outline. */
-        "aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-danger",
+        CHOICE_INVALID,
       )}
       {...props}
     />
@@ -215,7 +249,7 @@ export function Checkbox({
         "flex items-start gap-2.5",
         /* Visual order only; one focusable inside, so the DOM order can stay box-first. */
         labelPlacement === "start" && "flex-row-reverse justify-end",
-        disabled && "cursor-not-allowed opacity-70",
+        disabled && CHOICE_DISABLED,
         className,
       )}
     >
@@ -227,7 +261,7 @@ export function Checkbox({
           data-slot="checkbox-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !disabled && "cursor-pointer",
             SIZES[size].label,
           )}

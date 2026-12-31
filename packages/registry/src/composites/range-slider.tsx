@@ -26,6 +26,9 @@ import {
   TARGET_FLOOR,
   type Size,
   type BrandTone,
+  THUMB,
+  FORCED_COLORS_EDGE,
+  FORCED_COLORS_FILL,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size, legend and fields together. */
@@ -409,7 +412,7 @@ export function RangeSlider({
            to `absolute`. */
         className={cn(
           TARGET_FLOOR,
-          "absolute top-1/2 -translate-y-1/2 touch-none rounded-full border-2 bg-surface-raised shadow-1 transition-transform",
+          `${THUMB} absolute top-1/2 -translate-y-1/2 touch-none border-2 transition-transform`,
           "ltr:-translate-x-1/2 rtl:translate-x-1/2",
           FOCUS_RING,
           "size-(--slider-thumb)",
@@ -465,7 +468,7 @@ export function RangeSlider({
              span between the thumbs is painted Highlight. */
           className={cn(
             "absolute inset-x-0 rounded-full bg-neutral-soft",
-            "forced-colors:border forced-colors:border-[CanvasText]",
+            FORCED_COLORS_EDGE,
             "h-(--slider-track)",
           )}
         />
@@ -473,7 +476,7 @@ export function RangeSlider({
           /* The span of the track between the two thumbs. */
           data-slot="range-slider-fill"
           className={cn(
-            "absolute rounded-full forced-colors:bg-[Highlight]",
+            `${FORCED_COLORS_FILL} absolute rounded-full`,
             "h-(--slider-track)",
             FILL_TONE_CLASSES[tone],
           )}

@@ -42,10 +42,11 @@ export const Variants: Story = {
   ),
 };
 
-/** `className` styles the code, here with the colors of a terminal. */
+/** `className` styles the code, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-lg border-0 bg-slate-800 px-3 py-1.5 text-emerald-300",
+    className:
+      "rounded-lg border-0 px-3 py-1.5 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white",
   },
 };
 

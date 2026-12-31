@@ -227,7 +227,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <InputGroup\n      start={<InputGroupText>₦</InputGroupText>}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
@@ -299,8 +299,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the input inside the frame, here with a large price at the end.",
-      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums\"\n/>"
+      "description": "`className` styles the input inside the frame, here with a large gradient price at the end.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
     },
     {
       "name": "KeyboardReachesEachPart",

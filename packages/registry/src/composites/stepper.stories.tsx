@@ -152,46 +152,6 @@ export const RealLinks: Story = {
   },
 };
 
-/** At the start, with nothing behind to go back to. */
-export const FirstStep: Story = {
-  args: { current: 0 },
-};
-
-/** At the end, with every step ticked. `current` is the number of steps. */
-export const AllComplete: Story = {
-  args: { current: STEPS.length },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
-    await expect(
-      canvas.queryByRole("listitem", { current: "step" }),
-    ).toBeNull();
-  },
-};
-
-/** A step that needs fixing, and one that can be skipped. Both say so in words as well. */
-export const WithStatuses: Story = {
-  args: {
-    current: 2,
-    steps: [
-      { id: "pattern", label: "Pattern", description: "Pick the pattern" },
-      {
-        id: "cloth",
-        label: "Cloth",
-        description: "Choose the length",
-        status: "error",
-      },
-      {
-        id: "note",
-        label: "Note",
-        description: "A note for the dyer",
-        status: "optional",
-      },
-      { id: "placed", label: "Placed" },
-    ],
-  },
-};
-
 /** With `onStepChange`, each finished step is a button that goes back to it. */
 export const FinishedStepsAsButtons: Story = {
   args: { current: 2, onStepChange: fn() },
@@ -235,8 +195,72 @@ export const StepsAheadReachable: Story = {
   },
 };
 
+/** At the start, with nothing behind to go back to. */
+export const FirstStep: Story = {
+  args: { current: 0 },
+};
+
+/** At the end, with every step ticked. `current` is the number of steps. */
+export const AllComplete: Story = {
+  args: { current: STEPS.length },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
+    await expect(
+      canvas.queryByRole("listitem", { current: "step" }),
+    ).toBeNull();
+  },
+};
+
+/** A step that needs fixing, and one that can be skipped. Both say so in words as well. */
+export const WithStatuses: Story = {
+  args: {
+    current: 2,
+    steps: [
+      { id: "pattern", label: "Pattern", description: "Pick the pattern" },
+      {
+        id: "cloth",
+        label: "Cloth",
+        description: "Choose the length",
+        status: "error",
+      },
+      {
+        id: "note",
+        label: "Note",
+        description: "A note for the dyer",
+        status: "optional",
+      },
+      { id: "placed", label: "Placed" },
+    ],
+  },
+};
+
+/** `className` on the component reaches the finished steps inside it, here for a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "[&_[data-slot=stepper-indicator]:has(svg)]:bg-linear-to-r [&_[data-slot=stepper-indicator]:has(svg)]:from-violet-700 [&_[data-slot=stepper-indicator]:has(svg)]:to-fuchsia-700 [&_[data-slot=stepper-indicator]:has(svg)]:text-white [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
+};
+
+/**
+ * No state rides on color alone: a finished step says "completed" in words, since
+ * no ARIA state means done, and the current step carries `aria-current="step"`,
+ * which a screen reader announces in its own language.
+ */
+export const NamesEachStepsState: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
+    const current = canvas.getByRole("listitem", { current: "step" });
+    await expect(current).toHaveTextContent("Cloth");
+  },
+};
+
 /** The app keeps the step, here with its own Back and Continue buttons. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [current, setCurrent] = useState(0);
     return (
@@ -264,29 +288,6 @@ export const KeptByTheApp: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
     await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
-  },
-};
-
-/** `className` styles the box around the steps, here with a tinted panel. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
-  },
-};
-
-/**
- * No state rides on color alone: a finished step says "completed" in words, since
- * no ARIA state means done, and the current step carries `aria-current="step"`,
- * which a screen reader announces in its own language.
- */
-export const NamesEachStepsState: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
-    const current = canvas.getByRole("listitem", { current: "step" });
-    await expect(current).toHaveTextContent("Cloth");
   },
 };
 

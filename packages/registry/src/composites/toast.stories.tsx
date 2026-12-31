@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Toaster, toast, type Toast, TOAST_TONES } from "@/ui/composites/toast";
@@ -153,6 +153,30 @@ export const WithAnAction: Story = {
   },
 };
 
+/** `position` moves the stack, here for an app with its main controls at the bottom. */
+export const TopCenter: Story = {
+  args: {
+    toasts: SAMPLE,
+    onDismiss: fn(),
+    duration: 0,
+    position: "top-center",
+  },
+  play: async ({ canvasElement }) => {
+    /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
+		   edges without auto margins over-constrains the box and CSS parks it against
+		   the start edge, which renders as top-start and looks like nothing is wrong. */
+    const doc = canvasElement.ownerDocument;
+    const region = within(doc.body).getByRole("region", {
+      name: "Notifications",
+    });
+    const box = region.getBoundingClientRect();
+    const viewport = doc.documentElement.clientWidth;
+    await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
+    /* And genuinely narrower than the viewport, or "centered" means nothing. */
+    await expect(box.width).toBeLessThan(viewport);
+  },
+};
+
 /** `max` is how many show at once. The oldest go first. */
 export const CappedStack: Story = {
   args: {
@@ -200,46 +224,55 @@ export const StacksOverTime: Story = {
   },
 };
 
+/** `className` styles the box that holds the toasts, here with rounder, tinted toasts. */
+export const CustomClasses: Story = {
+  args: {
+    toasts: SAMPLE,
+    duration: 0,
+    onDismiss: fn(),
+    className:
+      "max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950",
+  },
+};
+
 /**
  * The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until
  * they're closed.
  */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { toasts: SAMPLE, duration: 0, onDismiss: fn() },
-};
-
-/** `position` moves the stack, here for an app with its main controls at the bottom. */
-export const TopCenter: Story = {
-  args: { ...KeptByTheApp.args, duration: 0, position: "top-center" },
-  play: async ({ canvasElement }) => {
-    /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
-		   edges without auto margins over-constrains the box and CSS parks it against
-		   the start edge, which renders as top-start and looks like nothing is wrong. */
-    const doc = canvasElement.ownerDocument;
-    const region = within(doc.body).getByRole("region", {
-      name: "Notifications",
-    });
-    const box = region.getBoundingClientRect();
-    const viewport = doc.documentElement.clientWidth;
-    await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
-    /* And genuinely narrower than the viewport, or "centered" means nothing. */
-    await expect(box.width).toBeLessThan(viewport);
+  render: function Render(args) {
+    const [toasts, setToasts] = useState(args.toasts ?? []);
+    return (
+      <Toaster
+        {...args}
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((shown) => shown.filter((item) => item.id !== id))
+        }
+      />
+    );
   },
-};
-
-/** `className` styles the box that holds the toasts, here with rounder, tinted toasts. */
-export const CustomClasses: Story = {
-  args: {
-    ...KeptByTheApp.args,
-    className:
-      "max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-violet-50 dark:*:data-[slot=toast]:bg-violet-950",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const published = canvas
+      .getAllByRole("status")
+      .find((item) => item.textContent?.includes("Pattern published"));
+    await userEvent.click(
+      within(published!).getByRole("button", { name: "Close" }),
+    );
+    await waitFor(() =>
+      expect(canvas.queryByText("Pattern published")).toBeNull(),
+    );
+    await expect(canvas.getByText("Stall almost full")).toBeVisible();
   },
 };
 
 /** Closing a toast tells the app, which takes it off its list. */
 export const ActionsReportAClosedToast: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...KeptByTheApp.args, duration: 0, toasts: SAMPLE.slice(0, 1) },
+  args: { toasts: SAMPLE.slice(0, 1), duration: 0, onDismiss: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
@@ -450,7 +483,7 @@ export const ActionsPromiseSaysWhatFailed: Story = {
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardCloses: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...KeptByTheApp.args, duration: 0, toasts: SAMPLE.slice(0, 1) },
+  args: { toasts: SAMPLE.slice(0, 1), duration: 0, onDismiss: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: "Close" });
@@ -639,7 +672,7 @@ export const FocusMovingAwayLetsTheRestLeave: Story = {
  */
 export const AnnouncementsArePolite: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...KeptByTheApp.args, duration: 0 },
+  args: { toasts: SAMPLE, onDismiss: fn(), duration: 0 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("region", { name: "Notifications" });

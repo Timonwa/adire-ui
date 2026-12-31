@@ -121,8 +121,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the area the menu opens over, not the menu, here with a tint and rounder corners.",
-      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"overflow-hidden rounded-3xl bg-violet-500/20\"\n>\n  <Area />\n</ContextMenu>"
+      "description": "`className` styles the area the menu opens over, not the menu, here with a gradient and rounder corners.",
+      "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"overflow-hidden rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n>\n  <Area />\n</ContextMenu>"
     },
     {
       "name": "ActionsChoosingRunsAndCloses",

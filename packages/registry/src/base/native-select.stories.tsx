@@ -96,7 +96,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
@@ -154,6 +154,21 @@ export const WithStartIcon: Story = {
         <circle cx="12" cy="10" r="2" />
       </svg>
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    const box = field.getBoundingClientRect();
+    const icon = canvasElement
+      .querySelector('[data-slot="native-select-start"] svg')
+      ?.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === "rtl";
+    const iconEnd = isRtl
+      ? box.right - (icon?.left ?? 0)
+      : (icon?.right ?? Infinity) - box.left;
+    /* The text starts after the icon, never under it. */
+    await expect(
+      parseFloat(getComputedStyle(field).paddingInlineStart),
+    ).toBeGreaterThan(iconEnd);
   },
 };
 
@@ -256,10 +271,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, here with a rounded pill, and `wrapperClassName` the box around it and its label. */
+/** `className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full border-2 border-violet-500 px-5",
+    className:
+      "rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
     wrapperClassName: "max-w-xs",
   },
 };

@@ -148,7 +148,7 @@ export const Radii: Story = {
 };
 
 /** `defaultValue` presses a button at first. */
-export const PressedAtFirst: Story = {
+export const Preselected: Story = {
   args: { defaultValue: ["bold"] },
 };
 
@@ -192,17 +192,18 @@ export const WithADisabledButton: Story = {
   },
 };
 
-/** `className` styles the box around the buttons, here with a rounded tray. */
+/** `className` on the component reaches the buttons inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 px-3 py-1.5",
+    className:
+      "**:data-[slot=toggle-group-item]:border **:data-[slot=toggle-group-item]:border-violet-500 **:data-[slot=toggle-group-item]:bg-linear-to-r **:data-[slot=toggle-group-item]:from-violet-500/20 **:data-[slot=toggle-group-item]:to-fuchsia-500/20",
   },
 };
 
 /** Without `multiple`, pressing a button lifts the one before, and pressing it again lifts it. */
 export const ActionsPressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...PressedAtFirst.args },
+  args: { ...Preselected.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

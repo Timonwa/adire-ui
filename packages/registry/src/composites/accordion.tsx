@@ -2,7 +2,17 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode, ToggleEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { AccordionTrigger } from "@/ui/composites/accordion-trigger";
-import { RADIUS_CLASSES, type Radius, type Size } from "@/lib/utils/scales";
+import {
+  BORDER_TONE_CLASSES,
+  LABEL_TONE_CLASSES,
+  MESSAGE_TONE_CLASSES,
+  RADIUS_CLASSES,
+  type Radius,
+  type Size,
+  DISCLOSURE_ARROW,
+  FORCED_COLORS_CONTROL_EDGE,
+  HEADING_RESET,
+} from "@/lib/utils/scales";
 
 /** The values of `variant`: how the panels are set apart. */
 export const ACCORDION_VARIANTS = ["plain", "outline", "separated"] as const;
@@ -23,13 +33,11 @@ const VARIANTS: Record<AccordionVariant, { panel: string; summary: string }> = {
     summary: "text-text",
   },
   outline: {
-    panel:
-      "border border-border-strong text-text not-open:has-[>summary:hover]:bg-neutral-soft",
+    panel: `${LABEL_TONE_CLASSES.outline.neutral} not-open:has-[>summary:hover]:bg-neutral-soft`,
     summary: "text-text",
   },
   separated: {
-    panel:
-      "bg-accent-soft text-text not-open:has-[>summary:hover]:bg-accent-soft-hover",
+    panel: `${MESSAGE_TONE_CLASSES.soft.primary} not-open:has-[>summary:hover]:bg-accent-soft-hover`,
     summary: "text-accent-text",
   },
 };
@@ -144,7 +152,7 @@ export function AccordionItem({
       <Heading
         /* The title, a heading at `headingLevel`. */
         data-slot="accordion-title"
-        className="[font-size:inherit] font-medium text-inherit"
+        className={`${HEADING_RESET} font-medium`}
       >
         {title}
       </Heading>
@@ -154,7 +162,7 @@ export function AccordionItem({
         /* The chevron, which points down while the panel is closed and up while it's open. */
         data-slot="accordion-icon"
         aria-hidden="true"
-        className="inline-flex size-[1.25em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180 [&>svg]:size-full"
+        className={`${DISCLOSURE_ARROW} inline-flex size-[1.25em] [&>svg]:size-full`}
       >
         {chevron ?? (
           <svg
@@ -210,8 +218,7 @@ export function AccordionItem({
         styles.panel,
         variant !== "plain" && RADIUS_CLASSES[radius],
         /* forced-colors strips backgrounds; the edge keeps the panel legible. */
-        variant === "separated" &&
-          "forced-colors:border forced-colors:border-[ButtonBorder]",
+        variant === "separated" && FORCED_COLORS_CONTROL_EDGE,
         className,
       )}
       {...props}
@@ -300,7 +307,7 @@ export function Accordion({
         variant === "separated" ? "gap-2" : "divide-y divide-border",
         variant === "outline" &&
           cn(
-            "overflow-hidden border border-border-strong",
+            `overflow-hidden ${BORDER_TONE_CLASSES.neutral}`,
             RADIUS_CLASSES[radius],
           ),
         className,

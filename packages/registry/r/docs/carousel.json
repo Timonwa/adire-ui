@@ -78,8 +78,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the slides and their buttons, here with a tinted panel.",
-      "code": "<Carousel\n  label=\"New cloths\"\n  className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "description": "`className` on the component reaches the slides and the dots inside it, here for a gradient on both.",
+      "code": "<Carousel\n  label=\"New cloths\"\n  className={\n    \"[&_figure]:bg-linear-to-r! [&_figure]:from-violet-500/20 [&_figure]:to-fuchsia-500/20 [&_[aria-current]>span]:w-8 [&_[aria-current]>span]:bg-linear-to-r [&_[aria-current]>span]:from-violet-600 [&_[aria-current]>span]:to-fuchsia-600\"\n  }\n>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "ActionsMoveAndStopAtTheEnds",

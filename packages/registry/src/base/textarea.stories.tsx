@@ -99,7 +99,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>

@@ -17,6 +17,7 @@ const twMerge = extendTailwindMerge({
         "hover",
         "cta",
         "cta-hover",
+        "focus",
         "focus-danger",
       ],
       ease: ["out-expo", "out-quint", "in-out-soft", "spring"],

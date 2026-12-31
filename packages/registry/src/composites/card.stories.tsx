@@ -95,6 +95,37 @@ const axes = ({ variant, size, radius, elevation }: CardAxes) => ({
   elevation,
 });
 
+/* One full card for every story that compares an option, so it reads as a card. The badge
+   and the footer's plain text stay readable on every variant. */
+function WorkshopParts() {
+  return (
+    <>
+      <CardImage>
+        <Image
+          src={PHOTO}
+          alt="Indigo-dyed cloth drying on a line"
+          aspect="video"
+          radius="none"
+        />
+      </CardImage>
+      <CardHeader
+        action={
+          <Badge variant="solid" tone="neutral">
+            New
+          </Badge>
+        }
+      >
+        <CardTitle>Adire workshop</CardTitle>
+        <CardDescription>Lagos, Saturday at 10am</CardDescription>
+      </CardHeader>
+      <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
+      <CardFooter divided className="justify-center">
+        6 places left
+      </CardFooter>
+    </>
+  );
+}
+
 /** A card with nothing but its content: `soft`, your theme's card surface. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -105,12 +136,16 @@ export const Default: Story = {
 
 /** Each look. `soft`, the default, is your theme's card surface. */
 export const Variants: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {CARD_VARIANTS.map((variant) => (
-        <Card {...args} key={variant} variant={variant}>
-          {variant}
-        </Card>
+        <div key={variant} className="grid gap-2">
+          <p className="text-sm text-muted">{variant}</p>
+          <Card {...axes(args)} variant={variant}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
@@ -123,25 +158,14 @@ export const Variants: Story = {
 export const Sizes: Story = {
   args: { children: undefined },
   render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
-      }}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {SIZES.map((size) => (
-        <Card {...axes(args)} key={size} size={size}>
-          <CardImage>
-            <Image src={PHOTO} alt="" aspect="video" radius="none" />
-          </CardImage>
-          <CardHeader>
-            <CardTitle>{size}</CardTitle>
-          </CardHeader>
-          <CardFooter divided>
-            <Button size="xs">Action</Button>
-          </CardFooter>
-        </Card>
+        <div key={size} className="grid gap-2">
+          <p className="text-sm text-muted">{size}</p>
+          <Card {...axes(args)} size={size}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
@@ -149,18 +173,16 @@ export const Sizes: Story = {
 
 /** The corners of the card and of an image at its edge, from square to round. */
 export const Radii: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
-      }}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {RADIUS_STEPS.map((radius) => (
-        <Card {...args} key={radius} radius={radius}>
-          {radius}
-        </Card>
+        <div key={radius} className="grid gap-2">
+          <p className="text-sm text-muted">{radius}</p>
+          <Card {...axes(args)} radius={radius}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
@@ -168,19 +190,16 @@ export const Radii: Story = {
 
 /** Each shadow, on a flat outlined card. */
 export const Elevations: Story = {
-  args: { variant: "outline" },
+  args: { variant: "outline", children: undefined },
   render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(8rem, 1fr))",
-      }}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {ELEVATION_STEPS.map((elevation) => (
-        <Card {...args} key={elevation} elevation={elevation}>
-          {elevation}
-        </Card>
+        <div key={elevation} className="grid gap-2">
+          <p className="text-sm text-muted">{elevation}</p>
+          <Card {...axes(args)} elevation={elevation}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
@@ -258,7 +277,7 @@ export const Horizontal: Story = {
 
 /** `as` picks the element: `article` for content that stands alone, `li` inside a list. */
 export const SemanticElement: Story = {
-  args: { as: "article" },
+  args: { as: "article", children: <WorkshopParts />, className: "max-w-sm" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("article")).toBeVisible();
@@ -317,8 +336,9 @@ export const ComposedAsLink: Story = {
 /** `className` styles the card, here with a gradient cover. Each part takes its own. */
 export const CustomClasses: Story = {
   args: {
+    children: <WorkshopParts />,
     className:
-      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 p-8 text-white",
+      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white **:data-[slot=card-footer]:border-white/30",
   },
 };
 

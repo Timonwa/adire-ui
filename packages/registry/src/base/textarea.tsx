@@ -7,40 +7,31 @@ import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
+  FIELD_TEXT_CLASSES,
+  FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_HELPER_CLASSES,
+  FIELD_INVALID,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
 export type TextareaSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type TextareaVariant = FieldVariant;
 
 /* Padding and text scale like Input; height comes from rows or auto-grow. */
-const SIZES: Record<
-  TextareaSize,
-  { field: string; label: string; helper: string }
-> = {
-  xs: {
-    field: "px-2.5 py-1.5 text-xs",
-    label: "text-xs",
-    helper: "text-2xs",
-  },
-  sm: { field: "px-3 py-1.5 text-sm", label: "text-xs", helper: "text-xs" },
-  md: {
-    field: "px-3.5 py-2 text-control",
-    label: "text-sm",
-    helper: "text-xs",
-  },
-  lg: { field: "px-4 py-2.5 text-base", label: "text-sm", helper: "text-sm" },
-  xl: { field: "px-4 py-3 text-base", label: "text-base", helper: "text-sm" },
-  "2xl": {
-    field: "px-5 py-3.5 text-lg",
-    label: "text-lg",
-    helper: "text-base",
-  },
-  "3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
+/* A textarea takes a field's text and side padding, and its own space above and below, since it grows with its text. */
+const PADDING_Y: Record<TextareaSize, string> = {
+  xs: "py-1.5",
+  sm: "py-1.5",
+  md: "py-2",
+  lg: "py-2.5",
+  xl: "py-3",
+  "2xl": "py-3.5",
+  "3xl": "py-4",
 };
 
 /** The values of `resize`: which way the reader can drag the field's corner to resize it. */
@@ -71,7 +62,7 @@ export interface TextareaBaseProps extends Omit<
   error?: ReactNode;
   /** Sets the padding and text size together. The height comes from `rows`, or from the content with `autoGrow`. */
   size?: TextareaSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: TextareaVariant;
   /** Grows the field with its content instead of scrolling, and turns off the resize handle. */
   autoGrow?: boolean;
@@ -143,7 +134,6 @@ export function Textarea({
   /* `error={true}` marks the control invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
   const countId = `${fieldId}-count`;
-  const sizes = SIZES[size];
   const hasHelper = Boolean(errorText || description);
   const ref = useRef<HTMLTextAreaElement>(null);
   const mergedRef = useMergedRefs(ref, callerRef);
@@ -197,7 +187,7 @@ export function Textarea({
           /* The visible label above the field. */
           data-slot="textarea-label"
           htmlFor={fieldId}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
         >
           {label}
           {required && (
@@ -228,10 +218,11 @@ export function Textarea({
         }}
         className={cn(
           "block w-full",
-          sizes.field,
+          FIELD_TEXT_CLASSES[size],
+          PADDING_Y[size],
           autoGrow ? "resize-none" : RESIZE_CLASSES[resizeDirection],
           FIELD_VARIANT_CLASSES[variant],
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -240,7 +231,7 @@ export function Textarea({
         <span
           className={cn(
             "mt-1.5 flex items-baseline justify-between gap-3",
-            sizes.helper,
+            FIELD_HELPER_CLASSES[size],
           )}
         >
           <span className="flex flex-col gap-1">

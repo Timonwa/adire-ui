@@ -86,10 +86,11 @@ export const Inverted: Story = {
   },
 };
 
-/** `className` styles the box around the figure and its text, here with a tinted panel. */
+/** `className` on the component reaches the figure inside it, here for large gradient text. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-3xl bg-violet-500/15 px-8 py-6",
+    className:
+      "**:data-[slot=stat-value]:text-5xl **:data-[slot=stat-value]:bg-linear-to-r **:data-[slot=stat-value]:from-violet-700 **:data-[slot=stat-value]:to-fuchsia-700 **:data-[slot=stat-value]:text-gradient dark:**:data-[slot=stat-value]:from-violet-300 dark:**:data-[slot=stat-value]:to-fuchsia-300",
   },
 };
 

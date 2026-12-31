@@ -150,7 +150,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <CodeInput key={variant} variant={variant} label={variant} length={4} />\n  ))}\n</div>"
     },
     {
@@ -192,8 +192,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the label, the boxes and the hints, here with a tinted panel with everything centered.",
-      "code": "<CodeInput\n  label=\"Verification code\"\n  className=\"w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-8 text-center\"\n/>"
+      "description": "`className` on the component reaches the boxes inside it, here for round ones with a gradient.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  className=\"**:data-[slot=code-input-box]:rounded-full **:data-[slot=code-input-box]:border-violet-500 **:data-[slot=code-input-box]:bg-linear-to-r **:data-[slot=code-input-box]:from-violet-500/20 **:data-[slot=code-input-box]:to-fuchsia-500/20\"\n/>"
     },
     {
       "name": "ActionsTypingAdvancesAndReportsTheCode",

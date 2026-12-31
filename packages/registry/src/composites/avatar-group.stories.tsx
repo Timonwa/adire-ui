@@ -193,10 +193,11 @@ export const OnACard: Story = {
   ),
 };
 
-/** `className` styles the list of faces, here with a rounded tray. */
+/** `className` on the component reaches the avatars inside it, here for a gradient behind the initials and the count. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 py-2 ps-2 pe-4",
+    className:
+      "**:data-[slot=avatar]:bg-linear-to-r **:data-[slot=avatar]:from-violet-700 **:data-[slot=avatar]:to-fuchsia-700 **:data-[slot=avatar]:text-white **:data-[slot=avatar-group-count]:bg-linear-to-r **:data-[slot=avatar-group-count]:from-violet-700 **:data-[slot=avatar-group-count]:to-fuchsia-700 **:data-[slot=avatar-group-count]:text-white",
   },
 };
 

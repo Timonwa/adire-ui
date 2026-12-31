@@ -13,6 +13,7 @@ import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import { DEFAULT_LOCALE, formatCount } from "@/lib/utils/number";
 import { useControllableState } from "@/lib/utils/state";
 import {
+  BORDER_TONE_CLASSES,
   FOCUS_RING,
   FOCUS_RING_INSET,
   RADIUS_CLASSES,
@@ -23,6 +24,8 @@ import {
   type SortDirection,
   SORT_DIRECTIONS,
   TEXT_DENSE_CLASSES,
+  LABEL_TEXT,
+  SUBTITLE_TEXT,
 } from "@/lib/utils/scales";
 import { Checkbox } from "@/ui/base/checkbox";
 import { Link } from "@/ui/base/link";
@@ -973,7 +976,7 @@ export function DataTable<Row>({
              table, so it never stacks against anything else on the page. */
           "isolate overflow-clip",
           RADIUS_CLASSES[radius],
-          framed && "border border-border-strong",
+          framed && BORDER_TONE_CLASSES.neutral,
           className,
         )}
       >
@@ -1136,7 +1139,7 @@ export function DataTable<Row>({
                       {...getCellProps(
                         column.id,
                         cn(
-                          "font-semibold whitespace-nowrap text-text",
+                          `${SUBTITLE_TEXT} whitespace-nowrap`,
                           sizes.cell,
                           ALIGN_CLASSES[column.align ?? "start"],
                           column.resizable && !stickyHeader && "relative",
@@ -1288,7 +1291,7 @@ export function DataTable<Row>({
                           {...getCellProps(
                             column.id,
                             cn(
-                              "font-medium text-text",
+                              LABEL_TEXT,
                               sizes.cell,
                               column.nowrap ? "whitespace-nowrap" : undefined,
                               ALIGN_CLASSES[column.align ?? "start"],

@@ -192,8 +192,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the bar, its label and its value, here with your brand's color.",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    className=\"max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n    showLabel\n  />\n</div>"
+      "description": "`className` on the component reaches the fill inside it, here for a gradient.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={62}\n    label=\"Uploading photos\"\n    className=\"max-w-md **:data-[slot=progress-bar-fill]:bg-linear-to-r **:data-[slot=progress-bar-fill]:from-violet-600 **:data-[slot=progress-bar-fill]:to-fuchsia-600\"\n  />\n</div>"
     },
     {
       "name": "NamesReadTheValueInWords",

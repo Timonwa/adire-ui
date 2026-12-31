@@ -167,8 +167,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with a tinted panel.",
-      "code": "<EmptyState className=\"mx-auto max-w-md rounded-3xl bg-violet-500/15 py-12\" />"
+      "description": "`className` styles the panel, here with a gradient.",
+      "code": "<EmptyState className=\"mx-auto max-w-md rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12\" />"
     },
     {
       "name": "AnnouncementsWordsArriveAfterTheRegion",

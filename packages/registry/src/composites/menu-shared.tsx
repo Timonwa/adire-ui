@@ -19,6 +19,8 @@ import {
   TEXT_CLASSES,
   type Radius,
   type Size,
+  POPOVER_RESET,
+  OPTION_DISABLED,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
@@ -472,7 +474,7 @@ export function MenuList({
         ITEM_TONE_CLASSES[item.tone ?? "neutral"],
         !item.disabled &&
           "hover:bg-neutral-soft focus:bg-neutral-soft aria-expanded:bg-neutral-soft",
-        item.disabled && "cursor-not-allowed text-subtle",
+        item.disabled && OPTION_DISABLED,
       ),
     };
 
@@ -567,7 +569,7 @@ export function MenuList({
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. */
-          cn("absolute inset-auto m-0", PANEL),
+          cn(POPOVER_RESET, PANEL),
           sizes.panel,
           TEXT_CLASSES[size],
           RADIUS_CLASSES[radius],

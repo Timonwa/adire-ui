@@ -9,7 +9,12 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
-import { TEXT_CLASSES, type Size } from "@/lib/utils/scales";
+import {
+  LABEL_TONE_CLASSES,
+  TEXT_CLASSES,
+  type Size,
+  OPTION_DISABLED,
+} from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: the rows' padding and text, from `xs` to `3xl`. */
@@ -260,8 +265,8 @@ export function Tree({
               "ps-(--tree-indent)",
               /* The ring on the row, not the whole item, which holds the items under it too. */
               "[li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2 [li:focus-visible>&]:outline-border-focus",
-              isSelected && "bg-accent-soft font-medium text-accent-text",
-              node.disabled && "cursor-not-allowed text-subtle",
+              isSelected && ["font-medium", LABEL_TONE_CLASSES.soft.primary],
+              node.disabled && OPTION_DISABLED,
               ROW[size],
             )}
           >

@@ -205,10 +205,11 @@ export const Toggling: Story = {
   },
 };
 
-/** `className` styles the chip, here with your brand's color. */
+/** `className` styles the chip, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "border-violet-700 bg-violet-700 px-4 text-white",
+    className:
+      "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
   },
 };
 

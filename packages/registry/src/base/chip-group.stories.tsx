@@ -108,6 +108,16 @@ export const Radii: Story = {
   ),
 };
 
+/** A chip pressed at first, when you don't keep the value yourself. */
+export const Preselected: Story = {
+  args: { defaultValue: ["eleko"] },
+};
+
+/** Several chips pressed at once, such as filters over a list of cloths. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["eleko", "batik"] },
+};
+
 /** A label hidden from view, for chips a heading nearby already names. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
@@ -123,27 +133,18 @@ export const WithADisabledChip: Story = {
   },
 };
 
-/** A chip pressed at first, when you don't keep the value yourself. */
-export const PressedAtFirst: Story = {
-  args: { defaultValue: ["eleko"] },
-};
-
-/** Several chips pressed at once, such as filters over a list of cloths. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["eleko", "batik"] },
-};
-
-/** `className` styles the group, here with a tinted panel. */
+/** `className` on the component reaches the chips inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+    className:
+      "**:data-[slot=chip]:border-violet-500 **:data-[slot=chip]:bg-linear-to-r **:data-[slot=chip]:from-violet-500/20 **:data-[slot=chip]:to-fuchsia-500/20",
   },
 };
 
 /** Without `multiple`, pressing a chip lifts the one before, and pressing it again lifts it. */
 export const ActionsPressingOneLiftsTheOther: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...PressedAtFirst.args },
+  args: { ...Preselected.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

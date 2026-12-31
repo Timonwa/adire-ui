@@ -12,12 +12,15 @@ import {
   FIELD_LABEL_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: the fields' height and text, and the swatches', from `xs` to `3xl`. */
 export type ColorPickerSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type ColorPickerVariant = FieldVariant;
 
 /** The words ColorPicker reads, so they can be in your app's language. */
@@ -72,7 +75,7 @@ export interface ColorPickerProps extends Omit<
   name?: string;
   /** Sets the fields' height and text, and the swatches' size. */
   size?: ColorPickerSize;
-  /** How the two fields are painted: `outline` draws a border, and `soft` fills them with a tint and keeps a line along the bottom edge. */
+  /** How the two fields are painted: `outline` draws a border, and `soft` fills them with a tint and no border, which makes an empty field harder to spot. */
   variant?: ColorPickerVariant;
   /** The words ColorPicker reads, merged over `DEFAULT_COLOR_PICKER_LABELS`. */
   labels?: Partial<ColorPickerLabels>;
@@ -156,10 +159,7 @@ export function ColorPicker({
         ref={labelRef}
         /* What the color is for. */
         data-slot="color-picker-label"
-        className={cn(
-          "mb-1.5 font-medium text-text",
-          FIELD_LABEL_CLASSES[size],
-        )}
+        className={cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size])}
       >
         {label}
       </legend>
@@ -219,7 +219,10 @@ export function ColorPicker({
           id={descriptionId}
           /* The hint under the fields. */
           data-slot="color-picker-description"
-          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(
+            `${FIELD_DESCRIPTION} block`,
+            FIELD_HELPER_CLASSES[size],
+          )}
         >
           {description}
         </span>
@@ -229,10 +232,7 @@ export function ColorPicker({
           id={errorId}
           /* The error message under the hint. */
           data-slot="color-picker-error"
-          className={cn(
-            "mt-1.5 block text-danger-text",
-            FIELD_HELPER_CLASSES[size],
-          )}
+          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

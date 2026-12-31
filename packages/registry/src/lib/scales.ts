@@ -46,6 +46,83 @@ export const TONES = [
 /** A tone family. `success`, `warning`, `danger` and `info` mark a status; the others are for decoration. */
 export type Tone = (typeof TONES)[number];
 
+/**
+ * A tone painted as a solid fill: its own color, with the text color that stays
+ * legible on top. Shared by every component with a `solid` variant.
+ */
+export const SOLID_TONE_CLASSES: Record<Tone, string> = {
+  primary: "bg-accent text-on-accent",
+  secondary: "bg-secondary text-on-secondary",
+  neutral: "bg-neutral-tone text-on-neutral",
+  success: "bg-success text-on-success",
+  warning: "bg-warning text-on-warning",
+  danger: "bg-danger text-on-danger",
+  info: "bg-info text-on-info",
+};
+
+/** The tint each tone's `soft` look is filled with, on every component. */
+export const TINT_TONE_CLASSES: Record<Tone, string> = {
+  primary: "bg-accent-soft",
+  secondary: "bg-secondary-soft",
+  neutral: "bg-neutral-soft",
+  success: "bg-success-soft",
+  warning: "bg-warning-soft",
+  danger: "bg-danger-soft",
+  info: "bg-info-soft",
+};
+
+/** The border each tone's `outline` look is drawn with, on every component. */
+export const BORDER_TONE_CLASSES: Record<Tone, string> = {
+  primary: "border border-accent",
+  secondary: "border border-secondary",
+  neutral: "border border-border-strong",
+  success: "border border-success",
+  warning: "border border-warning-border",
+  danger: "border border-danger",
+  info: "border border-info",
+};
+
+/** Each tone as text, on its own tint or on the page. */
+export const TEXT_TONE_CLASSES: Record<Tone, string> = {
+  primary: "text-accent-text",
+  secondary: "text-secondary-text",
+  neutral: "text-text",
+  success: "text-success-text",
+  warning: "text-warning-text",
+  danger: "text-danger-text",
+  info: "text-info-text",
+};
+
+/** What a `soft` or `surface` control's tint turns to under the pointer. */
+export const TINT_HOVER_TONE_CLASSES: Record<Tone, string> = {
+  primary: "hover:bg-accent-soft-hover",
+  secondary: "hover:bg-secondary-soft-hover",
+  neutral: "hover:bg-neutral-soft-hover",
+  success: "hover:bg-success-soft-hover",
+  warning: "hover:bg-warning-soft-hover",
+  danger: "hover:bg-danger-soft-hover",
+  info: "hover:bg-info-soft-hover",
+};
+
+/* One tone map from several, so each part of a look is written once. A string goes on every tone. */
+function joinTones(
+  ...parts: (Record<Tone, string> | string)[]
+): Record<Tone, string> {
+  const join = (tone: Tone) =>
+    parts
+      .map((part) => (typeof part === "string" ? part : part[tone]))
+      .join(" ");
+  return {
+    primary: join("primary"),
+    secondary: join("secondary"),
+    neutral: join("neutral"),
+    success: join("success"),
+    warning: join("warning"),
+    danger: join("danger"),
+    info: join("info"),
+  };
+}
+
 /** The tones with no status meaning, for a control where color is only style, such as a Checkbox or a Slider. */
 export const BRAND_TONES = [
   "primary",
@@ -236,6 +313,116 @@ export const TEXT_DENSE_CLASSES: Record<Size, string> = {
   "3xl": "text-xl",
 };
 
+/** The text size at each size step for the small text beside a control or in a side list, such as a checkbox's description. */
+export const TEXT_SMALL_CLASSES: Record<Size, string> = {
+  xs: "text-2xs",
+  sm: "text-xs",
+  md: "text-xs",
+  lg: "text-sm",
+  xl: "text-base",
+  "2xl": "text-lg",
+  "3xl": "text-xl",
+};
+
+/** The text size at each size step for a line that supports a heading or a label, such as a drawer's description or a meter's value. */
+export const TEXT_SUPPORTING_CLASSES: Record<Size, string> = {
+  xs: "text-xs",
+  sm: "text-xs",
+  md: "text-sm",
+  lg: "text-sm",
+  xl: "text-base",
+  "2xl": "text-base",
+  "3xl": "text-lg",
+};
+
+/** The size of an icon inside a control at each size step, set on the element that holds the icon. */
+export const ICON_SIZE_CLASSES: Record<Size, string> = {
+  xs: "[&_svg]:size-3",
+  sm: "[&_svg]:size-3.5",
+  md: "[&_svg]:size-4",
+  lg: "[&_svg]:size-4",
+  xl: "[&_svg]:size-5",
+  "2xl": "[&_svg]:size-6",
+  "3xl": "[&_svg]:size-7",
+};
+
+/** The label's text size at each size step for a control chosen by its label: Checkbox, Radio, Switch and ChoiceSwitch. */
+export const CHOICE_LABEL_CLASSES: Record<Size, string> = {
+  xs: "text-xs",
+  sm: "text-sm",
+  md: "text-sm",
+  lg: "text-base",
+  xl: "text-lg",
+  "2xl": "text-xl",
+  "3xl": "text-2xl",
+};
+
+/** The size of the box or circle a choice is marked in, at each size step: Checkbox, Radio and ChoiceCard. */
+export const CHOICE_BOX_CLASSES: Record<Size, string> = {
+  xs: "size-3.5",
+  sm: "size-4",
+  md: "size-4.5",
+  lg: "size-5",
+  xl: "size-6",
+  "2xl": "size-7",
+  "3xl": "size-8",
+};
+
+/** The text of a label: a field's, a choice's, or the name beside a value. */
+export const LABEL_TEXT = "font-medium text-text";
+
+/** The text of a title, such as a dialog's, a table's or an empty state's. */
+export const TITLE_TEXT = "font-semibold text-heading";
+
+/** The row at the top of a panel that holds its title and its close button. */
+export const PANEL_HEADER =
+  "flex items-start justify-between gap-4 wrap-break-word";
+
+/** The text of a smaller title inside something else, such as a popover's or a toast's. */
+export const SUBTITLE_TEXT = "font-semibold text-text";
+
+/** Takes a heading's own size and color off, so it reads like the text around it. */
+export const HEADING_RESET = "[font-size:inherit] text-inherit";
+
+/** How a choice looks while it can't be changed, on the row that holds its box and its label. */
+export const CHOICE_DISABLED = "cursor-not-allowed opacity-70";
+
+/** How an item in a list looks while it can't be picked. */
+export const OPTION_DISABLED = "cursor-not-allowed text-subtle";
+
+/** Draws the edge of a panel that's told apart by its fill, since forced colors takes fills away. */
+export const FORCED_COLORS_EDGE =
+  "forced-colors:border forced-colors:border-[CanvasText]";
+
+/** The same edge on a control or a track. */
+export const FORCED_COLORS_CONTROL_EDGE =
+  "forced-colors:border forced-colors:border-[ButtonBorder]";
+
+/** Keeps the filled part of a bar or a slider visible in forced colors. */
+export const FORCED_COLORS_FILL = "forced-colors:bg-[Highlight]";
+
+/** Marks the current or selected item in forced colors. */
+export const FORCED_COLORS_SELECTED = `${FORCED_COLORS_FILL} forced-colors:text-[HighlightText]`;
+
+/** A link or button that moves around an app, at rest and under the pointer. */
+export const NAV_ITEM = "text-nav-item hover:text-nav-item-hover";
+
+/** The arrow on something that opens in place, which turns over while its `<details>` is open. */
+export const DISCLOSURE_ARROW =
+  "shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180";
+
+/** Clears the browser's own placement on a `popover` element, so the component can place it beside its trigger. */
+export const POPOVER_RESET = "absolute inset-auto m-0";
+
+/** The round handle of a switch or a slider. */
+export const THUMB = "rounded-full bg-surface-raised shadow-1";
+
+/** The heading over a group of options in a list. */
+export const OPTION_GROUP_LABEL = "text-xs font-medium text-muted";
+
+/** The line between two groups of options in a list. */
+export const OPTION_GROUP_DIVIDER = "mt-1 border-t border-border pt-1";
+
 /** How a table draws its lines, for the `variant` of Table and DataTable, from a line between rows to one around every cell. */
 export const TABLE_VARIANTS = ["plain", "outline", "bordered"] as const;
 /** A table's `variant`: `plain` draws a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
@@ -258,24 +445,21 @@ export const FIELD_HEIGHT_CLASSES: Record<Size, string> = {
 
 /** How a form field is painted, for every field's `variant`: `outline`, then `soft`. */
 export const FIELD_VARIANTS = ["outline", "soft"] as const;
-/** A field's `variant`: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+/** A field's `variant`: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
 export type FieldVariant = (typeof FIELD_VARIANTS)[number];
 
-/* The bottom line stays because the tint alone is too faint to show where the field is
-   (1.4.11). Focus and an error bring the whole border back. */
-/**
- * The classes for each field `variant`, on a native control. `outline` is empty, since
- * the forms stylesheet draws it.
- */
+/* The border turns see-through rather than going, so the field keeps its size, focus and an
+   error can bring it back, and forced colors still draws it. */
+/** The classes for each field `variant`: `field-outline`, from the utilities stylesheet, which a bare `<input>` takes too, and `soft`, a tint over it that hides the border until focus or an error. */
 export const FIELD_VARIANT_CLASSES: Record<FieldVariant, string> = {
-  outline: "",
-  soft: "rounded-b-none bg-neutral-soft placeholder:text-muted not-focus:not-aria-invalid:border-x-transparent not-focus:not-aria-invalid:border-t-transparent [&[readonly]]:bg-bg-subtle",
+  outline: "field-outline",
+  soft: `field-outline ${TINT_TONE_CLASSES.neutral} placeholder:text-muted not-focus:not-aria-invalid:border-transparent [&[readonly]]:bg-bg-subtle`,
 };
 
 /** The same two looks for a frame that holds a bare control, such as InputGroup's, read from the control inside it. */
 export const FIELD_FRAME_VARIANT_CLASSES: Record<FieldVariant, string> = {
-  outline: "",
-  soft: "rounded-b-none bg-neutral-soft [&_input]:placeholder:text-muted not-focus-within:not-has-aria-invalid:border-x-transparent not-focus-within:not-has-aria-invalid:border-t-transparent",
+  outline: "field-outline",
+  soft: `field-outline ${TINT_TONE_CLASSES.neutral} [&_input]:placeholder:text-muted not-focus-within:not-has-aria-invalid:border-transparent`,
 };
 
 /** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputGroup. */
@@ -290,15 +474,59 @@ export const FIELD_TEXT_CLASSES: Record<Size, string> = {
 };
 
 /** A field's label text size at each size, for the label above Input, Select, Field and the rest. */
-export const FIELD_LABEL_CLASSES: Record<Size, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-sm",
-  xl: "text-base",
-  "2xl": "text-lg",
-  "3xl": "text-xl",
-};
+export const FIELD_LABEL_CLASSES = TEXT_DENSE_CLASSES;
+
+/** The label above a field. */
+export const FIELD_LABEL = `mb-1.5 ${LABEL_TEXT}`;
+
+/** The description under a field. */
+export const FIELD_DESCRIPTION = "mt-1.5 text-muted";
+
+/** The error message under a field. */
+export const FIELD_ERROR = "mt-1.5 text-danger-text";
+
+/** The description under the name of a group of choices, above the choices. */
+export const GROUP_DESCRIPTION = "mb-2 text-muted";
+
+/** The error message of a group of choices, above the choices. */
+export const GROUP_ERROR = "mb-2 text-danger-text";
+
+/** A native control's border and focus ring while its value is refused, read from `aria-invalid`. */
+export const FIELD_INVALID =
+  "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger";
+
+/** The focus ring of a field that isn't a native control, such as Listbox. The forms stylesheet gives native ones the same. */
+export const FIELD_FOCUS =
+  "focus:border-border-focus focus:shadow-focus focus:outline-hidden";
+
+/** The box around a field built from more than one part, such as InputGroup or Combobox, with the focus ring and error look of a native field, read from the control inside it. Its colors come from the field's `variant`. */
+export const FIELD_FRAME =
+  "rounded-md border transition-[border-color,box-shadow] duration-fast focus-within:border-border-focus focus-within:shadow-focus has-aria-invalid:border-danger has-aria-invalid:focus-within:border-danger has-aria-invalid:focus-within:shadow-focus-danger";
+
+/* The three below step aside on focus, so the focus ring, which is an outline too, still shows. */
+/** A checkbox's error look, an outline since `accent-color` can't draw one, read from `aria-invalid`. */
+export const CHOICE_INVALID =
+  "aria-invalid:not-focus-visible:outline-2 aria-invalid:not-focus-visible:outline-offset-2 aria-invalid:not-focus-visible:outline-danger";
+
+/** The same outline on a part drawn beside a hidden native input, such as Switch's track. */
+export const CHOICE_INVALID_PEER =
+  "peer-[[aria-invalid=true]:not(:focus-visible)]:outline-2 peer-[[aria-invalid=true]:not(:focus-visible)]:outline-offset-2 peer-[[aria-invalid=true]:not(:focus-visible)]:outline-danger";
+
+/** The same outline on every radio and checkbox in a group whose own answer is refused. */
+export const CHOICE_GROUP_INVALID =
+  "[&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-2 [&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-offset-2 [&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-danger";
+
+/** An input that sits inside a frame of its own, with its border, fill and focus ring taken off. */
+export const BARE_INPUT =
+  "border-0 bg-transparent shadow-none focus:shadow-none focus:ring-0 focus:outline-hidden";
+
+/** An icon or short text drawn over the start or end of a field. Add `start-3` or `end-3`. */
+export const FIELD_SLOT =
+  "pointer-events-none absolute inset-y-0 flex items-center [&_svg]:size-[1.1em]";
+
+/** The arrow or mark a field draws at its own end, such as Select's arrow. */
+export const FIELD_END_ICON =
+  "pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-subtle";
 
 /** A field's helper text size at each size, for the description and error under it. */
 export const FIELD_HELPER_CLASSES: Record<Size, string> = {
@@ -311,8 +539,8 @@ export const FIELD_HELPER_CLASSES: Record<Size, string> = {
   "3xl": "text-lg",
 };
 
-/** The IconButton size for a button inside a field at each size step, such as a reveal or clear button. */
-export const FIELD_BUTTON_SIZE_FOR: Record<Size, Size> = {
+/** The IconButton size for a button inside something else at each size step, such as a field's clear button or a panel's close button. */
+export const FIELD_BUTTON_SIZE_FOR = {
   xs: "xs",
   sm: "xs",
   md: "sm",
@@ -320,6 +548,17 @@ export const FIELD_BUTTON_SIZE_FOR: Record<Size, Size> = {
   xl: "md",
   "2xl": "md",
   "3xl": "lg",
+} as const satisfies Record<Size, Size>;
+
+/** The room a field leaves at its end for the button `FIELD_BUTTON_SIZE_FOR` puts there, so long text never runs under it. Goes after `FIELD_TEXT_CLASSES`, whose own padding would win over it. */
+export const FIELD_BUTTON_ROOM_CLASSES: Record<Size, string> = {
+  xs: "pe-10",
+  sm: "pe-10",
+  md: "pe-10",
+  lg: "pe-10",
+  xl: "pe-12",
+  "2xl": "pe-12",
+  "3xl": "pe-14",
 };
 
 /** Every `variant` a Button or IconButton takes, from the most to the least prominent. */
@@ -439,20 +678,6 @@ export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
 /** How a passive surface is painted: `solid`, `soft` or `outline`. */
 export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
-/**
- * A tone painted as a solid fill: its own color, with the text color that stays
- * legible on top. Shared by every component with a `solid` variant.
- */
-export const SOLID_TONE_CLASSES: Record<Tone, string> = {
-  primary: "bg-accent text-on-accent",
-  secondary: "bg-secondary text-on-secondary",
-  neutral: "bg-neutral-tone text-on-neutral",
-  success: "bg-success text-on-success",
-  warning: "bg-warning text-on-warning",
-  danger: "bg-danger text-on-danger",
-  info: "bg-info text-on-info",
-};
-
 /*
  * Three tone matrices, `variant` by `tone` to classes. Pick by what the component is,
  * since a tone paints each one differently. If none of the three fits, keep a local map
@@ -468,35 +693,22 @@ export const LABEL_TONE_CLASSES: Record<
   Record<Tone, string>
 > = {
   solid: SOLID_TONE_CLASSES,
-  soft: {
-    primary: "bg-accent-soft text-accent-text",
-    secondary: "bg-secondary-soft text-secondary-text",
-    neutral: "bg-neutral-soft text-text",
-    success: "bg-success-soft text-success-text",
-    warning: "bg-warning-soft text-warning-text",
-    danger: "bg-danger-soft text-danger-text",
-    info: "bg-info-soft text-info-text",
-  },
-  outline: {
-    primary: "border border-accent text-accent-text",
-    secondary: "border border-secondary text-secondary-text",
-    neutral: "border border-border-strong text-text",
-    success: "border border-success text-success-text",
-    warning: "border border-warning-border text-warning-text",
-    danger: "border border-danger text-danger-text",
-    info: "border border-info text-info-text",
-  },
+  soft: joinTones(TINT_TONE_CLASSES, TEXT_TONE_CLASSES),
+  outline: joinTones(BORDER_TONE_CLASSES, TEXT_TONE_CLASSES),
 };
 
 /** The `surface` look for a label, such as a Badge or a Tag: the `soft` tint with a border in the tone. */
-export const LABEL_SURFACE_TONE_CLASSES: Record<Tone, string> = {
-  primary: "border border-accent bg-accent-soft text-accent-text",
-  secondary: "border border-secondary bg-secondary-soft text-secondary-text",
-  neutral: "border border-border-strong bg-neutral-soft text-text",
-  success: "border border-success bg-success-soft text-success-text",
-  warning: "border border-warning-border bg-warning-soft text-warning-text",
-  danger: "border border-danger bg-danger-soft text-danger-text",
-  info: "border border-info bg-info-soft text-info-text",
+export const LABEL_SURFACE_TONE_CLASSES: Record<Tone, string> = joinTones(
+  BORDER_TONE_CLASSES,
+  TINT_TONE_CLASSES,
+  TEXT_TONE_CLASSES,
+);
+
+/* A status tints the words of a message; a brand tone leaves them in the body color. */
+const MESSAGE_TEXT_CLASSES: Record<Tone, string> = {
+  ...TEXT_TONE_CLASSES,
+  primary: "text-text",
+  secondary: "text-text",
 };
 
 /**
@@ -509,24 +721,8 @@ export const MESSAGE_TONE_CLASSES: Record<
   Record<Tone, string>
 > = {
   solid: SOLID_TONE_CLASSES,
-  soft: {
-    primary: "bg-accent-soft text-text",
-    secondary: "bg-secondary-soft text-text",
-    neutral: "bg-neutral-soft text-text",
-    success: "bg-success-soft text-success-text",
-    warning: "bg-warning-soft text-warning-text",
-    danger: "bg-danger-soft text-danger-text",
-    info: "bg-info-soft text-info-text",
-  },
-  outline: {
-    primary: "border border-accent text-text",
-    secondary: "border border-secondary text-text",
-    neutral: "border border-border-strong text-text",
-    success: "border border-success text-success-text",
-    warning: "border border-warning-border text-warning-text",
-    danger: "border border-danger text-danger-text",
-    info: "border border-info text-info-text",
-  },
+  soft: joinTones(TINT_TONE_CLASSES, MESSAGE_TEXT_CLASSES),
+  outline: joinTones(BORDER_TONE_CLASSES, MESSAGE_TEXT_CLASSES),
 };
 
 /**
@@ -539,25 +735,12 @@ export const SURFACE_TONE_CLASSES: Record<
   Record<Tone, string>
 > = {
   solid: SOLID_TONE_CLASSES,
-  soft: {
-    primary: "bg-accent-soft text-text",
-    secondary: "bg-secondary-soft text-text",
-    neutral: "card-surface text-text",
-    success: "bg-success-soft text-success-text",
-    warning: "bg-warning-soft text-warning-text",
-    danger: "bg-danger-soft text-danger-text",
-    info: "bg-info-soft text-info-text",
-  },
+  soft: { ...MESSAGE_TONE_CLASSES.soft, neutral: "card-surface text-text" },
   /* Filled with the surface, so an outline card on a tinted page reads as a card
 	   rather than a rule drawn around its content. */
   outline: {
-    primary: "border border-accent bg-surface text-text",
-    secondary: "border border-secondary bg-surface text-text",
+    ...joinTones(BORDER_TONE_CLASSES, "bg-surface text-text"),
     neutral: "border border-card-border bg-surface text-text",
-    success: "border border-success bg-surface text-text",
-    warning: "border border-warning-border bg-surface text-text",
-    danger: "border border-danger bg-surface text-text",
-    info: "border border-info bg-surface text-text",
   },
 };
 

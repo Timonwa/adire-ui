@@ -99,11 +99,11 @@ export const Required: Story = {
   args: { required: true },
 };
 
-/** `className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals. */
+/** `className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals in a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "text-xs font-bold tracking-widest text-violet-700 uppercase dark:text-violet-300",
+      "w-fit text-xs font-bold tracking-widest uppercase text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
   },
   play: async ({ canvasElement }) => {
     const label = canvasElement.querySelector('[data-slot="label"]');

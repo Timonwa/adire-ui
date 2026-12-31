@@ -6,7 +6,14 @@ import { Link } from "@/ui/base/link";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { FOCUS_RING, PANEL, TEXT_CLASSES, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING,
+  PANEL,
+  TEXT_CLASSES,
+  type Size,
+  NAV_ITEM,
+  POPOVER_RESET,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's and the panels' padding and text, from `xs` to `3xl`. */
 export type NavigationMenuSize = Size;
@@ -120,7 +127,7 @@ function NavigationMenuGroup({
           }
         }}
         className={cn(
-          "group inline-flex items-center gap-1 rounded-sm font-medium text-nav-item transition-colors duration-fast hover:text-nav-item-hover aria-expanded:text-text",
+          `${NAV_ITEM} group inline-flex items-center gap-1 rounded-sm font-medium transition-colors duration-fast aria-expanded:text-text`,
           /* A group holding the current page is underlined, so the reader sees where they are. */
           holdsCurrent && "underline decoration-2 underline-offset-4",
           FOCUS_RING,
@@ -145,7 +152,7 @@ function NavigationMenuGroup({
           }
         }}
         className={cn(
-          "absolute inset-auto m-0 min-w-56 rounded-md p-1.5",
+          `${POPOVER_RESET} min-w-56 rounded-md p-1.5`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -237,7 +244,7 @@ export function NavigationMenu({
                 data-slot="navigation-menu-link"
                 aria-current={item.href === currentHref ? "page" : undefined}
                 className={cn(
-                  "inline-flex rounded-sm font-medium text-nav-item no-underline transition-colors duration-fast hover:text-nav-item-hover",
+                  `${NAV_ITEM} inline-flex rounded-sm font-medium no-underline transition-colors duration-fast`,
                   "aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4",
                   FOCUS_RING,
                   BAR_ITEM[size],

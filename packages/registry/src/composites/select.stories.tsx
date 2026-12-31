@@ -189,7 +189,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "20rem" }}>
@@ -211,19 +211,19 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` chooses the first answer. */
+export const Preselected: Story = {
+  args: { defaultValue: "indigo" },
+};
+
 /** `placeholder` shows until something is chosen. */
 export const WithPlaceholder: Story = {
   args: { placeholder: "Choose a dye…" },
 };
 
-/** `defaultValue` chooses the first answer. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "indigo" },
-};
-
 /** `clearable` adds a button that empties the field, for a choice the reader can leave out. */
 export const Clearable: Story = {
-  args: { ...ChosenAtFirst.args, clearable: true },
+  args: { ...Preselected.args, clearable: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox", { name: "Dye" });
@@ -361,25 +361,6 @@ export const WithIconsAndDescriptions: Story = {
   },
 };
 
-/** An option that can't be chosen now stays in the list, so the reader knows it exists. */
-export const WithADisabledOption: Story = {
-  args: {
-    options: [
-      ...DYES.slice(0, 2),
-      { value: "kola", label: "Kola nut", disabled: true },
-    ],
-    onValueChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("combobox"));
-    const disabled = canvas.getByRole("option", { name: "Kola nut" });
-    await expect(disabled).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(disabled);
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
-};
-
 /** `maxHeight` stops a long list at that height, and it scrolls from there. */
 export const CappedHeight: Story = {
   args: {
@@ -459,13 +440,41 @@ export const ReadOnly: Story = {
   },
 };
 
+/** An option that can't be chosen now stays in the list, so the reader knows it exists. */
+export const WithADisabledOption: Story = {
+  args: {
+    options: [
+      ...DYES.slice(0, 2),
+      { value: "kola", label: "Kola nut", disabled: true },
+    ],
+    onValueChange: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox"));
+    const disabled = canvas.getByRole("option", { name: "Kola nut" });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(disabled);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
 /** Not openable, with the current choice still readable. */
 export const Disabled: Story = {
   args: { disabled: true },
 };
 
+/** `className` styles the field, here as a gradient pill. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
+  },
+};
+
 /** The app keeps the choice, with `value` and `onValueChange`. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [value, setValue] = useState("camwood");
     return (
@@ -487,13 +496,6 @@ export const KeptByTheApp: Story = {
     await waitFor(() =>
       expect(canvas.getByText("Dyeing in turmeric")).toBeVisible(),
     );
-  },
-};
-
-/** `className` styles the field, here with a rounded pill. */
-export const CustomClasses: Story = {
-  args: {
-    className: "rounded-full border-2 border-violet-500 px-5",
   },
 };
 
@@ -940,7 +942,7 @@ export const StatesDisabledWithoutALabelDims: Story = {
 /** Given a `name`, the chosen value is submitted with the form, and follows each choice. */
 export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...ChosenAtFirst.args },
+  args: { ...Preselected.args },
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />
@@ -1033,7 +1035,7 @@ export const FormsRequiredStopsTheSubmit: Story = {
  */
 export const FormsResetToTheDefault: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...ChosenAtFirst.args },
+  args: { ...Preselected.args },
   render: (args) => (
     <form aria-label="Batch">
       <Select {...args} name="dye" />

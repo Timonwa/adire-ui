@@ -533,31 +533,6 @@ export const WithoutACloseButton: Story = {
   },
 };
 
-/** While something runs, nothing in the drawer can be pressed and nothing closes it. */
-export const Busy: Story = {
-  args: { busy: true },
-  render: (args) => <WithFooter args={args} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-    const panel = await canvas.findByRole("dialog");
-    /* aria-disabled, not disabled: focus on it stays when the work begins. */
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(close).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(close);
-    await waitFor(() => expect(panel).toBeVisible());
-    await expect(panel).toHaveAttribute("closedby", "none");
-    /* The footer sits inside the inert subtree, so its actions cannot be activated or
-		   tabbed to. Testing Library reads roles from the DOM rather than the real
-		   accessibility tree, so the button is still queryable — what proves the block is
-		   the inert ancestor, not its absence. */
-    const apply = canvas.getByRole("button", { name: "Apply" });
-    await expect(apply.closest("[inert]")).not.toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(panel).toBeVisible());
-  },
-};
-
 /**
  * A press outside doesn't close it, so a slip doesn't lose a half-filled form. The close
  * button and Escape still do.
@@ -599,10 +574,36 @@ export const MustBeAnswered: Story = {
   },
 };
 
-/** `className` styles the panel, here with your brand's tint and a line at its edge. Open it to see. */
+/** While something runs, nothing in the drawer can be pressed and nothing closes it. */
+export const Busy: Story = {
+  args: { busy: true },
+  render: (args) => <WithFooter args={args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const panel = await canvas.findByRole("dialog");
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(close);
+    await waitFor(() => expect(panel).toBeVisible());
+    await expect(panel).toHaveAttribute("closedby", "none");
+    /* The footer sits inside the inert subtree, so its actions cannot be activated or
+		   tabbed to. Testing Library reads roles from the DOM rather than the real
+		   accessibility tree, so the button is still queryable — what proves the block is
+		   the inert ancestor, not its absence. */
+    const apply = canvas.getByRole("button", { name: "Apply" });
+    await expect(apply.closest("[inert]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).toBeVisible());
+  },
+};
+
+/** `className` styles the panel, here with your brand's gradient and a line at its edge. Open it to see. */
 export const CustomClasses: Story = {
   args: {
-    className: "border-s-8 border-violet-600 bg-violet-50 dark:bg-violet-950",
+    className:
+      "border-s-8 border-violet-600 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950",
   },
 };
 

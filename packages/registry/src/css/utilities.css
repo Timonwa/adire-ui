@@ -26,6 +26,46 @@
   }
 }
 
+/* The outline look of a form field: its border and fill, and the border's color on hover
+   and focus. Bare fields take it from forms.css, and FIELD_VARIANT_CLASSES names it. The
+   states add no specificity, so a border color of your own holds in every one of them. */
+@utility field-outline {
+  border-color: var(--color-border-strong);
+  /* See-through: a solid fill vanishes on any surface that matches it. */
+  background-color: var(--color-field);
+
+  /* Nothing that can't be typed in invites it. The last selector is the input inside a frame. */
+  &:where(
+    :hover:not(
+      :focus-within,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      :has(input:read-only)
+    )
+  ) {
+    border-color: var(--color-accent);
+  }
+
+  &:where(:focus-within) {
+    border-color: var(--color-border-focus);
+  }
+
+  /* Read-only is set, not off: still focusable and selectable, but filled so it doesn't
+     pass for a field waiting for input. */
+  &:where([readonly]:not(:disabled)) {
+    background-color: var(--color-bg-subtle);
+  }
+}
+
+/* The box behind inline code, for Code's `soft` look and for a bare <code> in prose. */
+@utility code-soft {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.125em 0.375em;
+}
+
 /* Skeleton loading surface — shimmer over the subtle background. */
 @utility skeleton {
   background: linear-gradient(

@@ -12,6 +12,9 @@ import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  LABEL_TEXT,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
@@ -122,7 +125,7 @@ export function Field({
           id={descriptionId}
           /* The hint under the control. */
           data-slot="field-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </div>
@@ -135,7 +138,7 @@ export function Field({
           id={errorId}
           /* The error message under the hint. */
           data-slot="field-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </p>
@@ -171,7 +174,7 @@ export function Field({
               /* The visible label above the control. */
               data-slot="field-label"
               className={cn(
-                "font-medium text-text group-data-disabled/field:opacity-60",
+                `${LABEL_TEXT} group-data-disabled/field:opacity-60`,
                 FIELD_LABEL_CLASSES[size],
               )}
             >

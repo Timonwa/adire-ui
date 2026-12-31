@@ -253,8 +253,30 @@ export const Disabled: Story = {
   args: { variant: "numbers", disabled: true },
 };
 
+/** `className` on the component reaches the page buttons inside it, here for a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20",
+  },
+};
+
+/** The `summary` look says which page this is, and offers no page numbers. */
+export const NamesThePageBetweenTheArrows: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "summary" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Page 4 of 20")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Go to page 5" }),
+    ).toBeNull();
+  },
+};
+
 /** The app keeps the page and picks the items. Pagination only says which page was asked for. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [page, setPage] = useState(1);
     const rows = Array.from(
@@ -280,26 +302,6 @@ export const KeptByTheApp: Story = {
     await userEvent.click(next);
     await userEvent.click(next);
     await expect(canvas.getByText("Items 7, 8, 9")).toBeVisible();
-  },
-};
-
-/** `className` styles the whole bar, here with a rounded tray. */
-export const CustomClasses: Story = {
-  args: {
-    className: "rounded-full bg-violet-500/15 px-5 py-3",
-  },
-};
-
-/** The `summary` look says which page this is, and offers no page numbers. */
-export const NamesThePageBetweenTheArrows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "summary" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Page 4 of 20")).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Go to page 5" }),
-    ).toBeNull();
   },
 };
 

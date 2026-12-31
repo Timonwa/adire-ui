@@ -26,7 +26,7 @@ export const Default: Story = {
 /** `className` styles the highlight, here with the yellow of a highlighter pen. */
 export const CustomClasses: Story = {
   args: {
-    className: "bg-yellow-300 px-1 text-slate-950",
+    className: "bg-linear-to-r from-yellow-300 to-lime-300 px-1 text-slate-950",
   },
   render: (args) => (
     <p>

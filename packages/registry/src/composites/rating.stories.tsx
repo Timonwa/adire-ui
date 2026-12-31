@@ -65,14 +65,14 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` fills the first stars. */
+export const Preselected: Story = {
+  args: { defaultValue: 3 },
+};
+
 /** The label shown above the stars. */
 export const WithLabel: Story = {
   args: { showLabel: true },
-};
-
-/** `defaultValue` fills the first stars. */
-export const RatedAtFirst: Story = {
-  args: { defaultValue: 3 },
 };
 
 /** A review's average, read-only, filled to a fraction and named in words. */
@@ -85,13 +85,24 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** `className` styles the group, here with the stars on a rounded tray. */
+/** `className` on the component reaches the filled stars inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page. */
 export const CustomClasses: Story = {
   args: {
     defaultValue: 4,
     className:
-      "*:data-[slot=rating-stars]:rounded-full *:data-[slot=rating-stars]:bg-violet-500/15 *:data-[slot=rating-stars]:px-5 *:data-[slot=rating-stars]:py-2",
+      "[&_svg]:stroke-[url(#star-gradient)] [&_svg[fill=currentColor]]:fill-[url(#star-gradient)]",
   },
+  render: (args) => (
+    <>
+      <svg className="absolute size-0" aria-hidden="true">
+        <linearGradient id="star-gradient">
+          <stop offset="0" className="[stop-color:var(--color-violet-500)]" />
+          <stop offset="1" className="[stop-color:var(--color-fuchsia-500)]" />
+        </linearGradient>
+      </svg>
+      <Rating {...args} />
+    </>
+  ),
 };
 
 /** Read-only, the stars are one picture named by the value, with no radios to change. */
@@ -110,7 +121,7 @@ export const NamesReadOnlyStarsAsOnePicture: Story = {
 /** Each star is a radio named by its count in a group named by the label, and a click chooses it. */
 export const ActionsPressingAStarRates: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...RatedAtFirst.args },
+  args: { ...Preselected.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -129,7 +140,7 @@ export const ActionsPressingAStarRates: Story = {
 /** With `clearable`, choosing the chosen star clears the rating; without it, nothing changes. */
 export const ActionsChoosingAgainClears: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...RatedAtFirst.args },
+  args: { ...Preselected.args },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <Rating {...args} label="Clearable" clearable />
@@ -153,7 +164,7 @@ export const ActionsChoosingAgainClears: Story = {
 /** The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before. */
 export const KeyboardMovesTheRating: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...RatedAtFirst.args },
+  args: { ...Preselected.args },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();

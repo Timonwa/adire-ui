@@ -4,7 +4,13 @@ import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
-import { FOCUS_RING_PEER, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_PEER,
+  type Size,
+  CHOICE_LABEL_CLASSES,
+  THUMB,
+  CHOICE_DISABLED,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
 export type ChoiceSwitchSize = Size;
@@ -18,43 +24,43 @@ const SIZES: Record<
     track: "h-4 w-7",
     thumb: "size-3",
     travel: "ltr:translate-x-3 rtl:-translate-x-3",
-    label: "text-xs",
+    label: CHOICE_LABEL_CLASSES.xs,
   },
   sm: {
     track: "h-5 w-9",
     thumb: "size-4",
     travel: "ltr:translate-x-4 rtl:-translate-x-4",
-    label: "text-sm",
+    label: CHOICE_LABEL_CLASSES.sm,
   },
   md: {
     track: "h-6 w-11",
     thumb: "size-5",
     travel: "ltr:translate-x-5 rtl:-translate-x-5",
-    label: "text-sm",
+    label: CHOICE_LABEL_CLASSES.md,
   },
   lg: {
     track: "h-7 w-12",
     thumb: "size-6",
     travel: "ltr:translate-x-5 rtl:-translate-x-5",
-    label: "text-base",
+    label: CHOICE_LABEL_CLASSES.lg,
   },
   xl: {
     track: "h-8 w-14",
     thumb: "size-7",
     travel: "ltr:translate-x-6 rtl:-translate-x-6",
-    label: "text-lg",
+    label: CHOICE_LABEL_CLASSES.xl,
   },
   "2xl": {
     track: "h-9 w-16",
     thumb: "size-8",
     travel: "ltr:translate-x-7 rtl:-translate-x-7",
-    label: "text-xl",
+    label: CHOICE_LABEL_CLASSES["2xl"],
   },
   "3xl": {
     track: "h-10 w-20",
     thumb: "size-9",
     travel: "ltr:translate-x-10 rtl:-translate-x-10",
-    label: "text-2xl",
+    label: CHOICE_LABEL_CLASSES["3xl"],
   },
 };
 
@@ -200,7 +206,7 @@ export function ChoiceSwitch({
       aria-readonly={readOnly || undefined}
       className={cn(
         "inline-flex items-center gap-2.5",
-        disabled && "cursor-not-allowed opacity-70",
+        disabled && CHOICE_DISABLED,
         className,
       )}
       {...props}
@@ -228,7 +234,7 @@ export function ChoiceSwitch({
           /* The round thumb, on the side of the chosen option. */
           data-slot="choice-switch-thumb"
           className={cn(
-            "absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-transform duration-base ease-out-expo",
+            `${THUMB} absolute start-0.5 top-0.5 transition-transform duration-base ease-out-expo`,
             "forced-colors:bg-[CanvasText]",
             sizes.thumb,
             isEnd && sizes.travel,

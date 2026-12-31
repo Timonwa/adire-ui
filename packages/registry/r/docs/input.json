@@ -134,7 +134,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Input key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {

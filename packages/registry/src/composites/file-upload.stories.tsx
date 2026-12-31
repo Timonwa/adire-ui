@@ -148,12 +148,13 @@ export const Disabled: Story = {
 };
 
 /**
- * `className` styles the drop box, here with a tint and rounder corners, and `wrapperClassName` everything around it: the
+ * `className` styles the drop box, here with a gradient and rounder corners, and `wrapperClassName` everything around it: the
  * label, the hints and the list.
  */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-violet-500 bg-violet-500/15 py-12",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12",
     wrapperClassName: "max-w-sm",
   },
 };

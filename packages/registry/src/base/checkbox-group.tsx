@@ -7,6 +7,14 @@ import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { useControllableState } from "@/lib/utils/state";
 import type { BrandTone, Size } from "@/lib/utils/scales";
+import {
+  CHOICE_LABEL_CLASSES,
+  GROUP_DESCRIPTION,
+  CHOICE_GROUP_INVALID,
+  GROUP_ERROR,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the checkboxes and the text together, from `xs` to `3xl`. */
 export type CheckboxGroupSize = Size;
@@ -32,13 +40,19 @@ export interface CheckboxGroupOption {
 
 /* The legend and helper sizes on the same ladder as the boxes. */
 const TEXT: Record<CheckboxGroupSize, { label: string; helper: string }> = {
-  xs: { label: "text-xs", helper: "text-2xs" },
-  sm: { label: "text-sm", helper: "text-xs" },
-  md: { label: "text-sm", helper: "text-xs" },
-  lg: { label: "text-base", helper: "text-sm" },
-  xl: { label: "text-lg", helper: "text-base" },
-  "2xl": { label: "text-xl", helper: "text-lg" },
-  "3xl": { label: "text-2xl", helper: "text-xl" },
+  xs: { label: CHOICE_LABEL_CLASSES.xs, helper: TEXT_SMALL_CLASSES.xs },
+  sm: { label: CHOICE_LABEL_CLASSES.sm, helper: TEXT_SMALL_CLASSES.sm },
+  md: { label: CHOICE_LABEL_CLASSES.md, helper: TEXT_SMALL_CLASSES.md },
+  lg: { label: CHOICE_LABEL_CLASSES.lg, helper: TEXT_SMALL_CLASSES.lg },
+  xl: { label: CHOICE_LABEL_CLASSES.xl, helper: TEXT_SMALL_CLASSES.xl },
+  "2xl": {
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    helper: TEXT_SMALL_CLASSES["2xl"],
+  },
+  "3xl": {
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    helper: TEXT_SMALL_CLASSES["3xl"],
+  },
 };
 
 /** CheckboxGroup's props, plus every `<fieldset>` attribute. */
@@ -162,7 +176,7 @@ export function CheckboxGroup({
         ref={labelRef}
         /* The group's label, its legend. */
         data-slot="checkbox-group-label"
-        className={cn("mb-2 font-medium text-text", text.label)}
+        className={cn(`${LABEL_TEXT} mb-2`, text.label)}
       >
         {label}
       </legend>
@@ -171,7 +185,7 @@ export function CheckboxGroup({
           /* The hint under the group's label. */
           data-slot="checkbox-group-description"
           id={descriptionId}
-          className={cn("mb-2 block text-muted", text.helper)}
+          className={cn(`${GROUP_DESCRIPTION} block`, text.helper)}
         >
           {description}
         </span>
@@ -181,7 +195,7 @@ export function CheckboxGroup({
           /* The group's error message under the hint. */
           data-slot="checkbox-group-error"
           id={errorId}
-          className={cn("mb-2 block text-danger-text", text.helper)}
+          className={cn(`${GROUP_ERROR} block`, text.helper)}
         >
           {errorText}
         </span>
@@ -211,6 +225,7 @@ export function CheckboxGroup({
           orientation === "horizontal"
             ? "flex-row flex-wrap gap-x-5"
             : "flex-col",
+          error && CHOICE_GROUP_INVALID,
         )}
       >
         {options.map((option) => (

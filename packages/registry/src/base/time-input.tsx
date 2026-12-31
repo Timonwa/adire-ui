@@ -8,7 +8,7 @@ import {
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type TimeInputSize = InputSize;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type TimeInputVariant = InputVariant;
 
 /** The props TimeInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
@@ -33,7 +33,7 @@ export interface TimeInputBaseProps extends Omit<
   step?: number;
   /** Sets the height, padding and text size together, matching Input. */
   size?: TimeInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: TimeInputVariant;
 }
 

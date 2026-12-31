@@ -122,7 +122,7 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size, matching IconButton's steps.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <CloseButton size={size} label={`Close, ${size}`} />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <CloseButton variant=\"outline\" size={size} label={`Close, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithYourOwnLabel",
@@ -133,8 +133,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the button, here with a filled circle.",
-      "code": "<CloseButton className=\"rounded-full bg-violet-700 text-white hover:bg-violet-800 hover:text-white\" />"
+      "description": "`className` styles the button, here with a gradient circle.",
+      "code": "<CloseButton className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\" />"
     },
     {
       "name": "KeyboardPresses",

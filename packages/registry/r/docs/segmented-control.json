@@ -129,7 +129,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  SegmentedControl,\n  type SegmentedControlOption,\n} from \"@/ui/composites/segmented-control\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst SORTS: SegmentedControlOption[] = [\n  { value: \"newest\", label: \"Newest\" },\n  { value: \"popular\", label: \"Popular\" },\n  { value: \"price\", label: \"Price\" },\n];\n\nconst GridIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />\n  </svg>\n);\n\nconst ListIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M3 6h18\" />\n    <path d=\"M3 12h18\" />\n    <path d=\"M3 18h18\" />\n  </svg>\n);",
+  "setup": "import {\n  SegmentedControl,\n  type SegmentedControlOption,\n} from \"@/ui/composites/segmented-control\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst SORTS: SegmentedControlOption[] = [\n  { value: \"newest\", label: \"Newest\" },\n  { value: \"popular\", label: \"Popular\" },\n  { value: \"price\", label: \"Price\" },\n];\n\nconst GridIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />\n  </svg>\n);\n\nconst ListIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M3 6h18\" />\n    <path d=\"M3 12h18\" />\n    <path d=\"M3 18h18\" />\n  </svg>\n);",
   "stories": [
     {
       "name": "Default",
@@ -148,6 +148,12 @@
       "kind": "example",
       "description": "The corners of the control and of the chosen option, from square to round.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <SegmentedControl\n      options={SORTS}\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} defaultValue=\"popular\" />"
     },
     {
       "name": "WithIcons",
@@ -186,28 +192,16 @@
       "code": "<SegmentedControl label=\"Sort by\" options={SORTS} orientation=\"vertical\" />"
     },
     {
-      "name": "ChosenAtFirst",
+      "name": "ReadOnly",
       "kind": "example",
-      "description": "`defaultValue` chooses the first answer.",
-      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} defaultValue=\"popular\" />"
-    },
-    {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the choice, with `value` and `onValueChange`.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"popular\");\n  return (\n    <SegmentedControl\n      label=\"Sort by\"\n      options={SORTS}\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
+      "description": "The choice shown but locked, such as on a page the reader can't edit.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} readOnly />"
     },
     {
       "name": "WithADisabledOption",
       "kind": "example",
       "description": "One option unavailable while the rest stay pickable.",
       "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={[\n    { value: \"newest\", label: \"Newest\" },\n    { value: \"popular\", label: \"Popular\", disabled: true },\n    { value: \"price\", label: \"Price\" },\n  ]}\n/>"
-    },
-    {
-      "name": "ReadOnly",
-      "kind": "example",
-      "description": "The choice shown but locked, such as on a page the reader can't edit.",
-      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} readOnly />"
     },
     {
       "name": "Disabled",
@@ -219,7 +213,12 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the group, here with a fully round track.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  className=\"*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-violet-500/25 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n/>"
+      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  className=\"*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-linear-to-r *:data-[slot=segmented-control-track]:from-violet-500/30 *:data-[slot=segmented-control-track]:to-fuchsia-500/30 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n/>"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the choice, with `value` and `onValueChange`."
     },
     {
       "name": "ActionsEachControlKeepsItsOwnChoice",

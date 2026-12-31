@@ -153,8 +153,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with a colored line down its side.",
-      "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm border-s-4 border-violet-500 ps-5\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+      "description": "`className` on the component reaches the legend inside it, here for large gradient text.",
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm **:data-[slot=fieldset-legend]:text-2xl **:data-[slot=fieldset-legend]:bg-linear-to-r **:data-[slot=fieldset-legend]:from-violet-700 **:data-[slot=fieldset-legend]:to-fuchsia-700 **:data-[slot=fieldset-legend]:text-gradient dark:**:data-[slot=fieldset-legend]:from-violet-300 dark:**:data-[slot=fieldset-legend]:to-fuchsia-300\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "NamesTheGroup",

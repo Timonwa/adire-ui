@@ -113,16 +113,16 @@
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating key={size} label={size} showLabel size={size} />\n  ))}\n</div>"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` fills the first stars.",
+      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
+    },
+    {
       "name": "WithLabel",
       "kind": "example",
       "description": "The label shown above the stars.",
       "code": "<Rating label=\"Rate the cloth\" showLabel />"
-    },
-    {
-      "name": "RatedAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` fills the first stars.",
-      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
     },
     {
       "name": "ReadOnly",
@@ -139,8 +139,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with the stars on a rounded tray.",
-      "code": "<Rating\n  label=\"Rate the cloth\"\n  defaultValue={4}\n  className=\"*:data-[slot=rating-stars]:rounded-full *:data-[slot=rating-stars]:bg-violet-500/15 *:data-[slot=rating-stars]:px-5 *:data-[slot=rating-stars]:py-2\"\n/>"
+      "description": "`className` on the component reaches the filled stars inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page.",
+      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"star-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <Rating\n    label=\"Rate the cloth\"\n    defaultValue={4}\n    className={\n      \"[&_svg]:stroke-[url(#star-gradient)] [&_svg[fill=currentColor]]:fill-[url(#star-gradient)]\"\n    }\n  />\n</>"
     },
     {
       "name": "NamesReadOnlyStarsAsOnePicture",

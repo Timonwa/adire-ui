@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
+import { FIELD_HELPER_CLASSES, TITLE_TEXT } from "@/lib/utils/scales";
 
 /** The values of `trend`: which way the figure moved. */
 export const STAT_TRENDS = ["up", "down", "flat"] as const;
@@ -30,13 +31,25 @@ const SIZES: Record<
   StatSize,
   { value: string; label: string; change: string }
 > = {
-  xs: { value: "text-lg", label: "text-2xs", change: "text-2xs" },
-  sm: { value: "text-xl", label: "text-xs", change: "text-xs" },
-  md: { value: "text-3xl", label: "text-sm", change: "text-xs" },
-  lg: { value: "text-4xl", label: "text-sm", change: "text-sm" },
-  xl: { value: "text-5xl", label: "text-base", change: "text-sm" },
-  "2xl": { value: "text-6xl", label: "text-lg", change: "text-base" },
-  "3xl": { value: "text-7xl", label: "text-xl", change: "text-lg" },
+  xs: { value: "text-lg", label: "text-2xs", change: FIELD_HELPER_CLASSES.xs },
+  sm: { value: "text-xl", label: "text-xs", change: FIELD_HELPER_CLASSES.sm },
+  md: { value: "text-3xl", label: "text-sm", change: FIELD_HELPER_CLASSES.md },
+  lg: { value: "text-4xl", label: "text-sm", change: FIELD_HELPER_CLASSES.lg },
+  xl: {
+    value: "text-5xl",
+    label: "text-base",
+    change: FIELD_HELPER_CLASSES.xl,
+  },
+  "2xl": {
+    value: "text-6xl",
+    label: "text-lg",
+    change: FIELD_HELPER_CLASSES["2xl"],
+  },
+  "3xl": {
+    value: "text-7xl",
+    label: "text-xl",
+    change: FIELD_HELPER_CLASSES["3xl"],
+  },
 };
 
 /* A rise reads as good and a fall as bad, unless `inverted` swaps them. */
@@ -125,10 +138,7 @@ export function Stat({
       <dd
         /* The figure. */
         data-slot="stat-value"
-        className={cn(
-          "font-semibold leading-tight text-heading tabular-nums",
-          sizes.value,
-        )}
+        className={cn(`${TITLE_TEXT} leading-tight tabular-nums`, sizes.value)}
       >
         {value}
       </dd>

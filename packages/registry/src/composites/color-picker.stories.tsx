@@ -60,7 +60,7 @@ type Story = StoryObj<typeof meta>;
 /** The browser's own picker, beside a field for the color's code. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -105,10 +105,11 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "#1e3a8a" },
 };
 
-/** `className` styles the group, here with a colored line down its side. */
+/** `className` on the component reaches the color square and the code inside it, here for round ones with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "border-s-4 border-violet-500 ps-5",
+    className:
+      "**:data-[slot=color-picker-input]:rounded-full **:data-[slot=color-picker-input]:border-violet-500 **:data-[slot=color-picker-hex]:rounded-full **:data-[slot=color-picker-hex]:border-violet-500 **:data-[slot=color-picker-hex]:bg-linear-to-r **:data-[slot=color-picker-hex]:from-violet-500/20 **:data-[slot=color-picker-hex]:to-fuchsia-500/20",
   },
 };
 

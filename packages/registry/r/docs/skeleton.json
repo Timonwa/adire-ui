@@ -107,8 +107,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` sets the size, and styles the placeholder, here with the shape of a large card.",
-      "code": "<Skeleton className=\"h-40 w-80 rounded-3xl\" />"
+      "description": "`className` styles the placeholder, here with a gradient.",
+      "code": "<Skeleton className=\"h-24 w-64 bg-linear-to-r! from-violet-300 via-fuchsia-200 to-violet-300 dark:from-violet-800 dark:via-fuchsia-900 dark:to-violet-800\" />"
     },
     {
       "name": "NamesNothingToAScreenReader",

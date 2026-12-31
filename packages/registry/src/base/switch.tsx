@@ -5,10 +5,17 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
+  CHOICE_INVALID_PEER,
   FOCUS_RING_PEER,
   TARGET_FLOOR,
   type Size,
   type Tone,
+  CHOICE_LABEL_CLASSES,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  THUMB,
+  CHOICE_DISABLED,
+  FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
 /** The values of `tone`: the color the track fills with when the switch is on. `success` suits a setting whose "on" means good, such as a service that's running. */
@@ -47,50 +54,50 @@ const SIZES: Record<
     track: "h-4 w-7",
     thumb: "size-3",
     travel: "peer-checked:ltr:translate-x-3 peer-checked:rtl:-translate-x-3",
-    label: "text-xs",
-    description: "text-2xs",
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
   },
   sm: {
     track: "h-5 w-9",
     thumb: "size-4",
     travel: "peer-checked:ltr:translate-x-4 peer-checked:rtl:-translate-x-4",
-    label: "text-sm",
-    description: "text-xs",
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
   },
   md: {
     track: "h-6 w-11",
     thumb: "size-5",
     travel: "peer-checked:ltr:translate-x-5 peer-checked:rtl:-translate-x-5",
-    label: "text-sm",
-    description: "text-xs",
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
   },
   lg: {
     track: "h-7 w-12",
     thumb: "size-6",
     travel: "peer-checked:ltr:translate-x-5 peer-checked:rtl:-translate-x-5",
-    label: "text-base",
-    description: "text-sm",
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
   },
   xl: {
     track: "h-8 w-14",
     thumb: "size-7",
     travel: "peer-checked:ltr:translate-x-6 peer-checked:rtl:-translate-x-6",
-    label: "text-lg",
-    description: "text-base",
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
   },
   "2xl": {
     track: "h-9 w-16",
     thumb: "size-8",
     travel: "peer-checked:ltr:translate-x-7 peer-checked:rtl:-translate-x-7",
-    label: "text-xl",
-    description: "text-lg",
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
   },
   "3xl": {
     track: "h-10 w-20",
     thumb: "size-9",
     travel: "peer-checked:ltr:translate-x-10 peer-checked:rtl:-translate-x-10",
-    label: "text-2xl",
-    description: "text-xl",
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
   },
 };
 
@@ -216,12 +223,12 @@ export function Switch({
           "pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
           /* forced-colors strips background colors, so the drawn track needs
   					   a border to stay visible in High Contrast Mode. */
-          "forced-colors:border forced-colors:border-[ButtonBorder]",
+          FORCED_COLORS_CONTROL_EDGE,
           TONES[tone],
           FOCUS_RING_PEER,
           "peer-disabled:opacity-50",
           /* The track's own fill can't show an error, so it takes a danger outline. */
-          "peer-aria-invalid:outline-2 peer-aria-invalid:outline-offset-2 peer-aria-invalid:outline-danger",
+          CHOICE_INVALID_PEER,
         )}
       />
       <span
@@ -229,8 +236,8 @@ export function Switch({
         data-slot="switch-thumb"
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-[translate] duration-base ease-out-expo",
-          "forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:bg-[ButtonFace]",
+          `${THUMB} pointer-events-none absolute start-0.5 top-0.5 transition-[translate] duration-base ease-out-expo`,
+          `${FORCED_COLORS_CONTROL_EDGE} forced-colors:bg-[ButtonFace]`,
           "flex items-center justify-center text-text [&_svg]:size-[70%]",
           sizes.thumb,
           sizes.travel,
@@ -276,7 +283,7 @@ export function Switch({
 				   center the control against the whole text block, iOS-style. */
         labelPlacement === "start" &&
           "flex-row-reverse items-center justify-between",
-        disabled && "cursor-not-allowed opacity-70",
+        disabled && CHOICE_DISABLED,
         className,
       )}
     >
@@ -287,7 +294,7 @@ export function Switch({
           data-slot="switch-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !disabled && "cursor-pointer",
             sizes.label,
           )}

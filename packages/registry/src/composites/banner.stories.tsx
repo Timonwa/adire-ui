@@ -127,7 +127,7 @@ export const Variants: Story = {
           variant={variant}
           label={`${variant} announcement`}
         >
-          {variant}
+          <strong>{variant}</strong> {args.children}
         </Banner>
       ))}
     </div>
@@ -143,7 +143,7 @@ export const Tones: Story = {
     <div style={{ display: "grid" }}>
       {TONES.map((tone) => (
         <Banner {...args} key={tone} tone={tone} label={`${tone} announcement`}>
-          {tone}
+          <strong>{tone}</strong> {args.children}
         </Banner>
       ))}
     </div>
@@ -156,7 +156,7 @@ export const Sizes: Story = {
     <div style={{ display: "grid" }}>
       {SIZES.map((size) => (
         <Banner {...args} key={size} size={size} label={`${size} announcement`}>
-          {size}
+          <strong>{size}</strong> {args.children}
         </Banner>
       ))}
     </div>
@@ -174,7 +174,7 @@ export const Radii: Story = {
           radius={radius}
           label={`${radius} announcement`}
         >
-          {radius}
+          <strong>{radius}</strong> {args.children}
         </Banner>
       ))}
     </div>
@@ -193,7 +193,7 @@ export const Elevations: Story = {
           radius="lg"
           label={`elevation ${elevation}`}
         >
-          {elevation}
+          <strong>{elevation}</strong> {args.children}
         </Banner>
       ))}
     </div>
@@ -275,15 +275,6 @@ export const AbovePageContent: Story = {
   ),
 };
 
-/** `open={false}` renders nothing at all. */
-export const Closed: Story = {
-  args: { open: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("complementary")).toBeNull();
-  },
-};
-
 /** A close button, which calls `onOpenChange`. */
 export const Dismissible: Story = {
   args: { onOpenChange: fn(), icon: <SparkIcon /> },
@@ -296,13 +287,31 @@ export const Dismissible: Story = {
   },
 };
 
+/** `open={false}` renders nothing at all. */
+export const Closed: Story = {
+  args: { open: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+  },
+};
+
 /** `dismissible` shows the close button, and the bar closes with no state of your own. */
 export const ClosesItself: Story = {
   args: { open: undefined, dismissible: true },
 };
 
+/** `className` styles the bar, here with a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white",
+  },
+};
+
 /** The app keeps the bar open or closed, such as to remember it was closed. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { icon: <SparkIcon /> },
   render: function Render(args) {
     const [open, setOpen] = useState(true);
@@ -323,14 +332,6 @@ export const KeptByTheApp: Story = {
       canvas.getByRole("button", { name: "Close announcement" }),
     );
     await expect(canvas.queryByRole("complementary")).toBeNull();
-  },
-};
-
-/** `className` styles the bar, here with a gradient. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white",
   },
 };
 

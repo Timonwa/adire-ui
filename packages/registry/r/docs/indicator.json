@@ -114,8 +114,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the button and its badge, here with a tinted circle.",
-      "code": "<Indicator label=\"New messages\" className=\"rounded-full bg-violet-500/15 p-2\">\n  <BellButton />\n</Indicator>"
+      "description": "`className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble.",
+      "code": "<Indicator\n  label=\"New messages\"\n  count={3}\n  className=\"**:data-[slot=indicator-badge]:rounded-es-none **:data-[slot=indicator-badge]:bg-linear-to-r **:data-[slot=indicator-badge]:from-violet-700 **:data-[slot=indicator-badge]:to-fuchsia-700 **:data-[slot=indicator-badge]:text-white\"\n>\n  <BellButton />\n</Indicator>"
     },
     {
       "name": "NamesReadTheLabelNotTheBadge",

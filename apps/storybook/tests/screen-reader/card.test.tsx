@@ -38,7 +38,14 @@ it("reads a plain card as its words, with no role", async () => {
 it("reads a card given an element as that element", async () => {
   await expect(readStory(<SemanticElement />)).resolves.toEqual([
     "article",
-    "A plain card, holding whatever you put in it.",
+    "image, Indigo-dyed cloth drying on a line",
+    "heading, Adire workshop, level 3",
+    "paragraph",
+    "Lagos, Saturday at 10am",
+    "end of paragraph",
+    "New",
+    "Learn to fold, tie and dye a cloth of your own.",
+    "6 places left",
     "end of article",
   ]);
 });

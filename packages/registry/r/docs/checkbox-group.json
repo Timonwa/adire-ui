@@ -126,6 +126,12 @@
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <CheckboxGroup options={DYES} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "Options ticked at first, when you don't keep the values yourself.",
+      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} defaultValue={[\"indigo\"]} />"
+    },
+    {
       "name": "Horizontal",
       "kind": "example",
       "description": "A row that wraps, for short options.",
@@ -150,16 +156,10 @@
       "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={[\n    ...DYES,\n    { value: \"henna\", label: \"Henna (sold out)\", disabled: true },\n  ]}\n/>"
     },
     {
-      "name": "TickedAtFirst",
-      "kind": "example",
-      "description": "Options ticked at first, when you don't keep the values yourself.",
-      "code": "<CheckboxGroup label=\"Dyes\" options={DYES} defaultValue={[\"indigo\"]} />"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with a colored line down its side.",
-      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  className=\"border-s-4 border-violet-500 ps-5\"\n/>"
+      "description": "`className` on the component reaches each checkbox inside it, here for a gradient behind the ones that are ticked.",
+      "code": "<CheckboxGroup\n  label=\"Dyes\"\n  options={DYES}\n  defaultValue={[\"indigo\"]}\n  className={\n    \"**:data-[slot=checkbox]:rounded-lg **:data-[slot=checkbox]:px-3 **:data-[slot=checkbox]:py-2 **:data-[slot=checkbox]:has-checked:bg-linear-to-r **:data-[slot=checkbox]:has-checked:from-violet-500/20 **:data-[slot=checkbox]:has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500\"\n  }\n/>"
     },
     {
       "name": "ActionsReportTheListInOrder",

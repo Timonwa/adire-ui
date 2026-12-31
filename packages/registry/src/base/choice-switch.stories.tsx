@@ -136,6 +136,26 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` chooses the option it starts on, and the switch keeps the choice from there. */
+export const Preselected: Story = {
+  args: { defaultValue: "list" },
+};
+
+/** A choice the reader can see but not change. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultValue: "list" },
+};
+
+/** One option unavailable while the other stays open, such as a view a plan doesn't include. */
+export const OneOptionDisabled: Story = {
+  args: {
+    options: [
+      { value: "grid", label: "Grid" },
+      { value: "list", label: "List", disabled: true },
+    ],
+  },
+};
+
 /**
  * Neither half can be chosen, and both stay announced so the current one is still
  * readable.
@@ -150,42 +170,11 @@ export const Disabled: Story = {
   },
 };
 
-/** One option unavailable while the other stays open, such as a view a plan doesn't include. */
-export const OneOptionDisabled: Story = {
-  args: {
-    options: [
-      { value: "grid", label: "Grid" },
-      { value: "list", label: "List", disabled: true },
-    ],
-  },
-};
-
-/** A choice the reader can see but not change. */
-export const ReadOnly: Story = {
-  args: { readOnly: true, defaultValue: "list" },
-};
-
-/** `defaultValue` chooses the option it starts on, and the switch keeps the choice from there. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "list" },
-};
-
-/** The app keeps the value, such as to switch what the page shows. */
-export const KeptByTheApp: Story = {
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByText("Selected: list")).toBeVisible();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByText("Selected: grid")).toBeVisible();
-  },
-};
-
-/** `className` styles the whole switch, here with a rounded tray. */
+/** `className` on the component reaches the track inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 px-5 py-2.5",
+    className:
+      "**:data-[slot=choice-switch-track]:bg-linear-to-r **:data-[slot=choice-switch-track]:from-violet-600 **:data-[slot=choice-switch-track]:to-fuchsia-600",
   },
 };
 
@@ -222,6 +211,19 @@ export const NamesOptionsWhoseValuesHaveSpaces: Story = {
     await expect(
       canvas.getByRole("radio", { name: "Wholesale" }),
     ).toBeChecked();
+  },
+};
+
+/** The app keeps the value, such as to switch what the page shows. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <BillingDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByText("Selected: list")).toBeVisible();
+    await userEvent.click(canvas.getByText("Grid"));
+    await expect(canvas.getByText("Selected: grid")).toBeVisible();
   },
 };
 

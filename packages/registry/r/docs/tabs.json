@@ -117,7 +117,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { TABS_VARIANTS, Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { TABS_VARIANTS, Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
   "stories": [
     {
       "name": "Default",
@@ -192,16 +192,10 @@
       "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n/>"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the address.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"activity\");\n  return (\n    <Tabs\n      items={ITEMS}\n      label=\"Palette sections\"\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the whole, here with a tinted panel, with the tabs in the middle, and `listClassName` the row of tabs.",
-      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  className=\"max-w-lg rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n  listClassName=\"justify-center\"\n/>"
+      "description": "`className` on the component reaches the selected tab inside it, here for a gradient that rises from its line, and `listClassName` styles the row of tabs.",
+      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  className={\n    \"max-w-lg [&_[aria-selected=true]]:border-violet-500 [&_[aria-selected=true]]:bg-linear-to-t [&_[aria-selected=true]]:from-violet-500/30 [&_[aria-selected=true]]:to-transparent\"\n  }\n  listClassName=\"justify-center\"\n/>"
     },
     {
       "name": "NamesOnlyTheTabsAsTabs",
@@ -217,6 +211,11 @@
       "name": "NamesLinkAPanelWhoseValueHasASpace",
       "kind": "behavior",
       "description": "A value with a space still makes valid ids, so each tab and its panel stay linked."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the address."
     },
     {
       "name": "KeyboardMovesBetweenTabs",

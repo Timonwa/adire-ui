@@ -116,7 +116,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <NativeSelect key={variant} variant={variant} label={variant}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
     },
     {
@@ -182,8 +182,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, here with a rounded pill, and `wrapperClassName` the box around it and its label.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-2 border-violet-500 px-5\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+      "description": "`className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "KeyboardReachesTheField",

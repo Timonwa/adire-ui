@@ -125,6 +125,17 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` on the group chooses the first answer. */
+export const Preselected: Story = {
+  args: { defaultValue: "afternoon" },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  ),
+};
+
 /** For two or three short options that read as one line, such as sizes or a billing cycle. */
 export const Horizontal: Story = {
   args: { orientation: "horizontal", label: "Size" },
@@ -165,27 +176,6 @@ export const WithOptionDescriptions: Story = {
   },
 };
 
-/** `defaultValue` on the group chooses the first answer. */
-export const ChosenAtFirst: Story = {
-  args: { defaultValue: "afternoon" },
-  render: (args) => (
-    <RadioGroup {...args}>
-      <Radio value="morning" label="Morning" />
-      <Radio value="afternoon" label="Afternoon" />
-    </RadioGroup>
-  ),
-};
-
-/** The app keeps the answer, with `value` and `onValueChange` on the group. */
-export const KeptByTheApp: Story = {
-  render: () => <ControlledDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
-  },
-};
-
 /** The group is marked required, with the asterisk on its question. */
 export const Required: Story = {
   args: { required: true },
@@ -219,6 +209,10 @@ export const WithDescriptionAndError: Story = {
     /* A field error is described, not live: a live region can be read twice, and the
        app announces errors on submit by moving focus. */
     await expect(canvas.queryByRole("alert")).toBeNull();
+    /* Every circle takes the error outline, not only the message. */
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(getComputedStyle(radio).outlineStyle).toBe("solid");
+    }
   },
 };
 
@@ -238,10 +232,28 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here with a colored line down its side. */
+/** `className` on a Radio, here for a violet circle and a gradient behind the one that's chosen. */
 export const CustomClasses: Story = {
-  args: {
-    className: "border-s-4 border-violet-500 ps-5",
+  render: (args) => {
+    const violetRadio =
+      "rounded-lg px-3 py-2 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500";
+    return (
+      <RadioGroup {...args} defaultValue="morning">
+        <Radio value="morning" label="Morning" className={violetRadio} />
+        <Radio value="afternoon" label="Afternoon" className={violetRadio} />
+      </RadioGroup>
+    );
+  },
+};
+
+/** The app keeps the answer, with `value` and `onValueChange` on the group. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ControlledDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Afternoon"));
+    await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
   },
 };
 

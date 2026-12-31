@@ -6,6 +6,7 @@ import {
   type LiveLevel,
   type Radius,
   type Size,
+  TITLE_TEXT,
 } from "@/lib/utils/scales";
 import { LiveText } from "@/ui/composites/live-shared";
 
@@ -171,10 +172,7 @@ export function StatePanel({
   const text = (
     <>
       {title && (
-        <Title
-          {...slots.title}
-          className={cn("font-semibold text-heading", sizes.title)}
-        >
+        <Title {...slots.title} className={cn(TITLE_TEXT, sizes.title)}>
           {title}
         </Title>
       )}

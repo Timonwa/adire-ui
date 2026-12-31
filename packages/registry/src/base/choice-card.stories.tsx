@@ -142,7 +142,7 @@ export const RadioSet: Story = {
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-3xl border-2 border-violet-500 bg-violet-500/10 dark:bg-violet-500/20 p-5",
+      "rounded-3xl border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5",
   },
 };
 

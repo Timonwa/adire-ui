@@ -7,6 +7,11 @@ import {
   type Radius,
   type Size,
   type Tone,
+  LABEL_TEXT,
+  TEXT_DENSE_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+  FORCED_COLORS_FILL,
+  FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's thickness and the text around it. */
@@ -27,9 +32,6 @@ export interface MeterSection {
   tone?: MeterTone;
 }
 
-/* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
-const FORCED_FILL = "forced-colors:bg-[Highlight]";
-
 /**
  * The tones a meter below its thresholds takes. Success, warning and danger are left out,
  * because the meter turns amber and red itself as usage crosses a threshold.
@@ -48,13 +50,48 @@ const SIZES: Record<
   MeterSize,
   { track: string; label: string; value: string; gap: string }
 > = {
-  xs: { track: "h-1", label: "text-xs", value: "text-xs", gap: "gap-1" },
-  sm: { track: "h-1.5", label: "text-xs", value: "text-xs", gap: "gap-1" },
-  md: { track: "h-2", label: "text-sm", value: "text-sm", gap: "gap-1.5" },
-  lg: { track: "h-2.5", label: "text-sm", value: "text-sm", gap: "gap-2" },
-  xl: { track: "h-3", label: "text-base", value: "text-base", gap: "gap-2" },
-  "2xl": { track: "h-4", label: "text-lg", value: "text-base", gap: "gap-2.5" },
-  "3xl": { track: "h-5", label: "text-xl", value: "text-lg", gap: "gap-3" },
+  xs: {
+    track: "h-1",
+    label: TEXT_DENSE_CLASSES.xs,
+    value: TEXT_SUPPORTING_CLASSES.xs,
+    gap: "gap-1",
+  },
+  sm: {
+    track: "h-1.5",
+    label: TEXT_DENSE_CLASSES.sm,
+    value: TEXT_SUPPORTING_CLASSES.sm,
+    gap: "gap-1",
+  },
+  md: {
+    track: "h-2",
+    label: TEXT_DENSE_CLASSES.md,
+    value: TEXT_SUPPORTING_CLASSES.md,
+    gap: "gap-1.5",
+  },
+  lg: {
+    track: "h-2.5",
+    label: TEXT_DENSE_CLASSES.lg,
+    value: TEXT_SUPPORTING_CLASSES.lg,
+    gap: "gap-2",
+  },
+  xl: {
+    track: "h-3",
+    label: TEXT_DENSE_CLASSES.xl,
+    value: TEXT_SUPPORTING_CLASSES.xl,
+    gap: "gap-2",
+  },
+  "2xl": {
+    track: "h-4",
+    label: TEXT_DENSE_CLASSES["2xl"],
+    value: TEXT_SUPPORTING_CLASSES["2xl"],
+    gap: "gap-2.5",
+  },
+  "3xl": {
+    track: "h-5",
+    label: TEXT_DENSE_CLASSES["3xl"],
+    value: TEXT_SUPPORTING_CLASSES["3xl"],
+    gap: "gap-3",
+  },
 };
 
 /** Meter's props, with the outer `<div>`'s attributes apart from `children`. */
@@ -188,7 +225,7 @@ export function Meter({
           id={labelId}
           /* The quota's name, which names the meter. */
           data-slot="meter-label"
-          className={cn("font-medium text-text", sizes.label)}
+          className={cn(LABEL_TEXT, sizes.label)}
         >
           {label}
         </span>
@@ -228,7 +265,7 @@ export function Meter({
           "flex w-full overflow-hidden bg-neutral-soft",
           RADIUS_CLASSES[radius],
           /* forced-colors strips background colors; the border keeps the track. */
-          "forced-colors:border forced-colors:border-[ButtonBorder]",
+          FORCED_COLORS_CONTROL_EDGE,
           sizes.track,
         )}
       >
@@ -245,7 +282,7 @@ export function Meter({
                     METER_TONES[index % METER_TONES.length] ??
                     tone
                 ],
-                FORCED_FILL,
+                FORCED_COLORS_FILL,
                 /* Forced colors paints every part Highlight, so a line keeps them apart. */
                 "forced-colors:border-e-2 forced-colors:border-[Canvas]",
               )}
@@ -272,7 +309,7 @@ export function Meter({
               "h-full transition-[width] duration-base",
               RADIUS_CLASSES[radius],
               bar,
-              FORCED_FILL,
+              FORCED_COLORS_FILL,
             )}
             style={{ inlineSize: `${fraction * 100}%` }}
           />

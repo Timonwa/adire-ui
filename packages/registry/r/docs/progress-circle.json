@@ -143,8 +143,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the ring's box, here with your brand's color.",
-      "code": "<ProgressCircle\n  value={62}\n  label=\"Uploading photos\"\n  className=\"[--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n  size=\"xl\"\n/>"
+      "description": "`className` on the component reaches the ring inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page.",
+      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"ring-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <ProgressCircle\n    value={62}\n    label=\"Uploading photos\"\n    className=\"**:data-[slot=progress-circle-fill]:stroke-[url(#ring-gradient)]\"\n    size=\"xl\"\n  />\n</>"
     },
     {
       "name": "NamesReadTheProgress",

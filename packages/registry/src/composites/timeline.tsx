@@ -1,9 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import {
+  BORDER_TONE_CLASSES,
   LABEL_SURFACE_TONE_CLASSES,
   TONES,
   type Tone,
+  TITLE_TEXT,
 } from "@/lib/utils/scales";
 
 /** What marks each item: its number in a circle, or a small dot. An item's `icon` replaces either. */
@@ -93,7 +95,7 @@ export function TimelineItem({
         /* An item's marker: its number, a dot or its icon. */
         data-slot="timeline-marker"
         className={cn(
-          "absolute start-0 top-0 flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface-raised text-sm font-semibold text-heading [&_svg]:size-4",
+          `${TITLE_TEXT} absolute start-0 top-0 flex size-8 items-center justify-center rounded-full ${BORDER_TONE_CLASSES.neutral} bg-surface-raised text-sm [&_svg]:size-4`,
           icon
             ? "before:content-none"
             : /* The dot: small and filled, with no number. */

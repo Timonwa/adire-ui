@@ -84,7 +84,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { SwatchPicker } from \"@/ui/base/swatch-picker\";\nimport {\n  SIZES,\n  SWATCHES,\n  SWATCH_COLORS,\n  type SwatchKey,\n} from \"@/lib/utils/scales\";\n\nfunction PickerDemo({\n  size,\n}: {\n  size?: Parameters<typeof SwatchPicker>[0][\"size\"];\n}) {\n  const [color, setColor] = useState<SwatchKey | \"\">(\"\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <SwatchPicker\n        label=\"Label color\"\n        value={color}\n        onValueChange={setColor}\n        size={size}\n      />\n      <output>\n        {color ? (\n          <span\n            style={{\n              background: SWATCH_COLORS[color],\n              color: \"white\",\n              padding: \"0.125rem 0.5rem\",\n              borderRadius: \"1rem\",\n              fontSize: \"0.875rem\",\n            }}\n          >\n            {color}\n          </span>\n        ) : (\n          \"none\"\n        )}\n      </output>\n    </div>\n  );\n}",
+  "setup": "import { SwatchPicker } from \"@/ui/base/swatch-picker\";\nimport { SIZES, SWATCHES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -97,6 +97,12 @@
       "kind": "example",
       "description": "Each size of the swatches. A larger one is easier to hit on a touch screen.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <SwatchPicker size={size} label={`Color, ${size}`} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first color.",
+      "code": "<SwatchPicker label=\"Label color\" defaultValue=\"green\" />"
     },
     {
       "name": "Grid",
@@ -117,18 +123,6 @@
       "code": "<SwatchPicker\n  label=\"Label color\"\n  getSwatchLabel={(label: string) => `${label} label`}\n/>"
     },
     {
-      "name": "ChosenAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` chooses the first color.",
-      "code": "<SwatchPicker label=\"Label color\" defaultValue=\"green\" />"
-    },
-    {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the color, such as to show it on a label.",
-      "code": "<PickerDemo />"
-    },
-    {
       "name": "WithADisabledSwatch",
       "kind": "example",
       "description": "A swatch with `disabled` stays in the set but can't be picked.",
@@ -143,13 +137,18 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with a rounded tray.",
-      "code": "<SwatchPicker\n  label=\"Label color\"\n  className=\"w-fit rounded-full bg-violet-500/15 px-5 py-3\"\n/>"
+      "description": "`className` on the component reaches the swatches inside it, here for square ones further apart.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  className=\"gap-4 **:data-[slot=swatch-picker-item]:rounded-none\"\n/>"
     },
     {
       "name": "NamesEverySwatch",
       "kind": "behavior",
       "description": "The group is named; every swatch has a hue name."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the color, such as to show it on a label."
     },
     {
       "name": "KeyboardPicks",

@@ -2,7 +2,14 @@ import { useId } from "react";
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING,
+  LABEL_TONE_CLASSES,
+  SOLID_TONE_CLASSES,
+  type Size,
+  TEXT_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
@@ -25,12 +32,12 @@ const TONE_CLASSES: Record<
   { done: string; current: string; rule: string }
 > = {
   primary: {
-    done: "bg-accent text-on-accent",
+    done: SOLID_TONE_CLASSES.primary,
     current: "border-accent text-accent-text",
     rule: "bg-accent",
   },
   success: {
-    done: "bg-success text-on-success",
+    done: SOLID_TONE_CLASSES.success,
     current: "border-success text-success-text",
     rule: "bg-success",
   },
@@ -77,8 +84,8 @@ const SIZES: Record<
   xs: {
     marker: "size-5",
     markerText: "text-2xs",
-    label: "text-xs",
-    description: "text-xs",
+    label: TEXT_CLASSES.xs,
+    description: TEXT_SUPPORTING_CLASSES.xs,
     gap: "gap-1.5",
     gapWide: "@md:gap-2",
     railTopWide: "@md:top-2.5",
@@ -91,8 +98,8 @@ const SIZES: Record<
   sm: {
     marker: "size-6",
     markerText: "text-xs",
-    label: "text-sm",
-    description: "text-xs",
+    label: TEXT_CLASSES.sm,
+    description: TEXT_SUPPORTING_CLASSES.sm,
     gap: "gap-2",
     gapWide: "@md:gap-2.5",
     railTopWide: "@md:top-3",
@@ -105,8 +112,8 @@ const SIZES: Record<
   md: {
     marker: "size-8",
     markerText: "text-sm",
-    label: "text-sm",
-    description: "text-sm",
+    label: TEXT_CLASSES.md,
+    description: TEXT_SUPPORTING_CLASSES.md,
     gap: "gap-2.5",
     gapWide: "@md:gap-3",
     railTopWide: "@md:top-4",
@@ -119,8 +126,8 @@ const SIZES: Record<
   lg: {
     marker: "size-9",
     markerText: "text-sm",
-    label: "text-base",
-    description: "text-sm",
+    label: TEXT_CLASSES.lg,
+    description: TEXT_SUPPORTING_CLASSES.lg,
     gap: "gap-3",
     gapWide: "@md:gap-3.5",
     railTopWide: "@md:top-4.5",
@@ -133,8 +140,8 @@ const SIZES: Record<
   xl: {
     marker: "size-10",
     markerText: "text-base",
-    label: "text-base",
-    description: "text-base",
+    label: TEXT_CLASSES.xl,
+    description: TEXT_SUPPORTING_CLASSES.xl,
     gap: "gap-3",
     gapWide: "@md:gap-4",
     railTopWide: "@md:top-5",
@@ -147,8 +154,8 @@ const SIZES: Record<
   "2xl": {
     marker: "size-12",
     markerText: "text-lg",
-    label: "text-lg",
-    description: "text-base",
+    label: TEXT_CLASSES["2xl"],
+    description: TEXT_SUPPORTING_CLASSES["2xl"],
     gap: "gap-3.5",
     gapWide: "@md:gap-5",
     railTopWide: "@md:top-6",
@@ -161,8 +168,8 @@ const SIZES: Record<
   "3xl": {
     marker: "size-14",
     markerText: "text-xl",
-    label: "text-xl",
-    description: "text-lg",
+    label: TEXT_CLASSES["3xl"],
+    description: TEXT_SUPPORTING_CLASSES["3xl"],
     gap: "gap-4",
     gapWide: "@md:gap-6",
     railTopWide: "@md:top-7",
@@ -329,7 +336,7 @@ export function Stepper({
               sizes.marker,
               sizes.markerText,
               isError
-                ? "border-2 border-danger bg-danger-soft text-danger-text"
+                ? cn("border-2 border-danger", LABEL_TONE_CLASSES.soft.danger)
                 : complete
                   ? tones.done
                   : isCurrent

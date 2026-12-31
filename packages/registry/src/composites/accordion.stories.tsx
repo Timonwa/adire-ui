@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, type queries, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fn,
+  type queries,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { useState } from "react";
 import {
   ACCORDION_VARIANTS,
@@ -165,6 +172,13 @@ export const Radii: Story = {
   ),
 };
 
+/** One panel open on arrival, for the answer most readers came for. */
+export const OpenAtFirst: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
+  },
+};
+
 /** Panels put together by hand, for one that holds more than text. */
 export const WithYourOwnMarkup: Story = {
   render: (args) => (
@@ -200,20 +214,6 @@ export const WithYourOwnIcon: Story = {
   },
 };
 
-/** One panel open on arrival, for the answer most readers came for. */
-export const OpenAtFirst: Story = {
-  args: {
-    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),
-  },
-};
-
-/** A disabled panel stays in place, dimmed, and can't be opened. */
-export const WithADisabledPanel: Story = {
-  args: {
-    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
-  },
-};
-
 /** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
 export const Exclusive: Story = {
   args: { exclusive: true },
@@ -229,8 +229,39 @@ export const Exclusive: Story = {
   },
 };
 
+/** A disabled panel stays in place, dimmed, and can't be opened. */
+export const WithADisabledPanel: Story = {
+  args: {
+    items: ITEMS.map((item, index) => ({ ...item, disabled: index === 1 })),
+  },
+};
+
+/** `className` on the component reaches every panel inside it, here for a gradient title over a matching tint. An AccordionItem takes its own. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "max-w-lg **:data-[slot=accordion-item]:bg-linear-to-r **:data-[slot=accordion-item]:from-violet-500/20 **:data-[slot=accordion-item]:to-fuchsia-500/20 **:data-[slot=accordion-trigger]:bg-linear-to-r **:data-[slot=accordion-trigger]:from-violet-700 **:data-[slot=accordion-trigger]:to-fuchsia-700 **:data-[slot=accordion-trigger]:text-white **:data-[slot=accordion-trigger]:hover:text-white",
+  },
+};
+
+/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
+export const NamesEachPanelWithAHeading: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { headingLevel: 4 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", {
+        level: 4,
+        name: "How do I wash it?",
+      }),
+    ).toBeVisible();
+  },
+};
+
 /** The app keeps one panel open or closed, with `open` and `onOpenChange`. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
@@ -249,27 +280,19 @@ export const KeptByTheApp: Story = {
       </div>
     );
   },
-};
-
-/** `className` styles the box around every panel, here with your brand's color. An AccordionItem takes its own. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "max-w-lg [--accent-soft:var(--color-violet-200)] [--accent-text:var(--color-violet-800)] dark:[--accent-soft:var(--color-violet-900)] dark:[--accent-text:var(--color-violet-200)]",
-  },
-};
-
-/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
-export const NamesEachPanelWithAHeading: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { headingLevel: 4 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const notes = canvas.getByText("Wash it by hand in cold water.");
+    await expect(notes).not.toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show the washing notes" }),
+    );
+    await waitFor(() => expect(notes).toBeVisible());
+    /* Pressing the panel's own title tells the app too, so its button's words follow. */
+    await userEvent.click(canvas.getByText("How do I wash it?"));
+    await waitFor(() => expect(notes).not.toBeVisible());
     await expect(
-      canvas.getByRole("heading", {
-        level: 4,
-        name: "How do I wash it?",
-      }),
+      canvas.getByRole("button", { name: "Show the washing notes" }),
     ).toBeVisible();
   },
 };

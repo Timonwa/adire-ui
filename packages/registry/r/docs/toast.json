@@ -104,6 +104,12 @@
       "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Palette archived\",\n      description: \"Indigo Wax moved out of the registry.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n/>"
     },
     {
+      "name": "TopCenter",
+      "kind": "example",
+      "description": "`position` moves the stack, here for an app with its main controls at the bottom.",
+      "code": "<Toaster\n  toasts={SAMPLE}\n  onDismiss={() => {}}\n  duration={0}\n  position=\"top-center\"\n/>"
+    },
+    {
       "name": "CappedStack",
       "kind": "example",
       "description": "`max` is how many show at once. The oldest go first.",
@@ -116,22 +122,15 @@
       "code": "function Example() {\n  useEffect(() => {\n    const arrivals: [string, string, Toast[\"tone\"]][] = [\n      [\"Pattern published\", \"Indigo wax is live in your shop.\", \"success\"],\n      [\"Swatches saved\", \"Twelve colors, ready to publish.\", \"neutral\"],\n      [\"Contrast is close\", \"One pairing sits just under 4.5:1.\", \"warning\"],\n      [\"Publish failed\", \"The registry rejected the manifest.\", \"danger\"],\n    ];\n    const timers = arrivals.map(([title, description, tone], index) =>\n      setTimeout(\n        () => toast({ id: title, title, description, tone }),\n        index * 1500,\n      ),\n    );\n    return () => {\n      for (const timer of timers) clearTimeout(timer);\n      toast.dismiss();\n    };\n  }, []);\n  return <Toaster />;\n}"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until they're closed.",
-      "code": "<Toaster toasts={SAMPLE} duration={0} onDismiss={() => {}} />"
-    },
-    {
-      "name": "TopCenter",
-      "kind": "example",
-      "description": "`position` moves the stack, here for an app with its main controls at the bottom.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  position=\"top-center\"\n/>"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the box that holds the toasts, here with rounder, tinted toasts.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-violet-50 dark:*:data-[slot=toast]:bg-violet-950\"\n/>"
+      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950\"\n/>"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until they're closed."
     },
     {
       "name": "ActionsReportAClosedToast",

@@ -93,7 +93,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { ColorInput } from \"@/ui/base/color-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { ColorInput } from \"@/ui/base/color-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -104,7 +104,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border around the field, or a tint with a border around the color.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <ColorInput\n      defaultValue=\"#1f2a6b\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
@@ -126,12 +126,6 @@
       "code": "<ColorInput aria-label=\"Border color\" />"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the color, such as to show its code beside the field.",
-      "code": "function Example() {\n  const [color, setColor] = useState(\"#1f2a6b\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <ColorInput\n        label=\"Cloth color\"\n        value={color}\n        onValueChange={(next) => {\n          setColor(next);\n        }}\n      />\n      <p>{color}</p>\n    </div>\n  );\n}"
-    },
-    {
       "name": "WithError",
       "kind": "example",
       "description": "An error under the field, which marks it invalid.",
@@ -147,12 +141,17 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the square, here with a large circle, and `wrapperClassName` the box around it and its label.",
-      "code": "<ColorInput\n  label=\"Cloth color\"\n  className={\n    \"size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full\"\n  }\n  wrapperClassName=\"w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-5\"\n/>"
+      "code": "<ColorInput\n  label=\"Cloth color\"\n  className={\n    \"size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full\"\n  }\n  wrapperClassName=\"w-fit rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
       "name": "NamesTheError",
       "kind": "behavior",
       "description": "The error reaches the field as its description, and marks it invalid."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the color, such as to show its code beside the field."
     },
     {
       "name": "ActionsReportTheColor",

@@ -3,6 +3,13 @@ import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
+import {
+  FIELD_HELPER_CLASSES,
+  GROUP_DESCRIPTION,
+  GROUP_ERROR,
+  TEXT_CLASSES,
+  SUBTITLE_TEXT,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
 export type FieldsetSize = Size;
@@ -19,13 +26,41 @@ const SIZES: Record<
   FieldsetSize,
   { legend: string; helper: string; gap: string }
 > = {
-  xs: { legend: "text-xs", helper: "text-2xs", gap: "gap-2" },
-  sm: { legend: "text-sm", helper: "text-xs", gap: "gap-2.5" },
-  md: { legend: "text-sm", helper: "text-xs", gap: "gap-3" },
-  lg: { legend: "text-base", helper: "text-sm", gap: "gap-3.5" },
-  xl: { legend: "text-base", helper: "text-sm", gap: "gap-4" },
-  "2xl": { legend: "text-lg", helper: "text-base", gap: "gap-5" },
-  "3xl": { legend: "text-xl", helper: "text-lg", gap: "gap-6" },
+  xs: {
+    legend: TEXT_CLASSES.xs,
+    helper: FIELD_HELPER_CLASSES.xs,
+    gap: "gap-2",
+  },
+  sm: {
+    legend: TEXT_CLASSES.sm,
+    helper: FIELD_HELPER_CLASSES.sm,
+    gap: "gap-2.5",
+  },
+  md: {
+    legend: TEXT_CLASSES.md,
+    helper: FIELD_HELPER_CLASSES.md,
+    gap: "gap-3",
+  },
+  lg: {
+    legend: TEXT_CLASSES.lg,
+    helper: FIELD_HELPER_CLASSES.lg,
+    gap: "gap-3.5",
+  },
+  xl: {
+    legend: TEXT_CLASSES.xl,
+    helper: FIELD_HELPER_CLASSES.xl,
+    gap: "gap-4",
+  },
+  "2xl": {
+    legend: TEXT_CLASSES["2xl"],
+    helper: FIELD_HELPER_CLASSES["2xl"],
+    gap: "gap-5",
+  },
+  "3xl": {
+    legend: TEXT_CLASSES["3xl"],
+    helper: FIELD_HELPER_CLASSES["3xl"],
+    gap: "gap-6",
+  },
 };
 
 /** Fieldset's props, plus every `<fieldset>` attribute, such as `disabled`. */
@@ -117,7 +152,7 @@ export function Fieldset({
         /* The `<legend>` that names the group. */
         data-slot="fieldset-legend"
         className={cn(
-          "font-semibold text-text",
+          SUBTITLE_TEXT,
           variant === "outline" ? "-ms-1 px-1" : "p-0",
           hideLegend ? "sr-only" : "mb-1.5",
           sizes.legend,
@@ -131,7 +166,7 @@ export function Fieldset({
           id={descriptionId}
           /* The hint under the legend. */
           data-slot="fieldset-description"
-          className={cn("mb-2 text-muted", sizes.helper)}
+          className={cn(GROUP_DESCRIPTION, sizes.helper)}
         >
           {description}
         </p>
@@ -144,7 +179,7 @@ export function Fieldset({
           data-slot="fieldset-error"
           /* Described, not live: a live error can be read twice, so the app moves
              focus on submit. */
-          className={cn("mb-2 text-danger-text", sizes.helper)}
+          className={cn(GROUP_ERROR, sizes.helper)}
         >
           {errorText}
         </p>

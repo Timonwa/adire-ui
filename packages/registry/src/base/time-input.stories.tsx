@@ -56,7 +56,7 @@ type Story = StoryObj<typeof meta>;
 /** A time field with its label, empty at first. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
@@ -108,7 +108,7 @@ export const Disabled: Story = {
 export const CustomClasses: Story = {
   args: {
     className:
-      "h-20 rounded-3xl border-0 bg-violet-500/15 px-6 text-4xl font-semibold",
+      "h-20 rounded-3xl border-0 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 px-6 text-4xl font-semibold",
     wrapperClassName: "max-w-xs",
   },
 };

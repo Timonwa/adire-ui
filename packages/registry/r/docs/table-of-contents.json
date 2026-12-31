@@ -81,21 +81,20 @@
       "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <TableOfContents key={size} items={ITEMS} label={size} size={size} />\n  ))}\n</div>"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "`activeId` marks the heading your app says, such as from its own scroll tracking.",
-      "code": "<Page>\n  <TableOfContents items={ITEMS} activeId=\"toc-dyeing\" />\n</Page>"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the links, here with a tinted panel.",
-      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className=\"rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n  />\n</Page>"
+      "description": "`className` on the component reaches the current link inside it, here for a gradient that fades out.",
+      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className={\n      \"[&_[aria-current]]:border-violet-500 [&_[aria-current]]:bg-linear-to-r [&_[aria-current]]:from-violet-500/30 [&_[aria-current]]:to-transparent [&_[aria-current]]:text-text\"\n    }\n  />\n</Page>"
     },
     {
       "name": "NamesTheLinksAndTheCurrentOne",
       "kind": "behavior",
       "description": "A named landmark of in-page links, with exactly one marked as the current location."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "`activeId` marks the heading your app says, such as from its own scroll tracking."
     },
     {
       "name": "ActionsScrollingMarksTheCurrentHeading",

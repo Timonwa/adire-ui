@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode, ToggleEvent } from "react";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING } from "@/lib/utils/scales";
+import { FOCUS_RING, DISCLOSURE_ARROW, NAV_ITEM } from "@/lib/utils/scales";
 
 /** Collapsible's props, plus every `<details>` attribute except `open`, which it takes as a boolean of its own. */
 export interface CollapsibleProps extends Omit<
@@ -63,7 +63,7 @@ export function Collapsible({
         /* The `<summary>` the reader presses to show or hide the content. */
         data-slot="collapsible-trigger"
         className={cn(
-          "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xs font-medium text-nav-item hover:text-nav-item-hover [&::-webkit-details-marker]:hidden",
+          `${NAV_ITEM} inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xs font-medium [&::-webkit-details-marker]:hidden`,
           FOCUS_RING,
         )}
       >
@@ -78,7 +78,7 @@ export function Collapsible({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="size-[1.1em] shrink-0 transition-transform duration-(--duration-base,200ms) group-open:rotate-180"
+            className={`${DISCLOSURE_ARROW} size-[1.1em]`}
           >
             <path d="m6 9 6 6 6-6" />
           </svg>

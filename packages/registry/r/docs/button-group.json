@@ -35,7 +35,7 @@
       ]
     }
   ],
-  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
+  "setup": "import { Button, INTERACTIVE_VARIANTS } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
   "stories": [
     {
       "name": "Default",
@@ -44,22 +44,22 @@
       "code": "<ButtonGroup label=\"Pattern view\">\n  <Button>Grid</Button>\n  <Button>List</Button>\n  <Button>Map</Button>\n</ButtonGroup>"
     },
     {
-      "name": "Attached",
+      "name": "Variants",
       "kind": "example",
-      "description": "Joined into one shape, sharing their edges.",
-      "code": "<ButtonGroup label=\"Pattern view\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "description": "Joined into one shape with `attached`, in each `variant`. Space `ghost` and `link` apart in place of joining them, since they have no edge to share.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <ButtonGroup attached label={`Pattern view, ${variant}`}>\n        <Button variant={variant}>Grid</Button>\n        <Button variant={variant}>List</Button>\n        <Button variant={variant}>Map</Button>\n      </ButtonGroup>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
-      "description": "In a column.",
-      "code": "<ButtonGroup label=\"Pattern view\" orientation=\"vertical\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "description": "Joined in a column, with `orientation=\"vertical\"` and `attached`, in each `variant`.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", alignContent: \"start\" }}\n    >\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <ButtonGroup\n        orientation=\"vertical\"\n        attached\n        label={`Pattern view, ${variant}`}\n      >\n        <Button variant={variant}>Grid</Button>\n        <Button variant={variant}>List</Button>\n        <Button variant={variant}>Map</Button>\n      </ButtonGroup>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with a rounded tray behind the buttons.",
-      "code": "<ButtonGroup\n  label=\"Pattern view\"\n  className=\"w-fit rounded-full bg-violet-500/15 p-1.5 *:rounded-full [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "description": "`className` on the component reaches the buttons inside it, here for a gradient.",
+      "code": "<ButtonGroup\n  label=\"Pattern view\"\n  className=\"*:border-violet-500 *:bg-linear-to-r *:from-violet-700 *:to-fuchsia-700 *:text-white *:hover:text-white\"\n>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
       "name": "KeyboardStopsAtEachButton",
@@ -70,6 +70,11 @@
       "name": "LayoutAttachedButtonsShareCorners",
       "kind": "behavior",
       "description": "Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
+    },
+    {
+      "name": "LayoutAttachedButtonsStayApart",
+      "kind": "behavior",
+      "description": "A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows."
     },
     {
       "name": "RightToLeft",

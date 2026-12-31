@@ -9,6 +9,14 @@ import {
   TARGET_FLOOR,
   type BrandTone,
   type Size,
+  CHOICE_BOX_CLASSES,
+  CHOICE_GROUP_INVALID,
+  CHOICE_LABEL_CLASSES,
+  GROUP_DESCRIPTION,
+  GROUP_ERROR,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
 /** A value of `tone`: the color of the selected radio's dot, `primary`, `secondary` or `neutral`. */
@@ -20,13 +28,41 @@ const SIZES: Record<
   RadioSize,
   { control: string; label: string; description: string }
 > = {
-  xs: { control: "size-3.5", label: "text-xs", description: "text-2xs" },
-  sm: { control: "size-4", label: "text-sm", description: "text-xs" },
-  md: { control: "size-4.5", label: "text-sm", description: "text-xs" },
-  lg: { control: "size-5", label: "text-base", description: "text-sm" },
-  xl: { control: "size-6", label: "text-lg", description: "text-base" },
-  "2xl": { control: "size-7", label: "text-xl", description: "text-lg" },
-  "3xl": { control: "size-8", label: "text-2xl", description: "text-xl" },
+  xs: {
+    control: CHOICE_BOX_CLASSES.xs,
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
+  },
+  sm: {
+    control: CHOICE_BOX_CLASSES.sm,
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
+  },
+  md: {
+    control: CHOICE_BOX_CLASSES.md,
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
+  },
+  lg: {
+    control: CHOICE_BOX_CLASSES.lg,
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
+  },
+  xl: {
+    control: CHOICE_BOX_CLASSES.xl,
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
+  },
+  "2xl": {
+    control: CHOICE_BOX_CLASSES["2xl"],
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
+  },
+  "3xl": {
+    control: CHOICE_BOX_CLASSES["3xl"],
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
+  },
 };
 
 /** The values of `labelPlacement`: the side of the radio the label sits on. */
@@ -160,7 +196,7 @@ export function RadioGroup({
         <legend
           /* The group's label, its legend. */
           data-slot="radio-group-label"
-          className={cn("mb-2 font-medium text-text", sizes.label)}
+          className={cn(`${LABEL_TEXT} mb-2`, sizes.label)}
         >
           {label}
           {/* Visual echo only; `required` on the inputs is what gets announced. */}
@@ -177,7 +213,7 @@ export function RadioGroup({
           /* The hint under the group's label. */
           data-slot="radio-group-description"
           id={descriptionId}
-          className={cn("mb-2 block text-muted", sizes.description)}
+          className={cn(`${GROUP_DESCRIPTION} block`, sizes.description)}
         >
           {description}
         </span>
@@ -187,7 +223,7 @@ export function RadioGroup({
           /* The group's error message under the hint. */
           data-slot="radio-group-error"
           id={errorId}
-          className={cn("mb-2 block text-danger-text", sizes.description)}
+          className={cn(`${GROUP_ERROR} block`, sizes.description)}
         >
           {errorText}
         </span>
@@ -212,6 +248,7 @@ export function RadioGroup({
             orientation === "vertical"
               ? "flex-col"
               : "flex-row flex-wrap gap-x-6",
+            error && CHOICE_GROUP_INVALID,
           )}
         >
           {children}
@@ -366,7 +403,7 @@ export function Radio({
         "flex items-start gap-2.5",
         /* Visual order only; one focusable inside, so the DOM order can stay radio-first. */
         placement === "start" && "flex-row-reverse justify-end",
-        isDisabled && "cursor-not-allowed opacity-70",
+        isDisabled && CHOICE_DISABLED,
         className,
       )}
     >
@@ -377,7 +414,7 @@ export function Radio({
           data-slot="radio-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !isDisabled && "cursor-pointer",
             sizes.label,
           )}

@@ -154,7 +154,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { type ThemeMode } from \"@/ui/base/theme-mode-script\";\nimport {\n  THEME_MODE_TOGGLE_VARIANTS,\n  ThemeModeToggle,\n} from \"@/ui/composites/theme-mode-toggle\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction AppKeepsTheMode() {\n  const [mode, setMode] = useState<ThemeMode>(\"system\");\n  return (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: \"0.75rem\" }}>\n      <ThemeModeToggle mode={mode} onModeChange={setMode} />\n      <output style={{ fontSize: \"0.875rem\" }}>{mode}</output>\n    </div>\n  );\n}",
+  "setup": "import {\n  THEME_MODE_TOGGLE_VARIANTS,\n  ThemeModeToggle,\n} from \"@/ui/composites/theme-mode-toggle\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -223,21 +223,20 @@
       "code": "<div style={{ width: \"24rem\" }}>\n  <ThemeModeToggle fullWidth />\n</div>"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the mode itself, with `mode` and `onModeChange`.",
-      "code": "<AppKeepsTheMode />"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the control, here with a rounded tray.",
-      "code": "<ThemeModeToggle className=\"w-fit rounded-full bg-violet-500/25 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent\" />"
+      "code": "<ThemeModeToggle className=\"w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\" />"
     },
     {
       "name": "NamesAndIdsReachTheControl",
       "kind": "behavior",
       "description": "Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the mode itself, with `mode` and `onModeChange`."
     },
     {
       "name": "ActionsButtonMovesToTheNextMode",

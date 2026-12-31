@@ -171,7 +171,7 @@
       ]
     }
   ],
-  "setup": "import { useState, type ReactNode } from \"react\";\nimport { Select, type SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: SelectOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n  { value: \"turmeric\", label: \"Turmeric\" },\n];\n\nfunction Icon({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n      style={{ width: \"1.1em\", height: \"1.1em\" }}\n    >\n      {children}\n    </svg>\n  );\n}",
+  "setup": "import { type ReactNode } from \"react\";\nimport { Select, type SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: SelectOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n  { value: \"turmeric\", label: \"Turmeric\" },\n];\n\nfunction Icon({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n      style={{ width: \"1.1em\", height: \"1.1em\" }}\n    >\n      {children}\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -182,7 +182,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Select options={DYES} key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {
@@ -192,16 +192,16 @@
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Select options={DYES} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" />"
+    },
+    {
       "name": "WithPlaceholder",
       "kind": "example",
       "description": "`placeholder` shows until something is chosen.",
       "code": "<Select options={DYES} label=\"Dye\" placeholder=\"Choose a dye…\" />"
-    },
-    {
-      "name": "ChosenAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` chooses the first answer.",
-      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" />"
     },
     {
       "name": "Clearable",
@@ -234,12 +234,6 @@
       "code": "<Select\n  options={[\n    {\n      value: \"private\",\n      label: \"Only me\",\n      description: \"Kept in your workshop\",\n      icon: (\n        <Icon>\n          <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"market\",\n      label: \"The market\",\n      description: \"Every dyer in the cooperative\",\n      icon: (\n        <Icon>\n          <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n          <circle cx=\"9\" cy=\"7\" r=\"4\" />\n          <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"public\",\n      label: \"Anyone\",\n      description: \"Anyone with the link\",\n      icon: (\n        <Icon>\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n          <path d=\"M2 12h20\" />\n        </Icon>\n      ),\n    },\n  ]}\n  label=\"Who sees the pattern\"\n  defaultValue=\"market\"\n/>"
     },
     {
-      "name": "WithADisabledOption",
-      "kind": "example",
-      "description": "An option that can't be chosen now stays in the list, so the reader knows it exists.",
-      "code": "<Select\n  options={[\n    ...DYES.slice(0, 2),\n    { value: \"kola\", label: \"Kola nut\", disabled: true },\n  ]}\n  label=\"Dye\"\n  onValueChange={() => {}}\n/>"
-    },
-    {
       "name": "CappedHeight",
       "kind": "example",
       "description": "`maxHeight` stops a long list at that height, and it scrolls from there.",
@@ -270,22 +264,27 @@
       "code": "<Select options={DYES} label=\"Dye\" readOnly />"
     },
     {
+      "name": "WithADisabledOption",
+      "kind": "example",
+      "description": "An option that can't be chosen now stays in the list, so the reader knows it exists.",
+      "code": "<Select\n  options={[\n    ...DYES.slice(0, 2),\n    { value: \"kola\", label: \"Kola nut\", disabled: true },\n  ]}\n  label=\"Dye\"\n  onValueChange={() => {}}\n/>"
+    },
+    {
       "name": "Disabled",
       "kind": "example",
       "description": "Not openable, with the current choice still readable.",
       "code": "<Select options={DYES} label=\"Dye\" disabled />"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the choice, with `value` and `onValueChange`.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"camwood\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <Select\n        options={DYES}\n        label=\"Dye\"\n        value={value}\n        onValueChange={setValue}\n      />\n      <p className=\"text-muted text-sm\">{`Dyeing in ${value}`}</p>\n    </div>\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, here with a rounded pill.",
-      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-2 border-violet-500 px-5\"\n/>"
+      "description": "`className` styles the field, here as a gradient pill.",
+      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the choice, with `value` and `onValueChange`."
     },
     {
       "name": "ActionsChoosingReportsAndCloses",

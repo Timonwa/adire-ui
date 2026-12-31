@@ -432,51 +432,6 @@ export const WithoutACloseButton: Story = {
   },
 };
 
-/** The confirm button waits for something inside, such as a box to tick. Cancel still works. */
-export const ConfirmDisabled: Story = {
-  args: { ...WithDescription.args, confirmDisabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    await canvas.findByRole("alertdialog");
-    await expect(
-      canvas.getByRole("button", { name: "Publish palette" }),
-    ).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
-  },
-};
-
-/** The confirm button waits while the action runs, and cannot be pressed again. */
-export const Confirming: Story = {
-  args: { busy: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-
-    /* Every way out is shut while the action runs: dismissing mid-flight would
-		   abandon work the caller has already started. aria-disabled, not disabled, so
-		   either keeps focus if it had it when the work began. */
-    const cancel = canvas.getByRole("button", { name: "Cancel" });
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(cancel).toHaveAttribute("aria-disabled", "true");
-    await expect(close).toHaveAttribute("aria-disabled", "true");
-    await expect(cancel).toBeEnabled();
-    await userEvent.click(cancel);
-    await userEvent.click(close);
-    /* No close request reaches it: Chrome would close on a second Escape otherwise. */
-    await expect(dialog).toHaveAttribute("closedby", "none");
-
-    /* Escape leaves it standing, and so does a click on the backdrop — which is the
-		   dialog element itself, since the backdrop is not an element of its own. */
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(dialog).toBeVisible());
-    await userEvent.click(dialog);
-    await waitFor(() => expect(dialog).toBeVisible());
-    await expect(args.onOpenChange).not.toHaveBeenCalled();
-  },
-};
-
 /**
  * A press outside doesn't close it, so a slip doesn't lose the question. The close
  * button and Escape still do.
@@ -522,10 +477,56 @@ export const MustBeAnswered: Story = {
   },
 };
 
-/** `className` styles the panel, here with your brand's tint and rounder corners. Open it to see. */
+/** The confirm button waits while the action runs, and cannot be pressed again. */
+export const Confirming: Story = {
+  args: { busy: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+    const dialog = await canvas.findByRole("alertdialog");
+
+    /* Every way out is shut while the action runs: dismissing mid-flight would
+		   abandon work the caller has already started. aria-disabled, not disabled, so
+		   either keeps focus if it had it when the work began. */
+    const cancel = canvas.getByRole("button", { name: "Cancel" });
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(cancel).toHaveAttribute("aria-disabled", "true");
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(cancel).toBeEnabled();
+    await userEvent.click(cancel);
+    await userEvent.click(close);
+    /* No close request reaches it: Chrome would close on a second Escape otherwise. */
+    await expect(dialog).toHaveAttribute("closedby", "none");
+
+    /* Escape leaves it standing, and so does a click on the backdrop — which is the
+		   dialog element itself, since the backdrop is not an element of its own. */
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog).toBeVisible());
+    await userEvent.click(dialog);
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+/** The confirm button waits for something inside, such as a box to tick. Cancel still works. */
+export const ConfirmDisabled: Story = {
+  args: { ...WithDescription.args, confirmDisabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+    await canvas.findByRole("alertdialog");
+    await expect(
+      canvas.getByRole("button", { name: "Publish palette" }),
+    ).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  },
+};
+
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 

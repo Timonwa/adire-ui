@@ -251,11 +251,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the box around the label, the control and the hints, here with a tinted panel. */
+/** `className` on the component reaches the label inside it, here for gradient text. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+      "**:data-[slot=field-label]:w-fit **:data-[slot=field-label]:bg-linear-to-r **:data-[slot=field-label]:from-violet-700 **:data-[slot=field-label]:to-fuchsia-700 **:data-[slot=field-label]:text-gradient dark:**:data-[slot=field-label]:from-violet-300 dark:**:data-[slot=field-label]:to-fuchsia-300",
   },
 };
 

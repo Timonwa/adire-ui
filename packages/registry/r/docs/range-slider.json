@@ -229,6 +229,12 @@
       "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledRange min={0} max={100} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first range.",
+      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Swatches\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
+    },
+    {
       "name": "WithoutFields",
       "kind": "example",
       "description": "`hideFields` leaves the track alone, for a narrow space such as a sidebar of filters.",
@@ -265,12 +271,6 @@
       "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  value={[0, 100]}\n  initial={[0, 100]}\n/>"
     },
     {
-      "name": "ChosenAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` chooses the first range.",
-      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Swatches\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
-    },
-    {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Guidance and a group-level error, wired through the fieldset.",
@@ -285,8 +285,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the group, here with your brand's color.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  className=\"max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]\"\n/>"
+      "description": "`className` on the component reaches the fill inside it, here for a gradient.",
+      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  className=\"max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600\"\n/>"
     },
     {
       "name": "ActionsTypingANumberMovesItsEnd",

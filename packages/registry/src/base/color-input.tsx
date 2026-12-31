@@ -6,10 +6,11 @@ import {
   type InputVariant,
 } from "@/ui/base/input";
 import { cn } from "@/lib/utils/cn";
+import { BORDER_TONE_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the square's size and the text sizes of the label and hints, from `xs` to `3xl`. */
 export type ColorInputSize = InputSize;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border around the field, or `soft`, a tint with a border around the color itself. */
 export type ColorInputVariant = InputVariant;
 
 /* Square on the field ladder, so it lines up with an Input beside it. */
@@ -21,6 +22,14 @@ const SQUARE_SIZES: Record<ColorInputSize, string> = {
   xl: "w-12",
   "2xl": "w-14",
   "3xl": "w-16",
+};
+
+/* Soft has no border of its own, so its swatch takes one, which keeps a pale color visible
+   on the tint. */
+const VARIANT_CLASSES: Record<ColorInputVariant, string> = {
+  outline:
+    "bg-field [&::-webkit-color-swatch]:border-0 [&::-moz-color-swatch]:border-0",
+  soft: "[&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-border-strong [&::-moz-color-swatch]:border [&::-moz-color-swatch]:border-border-strong",
 };
 
 /** The props ColorInput takes besides its name, plus every `<input>` attribute except `type` and `size`. */
@@ -46,7 +55,7 @@ export interface ColorInputBaseProps extends Omit<
   onValueChange?: (value: string) => void;
   /** Sets the square's size and the label's and hints' text size, matching Input's height. */
   size?: ColorInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and borders the color itself. */
   variant?: ColorInputVariant;
 }
 
@@ -104,10 +113,10 @@ export function ColorInput({
       variant={variant}
       className={cn(
         /* The forms stylesheet leaves color inputs alone, so the field look is drawn here. */
-        "block cursor-pointer rounded-md border border-border-strong p-1",
-        variant === "outline" ? "bg-field" : "rounded-b-none",
+        `block cursor-pointer rounded-md p-1 ${BORDER_TONE_CLASSES.neutral}`,
         /* The browser pads and borders its own swatch inside the field. */
-        "[&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-sm [&::-webkit-color-swatch]:border-0 [&::-moz-color-swatch]:rounded-sm [&::-moz-color-swatch]:border-0",
+        "[&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-sm [&::-moz-color-swatch]:rounded-sm",
+        VARIANT_CLASSES[variant],
         SQUARE_SIZES[size],
         className,
       )}

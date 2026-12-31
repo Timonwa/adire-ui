@@ -225,10 +225,12 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the row, here with a tinted panel around it. */
+/** `className` on the component reaches the track inside it, here for a gradient while it's on. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-2xl bg-violet-500/15 px-4 py-3",
+    defaultChecked: true,
+    className:
+      "[&_:checked+span]:bg-linear-to-r [&_:checked+span]:from-violet-600 [&_:checked+span]:to-fuchsia-600",
   },
 };
 

@@ -146,16 +146,16 @@
       "code": "<Link href=\"/pricing\" as={FakeRouterLink}>\n  Pricing\n</Link>"
     },
     {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
-      "code": "<Link href=\"/pricing\" disabled variant=\"underline\">\n  Night market\n</Link>"
-    },
-    {
       "name": "CurrentPage",
       "kind": "example",
       "description": "The link to the page you're on, marked with `aria-current=\"page\"`, reads as where you are.",
       "code": "<nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  <Link variant=\"underline\" href=\"/markets/abeokuta\">\n    Abeokuta\n  </Link>\n  <Link variant=\"underline\" href=\"/markets/lagos\" aria-current=\"page\">\n    Lagos\n  </Link>\n</nav>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
+      "code": "<Link href=\"/pricing\" disabled variant=\"underline\">\n  Night market\n</Link>"
     },
     {
       "name": "CustomClasses",

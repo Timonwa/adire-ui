@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
 /** A square that opens the browser's own color picker, black at first. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border around the field, or a tint with a border around the color. */
 export const Variants: Story = {
   args: { defaultValue: "#1f2a6b" },
   render: (args) => (
@@ -62,6 +62,16 @@ export const Variants: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outline = getComputedStyle(canvas.getByLabelText("outline"));
+    const soft = getComputedStyle(canvas.getByLabelText("soft"));
+    await expect(soft.borderBottomLeftRadius).toBe(soft.borderTopLeftRadius);
+    await expect(soft.borderBottomColor).toBe(soft.borderTopColor);
+    /* Forced colors draws every border, the see-through one included. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await expect(soft.borderBottomColor).not.toBe(outline.borderBottomColor);
+  },
 };
 
 /** Each size matches the height of an Input at the same step, so the two line up. */
@@ -94,8 +104,42 @@ export const WithoutAVisibleLabel: Story = {
   },
 };
 
+/** An error under the field, which marks it invalid. */
+export const WithError: Story = {
+  args: { error: "Choose a color another cloth doesn't have." },
+};
+
+/** A field the reader can't change. */
+export const Disabled: Story = {
+  args: { disabled: true, defaultValue: "#1f2a6b" },
+};
+
+/** `className` styles the square, here with a large circle, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full",
+    wrapperClassName:
+      "w-fit rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5",
+  },
+};
+
+/** The error reaches the field as its description, and marks it invalid. */
+export const NamesTheError: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { error: "Choose a color another cloth doesn't have." },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Cloth color");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(
+      "Choose a color another cloth doesn't have.",
+    );
+  },
+};
+
 /** The app keeps the color, such as to show its code beside the field. */
-export const KeptByTheApp: Story = {
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [color, setColor] = useState("#1f2a6b");
     return (
@@ -119,39 +163,6 @@ export const KeptByTheApp: Story = {
     });
     await expect(canvas.getByText("#8a4b1c")).toBeVisible();
     await expect(canvas.queryByText("#1f2a6b")).toBeNull();
-  },
-};
-
-/** An error under the field, which marks it invalid. */
-export const WithError: Story = {
-  args: { error: "Choose a color another cloth doesn't have." },
-};
-
-/** A field the reader can't change. */
-export const Disabled: Story = {
-  args: { disabled: true, defaultValue: "#1f2a6b" },
-};
-
-/** `className` styles the square, here with a large circle, and `wrapperClassName` the box around it and its label. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full",
-    wrapperClassName:
-      "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-5",
-  },
-};
-
-/** The error reaches the field as its description, and marks it invalid. */
-export const NamesTheError: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { error: "Choose a color another cloth doesn't have." },
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByLabelText("Cloth color");
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "Choose a color another cloth doesn't have.",
-    );
   },
 };
 

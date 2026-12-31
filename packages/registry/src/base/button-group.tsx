@@ -6,13 +6,15 @@ export const BUTTON_GROUP_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` for a row, `vertical` for a column. */
 export type ButtonGroupOrientation = (typeof BUTTON_GROUP_ORIENTATIONS)[number];
 
-/* Attached buttons drop the corners they share and overlap their borders by a pixel; the
-   focused one rises, so its ring isn't covered by its neighbor. */
+/* Attached buttons drop the corners they share. Two with borders overlap by a pixel, so one
+   line parts them; ones without leave a pixel open, or their fills would run together. Each
+   button's own shadow goes, since it would fall on its neighbor. The focused one rises, so
+   its ring isn't covered. */
 const ATTACHED: Record<ButtonGroupOrientation, string> = {
   horizontal:
-    "[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*:focus-visible]:z-10",
+    "[&>*:not(:first-child)]:ms-px [&>.border:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*]:shadow-none [&>*:focus-visible]:z-10",
   vertical:
-    "[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none [&>*:focus-visible]:z-10",
+    "[&>*:not(:first-child)]:mt-px [&>.border:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none [&>*]:shadow-none [&>*:focus-visible]:z-10",
 };
 
 /** ButtonGroup's props, plus a `<div>`'s attributes. */

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADIUS_CLASSES } from "@/lib/utils/scales";
+import { LABEL_TONE_CLASSES, RADIUS_CLASSES } from "@/lib/utils/scales";
 import {
   Avatar,
   type AvatarRadius,
@@ -157,7 +157,8 @@ export function AvatarGroup({
               data-slot="avatar-group-count"
               title={remainingNames || undefined}
               className={cn(
-                "flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",
+                "flex items-center justify-center font-medium ring-2",
+                LABEL_TONE_CLASSES.soft.neutral,
                 ringClassName,
                 COUNT_SIZE[size],
                 COUNT_TEXT[size],

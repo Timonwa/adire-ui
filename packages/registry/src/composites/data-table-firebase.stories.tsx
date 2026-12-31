@@ -954,7 +954,8 @@ export const StickyColumns: Story = {
 export const CustomClasses: Story = {
   args: {
     className: "rounded-2xl border border-violet-500",
-    tableClassName: "[&_thead_th]:bg-violet-700 [&_thead_th]:text-white",
+    tableClassName:
+      "[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_thead_th]:text-white",
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

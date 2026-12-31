@@ -8,12 +8,18 @@ import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
-  FOCUS_RING,
   TEXT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
   type FieldVariant,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  FIELD_FOCUS,
+  FIELD_INVALID,
+  FIELD_LABEL,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
 } from "@/lib/utils/scales";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
@@ -32,7 +38,7 @@ import {
 
 /** A value of `size`: the options' padding and text, from `xs` to `3xl`. */
 export type ListboxSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type ListboxVariant = FieldVariant;
 
 /* The slots of each option's parts, which the shared list draws. */
@@ -96,7 +102,7 @@ export interface ListboxBaseProps extends Omit<
   disabled?: boolean;
   /** Sets the options' padding and text. */
   size?: ListboxSize;
-  /** How the list is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the list is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: ListboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
@@ -247,10 +253,7 @@ export function Listbox(props: ListboxProps) {
           id={labelId}
           /* The visible label above the list. */
           data-slot="listbox-label"
-          className={cn(
-            "mb-1.5 font-medium text-text",
-            FIELD_LABEL_CLASSES[size],
-          )}
+          className={cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size])}
         >
           {label}
         </span>
@@ -287,10 +290,10 @@ export function Listbox(props: ListboxProps) {
         }}
         style={{ maxHeight, ...rest.style }}
         className={cn(
-          "overflow-y-auto rounded-md border border-border-strong bg-field p-1",
+          "overflow-y-auto rounded-md border p-1",
           FIELD_VARIANT_CLASSES[variant],
-          "aria-invalid:border-danger",
-          FOCUS_RING,
+          FIELD_FOCUS,
+          FIELD_INVALID,
           TEXT_CLASSES[size],
           className,
         )}
@@ -305,18 +308,13 @@ export function Listbox(props: ListboxProps) {
               aria-labelledby={groupId}
               /* A group of options under one heading. */
               data-slot="listbox-group"
-              className={
-                groupIndex > 0 ? "mt-1 border-t border-border pt-1" : undefined
-              }
+              className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
             >
               <div
                 id={groupId}
                 /* The group's heading, which names it. */
                 data-slot="listbox-group-label"
-                className={cn(
-                  "font-medium text-muted text-xs",
-                  OPTION_PADDING[size],
-                )}
+                className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
               >
                 {option.label}
               </div>
@@ -330,7 +328,7 @@ export function Listbox(props: ListboxProps) {
           id={descriptionId}
           /* The hint under the list. */
           data-slot="listbox-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </span>
@@ -340,7 +338,7 @@ export function Listbox(props: ListboxProps) {
           id={errorId}
           /* The error message under the hint. */
           data-slot="listbox-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

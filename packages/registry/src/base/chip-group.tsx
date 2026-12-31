@@ -10,6 +10,7 @@ import {
 } from "@/ui/base/chip";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
+import { LABEL_TEXT, TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the chips and the label together, from `xs` to `3xl`. */
 export type ChipGroupSize = ChipSize;
@@ -29,17 +30,6 @@ export interface ChipGroupOption {
   /** Keeps the chip in the group but stops the reader pressing it. */
   disabled?: boolean;
 }
-
-/* The group label's size on the chips' ladder. */
-const LABEL_TEXT: Record<ChipGroupSize, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-sm",
-  xl: "text-base",
-  "2xl": "text-lg",
-  "3xl": "text-xl",
-};
 
 /** ChipGroup's props, plus every `<div>` attribute. */
 export interface ChipGroupProps extends Omit<
@@ -139,8 +129,8 @@ export function ChipGroup({
         /* The group's name above the chips. */
         data-slot="chip-group-label"
         className={cn(
-          "font-medium text-text",
-          LABEL_TEXT[size],
+          LABEL_TEXT,
+          TEXT_DENSE_CLASSES[size],
           hideLabel && "sr-only",
         )}
       >

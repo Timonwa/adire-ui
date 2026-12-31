@@ -9,6 +9,8 @@ import {
   RADIUS_CLASSES,
   type Radius,
   type Size,
+  CHOICE_BOX_CLASSES,
+  LABEL_TEXT,
 } from "@/lib/utils/scales";
 
 /** The values of `type`: the native input inside the card. */
@@ -28,17 +30,6 @@ const PADDING: Record<ChoiceCardSize, string> = {
   xl: "gap-3.5 p-5",
   "2xl": "gap-4 p-6",
   "3xl": "gap-5 p-7",
-};
-
-/* The box on the same ladder as Checkbox's, so a card and a plain box line up. */
-const BOX_SIZES: Record<ChoiceCardSize, string> = {
-  xs: "size-3.5",
-  sm: "size-4",
-  md: "size-4.5",
-  lg: "size-5",
-  xl: "size-6",
-  "2xl": "size-7",
-  "3xl": "size-8",
 };
 
 /** ChoiceCard's props, plus every `<input>` attribute except `size` and `type`, which reach the native input. */
@@ -125,10 +116,7 @@ export function ChoiceCard({
           id={labelId}
           /* The card's title. */
           data-slot="choice-card-label"
-          className={cn(
-            "block font-medium text-text",
-            FIELD_LABEL_CLASSES[size],
-          )}
+          className={cn(`${LABEL_TEXT} block`, FIELD_LABEL_CLASSES[size])}
         >
           {label}
         </span>
@@ -157,7 +145,7 @@ export function ChoiceCard({
         className={cn(
           /* A peer for the focus ring, which the whole card shows through :has. */
           "peer mt-0.5 shrink-0 cursor-pointer accent-accent disabled:cursor-not-allowed",
-          BOX_SIZES[size],
+          CHOICE_BOX_CLASSES[size],
         )}
         {...props}
       />

@@ -19,6 +19,15 @@ import {
   type SelectOptionGroup,
   type FieldVariant,
   type Size,
+  BARE_INPUT,
+  FIELD_DESCRIPTION,
+  FIELD_END_ICON,
+  FIELD_ERROR,
+  FIELD_FRAME,
+  FIELD_LABEL,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+  POPOVER_RESET,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 import {
@@ -36,7 +45,7 @@ import {
 
 /** A value of `size`: the field's height and text, and the options', from `xs` to `3xl`. */
 export type ComboboxSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type ComboboxVariant = FieldVariant;
 
 /** The words Combobox shows and reads, so they can be in your app's language. */
@@ -154,7 +163,7 @@ export interface ComboboxBaseProps extends Omit<
   name?: string;
   /** Sets the field's height and text, and the options', on the same steps as Input. */
   size?: ComboboxSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: ComboboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
@@ -483,7 +492,7 @@ export function Combobox(props: ComboboxProps) {
           /* The visible label above the field. */
           data-slot="combobox-label"
           className={cn(
-            "mb-1.5 font-medium text-text",
+            FIELD_LABEL,
             disabled && "opacity-70",
             FIELD_LABEL_CLASSES[size],
           )}
@@ -508,10 +517,8 @@ export function Combobox(props: ComboboxProps) {
           }
         }}
         className={cn(
-          "relative flex w-full flex-wrap items-center gap-1 rounded-md border border-border-strong bg-field ps-2 pe-9 transition-colors",
-          "focus-within:border-border-focus focus-within:ring-3 focus-within:ring-accent-soft",
+          `${FIELD_FRAME} relative flex w-full flex-wrap items-center gap-1 ps-2 pe-9`,
           FIELD_FRAME_VARIANT_CLASSES[variant],
-          "has-aria-invalid:border-danger has-aria-invalid:focus-within:ring-danger-soft",
           multiple && chosen.length > 0 && "py-1",
           disabled && "opacity-70",
           MIN_HEIGHTS[size],
@@ -586,12 +593,12 @@ export function Combobox(props: ComboboxProps) {
           }}
           className={cn(
             /* The frame draws the border and ring, so the input drops the field look. */
-            "min-w-16 flex-1 border-0 bg-transparent px-1 py-0 shadow-none focus:border-0 focus:shadow-none focus:ring-0 focus:outline-hidden",
+            `${BARE_INPUT} min-w-16 flex-1 px-1 py-0 focus:border-0`,
             TEXT_CLASSES[size],
             className,
           )}
         />
-        <span className="pointer-events-none absolute end-3 top-1/2 flex -translate-y-1/2 text-subtle">
+        <span className={`${FIELD_END_ICON} flex`}>
           {loading ? (
             <Spinner className="size-[1em]" />
           ) : (
@@ -621,7 +628,7 @@ export function Combobox(props: ComboboxProps) {
         /* The panel under the field, in the top layer. */
         data-slot="combobox-panel"
         className={cn(
-          "absolute inset-auto m-0 overflow-y-auto rounded-md p-1",
+          `${POPOVER_RESET} overflow-y-auto rounded-md p-1`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -657,20 +664,13 @@ export function Combobox(props: ComboboxProps) {
                   aria-labelledby={groupId}
                   /* A group of options under one heading. */
                   data-slot="combobox-group"
-                  className={
-                    groupIndex > 0
-                      ? "mt-1 border-t border-border pt-1"
-                      : undefined
-                  }
+                  className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
                 >
                   <div
                     id={groupId}
                     /* The group's heading, which names it. */
                     data-slot="combobox-group-label"
-                    className={cn(
-                      "font-medium text-muted text-xs",
-                      OPTION_PADDING[size],
-                    )}
+                    className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
                   >
                     {option.label}
                   </div>
@@ -687,7 +687,7 @@ export function Combobox(props: ComboboxProps) {
           id={descriptionId}
           /* The hint under the field. */
           data-slot="combobox-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </span>
@@ -697,7 +697,7 @@ export function Combobox(props: ComboboxProps) {
           id={errorId}
           /* The error message under the hint. */
           data-slot="combobox-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

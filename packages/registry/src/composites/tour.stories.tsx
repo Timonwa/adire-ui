@@ -117,11 +117,12 @@ export const OpenAtFirst: Story = {
   args: { open: true },
 };
 
-/** `className` styles the panel, here with your brand's tint and rounder corners. */
+/** `className` styles the panel, here with your brand's gradient and rounder corners. */
 export const CustomClasses: Story = {
   args: {
     open: true,
-    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 

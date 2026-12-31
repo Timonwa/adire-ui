@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { useEscapeKey } from "@/lib/utils/dismiss";
 import { useReturnFocus } from "@/lib/utils/focus";
-import { PANEL } from "@/lib/utils/scales";
+import { PANEL, POPOVER_RESET, TITLE_TEXT } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** One step of a tour: what it points at and what it says. */
@@ -164,7 +164,7 @@ export function Tour({
       /* The step's panel, beside the element it explains. It takes `className`. */
       data-slot="tour"
       className={cn(
-        "absolute inset-auto m-0 w-80 max-w-[calc(100vw-2rem)] rounded-lg p-4 outline-hidden",
+        `${POPOVER_RESET} w-80 max-w-[calc(100vw-2rem)] rounded-lg p-4 outline-hidden`,
         PANEL,
         !open && "hidden",
         className,
@@ -175,7 +175,7 @@ export function Tour({
           id={titleId}
           /* The step's title. */
           data-slot="tour-title"
-          className="font-semibold text-heading"
+          className={TITLE_TEXT}
         >
           {current.title}
         </Heading>

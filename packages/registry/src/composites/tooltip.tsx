@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
 import type { Size } from "@/lib/utils/scales";
+import { POPOVER_RESET, FORCED_COLORS_EDGE } from "@/lib/utils/scales";
 
 /** A value of `size`: the tip's padding and text size together, from `xs` to `3xl`. */
 export type TooltipSize = Size;
@@ -240,9 +241,9 @@ export function Tooltip({
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. */
-          "absolute inset-auto m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
+          `${POPOVER_RESET} max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2`,
           /* Forced colors drop the fill, so a border keeps the tip's edge. */
-          "forced-colors:border forced-colors:border-[CanvasText]",
+          FORCED_COLORS_EDGE,
           SIZES[size],
           !open && "hidden",
         )}

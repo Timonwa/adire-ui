@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
+import { LABEL_TONE_CLASSES } from "@/lib/utils/scales";
 
 /** Mark's props: a `<mark>`'s attributes. */
 export type MarkProps = ComponentProps<"mark">;
@@ -15,7 +16,8 @@ export function Mark({ className, ...props }: MarkProps) {
       data-slot="mark"
       className={cn(
         /* clone keeps the padding and corners on each line of a highlight that wraps. */
-        "box-decoration-clone bg-accent-soft text-accent-text",
+        "box-decoration-clone",
+        LABEL_TONE_CLASSES.soft.primary,
         /* Forced colors drops the background, so use the system's own highlight colors. */
         "forced-color-adjust-none forced-colors:bg-[Mark] forced-colors:text-[MarkText]",
         className,

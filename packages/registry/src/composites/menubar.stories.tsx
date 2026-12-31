@@ -112,10 +112,11 @@ export const Radii: Story = {
   ),
 };
 
-/** `className` styles the bar, here with a rounded tray. */
+/** `className` styles the bar, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full border-0 bg-violet-500/15 px-3",
+    className:
+      "border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
   },
 };
 

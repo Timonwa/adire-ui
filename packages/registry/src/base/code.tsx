@@ -6,9 +6,8 @@ export const CODE_VARIANTS = ["soft", "plain"] as const;
 /** A value of `variant`: a tinted box with a border, or the monospace font alone. */
 export type CodeVariant = (typeof CODE_VARIANTS)[number];
 
-/* soft is the code rule in typography.css, so a plain <code> in prose matches. */
 const VARIANTS: Record<CodeVariant, string> = {
-  soft: "",
+  soft: "code-soft",
   plain: "border-0 bg-transparent p-0",
 };
 

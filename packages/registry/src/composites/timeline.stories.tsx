@@ -159,10 +159,11 @@ export const OrderUpdates: Story = {
   },
 };
 
-/** `className` styles the list, here with a tinted panel. */
+/** `className` on the component reaches the markers inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+    className:
+      "**:data-[slot=timeline-marker]:border-0 **:data-[slot=timeline-marker]:bg-linear-to-r **:data-[slot=timeline-marker]:from-violet-700 **:data-[slot=timeline-marker]:to-fuchsia-700 **:data-[slot=timeline-marker]:text-white",
   },
 };
 

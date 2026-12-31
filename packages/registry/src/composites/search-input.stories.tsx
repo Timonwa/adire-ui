@@ -142,7 +142,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
@@ -167,6 +167,25 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const isRtl = document.documentElement.dir === "rtl";
+    const icons = canvasElement.querySelectorAll(
+      '[data-slot="search-input-icon"]',
+    );
+    await expect(icons).toHaveLength(SIZES.length);
+    for (const [index, field] of canvas.getAllByRole("searchbox").entries()) {
+      const box = field.getBoundingClientRect();
+      const icon = icons[index]?.getBoundingClientRect();
+      const iconEnd = isRtl
+        ? box.right - (icon?.left ?? 0)
+        : (icon?.right ?? Infinity) - box.left;
+      /* The text starts after the icon, never under it. */
+      await expect(
+        parseFloat(getComputedStyle(field).paddingInlineStart),
+      ).toBeGreaterThan(iconEnd);
+    }
+  },
 };
 
 /** With text already in it, the clear button is offered. */
@@ -245,10 +264,11 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the field, here with a tinted pill. */
+/** `className` styles the field, here with a gradient pill. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full border-2 border-violet-500 bg-violet-500/15",
+    className:
+      "rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
   },
 };
 

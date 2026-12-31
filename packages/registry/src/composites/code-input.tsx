@@ -16,12 +16,16 @@ import {
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  FIELD_INVALID,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: each box's size and text, and the label's, from `xs` to `3xl`. */
 export type CodeInputSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type CodeInputVariant = FieldVariant;
 /** The values of `type`: which characters the boxes take. */
 export const CODE_INPUT_TYPES = ["numeric", "alphanumeric"] as const;
@@ -95,7 +99,7 @@ export interface CodeInputProps extends Omit<
   error?: ReactNode;
   /** Sets each box's size and text, and the label's. */
   size?: CodeInputSize;
-  /** How each box is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How each box is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: CodeInputVariant;
   /** Turns off every box. */
   disabled?: boolean;
@@ -253,9 +257,7 @@ export function CodeInput({
         /* The group's name above the boxes. */
         data-slot="code-input-label"
         className={cn(
-          hideLabel
-            ? "sr-only"
-            : cn("mb-1.5 font-medium text-text", FIELD_LABEL_CLASSES[size]),
+          hideLabel ? "sr-only" : cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size]),
           disabled && "opacity-70",
         )}
       >
@@ -300,7 +302,7 @@ export function CodeInput({
               className={cn(
                 "px-0 text-center font-medium tabular-nums",
                 FIELD_VARIANT_CLASSES[variant],
-                "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+                FIELD_INVALID,
                 BOX_SIZES[size],
               )}
             />
@@ -312,7 +314,7 @@ export function CodeInput({
           id={descriptionId}
           /* The hint under the boxes. */
           data-slot="code-input-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </span>
@@ -322,7 +324,7 @@ export function CodeInput({
           id={errorId}
           /* The error message under the hint. Described, not live, as on every field. */
           data-slot="code-input-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

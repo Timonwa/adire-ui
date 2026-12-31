@@ -63,8 +63,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` sets the box's size, and styles it, here with a tinted panel.",
-      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-40 w-80 rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6\"\n>\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
+      "description": "`className` sets the box's size, and styles it, here with a gradient.",
+      "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-40 w-80 rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-6\"\n>\n  <ul role=\"list\" style={{ display: \"grid\", gap: \"0.5rem\", padding: \"0.5rem\" }}>\n    {ORDERS.map((order) => (\n      <li key={order}>{order}</li>\n    ))}\n  </ul>\n</ScrollArea>"
     },
     {
       "name": "KeyboardReachesTheRegion",

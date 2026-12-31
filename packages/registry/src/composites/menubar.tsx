@@ -5,7 +5,7 @@ import type { ComponentProps, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
 import { isRightToLeft } from "@/lib/utils/dom";
-import { FOCUS_RING, TEXT_CLASSES } from "@/lib/utils/scales";
+import { FOCUS_RING, TEXT_CLASSES, NAV_ITEM } from "@/lib/utils/scales";
 import {
   MenuList,
   type MenuItem,
@@ -205,7 +205,7 @@ export function Menubar({
                 }
               }}
               className={cn(
-                "rounded-sm font-medium text-nav-item transition-colors duration-fast hover:bg-neutral-soft hover:text-nav-item-hover aria-expanded:bg-neutral-soft aria-expanded:text-text",
+                `${NAV_ITEM} rounded-sm font-medium transition-colors duration-fast hover:bg-neutral-soft aria-expanded:bg-neutral-soft aria-expanded:text-text`,
                 "aria-disabled:cursor-not-allowed aria-disabled:text-subtle aria-disabled:hover:bg-transparent",
                 FOCUS_RING,
                 BAR_ITEM[size],

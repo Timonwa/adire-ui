@@ -162,8 +162,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
-      "code": "<ListFilterMenu\n  filters={FILTERS}\n  className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n/>"
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "<ListFilterMenu\n  filters={FILTERS}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950\"\n/>"
     },
     {
       "name": "NamesThePanel",

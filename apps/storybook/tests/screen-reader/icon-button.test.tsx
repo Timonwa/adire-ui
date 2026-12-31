@@ -27,18 +27,18 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the label as the name of an icon-only button", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(["button, Close"]);
+  await expect(readStory(<Default />)).resolves.toEqual(["button, Open menu"]);
 });
 
 it("reads a loading icon button as busy and unavailable", async () => {
   await expect(readStory(<Loading />)).resolves.toEqual([
-    "button, Close, busy, disabled",
+    "button, Open menu, busy, disabled",
   ]);
 });
 
 it("reads a disabled icon button as unavailable", async () => {
   await expect(readStory(<Disabled />)).resolves.toEqual([
-    "button, Close, disabled",
+    "button, Open menu, disabled",
   ]);
 });
 

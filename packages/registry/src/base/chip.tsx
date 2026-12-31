@@ -6,10 +6,14 @@ import { useControllableState } from "@/lib/utils/state";
 import {
   DISABLED,
   FOCUS_RING,
+  LABEL_SURFACE_TONE_CLASSES,
+  LABEL_TONE_CLASSES,
   RADIUS_CLASSES,
   TARGET_FLOOR,
+  TINT_HOVER_TONE_CLASSES,
   type Radius,
   type Size,
+  NAV_ITEM,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
@@ -23,12 +27,9 @@ export const CHIP_VARIANTS = ["outline", "soft"] as const;
 export type ChipVariant = (typeof CHIP_VARIANTS)[number];
 
 const IDLE_CLASSES: Record<ChipVariant, string> = {
-  outline:
-    "border-border text-nav-item hover:border-border-strong hover:text-nav-item-hover",
-  soft: "border-transparent bg-neutral-soft text-text hover:bg-neutral-soft-hover",
+  outline: `${NAV_ITEM} border-border hover:border-border-strong`,
+  soft: `border-transparent ${LABEL_TONE_CLASSES.soft.neutral} ${TINT_HOVER_TONE_CLASSES.neutral}`,
 };
-
-const SELECTED_CLASSES = "border-accent bg-accent-soft text-accent-text";
 
 /* Icons follow the text size, as Button's do. */
 const SIZES: Record<ChipSize, string> = {
@@ -109,7 +110,7 @@ export function Chip({
         DISABLED,
         RADIUS_CLASSES[radius],
         SIZES[size],
-        isSelected ? SELECTED_CLASSES : IDLE_CLASSES[variant],
+        isSelected ? LABEL_SURFACE_TONE_CLASSES.primary : IDLE_CLASSES[variant],
         className,
       )}
       {...props}

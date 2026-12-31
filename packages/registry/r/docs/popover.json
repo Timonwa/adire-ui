@@ -193,6 +193,12 @@
       "code": "function Example() {\n  const [openRadius, setOpenRadius] = useState<\n    (typeof POPOVER_RADII)[number] | null\n  >(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n      {POPOVER_RADII.map((radius) => (\n        <Popover\n          key={radius}\n          radius={radius}\n          label={`Filter at ${radius}`}\n          open={openRadius === radius}\n          onOpenChange={(next) => setOpenRadius(next ? radius : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {radius}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
     },
     {
+      "name": "OpenAtFirst",
+      "kind": "example",
+      "description": "`defaultOpen` opens it at first.",
+      "code": "<Popover\n  label=\"Dyer\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Adeola Lawal\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
+    },
+    {
       "name": "Sides",
       "kind": "example",
       "description": "Each side it can open from. With no room there, it opens on the opposite side.",
@@ -217,12 +223,6 @@
       "code": "<Popover\n  label=\"Recent searches\"\n  matchAnchorWidth\n  size=\"xs\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\" className=\"w-80\">\n      Search patterns\n    </Button>\n  }\n>\n  Indigo wax, kola nut.\n</Popover>"
     },
     {
-      "name": "OpenAtFirst",
-      "kind": "example",
-      "description": "`defaultOpen` opens it at first.",
-      "code": "<Popover\n  label=\"Dyer\"\n  defaultOpen\n  trigger={\n    <Button variant=\"outline\" tone=\"neutral\">\n      Adeola Lawal\n    </Button>\n  }\n>\n  Dyes indigo cloth at the night market, stall 12.\n</Popover>"
-    },
-    {
       "name": "OpenOnHover",
       "kind": "example",
       "description": "Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too.",
@@ -231,8 +231,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
     },
     {
       "name": "NamesThePanel",

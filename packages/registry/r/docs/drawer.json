@@ -249,12 +249,6 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer title=\"Indigo Wax\" hideClose open={open} onOpenChange={setOpen}>\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "Busy",
-      "kind": "example",
-      "description": "While something runs, nothing in the drawer can be pressed and nothing closes it.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    busy: true,\n  };\n  return <WithFooter args={args} />;\n}"
-    },
-    {
       "name": "StaysOpenWhenPressedOutside",
       "kind": "example",
       "description": "A press outside doesn't close it, so a slip doesn't lose a half-filled form. The close button and Escape still do.",
@@ -267,10 +261,16 @@
       "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    dismissible: false,\n  };\n  return <WithFooter args={args} />;\n}"
     },
     {
+      "name": "Busy",
+      "kind": "example",
+      "description": "While something runs, nothing in the drawer can be pressed and nothing closes it.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Drawer> = {\n    title: \"Indigo Wax\",\n    open: false,\n    onOpenChange: () => {},\n    children: null,\n    busy: true,\n  };\n  return <WithFooter args={args} />;\n}"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and a line at its edge. Open it to see.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-s-8 border-violet-600 bg-violet-50 dark:bg-violet-950\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
+      "description": "`className` styles the panel, here with your brand's gradient and a line at its edge. Open it to see.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-s-8 border-violet-600 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
       "name": "NamesItByItsHeading",

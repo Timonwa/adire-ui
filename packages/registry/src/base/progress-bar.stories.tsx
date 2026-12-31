@@ -202,12 +202,11 @@ export const Indeterminate: Story = {
   },
 };
 
-/** `className` styles the box around the bar, its label and its value, here with your brand's color. */
+/** `className` on the component reaches the fill inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
-    showLabel: true,
+      "max-w-md **:data-[slot=progress-bar-fill]:bg-linear-to-r **:data-[slot=progress-bar-fill]:from-violet-600 **:data-[slot=progress-bar-fill]:to-fuchsia-600",
   },
 };
 

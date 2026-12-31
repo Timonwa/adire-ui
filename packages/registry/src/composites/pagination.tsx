@@ -6,9 +6,12 @@ import {
   DISABLED,
   FOCUS_RING,
   RADIUS_CLASSES,
+  SOLID_TONE_CLASSES,
   TEXT_DENSE_CLASSES,
   type Radius,
   type Size,
+  NAV_ITEM,
+  FORCED_COLORS_SELECTED,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the controls' height, padding, text and icons together, from `xs` to `3xl`. */
@@ -80,15 +83,14 @@ const SIZES: Record<
 };
 
 const ITEM_BASE = `flex shrink-0 items-center justify-center font-medium leading-none transition-colors duration-fast ${FOCUS_RING}`;
-const ITEM_IDLE =
-  "text-nav-item hover:bg-neutral-soft hover:text-nav-item-hover";
+const ITEM_IDLE = `${NAV_ITEM} hover:bg-neutral-soft`;
 /* The current page is filled, not merely tinted: it is the one item you cannot
    navigate to, so it should not look like the others. Forced colors drops the fill,
    so it takes the system selection there. */
 const ITEM_CURRENT =
   /* forced-color-adjust: none keeps the browser's Canvas backplate from hiding the
      HighlightText number. */
-  "bg-accent text-on-accent forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]";
+  `${SOLID_TONE_CLASSES.primary} ${FORCED_COLORS_SELECTED} forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]`;
 /* Dimmed like every unavailable control, not only recolored: a theme's subtle text can
    sit too close to the live color to read as a dead end on its own. */
 const ITEM_DISABLED = `text-subtle ${DISABLED}`;

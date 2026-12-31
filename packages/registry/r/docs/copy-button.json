@@ -132,8 +132,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the button, here with a filled circle.",
-      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  className=\"rounded-full border-0 bg-violet-700 text-white hover:bg-violet-800 hover:text-white\"\n/>"
+      "description": "`className` styles the button, here with a gradient circle.",
+      "code": "<CopyButton\n  value=\"npx adire-ui add tag\"\n  className=\"rounded-full border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\"\n/>"
     },
     {
       "name": "ActionsCopyTheValue",

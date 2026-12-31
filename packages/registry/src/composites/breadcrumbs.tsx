@@ -10,6 +10,7 @@ import {
   TARGET_FLOOR,
   TEXT_DENSE_CLASSES,
   type Size,
+  ICON_SIZE_CLASSES,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
@@ -42,43 +43,43 @@ const SIZES: Record<
 > = {
   xs: {
     gap: "gap-1",
-    icon: "[&_svg]:size-3",
+    icon: ICON_SIZE_CLASSES.xs,
     separator: "size-3",
     ellipsis: "min-h-6 min-w-6 px-1",
   },
   sm: {
     gap: "gap-1.5",
-    icon: "[&_svg]:size-3.5",
+    icon: ICON_SIZE_CLASSES.sm,
     separator: "size-3.5",
     ellipsis: "min-h-6 min-w-6 px-1",
   },
   md: {
     gap: "gap-1.5",
-    icon: "[&_svg]:size-4",
+    icon: ICON_SIZE_CLASSES.md,
     separator: "size-4",
     ellipsis: "min-h-6 min-w-6 px-1.5",
   },
   lg: {
     gap: "gap-2",
-    icon: "[&_svg]:size-4",
+    icon: ICON_SIZE_CLASSES.lg,
     separator: "size-4",
     ellipsis: "min-h-7 min-w-7 px-1.5",
   },
   xl: {
     gap: "gap-2",
-    icon: "[&_svg]:size-5",
+    icon: ICON_SIZE_CLASSES.xl,
     separator: "size-5",
     ellipsis: "min-h-8 min-w-8 px-2",
   },
   "2xl": {
     gap: "gap-2.5",
-    icon: "[&_svg]:size-6",
+    icon: ICON_SIZE_CLASSES["2xl"],
     separator: "size-6",
     ellipsis: "min-h-9 min-w-9 px-2",
   },
   "3xl": {
     gap: "gap-3",
-    icon: "[&_svg]:size-7",
+    icon: ICON_SIZE_CLASSES["3xl"],
     separator: "size-7",
     ellipsis: "min-h-10 min-w-10 px-2.5",
   },

@@ -9,9 +9,14 @@ import { formatNumberWithLocale } from "@/lib/utils/number";
 import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
+  FIELD_FRAME,
   FOCUS_RING_PEER,
+  LABEL_TONE_CLASSES,
   TEXT_CLASSES,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_ERROR,
+  FIELD_LABEL,
 } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
@@ -247,7 +252,7 @@ export function FileUpload({
         data-slot="file-upload-label"
         id={`${inputId}-label`}
         className={cn(
-          "mb-1.5 font-medium text-text",
+          FIELD_LABEL,
           disabled && "opacity-70",
           FIELD_LABEL_CLASSES[size],
         )}
@@ -271,9 +276,9 @@ export function FileUpload({
         }}
         onDrop={onDrop}
         className={cn(
-          "relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border-2 border-dashed border-border-strong bg-field px-4 py-6 text-center transition-colors",
+          FIELD_FRAME,
+          "relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border-2 border-dashed border-border-strong bg-field px-4 py-6 text-center",
           "data-dragging:border-border-focus data-dragging:bg-accent-soft",
-          "has-aria-invalid:border-danger",
           disabled && "opacity-70",
           className,
         )}
@@ -311,7 +316,8 @@ export function FileUpload({
           /* The button that opens the file picker, drawn on the input's label. */
           data-slot="file-upload-button"
           className={cn(
-            "inline-flex cursor-pointer items-center rounded-md border border-border-strong bg-surface px-3 py-1.5 font-semibold text-text hover:bg-neutral-soft",
+            "inline-flex cursor-pointer items-center rounded-md bg-surface px-3 py-1.5 font-semibold hover:bg-neutral-soft",
+            LABEL_TONE_CLASSES.outline.neutral,
             disabled && "cursor-not-allowed",
             FOCUS_RING_PEER,
           )}
@@ -330,7 +336,7 @@ export function FileUpload({
           id={descriptionId}
           /* The hint under the drop zone. */
           data-slot="file-upload-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
         >
           {description}
         </span>
@@ -340,7 +346,7 @@ export function FileUpload({
           id={errorId}
           /* The error message under the hint. */
           data-slot="file-upload-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
+          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>

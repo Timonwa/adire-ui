@@ -123,7 +123,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {FIELD_VARIANTS.map((variant) => (\n        <Listbox\n          {...(args as ChooseOne)}\n          key={variant}\n          variant={variant}\n          label={variant}\n        />\n      ))}\n    </div>\n  );\n}"
     },
     {
@@ -133,16 +133,22 @@
       "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {SIZES.map((size) => (\n        <Listbox {...(args as ChooseOne)} key={size} size={size} label={size} />\n      ))}\n    </div>\n  );\n}"
     },
     {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
+    },
+    {
+      "name": "Multiple",
+      "kind": "example",
+      "description": "Several markets chosen at once.",
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
+    },
+    {
       "name": "WithGroups",
       "kind": "example",
       "description": "Options under group headings.",
       "code": "<Listbox label=\"Market\" options={GROUPED} />"
-    },
-    {
-      "name": "ChosenAtFirst",
-      "kind": "example",
-      "description": "`defaultValue` chooses the first answer.",
-      "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
     },
     {
       "name": "WithDescriptionAndError",
@@ -157,16 +163,10 @@
       "code": "<Listbox label=\"Market\" options={MARKETS} disabled defaultValue=\"oje\" />"
     },
     {
-      "name": "Multiple",
-      "kind": "example",
-      "description": "Several markets chosen at once.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the list, here with a tint and rounder corners, short enough to scroll.",
-      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  className=\"max-h-40 rounded-3xl border-violet-500 bg-violet-500/10 dark:bg-violet-500/20\"\n/>"
+      "description": "`className` styles the list, here with a gradient and rounder corners, short enough to scroll.",
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  className=\"max-h-40 rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
     },
     {
       "name": "ActionsMultipleTogglesInOrder",

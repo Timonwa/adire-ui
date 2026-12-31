@@ -113,7 +113,7 @@ export const Default: Story = {
   },
 };
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", width: "20rem" }}>
@@ -138,16 +138,22 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
-
-/** The rule, said before the reader types. */
-export const WithDescription: Story = {
-  args: { description: "At least 8 characters, with a number." },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toHaveAccessibleDescription(
-      "At least 8 characters, with a number.",
-    );
+    const isRtl = document.documentElement.dir === "rtl";
+    const buttons = canvas.getAllByRole("button");
+    for (const [index, size] of SIZES.entries()) {
+      const field = canvas.getByLabelText(size);
+      const box = field.getBoundingClientRect();
+      const button = buttons[index]?.getBoundingClientRect();
+      const buttonStart = isRtl
+        ? (button?.right ?? Infinity) - box.left
+        : box.right - (button?.left ?? 0);
+      /* A long password stops before the button, never under it. */
+      await expect(
+        parseFloat(getComputedStyle(field).paddingInlineEnd),
+      ).toBeGreaterThanOrEqual(buttonStart);
+    }
   },
 };
 
@@ -163,6 +169,17 @@ export const StartsVisible: Story = {
     await expect(
       canvas.getByRole("button", { name: "Show password" }),
     ).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/** The rule, said before the reader types. */
+export const WithDescription: Story = {
+  args: { description: "At least 8 characters, with a number." },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText("Password")).toHaveAccessibleDescription(
+      "At least 8 characters, with a number.",
+    );
   },
 };
 

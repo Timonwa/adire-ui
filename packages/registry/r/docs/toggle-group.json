@@ -142,7 +142,7 @@
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <ToggleGroup\n        options={STYLES}\n        defaultValue={[\"bold\"]}\n        radius={radius}\n        label={`Text style, ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "PressedAtFirst",
+      "name": "Preselected",
       "kind": "example",
       "description": "`defaultValue` presses a button at first.",
       "code": "<ToggleGroup label=\"Text style\" options={STYLES} defaultValue={[\"bold\"]} />"
@@ -180,8 +180,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the buttons, here with a rounded tray.",
-      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  className=\"w-fit rounded-full bg-violet-500/15 px-3 py-1.5\"\n/>"
+      "description": "`className` on the component reaches the buttons inside it, here for a gradient.",
+      "code": "<ToggleGroup\n  label=\"Text style\"\n  options={STYLES}\n  className=\"**:data-[slot=toggle-group-item]:border **:data-[slot=toggle-group-item]:border-violet-500 **:data-[slot=toggle-group-item]:bg-linear-to-r **:data-[slot=toggle-group-item]:from-violet-500/20 **:data-[slot=toggle-group-item]:to-fuchsia-500/20\"\n/>"
     },
     {
       "name": "ActionsPressingOneLiftsTheOther",

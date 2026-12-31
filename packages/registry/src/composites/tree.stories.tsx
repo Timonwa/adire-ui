@@ -98,11 +98,12 @@ export const WithASelection: Story = {
   args: { defaultExpanded: ["patterns", "tied"], defaultSelected: "oniko" },
 };
 
-/** `className` styles the list, here with a tinted panel. */
+/** `className` on the component reaches the rows inside it, here for a gradient pill on the selected one. */
 export const CustomClasses: Story = {
   args: {
+    defaultSelected: "notes",
     className:
-      "max-w-xs rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+      "max-w-xs **:data-[slot=tree-item-row]:rounded-full [&_[aria-selected=true]>[data-slot=tree-item-row]]:bg-linear-to-r [&_[aria-selected=true]>[data-slot=tree-item-row]]:from-violet-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:to-fuchsia-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:text-white [&_[aria-selected=true]>[data-slot=tree-item-row]]:hover:text-white",
   },
 };
 

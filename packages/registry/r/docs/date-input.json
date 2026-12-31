@@ -148,7 +148,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <DateInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {
@@ -178,8 +178,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, here with a rounded pill, and `wrapperClassName` the box around it and its label.",
-      "code": "<DateInput\n  label=\"Dyeing day\"\n  className=\"rounded-full border-2 border-violet-500 px-5\"\n  wrapperClassName=\"max-w-xs\"\n/>"
+      "description": "`className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label.",
+      "code": "<DateInput\n  label=\"Dyeing day\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n/>"
     },
     {
       "name": "ActionsReportTheDate",

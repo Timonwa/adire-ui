@@ -110,7 +110,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: an outline, or a tint with a line along the bottom.",
+      "description": "Each look: a border, or a tint with no border.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <SearchInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
     },
     {
@@ -158,8 +158,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the field, here with a tinted pill.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full border-2 border-violet-500 bg-violet-500/15\"\n/>"
+      "description": "`className` styles the field, here with a gradient pill.",
+      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
     },
     {
       "name": "NamesTheErrorWithoutAVisibleLabel",

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
+import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { BUTTON_GROUP_ORIENTATIONS, ButtonGroup } from "@/ui/base/button-group";
 
 const meta = {
@@ -45,21 +45,55 @@ export const Default: Story = {
   ),
 };
 
-/** Joined into one shape, sharing their edges. */
-export const Attached: Story = {
+/**
+ * Joined into one shape with `attached`, in each `variant`. Space `ghost` and `link`
+ * apart in place of joining them, since they have no edge to share.
+ */
+export const Variants: Story = {
   args: { attached: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      {INTERACTIVE_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <ButtonGroup {...args} label={`Pattern view, ${variant}`}>
+            <Button variant={variant}>Grid</Button>
+            <Button variant={variant}>List</Button>
+            <Button variant={variant}>Map</Button>
+          </ButtonGroup>
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** In a column. */
+/** Joined in a column, with `orientation="vertical"` and `attached`, in each `variant`. */
 export const Vertical: Story = {
   args: { orientation: "vertical", attached: true },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+      {INTERACTIVE_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{ display: "grid", gap: "0.375rem", alignContent: "start" }}
+        >
+          <p className="font-semibold text-muted">{variant}</p>
+          <ButtonGroup {...args} label={`Pattern view, ${variant}`}>
+            <Button variant={variant}>Grid</Button>
+            <Button variant={variant}>List</Button>
+            <Button variant={variant}>Map</Button>
+          </ButtonGroup>
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** `className` styles the group, here with a rounded tray behind the buttons. */
+/** `className` on the component reaches the buttons inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "w-fit rounded-full bg-violet-500/15 p-1.5 *:rounded-full [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+      "*:border-violet-500 *:bg-linear-to-r *:from-violet-700 *:to-fuchsia-700 *:text-white *:hover:text-white",
   },
 };
 
@@ -92,6 +126,52 @@ export const LayoutAttachedButtonsShareCorners: Story = {
     await expect(grid[`borderTop${inlineEnd}Radius`]).toBe("0px");
     await expect(grid[`borderTop${inlineStart}Radius`]).not.toBe("0px");
     await expect(list[`borderTop${inlineStart}Radius`]).toBe("0px");
+  },
+};
+
+/** A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows. */
+export const LayoutAttachedButtonsStayApart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => (
+    <>
+      {BUTTON_GROUP_ORIENTATIONS.flatMap((orientation) =>
+        INTERACTIVE_VARIANTS.map((variant) => (
+          <ButtonGroup
+            key={`${orientation} ${variant}`}
+            attached
+            orientation={orientation}
+            label={`${orientation} ${variant}`}
+          >
+            <Button variant={variant}>Grid</Button>
+            <Button variant={variant}>List</Button>
+          </ButtonGroup>
+        )),
+      )}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const isRtl = document.documentElement.dir === "rtl";
+    for (const orientation of BUTTON_GROUP_ORIENTATIONS) {
+      for (const variant of INTERACTIVE_VARIANTS) {
+        const group = within(
+          canvas.getByRole("group", { name: `${orientation} ${variant}` }),
+        );
+        const grid = group.getByRole("button", { name: "Grid" });
+        const list = group.getByRole("button", { name: "List" });
+        const a = grid.getBoundingClientRect();
+        const b = list.getBoundingClientRect();
+        const horizontalGap = isRtl ? a.left - b.right : b.left - a.right;
+        const gap =
+          orientation === "vertical" ? b.top - a.bottom : horizontalGap;
+        const isBordered = variant === "surface" || variant === "outline";
+        await expect(gap).toBeCloseTo(isBordered ? -1 : 1, 1);
+        /* No shadow, or only the see-through layers Tailwind CSS leaves in its place. */
+        await expect(getComputedStyle(list).boxShadow).toMatch(
+          /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+)$/,
+        );
+      }
+    }
   },
 };
 

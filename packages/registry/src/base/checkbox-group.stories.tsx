@@ -96,6 +96,11 @@ export const Sizes: Story = {
   ),
 };
 
+/** Options ticked at first, when you don't keep the values yourself. */
+export const Preselected: Story = {
+  args: { defaultValue: ["indigo"] },
+};
+
 /** A row that wraps, for short options. */
 export const Horizontal: Story = {
   args: { orientation: "horizontal" },
@@ -113,6 +118,12 @@ export const WithDescriptionAndError: Story = {
     error: "Choose at least one dye.",
     defaultValue: [],
   },
+  play: async ({ canvasElement }) => {
+    const boxes = within(canvasElement).getAllByRole("checkbox");
+    for (const box of boxes) {
+      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+    }
+  },
 };
 
 /** One option the reader can't change, here a dye that's sold out. */
@@ -125,15 +136,12 @@ export const WithADisabledOption: Story = {
   },
 };
 
-/** Options ticked at first, when you don't keep the values yourself. */
-export const TickedAtFirst: Story = {
-  args: { defaultValue: ["indigo"] },
-};
-
-/** `className` styles the group, here with a colored line down its side. */
+/** `className` on the component reaches each checkbox inside it, here for a gradient behind the ones that are ticked. */
 export const CustomClasses: Story = {
   args: {
-    className: "border-s-4 border-violet-500 ps-5",
+    defaultValue: ["indigo"],
+    className:
+      "**:data-[slot=checkbox]:rounded-lg **:data-[slot=checkbox]:px-3 **:data-[slot=checkbox]:py-2 **:data-[slot=checkbox]:has-checked:bg-linear-to-r **:data-[slot=checkbox]:has-checked:from-violet-500/20 **:data-[slot=checkbox]:has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500",
   },
 };
 

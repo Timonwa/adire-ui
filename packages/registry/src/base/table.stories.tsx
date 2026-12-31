@@ -182,7 +182,7 @@ export const Scrolls: Story = {
 export const CustomClasses: Story = {
   args: {
     className:
-      "[&_thead_th]:bg-violet-700 [&_caption]:px-3 [&_caption]:pb-2 [&_thead_th]:text-white",
+      "[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_caption]:px-3 [&_caption]:pb-2 [&_thead_th]:text-white",
     wrapperClassName: "rounded-2xl border border-violet-500",
   },
 };

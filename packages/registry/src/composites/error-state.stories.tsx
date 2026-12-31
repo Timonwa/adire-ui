@@ -299,10 +299,11 @@ export const Retrying: Story = {
   args: { onRetry: fn(), retrying: true },
 };
 
-/** `className` styles the panel, here with a red tint. */
+/** `className` styles the panel, here with a warm gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "mx-auto max-w-md rounded-3xl bg-red-500/15 py-12",
+    className:
+      "mx-auto max-w-md rounded-3xl bg-linear-to-r from-red-500/20 to-orange-500/20 py-12",
   },
 };
 

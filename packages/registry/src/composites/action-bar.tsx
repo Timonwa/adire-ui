@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/ui/base/button";
 import { cn } from "@/lib/utils/cn";
-import { PANEL, TEXT_CLASSES, type Size } from "@/lib/utils/scales";
+import { PANEL, TEXT_CLASSES, type Size, LABEL_TEXT } from "@/lib/utils/scales";
 
 /** The values of `placement`: where the bar sits. */
 export const ACTION_BAR_PLACEMENTS = ["floating", "inline"] as const;
@@ -111,7 +111,7 @@ export function ActionBar({
             aria-hidden="true"
             /* The count. */
             data-slot="action-bar-count"
-            className="font-medium text-text tabular-nums"
+            className={`${LABEL_TEXT} tabular-nums`}
           >
             {status}
           </p>

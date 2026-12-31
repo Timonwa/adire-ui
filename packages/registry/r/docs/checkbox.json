@@ -133,10 +133,10 @@
       "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  labelPlacement=\"start\"\n/>"
     },
     {
-      "name": "Required",
+      "name": "WithoutAVisibleLabel",
       "kind": "example",
-      "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
-      "code": "<Checkbox label=\"I accept the terms\" required />"
+      "description": "A box on its own with no visible label, named through `aria-label` instead.",
+      "code": "<Checkbox aria-label=\"Select row\" />"
     },
     {
       "name": "Indeterminate",
@@ -145,16 +145,10 @@
       "code": "<Checkbox label=\"Select all\" indeterminate />"
     },
     {
-      "name": "Disabled",
+      "name": "Required",
       "kind": "example",
-      "description": "Locked by something outside this form, with its current value still readable.",
-      "code": "<Checkbox label=\"Locked by the registry owner\" disabled defaultChecked />"
-    },
-    {
-      "name": "ReadOnly",
-      "kind": "example",
-      "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  readOnly\n  defaultChecked\n/>"
+      "description": "Required on the control, which is what assistive tech reports; the asterisk on the label is only the visual echo. A single checkbox is the terms-and-conditions case.",
+      "code": "<Checkbox label=\"I accept the terms\" required />"
     },
     {
       "name": "WithError",
@@ -163,16 +157,22 @@
       "code": "<Checkbox\n  label=\"I accept the terms\"\n  required\n  error=\"Tick the box to accept the terms.\"\n/>"
     },
     {
-      "name": "WithoutAVisibleLabel",
+      "name": "ReadOnly",
       "kind": "example",
-      "description": "A box on its own with no visible label, named through `aria-label` instead.",
-      "code": "<Checkbox aria-label=\"Select row\" />"
+      "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
+      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  readOnly\n  defaultChecked\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Locked by something outside this form, with its current value still readable.",
+      "code": "<Checkbox label=\"Locked by the registry owner\" disabled defaultChecked />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the checkbox, here with a tinted panel around it.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  className=\"w-fit rounded-2xl bg-violet-500/15 px-4 py-3\"\n/>"
+      "description": "`className` styles the checkbox, here with a gradient behind it once it's ticked.",
+      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  defaultChecked\n  className={\n    \"w-fit rounded-lg px-3 py-2 [&_input]:accent-violet-500 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20\"\n  }\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",
@@ -193,6 +193,11 @@
       "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the input, and the checkbox's own ref still sets indeterminate."
+    },
+    {
+      "name": "FocusShowsWhileInError",
+      "kind": "behavior",
+      "description": "The focus ring takes the place of the error outline, so a keyboard user still sees where they are."
     },
     {
       "name": "StatesReadOnlyKeepsItsState",

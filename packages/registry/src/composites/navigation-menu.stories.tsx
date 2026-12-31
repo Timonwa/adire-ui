@@ -88,10 +88,11 @@ export const CurrentPage: Story = {
   },
 };
 
-/** `className` styles the navigation, here with a rounded tray. */
+/** `className` on the component reaches the links and menu names inside it, here for gradient pills. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 px-3 py-1.5",
+    className:
+      "[&_[data-slot=navigation-menu-list]>li>:is(a,button)]:rounded-full [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:px-4 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:py-1.5 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:bg-linear-to-r [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:from-violet-500/20 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:to-fuchsia-500/20",
   },
 };
 

@@ -146,13 +146,24 @@ export const WithValueInWords: Story = {
   },
 };
 
-/** `className` styles the ring's box, here with your brand's color. */
+/** `className` on the component reaches the ring inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "[--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+      "**:data-[slot=progress-circle-fill]:stroke-[url(#ring-gradient)]",
     size: "xl",
   },
+  render: (args) => (
+    <>
+      <svg className="absolute size-0" aria-hidden="true">
+        <linearGradient id="ring-gradient">
+          <stop offset="0" className="[stop-color:var(--color-violet-500)]" />
+          <stop offset="1" className="[stop-color:var(--color-fuchsia-500)]" />
+        </linearGradient>
+      </svg>
+      <ProgressCircle {...args} />
+    </>
+  ),
 };
 
 /** It's a progressbar with its value, range and value text, and the value is clamped. */

@@ -29,6 +29,8 @@ import {
   TEXT_CLASSES,
   type Radius,
   type Size,
+  POPOVER_RESET,
+  SUBTITLE_TEXT,
 } from "@/lib/utils/scales";
 
 /* Declared here because an app without Node.js's types, such as a Vite one, has none for it.
@@ -279,7 +281,7 @@ export function Popover({
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. The cap keeps a wide step on a
              320px screen (1.4.10), inside the 8px the placement keeps from each edge. */
-          cn("absolute inset-auto m-0 max-w-[calc(100vw-1rem)]", PANEL),
+          cn(`${POPOVER_RESET} max-w-[calc(100vw-1rem)]`, PANEL),
           FOCUS_RING,
           sizes.panel,
           TEXT_CLASSES[size],
@@ -297,7 +299,7 @@ export function Popover({
             <p
               /* The heading, which shows `label`. */
               data-slot="popover-title"
-              className="font-semibold text-text"
+              className={SUBTITLE_TEXT}
             >
               {label}
             </p>

@@ -162,7 +162,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Banner } from \"@/ui/composites/banner\";\nimport { Link } from \"@/ui/base/link\";\nimport { ELEVATION_STEPS } from \"@/ui/composites/card\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst SparkIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18\" />\n  </svg>\n);",
+  "setup": "import { Banner } from \"@/ui/composites/banner\";\nimport { Link } from \"@/ui/base/link\";\nimport { ELEVATION_STEPS } from \"@/ui/composites/card\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst SparkIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18\" />\n  </svg>\n);",
   "stories": [
     {
       "name": "Default",
@@ -174,31 +174,31 @@
       "name": "Variants",
       "kind": "example",
       "description": "Each look, from the loudest to an outline.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Banner key={variant} variant={variant} label={`${variant} announcement`}>\n      {variant}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Banner key={variant} variant={variant} label={`${variant} announcement`}>\n      <strong>{variant}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
       "description": "Each tone. Keep the brand tones for news and the rest for what they mean, such as `danger` for an outage.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {TONES.map((tone) => (\n    <Banner key={tone} tone={tone} label={`${tone} announcement`}>\n      {tone}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {TONES.map((tone) => (\n    <Banner key={tone} tone={tone} label={`${tone} announcement`}>\n      <strong>{tone}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the bar's height and its text. A larger one takes space from the page below.",
-      "code": "<div style={{ display: \"grid\" }}>\n  {SIZES.map((size) => (\n    <Banner key={size} size={size} label={`${size} announcement`}>\n      {size}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\" }}>\n  {SIZES.map((size) => (\n    <Banner key={size} size={size} label={`${size} announcement`}>\n      <strong>{size}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The corners, from square to round, for a bar set inside a page.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Banner key={radius} radius={radius} label={`${radius} announcement`}>\n      {radius}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Banner key={radius} radius={radius} label={`${radius} announcement`}>\n      <strong>{radius}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "Elevations",
       "kind": "example",
       "description": "Each shadow, for a bar set inside a page.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Banner\n      key={elevation}\n      elevation={elevation}\n      radius=\"lg\"\n      label={`elevation ${elevation}`}\n    >\n      {elevation}\n    </Banner>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Banner\n      key={elevation}\n      elevation={elevation}\n      radius=\"lg\"\n      label={`elevation ${elevation}`}\n    >\n      <strong>{elevation}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
     },
     {
       "name": "WithIconAndAction",
@@ -225,16 +225,16 @@
       "code": "<div>\n  <Banner icon={<SparkIcon />}>\n    Workshops are now running in Abuja, every other Saturday.\n  </Banner>\n  <header\n    style={{\n      padding: \"1rem\",\n      display: \"flex\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Adire</strong>\n    <nav>Workshops · Shop · About</nav>\n  </header>\n  <section style={{ padding: \"2rem 1rem\" }}>\n    <h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>\n    <p>The hero sits below the notice, never under it.</p>\n  </section>\n</div>"
     },
     {
-      "name": "Closed",
-      "kind": "example",
-      "description": "`open={false}` renders nothing at all.",
-      "code": "<Banner open={false}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
-    },
-    {
       "name": "Dismissible",
       "kind": "example",
       "description": "A close button, which calls `onOpenChange`.",
       "code": "<Banner onOpenChange={() => {}} icon={<SparkIcon />}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "Closed",
+      "kind": "example",
+      "description": "`open={false}` renders nothing at all.",
+      "code": "<Banner open={false}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
     },
     {
       "name": "ClosesItself",
@@ -243,16 +243,15 @@
       "code": "<Banner dismissible>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
     },
     {
-      "name": "KeptByTheApp",
-      "kind": "example",
-      "description": "The app keeps the bar open or closed, such as to remember it was closed.",
-      "code": "function Example() {\n  const [open, setOpen] = useState(true);\n  return (\n    <Banner icon={<SparkIcon />} open={open} onOpenChange={setOpen}>\n      Workshops are now running in Abuja, every other Saturday.\n    </Banner>\n  );\n}"
-    },
-    {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the bar, here with a gradient.",
       "code": "<Banner className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white\">\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the bar open or closed, such as to remember it was closed."
     },
     {
       "name": "ActionsClosingHidesItAndReportsIt",

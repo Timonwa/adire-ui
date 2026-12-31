@@ -269,6 +269,12 @@
       "code": "<PhotoGrid photos={PHOTOS.slice(0, 1)} label=\"Adire workshop\" />"
     },
     {
+      "name": "WithALockedPhoto",
+      "kind": "example",
+      "description": "A `disabled` photo is dimmed and can't be opened, and `overlayVisible` keeps the reason on it.",
+      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo, index) =>\n    index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,\n  )}\n  label=\"Adire workshop\"\n  onPhotoClick={() => {}}\n  renderOverlay={(photo) =>\n    photo.disabled ? (\n      <span className=\"absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs\">\n        Working…\n      </span>\n    ) : null\n  }\n/>"
+    },
+    {
       "name": "Loading",
       "kind": "example",
       "description": "The first load: gray shapes in the same rows.",
@@ -279,12 +285,6 @@
       "kind": "example",
       "description": "New photos on their way: the ones here stay in place, dimmed, until they arrive.",
       "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  busy\n  busyLabel=\"Updating the album\"\n/>"
-    },
-    {
-      "name": "WithALockedPhoto",
-      "kind": "example",
-      "description": "A `disabled` photo is dimmed and can't be opened, and `overlayVisible` keeps the reason on it.",
-      "code": "<PhotoGrid\n  photos={PHOTOS.map((photo, index) =>\n    index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,\n  )}\n  label=\"Adire workshop\"\n  onPhotoClick={() => {}}\n  renderOverlay={(photo) =>\n    photo.disabled ? (\n      <span className=\"absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs\">\n        Working…\n      </span>\n    ) : null\n  }\n/>"
     },
     {
       "name": "Empty",
@@ -319,8 +319,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the photos, here with a dark gallery wall.",
-      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"rounded-3xl bg-slate-800 p-6\"\n/>"
+      "description": "`className` on the component reaches the photos inside it, here for a gradient frame around each one.",
+      "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"**:data-[slot=photo-grid-item]:bg-linear-to-br **:data-[slot=photo-grid-item]:from-violet-600 **:data-[slot=photo-grid-item]:to-fuchsia-600 **:data-[slot=photo-grid-item]:p-1.5 **:data-[slot=photo-grid-image]:rounded-sm\"\n/>"
     },
     {
       "name": "NamesTheGallery",

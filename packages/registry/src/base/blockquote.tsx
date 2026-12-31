@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { FORCED_COLORS_EDGE } from "@/lib/utils/scales";
 
 /** The values of `variant`: how the quote is set apart from the text around it. */
 export const BLOCKQUOTE_VARIANTS = ["line", "soft"] as const;
@@ -8,8 +9,7 @@ export type BlockquoteVariant = (typeof BLOCKQUOTE_VARIANTS)[number];
 
 const LINE = "border-s-4 border-border-strong ps-4";
 /* Forced colors drops the tint, so the box gets an edge there. */
-const SOFT_BOX =
-  "rounded-lg bg-neutral-soft px-5 py-4 forced-colors:border forced-colors:border-[CanvasText]";
+const SOFT_BOX = `${FORCED_COLORS_EDGE} rounded-lg bg-neutral-soft px-5 py-4`;
 
 /** Blockquote's props, plus a `<blockquote>`'s attributes. */
 export interface BlockquoteProps extends ComponentProps<"blockquote"> {

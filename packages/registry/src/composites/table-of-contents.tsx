@@ -4,7 +4,12 @@ import { useEffect, useEffectEvent, useId, useState } from "react";
 import type { ComponentProps } from "react";
 import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING,
+  type Size,
+  NAV_ITEM,
+  TEXT_SMALL_CLASSES,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the links, from `xs` to `3xl`. */
 export type TableOfContentsSize = Size;
@@ -23,13 +28,13 @@ export interface TableOfContentsItem {
 }
 
 const TEXT: Record<TableOfContentsSize, { label: string; link: string }> = {
-  xs: { label: "text-2xs", link: "text-xs" },
-  sm: { label: "text-xs", link: "text-xs" },
-  md: { label: "text-xs", link: "text-sm" },
-  lg: { label: "text-sm", link: "text-base" },
-  xl: { label: "text-base", link: "text-lg" },
-  "2xl": { label: "text-lg", link: "text-xl" },
-  "3xl": { label: "text-xl", link: "text-2xl" },
+  xs: { label: TEXT_SMALL_CLASSES.xs, link: "text-xs" },
+  sm: { label: TEXT_SMALL_CLASSES.sm, link: "text-xs" },
+  md: { label: TEXT_SMALL_CLASSES.md, link: "text-sm" },
+  lg: { label: TEXT_SMALL_CLASSES.lg, link: "text-base" },
+  xl: { label: TEXT_SMALL_CLASSES.xl, link: "text-lg" },
+  "2xl": { label: TEXT_SMALL_CLASSES["2xl"], link: "text-xl" },
+  "3xl": { label: TEXT_SMALL_CLASSES["3xl"], link: "text-2xl" },
 };
 
 /* Written out, since a class built from the level compiles to nothing. */
@@ -158,7 +163,7 @@ export function TableOfContents({
                 data-slot="table-of-contents-link"
                 aria-current={isCurrent ? "location" : undefined}
                 className={cn(
-                  "-ms-px block border-s-2 border-transparent py-1 pe-2 text-nav-item no-underline transition-colors duration-fast hover:text-nav-item-hover",
+                  `${NAV_ITEM} -ms-px block border-s-2 border-transparent py-1 pe-2 no-underline transition-colors duration-fast`,
                   /* The current link takes the accent rule and a heavier weight, so it never rests on color alone. */
                   "aria-[current=location]:border-accent aria-[current=location]:font-medium aria-[current=location]:text-accent-text",
                   "forced-colors:aria-[current=location]:border-[Highlight]",

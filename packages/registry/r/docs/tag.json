@@ -182,16 +182,16 @@
       "code": "<div style={{ width: \"12rem\" }}>\n  <Tag>a very long tag value that will not fit in its container</Tag>\n</div>"
     },
     {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
-      "code": "<Tag disabled onRemove={() => {}}>\n  indigo\n</Tag>"
-    },
-    {
       "name": "Removable",
       "kind": "example",
       "description": "A button that takes the tag away. Its name ends with the tag's words.",
       "code": "<Tag onRemove={() => {}}>indigo</Tag>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
+      "code": "<Tag disabled onRemove={() => {}}>\n  indigo\n</Tag>"
     },
     {
       "name": "RemovingOneFromASet",
@@ -202,8 +202,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the tag, here with the shape of a price tag.",
-      "code": "<Tag className=\"rounded-s-sm rounded-e-full bg-violet-700 ps-3 pe-4 text-white\">\n  indigo\n</Tag>"
+      "description": "`className` styles the tag, here with a gradient.",
+      "code": "<Tag className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  indigo\n</Tag>"
     },
     {
       "name": "KeyboardRemoves",

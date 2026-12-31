@@ -783,7 +783,7 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn"]
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "mark-story",
@@ -917,6 +917,7 @@
       "registryDependencies": [
         "@adire-ui/chip",
         "@adire-ui/cn",
+        "@adire-ui/scales",
         "@adire-ui/state"
       ]
     },
@@ -966,7 +967,11 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/input"]
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ]
     },
     {
       "name": "color-input-story",
@@ -1119,7 +1124,7 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn"]
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "blockquote-story",
@@ -1416,7 +1421,8 @@
         "@adire-ui/icon-button",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -1964,6 +1970,22 @@
       ]
     },
     {
+      "name": "status-icons-shared",
+      "type": "registry:ui",
+      "title": "Status icons (shared)",
+      "description": "The success, warning, danger and info icons Alert, AlertDialog, ErrorState and Toast draw. Installed with any of them.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/composites/status-icons-shared.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "support": true
+      }
+    },
+    {
       "name": "tabs-shared",
       "type": "registry:ui",
       "title": "Tabs — shared strip",
@@ -2426,6 +2448,7 @@
         "@adire-ui/list-controls",
         "@adire-ui/list-filter-menu",
         "@adire-ui/number",
+        "@adire-ui/scales",
         "@adire-ui/search-input",
         "@adire-ui/tag"
       ],
@@ -2611,6 +2634,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/combobox",
+        "@adire-ui/input",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2632,6 +2656,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/kbd",
         "@adire-ui/listbox-shared",
@@ -2704,7 +2729,8 @@
         "@adire-ui/cn",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -2972,7 +2998,8 @@
         "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/modal-dialog",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -3082,7 +3109,8 @@
         "@adire-ui/copy-button",
         "@adire-ui/icon-tile",
         "@adire-ui/scales",
-        "@adire-ui/state-shared"
+        "@adire-ui/state-shared",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {

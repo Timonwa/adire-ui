@@ -28,7 +28,7 @@ const meta = {
   title: "Composites/Overlay/Modal",
   component: Modal,
   args: {
-    label: "Edit palette",
+    title: "Edit palette",
     open: false,
     onOpenChange: fn(),
     children: null,
@@ -147,7 +147,6 @@ const meta = {
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
-            <h2 className="font-semibold text-heading text-lg">Edit palette</h2>
             <Input label="Author" defaultValue="Adeola Lawal" />
             <Input label="Installs" defaultValue="24,000" />
             <div className="flex justify-end gap-2">
@@ -408,27 +407,6 @@ export const WithoutACloseButton: Story = {
   },
 };
 
-/** While something runs, nothing closes it. */
-export const Busy: Story = {
-  args: { busy: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    /* aria-disabled, not disabled: focus on it stays when the work begins. */
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(close).toHaveAttribute("aria-disabled", "true");
-    await expect(close).toBeEnabled();
-    await userEvent.click(close);
-    await waitFor(() => expect(modal).toBeVisible());
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(modal).toBeVisible());
-    await expect(modal).toHaveAttribute("closedby", "none");
-    await userEvent.click(modal);
-    await waitFor(() => expect(modal).toBeVisible());
-  },
-};
-
 /**
  * A press outside doesn't close it, so a slip doesn't lose the work inside. The close
  * button and Escape still do.
@@ -469,10 +447,32 @@ export const MustBeAnswered: Story = {
   },
 };
 
-/** `className` styles the panel, here with a colored band across its top. Open it to see. */
+/** While something runs, nothing closes it. */
+export const Busy: Story = {
+  args: { busy: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(close).toBeEnabled();
+    await userEvent.click(close);
+    await waitFor(() => expect(modal).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(modal).toBeVisible());
+    await expect(modal).toHaveAttribute("closedby", "none");
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+  },
+};
+
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-t-12 border-violet-600",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 
@@ -791,6 +791,27 @@ export const StatesHiddenWhileOpenFreesThePage: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Show again" }));
     await waitFor(() =>
       expect(document.querySelector("dialog:modal")).not.toBeNull(),
+    );
+  },
+};
+
+/** With no title or header, the close button still has a row of its own, so content never scrolls under it. */
+export const LayoutContentStaysClearOfTheCloseButton: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: ({ onOpenChange }) => (
+    <Modal open label="Dye log" onOpenChange={onOpenChange}>
+      {LONG_NOTES}
+    </Modal>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const close = await page.findByRole("button", { name: "Close" });
+    const body = page.getByRole("region", { name: "Dye log" });
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    body.scrollTop = body.scrollHeight;
+    await waitFor(() => expect(body.scrollTop).toBeGreaterThan(0));
+    await expect(close.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      body.getBoundingClientRect().top,
     );
   },
 };

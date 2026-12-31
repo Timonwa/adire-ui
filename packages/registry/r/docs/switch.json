@@ -165,8 +165,8 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the row, here with a tinted panel around it.",
-      "code": "<Switch\n  label=\"New palette alerts\"\n  className=\"w-fit rounded-2xl bg-violet-500/15 px-4 py-3\"\n/>"
+      "description": "`className` on the component reaches the track inside it, here for a gradient while it's on.",
+      "code": "<Switch\n  label=\"New palette alerts\"\n  defaultChecked\n  className={\n    \"[&_:checked+span]:bg-linear-to-r [&_:checked+span]:from-violet-600 [&_:checked+span]:to-fuchsia-600\"\n  }\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",

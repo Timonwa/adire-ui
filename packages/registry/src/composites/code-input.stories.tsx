@@ -65,7 +65,7 @@ type Story = StoryObj<typeof meta>;
 /** Six boxes for a code sent by text message. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -121,11 +121,11 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "4821" },
 };
 
-/** `className` styles the box around the label, the boxes and the hints, here with a tinted panel with everything centered. */
+/** `className` on the component reaches the boxes inside it, here for round ones with a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "w-fit rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-8 text-center",
+      "**:data-[slot=code-input-box]:rounded-full **:data-[slot=code-input-box]:border-violet-500 **:data-[slot=code-input-box]:bg-linear-to-r **:data-[slot=code-input-box]:from-violet-500/20 **:data-[slot=code-input-box]:to-fuchsia-500/20",
   },
 };
 

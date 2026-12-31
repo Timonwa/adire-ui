@@ -93,11 +93,12 @@ export const WithATotalAndClear: Story = {
   },
 };
 
-/** `className` styles the bar, here with a floating pill. */
+/** `className` styles the bar, here as a gradient pill. */
 export const CustomClasses: Story = {
   args: {
     placement: "inline",
-    className: "max-w-md rounded-full border-2 border-violet-500 ps-6",
+    className:
+      "max-w-md rounded-full border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 ps-6 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 

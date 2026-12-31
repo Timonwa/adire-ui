@@ -117,6 +117,11 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultOpen` shows it from the start, such as to point out something new. */
+export const OpenAtFirst: Story = {
+  args: { defaultOpen: true },
+};
+
 /** Each side it can show on. With no room there, it shows on the opposite side. */
 export const Sides: Story = {
   render: (args) => (
@@ -232,15 +237,12 @@ export const FillingAFlexRow: Story = {
   },
 };
 
-/** `defaultOpen` shows it from the start, such as to point out something new. */
-export const OpenAtFirst: Story = {
-  args: { defaultOpen: true },
-};
-
-/** `className` styles the box around the control, not the tip, here with a tinted circle around it. */
+/** `className` styles the box around the control, and from there reaches the tip beside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-full bg-violet-500/15 p-3",
+    defaultOpen: true,
+    className:
+      "[&+[data-slot=tooltip-content]]:bg-linear-to-r [&+[data-slot=tooltip-content]]:from-violet-700 [&+[data-slot=tooltip-content]]:to-fuchsia-700 [&+[data-slot=tooltip-content]]:text-white",
   },
 };
 

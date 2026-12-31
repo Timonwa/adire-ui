@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import {
   Combobox,
   type ComboboxBaseProps,
@@ -147,7 +148,7 @@ type Story = StoryObj<typeof meta>;
 /** A field that narrows a list of patterns as the reader types. */
 export const Default: Story = {};
 
-/** Each look: an outline, or a tint with a line along the bottom. */
+/** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -184,6 +185,21 @@ export const WithGroups: Story = {
   args: { options: GROUPED },
 };
 
+/** Several patterns chosen, each shown as a tag. */
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["eleko", "oniko"] },
+};
+
+/** Free text: the reader can add a pattern that isn't in the list. */
+export const AllowCustomValue: Story = {
+  args: {
+    multiple: true,
+    allowCustomValue: true,
+    label: "Keywords",
+    placeholder: "Add a keyword",
+  },
+};
+
 /** A hint and an error under the field. */
 export const WithDescriptionAndError: Story = {
   args: {
@@ -202,26 +218,12 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "eleko" },
 };
 
-/** Several patterns chosen, each shown as a tag. */
-export const Multiple: Story = {
-  args: { multiple: true, defaultValue: ["eleko", "oniko"] },
-};
-
-/** Free text: the reader can add a pattern that isn't in the list. */
-export const AllowCustomValue: Story = {
-  args: {
-    multiple: true,
-    allowCustomValue: true,
-    label: "Keywords",
-    placeholder: "Add a keyword",
-  },
-};
-
-/** `className` styles the text the reader types in, here with larger, bold text. */
+/** `className` styles the text the reader types in, here with large gradient letters. */
 export const CustomClasses: Story = {
   args: {
     defaultValue: "eleko",
-    className: "text-xl font-bold",
+    className:
+      "text-xl font-bold text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
   },
 };
 
@@ -492,6 +494,39 @@ export const AnnouncementsSayWhenNothingMatches: Story = {
     await expect(
       within(canvasElement.ownerDocument.body).getByRole("status"),
     ).toHaveTextContent("No matches");
+  },
+};
+
+/** In error and typed in, the frame shows the same border and ring as a plain field. */
+export const StatesErrorMatchesAPlainField: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { error: "Choose a pattern." },
+  render: (args) => (
+    <div className="grid max-w-xs gap-4">
+      <Combobox label="Pattern" options={PATTERNS} error={args.error} />
+      <Input label="Dyer" error="Enter a name." />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox");
+    const frame = field.closest('[data-slot="combobox-frame"]');
+    if (!frame) throw new Error("no frame");
+    const input = canvas.getByRole("textbox", { name: "Dyer" });
+    /* The border and the ring fade between states, so read them once they settle. */
+    await userEvent.click(input);
+    await Promise.all(input.getAnimations().map((fade) => fade.finished));
+    const { borderTopColor, boxShadow } = getComputedStyle(input);
+    await userEvent.click(field);
+    /* Forced colors paints a native border and a frame's in different system colors. */
+    if (matchMedia("(forced-colors: active)").matches) return;
+    /* The same red border and ring as a plain field's while it's typed in. */
+    await waitFor(() =>
+      expect([
+        getComputedStyle(frame).borderTopColor,
+        getComputedStyle(frame).boxShadow,
+      ]).toEqual([borderTopColor, boxShadow]),
+    );
   },
 };
 

@@ -145,17 +145,14 @@ export const LabelAtStart: Story = {
   args: { labelPlacement: "start" },
 };
 
-/**
- * Required on the control, which is what assistive tech reports; the asterisk on the
- * label is only the visual echo. A single checkbox is the terms-and-conditions case.
- */
-export const Required: Story = {
-  args: { label: "I accept the terms", required: true },
+/** A box on its own with no visible label, named through `aria-label` instead. */
+export const WithoutAVisibleLabel: Story = {
+  args: { label: undefined, "aria-label": "Select row" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("checkbox", { name: /I accept the terms/ }),
-    ).toBeRequired();
+      canvas.getByRole("checkbox", { name: "Select row" }),
+    ).toBeVisible();
   },
 };
 
@@ -172,6 +169,34 @@ export const Indeterminate: Story = {
   },
 };
 
+/**
+ * Required on the control, which is what assistive tech reports; the asterisk on the
+ * label is only the visual echo. A single checkbox is the terms-and-conditions case.
+ */
+export const Required: Story = {
+  args: { label: "I accept the terms", required: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("checkbox", { name: /I accept the terms/ }),
+    ).toBeRequired();
+  },
+};
+
+/** An error under the label, for a box the reader has to tick before going on. */
+export const WithError: Story = {
+  args: {
+    label: "I accept the terms",
+    required: true,
+    error: "Tick the box to accept the terms.",
+  },
+};
+
+/** A setting the reader can see but not change, such as one their plan doesn't allow. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultChecked: true },
+};
+
 /** Locked by something outside this form, with its current value still readable. */
 export const Disabled: Story = {
   args: {
@@ -185,35 +210,12 @@ export const Disabled: Story = {
   },
 };
 
-/** A setting the reader can see but not change, such as one their plan doesn't allow. */
-export const ReadOnly: Story = {
-  args: { readOnly: true, defaultChecked: true },
-};
-
-/** An error under the label, for a box the reader has to tick before going on. */
-export const WithError: Story = {
-  args: {
-    label: "I accept the terms",
-    required: true,
-    error: "Tick the box to accept the terms.",
-  },
-};
-
-/** A box on its own with no visible label, named through `aria-label` instead. */
-export const WithoutAVisibleLabel: Story = {
-  args: { label: undefined, "aria-label": "Select row" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("checkbox", { name: "Select row" }),
-    ).toBeVisible();
-  },
-};
-
-/** `className` styles the checkbox, here with a tinted panel around it. */
+/** `className` styles the checkbox, here with a gradient behind it once it's ticked. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-2xl bg-violet-500/15 px-4 py-3",
+    defaultChecked: true,
+    className:
+      "w-fit rounded-lg px-3 py-2 [&_input]:accent-violet-500 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20",
   },
 };
 
@@ -269,6 +271,23 @@ export const FocusReachesItThroughARef: Story = {
     const box = within(canvasElement).getByRole<HTMLInputElement>("checkbox");
     await expect(checkboxRef.current).toBe(box);
     await expect(box.indeterminate).toBe(true);
+  },
+};
+
+/** The focus ring takes the place of the error outline, so a keyboard user still sees where they are. */
+export const FocusShowsWhileInError: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: WithError.args,
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole("checkbox");
+    const resting = getComputedStyle(box).outlineColor;
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+    /* Forced colors draws both outlines in system colors. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(getComputedStyle(box).outlineColor).not.toBe(resting);
+    }
   },
 };
 

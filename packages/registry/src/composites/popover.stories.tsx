@@ -210,6 +210,23 @@ export const Radii: Story = {
   },
 };
 
+/** `defaultOpen` opens it at first. */
+export const OpenAtFirst: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      defaultOpen
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Adeola Lawal
+        </Button>
+      }
+    >
+      Dyes indigo cloth at the night market, stall 12.
+    </Popover>
+  ),
+};
+
 /** Each side it can open from. With no room there, it opens on the opposite side. */
 export const Sides: Story = {
   render: function Render(args) {
@@ -297,23 +314,6 @@ export const MatchesTheTriggerWidth: Story = {
   ),
 };
 
-/** `defaultOpen` opens it at first. */
-export const OpenAtFirst: Story = {
-  render: () => (
-    <Popover
-      label="Dyer"
-      defaultOpen
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth at the night market, stall 12.
-    </Popover>
-  ),
-};
-
 /** Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too. */
 export const OpenOnHover: Story = {
   render: () => (
@@ -332,10 +332,11 @@ export const OpenOnHover: Story = {
   ),
 };
 
-/** `className` styles the panel, here with your brand's tint and rounder corners. Open it to see. */
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950",
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 

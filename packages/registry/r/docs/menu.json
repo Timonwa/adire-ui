@@ -197,12 +197,6 @@
       "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve palette\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
-      "name": "WithADisabledAction",
-      "kind": "example",
-      "description": "An action that can't run now stays in the list, so the reader knows it exists.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
-    },
-    {
       "name": "CheckboxAndRadioItems",
       "kind": "example",
       "description": "Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open.",
@@ -215,10 +209,16 @@
       "code": "<Menu\n  items={SHARE_ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
+      "name": "WithADisabledAction",
+      "kind": "example",
+      "description": "An action that can't run now stays in the list, so the reader knows it exists.",
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+    },
+    {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the panel, here with your brand's tint and rounder corners. Open it to see.",
-      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950 p-2\"\n/>"
+      "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2\"\n/>"
     },
     {
       "name": "ActionsRunAndClose",

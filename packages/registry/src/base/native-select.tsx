@@ -9,55 +9,22 @@ import {
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
+  FIELD_DESCRIPTION,
+  FIELD_END_ICON,
+  FIELD_ERROR,
+  FIELD_INVALID,
+  FIELD_LABEL,
+  FIELD_LABEL_CLASSES,
+  FIELD_HELPER_CLASSES,
+  FIELD_TEXT_CLASSES,
+  FIELD_SLOT,
 } from "@/lib/utils/scales";
 import { Spinner } from "@/ui/base/spinner";
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with a line along the bottom. */
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type NativeSelectVariant = FieldVariant;
-
-/* Same height ladder as Input and Button — form rows sit flush. */
-const SIZES: Record<
-  NativeSelectSize,
-  { field: string; label: string; helper: string }
-> = {
-  xs: {
-    field: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-    label: "text-xs",
-    helper: "text-2xs",
-  },
-  sm: {
-    field: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-    label: "text-xs",
-    helper: "text-xs",
-  },
-  md: {
-    field: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-    label: "text-sm",
-    helper: "text-xs",
-  },
-  lg: {
-    field: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-    label: "text-sm",
-    helper: "text-sm",
-  },
-  xl: {
-    field: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-    label: "text-base",
-    helper: "text-sm",
-  },
-  "2xl": {
-    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-    label: "text-lg",
-    helper: "text-base",
-  },
-  "3xl": {
-    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-    label: "text-xl",
-    helper: "text-lg",
-  },
-};
 
 /** One option in NativeSelect's `options`, rendered as an `<option>`. */
 export interface NativeSelectOption {
@@ -94,7 +61,7 @@ export interface NativeSelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
   size?: NativeSelectSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and keeps a line along its bottom edge. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: NativeSelectVariant;
   /** The options as data, in place of `<option>` children. Put an option group in the array to list its options under a heading. */
   options?: (NativeSelectOption | NativeSelectOptionGroup)[];
@@ -161,7 +128,6 @@ export function NativeSelect({
   const errorId = `${selectId}-error`;
   /* `error={true}` marks the control invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
-  const sizes = SIZES[size];
   const hasHelper = Boolean(errorText || description);
   /* The value before a change, to put back one that slips through while loading. */
   const settledValue = useRef("");
@@ -185,7 +151,7 @@ export function NativeSelect({
           data-slot="native-select-start"
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 start-3 flex items-center [&_svg]:size-[1.1em]",
+            `${FIELD_SLOT} start-3`,
             variant === "soft" ? "text-muted" : "text-subtle",
           )}
         >
@@ -233,11 +199,14 @@ export function NativeSelect({
           onChange?.(event);
         }}
         className={cn(
-          "w-full appearance-none pe-9",
+          "w-full appearance-none",
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
+          /* After the size's own padding, which would win over it. */
+          "pe-9",
           start && "ps-9",
-          sizes.field,
           FIELD_VARIANT_CLASSES[variant],
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -278,7 +247,7 @@ export function NativeSelect({
       </select>
       {/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
       {loading ? (
-        <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+        <Spinner className={`${FIELD_END_ICON} size-[1em]`} />
       ) : (
         <svg
           /* The chevron at the field's end, replaced by a spinner while loading. */
@@ -290,7 +259,7 @@ export function NativeSelect({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
+          className={`${FIELD_END_ICON} size-[1em]`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -313,7 +282,7 @@ export function NativeSelect({
           /* The visible label above the field. */
           data-slot="native-select-label"
           htmlFor={selectId}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
+          className={cn(`${FIELD_LABEL} block`, FIELD_LABEL_CLASSES[size])}
         >
           {label}
           {required && (
@@ -330,7 +299,10 @@ export function NativeSelect({
           /* The hint under the field. */
           data-slot="native-select-description"
           id={descriptionId}
-          className={cn("mt-1.5 block text-muted", sizes.helper)}
+          className={cn(
+            `${FIELD_DESCRIPTION} block`,
+            FIELD_HELPER_CLASSES[size],
+          )}
         >
           {description}
         </span>
@@ -341,7 +313,7 @@ export function NativeSelect({
           data-slot="native-select-error"
           id={errorId}
           /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-          className={cn("mt-1.5 block text-danger-text", sizes.helper)}
+          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
         >
           {errorText}
         </span>
