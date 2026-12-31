@@ -6,6 +6,7 @@ import {
   FOCUS_RING,
   LABEL_TONE_CLASSES,
   SOLID_TONE_CLASSES,
+  type BrandTone,
   type Size,
   TEXT_CLASSES,
   TEXT_SUPPORTING_CLASSES,
@@ -17,10 +18,8 @@ export type StepperSize = Size;
 export const STEPPER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
 export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
-/** The values of `tone`: the color of finished steps, the current step and the rules between them. */
-export const STEPPER_TONES = ["primary", "success"] as const;
-/** A value of `tone`: the color of the progress through the steps. */
-export type StepperTone = (typeof STEPPER_TONES)[number];
+/** A value of `tone`: the color of the progress through the steps, `primary`, `secondary` or `neutral`. */
+export type StepperTone = BrandTone;
 /** The values of a step's `status`: what to say about a step beyond where it sits in the flow. */
 export const STEPPER_STEP_STATUSES = ["error", "optional"] as const;
 /** A value of a step's `status`: `error` for a step that needs fixing, `optional` for one the reader may skip. */
@@ -36,10 +35,15 @@ const TONE_CLASSES: Record<
     current: "border-accent text-accent-text",
     rule: "bg-accent",
   },
-  success: {
-    done: SOLID_TONE_CLASSES.success,
-    current: "border-success text-success-text",
-    rule: "bg-success",
+  secondary: {
+    done: SOLID_TONE_CLASSES.secondary,
+    current: "border-secondary text-secondary-text",
+    rule: "bg-secondary",
+  },
+  neutral: {
+    done: SOLID_TONE_CLASSES.neutral,
+    current: "border-neutral-tone text-text",
+    rule: "bg-neutral-tone",
   },
 };
 
@@ -236,8 +240,8 @@ export interface StepperBaseProps extends Omit<
    */
   labels?: Partial<StepperLabels>;
   /**
-   * The color of finished steps, the current step and the rules between them: your
-   * theme's main color, or `success` green.
+   * The color of finished steps, the current step and the rules between them. For a color
+   * of your own, set `--accent`, `--on-accent` and `--accent-text` in `className`.
    * @default "primary"
    */
   tone?: StepperTone;

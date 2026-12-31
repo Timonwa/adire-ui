@@ -4,11 +4,10 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import {
   STEPPER_ORIENTATIONS,
-  STEPPER_TONES,
   Stepper,
   type StepperStep,
 } from "@/ui/composites/stepper";
-import { SIZES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const STEPS: StepperStep[] = [
   { id: "pattern", label: "Pattern", description: "Pick the pattern" },
@@ -62,7 +61,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...STEPPER_TONES],
+      options: [...BRAND_TONES],
       description:
         "The color of finished steps, the current step and the rules between them",
     },
@@ -90,11 +89,11 @@ type Story = StoryObj<typeof meta>;
 /** The steps of a flow, with the ones behind you ticked and the one you're on marked. */
 export const Default: Story = {};
 
-/** Each tone the finished steps can take. */
+/** Each tone the progress can take. */
 export const Tones: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
-      {STEPPER_TONES.map((tone) => (
+      {BRAND_TONES.map((tone) => (
         <div key={tone} style={{ display: "grid", gap: "0.375rem" }}>
           <p className="font-semibold text-muted">{tone}</p>
           <Stepper {...args} tone={tone} label={`Checkout progress, ${tone}`} />
@@ -116,6 +115,15 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+};
+
+/** A color of your own on the progress, by setting the main color's variables in `className`. */
+export const CustomColor: Story = {
+  args: {
+    current: 2,
+    className:
+      "[--accent:var(--color-violet-700)] [--on-accent:white] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)] dark:[--accent:var(--color-violet-600)]",
+  },
 };
 
 /** Steps in a column, for a sidebar or for long descriptions. */
