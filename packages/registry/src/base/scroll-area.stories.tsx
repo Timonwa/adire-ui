@@ -5,6 +5,7 @@ import {
   SCROLL_AREA_SCROLLBARS,
   ScrollArea,
 } from "@/ui/base/scroll-area";
+import { cn } from "@/lib/utils/cn";
 
 const ORDERS = Array.from(
   { length: 20 },
@@ -55,28 +56,47 @@ type Story = StoryObj<typeof meta>;
 /** The box, with a border here to show its edges, and a list taller than it scrolling inside. */
 export const Default: Story = {};
 
-/** A row wider than its box, scrolling sideways. */
-export const Horizontal: Story = {
-  args: {
-    orientation: "horizontal",
-    className: "w-72 rounded-md border border-border",
-  },
+/** The directions it scrolls in: down, sideways, or `both` for content that is too tall and too wide. */
+export const Orientations: Story = {
   render: (args) => (
-    <ScrollArea {...args}>
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          padding: "0.5rem",
-          width: "max-content",
-        }}
-      >
-        {ORDERS.slice(0, 8).map((order) => (
-          <span key={order}>{order}</span>
-        ))}
-      </div>
-    </ScrollArea>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+      {SCROLL_AREA_ORIENTATIONS.map((orientation) => (
+        <div
+          key={orientation}
+          style={{ display: "grid", gap: "0.375rem", alignContent: "start" }}
+        >
+          <p className="font-semibold text-muted">{orientation}</p>
+          <ScrollArea
+            {...args}
+            orientation={orientation}
+            label={`Order history, ${orientation}`}
+            className="h-40 w-56 rounded-md border border-border"
+          >
+            <ul
+              role="list"
+              className={cn(
+                "grid gap-2 p-2",
+                orientation !== "vertical" && "w-max",
+              )}
+            >
+              {ORDERS.slice(0, orientation === "horizontal" ? 4 : 20).map(
+                (order) => (
+                  <li key={order}>{order}</li>
+                ),
+              )}
+            </ul>
+          </ScrollArea>
+        </div>
+      ))}
+    </div>
   ),
+  play: async ({ canvasElement }) => {
+    const both = within(canvasElement).getByRole("region", {
+      name: "Order history, both",
+    });
+    await expect(both.scrollHeight).toBeGreaterThan(both.clientHeight);
+    await expect(both.scrollWidth).toBeGreaterThan(both.clientWidth);
+  },
 };
 
 /**

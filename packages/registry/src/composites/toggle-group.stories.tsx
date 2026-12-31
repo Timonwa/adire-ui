@@ -192,11 +192,11 @@ export const WithADisabledButton: Story = {
   },
 };
 
-/** `className` on the component reaches the buttons inside it, here for a gradient. */
+/** `className` styles the group, here as one gradient bar that holds the buttons. The buttons keep their own look. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=toggle-group-item]:border **:data-[slot=toggle-group-item]:border-violet-500 **:data-[slot=toggle-group-item]:bg-linear-to-r **:data-[slot=toggle-group-item]:from-violet-500/20 **:data-[slot=toggle-group-item]:to-fuchsia-500/20",
+      "rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-2",
   },
 };
 

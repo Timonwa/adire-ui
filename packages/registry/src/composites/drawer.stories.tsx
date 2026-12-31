@@ -113,6 +113,30 @@ function WithFooter({
   );
 }
 
+/* A component of its own: Storybook prints a story's code from what it renders, and never
+   finishes printing elements held in a list such as `items`, which freezes the Docs page. */
+function RecordSections() {
+  return (
+    <Tabs
+      label="Record sections"
+      listClassName="sticky top-0 z-10 bg-surface-raised"
+      items={["Overview", "Activity", "Settings"].map((name) => ({
+        value: name.toLowerCase(),
+        label: name,
+        content: (
+          <div className="flex flex-col gap-4 p-4">
+            {Array.from({ length: 30 }, (_, index) => (
+              <p key={index}>
+                {name} line {index + 1}.
+              </p>
+            ))}
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+
 /* A press on the backdrop as a person makes it: once the drawer has finished sliding in
    (fully on screen, and not moved between two frames), on the side away from its edge. */
 async function clickBackdrop(panel: HTMLElement) {
@@ -481,23 +505,7 @@ export const WithoutPadding: Story = {
           Details
         </Button>
         <Drawer {...args} open={open} onOpenChange={setOpen}>
-          <Tabs
-            label="Record sections"
-            listClassName="sticky top-0 z-10 bg-surface-raised"
-            items={["Overview", "Activity", "Settings"].map((name) => ({
-              value: name.toLowerCase(),
-              label: name,
-              content: (
-                <div className="flex flex-col gap-4 p-4">
-                  {Array.from({ length: 30 }, (_, index) => (
-                    <p key={index}>
-                      {name} line {index + 1}.
-                    </p>
-                  ))}
-                </div>
-              ),
-            }))}
-          />
+          <RecordSections />
         </Drawer>
       </>
     );

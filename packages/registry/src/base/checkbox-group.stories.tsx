@@ -136,12 +136,12 @@ export const WithADisabledOption: Story = {
   },
 };
 
-/** `className` on the component reaches each checkbox inside it, here for a gradient behind the ones that are ticked. */
+/** `className` styles the group, here as one gradient box that holds the checkboxes. The checkboxes keep their own look. The browser draws the group's label across its border, so `float-start` moves it inside. */
 export const CustomClasses: Story = {
   args: {
     defaultValue: ["indigo"],
     className:
-      "**:data-[slot=checkbox]:rounded-lg **:data-[slot=checkbox]:px-3 **:data-[slot=checkbox]:py-2 **:data-[slot=checkbox]:has-checked:bg-linear-to-r **:data-[slot=checkbox]:has-checked:from-violet-500/20 **:data-[slot=checkbox]:has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500",
+      "max-w-xs *:data-[slot=checkbox-group-label]:float-start *:data-[slot=checkbox-group-options]:clear-both rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-4",
   },
 };
 

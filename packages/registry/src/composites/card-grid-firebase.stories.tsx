@@ -456,11 +456,11 @@ export const WithYourOwnEmptyState: Story = {
   },
 };
 
-/** `className` on the component reaches the cards inside it, here for a gradient. */
+/** `className` styles the grid, here as one gradient panel that holds the cards. The cards keep their own look. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=card]:border-violet-500 **:data-[slot=card]:bg-linear-to-r **:data-[slot=card]:from-violet-500/20 **:data-[slot=card]:to-fuchsia-500/20",
+      "rounded-3xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5",
   },
 };
 

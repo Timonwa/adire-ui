@@ -260,17 +260,19 @@ export const FullWidth: Story = {
   parameters: { layout: "padded" },
 };
 
-/** A full-width button with its label at the start and a chevron pushed to the end, as in a settings list. */
-export const JustifyBetween: Story = {
-  args: {
-    fullWidth: true,
-    justify: "between",
-    variant: "outline",
-    tone: "neutral",
-    children: "Dye works settings",
-    end: <ChevronIcon />,
-  },
+/** Where a full-width button puts its content: `center`, `start`, `end`, or `between`, which pushes the icon to the far edge. */
+export const Justify: Story = {
+  args: { fullWidth: true, variant: "outline", end: <ChevronIcon /> },
   parameters: { layout: "padded" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      {BUTTON_JUSTIFY.map((justify) => (
+        <Button {...args} key={justify} justify={justify}>
+          {justify}
+        </Button>
+      ))}
+    </div>
+  ),
 };
 
 /**

@@ -193,11 +193,11 @@ export const OnACard: Story = {
   ),
 };
 
-/** `className` on the component reaches the avatars inside it, here for a gradient behind the initials and the count. */
+/** `className` styles the group, here as one gradient bar that holds the avatars. The avatars keep their own look. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=avatar]:bg-linear-to-r **:data-[slot=avatar]:from-violet-700 **:data-[slot=avatar]:to-fuchsia-700 **:data-[slot=avatar]:text-white **:data-[slot=avatar-group-count]:bg-linear-to-r **:data-[slot=avatar-group-count]:from-violet-700 **:data-[slot=avatar-group-count]:to-fuchsia-700 **:data-[slot=avatar-group-count]:text-white",
+      "w-fit rounded-full border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5",
   },
 };
 

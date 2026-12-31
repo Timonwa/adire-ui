@@ -133,11 +133,11 @@ export const WithADisabledChip: Story = {
   },
 };
 
-/** `className` on the component reaches the chips inside it, here for a gradient. */
+/** `className` styles the group, here as one gradient box that holds the chips. The chips keep their own look. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "**:data-[slot=chip]:border-violet-500 **:data-[slot=chip]:bg-linear-to-r **:data-[slot=chip]:from-violet-500/20 **:data-[slot=chip]:to-fuchsia-500/20",
+      "w-fit rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3 [--border:var(--color-violet-500)]",
   },
 };
 
