@@ -32,10 +32,10 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads nothing for a decorative rule, only the text around it", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "paragraph",
-    "Sign in with your email and password.",
+    "Pay in cash at the market.",
     "end of paragraph",
     "paragraph",
-    "Or continue with a provider.",
+    "Or pay by card before you collect.",
     "end of paragraph",
   ]);
 });

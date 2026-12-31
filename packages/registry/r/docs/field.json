@@ -106,13 +106,13 @@
       "name": "Horizontal",
       "kind": "example",
       "description": "The label beside the control, for a settings page laid out in two columns.",
-      "code": "<Field\n  label=\"Rows per page\"\n  orientation=\"horizontal\"\n  description=\"Applies to every list of palettes.\"\n>\n  <RowsSelect />\n</Field>"
+      "code": "<Field\n  label=\"Rows per page\"\n  orientation=\"horizontal\"\n  description=\"Applies to every list of patterns.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the control, read after the label.",
-      "code": "<Field label=\"Rows per page\" description=\"Applies to every list of palettes.\">\n  <RowsSelect />\n</Field>"
+      "code": "<Field label=\"Rows per page\" description=\"Applies to every list of patterns.\">\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Optional",
@@ -136,7 +136,7 @@
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Both lines at once: the error says what went wrong, and the hint still says the rule.",
-      "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of palettes.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
+      "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of patterns.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Disabled",

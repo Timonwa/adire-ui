@@ -100,7 +100,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A setting that takes effect at once. For a choice that's sent with a form, use a Checkbox.",
-      "code": "<Switch label=\"New palette alerts\" />"
+      "code": "<Switch label=\"New pattern alerts\" />"
     },
     {
       "name": "Tones",
@@ -118,19 +118,19 @@
       "name": "WithDescription",
       "kind": "example",
       "description": "A line that says what turning it on does.",
-      "code": "<Switch\n  label=\"Weekly digest\"\n  description=\"New palettes, every Monday morning.\"\n  defaultChecked\n/>"
+      "code": "<Switch\n  label=\"Weekly pattern list\"\n  description=\"New patterns, every Monday morning.\"\n  defaultChecked\n/>"
     },
     {
       "name": "LabelAtStart",
       "kind": "example",
       "description": "Label first, for a settings row. It sits against the switch unless the row is given `w-full`.",
-      "code": "<Switch\n  label=\"Two-factor authentication\"\n  labelPlacement=\"start\"\n  description=\"Ask for a code on every sign-in.\"\n/>"
+      "code": "<Switch\n  label=\"Order updates\"\n  labelPlacement=\"start\"\n  description=\"Get a message when your cloth ships.\"\n/>"
     },
     {
       "name": "WithThumbIcon",
       "kind": "example",
       "description": "A check inside the thumb, drawn while the switch is on.",
-      "code": "<Switch\n  label=\"New palette alerts\"\n  defaultChecked\n  thumbIcon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"3\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n/>"
+      "code": "<Switch\n  label=\"New pattern alerts\"\n  defaultChecked\n  thumbIcon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"3\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithoutAVisibleLabel",
@@ -142,7 +142,7 @@
       "name": "Required",
       "kind": "example",
       "description": "Rare on a switch, since it takes effect at once. A consent switch inside a form is the case that needs it.",
-      "code": "<Switch label=\"Accept the data policy\" required defaultChecked={false} />"
+      "code": "<Switch label=\"Accept the stall rules\" required defaultChecked={false} />"
     },
     {
       "name": "WithError",
@@ -154,19 +154,19 @@
       "name": "ReadOnly",
       "kind": "example",
       "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Switch label=\"New palette alerts\" readOnly defaultChecked />"
+      "code": "<Switch label=\"New pattern alerts\" readOnly defaultChecked />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Cannot be flipped, with the current setting still readable.",
-      "code": "<Switch label=\"Locked by the registry owner\" disabled defaultChecked />"
+      "code": "<Switch label=\"Locked by the market owner\" disabled defaultChecked />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the track inside it, here for a gradient while it's on.",
-      "code": "<Switch\n  label=\"New palette alerts\"\n  defaultChecked\n  className={\n    \"[&_:checked+span]:bg-linear-to-r [&_:checked+span]:from-violet-600 [&_:checked+span]:to-fuchsia-600\"\n  }\n/>"
+      "code": "<Switch\n  label=\"New pattern alerts\"\n  defaultChecked\n  className={\n    \"[&_:checked+span]:bg-linear-to-r [&_:checked+span]:from-violet-600 [&_:checked+span]:to-fuchsia-600\"\n  }\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",

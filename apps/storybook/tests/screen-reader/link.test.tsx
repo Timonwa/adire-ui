@@ -21,7 +21,7 @@ afterEach(async () => {
 
 it("reads a link by its text", async () => {
   await virtual.start({ container: await render(<Default />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Pricing");
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Price list");
 });
 
 /* Everything a reader hears walking the story once from the top, in order. Moving on

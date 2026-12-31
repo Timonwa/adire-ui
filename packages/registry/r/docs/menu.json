@@ -122,13 +122,13 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Menu, MENU_RADII, type MenuItem } from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n  { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  { id: \"delete\", label: \"Delete palette\", onSelect: () => {} },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  edit: \"M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z\",\n  duplicate: \"M9 9h11v11H9zM5 15H4V4h11v1\",\n  archive: \"M3 4h18v4H3zM5 8v12h14V8M10 12h4\",\n  delete: \"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5\",\n};\n\nconst SHARE_ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  {\n    id: \"share\",\n    label: \"Share\",\n    items: [\n      { id: \"link\", label: \"Copy link\", onSelect: () => {} },\n      { id: \"email\", label: \"Email\", onSelect: () => {} },\n      { id: \"dyers\", label: \"Send to dyers\", disabled: true },\n    ],\n  },\n  { id: \"delete\", label: \"Delete palette\", onSelect: () => {} },\n];",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Menu, MENU_RADII, type MenuItem } from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n  { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  { id: \"delete\", label: \"Delete pattern\", onSelect: () => {} },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  edit: \"M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z\",\n  duplicate: \"M9 9h11v11H9zM5 15H4V4h11v1\",\n  archive: \"M3 4h18v4H3zM5 8v12h14V8M10 12h4\",\n  delete: \"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5\",\n};\n\nconst SHARE_ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n  {\n    id: \"share\",\n    label: \"Share\",\n    items: [\n      { id: \"link\", label: \"Copy link\", onSelect: () => {} },\n      { id: \"email\", label: \"Email\", onSelect: () => {} },\n      { id: \"dyers\", label: \"Send to dyers\", disabled: true },\n    ],\n  },\n  { id: \"delete\", label: \"Delete pattern\", onSelect: () => {} },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "A button that opens a list of actions.",
-      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "Sizes",
@@ -158,43 +158,43 @@
       "name": "WithIconsAndShortcuts",
       "kind": "example",
       "description": "An icon and a shortcut for each action. The menu shows the shortcut; your app has to listen for it.",
-      "code": "<Menu\n  items={ITEMS.map((action, index) => ({\n    ...action,\n    shortcut: [\"E\", \"D\", \"A\"][index],\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-[1em] shrink-0\"\n      >\n        <path d={ICON_PATHS[action.id]} />\n      </svg>\n    ),\n  }))}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={ITEMS.map((action, index) => ({\n    ...action,\n    shortcut: [\"E\", \"D\", \"A\"][index],\n    icon: (\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-[1em] shrink-0\"\n      >\n        <path d={ICON_PATHS[action.id]} />\n      </svg>\n    ),\n  }))}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithDescriptions",
       "kind": "example",
       "description": "A second line under an item's label, and its shortcut drawn as a key.",
-      "code": "<Menu\n  items={[\n    {\n      id: \"duplicate\",\n      label: \"Duplicate\",\n      description: \"A copy with the same colors\",\n      shortcut: \"⌘D\",\n    },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      description: \"Hidden from the market, kept for you\",\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  defaultOpen\n/>"
+      "code": "<Menu\n  items={[\n    {\n      id: \"duplicate\",\n      label: \"Duplicate\",\n      description: \"A copy with the same colors\",\n      shortcut: \"⌘D\",\n    },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      description: \"Hidden from the market, kept for you\",\n    },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n  defaultOpen\n/>"
     },
     {
       "name": "WithASeparator",
       "kind": "example",
       "description": "A line above an item sets it apart from the ones before.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n    {\n      id: \"archive\",\n      label: \"Archive\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithAGroupLabel",
       "kind": "example",
       "description": "Items with the same `groupLabel` form a group under that heading.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"indigo\",\n      label: \"Indigo\",\n      groupLabel: \"Dye the cloth in\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n    {\n      id: \"kola\",\n      label: \"Kola nut\",\n      groupLabel: \"Dye the cloth in\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    {\n      id: \"indigo\",\n      label: \"Indigo\",\n      groupLabel: \"Dye the cloth in\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n    {\n      id: \"kola\",\n      label: \"Kola nut\",\n      groupLabel: \"Dye the cloth in\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithALink",
       "kind": "example",
       "description": "An item with `href` is a real link, so it can be opened in a new tab.",
-      "code": "<Menu\n  items={[\n    { id: \"view\", label: \"View palette\", href: \"#/palettes/indigo-wax\" },\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"view\", label: \"View pattern\", href: \"#/patterns/indigo-wax\" },\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithADangerousAction",
       "kind": "example",
       "description": "`tone=\"danger\"` for what can't be undone, with a line above it.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"delete\",\n      label: \"Delete palette\",\n      tone: \"danger\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    {\n      id: \"delete\",\n      label: \"Delete pattern\",\n      tone: \"danger\",\n      separatorBefore: true,\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithASuccessAction",
       "kind": "example",
       "description": "`tone=\"success\"` for an action that confirms something.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve palette\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    {\n      id: \"approve\",\n      label: \"Approve pattern\",\n      tone: \"success\",\n      onSelect: () => {},\n    },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "CheckboxAndRadioItems",
@@ -206,19 +206,19 @@
       "name": "WithASubmenu",
       "kind": "example",
       "description": "An item with `items` opens a submenu beside it, marked with an arrow.",
-      "code": "<Menu\n  items={SHARE_ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={SHARE_ITEMS}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "WithADisabledAction",
       "kind": "example",
       "description": "An action that can't run now stays in the list, so the reader knows it exists.",
-      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit palette\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n/>"
+      "code": "<Menu\n  items={[\n    { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n    { id: \"unpublish\", label: \"Unpublish\", disabled: true },\n    { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  ]}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the panel, here with your brand's gradient and rounder corners. Open it to see.",
-      "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2\"\n/>"
+      "code": "<Menu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2\"\n/>"
     },
     {
       "name": "NamesSeparatorIsNotAnAction",

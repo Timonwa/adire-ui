@@ -158,13 +158,15 @@ export const NamesOnlyALabeledTile: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem" }}>
       <IconTile {...args} />
-      <IconTile {...args} label="Fast setup" tone="success" />
+      <IconTile {...args} label="Fast delivery" tone="success" />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* Only the labeled tile exists to assistive tech. */
     await expect(canvas.getAllByRole("img")).toHaveLength(1);
-    await expect(canvas.getByRole("img", { name: "Fast setup" })).toBeVisible();
+    await expect(
+      canvas.getByRole("img", { name: "Fast delivery" }),
+    ).toBeVisible();
   },
 };

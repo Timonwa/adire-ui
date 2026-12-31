@@ -120,7 +120,7 @@ const meta = {
     return (
       <Popover {...args} open={open} onOpenChange={setOpen}>
         <div className="flex flex-col gap-2">
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           <Button size="sm" onClick={() => setOpen(false)}>
             Apply
           </Button>
@@ -163,7 +163,7 @@ export const Sizes: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -193,7 +193,7 @@ export const Radii: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -238,7 +238,7 @@ export const Sides: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -273,7 +273,7 @@ export const Aligns: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -444,7 +444,7 @@ export const ActionsPageBehindStaysUsable: Story = {
     return (
       <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
         <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
         </Popover>
         <Button
           variant="ghost"
@@ -651,7 +651,7 @@ export const KeyboardTabbingOutCloses: Story = {
     return (
       <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
         <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
         </Popover>
         <Button variant="ghost" tone="neutral">
           Next on the page
@@ -662,7 +662,7 @@ export const KeyboardTabbingOutCloses: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
+    await expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveFocus();
     const next = canvas.getByRole("button", { name: "Next on the page" });
     next.focus();
     await waitFor(() =>
@@ -680,7 +680,7 @@ export const FocusMovesIntoThePanel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
+    await expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveFocus();
   },
 };
 
@@ -699,7 +699,7 @@ export const FocusStartsWhereYouSay: Story = {
           </Button>
         }
       >
-        <Input label="Author" size="sm" />
+        <Input label="Dyer" size="sm" />
         <Button
           size="sm"
           ref={(node) => {
@@ -718,7 +718,7 @@ export const FocusStartsWhereYouSay: Story = {
       expect(canvas.getByRole("button", { name: "Apply" })).toHaveFocus(),
     );
     await expect(
-      canvas.getByRole("textbox", { name: "Author" }),
+      canvas.getByRole("textbox", { name: "Dyer" }),
     ).not.toHaveFocus();
   },
 };
@@ -733,7 +733,7 @@ export const LayoutFitsANarrowScreen: Story = {
     const [open, setOpen] = useState(false);
     return (
       <Popover {...args} size="3xl" open={open} onOpenChange={setOpen}>
-        <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+        <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
       </Popover>
     );
   },
@@ -804,7 +804,7 @@ export const RightToLeft: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>

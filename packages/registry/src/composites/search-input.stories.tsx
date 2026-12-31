@@ -163,7 +163,7 @@ export const WithValue: Story = {
 
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
-  args: { description: "Search by palette name, author or swatch." },
+  args: { description: "Search by pattern, dyer or color." },
 };
 
 /** Bare field for a toolbar: no visible label, named through aria-label. */
@@ -224,7 +224,7 @@ export const NamesReadTheDescription: Story = {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("searchbox", { name: "Search" }),
-    ).toHaveAccessibleDescription("Search by palette name, author or swatch.");
+    ).toHaveAccessibleDescription("Search by pattern, dyer or color.");
   },
 };
 

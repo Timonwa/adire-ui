@@ -87,7 +87,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Design\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Design\", \"Engineering\", \"Marketing\", \"Research\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Eleko\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Eleko\", \"Oniko\", \"Alabere\", \"Batik\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",

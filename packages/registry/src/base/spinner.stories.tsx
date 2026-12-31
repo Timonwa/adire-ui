@@ -93,8 +93,8 @@ function ShowsOnPress() {
   const [isLoading, setIsLoading] = useState(false);
   return (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      <Button onClick={() => setIsLoading(true)}>Load swatches</Button>
-      {isLoading && <Spinner label="Loading swatches" />}
+      <Button onClick={() => setIsLoading(true)}>Load patterns</Button>
+      {isLoading && <Spinner label="Loading patterns" />}
     </div>
   );
 }
@@ -225,7 +225,7 @@ export const WithVisibleLabel: Story = {
 
 /** Your own words, under the spinner or after it on one line. */
 export const LabelPlacements: Story = {
-  args: { label: "Loading swatches…", showLabel: true },
+  args: { label: "Loading patterns…", showLabel: true },
   render: (args) => (
     <div style={{ display: "flex", gap: "3rem", alignItems: "center" }}>
       {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (
@@ -301,10 +301,10 @@ export const AnnouncementsLabelArrivesAfterTheRegion: Story = {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Load swatches" }),
+      canvas.getByRole("button", { name: "Load patterns" }),
     );
     const status = await canvas.findByRole("status");
-    await waitFor(() => expect(status).toHaveTextContent("Loading swatches"));
+    await waitFor(() => expect(status).toHaveTextContent("Loading patterns"));
     await expect(changedInside(status)).toBe(true);
   },
 };

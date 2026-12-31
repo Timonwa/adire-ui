@@ -130,7 +130,7 @@
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint for the whole group, above its fields.",
-      "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the palette gets published.\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the cloth gets delivered.\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
       "name": "AroundRadios",

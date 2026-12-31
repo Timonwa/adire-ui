@@ -24,7 +24,7 @@ function ControlledRange(
   return (
     <div style={{ width: "24rem", maxWidth: "100%" }}>
       <RangeSlider
-        label="Swatches"
+        label="Yards"
         min={0}
         max={100}
         {...rest}
@@ -42,7 +42,7 @@ const meta = {
   title: "Composites/Forms/RangeSlider",
   component: RangeSlider,
   args: {
-    label: "Swatches",
+    label: "Yards",
     min: 0,
     max: 100,
     onValueChange: fn(),
@@ -266,8 +266,8 @@ export const FullSpan: Story = {
 /** Guidance and a group-level error, wired through the fieldset. */
 export const WithDescriptionAndError: Story = {
   args: {
-    description: "Palettes with this many swatches are shown.",
-    error: "Choose a range that includes at least one palette.",
+    description: "Cloths with this many yards are shown.",
+    error: "Choose a range that includes at least one cloth.",
   },
 };
 
@@ -290,9 +290,9 @@ export const NamesTheGroupAndItsEnds: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Swatches" })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: "Yards" })).toBeVisible();
     await expect(
-      canvas.getByRole("slider", { name: "Swatches minimum" }),
+      canvas.getByRole("slider", { name: "Yards minimum" }),
     ).toHaveAttribute("aria-valuetext", "0");
   },
 };
@@ -321,7 +321,7 @@ export const NamesReadTheError: Story = {
     /* Described, not live: Fieldset's errors dropped role="alert" (#142). */
     await expect(canvas.queryByRole("alert")).toBeNull();
     await expect(canvas.getByRole("group")).toHaveAccessibleDescription(
-      /at least one palette/,
+      /at least one cloth/,
     );
   },
 };
@@ -335,14 +335,14 @@ export const ActionsTypingANumberMovesItsEnd: Story = {
     await userEvent.clear(maximum);
     await userEvent.type(maximum, "75");
     await expect(
-      canvas.getByRole("slider", { name: "Swatches maximum" }),
+      canvas.getByRole("slider", { name: "Yards maximum" }),
     ).toHaveAttribute("aria-valuenow", "75");
     /* Above the span: clamped to the maximum, and the text snaps on blur. */
     await userEvent.clear(maximum);
     await userEvent.type(maximum, "250");
     await userEvent.tab();
     await expect(
-      canvas.getByRole("slider", { name: "Swatches maximum" }),
+      canvas.getByRole("slider", { name: "Yards maximum" }),
     ).toHaveAttribute("aria-valuenow", "100");
     await expect(maximum).toHaveValue("100");
   },
@@ -357,7 +357,7 @@ export const ActionsPressingTheTrackDragsAnEnd: Story = {
     const track = canvasElement.querySelector<HTMLElement>(
       '[data-slot="range-slider-track"]',
     );
-    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    const maximum = canvas.getByRole("slider", { name: "Yards maximum" });
     await expect(track).not.toBeNull();
     const box = (track as HTMLElement).getBoundingClientRect();
     const isRightToLeft = document.documentElement.dir === "rtl";
@@ -400,7 +400,7 @@ export const ActionsReportWhenLetGo: Story = {
     const canvas = within(canvasElement);
     await userEvent.tab();
     await expect(args.onValueCommit).not.toHaveBeenCalled();
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
     await userEvent.keyboard("{PageUp}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "30");
     await expect(args.onValueCommit).toHaveBeenLastCalledWith([30, 60]);
@@ -432,8 +432,8 @@ export const ActionsDraggingAThumb: Story = {
         ? box.right - box.width * fraction
         : box.left + box.width * fraction,
     });
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Yards maximum" });
     /* A pointer passing over a thumb nobody pressed moves nothing. */
     fireEvent.pointerMove(minimum, at(0.5));
     fireEvent.pointerUp(minimum, at(0.5));
@@ -462,7 +462,7 @@ export const KeyboardMovesBothEnds: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
     await expect(minimum).toHaveFocus();
     /* The arrow toward the end follows the writing direction, as the slider does. */
     const towardEnd = minimum.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
@@ -484,7 +484,7 @@ export const KeyboardMovesTheMaximum: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const maximum = within(canvasElement).getByRole("slider", {
-      name: "Swatches maximum",
+      name: "Yards maximum",
     });
     maximum.focus();
     await userEvent.keyboard("a");
@@ -502,7 +502,7 @@ export const KeyboardPageUpMovesTen: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
     await expect(minimum).toHaveAttribute("aria-valuenow", "30");
     minimum.focus();
     await userEvent.keyboard("{PageUp}");
@@ -517,7 +517,7 @@ export const KeyboardStopsAtTheGap: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
     minimum.focus();
     await userEvent.keyboard("{End}");
     /* End stops ten steps short of the maximum thumb at 60. */
@@ -532,7 +532,7 @@ export const StatesDisabledStaysPut: Story = {
   args: { disabled: true, hideFields: true },
   play: async ({ args, canvasElement }) => {
     const minimum = within(canvasElement).getByRole("slider", {
-      name: "Swatches minimum",
+      name: "Yards minimum",
     });
     const track = canvasElement.querySelector(
       '[data-slot="range-slider-track"]',
@@ -583,7 +583,7 @@ export const StatesDisabledCoversThumbsAndFields: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("slider", { name: "Swatches minimum" }),
+      canvas.getByRole("slider", { name: "Yards minimum" }),
     ).toHaveAttribute("aria-disabled", "true");
     await expect(
       canvas.getByRole("textbox", { name: "Minimum" }),
@@ -596,14 +596,14 @@ export const FormsSendBothNumbers: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <form aria-label="Filter">
-      <RangeSlider {...args} name="swatches" defaultValue={[20, 60]} />
+      <RangeSlider {...args} name="yards" defaultValue={[20, 60]} />
     </form>
   ),
   play: async ({ canvasElement }) => {
     const form = within(canvasElement).getByRole("form");
-    await expect(
-      new FormData(form as HTMLFormElement).getAll("swatches"),
-    ).toEqual(["20", "60"]);
+    await expect(new FormData(form as HTMLFormElement).getAll("yards")).toEqual(
+      ["20", "60"],
+    );
   },
 };
 
@@ -632,7 +632,7 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() => expect(field).toHaveValue("60"));
     await waitFor(() =>
       expect(
-        canvas.getByRole("slider", { name: "Swatches maximum" }),
+        canvas.getByRole("slider", { name: "Yards maximum" }),
       ).toHaveAttribute("aria-valuenow", "60"),
     );
     await waitFor(() =>
@@ -651,7 +651,7 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   args: { hideFields: true, size: "xs", value: [10, 90] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of ["Swatches minimum", "Swatches maximum"]) {
+    for (const name of ["Yards minimum", "Yards maximum"]) {
       const thumb = canvas.getByRole("slider", { name });
       const rect = thumb.getBoundingClientRect();
       const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
@@ -684,8 +684,8 @@ export const LayoutNarrowSpanUsesTheWholeTrack: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Yards maximum" });
     await expect(minimum.style.insetInlineStart).toBe("20%");
     await expect(maximum.style.insetInlineStart).toBe("80%");
   },
@@ -702,8 +702,8 @@ export const RightToLeft: Story = {
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
-    const low = canvas.getByRole("slider", { name: "Swatches minimum" });
-    const high = canvas.getByRole("slider", { name: "Swatches maximum" });
+    const low = canvas.getByRole("slider", { name: "Yards minimum" });
+    const high = canvas.getByRole("slider", { name: "Yards maximum" });
     await expect(low.getBoundingClientRect().left).toBeGreaterThan(
       high.getBoundingClientRect().right,
     );

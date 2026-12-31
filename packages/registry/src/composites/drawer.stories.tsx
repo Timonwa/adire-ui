@@ -31,12 +31,12 @@ function Details() {
       orientation="horizontal"
       className="gap-y-2 text-sm"
       items={[
-        { term: "Author", description: "Adeola Lawal" },
-        { term: "Installs", description: "24,000" },
-        { term: "Swatches", description: "12" },
+        { term: "Dyer", description: "Adeola Lawal" },
+        { term: "Orders", description: "24,000" },
+        { term: "Colors", description: "12" },
         { term: "Published", description: "4 March 2026" },
-        { term: "Lowest contrast", description: "4.8:1" },
-        { term: "Registry path", description: "@adire-ui/indigo-wax" },
+        { term: "Dips", description: "4" },
+        { term: "Market", description: "Night market, stall 12" },
       ]}
     />
   );
@@ -47,12 +47,12 @@ function Details() {
 function Fields() {
   return (
     <div className="flex flex-col gap-3">
-      <Input label="Author" placeholder="Adeola Lawal" />
-      <Input label="Minimum installs" placeholder="1,000" />
+      <Input label="Dyer" placeholder="Adeola Lawal" />
+      <Input label="Minimum orders" placeholder="1,000" />
       <Input label="Published after" placeholder="2026-01-01" />
-      <Input label="Swatches" placeholder="12" />
-      <Input label="Contrast at least" placeholder="4.5" />
-      <Input label="Registry path" placeholder="@adire-ui/indigo-wax" />
+      <Input label="Colors" placeholder="12" />
+      <Input label="Dips at least" placeholder="3" />
+      <Input label="Market" placeholder="Night market" />
     </div>
   );
 }
@@ -434,7 +434,7 @@ export const Depths: Story = {
 
 /** A line under the title. */
 export const WithDescription: Story = {
-  args: { description: "Twelve swatches, published in March." },
+  args: { description: "Twelve colors, published in March." },
 };
 
 /** Buttons under the body, which stay in place however long the form is. */
@@ -555,7 +555,7 @@ export const NamesReadTheDescription: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("dialog");
     await expect(panel).toHaveAccessibleDescription(
-      "Twelve swatches, published in March.",
+      "Twelve colors, published in March.",
     );
   },
 };

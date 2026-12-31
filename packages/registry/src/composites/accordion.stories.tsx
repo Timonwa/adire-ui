@@ -178,11 +178,11 @@ export const WithYourOwnMarkup: Story = {
         <List size="sm">
           <ListItem>Card</ListItem>
           <ListItem>Bank transfer</ListItem>
-          <ListItem>Apple Pay</ListItem>
+          <ListItem>Cash at the market</ListItem>
         </List>
       </AccordionItem>
-      <AccordionItem {...axes(args)} title="Invoices">
-        Every component ships with its own story.
+      <AccordionItem {...axes(args)} title="Delivery">
+        Cloth ships from Abeokuta within three days.
       </AccordionItem>
     </div>
   ),

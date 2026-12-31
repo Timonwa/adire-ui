@@ -15,15 +15,15 @@ const STATUSES = [
   { value: "archived", label: "Archived" },
 ];
 
-const AUTHORS = [
-  { value: "", label: "Any author" },
+const DYERS = [
+  { value: "", label: "Any dyer" },
   { value: "adeola", label: "Adeola Lawal" },
   { value: "gbemi", label: "Gbemi Haruna" },
 ];
 
 const SORTS = [
   { value: "name", label: "Name" },
-  { value: "installs", label: "Installs" },
+  { value: "orders", label: "Orders" },
   { value: "updatedAt", label: "Last updated" },
 ];
 
@@ -36,9 +36,9 @@ const FILTERS: ListFilterGroup[] = [
     onValueChange: fn(),
   },
   {
-    key: "author",
-    label: "Author",
-    options: AUTHORS,
+    key: "dyer",
+    label: "Dyer",
+    options: DYERS,
     value: "",
     onValueChange: fn(),
   },
@@ -284,7 +284,7 @@ export const NamesThePanel: Story = {
       within(panel).getByRole("combobox", { name: "Status" }),
     ).toBeVisible();
     await expect(
-      within(panel).getByRole("combobox", { name: "Author" }),
+      within(panel).getByRole("combobox", { name: "Dyer" }),
     ).toBeVisible();
     await expect(
       within(panel).getByRole("combobox", { name: "Sort by" }),

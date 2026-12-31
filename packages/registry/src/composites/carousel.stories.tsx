@@ -70,9 +70,9 @@ type Story = StoryObj<typeof meta>;
 /** Three cloths, one at a time, with Previous, Next and a button for each. */
 export const Default: Story = {};
 
-/** Slides that turn on their own every four seconds, with a button to pause them. */
+/** Slides that turn on their own every three seconds, with a button to pause them. */
 export const AutoPlay: Story = {
-  args: { autoPlayInterval: 4000, loop: true },
+  args: { autoPlayInterval: 3000, loop: true },
 };
 
 /** `className` on the component reaches the slides and the dots inside it, here for a gradient on both. */

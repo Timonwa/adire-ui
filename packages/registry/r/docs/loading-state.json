@@ -141,7 +141,7 @@
       "name": "WithYourOwnWords",
       "kind": "example",
       "description": "Say what's loading.",
-      "code": "<LoadingState label=\"Loading palettes…\" />"
+      "code": "<LoadingState label=\"Loading patterns…\" />"
     },
     {
       "name": "HiddenLabel",

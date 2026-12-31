@@ -29,22 +29,22 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the caption, then names the field with it", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "Display name",
-    "textbox, Display name",
+    "Cloth name",
+    "textbox, Cloth name",
   ]);
 });
 
 it("reads the hint as the field's description, never its name", async () => {
   await expect(readStory(<WithHint />)).resolves.toEqual([
-    "Display name",
+    "Cloth name",
     "Optional",
-    "textbox, Display name, Optional",
+    "textbox, Cloth name, Optional",
   ]);
 });
 
 it("leaves the asterisk unread and reads required from the field", async () => {
   await expect(readStory(<NamesLeaveOutTheRequiredMarker />)).resolves.toEqual([
-    "Display name",
-    "textbox, Display name, required",
+    "Cloth name",
+    "textbox, Cloth name, required",
   ]);
 });

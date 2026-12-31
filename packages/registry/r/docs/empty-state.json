@@ -144,7 +144,7 @@
       "name": "WithActions",
       "kind": "example",
       "description": "The one action that fills the space, and a lesser one beside it.",
-      "code": "<EmptyState\n  actions={\n    <>\n      <Button>Add item</Button>\n      <Button variant=\"ghost\" tone=\"neutral\">\n        Import\n      </Button>\n    </>\n  }\n/>"
+      "code": "<EmptyState\n  actions={\n    <>\n      <Button>Add a cloth</Button>\n      <Button variant=\"ghost\" tone=\"neutral\">\n        See the prices\n      </Button>\n    </>\n  }\n/>"
     },
     {
       "name": "WithoutIcon",

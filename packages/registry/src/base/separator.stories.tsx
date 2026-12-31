@@ -51,9 +51,9 @@ const meta = {
   },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", width: "18rem" }}>
-      <p>Sign in with your email and password.</p>
+      <p>Pay in cash at the market.</p>
       <Separator {...args} />
-      <p>Or continue with a provider.</p>
+      <p>Or pay by card before you collect.</p>
     </div>
   ),
 } satisfies Meta<typeof Separator>;

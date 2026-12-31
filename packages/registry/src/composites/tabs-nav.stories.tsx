@@ -10,26 +10,26 @@ import {
 import { SIZES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
-  { value: "overview", label: "Overview", href: "/palettes/indigo-wax" },
+  { value: "overview", label: "Overview", href: "/patterns/indigo-wax" },
   {
-    value: "swatches",
-    label: "Swatches",
-    href: "/palettes/indigo-wax/swatches",
+    value: "colors",
+    label: "Colors",
+    href: "/patterns/indigo-wax/colors",
   },
   {
-    value: "reviewers",
-    label: "Reviewers",
-    href: "/palettes/indigo-wax/reviewers",
+    value: "dyers",
+    label: "Dyers",
+    href: "/patterns/indigo-wax/dyers",
   },
   {
     value: "settings",
     label: "Settings",
-    href: "/palettes/indigo-wax/settings",
+    href: "/patterns/indigo-wax/settings",
   },
 ];
 
 const BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>
-  item.value === "reviewers"
+  item.value === "dyers"
     ? {
         ...item,
         badge: (
@@ -46,8 +46,8 @@ const meta = {
   component: TabsNav,
   args: {
     items: ITEMS,
-    label: "Palette sections",
-    current: "swatches",
+    label: "Pattern sections",
+    current: "colors",
   },
   argTypes: {
     variant: {
@@ -107,7 +107,7 @@ export const Variants: Story = {
           <TabsNav
             {...args}
             variant={variant}
-            label={`Palette sections, ${variant}`}
+            label={`Pattern sections, ${variant}`}
           />
         </div>
       ))}
@@ -122,7 +122,7 @@ export const Sizes: Story = {
       {SIZES.map((size) => (
         <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
           <p className="font-semibold text-muted">{size}</p>
-          <TabsNav {...args} size={size} label={`Palette sections, ${size}`} />
+          <TabsNav {...args} size={size} label={`Pattern sections, ${size}`} />
         </div>
       ))}
     </div>
@@ -176,15 +176,16 @@ export const NamesOnlyTheCurrentPage: Story = {
   },
 };
 
-/** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
+/** The badge joins the link's name with a space, so a screen reader says "Dyers 2". */
 export const NamesReadTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
   args: { items: BADGED_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Reviewers 2" }),
-    ).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
+    await expect(canvas.getByRole("link", { name: "Dyers 2" })).toHaveAttribute(
+      "href",
+      "/patterns/indigo-wax/dyers",
+    );
   },
 };
 
@@ -193,13 +194,14 @@ export const NamesLinksAndNotTabs: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Palette sections" });
+    const nav = canvas.getByRole("navigation", { name: "Pattern sections" });
     await expect(within(nav).getAllByRole("link")).toHaveLength(4);
     await expect(canvas.queryByRole("tablist")).toBeNull();
     await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-    await expect(
-      canvas.getByRole("link", { name: "Swatches" }),
-    ).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Colors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   },
 };
 
@@ -232,7 +234,7 @@ export const StatesDisabledLinkHasNoAddress: Story = {
     await expect(disabled).not.toHaveAttribute("href");
     await expect(disabled).not.toHaveAttribute("tabindex");
     await expect(
-      canvas.getByRole("link", { name: "Reviewers" }),
+      canvas.getByRole("link", { name: "Dyers" }),
     ).not.toHaveAttribute("aria-disabled");
 
     /* No hover fill, which would make it look clickable. Checked on the classes:

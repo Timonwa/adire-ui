@@ -140,9 +140,9 @@ export const WithStartAndEndContent: Story = {
       />
       <Input
         {...args}
-        label="Domain"
-        placeholder="acme"
-        end={<span>.com</span>}
+        label="Length"
+        placeholder="4"
+        end={<span>yards</span>}
       />
     </div>
   ),
@@ -150,7 +150,7 @@ export const WithStartAndEndContent: Story = {
 
 /** How many characters are used and how many are allowed, shown before the limit is reached. */
 export const WithCount: Story = {
-  args: { label: "Palette name", showCount: true, maxLength: 20 },
+  args: { label: "Pattern name", showCount: true, maxLength: 20 },
 };
 
 /** A bare field with no visible label, named through `aria-label`. */
@@ -240,8 +240,8 @@ export const NamesTheUnitAndSuffix: Story = {
       canvas.getByRole("spinbutton", { name: "Price" }),
     ).toHaveAccessibleDescription("$");
     await expect(
-      canvas.getByRole("textbox", { name: "Domain" }),
-    ).toHaveAccessibleDescription(".com");
+      canvas.getByRole("textbox", { name: "Length" }),
+    ).toHaveAccessibleDescription("yards");
   },
 };
 
@@ -368,7 +368,7 @@ export const FocusReachesAReadOnlyField: Story = {
 /** A controlled value is counted as given, so a reset from outside moves the count too. */
 export const StatesCountFollowsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { label: "Palette name", showCount: true, maxLength: 20 },
+  args: { label: "Pattern name", showCount: true, maxLength: 20 },
   render: function Render(args) {
     const [name, setName] = useState("Indigo Wax");
     return (
@@ -411,7 +411,7 @@ export const StatesCountFollowsTyping: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Palette name" });
+    const field = canvas.getByRole("textbox", { name: "Pattern name" });
     await expect(canvas.getByText("0/20")).toBeVisible();
     await userEvent.type(field, "Ceremony");
     await expect(canvas.getByText("8/20")).toBeVisible();
@@ -490,17 +490,17 @@ export const RightToLeft: Story = {
     <div style={{ maxWidth: "20rem" }}>
       <Input
         {...args}
-        label="Domain"
-        placeholder="adire-ui"
+        label="Shop email"
+        placeholder="adeola"
         start={<MailIcon />}
-        end={<span>.com</span>}
+        end={<span>@example.com</span>}
       />
     </div>
   ),
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const field = within(canvasElement)
-      .getByRole("textbox", { name: "Domain" })
+      .getByRole("textbox", { name: "Shop email" })
       .getBoundingClientRect();
     const part = (slot: string) =>
       canvasElement

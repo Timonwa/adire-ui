@@ -54,7 +54,7 @@ const meta = {
   component: Tabs,
   args: {
     items: ITEMS,
-    label: "Palette sections",
+    label: "Pattern sections",
   },
   argTypes: {
     items: {
@@ -145,7 +145,7 @@ export const Variants: Story = {
           <Tabs
             {...args}
             variant={variant}
-            label={`Palette sections, ${variant}`}
+            label={`Pattern sections, ${variant}`}
           />
         </div>
       ))}
@@ -160,7 +160,7 @@ export const Sizes: Story = {
       {SIZES.map((size) => (
         <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
           <p className="font-semibold text-muted">{size}</p>
-          <Tabs {...args} size={size} label={`Palette sections, ${size}`} />
+          <Tabs {...args} size={size} label={`Pattern sections, ${size}`} />
         </div>
       ))}
     </div>
@@ -362,7 +362,7 @@ export const ActionsPressingATabShowsItsPanel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const list = canvas.getByRole("tablist", { name: "Palette sections" });
+    const list = canvas.getByRole("tablist", { name: "Pattern sections" });
     await expect(list).toBeVisible();
     await expect(canvas.getAllByRole("tab")).toHaveLength(3);
     await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveAttribute(
@@ -507,7 +507,7 @@ export const StatesHoverFillsATabYouCanPick: Story = {
     const hoverFill = /hover:\S*bg-neutral-soft/;
     for (const variant of TABS_VARIANTS) {
       const list = within(
-        canvas.getByRole("tablist", { name: `Palette sections, ${variant}` }),
+        canvas.getByRole("tablist", { name: `Pattern sections, ${variant}` }),
       );
       await expect(
         list.getByRole("tab", { name: "Activity" }).className,

@@ -7,7 +7,7 @@ import {
   Indicator,
 } from "@/ui/base/indicator";
 
-function BellButton({ label = "Messages" }: { label?: string }) {
+function BellButton({ label = "Order updates" }: { label?: string }) {
   return (
     <IconButton label={label} variant="outline">
       <svg
@@ -26,7 +26,7 @@ function BellButton({ label = "Messages" }: { label?: string }) {
 const meta = {
   title: "Base/Display/Indicator",
   component: Indicator,
-  args: { label: "New messages", children: <BellButton /> },
+  args: { label: "New order updates", children: <BellButton /> },
   argTypes: {
     children: { control: false, description: "The element the badge sits on" },
     count: {
@@ -85,7 +85,7 @@ export const Tones: Story = {
         >
           <p className="text-sm text-muted">{tone}</p>
           <Indicator {...args} tone={tone} count={3} label={undefined}>
-            <BellButton label={`Messages, ${tone}`} />
+            <BellButton label={`Order updates, ${tone}`} />
           </Indicator>
         </div>
       ))}
@@ -114,7 +114,7 @@ export const Placements: Story = {
             count={3}
             label={undefined}
           >
-            <BellButton label={`Messages, ${placement}`} />
+            <BellButton label={`Order updates, ${placement}`} />
           </Indicator>
         </div>
       ))}
@@ -124,12 +124,12 @@ export const Placements: Story = {
 
 /** A count in the badge, with a label that says it in words. */
 export const WithCount: Story = {
-  args: { count: 3, label: "3 unread messages" },
+  args: { count: 3, label: "3 new order updates" },
 };
 
 /** Above `max`, the count shows `max` and a plus. */
 export const OverMax: Story = {
-  args: { count: 140, label: "140 unread messages" },
+  args: { count: 140, label: "140 new order updates" },
 };
 
 /** `className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble. */
@@ -150,7 +150,7 @@ export const NamesReadTheLabelNotTheBadge: Story = {
     await expect(badge).toHaveAttribute("aria-hidden", "true");
     await expect(badge).toHaveTextContent("3");
     await expect(
-      within(canvasElement).getByText("3 unread messages"),
+      within(canvasElement).getByText("3 new order updates"),
     ).toHaveClass("sr-only");
   },
 };
@@ -160,7 +160,7 @@ export const StatesZeroHidesTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "flex", gap: "1.5rem", padding: "1rem" }}>
-      <Indicator count={0} label="No unread messages" data-testid="hidden">
+      <Indicator count={0} label="No new order updates" data-testid="hidden">
         <BellButton label="Hidden" />
       </Indicator>
       <Indicator count={0} showZero data-testid="shown">
@@ -175,7 +175,7 @@ export const StatesZeroHidesTheBadge: Story = {
       hidden.querySelector('[data-slot="indicator-badge"]'),
     ).toBeNull();
     await expect(
-      within(canvasElement).queryByText("No unread messages"),
+      within(canvasElement).queryByText("No new order updates"),
     ).toBeNull();
     await expect(
       shown.querySelector('[data-slot="indicator-badge"]'),

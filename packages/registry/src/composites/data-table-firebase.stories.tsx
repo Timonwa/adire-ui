@@ -40,41 +40,41 @@ const TABLE_RADII = RADIUS_STEPS.filter(
   (step): step is DataTableRadius => step !== "full",
 );
 
-interface Palette {
+interface Pattern {
   id: string;
   name: string;
-  author: string;
-  installs: number;
+  dyer: string;
+  orders: number;
   status: "published" | "draft" | "archived";
 }
 
-const PALETTES: Palette[] = [
+const PATTERNS: Pattern[] = [
   {
     id: "1",
     name: "Indigo Wax",
-    author: "Adeola Lawal",
-    installs: 24000,
+    dyer: "Adeola Lawal",
+    orders: 24000,
     status: "published",
   },
   {
     id: "2",
     name: "Resist",
-    author: "Gbemi Haruna",
-    installs: 8500,
+    dyer: "Gbemi Haruna",
+    orders: 8500,
     status: "draft",
   },
   {
     id: "3",
     name: "Kampala",
-    author: "Kemi Jimoh",
-    installs: 15200,
+    dyer: "Kemi Jimoh",
+    orders: 15200,
     status: "published",
   },
   {
     id: "4",
     name: "Starch",
-    author: "Amaka Eze",
-    installs: 3000,
+    dyer: "Amaka Eze",
+    orders: 3000,
     status: "archived",
   },
 ];
@@ -85,26 +85,26 @@ const STATUS_TONE = {
   archived: "neutral",
 } as const;
 
-const installs = (value: number) => value.toLocaleString();
+const orders = (value: number) => value.toLocaleString();
 
-const COLUMNS: DataColumn<Palette>[] = [
+const COLUMNS: DataColumn<Pattern>[] = [
   {
     id: "name",
-    header: "Palette",
+    header: "Pattern",
     cell: (p) => p.name,
     rowHeader: true,
     sortable: true,
   },
   {
-    id: "author",
-    header: "Author",
-    cell: (p) => p.author,
+    id: "dyer",
+    header: "Dyer",
+    cell: (p) => p.dyer,
     sortable: true,
   },
   {
-    id: "installs",
-    header: "Installs",
-    cell: (p) => installs(p.installs),
+    id: "orders",
+    header: "Orders",
+    cell: (p) => orders(p.orders),
     align: "end",
     sortable: true,
   },
@@ -118,13 +118,13 @@ const COLUMNS: DataColumn<Palette>[] = [
 /* A concrete instance for the stories: Storybook cannot carry a generic's type
    parameter through meta, so Row would widen to unknown and every row callback
    would lose its type. */
-const PaletteTable = (props: DataTableProps<Palette>) => (
+const PatternTable = (props: DataTableProps<Pattern>) => (
   <DataTable {...props} />
 );
 
 /* Wide enough to scroll sideways, with the name and the status frozen. */
-const STICKY_COLUMNS: DataColumn<Palette>[] = [
-  ...COLUMNS.map((column): DataColumn<Palette> =>
+const STICKY_COLUMNS: DataColumn<Pattern>[] = [
+  ...COLUMNS.map((column): DataColumn<Pattern> =>
     column.id === "name"
       ? { ...column, width: "10rem", sticky: "start" }
       : column.id === "status"
@@ -134,7 +134,7 @@ const STICKY_COLUMNS: DataColumn<Palette>[] = [
   {
     id: "earned",
     header: "Earned",
-    cell: (p) => `$${installs(p.installs * 2)}`,
+    cell: (p) => `$${orders(p.orders * 2)}`,
     align: "end",
     width: "14rem",
   },
@@ -148,11 +148,11 @@ const scrollSideways = async (region: HTMLElement, distance: number) => {
 };
 
 /* Four copies of the set, so the list has pages to move through. */
-const MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>
-  PALETTES.map((palette) => ({
-    ...palette,
-    id: `${round}-${palette.id}`,
-    name: round === 1 ? palette.name : `${palette.name} ${round}`,
+const MANY_PATTERNS: Pattern[] = [1, 2, 3, 4].flatMap((round) =>
+  PATTERNS.map((pattern) => ({
+    ...pattern,
+    id: `${round}-${pattern.id}`,
+    name: round === 1 ? pattern.name : `${pattern.name} ${round}`,
   })),
 );
 
@@ -174,12 +174,12 @@ function ListTable({
   /** Swaps the table's default toolbar, chips or paging bar, given the list. */
   parts?: (
     list: UseListControlsResult<"status", "cursor">,
-  ) => Pick<DataTableBaseProps<Palette>, "toolbar" | "chips" | "pageBar">;
+  ) => Pick<DataTableBaseProps<Pattern>, "toolbar" | "chips" | "pageBar">;
 }) {
   const list = useListControls({
     paging: "cursor",
     search: {
-      label: "Search palettes",
+      label: "Search patterns",
       placeholder: "Search by name",
       mode: "submit",
     },
@@ -193,7 +193,7 @@ function ListTable({
     ],
     sortOptions: [
       { value: "name", label: "Name" },
-      { value: "installs", label: "Installs" },
+      { value: "orders", label: "Orders" },
     ],
     defaultSortBy: "name",
     pageSize: 5,
@@ -201,29 +201,29 @@ function ListTable({
   });
   const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;
   const statuses = getFilterValues(filters, "status");
-  const matched = MANY_PALETTES.filter(
-    (palette) =>
-      palette.name.toLowerCase().includes(search.toLowerCase()) &&
-      (statuses.length === 0 || statuses.includes(palette.status)),
+  const matched = MANY_PATTERNS.filter(
+    (pattern) =>
+      pattern.name.toLowerCase().includes(search.toLowerCase()) &&
+      (statuses.length === 0 || statuses.includes(pattern.status)),
   );
   const factor = sortOrder === "asc" ? 1 : -1;
   const sorted = [...matched].sort((a, b) =>
-    sortBy === "installs"
-      ? (a.installs - b.installs) * factor
-      : sortBy === "author"
-        ? a.author.localeCompare(b.author) * factor
+    sortBy === "orders"
+      ? (a.orders - b.orders) * factor
+      : sortBy === "dyer"
+        ? a.dyer.localeCompare(b.dyer) * factor
         : a.name.localeCompare(b.name) * factor,
   );
   return (
     <DataTable
       list={list}
-      title="Palettes"
-      caption="Palettes"
+      title="Patterns"
+      caption="Patterns"
       columns={COLUMNS}
       rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}
       totalCount={matched.length}
       loading={loading}
-      rowKey={(palette) => palette.id}
+      rowKey={(pattern) => pattern.id}
       {...parts?.(list)}
     />
   );
@@ -231,12 +231,12 @@ function ListTable({
 
 const meta = {
   title: "Composites/Display/DataTable (Firebase)",
-  component: PaletteTable,
+  component: PatternTable,
   args: {
     columns: COLUMNS,
-    rows: PALETTES,
-    rowKey: (palette: Palette) => palette.id,
-    caption: "Recent palettes",
+    rows: PATTERNS,
+    rowKey: (pattern: Pattern) => pattern.id,
+    caption: "Recent patterns",
   },
   argTypes: {
     locale: {
@@ -437,7 +437,7 @@ const meta = {
     },
   },
   parameters: { layout: "padded" },
-} satisfies Meta<typeof PaletteTable>;
+} satisfies Meta<typeof PatternTable>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -470,11 +470,11 @@ export const Variants: Story = {
       {TABLE_VARIANTS.map((variant) => (
         <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
           <p className="font-semibold text-muted">{variant}</p>
-          <PaletteTable
+          <PatternTable
             {...args}
             variant={variant}
-            rows={PALETTES.slice(0, 3)}
-            caption={`Recent palettes as ${variant}`}
+            rows={PATTERNS.slice(0, 3)}
+            caption={`Recent patterns as ${variant}`}
           />
         </div>
       ))}
@@ -495,8 +495,8 @@ export const Sizes: Story = {
           <DataTable
             {...args}
             size={size}
-            rows={PALETTES.slice(0, 2)}
-            caption={`Recent palettes at ${size}`}
+            rows={PATTERNS.slice(0, 2)}
+            caption={`Recent patterns at ${size}`}
           />
         </div>
       ))}
@@ -512,11 +512,11 @@ export const Radii: Story = {
       {TABLE_RADII.map((radius) => (
         <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
           <p className="font-semibold text-muted">{radius}</p>
-          <PaletteTable
+          <PatternTable
             {...args}
             radius={radius}
-            rows={PALETTES.slice(0, 2)}
-            caption={`Recent palettes at ${radius}`}
+            rows={PATTERNS.slice(0, 2)}
+            caption={`Recent patterns at ${radius}`}
           />
         </div>
       ))}
@@ -554,13 +554,13 @@ export const NowrapColumn: Story = {
       {
         id: "note",
         header: "Note",
-        cell: (p: Palette) =>
-          `Drawn by ${p.author} for the night market, in two shades of blue.`,
+        cell: (p: Pattern) =>
+          `Drawn by ${p.dyer} for the night market, in two shades of blue.`,
       },
       {
         id: "code",
         header: "Code",
-        cell: (p: Palette) =>
+        cell: (p: Pattern) =>
           `ADR-${p.name.toUpperCase().replace(/\s+/g, "-")}`,
         nowrap: true,
       },
@@ -568,7 +568,7 @@ export const NowrapColumn: Story = {
   },
   render: (args) => (
     <div style={{ maxWidth: "42rem" }}>
-      <PaletteTable {...args} />
+      <PatternTable {...args} />
     </div>
   ),
 };
@@ -583,12 +583,12 @@ export const WithFooter: Story = {
   args: {
     columns: COLUMNS.map((column) =>
       column.id === "name"
-        ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }
-        : column.id === "installs"
+        ? { ...column, footer: (rows: Pattern[]) => `${rows.length} patterns` }
+        : column.id === "orders"
           ? {
               ...column,
-              footer: (rows: Palette[]) =>
-                installs(rows.reduce((sum, row) => sum + row.installs, 0)),
+              footer: (rows: Pattern[]) =>
+                orders(rows.reduce((sum, row) => sum + row.orders, 0)),
             }
           : column,
     ),
@@ -625,19 +625,18 @@ export const Sorting: Story = {
   args: { onSortChange: fn() },
   render: function Render(args) {
     const [sort, setSort] = useState<DataTableSort | undefined>({
-      columnId: "installs",
+      columnId: "orders",
       direction: "desc",
     });
-    const sorted = [...PALETTES].sort((a, b) => {
+    const sorted = [...PATTERNS].sort((a, b) => {
       if (!sort) return 0;
       const factor = sort.direction === "asc" ? 1 : -1;
-      if (sort.columnId === "installs")
-        return (a.installs - b.installs) * factor;
-      const key = sort.columnId as "name" | "author" | "status";
+      if (sort.columnId === "orders") return (a.orders - b.orders) * factor;
+      const key = sort.columnId as "name" | "dyer" | "status";
       return a[key].localeCompare(b[key]) * factor;
     });
     return (
-      <PaletteTable
+      <PatternTable
         {...args}
         rows={sorted}
         sort={sort}
@@ -657,20 +656,20 @@ export const Sorting: Story = {
 export const Selection: Story = {
   args: {
     selectedIds: ["2"],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
     onSelectionChange: fn(),
   },
   render: function Render(args) {
     const [ids, setIds] = useState<string[]>(["2"]);
     return (
-      <PaletteTable
+      <PatternTable
         {...args}
         selectedIds={ids}
         onSelectionChange={(next) => {
           setIds(next);
           args.onSelectionChange?.(next);
         }}
-        rowLabel={(palette) => `Select ${palette.name}`}
+        rowLabel={(pattern) => `Select ${pattern.name}`}
         selectionActions={(selected) => (
           <Button size="sm" variant="outline" onClick={() => setIds([])}>
             Archive {selected.length}
@@ -684,13 +683,18 @@ export const Selection: Story = {
 /** Controls at the end of each row, each named after its row. */
 export const RowActions: Story = {
   args: {
-    rowActions: (palette: Palette) => (
+    rowActions: (pattern: Pattern) => (
       <>
-        <Button size="xs" variant="soft">
-          {`Edit ${palette.name}`}
+        <Button aria-label={`Edit ${pattern.name}`} size="xs" variant="soft">
+          Edit
         </Button>
-        <Button size="xs" variant="ghost" tone="danger">
-          {`Delete ${palette.name}`}
+        <Button
+          aria-label={`Delete ${pattern.name}`}
+          size="xs"
+          variant="ghost"
+          tone="danger"
+        >
+          Delete
         </Button>
       </>
     ),
@@ -705,11 +709,11 @@ export const RowPress: Story = {
 /** The whole row is one link to its page. */
 export const RowLinks: Story = {
   args: {
-    rowHref: (row) => `#palette-${row.id}`,
+    rowHref: (row) => `#pattern-${row.id}`,
     columns: COLUMNS.map((column) =>
       column.id === "name"
         ? { ...column, width: "12rem" }
-        : column.id === "author"
+        : column.id === "dyer"
           ? { ...column, width: "10rem" }
           : { ...column, width: "7rem" },
     ),
@@ -738,7 +742,7 @@ export const WithYourOwnToolbar: Story = {
     <ListTable
       parts={(list) => ({
         toolbar: (
-          <DataTableToolbar list={list} title="Palettes">
+          <DataTableToolbar list={list} title="Patterns">
             <DataTableSearch list={list} />
             <DataTableFilter list={list} filter="status" />
             <DataTableSortMenu list={list} />
@@ -755,7 +759,7 @@ export const HideableColumns: Story = {
     columns: COLUMNS.map((column) =>
       column.rowHeader ? column : { ...column, hideable: true },
     ),
-    defaultHiddenColumns: ["author"],
+    defaultHiddenColumns: ["dyer"],
     onHiddenColumnsChange: fn(),
   },
 };
@@ -773,9 +777,9 @@ export const StickyHeader: Story = {
   args: {
     stickyHeader: true,
     maxHeight: "12rem",
-    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
-      ...palette,
-      id: `${palette.id}-${index}`,
+    rows: [...PATTERNS, ...PATTERNS, ...PATTERNS].map((pattern, index) => ({
+      ...pattern,
+      id: `${pattern.id}-${index}`,
     })),
   },
 };
@@ -788,7 +792,7 @@ export const StickyColumns: Story = {
   args: { columns: STICKY_COLUMNS },
   render: (args) => (
     <div style={{ maxWidth: "36rem" }}>
-      <PaletteTable {...args} />
+      <PatternTable {...args} />
     </div>
   ),
 };
@@ -811,10 +815,10 @@ export const NamesTheTable: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("table", { name: "Recent palettes" }),
+      canvas.getByRole("table", { name: "Recent patterns" }),
     ).toBeVisible();
     /* Hidden by default: most tables already sit under a heading. */
-    await expect(canvas.getByText("Recent palettes")).toHaveClass("sr-only");
+    await expect(canvas.getByText("Recent patterns")).toHaveClass("sr-only");
   },
 };
 
@@ -846,12 +850,12 @@ export const NamesEachLandmarkOnce: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getAllByRole("region", { name: "Palettes" }),
+      canvas.getAllByRole("region", { name: "Patterns" }),
     ).toHaveLength(1);
     /* The search form and the pages keep their own landmarks beside it. */
     await expect(canvas.getByRole("search")).toBeVisible();
     await expect(
-      canvas.getByRole("navigation", { name: "Palettes pages" }),
+      canvas.getByRole("navigation", { name: "Patterns pages" }),
     ).toBeVisible();
   },
 };
@@ -873,7 +877,7 @@ export const NamesPagingInYourOwnWords: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvas.getByRole("navigation", {
-      name: "Pages de Recent palettes",
+      name: "Pages de Recent patterns",
     });
     await expect(
       within(nav).queryByRole("button", { name: "Next page" }),
@@ -896,15 +900,15 @@ export const NamesTheEmptyStateInYourOwnWords: Story = {
   args: {
     rows: [],
     labels: {
-      emptyTitle: "No palettes yet",
-      emptyDescription: "Palettes appear here once the first cloth is dyed.",
+      emptyTitle: "No patterns yet",
+      emptyDescription: "Patterns appear here once the first cloth is dyed.",
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(canvas.getByText("No patterns yet")).toBeVisible();
     await expect(
-      canvas.getByText("Palettes appear here once the first cloth is dyed."),
+      canvas.getByText("Patterns appear here once the first cloth is dyed."),
     ).toBeVisible();
   },
 };
@@ -913,7 +917,7 @@ export const NamesTheEmptyStateInYourOwnWords: Story = {
 export const NamesNumbersInTheLocale: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
-    rows: MANY_PALETTES.slice(0, 5),
+    rows: MANY_PATTERNS.slice(0, 5),
     hasPreviousPage: false,
     hasNextPage: true,
     totalCount: 12500,
@@ -928,13 +932,13 @@ export const NamesNumbersInTheLocale: Story = {
   },
 };
 
-/** The named table has a real header for each column and a row for each palette. */
+/** The named table has a real header for each column and a row for each pattern. */
 export const NamesEachColumn: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* A named table with real column headers. */
-    const table = canvas.getByRole("table", { name: "Recent palettes" });
+    const table = canvas.getByRole("table", { name: "Recent patterns" });
     await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
     await expect(within(table).getAllByRole("row")).toHaveLength(5);
   },
@@ -948,7 +952,7 @@ export const NamesNothingInTheSkeleton: Story = {
     const canvas = within(canvasElement);
     /* Bones only: nothing the real table says is spelled out here, so the
 		   wait never reads as a table that arrived with its data missing. */
-    await expect(canvas.queryByText("Palette")).toBeNull();
+    await expect(canvas.queryByText("Pattern")).toBeNull();
     /* Decoration throughout: the whole thing is hidden from assistive tech,
 		   which hears the region's aria-busy instead. */
     await expect(canvas.queryByRole("table")).toBeNull();
@@ -976,15 +980,15 @@ export const ActionsSortDescendingFirst: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
-      column.id === "installs" ? { ...column, sortDescFirst: true } : column,
+      column.id === "orders" ? { ...column, sortDescFirst: true } : column,
     ),
     onSortChange: fn(),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await expect(args.onSortChange).toHaveBeenLastCalledWith({
-      columnId: "installs",
+      columnId: "orders",
       direction: "desc",
     });
   },
@@ -996,14 +1000,14 @@ export const ActionsSortAndPageThroughTheList: Story = {
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await expect(
-      canvas.getByRole("columnheader", { name: /Installs/ }),
+      canvas.getByRole("columnheader", { name: /Orders/ }),
     ).toHaveAttribute("aria-sort", "ascending");
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await waitFor(() =>
       expect(
-        canvas.getByText(`6\u201310 of ${MANY_PALETTES.length}`, {
+        canvas.getByText(`6\u201310 of ${MANY_PATTERNS.length}`, {
           selector: COUNT_LINE,
         }),
       ).toBeInTheDocument(),
@@ -1017,16 +1021,16 @@ export const ActionsClearASortOnTheThirdPress: Story = {
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const header = () => canvas.getByRole("columnheader", { name: /Installs/ });
+    const header = () => canvas.getByRole("columnheader", { name: /Orders/ });
     const press = () =>
-      userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+      userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await press();
     await press();
     await expect(header()).toHaveAttribute("aria-sort", "descending");
     await press();
     await expect(header()).not.toHaveAttribute("aria-sort");
     await expect(
-      canvas.getByRole("columnheader", { name: /Palette/ }),
+      canvas.getByRole("columnheader", { name: /Pattern/ }),
     ).toHaveAttribute("aria-sort", "ascending");
   },
 };
@@ -1132,7 +1136,7 @@ export const ActionsComeBackFromNoMatches: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      canvas.getByRole("searchbox", { name: "Search patterns" }),
       "zzz{Enter}",
     );
     await expect(
@@ -1140,7 +1144,7 @@ export const ActionsComeBackFromNoMatches: Story = {
     ).toBeVisible();
     /* The search box is still there to fix the search. */
     await expect(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      canvas.getByRole("searchbox", { name: "Search patterns" }),
     ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Clear search and filters" }),
@@ -1163,7 +1167,7 @@ export const ActionsTakeRowsOffTheSelection: Story = {
     const all = canvas.getByRole("checkbox", { name: "Select all rows" });
     await userEvent.click(all);
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(
-      PALETTES.map((palette) => palette.id),
+      PATTERNS.map((pattern) => pattern.id),
     );
     await expect(all).toBeChecked();
     await userEvent.click(all);
@@ -1179,17 +1183,17 @@ export const ActionsSkipRowsThatCannotBeSelected: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     selectedIds: [],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
     onSelectionChange: fn(),
-    getSelectionDisabledReason: (palette: Palette) =>
-      palette.status === "archived"
-        ? "Archived palettes cannot be deleted"
+    getSelectionDisabledReason: (pattern: Pattern) =>
+      pattern.status === "archived"
+        ? "Archived patterns cannot be deleted"
         : undefined,
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const starch = canvas.getByRole("checkbox", {
-      name: "Select Starch — Archived palettes cannot be deleted",
+      name: "Select Starch — Archived patterns cannot be deleted",
     });
     await expect(starch).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(starch);
@@ -1210,7 +1214,7 @@ export const ActionsRunFromARowPress: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: "Resist" });
     await userEvent.click(button);
-    await expect(args.onRowAction).toHaveBeenLastCalledWith(PALETTES[1]);
+    await expect(args.onRowAction).toHaveBeenLastCalledWith(PATTERNS[1]);
     button.focus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onRowAction).toHaveBeenCalledTimes(2);
@@ -1232,24 +1236,22 @@ export const ActionsHideAColumn: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("columnheader", { name: /Author/ }),
+      canvas.getByRole("columnheader", { name: /Dyer/ }),
     ).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
     await userEvent.click(
       await within(document.body).findByRole("menuitemcheckbox", {
-        name: "Author",
+        name: "Dyer",
       }),
     );
-    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith([
-      "author",
-    ]);
+    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith(["dyer"]);
     await waitFor(() =>
-      expect(canvas.queryByRole("columnheader", { name: /Author/ })).toBeNull(),
+      expect(canvas.queryByRole("columnheader", { name: /Dyer/ })).toBeNull(),
     );
     /* The row header column is never offered, so a row can't lose its name. */
     await expect(
       within(document.body).queryByRole("menuitemcheckbox", {
-        name: "Palette",
+        name: "Pattern",
       }),
     ).toBeNull();
   },
@@ -1262,17 +1264,17 @@ export const ActionsShowAHiddenColumn: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.queryByRole("columnheader", { name: /Author/ }),
+      canvas.queryByRole("columnheader", { name: /Dyer/ }),
     ).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
     await userEvent.click(
       await within(document.body).findByRole("menuitemcheckbox", {
-        name: "Author",
+        name: "Dyer",
       }),
     );
     await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
     await expect(
-      canvas.getByRole("columnheader", { name: /Author/ }),
+      canvas.getByRole("columnheader", { name: /Dyer/ }),
     ).toBeInTheDocument();
   },
 };
@@ -1282,7 +1284,7 @@ export const ActionsDragAColumnWider: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
-      column.id === "author" ? { ...column, resizable: true } : column,
+      column.id === "dyer" ? { ...column, resizable: true } : column,
     ),
     onColumnWidthsChange: fn(),
   },
@@ -1296,8 +1298,8 @@ export const ActionsDragAColumnWider: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const handle = canvas.getByRole("separator", { name: "Resize Author" });
-    const header = canvas.getByRole("columnheader", { name: /Author/ });
+    const handle = canvas.getByRole("separator", { name: "Resize Dyer" });
+    const header = canvas.getByRole("columnheader", { name: /Dyer/ });
     const before = header.getBoundingClientRect().width;
     const towardEnd = document.documentElement.dir === "rtl" ? -1 : 1;
     const at = (moved: number) => ({
@@ -1379,16 +1381,16 @@ export const ActionsPageOnTheServer: Story = {
   render: function Render(args) {
     const pageSize = 2;
     const [page, setPage] = useState(2);
-    const lastPage = Math.ceil(PALETTES.length / pageSize);
+    const lastPage = Math.ceil(PATTERNS.length / pageSize);
     return (
-      <PaletteTable
+      <PatternTable
         {...args}
-        rows={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        rows={PATTERNS.slice((page - 1) * pageSize, page * pageSize)}
         pageSize={pageSize}
         hasPreviousPage={page > 1}
         hasNextPage={page < lastPage}
         page={page}
-        totalCount={PALETTES.length}
+        totalCount={PATTERNS.length}
         onNavigate={(direction) =>
           setPage(
             direction === "first"
@@ -1425,7 +1427,7 @@ export const ActionsPressARowWithFrozenColumns: Story = {
   args: { columns: STICKY_COLUMNS, onRowAction: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
     await scrollSideways(region, 80);
     const row = canvas.getByRole("rowheader", { name: "Resist" }).closest("tr");
     if (!row) throw new Error("No row");
@@ -1441,7 +1443,7 @@ export const ActionsPressARowWithFrozenColumns: Story = {
       await userEvent.click(button);
     }
     await expect(args.onRowAction).toHaveBeenCalledTimes(3);
-    await expect(args.onRowAction).toHaveBeenLastCalledWith(PALETTES[1]);
+    await expect(args.onRowAction).toHaveBeenLastCalledWith(PATTERNS[1]);
     /* The second press area is for the pointer: a screen reader finds one button a row. */
     await expect(within(row).getAllByRole("button")).toHaveLength(1);
   },
@@ -1454,21 +1456,21 @@ export const ActionsSortReportsEachPress: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     /* Only the sorted column says which way; the rest carry no aria-sort at all. */
-    const total = canvas.getByRole("columnheader", { name: /Installs/ });
+    const total = canvas.getByRole("columnheader", { name: /Orders/ });
     await expect(total).toHaveAttribute("aria-sort", "descending");
     await expect(
-      canvas.getByRole("columnheader", { name: /Author/ }),
+      canvas.getByRole("columnheader", { name: /Dyer/ }),
     ).not.toHaveAttribute("aria-sort");
 
     /* desc → unsorted → asc: the third state is the way back to the original
 		   order, which a two-way toggle never offers. */
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
     await expect(total).not.toHaveAttribute("aria-sort");
 
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await expect(args.onSortChange).toHaveBeenCalledWith({
-      columnId: "installs",
+      columnId: "orders",
       direction: "asc",
     });
     await expect(total).toHaveAttribute("aria-sort", "ascending");
@@ -1523,12 +1525,12 @@ export const KeyboardSortsAndSelects: Story = {
   args: {
     onSortChange: fn(),
     selectedIds: [],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
     onSelectionChange: fn(),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const sort = canvas.getByRole("button", { name: /Palette/ });
+    const sort = canvas.getByRole("button", { name: /Pattern/ });
     sort.focus();
     await userEvent.keyboard("{Enter}");
     await expect(args.onSortChange).toHaveBeenCalled();
@@ -1545,14 +1547,14 @@ export const KeyboardResizesAColumn: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     columns: COLUMNS.map((column) =>
-      column.id === "author" ? { ...column, resizable: true } : column,
+      column.id === "dyer" ? { ...column, resizable: true } : column,
     ),
     onColumnWidthsChange: fn(),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const handle = canvas.getByRole("separator", { name: "Resize Author" });
-    const header = canvas.getByRole("columnheader", { name: /Author/ });
+    const handle = canvas.getByRole("separator", { name: "Resize Dyer" });
+    const header = canvas.getByRole("columnheader", { name: /Dyer/ });
     const before = header.getBoundingClientRect().width;
     handle.focus();
     const towardEnd =
@@ -1579,12 +1581,12 @@ export const FocusReachesATableThatScrolls: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div style={{ maxWidth: "14rem" }}>
-      <PaletteTable {...args} rows={PALETTES} />
+      <PatternTable {...args} rows={PATTERNS} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
     /* First that the table does overflow here, or there would be nothing to reach. */
     await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
     await expect(region).toHaveAttribute("tabindex", "0");
@@ -1596,7 +1598,7 @@ export const FocusSkipsATableThatFits: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const region = within(canvasElement).getByRole("region", {
-      name: "Recent palettes",
+      name: "Recent patterns",
     });
     await waitFor(() => expect(region).not.toHaveAttribute("tabindex"));
   },
@@ -1608,7 +1610,7 @@ export const FocusSkipsATableThatFits: Story = {
  */
 export const FocusShowsOnTheWholeRow: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { rowHref: (row) => `#palette-${row.id}` },
+  args: { rowHref: (row) => `#pattern-${row.id}` },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Indigo Wax" });
@@ -1628,17 +1630,17 @@ export const FocusStaysClearOfTheStickyHeader: Story = {
   args: {
     stickyHeader: true,
     maxHeight: "12rem",
-    rows: [...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({
-      ...palette,
-      id: `${palette.id}-${index}`,
+    rows: [...PATTERNS, ...PATTERNS, ...PATTERNS].map((pattern, index) => ({
+      ...pattern,
+      id: `${pattern.id}-${index}`,
     })),
     selectedIds: [],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
     onSelectionChange: fn(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
     const box = canvas.getAllByRole("checkbox", { name: "Select Starch" })[0];
     const row = box?.closest("tr");
     if (!box || !row) throw new Error("No fourth row");
@@ -1664,9 +1666,9 @@ export const FocusStaysClearOfFrozenColumns: Story = {
   args: { columns: STICKY_COLUMNS, onSortChange: fn() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    const frozen = canvas.getByRole("columnheader", { name: "Palette" });
-    const sort = canvas.getByRole("button", { name: "Author" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
+    const frozen = canvas.getByRole("columnheader", { name: "Pattern" });
+    const sort = canvas.getByRole("button", { name: "Dyer" });
     const isCovered = () => {
       const cover = frozen.getBoundingClientRect();
       const button = sort.getBoundingClientRect();
@@ -1684,7 +1686,7 @@ export const AnnouncementsCountTheSelection: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     selectedIds: ["1", "3"],
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
     onSelectionChange: fn(),
   },
   play: async ({ canvasElement }) => {
@@ -1701,11 +1703,11 @@ export const AnnouncementsCountTheResults: Story = {
   render: () => <ListTable />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const expected = MANY_PALETTES.filter((palette) =>
-      palette.name.toLowerCase().includes("indigo"),
+    const expected = MANY_PATTERNS.filter((pattern) =>
+      pattern.name.toLowerCase().includes("indigo"),
     ).length;
     await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      canvas.getByRole("searchbox", { name: "Search patterns" }),
       "Indigo{Enter}",
     );
     await waitFor(() =>
@@ -1724,7 +1726,7 @@ export const AnnouncementsSayASearchOnce: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      canvas.getByRole("searchbox", { name: "Search patterns" }),
       "Resist{Enter}",
     );
     await waitFor(() =>
@@ -1786,7 +1788,7 @@ export const StatesLoadingKeepsTheToolbar: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("searchbox", { name: "Search palettes" }),
+      canvas.getByRole("searchbox", { name: "Search patterns" }),
     ).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
   },
@@ -1795,11 +1797,11 @@ export const StatesLoadingKeepsTheToolbar: Story = {
 /** `className` reaches the same box when the table is empty. */
 export const StatesEmptyKeepsYourClasses: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { rows: [], className: "palette-table" },
+  args: { rows: [], className: "pattern-table" },
   play: async ({ canvasElement }) => {
     await expect(
       canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("palette-table");
+    ).toHaveClass("pattern-table");
   },
 };
 
@@ -1865,7 +1867,7 @@ export const LayoutColumnsHoldTheirWidth: Story = {
   args: {
     defaultPageSize: 2,
     columns: COLUMNS.map((column) =>
-      column.id === "author"
+      column.id === "dyer"
         ? { ...column, width: "18rem" }
         : column.id === "name"
           ? { ...column, width: "8rem" }
@@ -1876,10 +1878,10 @@ export const LayoutColumnsHoldTheirWidth: Story = {
     const canvas = within(canvasElement);
     const widthOf = (name: string) =>
       canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
-    const before = widthOf("Author");
+    const before = widthOf("Dyer");
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     /* Page two holds names of a different length; the column does not care. */
-    await expect(widthOf("Author")).toBeCloseTo(before, 0);
+    await expect(widthOf("Dyer")).toBeCloseTo(before, 0);
   },
 };
 
@@ -1899,7 +1901,7 @@ export const LayoutWideColumnsScroll: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of ["Palette", "Status"]) {
+    for (const name of ["Pattern", "Status"]) {
       await expect(
         canvas.getByRole("columnheader", { name }).getBoundingClientRect()
           .width,
@@ -1916,8 +1918,8 @@ export const LayoutFrozenColumnsSitSideBySide: Story = {
   tags: ["behavior", "!autodocs"],
   decorators: NARROW_BOX,
   args: {
-    columns: COLUMNS.map((column): DataColumn<Palette> =>
-      column.id === "name" || column.id === "author"
+    columns: COLUMNS.map((column): DataColumn<Pattern> =>
+      column.id === "name" || column.id === "dyer"
         ? { ...column, width: "8rem", sticky: "start" }
         : { ...column, width: "24rem" },
     ),
@@ -1925,11 +1927,11 @@ export const LayoutFrozenColumnsSitSideBySide: Story = {
     maxHeight: "9rem",
     selectedIds: ["2"],
     onSelectionChange: fn(),
-    rowLabel: (palette: Palette) => `Select ${palette.name}`,
+    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
     const getFrozen = () =>
       [...region.querySelectorAll('thead [data-sticky="start"]')].map((head) =>
         head.getBoundingClientRect(),
@@ -1994,7 +1996,7 @@ export const LayoutFooterAddsUpTheRows: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("50,700")).toBeVisible();
-    await expect(canvas.getByText("4 palettes")).toBeVisible();
+    await expect(canvas.getByText("4 patterns")).toBeVisible();
   },
 };
 
@@ -2027,8 +2029,8 @@ export const LayoutHeaderStaysWhileRowsScroll: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    const head = canvas.getByRole("columnheader", { name: "Palette" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
+    const head = canvas.getByRole("columnheader", { name: "Pattern" });
     const top = head.getBoundingClientRect().top;
     region.scrollTop = 60;
     await waitFor(() => expect(region.scrollTop).toBe(60));
@@ -2046,15 +2048,15 @@ export const LayoutFrozenColumnsHoldTheirPlace: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const region = canvas.getByRole("region", { name: "Recent patterns" });
     const left = (name: string) =>
       canvas.getByRole("columnheader", { name }).getBoundingClientRect().left;
-    const before = { name: left("Palette"), status: left("Status") };
-    const author = left("Author");
+    const before = { name: left("Pattern"), status: left("Status") };
+    const dyer = left("Dyer");
     await scrollSideways(region, 80);
-    await expect(left("Palette")).toBeCloseTo(before.name, 0);
+    await expect(left("Pattern")).toBeCloseTo(before.name, 0);
     await expect(left("Status")).toBeCloseTo(before.status, 0);
-    await expect(Math.abs(left("Author") - author)).toBeCloseTo(80, 0);
+    await expect(Math.abs(left("Dyer") - dyer)).toBeCloseTo(80, 0);
     region.scrollLeft = 0;
   },
 };
@@ -2084,9 +2086,9 @@ export const RightToLeft: Story = {
     const canvas = within(canvasElement);
     const head = (name: string) =>
       canvas.getByRole("columnheader", { name }).getBoundingClientRect();
-    await expect(head("Palette").right).toBeGreaterThan(head("Author").right);
+    await expect(head("Pattern").right).toBeGreaterThan(head("Dyer").right);
 
-    const cell = canvas.getByRole("cell", { name: installs(24000) });
+    const cell = canvas.getByRole("cell", { name: orders(24000) });
     const text = document.createRange();
     text.selectNodeContents(cell);
     const textBox = text.getBoundingClientRect();

@@ -34,6 +34,6 @@ it("reads nothing for an unlabeled icon tile, which is decoration", async () => 
 
 it("reads a labeled icon tile as an image with that name", async () => {
   await expect(readStory(<NamesOnlyALabeledTile />)).resolves.toEqual([
-    "image, Fast setup",
+    "image, Fast delivery",
   ]);
 });

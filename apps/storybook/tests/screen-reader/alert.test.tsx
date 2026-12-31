@@ -42,7 +42,7 @@ it("reads an alert at rest as its words, with no role", async () => {
 
 it("reads a title given a level as a heading", async () => {
   await expect(readStory(<TitleAsHeading />)).resolves.toEqual([
-    "heading, Scheduled maintenance, level 3",
+    "heading, The market closes early today, level 3",
     "Your changes were saved.",
   ]);
 });
@@ -50,7 +50,7 @@ it("reads a title given a level as a heading", async () => {
 it("reads a polite alert as a status", async () => {
   await expect(readStory(<AnnouncedPolitely />)).resolves.toEqual([
     "status",
-    "Profile updated.",
+    "Stall updated.",
     "end of status",
   ]);
 });
@@ -58,7 +58,7 @@ it("reads a polite alert as a status", async () => {
 it("reads an assertive alert as an alert", async () => {
   await expect(readStory(<AnnouncedAssertively />)).resolves.toEqual([
     "alert",
-    "Session expired. Sign in again to continue.",
+    "Your order didn't go through. Try again.",
     "end of alert",
   ]);
 });

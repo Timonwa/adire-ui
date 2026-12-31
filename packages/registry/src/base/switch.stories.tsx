@@ -11,7 +11,7 @@ const meta = {
   title: "Base/Forms/Switch",
   component: Switch,
   args: {
-    label: "New palette alerts",
+    label: "New pattern alerts",
     onChange: fn(),
   },
   argTypes: {
@@ -114,8 +114,8 @@ export const Sizes: Story = {
 /** A line that says what turning it on does. */
 export const WithDescription: Story = {
   args: {
-    label: "Weekly digest",
-    description: "New palettes, every Monday morning.",
+    label: "Weekly pattern list",
+    description: "New patterns, every Monday morning.",
     defaultChecked: true,
   },
 };
@@ -124,8 +124,8 @@ export const WithDescription: Story = {
 export const LabelAtStart: Story = {
   args: {
     labelPlacement: "start",
-    label: "Two-factor authentication",
-    description: "Ask for a code on every sign-in.",
+    label: "Order updates",
+    description: "Get a message when your cloth ships.",
   },
 };
 
@@ -158,7 +158,7 @@ export const WithoutAVisibleLabel: Story = {
  */
 export const Required: Story = {
   args: {
-    label: "Accept the data policy",
+    label: "Accept the stall rules",
     required: true,
     defaultChecked: false,
   },
@@ -182,7 +182,7 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     defaultChecked: true,
-    label: "Locked by the registry owner",
+    label: "Locked by the market owner",
   },
 };
 
@@ -232,8 +232,8 @@ export const NamesReadTheDescription: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("switch", { name: "Weekly digest" }),
-    ).toHaveAccessibleDescription("New palettes, every Monday morning.");
+      canvas.getByRole("switch", { name: "Weekly pattern list" }),
+    ).toHaveAccessibleDescription("New patterns, every Monday morning.");
   },
 };
 
@@ -255,9 +255,9 @@ export const ActionsLabelTurnsItOn: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     /* Real switch semantics — announced as a switch, toggled from the label. */
-    const toggle = canvas.getByRole("switch", { name: "New palette alerts" });
+    const toggle = canvas.getByRole("switch", { name: "New pattern alerts" });
     await expect(toggle).not.toBeChecked();
-    await userEvent.click(canvas.getByText("New palette alerts"));
+    await userEvent.click(canvas.getByText("New pattern alerts"));
     await expect(toggle).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
   },
@@ -269,9 +269,9 @@ export const ActionsLabelAtStartTurnsItOn: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Two-factor authentication"));
+    await userEvent.click(canvas.getByText("Order updates"));
     await expect(
-      canvas.getByRole("switch", { name: "Two-factor authentication" }),
+      canvas.getByRole("switch", { name: "Order updates" }),
     ).toBeChecked();
   },
 };
@@ -413,7 +413,7 @@ export const FormsMarkTheSwitchRequired: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("switch", { name: /Accept the data policy/ }),
+      canvas.getByRole("switch", { name: /Accept the stall rules/ }),
     ).toBeRequired();
   },
 };

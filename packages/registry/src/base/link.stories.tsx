@@ -7,7 +7,7 @@ import { LINK_VARIANTS } from "@/lib/utils/scales";
 const meta = {
   title: "Base/Navigation/Link",
   component: Link,
-  args: { href: "/pricing", children: "Pricing" },
+  args: { href: "/price-list", children: "Price list" },
   argTypes: {
     href: {
       control: "text",
@@ -203,9 +203,9 @@ export const ActionsFollowYourRouter: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
+    const link = canvas.getByRole("link", { name: "Price list" });
     await expect(link).toHaveAttribute("data-router", "true");
-    await expect(link).toHaveAttribute("href", "/pricing");
+    await expect(link).toHaveAttribute("href", "/price-list");
   },
 };
 
@@ -214,9 +214,9 @@ export const ActionsStayInTheSameTab: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
+    const link = canvas.getByRole("link", { name: "Price list" });
     await expect(link.tagName).toBe("A");
-    await expect(link).toHaveAttribute("href", "/pricing");
+    await expect(link).toHaveAttribute("href", "/price-list");
     /* Internal: same tab, no arrow. */
     await expect(link).not.toHaveAttribute("target");
     await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
@@ -270,9 +270,9 @@ export const ActionsUseARouterForOneLink: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
+    const link = canvas.getByRole("link", { name: "Price list" });
     await expect(link).toHaveAttribute("data-router", "true");
-    await expect(link).toHaveAttribute("href", "/pricing");
+    await expect(link).toHaveAttribute("href", "/price-list");
   },
 };
 
@@ -286,7 +286,9 @@ export const KeyboardReachesTheLink: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
-    await expect(canvas.getByRole("link", { name: "Pricing" })).toHaveFocus();
+    await expect(
+      canvas.getByRole("link", { name: "Price list" }),
+    ).toHaveFocus();
   },
 };
 
@@ -386,7 +388,7 @@ export const RightToLeft: Story = {
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
+    const link = canvas.getByRole("link", { name: "Price list" });
     const line = link.parentElement!.getBoundingClientRect();
     const text = document.createRange();
     text.selectNodeContents(link);

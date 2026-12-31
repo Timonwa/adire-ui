@@ -18,48 +18,48 @@ import { PAGINATION_VARIANTS } from "@/ui/composites/pagination-firebase";
 /* The visible range line; the busy layer's live region says the same words after a move. */
 const COUNT_LINE = '[data-slot="card-grid-page-bar-count"]';
 
-interface Palette {
+interface Pattern {
   id: string;
   name: string;
-  author: string;
-  installs: string;
+  dyer: string;
+  orders: string;
   status: "published" | "draft" | "archived";
 }
 
-const PALETTES: Palette[] = [
+const PATTERNS: Pattern[] = [
   {
     id: "1",
     name: "Indigo Wax",
-    author: "Adeola Lawal",
-    installs: "24,000",
+    dyer: "Adeola Lawal",
+    orders: "24,000",
     status: "published",
   },
   {
     id: "2",
     name: "Resist",
-    author: "Gbemi Haruna",
-    installs: "8,500",
+    dyer: "Gbemi Haruna",
+    orders: "8,500",
     status: "draft",
   },
   {
     id: "3",
     name: "Kampala",
-    author: "Kemi Jimoh",
-    installs: "15,200",
+    dyer: "Kemi Jimoh",
+    orders: "15,200",
     status: "published",
   },
   {
     id: "4",
     name: "Starch",
-    author: "Amaka Eze",
-    installs: "3,000",
+    dyer: "Amaka Eze",
+    orders: "3,000",
     status: "archived",
   },
   {
     id: "5",
-    name: "#1046",
-    author: "Musa Jibril",
-    installs: "41,750",
+    name: "Batik",
+    dyer: "Musa Jibril",
+    orders: "41,750",
     status: "published",
   },
 ];
@@ -71,17 +71,17 @@ const STATUS_TONE = {
 } as const;
 
 /* The consumer's card — the grid decides nothing about what is inside it. */
-const PaletteCard = (palette: Palette) => (
+const PatternCard = (pattern: Pattern) => (
   <Card as="article" size="md">
     <CardHeader
       action={
-        <Badge tone={STATUS_TONE[palette.status]}>{palette.status}</Badge>
+        <Badge tone={STATUS_TONE[pattern.status]}>{pattern.status}</Badge>
       }
     >
-      <CardTitle headingLevel={3}>{palette.name}</CardTitle>
-      <CardDescription>{palette.author}</CardDescription>
+      <CardTitle headingLevel={3}>{pattern.name}</CardTitle>
+      <CardDescription>{pattern.dyer}</CardDescription>
     </CardHeader>
-    <p className="font-semibold">{palette.installs}</p>
+    <p className="font-semibold">{pattern.orders}</p>
   </Card>
 );
 
@@ -89,10 +89,10 @@ const meta = {
   title: "Composites/Display/CardGrid (Firebase)",
   component: CardGrid,
   args: {
-    items: PALETTES,
-    itemKey: (palette: Palette) => palette.id,
-    renderItem: PaletteCard,
-    label: "Orders",
+    items: PATTERNS,
+    itemKey: (pattern: Pattern) => pattern.id,
+    renderItem: PatternCard,
+    label: "Patterns",
   },
   argTypes: {
     locale: {
@@ -239,7 +239,7 @@ const meta = {
     },
   },
   parameters: { layout: "padded" },
-} satisfies Meta<typeof CardGrid<Palette>>;
+} satisfies Meta<typeof CardGrid<Pattern>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -257,8 +257,8 @@ export const Gaps: Story = {
           <CardGrid
             {...args}
             gap={gap}
-            label={`Orders at ${gap}`}
-            items={PALETTES.slice(0, 2)}
+            label={`Patterns at ${gap}`}
+            items={PATTERNS.slice(0, 2)}
           />
         </div>
       ))}
@@ -283,12 +283,12 @@ export const WithLoadMore: Story = {
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice(0, count)}
+        items={PATTERNS.slice(0, count)}
         paged={false}
         loadMore={
-          count < PALETTES.length ? (
+          count < PATTERNS.length ? (
             <Button variant="outline" onClick={() => setCount(count + 3)}>
-              Load more palettes
+              Load more patterns
             </Button>
           ) : undefined
         }
@@ -302,18 +302,18 @@ export const WithToolbar: Story = {
   render: function Render(args) {
     const list = useListControls({
       paging: "cursor",
-      search: { label: "Search palettes", mode: "submit" },
+      search: { label: "Search patterns", mode: "submit" },
       pageSize: 4,
     });
-    const matched = PALETTES.filter((palette) =>
-      palette.name.toLowerCase().includes(list.params.search.toLowerCase()),
+    const matched = PATTERNS.filter((pattern) =>
+      pattern.name.toLowerCase().includes(list.params.search.toLowerCase()),
     );
     const start = (list.params.page - 1) * list.params.pageSize;
     return (
       <CardGrid
         {...args}
         list={list}
-        title="Palettes"
+        title="Patterns"
         items={matched.slice(start, start + list.params.pageSize)}
         totalCount={matched.length}
       />
@@ -357,9 +357,9 @@ export const WithYourOwnEmptyState: Story = {
     items: [],
     empty: (
       <Card size="lg">
-        <CardTitle headingLevel={3}>No palettes yet</CardTitle>
+        <CardTitle headingLevel={3}>No patterns yet</CardTitle>
         <CardDescription>
-          Palettes appear here once the first one is published.
+          Patterns appear here once the first one is published.
         </CardDescription>
       </Card>
     ),
@@ -383,7 +383,7 @@ export const NamesTheList: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Orders" });
+    const list = canvas.getByRole("list", { name: "Patterns" });
     await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
     /* Not aria-busy when settled, so nothing is announced as loading. */
     await expect(list).not.toHaveAttribute("aria-busy", "true");
@@ -396,15 +396,15 @@ export const NamesTheEmptyStateInYourOwnWords: Story = {
   args: {
     items: [],
     labels: {
-      emptyTitle: "No palettes yet",
-      emptyDescription: "Palettes appear here once the first cloth is dyed.",
+      emptyTitle: "No patterns yet",
+      emptyDescription: "Patterns appear here once the first cloth is dyed.",
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(canvas.getByText("No patterns yet")).toBeVisible();
     await expect(
-      canvas.getByText("Palettes appear here once the first cloth is dyed."),
+      canvas.getByText("Patterns appear here once the first cloth is dyed."),
     ).toBeVisible();
   },
 };
@@ -415,7 +415,7 @@ export const NamesEachCardInTheList: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     /* A real list with a name, so a screen reader announces "list, 5 items". */
-    const list = canvas.getByRole("list", { name: "Orders" });
+    const list = canvas.getByRole("list", { name: "Patterns" });
     await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
     await expect(
       canvas.getByRole("heading", { level: 3, name: "Indigo Wax" }),
@@ -432,16 +432,16 @@ export const ActionsPageByCursor: Story = {
   render: function Render(args) {
     const pageSize = 2;
     const [page, setPage] = useState(2);
-    const lastPage = Math.ceil(PALETTES.length / pageSize);
+    const lastPage = Math.ceil(PATTERNS.length / pageSize);
     return (
       <CardGrid
         {...args}
-        items={PALETTES.slice((page - 1) * pageSize, page * pageSize)}
+        items={PATTERNS.slice((page - 1) * pageSize, page * pageSize)}
         pageSize={pageSize}
         hasPreviousPage={page > 1}
         hasNextPage={page < lastPage}
         page={page}
-        totalCount={PALETTES.length}
+        totalCount={PATTERNS.length}
         onNavigate={(direction) =>
           setPage(
             direction === "first"
@@ -497,9 +497,9 @@ export const ActionsLoadMoreAddsCards: Story = {
     await expect(canvasElement.querySelector(COUNT_LINE)).toBeNull();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Load more palettes" }),
+      canvas.getByRole("button", { name: "Load more patterns" }),
     );
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(PALETTES.length);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(PATTERNS.length);
   },
 };
 
@@ -509,7 +509,7 @@ export const ActionsPageAndSearchTheList: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Five palettes, four to a page: the last page holds the one left over. */
+    /* Five patterns, four to a page: the last page holds the one left over. */
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await waitFor(() =>
       expect(canvas.getAllByRole("heading", { level: 3 })).toHaveLength(1),
@@ -517,7 +517,7 @@ export const ActionsPageAndSearchTheList: Story = {
     await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
       "5–5 of 5",
     );
-    const search = canvas.getByRole("searchbox", { name: "Search palettes" });
+    const search = canvas.getByRole("searchbox", { name: "Search patterns" });
     await userEvent.type(search, "zzz{Enter}");
     await waitFor(() =>
       expect(
@@ -588,7 +588,7 @@ export const StatesSkeletonMarksTheListBusy: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Orders" });
+    const list = canvas.getByRole("list", { name: "Patterns" });
     await expect(list).toHaveAttribute("aria-busy", "true");
     await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
   },
@@ -605,7 +605,7 @@ export const StatesBusyKeepsTheCards: Story = {
     ).toBeVisible();
     await expect(canvas.getByText("Updating…")).toBeInTheDocument();
     await expect(
-      canvas.getByRole("list", { name: "Orders" }).closest("[inert]"),
+      canvas.getByRole("list", { name: "Patterns" }).closest("[inert]"),
     ).not.toBeNull();
   },
 };
@@ -629,7 +629,7 @@ export const StatesYourOwnEmptyStateLeavesNoList: Story = {
     const canvas = within(canvasElement);
     /* No empty list left behind for a screen reader to announce. */
     await expect(canvas.queryByRole("list")).toBeNull();
-    await expect(canvas.getByText("No palettes yet")).toBeVisible();
+    await expect(canvas.getByText("No patterns yet")).toBeVisible();
   },
 };
 

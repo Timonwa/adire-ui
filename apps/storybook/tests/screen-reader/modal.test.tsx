@@ -34,20 +34,20 @@ it("reads the trigger while the modal is shut", async () => {
 it("reads the modal by its name, then the close button and the region that scrolls", async () => {
   await expect(
     readStory(
-      <Modal open label="Edit palette" onOpenChange={() => {}}>
-        <p>Indigo Wax, twelve swatches.</p>
+      <Modal open label="Edit pattern" onOpenChange={() => {}}>
+        <p>Indigo Wax, twelve yards.</p>
       </Modal>,
     ),
   ).resolves.toEqual([
-    "dialog, Edit palette",
+    "dialog, Edit pattern",
     "button, Close",
-    "region, Edit palette",
+    "region, Edit pattern",
     "paragraph",
-    "Indigo Wax, twelve swatches.",
+    "Indigo Wax, twelve yards.",
     "end of paragraph",
     "paragraph",
-    "end of region, Edit palette",
-    "end of dialog, Edit palette",
+    "end of region, Edit pattern",
+    "end of dialog, Edit pattern",
   ]);
 });
 

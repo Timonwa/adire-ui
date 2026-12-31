@@ -171,15 +171,15 @@ export const OptionsAsData: Story = {
 /** Options under headings, through the browser's own `<optgroup>`. */
 export const WithGroups: Story = {
   args: {
-    label: "Reviewer",
-    placeholder: "Assign to…",
+    label: "Dyer",
+    placeholder: "Choose a dyer…",
     children: (
       <>
-        <optgroup label="Dyers">
+        <optgroup label="Abeokuta">
           <option value="adeola">Adeola</option>
           <option value="gbemi">Gbemi</option>
         </optgroup>
-        <optgroup label="Curators">
+        <optgroup label="Ibadan">
           <option value="amina">Amina</option>
           <option value="kemi">Kemi</option>
         </optgroup>

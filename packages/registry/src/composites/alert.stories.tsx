@@ -105,7 +105,7 @@ function SavesOnPress() {
   const [isSaved, setIsSaved] = useState(false);
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
-      <Button onClick={() => setIsSaved(true)}>Save palette</Button>
+      <Button onClick={() => setIsSaved(true)}>Save pattern</Button>
       {isSaved && (
         <Alert live="polite" tone="success">
           Indigo Wax was saved.
@@ -120,15 +120,15 @@ function ClosesItself() {
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       <Button variant="outline" tone="neutral">
-        Earlier swatch
+        Earlier pattern
       </Button>
       {isOpen && (
         <Alert tone="warning" onOpenChange={setIsOpen}>
-          Two swatches share a name.
+          Two patterns share a name.
         </Alert>
       )}
       <Button variant="outline" tone="neutral">
-        Rename swatches
+        Rename patterns
       </Button>
     </div>
   );
@@ -199,7 +199,8 @@ export const WithTitle: Story = {
   args: {
     title: "Payment failed",
     tone: "danger",
-    children: "The card was declined. Try another card or contact your bank.",
+    children:
+      "Your card was declined, so the cloth isn't reserved. Try another card.",
   },
 };
 
@@ -208,22 +209,26 @@ export const WithTitle: Story = {
  * which has no place in the page's outline.
  */
 export const TitleAsHeading: Story = {
-  args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
+  args: {
+    title: "The market closes early today",
+    headingLevel: 3,
+    tone: "warning",
+  },
 };
 
 /** The way out, next to the problem. Keep to two actions, so the message stays quick to read. */
 export const WithActions: Story = {
   args: {
     tone: "warning",
-    title: "Registry almost full",
-    children: "92% of your palette slots are used.",
+    title: "Your stall is almost full",
+    children: "There's room for two more patterns.",
     actions: (
       <>
         <Button size="sm" tone="warning">
-          Upgrade
+          Get a bigger stall
         </Button>
         <Button size="sm" variant="ghost" tone="warning">
-          Manage palettes
+          Manage patterns
         </Button>
       </>
     ),
@@ -253,18 +258,18 @@ export const WithYourOwnIcon: Story = {
   args: {
     tone: "primary",
     icon: <span className="text-lg leading-none">🎉</span>,
-    children: "You are on the early access list.",
+    children: "You have a place at Saturday's workshop.",
   },
 };
 
 /** `icon={false}` drops the icon, for a short message that's clear without one. */
 export const WithoutIcon: Story = {
-  args: { icon: false, tone: "success", children: "Saved." },
+  args: { icon: false, tone: "success", children: "Pattern saved." },
 };
 
 /** Read by a screen reader when it's next free, for a result such as a saved change. */
 export const AnnouncedPolitely: Story = {
-  args: { live: "polite", tone: "success", children: "Profile updated." },
+  args: { live: "polite", tone: "success", children: "Stall updated." },
 };
 
 /** Read at once, over whatever is being read. Use it rarely, for an error that can't wait. */
@@ -272,7 +277,7 @@ export const AnnouncedAssertively: Story = {
   args: {
     live: "assertive",
     tone: "danger",
-    children: "Session expired. Sign in again to continue.",
+    children: "Your order didn't go through. Try again.",
   },
 };
 
@@ -296,7 +301,10 @@ export const NamesTheTitleAsAHeading: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
+      canvas.getByRole("heading", {
+        level: 3,
+        name: "The market closes early today",
+      }),
     ).toBeVisible();
   },
 };
@@ -311,7 +319,7 @@ export const ActionsDangerScrollsOnlyWithReveal: Story = {
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="danger">
-        The palette could not be saved.
+        The pattern could not be saved.
       </Alert>
       <Alert {...args} tone="danger" reveal>
         The order could not be placed.
@@ -334,10 +342,10 @@ export const ActionsOnlyRevealedAlertsScroll: Story = {
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="info">
-        Nightly backup finished.
+        The night market is open.
       </Alert>
       <Alert {...args} tone="info" reveal>
-        Two swatches were renamed.
+        Two patterns were renamed.
       </Alert>
     </div>
   ),
@@ -381,7 +389,7 @@ export const FocusReachesItThroughARef: Story = {
   args: {
     tone: "danger",
     reveal: true,
-    children: "The palette could not be saved.",
+    children: "The pattern could not be saved.",
   },
   render: (args) => <Alert {...args} ref={alertRef} />,
   beforeEach: stubScrollIntoView,
@@ -402,10 +410,10 @@ export const FocusMovesOnWhenItCloses: Story = {
     const canvas = within(canvasElement);
     canvas.getByRole("button", { name: "Close" }).focus();
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.queryByText("Two swatches share a name.")).toBeNull();
+    await expect(canvas.queryByText("Two patterns share a name.")).toBeNull();
     await waitFor(() =>
       expect(
-        canvas.getByRole("button", { name: "Rename swatches" }),
+        canvas.getByRole("button", { name: "Rename patterns" }),
       ).toHaveFocus(),
     );
   },
@@ -431,7 +439,7 @@ export const AnnouncementsWordsArriveAfterTheRegion: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Save palette" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save pattern" }));
     const status = await canvas.findByRole("status");
     await waitFor(() =>
       expect(status).toHaveTextContent("Indigo Wax was saved."),
@@ -449,7 +457,7 @@ export const AnnouncementsRevealedDangerInterrupts: Story = {
   render: (args) => (
     <div className="flex flex-col gap-3">
       <Alert {...args} tone="danger">
-        The palette could not be saved.
+        The pattern could not be saved.
       </Alert>
       <Alert {...args} tone="danger" reveal>
         The order could not be placed.
@@ -472,7 +480,7 @@ export const AnnouncementsPoliteIsAStatus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Profile updated.",
+      "Stall updated.",
     );
   },
 };

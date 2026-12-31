@@ -38,7 +38,7 @@ it("reads the label, then the wrapped control named by it", async () => {
 it("reads the description and the error with the control, and marks it invalid", async () => {
   const phrases = await readStory(<WithDescriptionAndError />);
   await expect(phrases[1]).toBe(
-    "combobox, Rows per page, Applies to every list of palettes. Choose a page size., has popup listbox, not expanded, 1 control, invalid",
+    "combobox, Rows per page, Applies to every list of patterns. Choose a page size., has popup listbox, not expanded, 1 control, invalid",
   );
   /* The error is part of the description, never a live alert of its own (#142). */
   await expect(phrases).not.toContain("alert");

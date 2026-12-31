@@ -84,7 +84,7 @@
       "name": "Default",
       "kind": "example",
       "description": "A plain rule between two blocks of content.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Pay in cash at the market.</p>\n  <Separator />\n  <p>Or pay by card before you collect.</p>\n</div>"
     },
     {
       "name": "Variants",
@@ -108,7 +108,7 @@
       "name": "WithLabel",
       "kind": "example",
       "description": "Words in the line, such as the \"OR\" between two ways of signing in. Screen readers read them.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator label=\"OR\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Pay in cash at the market.</p>\n  <Separator label=\"OR\" />\n  <p>Or pay by card before you collect.</p>\n</div>"
     },
     {
       "name": "LabelPlacements",
@@ -126,13 +126,13 @@
       "name": "AnnouncedAsSeparator",
       "kind": "example",
       "description": "A rule that marks real structure: `semantic` exposes the separator role.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator semantic />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Pay in cash at the market.</p>\n  <Separator semantic />\n  <p>Or pay by card before you collect.</p>\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the line, here with a line that fades at both ends.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Sign in with your email and password.</p>\n  <Separator className=\"h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent\" />\n  <p>Or continue with a provider.</p>\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Pay in cash at the market.</p>\n  <Separator className=\"h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent\" />\n  <p>Or pay by card before you collect.</p>\n</div>"
     },
     {
       "name": "NamesNothingWhenDecorative",

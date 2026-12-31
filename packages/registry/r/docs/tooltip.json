@@ -189,7 +189,7 @@
       "name": "AsTheControlsName",
       "kind": "example",
       "description": "`asLabel` makes the tip the control's name, for a button with only an icon.",
-      "code": "<Tooltip content=\"Archive palette\" asLabel>\n  <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n      <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n      <path d=\"M10 12h4\" />\n    </svg>\n  </IconButton>\n</Tooltip>"
+      "code": "<Tooltip content=\"Archive pattern\" asLabel>\n  <IconButton label=\"Archive pattern\" variant=\"ghost\" tone=\"neutral\">\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n      <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n      <path d=\"M10 12h4\" />\n    </svg>\n  </IconButton>\n</Tooltip>"
     },
     {
       "name": "FillingAFlexRow",

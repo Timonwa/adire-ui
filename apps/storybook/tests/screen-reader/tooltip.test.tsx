@@ -36,12 +36,12 @@ it("reads the tip as the control's description while it is shut", async () => {
 it("reads the tip as the name of a control that has no other", async () => {
   await expect(readStory(<NamesReadTheTipWhileItIsShut />)).resolves.toEqual([
     "button, Pending, Orders you have not shipped yet",
-    "button, Archive palette",
+    "button, Archive pattern",
   ]);
 });
 
 it("reads an asLabel tip once, as the name", async () => {
   await expect(readStory(<AsTheControlsName />)).resolves.toEqual([
-    "button, Archive palette",
+    "button, Archive pattern",
   ]);
 });

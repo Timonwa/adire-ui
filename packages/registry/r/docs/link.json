@@ -101,13 +101,13 @@
       "name": "Default",
       "kind": "example",
       "description": "A plain `<a>` until LinkProvider sets your router's link.",
-      "code": "<Link href=\"/pricing\">Pricing</Link>"
+      "code": "<Link href=\"/price-list\">Price list</Link>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each look in a sentence. `plain`, the default, takes the look of the text around it; `underline` adds your theme's link color and an underline, so it isn't told apart by color alone.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {LINK_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <p>\n        Market days are on the{\" \"}\n        <Link href=\"/pricing\" variant={variant}>\n          events page\n        </Link>\n        .\n      </p>\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {LINK_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <p>\n        Market days are on the{\" \"}\n        <Link href=\"/price-list\" variant={variant}>\n          events page\n        </Link>\n        .\n      </p>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "External",
@@ -143,7 +143,7 @@
       "name": "WithRouterComponent",
       "kind": "example",
       "description": "`as` renders one link through your router, in place of the one LinkProvider sets.",
-      "code": "<Link href=\"/pricing\" as={FakeRouterLink}>\n  Pricing\n</Link>"
+      "code": "<Link href=\"/price-list\" as={FakeRouterLink}>\n  Price list\n</Link>"
     },
     {
       "name": "CurrentPage",
@@ -155,13 +155,13 @@
       "name": "Disabled",
       "kind": "example",
       "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
-      "code": "<Link href=\"/pricing\" disabled variant=\"underline\">\n  Night market\n</Link>"
+      "code": "<Link href=\"/price-list\" disabled variant=\"underline\">\n  Night market\n</Link>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the link, here with a thick underline.",
-      "code": "<Link\n  href=\"/pricing\"\n  className=\"font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8\"\n>\n  Pricing\n</Link>"
+      "code": "<Link\n  href=\"/price-list\"\n  className=\"font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8\"\n>\n  Price list\n</Link>"
     },
     {
       "name": "NamesTheNewTabInYourOwnWords",

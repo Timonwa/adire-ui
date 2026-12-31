@@ -138,7 +138,7 @@ export const HiddenLegend: Story = {
 
 /** A hint for the whole group, above its fields. */
 export const WithDescription: Story = {
-  args: { description: "Where the palette gets published." },
+  args: { description: "Where the cloth gets delivered." },
 };
 
 /** Around a radio group, where the legend is the question the options answer. */
@@ -195,7 +195,7 @@ export const NamesKeepYourOwnDescription: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     "aria-describedby": "delivery-note",
-    description: "Where the palette gets published.",
+    description: "Where the cloth gets delivered.",
     error: "Enter a street and a city.",
   },
   render: (args) => (
@@ -211,7 +211,7 @@ export const NamesKeepYourOwnDescription: Story = {
     await expect(
       canvas.getByRole("group", { name: "Delivery address" }),
     ).toHaveAccessibleDescription(
-      "Bolts ship from the Abeokuta market. Where the palette gets published. Enter a street and a city.",
+      "Bolts ship from the Abeokuta market. Where the cloth gets delivered. Enter a street and a city.",
     );
   },
 };

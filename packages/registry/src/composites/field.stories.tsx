@@ -91,7 +91,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const PALETTES = [
+const DYES = [
   { value: "indigo", label: "Indigo" },
   { value: "kola", label: "Kola brown" },
 ];
@@ -99,13 +99,13 @@ const PALETTES = [
 /* A plain <form>, no form library: it reads FormData, sets errors, and focuses the
    first invalid field through its ref — the same contract every form library uses. */
 function ValidatedForm() {
-  const [errors, setErrors] = useState<{ name?: string; palette?: string }>({});
-  const [palette, setPalette] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; dye?: string }>({});
+  const [dye, setDye] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
-  const paletteRef = useRef<HTMLButtonElement>(null);
+  const dyeRef = useRef<HTMLButtonElement>(null);
   return (
     <form
-      aria-label="Publish a palette"
+      aria-label="Publish a pattern"
       noValidate
       className="flex w-80 flex-col gap-4"
       onSubmit={(event) => {
@@ -114,33 +114,33 @@ function ValidatedForm() {
         const next = {
           name: String(data.get("name") ?? "").trim()
             ? undefined
-            : "Give the palette a name.",
-          palette: data.get("palette") ? undefined : "Choose a base palette.",
+            : "Give the pattern a name.",
+          dye: data.get("dye") ? undefined : "Choose a base dye.",
         };
         setErrors(next);
         if (next.name) nameRef.current?.focus();
-        else if (next.palette) paletteRef.current?.focus();
+        else if (next.dye) dyeRef.current?.focus();
       }}
     >
       <Input
         ref={nameRef}
         name="name"
-        label="Palette name"
+        label="Pattern name"
         error={errors.name}
         onChange={() =>
           setErrors((current) => ({ ...current, name: undefined }))
         }
       />
-      <Field label="Base palette" error={errors.palette}>
+      <Field label="Base dye" error={errors.dye}>
         <Select
-          ref={paletteRef}
-          name="palette"
-          aria-label="Base palette"
-          options={PALETTES}
-          value={palette}
+          ref={dyeRef}
+          name="dye"
+          aria-label="Base dye"
+          options={DYES}
+          value={dye}
           onValueChange={(next) => {
-            setPalette(next);
-            setErrors((current) => ({ ...current, palette: undefined }));
+            setDye(next);
+            setErrors((current) => ({ ...current, dye: undefined }));
           }}
         />
       </Field>
@@ -169,13 +169,13 @@ export const Sizes: Story = {
 export const Horizontal: Story = {
   args: {
     orientation: "horizontal",
-    description: "Applies to every list of palettes.",
+    description: "Applies to every list of patterns.",
   },
 };
 
 /** A hint under the control, read after the label. */
 export const WithDescription: Story = {
-  args: { description: "Applies to every list of palettes." },
+  args: { description: "Applies to every list of patterns." },
 };
 
 /** Marks a field that isn't required, beside the label and outside its name. */
@@ -199,7 +199,7 @@ export const WithError: Story = {
 /** Both lines at once: the error says what went wrong, and the hint still says the rule. */
 export const WithDescriptionAndError: Story = {
   args: {
-    description: "Applies to every list of palettes.",
+    description: "Applies to every list of patterns.",
     error: "Choose a page size.",
   },
 };
@@ -280,7 +280,7 @@ export const NamesReadTheHintAndTheError: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText(/Applies to every list of palettes/),
+      canvas.getByText(/Applies to every list of patterns/),
     ).toBeVisible();
     /* Described, not live: the app moves focus to the field on submit (#142). */
     await expect(canvas.queryByRole("alert")).toBeNull();
@@ -333,18 +333,18 @@ export const FormsShowEachErrorAndFocusTheFirst: Story = {
   render: () => <ValidatedForm />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const name = canvas.getByRole("textbox", { name: "Palette name" });
+    const name = canvas.getByRole("textbox", { name: "Pattern name" });
 
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
     await expect(name).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByText("Choose a base palette.")).toBeVisible();
+    await expect(canvas.getByText("Choose a base dye.")).toBeVisible();
     await expect(name).toHaveFocus();
 
     await userEvent.type(name, "Adire blue");
     await expect(name).not.toHaveAttribute("aria-invalid");
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
     await expect(
-      canvas.getByRole("combobox", { name: "Base palette" }),
+      canvas.getByRole("combobox", { name: "Base dye" }),
     ).toHaveFocus();
   },
 };

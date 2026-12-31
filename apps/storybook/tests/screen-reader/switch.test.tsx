@@ -15,14 +15,14 @@ afterEach(async () => {
 it("reads the role, the name and the state", async () => {
   await virtual.start({ container: await render(<Default />) });
   await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "switch, New palette alerts, not checked",
+    "switch, New pattern alerts, not checked",
   );
 });
 
 it("reads the description after the name", async () => {
   await virtual.start({ container: await render(<WithDescription />) });
   await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "switch, Weekly digest, New palettes, every Monday morning., checked",
+    "switch, Weekly pattern list, New patterns, every Monday morning., checked",
   );
 });
 
@@ -34,7 +34,7 @@ it("reads an aria-label as the name when there's no visible label", async () => 
 it("reads a read-only switch as read only", async () => {
   await virtual.start({ container: await render(<ReadOnly />) });
   await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "switch, New palette alerts, checked, read only",
+    "switch, New pattern alerts, checked, read only",
   );
 });
 

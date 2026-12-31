@@ -227,7 +227,7 @@
       "name": "WithYourOwnMarkup",
       "kind": "example",
       "description": "Panels put together by hand, for one that holds more than text.",
-      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <List size=\"sm\">\n          <ListItem>Card</ListItem>\n          <ListItem>Bank transfer</ListItem>\n          <ListItem>Apple Pay</ListItem>\n        </List>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Invoices\">\n        Every component ships with its own story.\n      </AccordionItem>\n    </div>\n  );\n}"
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <List size=\"sm\">\n          <ListItem>Card</ListItem>\n          <ListItem>Bank transfer</ListItem>\n          <ListItem>Cash at the market</ListItem>\n        </List>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Delivery\">\n        Cloth ships from Abeokuta within three days.\n      </AccordionItem>\n    </div>\n  );\n}"
     },
     {
       "name": "WithYourOwnIcon",

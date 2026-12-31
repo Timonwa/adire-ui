@@ -228,7 +228,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the palette starts at the right: the first swatch is rightmost, and the left arrow moves on to the next swatch."
+      "description": "In right to left the pattern starts at the right: the first swatch is rightmost, and the left arrow moves on to the next swatch."
     }
   ]
 }

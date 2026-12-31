@@ -263,79 +263,79 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { CardGrid } from \"@/ui/composites/card-grid\";\nimport {\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { useListControls } from \"@/ui/composites/list-controls\";\nimport { Skeleton } from \"@/ui/base/skeleton\";\nimport { GAPS } from \"@/lib/utils/scales\";\n\ninterface Palette {\n  id: string;\n  name: string;\n  author: string;\n  installs: string;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PALETTES: Palette[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    author: \"Adeola Lawal\",\n    installs: \"24,000\",\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    author: \"Gbemi Haruna\",\n    installs: \"8,500\",\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    author: \"Kemi Jimoh\",\n    installs: \"15,200\",\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    author: \"Amaka Eze\",\n    installs: \"3,000\",\n    status: \"archived\",\n  },\n  {\n    id: \"5\",\n    name: \"#1046\",\n    author: \"Musa Jibril\",\n    installs: \"41,750\",\n    status: \"published\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst PaletteCard = (palette: Palette) => (\n  <Card as=\"article\" size=\"md\">\n    <CardHeader\n      action={\n        <Badge tone={STATUS_TONE[palette.status]}>{palette.status}</Badge>\n      }\n    >\n      <CardTitle headingLevel={3}>{palette.name}</CardTitle>\n      <CardDescription>{palette.author}</CardDescription>\n    </CardHeader>\n    <p className=\"font-semibold\">{palette.installs}</p>\n  </Card>\n);",
+  "setup": "import { useState } from \"react\";\nimport { CardGrid } from \"@/ui/composites/card-grid\";\nimport {\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { useListControls } from \"@/ui/composites/list-controls\";\nimport { Skeleton } from \"@/ui/base/skeleton\";\nimport { GAPS } from \"@/lib/utils/scales\";\n\ninterface Pattern {\n  id: string;\n  name: string;\n  dyer: string;\n  orders: string;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PATTERNS: Pattern[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    dyer: \"Adeola Lawal\",\n    orders: \"24,000\",\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    dyer: \"Gbemi Haruna\",\n    orders: \"8,500\",\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    dyer: \"Kemi Jimoh\",\n    orders: \"15,200\",\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    dyer: \"Amaka Eze\",\n    orders: \"3,000\",\n    status: \"archived\",\n  },\n  {\n    id: \"5\",\n    name: \"Batik\",\n    dyer: \"Musa Jibril\",\n    orders: \"41,750\",\n    status: \"published\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst PatternCard = (pattern: Pattern) => (\n  <Card as=\"article\" size=\"md\">\n    <CardHeader\n      action={\n        <Badge tone={STATUS_TONE[pattern.status]}>{pattern.status}</Badge>\n      }\n    >\n      <CardTitle headingLevel={3}>{pattern.name}</CardTitle>\n      <CardDescription>{pattern.dyer}</CardDescription>\n    </CardHeader>\n    <p className=\"font-semibold\">{pattern.orders}</p>\n  </Card>\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Your own cards in a grid that fits as many to a row as there's room for.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n/>"
     },
     {
       "name": "Gaps",
       "kind": "example",
       "description": "The space between cards.",
-      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <CardGrid\n        itemKey={(palette: Palette) => palette.id}\n        renderItem={PaletteCard}\n        gap={gap}\n        label={`Orders at ${gap}`}\n        items={PALETTES.slice(0, 2)}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <CardGrid\n        itemKey={(pattern: Pattern) => pattern.id}\n        renderItem={PatternCard}\n        gap={gap}\n        label={`Patterns at ${gap}`}\n        items={PATTERNS.slice(0, 2)}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithPagination",
       "kind": "example",
       "description": "`defaultPageSize` splits the items into pages, with the controls under the grid.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  defaultPageSize={2}\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  defaultPageSize={2}\n/>"
     },
     {
       "name": "WithoutPaging",
       "kind": "example",
       "description": "`paged={false}` shows every item, with no page controls.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  paged={false}\n  defaultPageSize={2}\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  paged={false}\n  defaultPageSize={2}\n/>"
     },
     {
       "name": "WithLoadMore",
       "kind": "example",
       "description": "`loadMore` puts your own button under a grid that isn't paged.",
-      "code": "function Example() {\n  const [count, setCount] = useState(3);\n  return (\n    <CardGrid\n      itemKey={(palette: Palette) => palette.id}\n      renderItem={PaletteCard}\n      label=\"Orders\"\n      items={PALETTES.slice(0, count)}\n      paged={false}\n      loadMore={\n        count < PALETTES.length ? (\n          <Button variant=\"outline\" onClick={() => setCount(count + 3)}>\n            Load more palettes\n          </Button>\n        ) : undefined\n      }\n    />\n  );\n}"
+      "code": "function Example() {\n  const [count, setCount] = useState(3);\n  return (\n    <CardGrid\n      itemKey={(pattern: Pattern) => pattern.id}\n      renderItem={PatternCard}\n      label=\"Patterns\"\n      items={PATTERNS.slice(0, count)}\n      paged={false}\n      loadMore={\n        count < PATTERNS.length ? (\n          <Button variant=\"outline\" onClick={() => setCount(count + 3)}>\n            Load more patterns\n          </Button>\n        ) : undefined\n      }\n    />\n  );\n}"
     },
     {
       "name": "WithToolbar",
       "kind": "example",
       "description": "`list` adds the search box and filters above the grid, and a way back when nothing matches.",
-      "code": "function Example() {\n  const list = useListControls({\n    search: { label: \"Search palettes\", mode: \"submit\" },\n    pageSize: 4,\n  });\n  const matched = PALETTES.filter((palette) =>\n    palette.name.toLowerCase().includes(list.params.search.toLowerCase()),\n  );\n  const start = (list.params.page - 1) * list.params.pageSize;\n  return (\n    <CardGrid\n      itemKey={(palette: Palette) => palette.id}\n      renderItem={PaletteCard}\n      label=\"Orders\"\n      list={list}\n      title=\"Palettes\"\n      items={matched.slice(start, start + list.params.pageSize)}\n      totalCount={matched.length}\n    />\n  );\n}"
+      "code": "function Example() {\n  const list = useListControls({\n    search: { label: \"Search patterns\", mode: \"submit\" },\n    pageSize: 4,\n  });\n  const matched = PATTERNS.filter((pattern) =>\n    pattern.name.toLowerCase().includes(list.params.search.toLowerCase()),\n  );\n  const start = (list.params.page - 1) * list.params.pageSize;\n  return (\n    <CardGrid\n      itemKey={(pattern: Pattern) => pattern.id}\n      renderItem={PatternCard}\n      label=\"Patterns\"\n      list={list}\n      title=\"Patterns\"\n      items={matched.slice(start, start + list.params.pageSize)}\n      totalCount={matched.length}\n    />\n  );\n}"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "The first load: a spinner and a line of text.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  loading\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  loading\n/>"
     },
     {
       "name": "WithYourOwnSkeleton",
       "kind": "example",
       "description": "`renderSkeleton` draws placeholders in the shape of your own card.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  loading\n  loadingCount={3}\n  renderSkeleton={() => (\n    <Card size=\"md\">\n      <Skeleton className=\"h-5 w-24\" />\n      <Skeleton className=\"h-4 w-40\" />\n      <Skeleton className=\"h-5 w-20\" />\n    </Card>\n  )}\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  loading\n  loadingCount={3}\n  renderSkeleton={() => (\n    <Card size=\"md\">\n      <Skeleton className=\"h-5 w-24\" />\n      <Skeleton className=\"h-4 w-40\" />\n      <Skeleton className=\"h-5 w-20\" />\n    </Card>\n  )}\n/>"
     },
     {
       "name": "Busy",
       "kind": "example",
       "description": "New items on their way: the cards stay in place, dimmed, until they arrive.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  busy\n  defaultPageSize={3}\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  busy\n  defaultPageSize={3}\n/>"
     },
     {
       "name": "Empty",
       "kind": "example",
       "description": "Nothing to show.",
-      "code": "<CardGrid\n  items={[]}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n/>"
+      "code": "<CardGrid\n  items={[]}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n/>"
     },
     {
       "name": "WithYourOwnEmptyState",
       "kind": "example",
       "description": "`empty` takes the place of the line that says there's nothing.",
-      "code": "<CardGrid\n  items={[]}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  empty={\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>No palettes yet</CardTitle>\n      <CardDescription>\n        Palettes appear here once the first one is published.\n      </CardDescription>\n    </Card>\n  }\n/>"
+      "code": "<CardGrid\n  items={[]}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  empty={\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>No patterns yet</CardTitle>\n      <CardDescription>\n        Patterns appear here once the first one is published.\n      </CardDescription>\n    </Card>\n  }\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the grid, here as one gradient panel that holds the cards. The cards keep their own look.",
-      "code": "<CardGrid\n  items={PALETTES}\n  itemKey={(palette: Palette) => palette.id}\n  renderItem={PaletteCard}\n  label=\"Orders\"\n  className=\"rounded-3xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  className=\"rounded-3xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
       "name": "NamesTheList",

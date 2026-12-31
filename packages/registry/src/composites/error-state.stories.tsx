@@ -228,7 +228,7 @@ export const WithRetryAndOtherActions: Story = {
 export const WithDetails: Story = {
   args: {
     details:
-      "TypeError: Cannot read properties of undefined (reading 'total')\n  at ItemList (items.tsx:42:19)",
+      "TypeError: Cannot read properties of undefined (reading 'price')\n  at ClothList (cloths.tsx:42:19)",
     onRetry: fn(),
   },
 };
@@ -238,8 +238,8 @@ export const WithDetailsAsNodes: Story = {
   args: {
     details: (
       <List size="xs">
-        <ListItem>Request 8f21c0</ListItem>
-        <ListItem>Region eu-west-1</ListItem>
+        <ListItem>Order 1042</ListItem>
+        <ListItem>Abeokuta market</ListItem>
       </List>
     ),
   },
@@ -460,7 +460,7 @@ export const LayoutNoCopyWithoutText: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText("Error details"));
-    await expect(canvas.getByText("Request 8f21c0")).toBeVisible();
+    await expect(canvas.getByText("Order 1042")).toBeVisible();
     await expect(
       canvas.queryByRole("button", { name: "Copy" }),
     ).not.toBeInTheDocument();

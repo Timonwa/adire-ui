@@ -63,8 +63,8 @@ it("reads a prefix or suffix with the field, and leaves an icon silent", async (
     "textbox, Email",
     "Price",
     "spinbutton, Price, $",
-    "Domain",
-    "textbox, Domain, .com, placeholder acme",
+    "Length",
+    "textbox, Length, yards, placeholder 4",
   ]);
 });
 
@@ -87,6 +87,6 @@ it("reads an aria-label as the name of a bare field", async () => {
 
 it("reads the count with the field", async () => {
   await expect(readStory(<WithCount />)).resolves.toContain(
-    "textbox, Palette name, 0/20",
+    "textbox, Pattern name, 0/20",
   );
 });

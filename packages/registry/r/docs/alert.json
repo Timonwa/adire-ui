@@ -172,19 +172,19 @@
       "name": "WithTitle",
       "kind": "example",
       "description": "A title that says what happened, and words that say what to do about it.",
-      "code": "<Alert title=\"Payment failed\" tone=\"danger\">\n  The card was declined. Try another card or contact your bank.\n</Alert>"
+      "code": "<Alert title=\"Payment failed\" tone=\"danger\">\n  Your card was declined, so the cloth isn't reserved. Try another card.\n</Alert>"
     },
     {
       "name": "TitleAsHeading",
       "kind": "example",
       "description": "`headingLevel` makes the title a real heading. Leave it out for an ordinary alert, which has no place in the page's outline.",
-      "code": "<Alert title=\"Scheduled maintenance\" headingLevel={3} tone=\"warning\">\n  Your changes were saved.\n</Alert>"
+      "code": "<Alert title=\"The market closes early today\" headingLevel={3} tone=\"warning\">\n  Your changes were saved.\n</Alert>"
     },
     {
       "name": "WithActions",
       "kind": "example",
       "description": "The way out, next to the problem. Keep to two actions, so the message stays quick to read.",
-      "code": "<Alert\n  tone=\"warning\"\n  title=\"Registry almost full\"\n  actions={\n    <>\n      <Button size=\"sm\" tone=\"warning\">\n        Upgrade\n      </Button>\n      <Button size=\"sm\" variant=\"ghost\" tone=\"warning\">\n        Manage palettes\n      </Button>\n    </>\n  }\n>\n  92% of your palette slots are used.\n</Alert>"
+      "code": "<Alert\n  tone=\"warning\"\n  title=\"Your stall is almost full\"\n  actions={\n    <>\n      <Button size=\"sm\" tone=\"warning\">\n        Get a bigger stall\n      </Button>\n      <Button size=\"sm\" variant=\"ghost\" tone=\"warning\">\n        Manage patterns\n      </Button>\n    </>\n  }\n>\n  There's room for two more patterns.\n</Alert>"
     },
     {
       "name": "ActionsTakeTheTone",
@@ -196,25 +196,25 @@
       "name": "WithYourOwnIcon",
       "kind": "example",
       "description": "Anything can take the icon's place.",
-      "code": "<Alert tone=\"primary\" icon={<span className=\"text-lg leading-none\">🎉</span>}>\n  You are on the early access list.\n</Alert>"
+      "code": "<Alert tone=\"primary\" icon={<span className=\"text-lg leading-none\">🎉</span>}>\n  You have a place at Saturday's workshop.\n</Alert>"
     },
     {
       "name": "WithoutIcon",
       "kind": "example",
       "description": "`icon={false}` drops the icon, for a short message that's clear without one.",
-      "code": "<Alert icon={false} tone=\"success\">\n  Saved.\n</Alert>"
+      "code": "<Alert icon={false} tone=\"success\">\n  Pattern saved.\n</Alert>"
     },
     {
       "name": "AnnouncedPolitely",
       "kind": "example",
       "description": "Read by a screen reader when it's next free, for a result such as a saved change.",
-      "code": "<Alert live=\"polite\" tone=\"success\">\n  Profile updated.\n</Alert>"
+      "code": "<Alert live=\"polite\" tone=\"success\">\n  Stall updated.\n</Alert>"
     },
     {
       "name": "AnnouncedAssertively",
       "kind": "example",
       "description": "Read at once, over whatever is being read. Use it rarely, for an error that can't wait.",
-      "code": "<Alert live=\"assertive\" tone=\"danger\">\n  Session expired. Sign in again to continue.\n</Alert>"
+      "code": "<Alert live=\"assertive\" tone=\"danger\">\n  Your order didn't go through. Try again.\n</Alert>"
     },
     {
       "name": "Dismissible",

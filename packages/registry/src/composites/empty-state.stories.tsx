@@ -85,11 +85,11 @@ function SearchesOnPress() {
   const [isSearched, setIsSearched] = useState(false);
   return (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      <Button onClick={() => setIsSearched(true)}>Search swatches</Button>
+      <Button onClick={() => setIsSearched(true)}>Search patterns</Button>
       {isSearched && (
         <EmptyState
           live="polite"
-          title="No swatches match"
+          title="No patterns match"
           description="Try a shorter search."
           actions={<Button variant="outline">Clear search</Button>}
         />
@@ -180,9 +180,9 @@ export const WithActions: Story = {
   args: {
     actions: (
       <>
-        <Button>Add item</Button>
+        <Button>Add a cloth</Button>
         <Button variant="ghost" tone="neutral">
-          Import
+          See the prices
         </Button>
       </>
     ),
@@ -252,10 +252,10 @@ export const AnnouncementsWordsArriveAfterTheRegion: Story = {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Search swatches" }),
+      canvas.getByRole("button", { name: "Search patterns" }),
     );
     const status = await canvas.findByRole("status");
-    await waitFor(() => expect(status).toHaveTextContent("No swatches match"));
+    await waitFor(() => expect(status).toHaveTextContent("No patterns match"));
     await expect(changedInside(status)).toBe(true);
     await expect(within(status).queryByRole("button")).toBeNull();
   },
@@ -280,7 +280,7 @@ export const LayoutShowsItsActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("button", { name: "Add item" }),
+      canvas.getByRole("button", { name: "Add a cloth" }),
     ).toBeVisible();
   },
 };
@@ -292,9 +292,9 @@ export const RightToLeft: Story = {
   args: {
     actions: (
       <>
-        <Button>Add swatch</Button>
+        <Button>Add a pattern</Button>
         <Button variant="ghost" tone="neutral">
-          Import
+          See the prices
         </Button>
       </>
     ),
@@ -302,8 +302,8 @@ export const RightToLeft: Story = {
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
-    const first = canvas.getByRole("button", { name: "Add swatch" });
-    const second = canvas.getByRole("button", { name: "Import" });
+    const first = canvas.getByRole("button", { name: "Add a pattern" });
+    const second = canvas.getByRole("button", { name: "See the prices" });
     await expect(first.getBoundingClientRect().left).toBeGreaterThan(
       second.getBoundingClientRect().right,
     );

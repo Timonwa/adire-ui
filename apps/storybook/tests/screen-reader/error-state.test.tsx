@@ -69,7 +69,7 @@ it("reads the closed details and the copy status after the words", async () => {
     "group",
     "Error details",
     "region, Error details",
-    "TypeError: Cannot read properties of undefined (reading 'total') at ItemList (items.tsx:42:19)",
+    "TypeError: Cannot read properties of undefined (reading 'price') at ClothList (cloths.tsx:42:19)",
     "end of region, Error details",
     "button, Copy",
     "status",

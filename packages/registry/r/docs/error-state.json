@@ -182,13 +182,13 @@
       "name": "WithDetails",
       "kind": "example",
       "description": "The technical details, closed at first, with a button to copy them for a bug report.",
-      "code": "<ErrorState\n  details={\n    \"TypeError: Cannot read properties of undefined (reading 'total')\\n  at ItemList (items.tsx:42:19)\"\n  }\n  onRetry={() => {}}\n/>"
+      "code": "<ErrorState\n  details={\n    \"TypeError: Cannot read properties of undefined (reading 'price')\\n  at ClothList (cloths.tsx:42:19)\"\n  }\n  onRetry={() => {}}\n/>"
     },
     {
       "name": "WithDetailsAsNodes",
       "kind": "example",
       "description": "Details that aren't plain text have nothing to copy, so there's no Copy button.",
-      "code": "<ErrorState\n  details={\n    <List size=\"xs\">\n      <ListItem>Request 8f21c0</ListItem>\n      <ListItem>Region eu-west-1</ListItem>\n    </List>\n  }\n/>"
+      "code": "<ErrorState\n  details={\n    <List size=\"xs\">\n      <ListItem>Order 1042</ListItem>\n      <ListItem>Abeokuta market</ListItem>\n    </List>\n  }\n/>"
     },
     {
       "name": "WithYourOwnContent",

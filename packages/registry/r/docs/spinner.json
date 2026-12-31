@@ -161,7 +161,7 @@
       "name": "LabelPlacements",
       "kind": "example",
       "description": "Your own words, under the spinner or after it on one line.",
-      "code": "<div style={{ display: \"flex\", gap: \"3rem\", alignItems: \"center\" }}>\n  {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (\n    <div\n      key={labelPlacement}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{labelPlacement}</p>\n      <Spinner\n        label=\"Loading swatches…\"\n        showLabel\n        labelPlacement={labelPlacement}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"3rem\", alignItems: \"center\" }}>\n  {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (\n    <div\n      key={labelPlacement}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{labelPlacement}</p>\n      <Spinner\n        label=\"Loading patterns…\"\n        showLabel\n        labelPlacement={labelPlacement}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "WithHiddenLabel",

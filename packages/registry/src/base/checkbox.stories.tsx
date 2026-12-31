@@ -8,7 +8,7 @@ const meta = {
   title: "Base/Forms/Checkbox",
   component: Checkbox,
   args: {
-    label: "Email me when a palette is published",
+    label: "Email me when a pattern is published",
     onChange: fn(),
   },
   argTypes: {
@@ -113,7 +113,7 @@ export const Sizes: Story = {
 export const WithDescription: Story = {
   args: {
     label: "Notify me about new workshops",
-    description: "We only send one digest per week, and no marketing.",
+    description: "One message a week, with the dates and places.",
   },
 };
 
@@ -160,7 +160,7 @@ export const ReadOnly: Story = {
 /** Locked by something outside this form, with its current value still readable. */
 export const Disabled: Story = {
   args: {
-    label: "Locked by the registry owner",
+    label: "Locked by the market owner",
     disabled: true,
     defaultChecked: true,
   },
@@ -216,7 +216,7 @@ export const NamesTheDescription: Story = {
     });
     /* The helper line is announced with the control, not just visually near it. */
     await expect(box).toHaveAccessibleDescription(
-      "We only send one digest per week, and no marketing.",
+      "One message a week, with the dates and places.",
     );
   },
 };
@@ -240,10 +240,10 @@ export const ActionsLabelTicksTheBox: Story = {
     const canvas = within(canvasElement);
     /* Clicking the LABEL toggles the box, which proves the pairing is real. */
     const box = canvas.getByRole("checkbox", {
-      name: "Email me when a palette is published",
+      name: "Email me when a pattern is published",
     });
     await userEvent.click(
-      canvas.getByText("Email me when a palette is published"),
+      canvas.getByText("Email me when a pattern is published"),
     );
     await expect(box).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
@@ -441,7 +441,7 @@ export const RightToLeft: Story = {
     const canvas = within(canvasElement);
     const box = canvas.getByRole("checkbox").getBoundingClientRect();
     const label = canvas
-      .getByText("Email me when a palette is published")
+      .getByText("Email me when a pattern is published")
       .getBoundingClientRect();
     const description = canvas
       .getByText("One message a week, never more.")

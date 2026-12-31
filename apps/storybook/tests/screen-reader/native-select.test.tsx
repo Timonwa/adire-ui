@@ -57,6 +57,6 @@ it("reads a loading field as busy and unavailable", async () => {
 
 it("reads option groups by their labels", async () => {
   const phrases = await readStory(<WithGroups />);
-  await expect(phrases).toContain("group, Dyers");
-  await expect(phrases).toContain("group, Curators");
+  await expect(phrases).toContain("group, Abeokuta");
+  await expect(phrases).toContain("group, Ibadan");
 });

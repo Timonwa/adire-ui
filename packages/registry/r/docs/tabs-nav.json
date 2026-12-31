@@ -81,55 +81,55 @@
       ]
     }
   ],
-  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport {\n  TABS_VARIANTS,\n  TabsNav,\n  type TabsNavItem,\n} from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/palettes/indigo-wax\" },\n  {\n    value: \"swatches\",\n    label: \"Swatches\",\n    href: \"/palettes/indigo-wax/swatches\",\n  },\n  {\n    value: \"reviewers\",\n    label: \"Reviewers\",\n    href: \"/palettes/indigo-wax/reviewers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/palettes/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"reviewers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport {\n  TABS_VARIANTS,\n  TabsNav,\n  type TabsNavItem,\n} from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/patterns/indigo-wax\" },\n  {\n    value: \"colors\",\n    label: \"Colors\",\n    href: \"/patterns/indigo-wax/colors\",\n  },\n  {\n    value: \"dyers\",\n    label: \"Dyers\",\n    href: \"/patterns/indigo-wax/dyers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/patterns/indigo-wax/settings\",\n  },\n];\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"dyers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Links to a set of pages, drawn as tabs. For panels on one page, use Tabs.",
-      "code": "<TabsNav items={ITEMS} label=\"Palette sections\" current=\"swatches\" />"
+      "code": "<TabsNav items={ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each look: a line under the current page, or the current page raised in a tinted tray.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"swatches\"\n        variant={variant}\n        label={`Palette sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"colors\"\n        variant={variant}\n        label={`Pattern sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the links' padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"swatches\"\n        size={size}\n        label={`Palette sections, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"colors\"\n        size={size}\n        label={`Pattern sections, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "Links in a column, for a settings sidebar.",
-      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Palette sections\"\n  current=\"swatches\"\n  orientation=\"vertical\"\n/>"
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Pattern sections\"\n  current=\"colors\"\n  orientation=\"vertical\"\n/>"
     },
     {
       "name": "FullWidth",
       "kind": "example",
       "description": "`fullWidth` shares the row evenly between the links.",
-      "code": "<TabsNav items={ITEMS} label=\"Palette sections\" current=\"swatches\" fullWidth />"
+      "code": "<TabsNav items={ITEMS} label=\"Pattern sections\" current=\"colors\" fullWidth />"
     },
     {
       "name": "WithBadges",
       "kind": "example",
       "description": "A count or a status after a link's label.",
-      "code": "<TabsNav items={BADGED_ITEMS} label=\"Palette sections\" current=\"swatches\" />"
+      "code": "<TabsNav items={BADGED_ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
       "name": "WithADisabledLink",
       "kind": "example",
       "description": "A page that can't be opened now stays in the row, with no address to follow.",
-      "code": "<TabsNav\n  items={ITEMS.slice(0, 4).map((item, index) =>\n    index === 3 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n  current=\"swatches\"\n/>"
+      "code": "<TabsNav\n  items={ITEMS.slice(0, 4).map((item, index) =>\n    index === 3 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Pattern sections\"\n  current=\"colors\"\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the nav and the links inside it, here as pills in a tinted tray.",
-      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Palette sections\"\n  current=\"swatches\"\n  variant=\"pills\"\n  className={\n    \"*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white\"\n  }\n/>"
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Pattern sections\"\n  current=\"colors\"\n  variant=\"pills\"\n  className={\n    \"*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white\"\n  }\n/>"
     },
     {
       "name": "NamesOnlyTheCurrentPage",
@@ -139,7 +139,7 @@
     {
       "name": "NamesReadTheBadge",
       "kind": "behavior",
-      "description": "The badge joins the link's name with a space, so a screen reader says \"Reviewers 2\"."
+      "description": "The badge joins the link's name with a space, so a screen reader says \"Dyers 2\"."
     },
     {
       "name": "NamesLinksAndNotTabs",

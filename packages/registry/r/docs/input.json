@@ -159,13 +159,13 @@
       "name": "WithStartAndEndContent",
       "kind": "example",
       "description": "An icon, a unit or a suffix inside the field. They swap sides in right to left.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  <Input label=\"Email\" start={<MailIcon />} />\n  <Input\n    label=\"Price\"\n    type=\"number\"\n    placeholder=\"0.00\"\n    start={<span>$</span>}\n  />\n  <Input label=\"Domain\" placeholder=\"acme\" end={<span>.com</span>} />\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  <Input label=\"Email\" start={<MailIcon />} />\n  <Input\n    label=\"Price\"\n    type=\"number\"\n    placeholder=\"0.00\"\n    start={<span>$</span>}\n  />\n  <Input label=\"Length\" placeholder=\"4\" end={<span>yards</span>} />\n</div>"
     },
     {
       "name": "WithCount",
       "kind": "example",
       "description": "How many characters are used and how many are allowed, shown before the limit is reached.",
-      "code": "<Input label=\"Palette name\" showCount maxLength={20} />"
+      "code": "<Input label=\"Pattern name\" showCount maxLength={20} />"
     },
     {
       "name": "WithoutAVisibleLabel",

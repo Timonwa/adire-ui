@@ -136,8 +136,8 @@ export const WithIcon: Story = {
   args: {
     items: [
       { label: "Home", href: "/", icon: <HomeIcon /> },
-      { label: "Settings", href: "/settings" },
-      { label: "Billing" },
+      { label: "Markets", href: "/markets" },
+      { label: "Abeokuta" },
     ],
   },
 };
@@ -172,7 +172,7 @@ export const Scrolling: Story = {
 
 /** One level, for a page with nothing above it. */
 export const SingleItem: Story = {
-  args: { items: [{ label: "Dashboard" }] },
+  args: { items: [{ label: "Patterns" }] },
 };
 
 /**

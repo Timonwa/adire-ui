@@ -239,7 +239,7 @@ export const ActionsRemoveLeavesTheOthers: Story = {
 /** The remove control is its own button, so a tag is dismissible without a mouse. */
 export const KeyboardRemoves: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { onRemove: fn(), children: "Design" },
+  args: { onRemove: fn(), children: "Eleko" },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();

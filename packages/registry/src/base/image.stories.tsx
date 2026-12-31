@@ -8,7 +8,7 @@ import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 /* Deterministic local artwork — stories never depend on the network. */
 const DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5b83"/><stop offset="1" stop-color="#93556a"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="290" cy="90" r="50" fill="#f7f3f8" opacity="0.8"/><path d="M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z" fill="#2e1d33" opacity="0.7"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><pattern id="p" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#23346b"/><circle cx="25" cy="25" r="15" fill="none" stroke="#c9d6f5" stroke-width="4"/><circle cx="25" cy="25" r="5" fill="#c9d6f5"/></pattern></defs><rect width="400" height="300" fill="url(#p)"/></svg>',
 )}`;
 
 const meta = {
@@ -16,7 +16,7 @@ const meta = {
   component: Image,
   args: {
     src: DEMO_SRC,
-    alt: "Abstract landscape",
+    alt: "Rows of pale rings on dark blue",
   },
   argTypes: {
     src: {
@@ -318,7 +318,7 @@ export const StatesLoadsLazilyByDefault: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const img = canvas.getByAltText("Abstract landscape");
+    const img = canvas.getByAltText("Rows of pale rings on dark blue");
     await expect(img).toHaveAttribute("loading", "lazy");
   },
 };
@@ -329,10 +329,9 @@ export const StatesLoadsAtOnceWhenEager: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
-      "loading",
-      "eager",
-    );
+    await expect(
+      canvas.getByAltText("Rows of pale rings on dark blue"),
+    ).toHaveAttribute("loading", "eager");
   },
 };
 

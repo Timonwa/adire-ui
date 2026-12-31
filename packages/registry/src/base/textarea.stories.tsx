@@ -9,7 +9,7 @@ const meta = {
   title: "Base/Forms/Textarea",
   component: Textarea,
   args: {
-    label: "Release notes",
+    label: "Market news",
     onChange: fn(),
   },
   argTypes: {
@@ -121,7 +121,7 @@ export const Sizes: Story = {
 
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
-  args: { description: "Markdown is supported." },
+  args: { description: "Buyers read this at the top of your stall." },
 };
 
 /** The count, which turns to the danger color at the limit. */
@@ -164,7 +164,7 @@ export const Required: Story = {
 
 /** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
-  args: { error: "Release notes cannot be empty." },
+  args: { error: "Market news cannot be empty." },
 };
 
 /**
@@ -172,12 +172,12 @@ export const WithError: Story = {
  * and copied.
  */
 export const ReadOnly: Story = {
-  args: { readOnly: true, defaultValue: "Generated from the commit log." },
+  args: { readOnly: true, defaultValue: "Written by the market office." },
 };
 
 /** Not editable and skipped by Tab, with the content still readable. */
 export const Disabled: Story = {
-  args: { disabled: true, defaultValue: "Locked content" },
+  args: { disabled: true, defaultValue: "The market is closed this week." },
 };
 
 /** `className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label. */
@@ -195,8 +195,8 @@ export const NamesReadTheDescription: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("textbox", { name: "Release notes" }),
-    ).toHaveAccessibleDescription("Markdown is supported.");
+      canvas.getByRole("textbox", { name: "Market news" }),
+    ).toHaveAccessibleDescription("Buyers read this at the top of your stall.");
   },
 };
 
@@ -205,9 +205,9 @@ export const ActionsTypingTellsTheApp: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
-    await userEvent.type(field, "Fixed the thing.");
-    await expect(field).toHaveValue("Fixed the thing.");
+    const field = canvas.getByRole("textbox", { name: "Market news" });
+    await userEvent.type(field, "Moved to Friday.");
+    await expect(field).toHaveValue("Moved to Friday.");
     await expect(args.onChange).toHaveBeenCalled();
   },
 };
@@ -288,10 +288,10 @@ export const StatesErrorMarksTheField: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    const field = canvas.getByRole("textbox", { name: "Market news" });
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAccessibleDescription(
-      "Release notes cannot be empty.",
+      "Market news cannot be empty.",
     );
   },
 };
@@ -302,7 +302,7 @@ export const StatesReadOnlyTakesFocus: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: /Release notes/ });
+    const field = canvas.getByRole("textbox", { name: /Market news/ });
     await expect(field).toHaveAttribute("readonly");
     field.focus();
     await expect(field).toHaveFocus();
@@ -316,7 +316,7 @@ export const StatesDisabledTurnsTheFieldOff: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("textbox", { name: "Release notes" }),
+      canvas.getByRole("textbox", { name: "Market news" }),
     ).toBeDisabled();
   },
 };
@@ -341,7 +341,7 @@ export const FormsResetToTheStart: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    const field = canvas.getByRole("textbox", { name: "Market news" });
     const count = canvasElement.querySelector('[data-slot="textarea-count"]');
     const height = field.offsetHeight;
     await userEvent.type(field, "{Enter}{Enter}{Enter}{Enter}{Enter}wax");
@@ -361,7 +361,7 @@ export const FormsMarkTheFieldRequired: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("textbox", { name: /Release notes/ }),
+      canvas.getByRole("textbox", { name: /Market news/ }),
     ).toBeRequired();
   },
 };
@@ -409,7 +409,7 @@ export const RightToLeft: Story = {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
     const field = canvas
-      .getByRole("textbox", { name: "Release notes" })
+      .getByRole("textbox", { name: "Market news" })
       .getBoundingClientRect();
     const text = (content: string) => {
       const range = document.createRange();
@@ -417,7 +417,7 @@ export const RightToLeft: Story = {
       return range.getBoundingClientRect();
     };
     await expect(
-      Math.abs(text("Release notes").right - field.right),
+      Math.abs(text("Market news").right - field.right),
     ).toBeLessThan(1);
     await expect(
       Math.abs(text("One line per change.").right - field.right),

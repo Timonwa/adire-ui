@@ -51,7 +51,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function TogglingDemo() {
-  const [active, setActive] = useState<string[]>(["Design"]);
+  const [active, setActive] = useState<string[]>(["Eleko"]);
   const toggle = (name: string) =>
     setActive((current) =>
       current.includes(name)
@@ -60,7 +60,7 @@ function TogglingDemo() {
     );
   return (
     <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      {["Design", "Engineering", "Marketing", "Research"].map((name) => (
+      {["Eleko", "Oniko", "Alabere", "Batik"].map((name) => (
         <Chip
           key={name}
           selected={active.includes(name)}
@@ -242,15 +242,15 @@ export const ActionsToggleEachChipAlone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("button", { name: "Design", pressed: true }),
+      canvas.getByRole("button", { name: "Eleko", pressed: true }),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Oniko" }));
     await expect(
-      canvas.getByRole("button", { name: "Engineering", pressed: true }),
+      canvas.getByRole("button", { name: "Oniko", pressed: true }),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Design" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Eleko" }));
     await expect(
-      canvas.getByRole("button", { name: "Design", pressed: false }),
+      canvas.getByRole("button", { name: "Eleko", pressed: false }),
     ).toBeVisible();
   },
 };

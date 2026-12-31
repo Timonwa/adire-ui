@@ -126,7 +126,7 @@
       "name": "Default",
       "kind": "example",
       "description": "Label, control and message in one field, wired together.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" />\n</div>"
     },
     {
       "name": "Variants",
@@ -144,19 +144,19 @@
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the field. A screen reader hears it after the label.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" description=\"Markdown is supported.\" />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    description=\"Buyers read this at the top of your stall.\"\n  />\n</div>"
     },
     {
       "name": "WithCount",
       "kind": "example",
       "description": "The count, which turns to the danger color at the limit.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n    defaultValue=\"Added the Eleko pattern.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n    defaultValue=\"Added the Eleko pattern.\"\n  />\n</div>"
     },
     {
       "name": "AutoGrow",
       "kind": "example",
       "description": "Grows as you type instead of scrolling.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n    defaultValue={\n      \"Added the Eleko pattern.\\nFixed the price of Oniko cloth.\\nMoved the night market to Friday.\"\n    }\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n    defaultValue={\n      \"Added the Eleko pattern.\\nFixed the price of Oniko cloth.\\nMoved the night market to Friday.\"\n    }\n  />\n</div>"
     },
     {
       "name": "Resizes",
@@ -168,31 +168,31 @@
       "name": "Required",
       "kind": "example",
       "description": "Required on the control, with the asterisk on the label as the visual echo.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" required />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" required />\n</div>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message is announced and the control is marked invalid.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" error=\"Release notes cannot be empty.\" />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" error=\"Market news cannot be empty.\" />\n</div>"
     },
     {
       "name": "ReadOnly",
       "kind": "example",
       "description": "The text can't be changed, but it's still sent with the form and can be reached by Tab and copied.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    readOnly\n    defaultValue=\"Generated from the commit log.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    readOnly\n    defaultValue=\"Written by the market office.\"\n  />\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not editable and skipped by Tab, with the content still readable.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Release notes\" disabled defaultValue=\"Locked content\" />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    disabled\n    defaultValue=\"The market is closed this week.\"\n  />\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    className=\"rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Market news\"\n    className=\"rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
     },
     {
       "name": "NamesReadTheDescription",

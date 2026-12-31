@@ -29,15 +29,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the label, then the field with its name", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "Release notes",
-    "textbox, Release notes",
+    "Market news",
+    "textbox, Market news",
   ]);
 });
 
 it("reads the error after the name and marks the field invalid", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[1]).toBe(
-    "textbox, Release notes, Release notes cannot be empty., invalid",
+    "textbox, Market news, Market news cannot be empty., invalid",
   );
   /* The error is part of the description, never a live alert of its own. */
   await expect(phrases).not.toContain("alert");
@@ -45,16 +45,16 @@ it("reads the error after the name and marks the field invalid", async () => {
 
 it("reads the description and the count with the field", async () => {
   const phrases = await readStory(<WithCount />);
-  await expect(phrases[1]).toBe("textbox, Release notes, Keep it short. 24/40");
+  await expect(phrases[1]).toBe("textbox, Market news, Keep it short. 24/40");
 });
 
 it("reads read-only and disabled from the field", async () => {
   await expect(readStory(<ReadOnly />)).resolves.toContain(
-    "textbox, Release notes, read only",
+    "textbox, Market news, read only",
   );
   await virtual.stop();
   await cleanup();
   await expect(readStory(<Disabled />)).resolves.toContain(
-    "textbox, Release notes, disabled",
+    "textbox, Market news, disabled",
   );
 });

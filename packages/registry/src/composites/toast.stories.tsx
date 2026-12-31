@@ -123,8 +123,8 @@ export const WithAnAction: Story = {
     toasts: [
       {
         id: "undo",
-        title: "Palette archived",
-        description: "Indigo Wax moved out of the registry.",
+        title: "Pattern archived",
+        description: "Buyers can't order Indigo Wax any more.",
         action: (
           <Button size="xs" variant="outline" tone="neutral">
             Undo
@@ -185,9 +185,13 @@ export const StacksOverTime: Story = {
     useEffect(() => {
       const arrivals: [string, string, Toast["tone"]][] = [
         ["Pattern published", "Indigo wax is live in your shop.", "success"],
-        ["Swatches saved", "Twelve colors, ready to publish.", "neutral"],
-        ["Contrast is close", "One pairing sits just under 4.5:1.", "warning"],
-        ["Publish failed", "The registry rejected the manifest.", "danger"],
+        ["Colors saved", "Twelve colors, ready to publish.", "neutral"],
+        [
+          "Indigo is running low",
+          "There's enough for two more cloths.",
+          "warning",
+        ],
+        ["Publish failed", "The market is closed until six.", "danger"],
       ];
       const timers = arrivals.map(([title, description, tone], index) =>
         setTimeout(
@@ -691,7 +695,7 @@ export const AnnouncementsWordsArriveAfterTheToast: Story = {
     return (
       <div style={{ padding: "1rem" }}>
         <Button onClick={() => toast({ title: "Pattern published" })}>
-          Publish palette
+          Publish pattern
         </Button>
         <Toaster {...args} />
       </div>
@@ -701,7 +705,7 @@ export const AnnouncementsWordsArriveAfterTheToast: Story = {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Publish palette" }),
+      canvas.getByRole("button", { name: "Publish pattern" }),
     );
     const status = await canvas.findByRole("status");
     await waitFor(() => expect(status).toHaveTextContent("Pattern published"));

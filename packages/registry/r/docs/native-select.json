@@ -153,7 +153,7 @@
       "name": "WithGroups",
       "kind": "example",
       "description": "Options under headings, through the browser's own `<optgroup>`.",
-      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
+      "code": "<NativeSelect label=\"Dyer\" placeholder=\"Choose a dyer…\">\n  <optgroup label=\"Abeokuta\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Ibadan\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
     },
     {
       "name": "Required",

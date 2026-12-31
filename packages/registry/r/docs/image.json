@@ -113,55 +113,55 @@
       ]
     }
   ],
-  "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7c5b83\"/><stop offset=\"1\" stop-color=\"#93556a\"/></linearGradient></defs><rect width=\"400\" height=\"300\" fill=\"url(#g)\"/><circle cx=\"290\" cy=\"90\" r=\"50\" fill=\"#f7f3f8\" opacity=\"0.8\"/><path d=\"M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z\" fill=\"#2e1d33\" opacity=\"0.7\"/></svg>',\n)}`;",
+  "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><pattern id=\"p\" width=\"50\" height=\"50\" patternUnits=\"userSpaceOnUse\"><rect width=\"50\" height=\"50\" fill=\"#23346b\"/><circle cx=\"25\" cy=\"25\" r=\"15\" fill=\"none\" stroke=\"#c9d6f5\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"5\" fill=\"#c9d6f5\"/></pattern></defs><rect width=\"400\" height=\"300\" fill=\"url(#p)\"/></svg>',\n)}`;",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Loaded only as the reader nears it, in a frame that keeps its shape so the page doesn't jump when the file arrives.",
-      "code": "<Image src={DEMO_SRC} alt=\"Abstract landscape\" />"
+      "code": "<Image src={DEMO_SRC} alt=\"Rows of pale rings on dark blue\" />"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The corners, from square to round. The frame is clipped, not the file, so you can change the picture without cutting it again.",
-      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        radius={radius}\n        aspect=\"square\"\n        wrapperClassName=\"w-24\"\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        radius={radius}\n        aspect=\"square\"\n        wrapperClassName=\"w-24\"\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Aspects",
       "kind": "example",
       "description": "Each frame shape.",
-      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n    </Figure>\n  ))}\n</div>"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "CustomAspects",
       "kind": "example",
       "description": "Any other shape, as a `\"<width>/<height>\"` string that TypeScript checks.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n    </Figure>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "Fits",
       "kind": "example",
       "description": "How the picture fills a frame of another shape.",
-      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <Figure key={fit} caption={fit}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Abstract landscape\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n    </Figure>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <Figure key={fit} caption={fit}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n    </Figure>\n  ))}\n</div>"
     },
     {
       "name": "Eager",
       "kind": "example",
       "description": "Loaded at once, for the one image at the top of the page. Loading that one lazily delays what the reader sees first.",
-      "code": "<Image src={DEMO_SRC} alt=\"Abstract landscape\" loading=\"eager\" />"
+      "code": "<Image src={DEMO_SRC} alt=\"Rows of pale rings on dark blue\" loading=\"eager\" />"
     },
     {
       "name": "CustomFallback",
       "kind": "example",
       "description": "Your own content in the frame when there's no picture to show.",
-      "code": "<Image\n  src=\"\"\n  alt=\"Abstract landscape\"\n  wrapperClassName=\"w-64\"\n  fallbackClassName=\"flex-col gap-2 bg-accent-soft font-medium text-accent-text\"\n  fallback={\n    <>\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.5\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-10\"\n      >\n        <path d=\"M3 8h4l2-3h6l2 3h4v11H3z\" />\n        <circle cx=\"12\" cy=\"13\" r=\"3.5\" />\n      </svg>\n      No cover yet\n    </>\n  }\n/>"
+      "code": "<Image\n  src=\"\"\n  alt=\"Rows of pale rings on dark blue\"\n  wrapperClassName=\"w-64\"\n  fallbackClassName=\"flex-col gap-2 bg-accent-soft font-medium text-accent-text\"\n  fallback={\n    <>\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.5\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-10\"\n      >\n        <path d=\"M3 8h4l2-3h6l2 3h4v11H3z\" />\n        <circle cx=\"12\" cy=\"13\" r=\"3.5\" />\n      </svg>\n      No cover yet\n    </>\n  }\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`wrapperClassName` styles the frame around the picture, here with a tilted white print. `className` styles the picture itself.",
-      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Abstract landscape\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Rows of pale rings on dark blue\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
     },
     {
       "name": "ActionsRunYourHandlersToo",

@@ -208,13 +208,13 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Swatches\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
+  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Yards\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Two ends to drag along a track, or to type.",
-      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider label=\"Swatches\" min={0} max={100} />\n</div>"
+      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider label=\"Yards\" min={0} max={100} />\n</div>"
     },
     {
       "name": "Tones",
@@ -232,13 +232,13 @@
       "name": "Preselected",
       "kind": "example",
       "description": "`defaultValue` chooses the first range.",
-      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Swatches\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Yards\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
     },
     {
       "name": "WithoutFields",
       "kind": "example",
       "description": "`hideFields` leaves the track alone, for a narrow space such as a sidebar of filters.",
-      "code": "<ControlledRange label=\"Swatches\" min={0} max={100} hideFields />"
+      "code": "<ControlledRange label=\"Yards\" min={0} max={100} hideFields />"
     },
     {
       "name": "Money",
@@ -256,37 +256,37 @@
       "name": "KeepsAGap",
       "kind": "example",
       "description": "`minStepsBetweenThumbs` keeps the two ends apart.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  minStepsBetweenThumbs={10}\n/>"
+      "code": "<ControlledRange label=\"Yards\" min={0} max={100} minStepsBetweenThumbs={10} />"
     },
     {
       "name": "NarrowSpan",
       "kind": "example",
       "description": "A range smaller than one still uses the whole track.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={0.5}\n  step={0.05}\n  value={[0.1, 0.4]}\n  hideFields\n  initial={[0.1, 0.4]}\n/>"
+      "code": "<ControlledRange\n  label=\"Yards\"\n  min={0}\n  max={0.5}\n  step={0.05}\n  value={[0.1, 0.4]}\n  hideFields\n  initial={[0.1, 0.4]}\n/>"
     },
     {
       "name": "FullSpan",
       "kind": "example",
       "description": "Everything chosen, as a filter starts.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  value={[0, 100]}\n  initial={[0, 100]}\n/>"
+      "code": "<ControlledRange\n  label=\"Yards\"\n  min={0}\n  max={100}\n  value={[0, 100]}\n  initial={[0, 100]}\n/>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Guidance and a group-level error, wired through the fieldset.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  description=\"Palettes with this many swatches are shown.\"\n  error=\"Choose a range that includes at least one palette.\"\n/>"
+      "code": "<ControlledRange\n  label=\"Yards\"\n  min={0}\n  max={100}\n  description=\"Cloths with this many yards are shown.\"\n  error=\"Choose a range that includes at least one cloth.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Nothing moves and nothing takes focus.",
-      "code": "<ControlledRange label=\"Swatches\" min={0} max={100} disabled />"
+      "code": "<ControlledRange label=\"Yards\" min={0} max={100} disabled />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` on the component reaches the fill inside it, here for a gradient.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  className=\"max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600\"\n/>"
+      "code": "<ControlledRange\n  label=\"Yards\"\n  min={0}\n  max={100}\n  className=\"max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600\"\n/>"
     },
     {
       "name": "NamesTheGroupAndItsEnds",

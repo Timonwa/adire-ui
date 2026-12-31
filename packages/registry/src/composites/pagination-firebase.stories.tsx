@@ -97,35 +97,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const PALETTES = Array.from(
+const PATTERNS = Array.from(
   { length: 47 },
-  (_, index) => `Palette ${index + 1}`,
+  (_, index) => `Pattern ${index + 1}`,
 );
 const PAGE_SIZE = 10;
 
 function CursorList() {
   /* Stands in for a cursor-paged fetch: the page index lives here, not in the control. */
   const [page, setPage] = useState(0);
-  const lastPage = Math.ceil(PALETTES.length / PAGE_SIZE) - 1;
+  const lastPage = Math.ceil(PATTERNS.length / PAGE_SIZE) - 1;
   const targets: Record<CursorDirection, number> = {
     first: 0,
     previous: Math.max(0, page - 1),
     next: Math.min(lastPage, page + 1),
     last: lastPage,
   };
-  const visible = PALETTES.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const visible = PATTERNS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   return (
     <div className="flex w-96 max-w-full flex-col gap-3">
       <List marker="none" size="sm">
-        {visible.map((palette) => (
-          <ListItem key={palette}>{palette}</ListItem>
+        {visible.map((pattern) => (
+          <ListItem key={pattern}>{pattern}</ListItem>
         ))}
       </List>
       <Pagination
         variant="edges"
         hasPreviousPage={page > 0}
         hasNextPage={page < lastPage}
-        summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PALETTES.length}`}
+        summary={`${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + visible.length} of ${PATTERNS.length}`}
         onNavigate={(direction) => setPage(targets[direction])}
       />
     </div>

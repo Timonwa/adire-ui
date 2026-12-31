@@ -177,9 +177,9 @@ export const WithoutADelay: Story = {
 export const AsTheControlsName: Story = {
   args: {
     asLabel: true,
-    content: "Archive palette",
+    content: "Archive pattern",
     children: (
-      <IconButton label="Archive palette" variant="ghost" tone="neutral">
+      <IconButton label="Archive pattern" variant="ghost" tone="neutral">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -252,7 +252,7 @@ export const NamesReadTheTipWhileItIsShut: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem" }}>
       <Tooltip {...args} />
-      <Tooltip {...args} asLabel content="Archive palette">
+      <Tooltip {...args} asLabel content="Archive pattern">
         <button type="button" className="rounded-md p-2">
           <svg
             viewBox="0 0 24 24"
@@ -276,7 +276,7 @@ export const NamesReadTheTipWhileItIsShut: Story = {
       canvas.getByRole("button", { name: "Pending" }),
     ).toHaveAccessibleDescription("Orders you have not shipped yet");
     await expect(
-      canvas.getByRole("button", { name: "Archive palette" }),
+      canvas.getByRole("button", { name: "Archive pattern" }),
     ).toBeInTheDocument();
   },
 };
@@ -287,7 +287,7 @@ export const NamesTheControlByItsTip: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Archive palette" });
+    const trigger = canvas.getByRole("button", { name: "Archive pattern" });
     trigger.focus();
     /* Asserted through the wiring rather than by role: once the tip IS the
 		   control's name, it stops being exposed as a node of its own. */
@@ -295,7 +295,7 @@ export const NamesTheControlByItsTip: Story = {
     const tip = document.getElementById(
       trigger.getAttribute("aria-labelledby") as string,
     );
-    await expect(tip).toHaveTextContent("Archive palette");
+    await expect(tip).toHaveTextContent("Archive pattern");
   },
 };
 

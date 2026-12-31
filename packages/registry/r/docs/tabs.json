@@ -123,43 +123,43 @@
       "name": "Default",
       "kind": "example",
       "description": "Panels that share one place, with a tab to show each.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" />"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "Each look: a line under the open tab, or the open tab raised in a tinted tray.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Tabs\n        items={ITEMS}\n        variant={variant}\n        label={`Palette sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Tabs\n        items={ITEMS}\n        variant={variant}\n        label={`Pattern sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the tabs' padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tabs items={ITEMS} size={size} label={`Palette sections, ${size}`} />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tabs items={ITEMS} size={size} label={`Pattern sections, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
       "description": "Tabs in a column beside the panel, for a list too long for one row.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" orientation=\"vertical\" />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" orientation=\"vertical\" />"
     },
     {
       "name": "FullWidth",
       "kind": "example",
       "description": "`fullWidth` shares the row evenly between the tabs.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" fullWidth />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" fullWidth />"
     },
     {
       "name": "WithBadges",
       "kind": "example",
       "description": "A count or a status after a tab's label.",
-      "code": "<Tabs items={BADGED_ITEMS} label=\"Palette sections\" />"
+      "code": "<Tabs items={BADGED_ITEMS} label=\"Pattern sections\" />"
     },
     {
       "name": "WithActions",
       "kind": "example",
       "description": "`actions` puts your own controls at the end of the row.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" actions={ACTIONS} />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" actions={ACTIONS} />"
     },
     {
       "name": "ManyTabs",
@@ -171,31 +171,31 @@
       "name": "StickyList",
       "kind": "example",
       "description": "The row of tabs stays in view while a long panel scrolls under it.",
-      "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Palette sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
+      "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Pattern sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
     },
     {
       "name": "ManualActivation",
       "kind": "example",
       "description": "With `activation=\"manual\"`, the arrow keys only move between tabs, and Enter shows the panel. Use it for panels that are slow to load.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" activation=\"manual\" />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" activation=\"manual\" />"
     },
     {
       "name": "Lazy",
       "kind": "example",
       "description": "`lazy` builds a panel only once its tab is first opened.",
-      "code": "<Tabs items={ITEMS} label=\"Palette sections\" lazy />"
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" lazy />"
     },
     {
       "name": "WithADisabledTab",
       "kind": "example",
       "description": "A tab that can't be opened now stays in the row, and the arrow keys skip it.",
-      "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Palette sections\"\n/>"
+      "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Pattern sections\"\n/>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the tabs and their panels, here as pills with a panel to match, and `listClassName` the tray the tabs sit in.",
-      "code": "<Tabs\n  items={ITEMS}\n  label=\"Palette sections\"\n  variant=\"pills\"\n  listClassName=\"rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5\"\n  className={\n    \"**:[[role=tab]]:rounded-full **:[[role=tab]]:px-5 [&_[aria-selected=true]]:bg-linear-to-r [&_[aria-selected=true]]:from-violet-700 [&_[aria-selected=true]]:to-fuchsia-700 [&_[aria-selected=true]]:text-white *:data-[slot=tabs-panel]:mt-4 *:data-[slot=tabs-panel]:rounded-3xl *:data-[slot=tabs-panel]:bg-linear-to-r *:data-[slot=tabs-panel]:from-violet-500/10 *:data-[slot=tabs-panel]:to-fuchsia-500/10 *:data-[slot=tabs-panel]:p-6\"\n  }\n/>"
+      "code": "<Tabs\n  items={ITEMS}\n  label=\"Pattern sections\"\n  variant=\"pills\"\n  listClassName=\"rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5\"\n  className={\n    \"**:[[role=tab]]:rounded-full **:[[role=tab]]:px-5 [&_[aria-selected=true]]:bg-linear-to-r [&_[aria-selected=true]]:from-violet-700 [&_[aria-selected=true]]:to-fuchsia-700 [&_[aria-selected=true]]:text-white *:data-[slot=tabs-panel]:mt-4 *:data-[slot=tabs-panel]:rounded-3xl *:data-[slot=tabs-panel]:bg-linear-to-r *:data-[slot=tabs-panel]:from-violet-500/10 *:data-[slot=tabs-panel]:to-fuchsia-500/10 *:data-[slot=tabs-panel]:p-6\"\n  }\n/>"
     },
     {
       "name": "NamesOnlyTheTabsAsTabs",

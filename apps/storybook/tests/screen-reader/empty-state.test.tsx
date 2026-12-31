@@ -48,8 +48,8 @@ it("reads the actions after the words", async () => {
     "paragraph",
     "Anything added will appear here.",
     "end of paragraph",
-    "button, Add item",
-    "button, Import",
+    "button, Add a cloth",
+    "button, See the prices",
   ]);
 });
 

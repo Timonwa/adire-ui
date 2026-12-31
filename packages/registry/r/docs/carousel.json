@@ -72,8 +72,8 @@
     {
       "name": "AutoPlay",
       "kind": "example",
-      "description": "Slides that turn on their own every four seconds, with a button to pause them.",
-      "code": "<Carousel label=\"New cloths\" autoPlayInterval={4000} loop>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
+      "description": "Slides that turn on their own every three seconds, with a button to pause them.",
+      "code": "<Carousel label=\"New cloths\" autoPlayInterval={3000} loop>\n  {CLOTHS.map((cloth) => (\n    <Slide key={cloth.id} name={cloth.name} note={cloth.note} />\n  ))}\n</Carousel>"
     },
     {
       "name": "CustomClasses",

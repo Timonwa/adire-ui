@@ -521,79 +521,79 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  DataTable,\n  DataTableFilter,\n  DataTableSearch,\n  DataTableSkeleton,\n  DataTableSortMenu,\n  DataTableToolbar,\n  type DataColumn,\n  type DataTableBaseProps,\n  type DataTableRadius,\n  type DataTableProps,\n  type DataTableSort,\n} from \"@/ui/composites/data-table\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from \"@/lib/utils/scales\";\nimport {\n  getFilterValues,\n  useListControls,\n  type UseListControlsResult,\n} from \"@/ui/composites/list-controls\";\n\nconst TABLE_RADII = RADIUS_STEPS.filter(\n  (step): step is DataTableRadius => step !== \"full\",\n);\n\ninterface Palette {\n  id: string;\n  name: string;\n  author: string;\n  installs: number;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PALETTES: Palette[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    author: \"Adeola Lawal\",\n    installs: 24000,\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    author: \"Gbemi Haruna\",\n    installs: 8500,\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    author: \"Kemi Jimoh\",\n    installs: 15200,\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    author: \"Amaka Eze\",\n    installs: 3000,\n    status: \"archived\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst installs = (value: number) => value.toLocaleString();\n\nconst COLUMNS: DataColumn<Palette>[] = [\n  {\n    id: \"name\",\n    header: \"Palette\",\n    cell: (p) => p.name,\n    rowHeader: true,\n    sortable: true,\n  },\n  {\n    id: \"author\",\n    header: \"Author\",\n    cell: (p) => p.author,\n    sortable: true,\n  },\n  {\n    id: \"installs\",\n    header: \"Installs\",\n    cell: (p) => installs(p.installs),\n    align: \"end\",\n    sortable: true,\n  },\n  {\n    id: \"status\",\n    header: \"Status\",\n    cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,\n  },\n];\n\nconst PaletteTable = (props: DataTableProps<Palette>) => (\n  <DataTable {...props} />\n);\n\nconst STICKY_COLUMNS: DataColumn<Palette>[] = [\n  ...COLUMNS.map((column): DataColumn<Palette> =>\n    column.id === \"name\"\n      ? { ...column, width: \"10rem\", sticky: \"start\" }\n      : column.id === \"status\"\n        ? { ...column, width: \"8rem\", sticky: \"end\" }\n        : { ...column, width: \"14rem\" },\n  ),\n  {\n    id: \"earned\",\n    header: \"Earned\",\n    cell: (p) => `$${installs(p.installs * 2)}`,\n    align: \"end\",\n    width: \"14rem\",\n  },\n];\n\nconst MANY_PALETTES: Palette[] = [1, 2, 3, 4].flatMap((round) =>\n  PALETTES.map((palette) => ({\n    ...palette,\n    id: `${round}-${palette.id}`,\n    name: round === 1 ? palette.name : `${palette.name} ${round}`,\n  })),\n);\n\nconst STATUS_OPTIONS = [\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nfunction ListTable({\n  loading = false,\n  parts,\n}: {\n  loading?: boolean;\n\n  parts?: (\n    list: UseListControlsResult<\"status\", \"paged\">,\n  ) => Pick<DataTableBaseProps<Palette>, \"toolbar\" | \"chips\" | \"pageBar\">;\n}) {\n  const list = useListControls({\n    search: {\n      label: \"Search palettes\",\n      placeholder: \"Search by name\",\n      mode: \"submit\",\n    },\n    filters: [\n      {\n        key: \"status\",\n        label: \"Status\",\n        options: STATUS_OPTIONS,\n        multiple: true,\n      },\n    ],\n    sortOptions: [\n      { value: \"name\", label: \"Name\" },\n      { value: \"installs\", label: \"Installs\" },\n    ],\n    defaultSortBy: \"name\",\n    pageSize: 5,\n    pageSizeOptions: [5, 10],\n  });\n  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;\n  const statuses = getFilterValues(filters, \"status\");\n  const matched = MANY_PALETTES.filter(\n    (palette) =>\n      palette.name.toLowerCase().includes(search.toLowerCase()) &&\n      (statuses.length === 0 || statuses.includes(palette.status)),\n  );\n  const factor = sortOrder === \"asc\" ? 1 : -1;\n  const sorted = [...matched].sort((a, b) =>\n    sortBy === \"installs\"\n      ? (a.installs - b.installs) * factor\n      : sortBy === \"author\"\n        ? a.author.localeCompare(b.author) * factor\n        : a.name.localeCompare(b.name) * factor,\n  );\n  return (\n    <DataTable\n      list={list}\n      title=\"Palettes\"\n      caption=\"Palettes\"\n      columns={COLUMNS}\n      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}\n      totalCount={matched.length}\n      loading={loading}\n      rowKey={(palette) => palette.id}\n      {...parts?.(list)}\n    />\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport {\n  DataTable,\n  DataTableFilter,\n  DataTableSearch,\n  DataTableSkeleton,\n  DataTableSortMenu,\n  DataTableToolbar,\n  type DataColumn,\n  type DataTableBaseProps,\n  type DataTableRadius,\n  type DataTableProps,\n  type DataTableSort,\n} from \"@/ui/composites/data-table\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TABLE_VARIANTS } from \"@/lib/utils/scales\";\nimport {\n  getFilterValues,\n  useListControls,\n  type UseListControlsResult,\n} from \"@/ui/composites/list-controls\";\n\nconst TABLE_RADII = RADIUS_STEPS.filter(\n  (step): step is DataTableRadius => step !== \"full\",\n);\n\ninterface Pattern {\n  id: string;\n  name: string;\n  dyer: string;\n  orders: number;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PATTERNS: Pattern[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    dyer: \"Adeola Lawal\",\n    orders: 24000,\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    dyer: \"Gbemi Haruna\",\n    orders: 8500,\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    dyer: \"Kemi Jimoh\",\n    orders: 15200,\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    dyer: \"Amaka Eze\",\n    orders: 3000,\n    status: \"archived\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst orders = (value: number) => value.toLocaleString();\n\nconst COLUMNS: DataColumn<Pattern>[] = [\n  {\n    id: \"name\",\n    header: \"Pattern\",\n    cell: (p) => p.name,\n    rowHeader: true,\n    sortable: true,\n  },\n  {\n    id: \"dyer\",\n    header: \"Dyer\",\n    cell: (p) => p.dyer,\n    sortable: true,\n  },\n  {\n    id: \"orders\",\n    header: \"Orders\",\n    cell: (p) => orders(p.orders),\n    align: \"end\",\n    sortable: true,\n  },\n  {\n    id: \"status\",\n    header: \"Status\",\n    cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>,\n  },\n];\n\nconst PatternTable = (props: DataTableProps<Pattern>) => (\n  <DataTable {...props} />\n);\n\nconst STICKY_COLUMNS: DataColumn<Pattern>[] = [\n  ...COLUMNS.map((column): DataColumn<Pattern> =>\n    column.id === \"name\"\n      ? { ...column, width: \"10rem\", sticky: \"start\" }\n      : column.id === \"status\"\n        ? { ...column, width: \"8rem\", sticky: \"end\" }\n        : { ...column, width: \"14rem\" },\n  ),\n  {\n    id: \"earned\",\n    header: \"Earned\",\n    cell: (p) => `$${orders(p.orders * 2)}`,\n    align: \"end\",\n    width: \"14rem\",\n  },\n];\n\nconst MANY_PATTERNS: Pattern[] = [1, 2, 3, 4].flatMap((round) =>\n  PATTERNS.map((pattern) => ({\n    ...pattern,\n    id: `${round}-${pattern.id}`,\n    name: round === 1 ? pattern.name : `${pattern.name} ${round}`,\n  })),\n);\n\nconst STATUS_OPTIONS = [\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nfunction ListTable({\n  loading = false,\n  parts,\n}: {\n  loading?: boolean;\n\n  parts?: (\n    list: UseListControlsResult<\"status\", \"paged\">,\n  ) => Pick<DataTableBaseProps<Pattern>, \"toolbar\" | \"chips\" | \"pageBar\">;\n}) {\n  const list = useListControls({\n    search: {\n      label: \"Search patterns\",\n      placeholder: \"Search by name\",\n      mode: \"submit\",\n    },\n    filters: [\n      {\n        key: \"status\",\n        label: \"Status\",\n        options: STATUS_OPTIONS,\n        multiple: true,\n      },\n    ],\n    sortOptions: [\n      { value: \"name\", label: \"Name\" },\n      { value: \"orders\", label: \"Orders\" },\n    ],\n    defaultSortBy: \"name\",\n    pageSize: 5,\n    pageSizeOptions: [5, 10],\n  });\n  const { search, filters, sortBy, sortOrder, page, pageSize } = list.params;\n  const statuses = getFilterValues(filters, \"status\");\n  const matched = MANY_PATTERNS.filter(\n    (pattern) =>\n      pattern.name.toLowerCase().includes(search.toLowerCase()) &&\n      (statuses.length === 0 || statuses.includes(pattern.status)),\n  );\n  const factor = sortOrder === \"asc\" ? 1 : -1;\n  const sorted = [...matched].sort((a, b) =>\n    sortBy === \"orders\"\n      ? (a.orders - b.orders) * factor\n      : sortBy === \"dyer\"\n        ? a.dyer.localeCompare(b.dyer) * factor\n        : a.name.localeCompare(b.name) * factor,\n  );\n  return (\n    <DataTable\n      list={list}\n      title=\"Patterns\"\n      caption=\"Patterns\"\n      columns={COLUMNS}\n      rows={loading ? [] : sorted.slice((page - 1) * pageSize, page * pageSize)}\n      totalCount={matched.length}\n      loading={loading}\n      rowKey={(pattern) => pattern.id}\n      {...parts?.(list)}\n    />\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Every row on one page, with a column's name read out for each cell.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n/>"
     },
     {
       "name": "Variants",
       "kind": "example",
       "description": "The three looks, from a line between rows to one around every cell.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        variant={variant}\n        rows={PALETTES.slice(0, 3)}\n        caption={`Recent palettes as ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <PatternTable\n        columns={COLUMNS}\n        rowKey={(pattern: Pattern) => pattern.id}\n        variant={variant}\n        rows={PATTERNS.slice(0, 3)}\n        caption={`Recent patterns as ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the cell padding and the text together, so a smaller one fits more rows on screen.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <DataTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        size={size}\n        rows={PALETTES.slice(0, 2)}\n        caption={`Recent palettes at ${size}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <DataTable\n        columns={COLUMNS}\n        rowKey={(pattern: Pattern) => pattern.id}\n        size={size}\n        rows={PATTERNS.slice(0, 2)}\n        caption={`Recent patterns at ${size}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The corners of the frame, so they show on `outline` and `bordered`. Your theme decides what each step is worth.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <PaletteTable\n        columns={COLUMNS}\n        rowKey={(palette: Palette) => palette.id}\n        variant=\"outline\"\n        radius={radius}\n        rows={PALETTES.slice(0, 2)}\n        caption={`Recent palettes at ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TABLE_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <PatternTable\n        columns={COLUMNS}\n        rowKey={(pattern: Pattern) => pattern.id}\n        variant=\"outline\"\n        radius={radius}\n        rows={PATTERNS.slice(0, 2)}\n        caption={`Recent patterns at ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Striped",
       "kind": "example",
       "description": "Every other row tinted, to help the eye across a wide table. The tint carries no meaning.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  striped\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  striped\n/>"
     },
     {
       "name": "FilledHeader",
       "kind": "example",
       "description": "The header tinted in a look that has no frame. `outline` and `bordered` tint theirs already.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  headerFilled\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  headerFilled\n/>"
     },
     {
       "name": "Alignments",
       "kind": "example",
       "description": "A column aligns to the `start`, `end` for numbers, or `center` for short marks such as a status.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"status\" ? { ...column, align: \"center\" } : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"status\" ? { ...column, align: \"center\" } : column,\n  )}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n/>"
     },
     {
       "name": "NowrapColumn",
       "kind": "example",
       "description": "Text wraps by default. A column of codes, dates or amounts stays on one line with `nowrap`.",
-      "code": "<div style={{ maxWidth: \"42rem\" }}>\n  <PaletteTable\n    columns={[\n      ...COLUMNS,\n      {\n        id: \"note\",\n        header: \"Note\",\n        cell: (p: Palette) =>\n          `Drawn by ${p.author} for the night market, in two shades of blue.`,\n      },\n      {\n        id: \"code\",\n        header: \"Code\",\n        cell: (p: Palette) =>\n          `ADR-${p.name.toUpperCase().replace(/\\s+/g, \"-\")}`,\n        nowrap: true,\n      },\n    ]}\n    rows={PALETTES}\n    rowKey={(palette: Palette) => palette.id}\n    caption=\"Recent palettes\"\n  />\n</div>"
+      "code": "<div style={{ maxWidth: \"42rem\" }}>\n  <PatternTable\n    columns={[\n      ...COLUMNS,\n      {\n        id: \"note\",\n        header: \"Note\",\n        cell: (p: Pattern) =>\n          `Drawn by ${p.dyer} for the night market, in two shades of blue.`,\n      },\n      {\n        id: \"code\",\n        header: \"Code\",\n        cell: (p: Pattern) =>\n          `ADR-${p.name.toUpperCase().replace(/\\s+/g, \"-\")}`,\n        nowrap: true,\n      },\n    ]}\n    rows={PATTERNS}\n    rowKey={(pattern: Pattern) => pattern.id}\n    caption=\"Recent patterns\"\n  />\n</div>"
     },
     {
       "name": "WithCaption",
       "kind": "example",
       "description": "The caption shown above the table. It's the table's name, so it says what the rows are.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  showCaption\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  showCaption\n/>"
     },
     {
       "name": "WithFooter",
       "kind": "example",
       "description": "A footer row under the data, such as for totals.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n      : column.id === \"installs\"\n        ? {\n            ...column,\n            footer: (rows: Palette[]) =>\n              installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n          }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Pattern[]) => `${rows.length} patterns` }\n      : column.id === \"orders\"\n        ? {\n            ...column,\n            footer: (rows: Pattern[]) =>\n              orders(rows.reduce((sum, row) => sum + row.orders, 0)),\n          }\n        : column,\n  )}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n/>"
     },
     {
       "name": "FilledFooter",
       "kind": "example",
       "description": "The footer row tinted to match the header.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Palette[]) => `${rows.length} palettes` }\n      : column.id === \"installs\"\n        ? {\n            ...column,\n            footer: (rows: Palette[]) =>\n              installs(rows.reduce((sum, row) => sum + row.installs, 0)),\n          }\n        : column,\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  footerFilled\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, footer: (rows: Pattern[]) => `${rows.length} patterns` }\n      : column.id === \"orders\"\n        ? {\n            ...column,\n            footer: (rows: Pattern[]) =>\n              orders(rows.reduce((sum, row) => sum + row.orders, 0)),\n          }\n        : column,\n  )}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  footerFilled\n/>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "The first fetch, before there are any rows to keep.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  loading\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  loading\n/>"
     },
     {
       "name": "Skeleton",
@@ -605,49 +605,49 @@
       "name": "Busy",
       "kind": "example",
       "description": "New data is on its way. The rows stay on screen, dimmed, and can't be used until it arrives.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  busy\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  busy\n/>"
     },
     {
       "name": "Empty",
       "kind": "example",
       "description": "No rows, and no empty table left behind for a screen reader to walk through.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={[]}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={[]}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n/>"
     },
     {
       "name": "Sorting",
       "kind": "example",
       "description": "The table reports the sort the reader asks for, and the app sorts the rows.",
-      "code": "function Example() {\n  const [sort, setSort] = useState<DataTableSort | undefined>({\n    columnId: \"installs\",\n    direction: \"desc\",\n  });\n  const sorted = [...PALETTES].sort((a, b) => {\n    if (!sort) return 0;\n    const factor = sort.direction === \"asc\" ? 1 : -1;\n    if (sort.columnId === \"installs\") return (a.installs - b.installs) * factor;\n    const key = sort.columnId as \"name\" | \"author\" | \"status\";\n    return a[key].localeCompare(b[key]) * factor;\n  });\n  return (\n    <PaletteTable\n      columns={COLUMNS}\n      rowKey={(palette: Palette) => palette.id}\n      caption=\"Recent palettes\"\n      rows={sorted}\n      sort={sort}\n      onSortChange={(next) => {\n        setSort(next);\n      }}\n    />\n  );\n}"
+      "code": "function Example() {\n  const [sort, setSort] = useState<DataTableSort | undefined>({\n    columnId: \"orders\",\n    direction: \"desc\",\n  });\n  const sorted = [...PATTERNS].sort((a, b) => {\n    if (!sort) return 0;\n    const factor = sort.direction === \"asc\" ? 1 : -1;\n    if (sort.columnId === \"orders\") return (a.orders - b.orders) * factor;\n    const key = sort.columnId as \"name\" | \"dyer\" | \"status\";\n    return a[key].localeCompare(b[key]) * factor;\n  });\n  return (\n    <PatternTable\n      columns={COLUMNS}\n      rowKey={(pattern: Pattern) => pattern.id}\n      caption=\"Recent patterns\"\n      rows={sorted}\n      sort={sort}\n      onSortChange={(next) => {\n        setSort(next);\n      }}\n    />\n  );\n}"
     },
     {
       "name": "Selection",
       "kind": "example",
       "description": "A checkbox on every row, and a bar with the count and your actions while any are selected.",
-      "code": "function Example() {\n  const [ids, setIds] = useState<string[]>([\"2\"]);\n  return (\n    <PaletteTable\n      columns={COLUMNS}\n      rows={PALETTES}\n      rowKey={(palette: Palette) => palette.id}\n      caption=\"Recent palettes\"\n      selectedIds={ids}\n      onSelectionChange={(next) => {\n        setIds(next);\n      }}\n      rowLabel={(palette) => `Select ${palette.name}`}\n      selectionActions={(selected) => (\n        <Button size=\"sm\" variant=\"outline\" onClick={() => setIds([])}>\n          Archive {selected.length}\n        </Button>\n      )}\n    />\n  );\n}"
+      "code": "function Example() {\n  const [ids, setIds] = useState<string[]>([\"2\"]);\n  return (\n    <PatternTable\n      columns={COLUMNS}\n      rows={PATTERNS}\n      rowKey={(pattern: Pattern) => pattern.id}\n      caption=\"Recent patterns\"\n      selectedIds={ids}\n      onSelectionChange={(next) => {\n        setIds(next);\n      }}\n      rowLabel={(pattern) => `Select ${pattern.name}`}\n      selectionActions={(selected) => (\n        <Button size=\"sm\" variant=\"outline\" onClick={() => setIds([])}>\n          Archive {selected.length}\n        </Button>\n      )}\n    />\n  );\n}"
     },
     {
       "name": "RowActions",
       "kind": "example",
       "description": "Controls at the end of each row, each named after its row.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  rowActions={(palette: Palette) => (\n    <>\n      <Button size=\"xs\" variant=\"soft\">\n        {`Edit ${palette.name}`}\n      </Button>\n      <Button size=\"xs\" variant=\"ghost\" tone=\"danger\">\n        {`Delete ${palette.name}`}\n      </Button>\n    </>\n  )}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  rowActions={(pattern: Pattern) => (\n    <>\n      <Button aria-label={`Edit ${pattern.name}`} size=\"xs\" variant=\"soft\">\n        Edit\n      </Button>\n      <Button\n        aria-label={`Delete ${pattern.name}`}\n        size=\"xs\"\n        variant=\"ghost\"\n        tone=\"danger\"\n      >\n        Delete\n      </Button>\n    </>\n  )}\n/>"
     },
     {
       "name": "RowPress",
       "kind": "example",
       "description": "The whole row is one button, such as to open its details.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  onRowAction={() => {}}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  onRowAction={() => {}}\n/>"
     },
     {
       "name": "RowLinks",
       "kind": "example",
       "description": "The whole row is one link to its page.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, width: \"12rem\" }\n      : column.id === \"author\"\n        ? { ...column, width: \"10rem\" }\n        : { ...column, width: \"7rem\" },\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  rowHref={(row) => `#palette-${row.id}`}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.id === \"name\"\n      ? { ...column, width: \"12rem\" }\n      : column.id === \"dyer\"\n        ? { ...column, width: \"10rem\" }\n        : { ...column, width: \"7rem\" },\n  )}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  rowHref={(row) => `#pattern-${row.id}`}\n/>"
     },
     {
       "name": "WithPagination",
       "kind": "example",
       "description": "The table pages its own rows. Set how many show at first with `defaultPageSize`.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultPageSize={2}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  defaultPageSize={2}\n/>"
     },
     {
       "name": "WithToolbar",
@@ -659,37 +659,37 @@
       "name": "WithYourOwnToolbar",
       "kind": "example",
       "description": "The toolbar's parts in your own order: here search, then one filter and the sort on buttons of their own.",
-      "code": "<ListTable\n  parts={(list) => ({\n    toolbar: (\n      <DataTableToolbar list={list} title=\"Palettes\">\n        <DataTableSearch list={list} />\n        <DataTableFilter list={list} filter=\"status\" />\n        <DataTableSortMenu list={list} />\n      </DataTableToolbar>\n    ),\n  })}\n/>"
+      "code": "<ListTable\n  parts={(list) => ({\n    toolbar: (\n      <DataTableToolbar list={list} title=\"Patterns\">\n        <DataTableSearch list={list} />\n        <DataTableFilter list={list} filter=\"status\" />\n        <DataTableSortMenu list={list} />\n      </DataTableToolbar>\n    ),\n  })}\n/>"
     },
     {
       "name": "HideableColumns",
       "kind": "example",
       "description": "A menu above the table shows and hides the columns marked `hideable`.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.rowHeader ? column : { ...column, hideable: true },\n  )}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  defaultHiddenColumns={[\"author\"]}\n  onHiddenColumnsChange={() => {}}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) =>\n    column.rowHeader ? column : { ...column, hideable: true },\n  )}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  defaultHiddenColumns={[\"dyer\"]}\n  onHiddenColumnsChange={() => {}}\n/>"
     },
     {
       "name": "ResizableColumns",
       "kind": "example",
       "description": "Drag a header's edge, or focus it and press the arrow keys, to resize a column.",
-      "code": "<DataTable\n  columns={COLUMNS.map((column) => ({ ...column, resizable: true }))}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  onColumnWidthsChange={() => {}}\n/>"
+      "code": "<DataTable\n  columns={COLUMNS.map((column) => ({ ...column, resizable: true }))}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  onColumnWidthsChange={() => {}}\n/>"
     },
     {
       "name": "StickyHeader",
       "kind": "example",
       "description": "The header stays in view while the rows scroll under it.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={[...PALETTES, ...PALETTES, ...PALETTES].map((palette, index) => ({\n    ...palette,\n    id: `${palette.id}-${index}`,\n  }))}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  stickyHeader\n  maxHeight=\"12rem\"\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={[...PATTERNS, ...PATTERNS, ...PATTERNS].map((pattern, index) => ({\n    ...pattern,\n    id: `${pattern.id}-${index}`,\n  }))}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  stickyHeader\n  maxHeight=\"12rem\"\n/>"
     },
     {
       "name": "StickyColumns",
       "kind": "example",
       "description": "`sticky` freezes a column at the `start` or `end` while the rest scrolls sideways, so each row keeps its name. Frozen columns take room from the others, so keep them few.",
-      "code": "<div style={{ maxWidth: \"36rem\" }}>\n  <PaletteTable\n    columns={STICKY_COLUMNS}\n    rows={PALETTES}\n    rowKey={(palette: Palette) => palette.id}\n    caption=\"Recent palettes\"\n  />\n</div>"
+      "code": "<div style={{ maxWidth: \"36rem\" }}>\n  <PatternTable\n    columns={STICKY_COLUMNS}\n    rows={PATTERNS}\n    rowKey={(pattern: Pattern) => pattern.id}\n    caption=\"Recent patterns\"\n  />\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the frame around the table and its paging bar, here with a colored header, and `tableClassName` the `<table>` alone.",
-      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PALETTES}\n  rowKey={(palette: Palette) => palette.id}\n  caption=\"Recent palettes\"\n  className=\"rounded-2xl border border-violet-500\"\n  tableClassName={\n    \"[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_thead_th]:text-white\"\n  }\n/>"
+      "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  className=\"rounded-2xl border border-violet-500\"\n  tableClassName={\n    \"[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_thead_th]:text-white\"\n  }\n/>"
     },
     {
       "name": "NamesTheTable",
@@ -729,7 +729,7 @@
     {
       "name": "NamesEachColumn",
       "kind": "behavior",
-      "description": "The named table has a real header for each column and a row for each palette."
+      "description": "The named table has a real header for each column and a row for each pattern."
     },
     {
       "name": "NamesNothingInTheSkeleton",

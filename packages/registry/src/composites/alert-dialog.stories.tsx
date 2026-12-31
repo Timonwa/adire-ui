@@ -25,7 +25,7 @@ const meta = {
   title: "Composites/Overlay/AlertDialog",
   component: AlertDialog,
   args: {
-    title: "Publish the “Indigo Wax” palette?",
+    title: "Publish the “Indigo Wax” pattern?",
     open: false,
     onOpenChange: fn(),
     onConfirm: fn(),
@@ -187,7 +187,7 @@ export const Default: Story = {};
 /**
  * Each tone. `danger` is for what can't be taken back, `warning` for a loss short of
  * that, `success` for a dialog that reports, and the rest for ordinary questions. Name
- * the action on the button whatever the tone: "Delete palette", never "OK".
+ * the action on the button whatever the tone: "Delete pattern", never "OK".
  */
 export const Tones: Story = {
   render: function Render(args) {
@@ -197,44 +197,43 @@ export const Tones: Story = {
       { title: string; description: string; confirm: string }
     > = {
       primary: {
-        title: "Publish the “Indigo Wax” palette?",
-        description:
-          "Anyone installing from your registry gets it as the default.",
-        confirm: "Publish palette",
+        title: "Publish the “Indigo Wax” pattern?",
+        description: "Buyers see it at the market as soon as it's published.",
+        confirm: "Publish pattern",
       },
       secondary: {
-        title: "Duplicate this palette?",
+        title: "Duplicate this pattern?",
         description:
-          "The copy opens as a draft, so the published one keeps its swatches.",
+          "The copy opens as a draft, so the published one keeps its colors.",
         confirm: "Duplicate",
       },
       neutral: {
-        title: "Archive the “Indigo Wax” palette?",
+        title: "Archive the “Indigo Wax” pattern?",
         description:
-          "It leaves the listing. Apps that already installed it keep working.",
+          "Buyers can't order it any more. Orders already placed still ship.",
         confirm: "Archive",
       },
       success: {
-        title: "Palette published",
+        title: "Pattern published",
         description:
-          "Indigo Wax is live, and installs as @adire-ui/indigo-wax. Nothing left to do.",
-        confirm: "View it in the registry",
+          "Indigo Wax is at the market, and buyers can order it now.",
+        confirm: "See it at the market",
       },
       info: {
-        title: "Rebuild the registry?",
+        title: "Update every price?",
         description:
-          "Every installed component is regenerated. Your source is untouched.",
-        confirm: "Rebuild",
+          "Prices change across your stall. Orders already placed keep theirs.",
+        confirm: "Update prices",
       },
       warning: {
         title: "Leave without saving?",
-        description: "Twelve swatches and the contrast pass are unsaved.",
+        description: "The twelve colors you picked are unsaved.",
         confirm: "Leave without saving",
       },
       danger: {
-        title: "Delete the “Indigo Wax” palette?",
-        description: "This cannot be undone. Nobody can install it again.",
-        confirm: "Delete palette",
+        title: "Delete the “Indigo Wax” pattern?",
+        description: "This cannot be undone. Nobody can order it again.",
+        confirm: "Delete pattern",
       },
     };
     return (
@@ -287,7 +286,7 @@ export const Sizes: Story = {
             {...args}
             open
             size={openSize}
-            title={`Publish the “Indigo Wax” palette? (${openSize})`}
+            title={`Publish the “Indigo Wax” pattern? (${openSize})`}
             onOpenChange={() => setOpenSize(null)}
             onConfirm={() => setOpenSize(null)}
           />
@@ -320,7 +319,7 @@ export const Radii: Story = {
             {...args}
             open
             radius={openRadius}
-            title={`Publish the “Indigo Wax” palette? (${openRadius})`}
+            title={`Publish the “Indigo Wax” pattern? (${openRadius})`}
             onOpenChange={() => setOpenRadius(null)}
             onConfirm={() => setOpenRadius(null)}
           />
@@ -352,7 +351,7 @@ export const Widths: Story = {
             open
             width={openWidth}
             size="md"
-            title={`Publish the “Indigo Wax” palette? (${openWidth})`}
+            title={`Publish the “Indigo Wax” pattern? (${openWidth})`}
             onOpenChange={() => setOpenWidth(null)}
             onConfirm={() => setOpenWidth(null)}
           />
@@ -365,9 +364,8 @@ export const Widths: Story = {
 /** A line under the title that says what happens next, and a button named for the action. */
 export const WithDescription: Story = {
   args: {
-    description:
-      "Anyone installing from your registry gets it as the default theme.",
-    confirmLabel: "Publish palette",
+    description: "Buyers see it at the market as soon as it's published.",
+    confirmLabel: "Publish pattern",
   },
 };
 
@@ -376,9 +374,9 @@ export const WithBody: Story = {
   args: {
     children: (
       <List size="sm" className="text-muted">
-        <ListItem>12 swatches</ListItem>
-        <ListItem>The dark-mode overrides</ListItem>
-        <ListItem>A contrast report for every pairing</ListItem>
+        <ListItem>Its twelve colors</ListItem>
+        <ListItem>The 4 and 6 yard cloths</ListItem>
+        <ListItem>The washing notes</ListItem>
       </List>
     ),
   },
@@ -387,8 +385,8 @@ export const WithBody: Story = {
 /** A dialog that reports rather than asks. With nothing to confirm, its one button closes it. */
 export const Acknowledgement: Story = {
   args: {
-    title: "Palette published",
-    description: "Find it in the registry whenever you need it.",
+    title: "Pattern published",
+    description: "Find it at the market whenever you need it.",
     onConfirm: undefined,
     confirmLabel: undefined,
     cancelLabel: "Got it",
@@ -416,9 +414,9 @@ export const StaysOpenWhenPressedOutside: Story = {
 export const MustBeAnswered: Story = {
   args: {
     dismissible: false,
-    title: "Two themes claim the same name",
+    title: "Two patterns share a name",
     description:
-      "“Indigo Wax” already exists in this registry. Replace it, or keep both and rename.",
+      "“Indigo Wax” is already on your stall. Replace it, or keep both and rename.",
     confirmLabel: "Replace it",
     cancelLabel: "Keep both",
   },
@@ -456,7 +454,7 @@ export const NamesItByItsQuestion: Story = {
     const described = dialog.getAttribute("aria-describedby");
     await expect(
       document.getElementById(described as string),
-    ).toHaveTextContent(/installing from your registry/);
+    ).toHaveTextContent(/Buyers see it at the market/);
   },
 };
 
@@ -536,7 +534,7 @@ export const ActionsOpenShowsTheQuestion: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
     const dialog = await canvas.findByRole("alertdialog", {
-      name: "Publish the “Indigo Wax” palette?",
+      name: "Publish the “Indigo Wax” pattern?",
     });
     await waitFor(() => expect(dialog).toBeVisible());
   },
@@ -720,7 +718,7 @@ export const StatesConfirmWaitsWhileCancelWorks: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
     await canvas.findByRole("alertdialog");
     await expect(
-      canvas.getByRole("button", { name: "Publish palette" }),
+      canvas.getByRole("button", { name: "Publish pattern" }),
     ).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
   },
@@ -770,13 +768,13 @@ export const RightToLeft: Story = {
     );
     /* The footer packs to the end: Cancel comes first, so it sits right of the confirm. */
     await expect(
-      middle(canvas.getByRole("button", { name: "Publish palette" })),
+      middle(canvas.getByRole("button", { name: "Publish pattern" })),
     ).toBeLessThan(middle(canvas.getByRole("button", { name: "Cancel" })));
     /* Packed to the left edge: measured from the edges, not the middle, so wider type
        on another machine can't move the result. */
     const box = dialog.getBoundingClientRect();
     const confirm = canvas
-      .getByRole("button", { name: "Publish palette" })
+      .getByRole("button", { name: "Publish pattern" })
       .getBoundingClientRect();
     const cancel = canvas
       .getByRole("button", { name: "Cancel" })

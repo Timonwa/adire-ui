@@ -277,7 +277,7 @@ export const ActionsPickOneOfYourOwnColors: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("button")).toHaveLength(4);
-    /* The default palette is gone, not added to. */
+    /* The default pattern is gone, not added to. */
     await expect(canvas.queryByRole("button", { name: "Teal" })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Kola nut" }));
     await expect(args.onValueChange).toHaveBeenCalledWith("kola");
@@ -530,7 +530,7 @@ export const LayoutColumnsSetTheRows: Story = {
 };
 
 /**
- * In right to left the palette starts at the right: the first swatch is rightmost, and
+ * In right to left the pattern starts at the right: the first swatch is rightmost, and
  * the left arrow moves on to the next swatch.
  */
 export const RightToLeft: Story = {

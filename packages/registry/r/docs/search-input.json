@@ -129,7 +129,7 @@
       "name": "WithDescription",
       "kind": "example",
       "description": "A hint under the field. A screen reader hears it after the label.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  description=\"Search by palette name, author or swatch.\"\n/>"
+      "code": "<ControlledSearch\n  label=\"Search\"\n  description=\"Search by pattern, dyer or color.\"\n/>"
     },
     {
       "name": "WithoutAVisibleLabel",

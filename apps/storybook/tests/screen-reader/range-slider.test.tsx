@@ -29,20 +29,20 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads the group, the summary, each thumb with its bounds, then the typed fields", async () => {
   await expect(readStory(<Default defaultValue={[20, 60]} />)).resolves.toEqual(
     [
-      "group, Swatches",
-      "Swatches",
+      "group, Yards",
+      "Yards",
       "status",
       "20",
       "–",
       "60",
       "end of status",
-      "slider, Swatches minimum, orientated horizontally, max value 60, min value 0, current value 20",
-      "slider, Swatches maximum, orientated horizontally, max value 100, min value 20, current value 60",
+      "slider, Yards minimum, orientated horizontally, max value 60, min value 0, current value 20",
+      "slider, Yards maximum, orientated horizontally, max value 100, min value 20, current value 60",
       "Minimum",
       "textbox, Minimum, 20",
       "Maximum",
       "textbox, Maximum, 60",
-      "end of group, Swatches",
+      "end of group, Yards",
     ],
   );
 });
@@ -66,9 +66,9 @@ it("reads the unit with each thumb and each typed field", async () => {
 
 it("reads the group, the thumbs and the fields as disabled", async () => {
   const phrases = await readStory(<Disabled />);
-  await expect(phrases[0]).toBe("group, Swatches, disabled");
+  await expect(phrases[0]).toBe("group, Yards, disabled");
   await expect(phrases).toContain(
-    "slider, Swatches minimum, orientated horizontally, max value 60, min value 0, disabled, current value 20",
+    "slider, Yards minimum, orientated horizontally, max value 60, min value 0, disabled, current value 20",
   );
   await expect(phrases).toContain("textbox, Minimum, 20, disabled");
 });

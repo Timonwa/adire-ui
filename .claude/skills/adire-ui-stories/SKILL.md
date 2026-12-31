@@ -102,9 +102,9 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 ## Write sample text and wrapper markup
 
 - **Build examples from Adire UI's own components**, never plain HTML that one of them covers: `Button`, `Link`, `Input`, `List`, `DescriptionList`, `Image`, `Card`. A base story may import a composite. Plain elements stay for page structure such as headings, for an element standing in for a framework's own, and where the story is about the plain element (`ButtonClassesOnALabel` in `button.stories.tsx`).
-- **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” palette?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
+- **Take sample text from adire**, the Yoruba indigo-dyed cloth the library is named after: dyers, cloths, patterns, markets ("Publish the “Indigo Wax” pattern?", "Night market"). Use everyday words. Never use dyeing jargon, lorem ipsum or a real app's wording.
 - **Use African names for people**, from across the continent, such as Adeola Lawal, Gbemi Haruna, Amaka Eze or Dumisani Vilakazi. Never use a famous person's name.
-- **Write labels in sentence case with the noun in the action:** "Delete palette", never "OK".
+- **Write labels in sentence case with the noun in the action:** "Delete pattern", never "OK".
 - **Lay out wrapper markup with inline `style`** (`style={{ display: "grid", gap: "0.75rem" }}`) or Tailwind CSS classes. Take any color from a theme variable (`var(--color-accent-strong)`), never a raw value, so the story follows every mode and theme.
 
 ## Write play tests
@@ -137,7 +137,7 @@ Every story file has a screen-reader test at `apps/storybook/tests/screen-reader
 
 1. Import the stories (`import * as stories from "@/ui/base/switch.stories";`) and get them with `composeStories(stories)`.
 2. Render a story with `render` from `./render`, and start the virtual screen reader on the container: `await virtual.start({ container: await render(<Default />) })`.
-3. Check what it says with `virtual.lastSpokenPhrase()`: role, name, state, description and value, such as `"switch, New palette alerts, not checked"`.
+3. Check what it says with `virtual.lastSpokenPhrase()`: role, name, state, description and value, such as `"switch, New pattern alerts, not checked"`.
 4. In `afterEach`, call `virtual.stop()` and `cleanup()`.
 
 Guidepup's virtual screen reader reads attributes, so it hears a story as it first renders. Leave state that changes later through a DOM property, such as a checkbox's `checked`, to the play tests.

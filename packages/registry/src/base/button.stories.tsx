@@ -404,7 +404,7 @@ export const ButtonClassesOnALabel: Story = {
     docs: {
       source: {
         code: `<label className={getButtonClasses({ variant: "soft" })}>
-  Upload a swatch
+  Upload a pattern
   <input type="file" className="sr-only" />
 </label>`,
       },
@@ -412,7 +412,7 @@ export const ButtonClassesOnALabel: Story = {
   },
   render: () => (
     <label className={getButtonClasses({ variant: "soft" })}>
-      Upload a swatch
+      Upload a pattern
       <input type="file" className="sr-only" />
     </label>
   ),
@@ -655,7 +655,7 @@ export const LayoutClassesDressALabel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText("Upload a swatch");
+    const input = canvas.getByLabelText("Upload a pattern");
     await expect(input).toHaveAttribute("type", "file");
     await expect(input.closest("label")).toHaveClass("bg-accent-soft");
   },

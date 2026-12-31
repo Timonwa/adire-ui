@@ -156,7 +156,7 @@ export const Radii: Story = {
 
 /** Say what's loading. */
 export const WithYourOwnWords: Story = {
-  args: { label: "Loading palettes…" },
+  args: { label: "Loading patterns…" },
 };
 
 /** The words hidden on screen and still read aloud. */
@@ -270,12 +270,12 @@ export const FocusReturnsAfterTheOverlay: Story = {
  */
 export const AnnouncementsReadTheWordsAfterTheDelay: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { delay: 300, label: "Loading palettes…" },
+  args: { delay: 300, label: "Loading patterns…" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
     const status = await canvas.findByRole("status", {}, { timeout: 2000 });
-    await waitFor(() => expect(status).toHaveTextContent("Loading palettes…"));
+    await waitFor(() => expect(status).toHaveTextContent("Loading patterns…"));
     await expect(changedInside(status)).toBe(true);
     await expect(
       status.querySelector('[data-slot="spinner"]'),

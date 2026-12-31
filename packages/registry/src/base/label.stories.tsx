@@ -7,7 +7,7 @@ const meta = {
   title: "Base/Forms/Label",
   component: Label,
   args: {
-    children: "Display name",
+    children: "Cloth name",
     htmlFor: "demo-field",
   },
   argTypes: {
@@ -50,7 +50,7 @@ export const Default: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.375rem", maxWidth: "20rem" }}>
       <Label {...args} />
-      <input id="demo-field" aria-label="Display name" />
+      <input id="demo-field" aria-label="Cloth name" />
     </div>
   ),
 };
@@ -112,7 +112,7 @@ export const NamesLeaveOutTheRequiredMarker: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("textbox");
-    await expect(field).toHaveAccessibleName("Display name");
+    await expect(field).toHaveAccessibleName("Cloth name");
     await expect(field).toBeRequired();
   },
 };
@@ -125,7 +125,7 @@ export const NamesLeaveOutTheHint: Story = {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("textbox");
     /* The hint must NOT join the name — it is a description. */
-    await expect(field).toHaveAccessibleName("Display name");
+    await expect(field).toHaveAccessibleName("Cloth name");
     await expect(field).toHaveAccessibleDescription("Optional");
   },
 };
@@ -136,7 +136,7 @@ export const FocusMovesToTheField: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Display name"));
+    await userEvent.click(canvas.getByText("Cloth name"));
     await expect(canvas.getByRole("textbox")).toHaveFocus();
   },
 };
@@ -170,7 +170,7 @@ export const RightToLeft: Story = {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);
     const field = canvas.getByRole("textbox").getBoundingClientRect();
-    const caption = canvas.getByText("Display name").getBoundingClientRect();
+    const caption = canvas.getByText("Cloth name").getBoundingClientRect();
     const hint = canvas.getByText("Optional").getBoundingClientRect();
     await expect(Math.abs(caption.right - field.right)).toBeLessThan(1);
     await expect(Math.abs(hint.left - field.left)).toBeLessThan(1);

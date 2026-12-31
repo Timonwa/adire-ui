@@ -29,7 +29,7 @@ const meta = {
   title: "Composites/Overlay/Modal",
   component: Modal,
   args: {
-    title: "Edit palette",
+    title: "Edit pattern",
     open: false,
     onOpenChange: fn(),
     children: null,
@@ -148,8 +148,8 @@ const meta = {
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
-            <Input label="Author" defaultValue="Adeola Lawal" />
-            <Input label="Installs" defaultValue="24,000" />
+            <Input label="Dyer" defaultValue="Adeola Lawal" />
+            <Input label="Price" defaultValue="₦24,000" />
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
@@ -235,14 +235,14 @@ const onOpenChangeSpy = fn();
 
 /** A panel over the page. Everything inside it is yours. */
 export const Default: Story = {
-  args: { label: undefined, title: "Edit palette" },
+  args: { label: undefined, title: "Edit pattern" },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
-          <p>Adeola changed three swatches this morning.</p>
+          <p>Adeola changed three colors this morning.</p>
         </Modal>
       </>
     );
@@ -345,7 +345,7 @@ export const Widths: Story = {
               <h2 className="font-semibold text-heading text-lg">
                 {openWidth}
               </h2>
-              <Input label="Author" defaultValue="Adeola Lawal" />
+              <Input label="Dyer" defaultValue="Adeola Lawal" />
               <div className="flex justify-end">
                 <Button onClick={() => setOpenWidth(null)}>Done</Button>
               </div>
@@ -377,7 +377,7 @@ export const WithoutPadding: Story = {
             radius="none"
           />
           <p className="bg-media-scrim p-4 text-on-media text-sm">
-            Indigo Wax: twelve swatches, dipped four times.
+            Indigo Wax: twelve yards, dipped four times.
           </p>
         </Modal>
       </>
@@ -423,7 +423,7 @@ export const NamesTheModal: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     await expect(
-      await canvas.findByRole("dialog", { name: "Edit palette" }),
+      await canvas.findByRole("dialog", { name: "Edit pattern" }),
     ).toBeInTheDocument();
   },
 };
@@ -530,7 +530,7 @@ export const ActionsTheButtonOpensIt: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     await waitFor(async () =>
       expect(
-        await canvas.findByRole("dialog", { name: "Edit palette" }),
+        await canvas.findByRole("dialog", { name: "Edit pattern" }),
       ).toBeVisible(),
     );
   },
@@ -603,12 +603,8 @@ export const FocusStartsWhereMarked: Story = {
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onOpenChange={setOpen}>
           <div className="flex flex-col gap-3">
-            <Input label="Author" defaultValue="Adeola Lawal" />
-            <Input
-              label="Installs"
-              defaultValue="24,000"
-              data-initial-focus=""
-            />
+            <Input label="Dyer" defaultValue="Adeola Lawal" />
+            <Input label="Price" defaultValue="₦24,000" data-initial-focus="" />
           </div>
         </Modal>
       </>
@@ -619,7 +615,7 @@ export const FocusStartsWhereMarked: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     await canvas.findByRole("dialog");
     /* The second field, not the first: the mark decides, not the order. */
-    await expect(canvas.getByLabelText("Installs")).toHaveFocus();
+    await expect(canvas.getByLabelText("Price")).toHaveFocus();
   },
 };
 
@@ -899,7 +895,7 @@ export const RightToLeft: Story = {
     await expect(close.getBoundingClientRect().left - panel.left).toBeLessThan(
       panel.width / 4,
     );
-    const heading = canvas.getByRole("heading", { name: "Edit palette" });
+    const heading = canvas.getByRole("heading", { name: "Edit pattern" });
     await expect(heading.getBoundingClientRect().right).toBeGreaterThan(
       panel.left + panel.width / 2,
     );

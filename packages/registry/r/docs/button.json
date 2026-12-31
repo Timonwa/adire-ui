@@ -298,7 +298,7 @@
       "name": "ButtonClassesOnALabel",
       "kind": "example",
       "description": "`getButtonClasses` dresses an element that can't be a Button, such as the label of a file input, in the same variant, tone, size and radius.",
-      "code": "<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a swatch\n  <input type=\"file\" className=\"sr-only\" />\n</label>"
+      "code": "<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a pattern\n  <input type=\"file\" className=\"sr-only\" />\n</label>"
     },
     {
       "name": "CustomClasses",

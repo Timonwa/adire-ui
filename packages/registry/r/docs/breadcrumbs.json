@@ -115,7 +115,7 @@
       "name": "WithIcon",
       "kind": "example",
       "description": "An icon on the first level, which is usually home.",
-      "code": "<Breadcrumbs\n  items={[\n    { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n    { label: \"Settings\", href: \"/settings\" },\n    { label: \"Billing\" },\n  ]}\n/>"
+      "code": "<Breadcrumbs\n  items={[\n    { label: \"Home\", href: \"/\", icon: <HomeIcon /> },\n    { label: \"Markets\", href: \"/markets\" },\n    { label: \"Abeokuta\" },\n  ]}\n/>"
     },
     {
       "name": "WithYourOwnSeparator",
@@ -139,7 +139,7 @@
       "name": "SingleItem",
       "kind": "example",
       "description": "One level, for a page with nothing above it.",
-      "code": "<Breadcrumbs items={[{ label: \"Dashboard\" }]} />"
+      "code": "<Breadcrumbs items={[{ label: \"Patterns\" }]} />"
     },
     {
       "name": "Collapsed",

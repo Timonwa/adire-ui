@@ -48,9 +48,9 @@ it("reads a disabled chip as disabled, keeping its state", async () => {
 
 it("reads each chip in a set with its own state", async () => {
   await expect(readStory(<Toggling />)).resolves.toEqual([
-    "button, Design, pressed",
-    "button, Engineering, not pressed",
-    "button, Marketing, not pressed",
-    "button, Research, not pressed",
+    "button, Eleko, pressed",
+    "button, Oniko, not pressed",
+    "button, Alabere, not pressed",
+    "button, Batik, not pressed",
   ]);
 });

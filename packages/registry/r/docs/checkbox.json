@@ -106,7 +106,7 @@
       "name": "Default",
       "kind": "example",
       "description": "The label is tied to the box, so the words are part of the target.",
-      "code": "<Checkbox label=\"Email me when a palette is published\" />"
+      "code": "<Checkbox label=\"Email me when a pattern is published\" />"
     },
     {
       "name": "Tones",
@@ -124,13 +124,13 @@
       "name": "WithDescription",
       "kind": "example",
       "description": "A description explains the consequence of ticking it. It joins the accessible description, never the name.",
-      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  description=\"We only send one digest per week, and no marketing.\"\n/>"
+      "code": "<Checkbox\n  label=\"Notify me about new workshops\"\n  description=\"One message a week, with the dates and places.\"\n/>"
     },
     {
       "name": "LabelAtStart",
       "kind": "example",
       "description": "The label before the box, as in a settings row.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  labelPlacement=\"start\"\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  labelPlacement=\"start\"\n/>"
     },
     {
       "name": "WithoutAVisibleLabel",
@@ -160,19 +160,19 @@
       "name": "ReadOnly",
       "kind": "example",
       "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  readOnly\n  defaultChecked\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  readOnly\n  defaultChecked\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Locked by something outside this form, with its current value still readable.",
-      "code": "<Checkbox label=\"Locked by the registry owner\" disabled defaultChecked />"
+      "code": "<Checkbox label=\"Locked by the market owner\" disabled defaultChecked />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the checkbox, here with a gradient behind it once it's ticked.",
-      "code": "<Checkbox\n  label=\"Email me when a palette is published\"\n  defaultChecked\n  className={\n    \"w-fit rounded-lg px-3 py-2 [&_input]:accent-violet-500 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20\"\n  }\n/>"
+      "code": "<Checkbox\n  label=\"Email me when a pattern is published\"\n  defaultChecked\n  className={\n    \"w-fit rounded-lg px-3 py-2 [&_input]:accent-violet-500 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20\"\n  }\n/>"
     },
     {
       "name": "NamesLeaveOutAMissingDescription",
