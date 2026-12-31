@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
 import {
   CommandMenu,
   type CommandMenuGroup,
@@ -84,6 +85,11 @@ const meta = {
       control: "text",
       description: "The text in the empty search field",
     },
+    footer: {
+      control: false,
+      description:
+        "The row under the commands: the keys by default, your own content, or `null` for none",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -150,6 +156,25 @@ export const Sizes: Story = {
  */
 export const WithShortcut: Story = {
   args: { shortcut: "k" },
+};
+
+/** `footer` puts your own content under the commands in place of the keys, such as a link to help. Open it to see. */
+export const WithYourOwnFooter: Story = {
+  args: {
+    footer: (
+      <>
+        Can’t find a command?{" "}
+        <Link href="#help" variant="underline">
+          Ask for help
+        </Link>
+      </>
+    ),
+  },
+};
+
+/** `footer={null}` leaves only the search and the commands. Open it to see. */
+export const WithoutAFooter: Story = {
+  args: { footer: null },
 };
 
 /** The menu as it opens, with its commands in groups. */
@@ -242,6 +267,25 @@ export const AnnouncementsSayWhenNothingMatches: Story = {
       "No commands found",
     );
     await expect(body.queryAllByRole("option")).toHaveLength(0);
+  },
+};
+
+/** The footer stays in view under the commands as they scroll. */
+export const LayoutFooterStaysAsTheCommandsScroll: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithYourOwnFooter.args, open: true },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const list = await body.findByRole("listbox");
+    const link = body.getByRole("link", { name: "Ask for help" });
+    await expect(list.contains(link)).toBe(false);
+    const before = link.getBoundingClientRect().top;
+    await expect(before).toBeGreaterThanOrEqual(
+      list.getBoundingClientRect().bottom,
+    );
+    list.scrollTop = list.scrollHeight;
+    await expect(list.scrollTop).toBeGreaterThan(0);
+    await expect(link.getBoundingClientRect().top).toBe(before);
   },
 };
 

@@ -2800,7 +2800,7 @@
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command menu",
-      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, and each command can show its own keyboard shortcut.",
+      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, each command can show its own keyboard shortcut, and a footer shows the keys to use or your own content.",
       "files": [
         {
           "path": "src/composites/command-menu.tsx",
@@ -2825,6 +2825,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/command-menu",
+        "@adire-ui/link",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3062,8 +3063,8 @@
       "description": "Optional: the ContextMenu story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/button",
         "@adire-ui/context-menu",
+        "@adire-ui/link",
         "@adire-ui/menu",
         "@adire-ui/scales"
       ],

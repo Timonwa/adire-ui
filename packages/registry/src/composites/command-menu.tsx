@@ -8,6 +8,7 @@ import { Modal } from "@/ui/composites/modal";
 import { cn } from "@/lib/utils/cn";
 import {
   TEXT_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
   type SelectOption,
   type Size,
   BARE_INPUT,
@@ -48,18 +49,24 @@ export interface CommandMenuGroup {
 
 /** The words CommandMenu shows and reads, so they can be in your app's language. */
 export interface CommandMenuLabels {
-  /** The close button's accessible name. */
+  /** The word beside the Enter key in the footer. */
+  choose: string;
+  /** The close button's accessible name, and the word beside the Esc key in the footer. */
   close: string;
   /** Shown when no command matches the search. */
   empty: string;
+  /** The word beside the arrow keys in the footer. */
+  move: string;
   /** The search field's accessible name. */
   search: string;
 }
 
 /** The English words, which `labels` overrides one by one. */
 export const DEFAULT_COMMAND_MENU_LABELS: CommandMenuLabels = {
+  choose: "Choose",
   close: "Close",
   empty: "No commands found",
+  move: "Move",
   search: "Search commands",
 };
 
@@ -116,7 +123,13 @@ export interface CommandMenuProps {
   label?: string;
   /** The text in the search field while it's empty. */
   placeholder?: string;
-  /** Sets the search text and the commands' padding and text. */
+  /**
+   * The row under the commands, which stays in place while they scroll. By default it shows
+   * the keys that move, choose and close, except on a touch screen. Pass your own content
+   * to replace them, or `null` for no footer.
+   */
+  footer?: ReactNode;
+  /** Sets the search text, and the commands' and footer's padding and text. */
   size?: CommandMenuSize;
   /** The words CommandMenu shows and reads, merged over `DEFAULT_COMMAND_MENU_LABELS`. */
   labels?: Partial<CommandMenuLabels>;
@@ -127,7 +140,8 @@ export interface CommandMenuProps {
 /**
  * A command palette: a search field over a list of commands in a modal, such as "New
  * pattern" or "Go to orders". Typing narrows the list by each word, the arrows move, and
- * Enter runs the command and closes the menu. `shortcut` opens it from anywhere.
+ * Enter runs the command and closes the menu. A footer shows those keys. `shortcut` opens
+ * it from anywhere.
  */
 export function CommandMenu({
   open,
@@ -137,11 +151,19 @@ export function CommandMenu({
   shortcut,
   label = "Command menu",
   placeholder = "Type a command or search…",
+  footer,
   size = "md",
   labels,
   className,
 }: CommandMenuProps) {
   const words = { ...DEFAULT_COMMAND_MENU_LABELS, ...labels };
+  const showsKeys = footer === undefined;
+  const hasFooter = footer !== null && footer !== false;
+  const keyHints = [
+    { keys: ["↑", "↓"], word: words.move },
+    { keys: ["↵"], word: words.choose },
+    { keys: ["Esc"], word: words.close },
+  ];
   const listId = `${useId()}-list`;
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
@@ -329,6 +351,35 @@ export function CommandMenu({
           >
             {words.empty}
           </p>
+        )}
+        {hasFooter && (
+          <div
+            /* The row under the commands, with the keys or your own content. */
+            data-slot="command-menu-footer"
+            /* A screen reader already says how to use the list, and would read the arrows as symbols. */
+            aria-hidden={showsKeys || undefined}
+            className={cn(
+              "flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border text-muted",
+              TEXT_SUPPORTING_CLASSES[size],
+              OPTION_PADDING[size],
+              /* A touch screen has no keys to press. */
+              showsKeys && "pointer-coarse:hidden",
+            )}
+          >
+            {showsKeys
+              ? keyHints.map(({ keys, word }) => (
+                  <span
+                    key={keys[0]}
+                    className="inline-flex items-center gap-1"
+                  >
+                    {keys.map((key) => (
+                      <Kbd key={key}>{key}</Kbd>
+                    ))}
+                    {word}
+                  </span>
+                ))
+              : footer}
+          </div>
         )}
       </div>
     </Modal>
