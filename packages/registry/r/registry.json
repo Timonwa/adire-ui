@@ -2983,6 +2983,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/link",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3089,14 +3090,16 @@
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command menu",
-      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, each command can show its own keyboard shortcut, and a footer shows the keys to use or your own content.",
+      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, each command can show its own keyboard shortcut, and a footer shows the keys to use or your own content. Commands can open pages as links, and your own search, such as one on a server, can supply the results, with a loading state and your own message when there are none.",
       "registryDependencies": [
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/kbd",
         "@adire-ui/listbox-shared",
         "@adire-ui/modal",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {

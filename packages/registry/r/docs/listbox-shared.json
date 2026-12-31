@@ -69,10 +69,16 @@
           "description": "Something at the option's end, before the check, such as a keyboard shortcut. It's hidden from screen readers, so keep it a repeat of what the label says or does."
         },
         {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "The page the option opens, which makes it a link the reader can also open in a new tab."
+        },
+        {
           "name": "onChoose",
-          "type": "() => void",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
           "required": true,
-          "description": "Called on a click."
+          "description": "Called on a click, with its event, so the host can tell a click that opens a new tab."
         },
         {
           "name": "onHover",

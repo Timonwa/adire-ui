@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { CloseButton } from "@/ui/base/close-button";
 import { Kbd } from "@/ui/base/kbd";
+import { Spinner } from "@/ui/base/spinner";
 import { Modal } from "@/ui/composites/modal";
 import { cn } from "@/lib/utils/cn";
+import { useControllableState } from "@/lib/utils/state";
 import {
   TEXT_CLASSES,
   TEXT_SUPPORTING_CLASSES,
@@ -35,6 +37,8 @@ export interface CommandMenuItem extends SelectOption {
   keywords?: readonly string[];
   /** The command's own keyboard shortcut, shown at its end, such as "⌘ D". Handling it is your app's job. */
   shortcut?: ReactNode;
+  /** The page the command opens, through your router's link. The reader can also open it in a new tab, which leaves the menu open. */
+  href?: string;
   /** Runs when the reader chooses the command, before the menu closes. */
   onSelect?: () => void;
 }
@@ -47,6 +51,12 @@ export interface CommandMenuGroup {
   options: readonly CommandMenuItem[];
 }
 
+/** Decides whether a command shows for the typed text. */
+export type CommandMenuFilter = (
+  item: CommandMenuItem,
+  text: string,
+) => boolean;
+
 /** The words CommandMenu shows and reads, so they can be in your app's language. */
 export interface CommandMenuLabels {
   /** The word beside the Enter key in the footer. */
@@ -55,6 +65,10 @@ export interface CommandMenuLabels {
   close: string;
   /** Shown when no command matches the search. */
   empty: string;
+  /** Shown in place of the commands while `loading`, until there are some to show. */
+  loading: string;
+  /** What a screen reader hears after typing, from how many commands match. */
+  matches: (count: number) => string;
   /** The word beside the arrow keys in the footer. */
   move: string;
   /** The search field's accessible name. */
@@ -66,6 +80,8 @@ export const DEFAULT_COMMAND_MENU_LABELS: CommandMenuLabels = {
   choose: "Choose",
   close: "Close",
   empty: "No commands found",
+  loading: "Loading…",
+  matches: (count) => (count === 1 ? "1 result" : `${count} results`),
   move: "Move",
   search: "Search commands",
 };
@@ -96,13 +112,20 @@ function isGroup(
   return "options" in item;
 }
 
-/* A command matches when every typed word is in its text or keywords, in any order. */
-function matches(item: CommandMenuItem, words: readonly string[]): boolean {
+/* With one of these keys held, the browser opens a link beside this page. */
+const opensNewTab = (event: MouseEvent) =>
+  event.metaKey || event.ctrlKey || event.shiftKey;
+
+/** The default filter: every typed word is in the command's text or keywords, in any order, ignoring case. */
+export const matchCommand: CommandMenuFilter = (item, text) => {
   const haystack = [getOptionText(item), ...(item.keywords ?? [])]
     .join(" ")
     .toLocaleLowerCase();
-  return words.every((word) => haystack.includes(word));
-}
+  return text
+    .toLocaleLowerCase()
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
+};
 
 /** CommandMenu's props. */
 export interface CommandMenuProps {
@@ -114,6 +137,23 @@ export interface CommandMenuProps {
   items: readonly (CommandMenuItem | CommandMenuGroup)[];
   /** Called with a command's `value` when the reader chooses it, after its own `onSelect`. */
   onSelect?: (value: string) => void;
+  /** The typed text, to control it, such as to fetch results for it. Pair it with `onInputValueChange`. */
+  inputValue?: string;
+  /** Called with the typed text as the reader types, and with `""` when the menu closes. */
+  onInputValueChange?: (text: string) => void;
+  /**
+   * Which commands show for the typed text. Pass `false` when you search yourself, such as
+   * on a server, and the menu shows `items` as given.
+   * @default matchCommand
+   */
+  filter?: CommandMenuFilter | false;
+  /** Shows that results are arriving: a spinner beside the search field, and `labels.loading` when there are no commands to show. Commands already in the list stay. */
+  loading?: boolean;
+  /**
+   * What shows in place of the commands when there are none, such as a hint before the reader types.
+   * @default labels.empty
+   */
+  empty?: ReactNode;
   /** Opens the menu when the reader presses this key with Cmd on a Mac or Ctrl elsewhere, such as `"k"`. */
   shortcut?: string;
   /**
@@ -141,13 +181,18 @@ export interface CommandMenuProps {
  * A command palette: a search field over a list of commands in a modal, such as "New
  * pattern" or "Go to orders". Typing narrows the list by each word, the arrows move, and
  * Enter runs the command and closes the menu. A footer shows those keys. `shortcut` opens
- * it from anywhere.
+ * it from anywhere. `filter={false}` hands the searching to you, for results from a server.
  */
 export function CommandMenu({
   open,
   onOpenChange,
   items,
   onSelect,
+  inputValue,
+  onInputValueChange,
+  filter = matchCommand,
+  loading = false,
+  empty,
   shortcut,
   label = "Command menu",
   placeholder = "Type a command or search…",
@@ -166,14 +211,19 @@ export function CommandMenu({
   ];
   const listId = `${useId()}-list`;
   const listRef = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
+  const [text, setText] = useControllableState(inputValue, {
+    defaultValue: "",
+    onValueChange: onInputValueChange,
+  });
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const query = text.trim();
+  const isMatch = (item: CommandMenuItem) =>
+    filter === false || query === "" || filter(item, query);
   const shown = items.flatMap(
     (item): (CommandMenuItem | CommandMenuGroup)[] => {
-      if (!isGroup(item)) return matches(item, terms) ? [item] : [];
-      const kept = item.options.filter((option) => matches(option, terms));
+      if (!isGroup(item)) return isMatch(item) ? [item] : [];
+      const kept = item.options.filter(isMatch);
       return kept.length > 0 ? [{ ...item, options: kept }] : [];
     },
   );
@@ -203,7 +253,7 @@ export function CommandMenu({
 
   const close = () => {
     onOpenChange(false);
-    setQuery("");
+    setText("");
     setActiveIndex(0);
   };
 
@@ -223,7 +273,10 @@ export function CommandMenu({
       setActiveIndex(Math.max(moved, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      run(active);
+      /* A click, so a command with an `href` goes through your router's link. */
+      listRef.current
+        ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
+        ?.click();
     }
   };
 
@@ -242,7 +295,11 @@ export function CommandMenu({
         end={
           command.shortcut != null ? <Kbd>{command.shortcut}</Kbd> : undefined
         }
-        onChoose={() => run(index)}
+        href={command.href}
+        onChoose={(event) => {
+          if (command.href !== undefined && opensNewTab(event)) return;
+          run(index);
+        }}
         onHover={() => setActiveIndex(index)}
       />
     );
@@ -281,11 +338,12 @@ export function CommandMenu({
             aria-activedescendant={
               commands[active] ? `${listId}-${active}` : undefined
             }
+            aria-busy={loading || undefined}
             autoComplete="off"
             placeholder={placeholder}
-            value={query}
+            value={text}
             onChange={(event) => {
-              setQuery(event.target.value);
+              setText(event.target.value);
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
@@ -296,6 +354,7 @@ export function CommandMenu({
               "py-3",
             )}
           />
+          {loading && <Spinner className="me-2 size-[1em] text-muted" />}
           <CloseButton
             /* The close button. */
             data-slot="command-menu-close"
@@ -338,20 +397,31 @@ export function CommandMenu({
             );
           })}
         </div>
-        {commands.length === 0 && (
-          <p
-            /* The message shown when nothing matches. */
-            data-slot="command-menu-empty"
-            role="status"
-            className={cn(
-              "text-center text-muted",
-              OPTION_PADDING[size],
-              "py-6",
-            )}
-          >
-            {words.empty}
-          </p>
-        )}
+        {/* Always here, because a screen reader only hears a live region change. */}
+        <div
+          /* The live region that says how many commands match, or that none do. */
+          data-slot="command-menu-status"
+          role="status"
+        >
+          {commands.length === 0 ? (
+            <div
+              /* The message shown when there are no commands. */
+              data-slot="command-menu-empty"
+              className={cn(
+                "text-center text-muted",
+                OPTION_PADDING[size],
+                "py-6",
+              )}
+            >
+              {loading ? words.loading : (empty ?? words.empty)}
+            </div>
+          ) : (
+            query !== "" &&
+            !loading && (
+              <span className="sr-only">{words.matches(commands.length)}</span>
+            )
+          )}
+        </div>
         {hasFooter && (
           <div
             /* The row under the commands, with the keys or your own content. */
