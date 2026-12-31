@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { List, ListItem } from "@/ui/base/list";
 import {
   SegmentedControl,
   type SegmentedControlOption,
@@ -29,7 +30,7 @@ export function ComponentDemoPanel({
   hears,
 }: ComponentDemoPanelProps) {
   return (
-    <div className="grid h-full lg:grid-cols-[1fr_16rem]">
+    <div className="grid overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-3 lg:grid-cols-[1fr_18rem]">
       <div className="flex min-w-0 flex-col border-b border-border lg:border-e lg:border-b-0">
         <div className="flex h-12 shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-5 text-xs">
           {bar}
@@ -41,17 +42,17 @@ export function ComponentDemoPanel({
           title={title}
           args={args}
           onReport={onReport}
-          className="h-80"
+          className="h-88"
         />
       </div>
-      <div className="flex h-64 flex-col gap-5 p-5 text-sm lg:h-auto">
+      <div className="flex min-h-64 flex-col gap-5 p-5 text-sm lg:min-h-0">
         <div>
           <p className="text-xs font-medium text-subtle">Handles</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-muted">
+          <List marker="none" size="sm" className="mt-2 text-muted">
             {handles.map((item) => (
-              <li key={item}>{item}</li>
+              <ListItem key={item}>{item}</ListItem>
             ))}
-          </ul>
+          </List>
         </div>
         <div className="mt-auto rounded-lg bg-heading p-3 text-bg">
           <p className="text-xs opacity-70">Screen reader hears</p>
@@ -88,7 +89,6 @@ export function DemoStateSwitch({
         hideLabel
         name={name}
         size="xs"
-        className="[&_:checked+label]:text-heading"
         options={options}
         value={value}
         onValueChange={onValueChange}

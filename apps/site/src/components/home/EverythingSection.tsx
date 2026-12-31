@@ -1,47 +1,48 @@
 import {
+  AppWindow,
   ArrowLeftRight,
   Atom,
   Languages,
   Route,
-  Server,
   SunMoon,
 } from "lucide-react";
 import { IconTile } from "@/ui/base/icon-tile";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 
 const POINTS = [
   {
     Icon: SunMoon,
     title: "Light, dark and system",
-    detail: "Set before the first paint, so dark mode never flashes.",
+    detail:
+      "The mode is set before the page shows, so dark mode never flashes white.",
   },
   {
     Icon: Route,
     title: "Your router, your images",
     detail:
-      "Pass your link and image components once with LinkProvider and ImageProvider.",
+      "Set your app's link and image components once, and Adire UI uses them everywhere.",
   },
   {
-    Icon: Server,
-    title: "Server components",
-    detail: '"use client" only where a component needs the browser.',
+    Icon: Atom,
+    title: "React 19 and server components",
+    detail:
+      "Components render on the server unless they need the browser, and they all work with the React Compiler.",
   },
   {
     Icon: ArrowLeftRight,
     title: "Right to left",
-    detail:
-      "Logical start and end throughout, so layouts follow the page's direction.",
+    detail: "Layouts and arrow keys follow the page's direction.",
   },
   {
-    Icon: Atom,
-    title: "React 19 and the React Compiler",
+    Icon: AppWindow,
+    title: "Built on the browser",
     detail:
-      "ref is a plain prop, and every component compiles under the compiler.",
+      "Dialogs, menus and accordions use the browser's own elements, with no animation library to load.",
   },
   {
     Icon: Languages,
     title: "In your language",
-    detail:
-      "Every word a component shows is a prop, so you can translate all of it.",
+    detail: "Every word a component shows is a prop, so you can translate it.",
   },
 ];
 
@@ -58,18 +59,18 @@ export function EverythingSection() {
           .
         </h2>
         <p className="max-w-sm text-muted">
-          The everyday things a component library should just handle.
+          The everyday things, already taken care of.
         </p>
       </div>
-      <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-10 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {POINTS.map(({ Icon, title, detail }) => (
-          <li key={title} className="flex flex-col gap-3 bg-surface-raised p-6">
+          <Card key={title} as="li" size="lg">
             <IconTile tone="primary" size="sm">
               <Icon />
             </IconTile>
-            <p className="font-medium text-heading">{title}</p>
-            <p className="mt-1 text-muted">{detail}</p>
-          </li>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{detail}</CardDescription>
+          </Card>
         ))}
       </ul>
     </section>

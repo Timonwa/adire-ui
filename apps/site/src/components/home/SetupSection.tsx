@@ -1,5 +1,6 @@
 import { Boxes } from "lucide-react";
 import { TOOL_MARKS } from "@/ui/assets/tool-marks";
+import { CliTabs } from "./CliTabs";
 import { FrameworksHeading } from "./FrameworksHeading";
 
 const FRAMEWORKS = [
@@ -18,16 +19,16 @@ const MANAGERS = [
   { name: "Bun", Mark: TOOL_MARKS.bun },
 ];
 
-/** Where init works: the frameworks and package managers it detects. */
-export function FrameworksSection() {
+/** Where Adire UI works, and the CLI that sets it up and looks after it. */
+export function SetupSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-36">
       <div className="flex flex-col items-center text-center">
         <FrameworksHeading />
         <p className="mt-6 max-w-xl text-lg text-muted">
-          <code className="text-base">init</code> detects your framework,
-          package manager and import alias, adds Tailwind CSS v4 if it&apos;s
-          missing, and asks before it writes anything.
+          One command sets Adire UI up in any React app. It finds your
+          framework, package manager and import alias, adds Tailwind CSS v4 if
+          it&apos;s missing, and asks before it changes anything.
         </p>
       </div>
       <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
@@ -58,6 +59,7 @@ export function FrameworksSection() {
           ))}
         </ul>
       </div>
+      <CliTabs />
     </section>
   );
 }

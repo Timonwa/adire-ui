@@ -6,7 +6,7 @@ import { Button, type ButtonTone, type ButtonVariant } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
 
 const VARIANTS = [
   "solid",
@@ -61,7 +61,7 @@ export function HeroPlayground() {
           <span className="font-medium text-heading">Button</span>
           <span className="flex items-center gap-3">
             <span className="text-xs text-subtle">
-              Try it: everything here is live
+              Change a setting to see the button and its code follow
             </span>
             <Button
               variant="ghost"
@@ -69,7 +69,6 @@ export function HeroPlayground() {
               size="xs"
               start={<RotateCcw />}
               onClick={() => setState(START)}
-              className="font-normal text-muted"
             >
               Reset
             </Button>
@@ -89,7 +88,7 @@ export function HeroPlayground() {
         </div>
         <div className="relative border-t border-border bg-bg-inset">
           {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
-          <pre className="py-4 ps-5 pe-20 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">
+          <pre className="py-4 ps-5 pe-14 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">
             <span className="text-(--code-token-punctuation)">&lt;</span>
             <span className="text-(--code-token-constant)">Button</span>
             {` variant=`}
@@ -115,7 +114,14 @@ export function HeroPlayground() {
             <span className="text-(--code-token-constant)">Button</span>
             <span className="text-(--code-token-punctuation)">&gt;</span>
           </pre>
-          <CopyButton text={code} className="absolute end-2.5 top-2.5" />
+          <CopyButton
+            value={code}
+            labels={{ copy: "Copy the code" }}
+            variant="ghost"
+            tone="neutral"
+            size="xs"
+            className="absolute end-2.5 top-2.5"
+          />
         </div>
       </div>
       <div className="flex flex-col gap-5 border-t border-border p-5 text-sm md:border-t-0 md:border-s">
@@ -129,7 +135,6 @@ export function HeroPlayground() {
           label="Variant"
           name="hero-variant"
           size="xs"
-          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.variant}
           onValueChange={(value) => {
@@ -142,7 +147,6 @@ export function HeroPlayground() {
           label="Tone"
           name="hero-tone"
           size="xs"
-          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.tone}
           onValueChange={(value) => {
@@ -155,7 +159,6 @@ export function HeroPlayground() {
           label="Size"
           name="hero-size"
           size="xs"
-          className="[&_:checked+label]:text-heading"
           fullWidth
           value={state.size}
           onValueChange={(value) => {

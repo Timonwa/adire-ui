@@ -38,16 +38,13 @@ function scopeStyle({
   } as CSSProperties;
 }
 
-/** "Your design system"'s card: a real Adire UI card in the seeds the style controls beside it choose. */
+/** The theme section's card: a real Adire UI card in the seeds the style controls beside it choose. */
 export function StyleCardPreview({ seeds }: { seeds: StyleSeeds }) {
   return (
     <div className="bg-surface-raised flex min-h-80 items-center justify-center px-8">
       <div className="w-full max-w-sm py-8">
         <div style={scopeStyle(seeds)}>
-          <Card
-            variant="outline"
-            className="bg-surface-raised shadow-2 transition-all duration-base"
-          >
+          <Card variant="raised">
             <CardHeader>
               <div className="flex items-start justify-between gap-3">
                 <div>

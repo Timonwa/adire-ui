@@ -19,8 +19,8 @@ const PAIRS: [string, string, string][] = [
 const round = (value: number, places: number) =>
   Number(value.toFixed(places)).toString();
 
-/** Pick a style or move a seed, and a real Adire UI card follows; the override it makes is beside it. */
-export function DesignSystemDemo({
+/** Pick a style or move a seed, and a real Adire UI card follows; the theme file it changes is beside it. */
+export function ThemeDemo({
   styles,
   initial,
 }: {
@@ -47,9 +47,9 @@ export function DesignSystemDemo({
         variant="outline"
         tone="neutral"
         size="sm"
-        aria-pressed={chosen === id}
+        pressed={chosen === id}
         onClick={() => choose(id)}
-        className={`h-auto justify-start rounded-md border-border px-2.5 py-1.5 text-xs font-normal text-text hover:border-border-strong aria-pressed:border-heading aria-pressed:text-heading ${full ? "col-span-3" : ""}`}
+        className={full ? "col-span-3" : undefined}
       >
         {style.name}
       </Button>
@@ -81,7 +81,7 @@ export function DesignSystemDemo({
   const baseName =
     styles.find((style) => style.id === chosen)?.name ?? start.name;
   const comment = `/* Starts from the ${baseName.toLowerCase()} style */`;
-  const overrides = `${comment}\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`;
+  const themeCode = `${comment}\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`;
 
   return (
     <div className="mt-14 grid overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-3 lg:grid-cols-[18rem_1fr_20rem]">
@@ -114,7 +114,7 @@ export function DesignSystemDemo({
           size="xs"
           start={<RotateCcw />}
           onClick={() => choose(start.id)}
-          className="mt-auto w-fit border-border font-normal text-muted"
+          className="mt-auto w-fit"
         >
           Reset
         </Button>
@@ -124,8 +124,8 @@ export function DesignSystemDemo({
         {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
         <CodeFrame
           bare
-          title="overrides.css"
-          copyText={overrides}
+          title="mine.css"
+          copyText={themeCode}
           frameClassName="flex-1"
           className="text-(--code-foreground)"
         >
@@ -161,6 +161,7 @@ export function DesignSystemDemo({
             </span>
             <span className="line text-success-300">
               mine: contrast passes WCAG AA, light and dark, and high contrast
+              (7:1 text, 4.5:1 controls)
             </span>
           </code>
         </CodeFrame>

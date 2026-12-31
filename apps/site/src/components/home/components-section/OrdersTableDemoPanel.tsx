@@ -53,10 +53,10 @@ export function OrdersTableDemoPanel() {
         if (typeof report.hears === "string") setHears(report.hears);
       }}
       handles={[
-        "Search, filters and chips",
+        "Search and filters",
         "Sorting and paging",
         "Empty and loading states",
-        "A result count, announced",
+        "The result count, read aloud",
       ]}
       hears={quote(hears)}
     />

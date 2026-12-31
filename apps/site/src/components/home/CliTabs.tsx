@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { Tabs } from "@/ui/composites/tabs";
 import { useInView, useReducedMotion, useSequence } from "@/lib/hooks";
-import { SectionHeading } from "./SectionHeading";
 
 interface Demo {
   value: string;
@@ -14,16 +13,16 @@ interface Demo {
   }[];
 }
 
-/* What the CLI prints, line for line, for each command. */
+/* What the CLI prints for each command; init lists more files than fit, so an ellipsis stands for them. */
 const DEMOS: Demo[] = [
   {
     value: "init",
     command: "npx adire-ui init",
     lines: [
-      { text: "Which theme? " },
       { text: "Create:" },
       { text: "  src/app/adire-ui/index.css", tone: "quiet" },
       { text: "  src/app/adire-ui/themes/default.css", tone: "quiet" },
+      { text: "  …", tone: "quiet" },
       { text: "  adire-ui.json", tone: "quiet" },
       { text: "Change:" },
       { text: "  src/app/globals.css", tone: "quiet" },
@@ -37,14 +36,29 @@ const DEMOS: Demo[] = [
     command: "npx adire-ui add button",
     lines: [
       { text: "Create:" },
-      { text: "  src/ui/base/button.tsx", tone: "quiet" },
-      { text: "  src/ui/base/link.tsx", tone: "quiet" },
-      { text: "  src/ui/base/spinner.tsx", tone: "quiet" },
       { text: "  src/lib/utils/cn.ts", tone: "quiet" },
       { text: "  src/lib/utils/scales.ts", tone: "quiet" },
+      { text: "  src/lib/utils/button-classes.ts", tone: "quiet" },
+      { text: "  src/ui/base/link.tsx", tone: "quiet" },
+      { text: "  src/ui/base/spinner.tsx", tone: "quiet" },
+      { text: "  src/ui/base/button.tsx", tone: "quiet" },
+      { text: "Change:" },
+      { text: "  adire-ui.json", tone: "quiet" },
       { text: "Install: clsx, tailwind-merge" },
       { text: "Make these changes? " },
-      { text: "Added button, with 4 items it needs.", tone: "ok" },
+      { text: "Added button, with 5 items it needs.", tone: "ok" },
+    ],
+  },
+  {
+    value: "update",
+    command: "npx adire-ui update button",
+    lines: [
+      { text: "Change:" },
+      { text: "  adire-ui.json", tone: "quiet" },
+      { text: "Merge Adire UI's changes into your edits:" },
+      { text: "  src/ui/base/button.tsx", tone: "quiet" },
+      { text: "Make these changes? " },
+      { text: "Updated to Adire UI 0.2.0.", tone: "ok" },
     ],
   },
   {
@@ -53,27 +67,26 @@ const DEMOS: Demo[] = [
     lines: [
       { text: "--- src/ui/base/button.tsx (yours)", tone: "quiet" },
       { text: "+++ src/ui/base/button.tsx (Adire UI's)", tone: "quiet" },
-      { text: "@@ -44,3 +44,3 @@", tone: "hunk" },
-      { text: "   solid: {" },
-      {
-        text: '-    primary: "bg-accent shadow-2 uppercase",',
-        tone: "removed",
-      },
-      { text: '+    primary: "bg-accent shadow-cta",', tone: "ok" },
+      { text: "@@ -99,7 +99,7 @@", tone: "hunk" },
+      { text: "   const {" },
+      { text: '-    variant = "soft",', tone: "removed" },
+      { text: '+    variant = "solid",', tone: "ok" },
+      { text: '     tone = containerTone ?? "primary",' },
     ],
   },
   {
     value: "theme",
-    command: "npx adire-ui theme my-theme",
+    command: "npx adire-ui theme mine",
     lines: [
       { text: "Change:" },
       { text: "  src/app/adire-ui/index.css", tone: "quiet" },
+      { text: "  adire-ui.json", tone: "quiet" },
       { text: "Make these changes? " },
-      { text: "The active theme is now my-theme.", tone: "ok" },
+      { text: "The active theme is now mine.", tone: "ok" },
     ],
   },
   {
-    value: "check",
+    value: "theme check",
     command: "npx adire-ui theme check",
     lines: [
       { text: "mine: every variable declared", tone: "ok" },
@@ -95,7 +108,6 @@ const TONE = {
 
 /* The prompt lines end in the answer the reader would type. */
 const ANSWERS: Record<string, string> = {
-  "Which theme? ": "default",
   "Make these changes? ": "yes",
 };
 
@@ -136,7 +148,7 @@ function CliDemo({ demo }: { demo: Demo }) {
           </span>
         </p>
       </div>
-      <div className="h-80 overflow-hidden p-6">
+      <div className="h-96 overflow-hidden p-6">
         <p className="mb-4 text-xs text-base-400">Adire UI answers</p>
         <div className="font-mono text-xs leading-6">
           {demo.lines.slice(0, printed).map((line) => (
@@ -157,38 +169,26 @@ function CliDemo({ demo }: { demo: Demo }) {
 }
 
 /** The CLI's commands, each with what you type and what Adire UI answers. */
-export function CliSection() {
+export function CliTabs() {
   const [selected, setSelected] = useState(DEMOS[0]?.value ?? "");
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
-      <div className="grid gap-6 md:grid-cols-2 md:items-end">
-        <SectionHeading accent="setup">A CLI that does the</SectionHeading>
-        <p className="text-lg text-muted">
-          <code className="text-base">init</code> finds your framework, alias
-          and package manager, adds Tailwind CSS v4 where it&apos;s missing,
-          wires a monorepo&apos;s shared UI package and stops dark mode
-          flashing. It asks before it writes anything.
-        </p>
-      </div>
-      {/* A dark-mode island, so the tabs take dark tokens on the dark panel. */}
-      <div
-        data-mode="dark"
-        className="mt-14 overflow-hidden rounded-2xl bg-base-950 text-base-200 shadow-4"
-      >
-        <Tabs
-          label="Command"
-          value={selected}
-          onValueChange={setSelected}
-          size="xs"
-          listClassName="gap-1 border-base-800 px-3 pt-3"
-          className="[&>[data-slot=tabs-panel]]:p-0"
-          items={DEMOS.map((demo) => ({
-            value: demo.value,
-            label: demo.value,
-            content: selected === demo.value ? <CliDemo demo={demo} /> : null,
-          }))}
-        />
-      </div>
-    </section>
+    /* A dark-mode island, so the tabs take dark tokens on the dark panel. */
+    <div
+      data-mode="dark"
+      className="mt-14 overflow-hidden rounded-2xl bg-base-950 text-base-200 shadow-4"
+    >
+      <Tabs
+        label="Command"
+        value={selected}
+        onValueChange={setSelected}
+        size="xs"
+        listClassName="px-3 pt-3"
+        items={DEMOS.map((demo) => ({
+          value: demo.value,
+          label: demo.value,
+          content: selected === demo.value ? <CliDemo demo={demo} /> : null,
+        }))}
+      />
+    </div>
   );
 }

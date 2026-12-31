@@ -1,3 +1,4 @@
+import { Stat } from "@/ui/composites/stat";
 import { KeyboardDemo } from "./KeyboardDemo";
 import { SectionHeading } from "./SectionHeading";
 
@@ -11,11 +12,11 @@ export function AccessibilitySection({
 }) {
   const stats = [
     {
-      label: "stories checked with Axe",
+      label: "examples checked with Axe",
       value: stories.toLocaleString("en-US"),
     },
     {
-      label: "play tests, keyboard included",
+      label: "behavior tests, keyboard included",
       value: playTests.toLocaleString("en-US"),
     },
     { label: "text contrast in high contrast", value: "7:1" },
@@ -24,26 +25,24 @@ export function AccessibilitySection({
     <section className="mx-auto max-w-6xl px-6 pt-36">
       <div className="grid gap-14 lg:grid-cols-2 lg:items-center">
         <div className="flex flex-col gap-8">
-          <SectionHeading accent="enforces">
-            Accessibility the build
+          <SectionHeading accent="tested">
+            Accessibility, built in and
           </SectionHeading>
           <p className="text-lg text-muted">
-            Every component is built for the keyboard and screen readers first,
-            and the tests fail the build when one stops working.
+            Every component is built and tested to meet WCAG 2.2 AA, starting
+            with the keyboard and screen readers. You get that work with each
+            one you add, and check the pages you build with them.
           </p>
-          <dl className="grid grid-cols-3 divide-x divide-border border-y border-border py-6 rtl:divide-x-reverse">
-            {stats.map((stat, index) => (
-              <div
+          <div className="grid grid-cols-3 divide-x divide-border border-y border-border py-6 rtl:divide-x-reverse">
+            {stats.map((stat) => (
+              <Stat
                 key={stat.label}
-                className={index === 0 ? "pe-4" : index === 2 ? "ps-4" : "px-4"}
-              >
-                <dt className="text-xs text-muted">{stat.label}</dt>
-                <dd className="mt-1 text-3xl font-semibold tracking-tight text-heading tabular-nums">
-                  {stat.value}
-                </dd>
-              </div>
+                label={stat.label}
+                value={stat.value}
+                className="justify-between px-4 first:ps-0 last:pe-0"
+              />
             ))}
-          </dl>
+          </div>
         </div>
         <KeyboardDemo />
       </div>

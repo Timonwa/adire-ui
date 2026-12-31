@@ -37,6 +37,7 @@ export {
 } from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
+export { readHighContrastColors } from "./high-contrast.utils";
 export { formatStarCount } from "./github.utils";
 export { getNavSection, getSidebar, getSidebarTitle } from "./nav.utils";
 export {
