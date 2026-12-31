@@ -134,7 +134,7 @@
       ]
     }
   ],
-  "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst kg = (amount: number) => `${amount} kg`;\n\nconst THRESHOLDS = { warning: 0.8, danger: 0.95 };\n\nconst LEVELS = [\n  { name: \"Empty\", value: 0 },\n  { name: \"Light\", value: 2 },\n  { name: \"Halfway\", value: 5 },\n  { name: \"Nearly full\", value: 8.4 },\n  { name: \"Almost full\", value: 9.8 },\n  { name: \"Over the limit\", value: 11.5 },\n];",
+  "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst kg = (amount: number) => `${amount} kg`;\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n  maximumFractionDigits: 0,\n});\n\nconst THRESHOLDS = { warning: 0.8, danger: 0.95 };\n\nconst LEVELS = [\n  { name: \"Empty\", value: 0 },\n  { name: \"Light\", value: 2 },\n  { name: \"Halfway\", value: 5 },\n  { name: \"Nearly full\", value: 8.4 },\n  { name: \"Almost full\", value: 9.8 },\n  { name: \"Over the limit\", value: 11.5 },\n];",
   "stories": [
     {
       "name": "Default",
@@ -161,16 +161,16 @@
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Meter\n      value={4.2}\n      limit={10}\n      size=\"2xl\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "WithAUnit",
+      "name": "FormattedValue",
       "kind": "example",
-      "description": "The amount in its unit, written by your own function.",
-      "code": "<Meter label=\"Indigo used\" value={4.2} limit={10} formatValue={kg} />"
+      "description": "`formatValue` writes each amount your way, such as a currency or a unit, and `amountLabel` writes the whole line, such as a count of bags.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  <Meter\n    label=\"Currency\"\n    value={32_000}\n    limit={50_000}\n    formatValue={(naira) => NAIRA.format(naira)}\n  />\n  <Meter\n    value={4.2}\n    limit={10}\n    label=\"Unit\"\n    formatValue={(amount) => `${amount} kg`}\n  />\n  <Meter\n    label=\"Count\"\n    value={14}\n    limit={20}\n    amountLabel={(used, limit) => `${used} of ${limit} bags`}\n  />\n</div>"
     },
     {
-      "name": "WithCounts",
+      "name": "WithDescription",
       "kind": "example",
-      "description": "Things counted one by one, such as bags.",
-      "code": "<Meter\n  label=\"Bags of indigo used\"\n  value={18}\n  limit={20}\n  formatValue={(amount: number) => `${amount}`}\n  description=\"Order more before the next workshop.\"\n/>"
+      "description": "A line under the bar, such as what to do before the limit.",
+      "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  description=\"Order more before the next workshop.\"\n/>"
     },
     {
       "name": "WithYourOwnWords",

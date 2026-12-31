@@ -5,6 +5,12 @@ import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
 
 const kg = (amount: number) => `${amount} kg`;
 
+const NAIRA = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+});
+
 const meta = {
   title: "Composites/Display/Meter",
   component: Meter,
@@ -176,25 +182,37 @@ export const Radii: Story = {
   ),
 };
 
-/** The amount in its unit, written by your own function. */
-export const WithAUnit: Story = {
-  args: { formatValue: kg },
+/** `formatValue` writes each amount your way, such as a currency or a unit, and `amountLabel` writes the whole line, such as a count of bags. */
+export const FormattedValue: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      <Meter
+        {...args}
+        label="Currency"
+        value={32_000}
+        limit={50_000}
+        formatValue={(naira) => NAIRA.format(naira)}
+      />
+      <Meter {...args} label="Unit" formatValue={(amount) => `${amount} kg`} />
+      <Meter
+        {...args}
+        label="Count"
+        value={14}
+        limit={20}
+        amountLabel={(used, limit) => `${used} of ${limit} bags`}
+      />
+    </div>
+  ),
 };
 
-/** Things counted one by one, such as bags. */
-export const WithCounts: Story = {
-  args: {
-    label: "Bags of indigo used",
-    value: 18,
-    limit: 20,
-    formatValue: (amount: number) => `${amount}`,
-    description: "Order more before the next workshop.",
-  },
+/** A line under the bar, such as what to do before the limit. */
+export const WithDescription: Story = {
+  args: { description: "Order more before the next workshop." },
 };
 
 /** `summary` replaces the line of numbers. */
 export const WithYourOwnWords: Story = {
-  args: { ...WithAUnit.args, summary: "5.8 kg left" },
+  args: { formatValue: kg, summary: "5.8 kg left" },
 };
 
 /** Numbers written in another locale by the default formatter, such as German's "1.234". */
@@ -222,7 +240,7 @@ export const WithSections: Story = {
 
 /** `thresholds` takes the bar from green to amber, then to red, here at 80% and 95% of the limit. */
 export const WithThresholds: Story = {
-  args: { ...WithAUnit.args, thresholds: THRESHOLDS },
+  args: { formatValue: kg, thresholds: THRESHOLDS },
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "26rem" }}>
       {LEVELS.map(({ name, value }) => (
@@ -249,7 +267,7 @@ export const Empty: Story = {
 
 /** Over the limit, it says by how much, since a full bar can't. */
 export const OverTheLimit: Story = {
-  args: { ...WithAUnit.args, value: 11.5 },
+  args: { formatValue: kg, value: 11.5 },
 };
 
 /** `className` on the component reaches the fill inside it, here for a gradient. */
@@ -267,7 +285,7 @@ export const CustomClasses: Story = {
  */
 export const NamesItAsAMeter: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...WithAUnit.args },
+  args: { formatValue: kg },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const meter = canvas.getByRole("meter", { name: "Indigo used" });
@@ -284,7 +302,7 @@ export const NamesItAsAMeter: Story = {
 export const NamesItByItsLabel: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
-    ...WithAUnit.args,
+    formatValue: kg,
     label: (
       <>
         <strong>Indigo</strong> used
@@ -338,7 +356,7 @@ export const NamesEachSection: Story = {
 export const NamesReadYourOwnWords: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
-    ...WithAUnit.args,
+    formatValue: kg,
     label: "Indigo utilisé",
     value: 11.5,
     amountLabel: (used: string, limit: string) => `${used} sur ${limit}`,
@@ -374,7 +392,7 @@ export const NamesFollowTheLocale: Story = {
 /** The numbers are always on screen, so the tone is never the only warning. */
 export const StatesNumbersAreAlwaysShown: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...WithAUnit.args },
+  args: { formatValue: kg },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("4.2 kg of 10 kg")).toBeVisible();
@@ -387,7 +405,7 @@ export const StatesNumbersAreAlwaysShown: Story = {
  */
 export const StatesOverTheLimitStaysInRange: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...WithAUnit.args, value: 11.5 },
+  args: { formatValue: kg, value: 11.5 },
   play: async ({ canvasElement }) => {
     const meter = within(canvasElement).getByRole("meter", {
       name: "Indigo used",

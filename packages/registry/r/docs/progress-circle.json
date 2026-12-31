@@ -135,10 +135,10 @@
       "code": "<ProgressCircle value={62} label=\"Dyeing the cloths\" showValue size=\"xl\" />"
     },
     {
-      "name": "WithValueInWords",
+      "name": "FormattedValue",
       "kind": "example",
-      "description": "The value in words, such as \"3 of 8 cloths\".",
-      "code": "<ProgressCircle\n  value={3}\n  label=\"Dyeing the cloths\"\n  max={8}\n  showValue\n  size=\"2xl\"\n  valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}\n/>"
+      "description": "`valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Percent</p>\n    <ProgressCircle value={62} showValue size=\"2xl\" label=\"Percent\" />\n  </div>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Count</p>\n    <ProgressCircle\n      showValue\n      size=\"2xl\"\n      label=\"Count\"\n      value={3}\n      max={8}\n      valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}\n    />\n  </div>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Unit</p>\n    <ProgressCircle\n      showValue\n      size=\"2xl\"\n      label=\"Unit\"\n      value={4.5}\n      max={6}\n      valueLabel={(_percent, value) => `${value} m`}\n    />\n  </div>\n</div>"
     },
     {
       "name": "CustomClasses",

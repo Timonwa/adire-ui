@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Menu, MENU_RADII, type MenuItem } from "@/ui/composites/menu";
+import {
+  Menu,
+  MENU_ITEM_TONES,
+  MENU_RADII,
+  type MenuItem,
+} from "@/ui/composites/menu";
 import { SIZES } from "@/lib/utils/scales";
 import {
   ANCHOR_ALIGNS,
@@ -335,34 +340,15 @@ export const WithALink: Story = {
   },
 };
 
-/** `tone="danger"` for what can't be undone, with a line above it. */
-export const WithADangerousAction: Story = {
+/** An item's `tone` colors its text: `danger` for what can't be undone, `success` for what confirms something. */
+export const ItemTones: Story = {
   args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      {
-        id: "delete",
-        label: "Delete pattern",
-        tone: "danger",
-        separatorBefore: true,
-        onSelect: fn(),
-      },
-    ],
-  },
-};
-
-/** `tone="success"` for an action that confirms something. */
-export const WithASuccessAction: Story = {
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      {
-        id: "approve",
-        label: "Approve pattern",
-        tone: "success",
-        onSelect: fn(),
-      },
-    ],
+    items: MENU_ITEM_TONES.map((tone) => ({
+      id: tone,
+      label: tone,
+      tone,
+      onSelect: fn(),
+    })),
   },
 };
 
@@ -983,8 +969,19 @@ export const StatesDisabledLinkHasNoAddress: Story = {
 
 /** The dangerous action takes the danger color, with a line above it. */
 export const LayoutDangerousActionStandsApart: Story = {
-  ...WithADangerousAction,
   tags: ["behavior", "!autodocs"],
+  args: {
+    items: [
+      { id: "edit", label: "Edit pattern", onSelect: fn() },
+      {
+        id: "delete",
+        label: "Delete pattern",
+        tone: "danger",
+        separatorBefore: true,
+        onSelect: fn(),
+      },
+    ],
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -998,8 +995,18 @@ export const LayoutDangerousActionStandsApart: Story = {
 
 /** The success action takes the success color. */
 export const LayoutSuccessActionTakesItsColor: Story = {
-  ...WithASuccessAction,
   tags: ["behavior", "!autodocs"],
+  args: {
+    items: [
+      { id: "edit", label: "Edit pattern", onSelect: fn() },
+      {
+        id: "approve",
+        label: "Approve pattern",
+        tone: "success",
+        onSelect: fn(),
+      },
+    ],
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));

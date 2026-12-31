@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/range-slider.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Money, WithUnit, Disabled } = composeStories(stories);
+const { Default, FormattedValue, Disabled } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -47,21 +47,21 @@ it("reads the group, the summary, each thumb with its bounds, then the typed fie
   );
 });
 
-it("reads a thumb's value as formatted, and the sign in each field", async () => {
-  const phrases = await readStory(<Money />);
+it("reads the formatted value with each thumb and each typed field", async () => {
+  const phrases = await readStory(<FormattedValue />);
   await expect(phrases).toContain(
-    "slider, Price minimum, orientated horizontally, max value 2500000, min value 0, current value ₦5,000.00",
+    "slider, Currency minimum, orientated horizontally, max value 25000, min value 0, current value ₦5,000.00",
   );
   await expect(phrases).toContain("textbox, Minimum, 5000, ₦");
-});
-
-it("reads the unit with each thumb and each typed field", async () => {
-  const phrases = await readStory(<WithUnit />);
   await expect(phrases).toContain(
-    "slider, Distance minimum, orientated horizontally, max value 20, min value 0, current value 5 km",
+    "slider, Unit minimum, orientated horizontally, max value 20, min value 0, current value 5 km",
   );
   await expect(phrases).toContain("textbox, Minimum, 5, km");
   await expect(phrases).toContain("textbox, Maximum, 20, km");
+  await expect(phrases).toContain(
+    "slider, Percent minimum, orientated horizontally, max value 0.6, min value 0, current value 20%",
+  );
+  await expect(phrases).toContain("textbox, Minimum, 20, %");
 });
 
 it("reads the group, the thumbs and the fields as disabled", async () => {

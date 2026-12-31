@@ -166,10 +166,16 @@
       "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Dyeing the cloths\" showValue />\n</div>"
     },
     {
-      "name": "WithLabelAndValueInWords",
+      "name": "FormattedValue",
       "kind": "example",
-      "description": "The label shown above the bar, and the value in words: \"8 of 12 cloths\".",
-      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar\n    value={8}\n    label=\"Dyeing the cloths\"\n    max={12}\n    showLabel\n    showValue\n    valueLabel={(_percent: number, value: number, _min: number, max: number) =>\n      `${value} of ${max} cloths`\n    }\n  />\n</div>"
+      "description": "`valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", width: \"20rem\" }}>\n  <ProgressBar value={62} showLabel showValue label=\"Percent\" />\n  <ProgressBar\n    showLabel\n    showValue\n    label=\"Count\"\n    value={8}\n    max={12}\n    valueLabel={(_percent, value, _min, max) => `${value} of ${max} cloths`}\n  />\n  <ProgressBar\n    showLabel\n    showValue\n    label=\"Unit\"\n    value={4.5}\n    max={6}\n    valueLabel={(_percent, value) => `${value} m`}\n  />\n</div>"
+    },
+    {
+      "name": "WithLabel",
+      "kind": "example",
+      "description": "`showLabel` shows the label above the bar.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <ProgressBar value={62} label=\"Dyeing the cloths\" showLabel />\n</div>"
     },
     {
       "name": "Striped",

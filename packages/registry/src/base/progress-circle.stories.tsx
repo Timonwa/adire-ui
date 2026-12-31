@@ -134,16 +134,55 @@ export const WithValue: Story = {
   args: { showValue: true, size: "xl" },
 };
 
-/** The value in words, such as "3 of 8 cloths". */
-export const WithValueInWords: Story = {
-  args: {
-    value: 3,
-    max: 8,
-    label: "Dyeing the cloths",
-    showValue: true,
-    size: "2xl",
-    valueLabel: (_percent, value, _min, max) => `${value} of ${max}`,
-  },
+/** `valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text. */
+export const FormattedValue: Story = {
+  args: { showValue: true, size: "2xl" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      <div
+        style={{
+          display: "grid",
+          gap: "0.375rem",
+          justifyItems: "center",
+        }}
+      >
+        <p className="text-sm text-muted">Percent</p>
+        <ProgressCircle {...args} label="Percent" />
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gap: "0.375rem",
+          justifyItems: "center",
+        }}
+      >
+        <p className="text-sm text-muted">Count</p>
+        <ProgressCircle
+          {...args}
+          label="Count"
+          value={3}
+          max={8}
+          valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}
+        />
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gap: "0.375rem",
+          justifyItems: "center",
+        }}
+      >
+        <p className="text-sm text-muted">Unit</p>
+        <ProgressCircle
+          {...args}
+          label="Unit"
+          value={4.5}
+          max={6}
+          valueLabel={(_percent, value) => `${value} m`}
+        />
+      </div>
+    </div>
+  ),
 };
 
 /** `className` on the component reaches the ring inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page. */

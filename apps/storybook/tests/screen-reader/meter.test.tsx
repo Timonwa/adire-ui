@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/meter.stories";
 import { cleanup, render } from "./render";
 
-const { WithAUnit, NamesItByItsLabel, OverTheLimit, WithCounts } =
+const { FormattedValue, NamesItByItsLabel, OverTheLimit, WithDescription } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -30,8 +30,8 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads a meter with its name, range and the numbers on screen", async () => {
-  await expect(readStory(<WithAUnit />)).resolves.toContain(
-    "meter, Indigo used, min value 0, max value 10, current value 4.2 kg of 10 kg",
+  await expect(readStory(<FormattedValue />)).resolves.toContain(
+    "meter, Unit, min value 0, max value 10, current value 4.2 kg of 10 kg",
   );
 });
 
@@ -48,7 +48,7 @@ it("reads the overage as the description and the real figure as the value", asyn
 });
 
 it("reads the description after the name", async () => {
-  await expect(readStory(<WithCounts />)).resolves.toContain(
-    "meter, Bags of indigo used, Order more before the next workshop., min value 0, max value 20, current value 18 of 20",
+  await expect(readStory(<WithDescription />)).resolves.toContain(
+    "meter, Indigo used, Order more before the next workshop., min value 0, max value 10, current value 4.2 of 10",
   );
 });

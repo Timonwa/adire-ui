@@ -167,7 +167,7 @@
       ]
     }
   ],
-  "setup": "import { Button } from \"@/ui/base/button\";\nimport { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n  maximumFractionDigits: 0,\n});",
   "stories": [
     {
       "name": "Default",
@@ -202,8 +202,8 @@
     {
       "name": "FormattedValue",
       "kind": "example",
-      "description": "`formatValue` writes the value your way, here as a percentage.",
-      "code": "<Slider\n  label=\"Wax opacity\"\n  max={1}\n  step={0.05}\n  defaultValue={0.6}\n  formatValue={(value) => `${Math.round(value * 100)}%`}\n/>"
+      "description": "`formatValue` writes the value your way, such as a currency, a unit or a percentage. A screen reader hears the same text.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  <Slider\n    label=\"Currency\"\n    max={50_000}\n    step={500}\n    defaultValue={12_500}\n    formatValue={(naira) => NAIRA.format(naira)}\n  />\n  <Slider\n    label=\"Unit\"\n    max={50}\n    defaultValue={20}\n    formatValue={(km) => `${km} km`}\n  />\n  <Slider\n    label=\"Percent\"\n    max={1}\n    step={0.05}\n    defaultValue={0.6}\n    formatValue={(share) => `${Math.round(share * 100)}%`}\n  />\n</div>"
     },
     {
       "name": "HiddenLabel",

@@ -60,7 +60,7 @@
           "name": "formatOptions",
           "type": "Intl.NumberFormatOptions",
           "required": false,
-          "description": "How to show the number, through Intl.NumberFormat"
+          "description": "How to show the number, such as a currency, a percentage or a unit, through Intl.NumberFormat"
         },
         {
           "name": "hint",
@@ -189,10 +189,10 @@
       "code": "<NumberInput label=\"Yards of cloth\" defaultValue={4} min={1} max={40} />"
     },
     {
-      "name": "Currency",
+      "name": "FormatOptions",
       "kind": "example",
-      "description": "A price in naira, shown with its currency sign and grouped digits.",
-      "code": "<NumberInput\n  label=\"Price per yard\"\n  defaultValue={12500}\n  min={0}\n  step={500}\n  formatOptions={{ style: \"currency\", currency: \"NGN\" }}\n/>"
+      "description": "`formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit or a set number of decimals.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"20rem\" }}>\n  <NumberInput\n    label=\"Currency\"\n    defaultValue={12500}\n    step={500}\n    formatOptions={{\n      style: \"currency\",\n      currency: \"NGN\",\n      currencyDisplay: \"narrowSymbol\",\n    }}\n  />\n  <NumberInput\n    label=\"Percent\"\n    defaultValue={0.15}\n    step={0.05}\n    formatOptions={{ style: \"percent\" }}\n  />\n  <NumberInput\n    label=\"Unit\"\n    defaultValue={12}\n    formatOptions={{ style: \"unit\", unit: \"meter\" }}\n  />\n  <NumberInput\n    label=\"Two decimals\"\n    defaultValue={2.5}\n    step={0.25}\n    formatOptions={{ minimumFractionDigits: 2 }}\n  />\n</div>"
     },
     {
       "name": "InAnotherLocale",

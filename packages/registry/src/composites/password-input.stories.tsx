@@ -151,8 +151,8 @@ export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Passcode" },
 };
 
-/** A sign-up form: two fields, the second confirming the first. */
-export const SignUpPair: Story = {
+/** A second field to type the password again, as when signing up. */
+export const WithConfirmation: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>
       <PasswordInput

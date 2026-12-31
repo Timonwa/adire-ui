@@ -10,33 +10,11 @@ import {
   within,
 } from "storybook/test";
 import {
+  parseRangeFieldValue,
   RangeSlider,
-  type RangeSliderProps,
   type RangeSliderValue,
 } from "@/ui/composites/range-slider";
 import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
-
-function ControlledRange(
-  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },
-) {
-  const { initial = [20, 60], onValueChange, ...rest } = props;
-  const [range, setRange] = useState<RangeSliderValue>(initial);
-  return (
-    <div style={{ width: "24rem", maxWidth: "100%" }}>
-      <RangeSlider
-        label="Yards"
-        min={0}
-        max={100}
-        {...rest}
-        value={range}
-        onValueChange={(next) => {
-          setRange(next);
-          onValueChange?.(next);
-        }}
-      />
-    </div>
-  );
-}
 
 const meta = {
   title: "Composites/Forms/RangeSlider",
@@ -60,7 +38,7 @@ const meta = {
     min: { control: "number", description: "The lowest value" },
     max: { control: "number", description: "The highest value" },
     value: {
-      control: "object",
+      control: false,
       description: "The selected range as [low, high]",
     },
     onValueChange: {
@@ -141,7 +119,11 @@ const meta = {
         "An error under the legend that marks the whole group invalid",
     },
   },
-  render: (args) => <ControlledRange {...args} initial={args.value} />,
+  decorators: [
+    (Story) => (
+      <div style={{ width: "24rem", maxWidth: "100%" }}>{Story()}</div>
+    ),
+  ],
 } satisfies Meta<typeof RangeSlider>;
 
 export default meta;
@@ -153,27 +135,15 @@ const NAIRA = new Intl.NumberFormat("en-NG", {
 });
 
 /** Two ends to drag along a track, or to type. */
-export const Default: Story = {
-  render: (args) => (
-    <div style={{ width: "24rem", maxWidth: "100%" }}>
-      <RangeSlider {...args} />
-    </div>
-  ),
-};
+export const Default: Story = {};
 
 /** Each tone the track and the ends can take. */
 export const Tones: Story = {
-  args: { hideFields: true },
+  args: { defaultValue: [20, 60], hideFields: true },
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       {BRAND_TONES.map((tone) => (
-        <ControlledRange
-          {...args}
-          key={tone}
-          tone={tone}
-          label={tone}
-          initial={args.value}
-        />
+        <RangeSlider {...args} key={tone} tone={tone} label={tone} />
       ))}
     </div>
   ),
@@ -181,16 +151,11 @@ export const Tones: Story = {
 
 /** Each size sets the track, the ends and the fields together. */
 export const Sizes: Story = {
+  args: { defaultValue: [20, 60] },
   render: (args) => (
     <div style={{ display: "grid", gap: "2rem" }}>
       {SIZES.map((size) => (
-        <ControlledRange
-          {...args}
-          key={size}
-          size={size}
-          label={size}
-          initial={args.value}
-        />
+        <RangeSlider {...args} key={size} size={size} label={size} />
       ))}
     </div>
   ),
@@ -198,74 +163,76 @@ export const Sizes: Story = {
 
 /** `defaultValue` chooses the first range. */
 export const Preselected: Story = {
+  args: { defaultValue: [30, 70] },
+};
+
+/** `hideFields` leaves the track alone, for a narrow space such as a sidebar of filters. */
+export const WithoutFields: Story = {
+  args: { defaultValue: [20, 60], hideFields: true },
+};
+
+/**
+ * `formatValue` writes the numbers above the track, and `fieldStart` and `fieldEnd` put a sign or a unit in the fields.
+ * When people type a different number from the one you keep, as 20% for 0.2, `formatFieldValue` and `parseFieldValue` convert it.
+ */
+export const FormattedValue: Story = {
   render: (args) => (
-    <div style={{ width: "24rem", maxWidth: "100%" }}>
+    <div style={{ display: "grid", gap: "2rem" }}>
       <RangeSlider
-        label={args.label}
-        min={0}
-        max={100}
-        defaultValue={[30, 70]}
-        onValueChange={args.onValueChange}
+        {...args}
+        label="Currency"
+        max={50_000}
+        step={500}
+        defaultValue={[5_000, 25_000]}
+        formatValue={(naira) => NAIRA.format(naira)}
+        fieldStart={<span>₦</span>}
+      />
+      <RangeSlider
+        {...args}
+        label="Unit"
+        max={50}
+        defaultValue={[5, 20]}
+        formatValue={(km) => `${km} km`}
+        fieldEnd={<span>km</span>}
+      />
+      <RangeSlider
+        {...args}
+        label="Percent"
+        max={1}
+        step={0.05}
+        defaultValue={[0.2, 0.6]}
+        formatValue={(share) => `${Math.round(share * 100)}%`}
+        formatFieldValue={(share) => String(Math.round(share * 100))}
+        parseFieldValue={(text) => {
+          const percent = parseRangeFieldValue(text);
+          return percent === null ? null : percent / 100;
+        }}
+        fieldEnd={<span>%</span>}
       />
     </div>
   ),
 };
 
-/** `hideFields` leaves the track alone, for a narrow space such as a sidebar of filters. */
-export const WithoutFields: Story = {
-  args: { hideFields: true },
-};
-
-/** Money kept in kobo and shown in naira, with the sign inside each field. */
-export const Money: Story = {
-  args: {
-    label: "Price",
-    min: 0,
-    max: 10_000_000,
-    step: 50_000,
-    value: [500_000, 2_500_000],
-    formatValue: (kobo: number) => NAIRA.format(kobo / 100),
-    formatFieldValue: (kobo: number) => String(kobo / 100),
-    parseFieldValue: (text: string) => {
-      const naira = Number(text.replace(/[^\d.]/g, ""));
-      return text.trim() === "" || Number.isNaN(naira)
-        ? null
-        : Math.round(naira * 100);
-    },
-    fieldStart: <span>₦</span>,
-  },
-};
-
-/** A unit after each number, which a screen reader also hears. */
-export const WithUnit: Story = {
-  args: {
-    label: "Distance",
-    min: 0,
-    max: 50,
-    value: [5, 20],
-    formatValue: (km: number) => `${km} km`,
-    fieldEnd: <span>km</span>,
-  },
-};
-
 /** `minStepsBetweenThumbs` keeps the two ends apart. */
 export const KeepsAGap: Story = {
-  args: { minStepsBetweenThumbs: 10 },
+  args: { defaultValue: [20, 60], minStepsBetweenThumbs: 10 },
 };
 
 /** A range smaller than one still uses the whole track. */
 export const NarrowSpan: Story = {
-  args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },
-};
-
-/** Everything chosen, as a filter starts. */
-export const FullSpan: Story = {
-  args: { value: [0, 100] },
+  args: {
+    min: 0,
+    max: 0.5,
+    step: 0.05,
+    defaultValue: [0.1, 0.4],
+    hideFields: true,
+  },
 };
 
 /** Guidance and a group-level error, wired through the fieldset. */
 export const WithDescriptionAndError: Story = {
   args: {
+    defaultValue: [20, 60],
     description: "Cloths with this many yards are shown.",
     error: "Choose a range that includes at least one cloth.",
   },
@@ -273,12 +240,13 @@ export const WithDescriptionAndError: Story = {
 
 /** Nothing moves and nothing takes focus. */
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: { defaultValue: [20, 60], disabled: true },
 };
 
 /** `className` on the component reaches the fill inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
+    defaultValue: [20, 60],
     className:
       "max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600",
   },
@@ -299,8 +267,23 @@ export const NamesTheGroupAndItsEnds: Story = {
 
 /** The thumb reads the price in naira, and the field shows the plain number. */
 export const NamesReadTheFormattedValue: Story = {
-  ...Money,
   tags: ["behavior", "!autodocs"],
+  args: {
+    label: "Price",
+    min: 0,
+    max: 10_000_000,
+    step: 50_000,
+    defaultValue: [500_000, 2_500_000],
+    formatValue: (kobo: number) => NAIRA.format(kobo / 100),
+    formatFieldValue: (kobo: number) => String(kobo / 100),
+    parseFieldValue: (text: string) => {
+      const naira = Number(text.replace(/[^\d.]/g, ""));
+      return text.trim() === "" || Number.isNaN(naira)
+        ? null
+        : Math.round(naira * 100);
+    },
+    fieldStart: <span>₦</span>,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -329,6 +312,7 @@ export const NamesReadTheError: Story = {
 /** Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected. */
 export const ActionsTypingANumberMovesItsEnd: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { defaultValue: [20, 60] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const maximum = canvas.getByRole("textbox", { name: "Maximum" });
@@ -348,10 +332,41 @@ export const ActionsTypingANumberMovesItsEnd: Story = {
   },
 };
 
+/** Given `value`, the range moves only when the app passes a new one. */
+export const ActionsLetTheAppKeepTheRange: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [range, setRange] = useState<RangeSliderValue>([20, 60]);
+    return (
+      <>
+        <RangeSlider
+          {...args}
+          label="Kept"
+          value={range}
+          onValueChange={setRange}
+        />
+        <RangeSlider {...args} label="Fixed" value={[20, 60]} />
+      </>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const kept = canvas.getByRole("slider", { name: "Kept minimum" });
+    kept.focus();
+    await userEvent.keyboard("{PageUp}");
+    await expect(kept).toHaveAttribute("aria-valuenow", "30");
+    const fixed = canvas.getByRole("slider", { name: "Fixed minimum" });
+    fixed.focus();
+    await userEvent.keyboard("{PageUp}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([30, 60]);
+    await expect(fixed).toHaveAttribute("aria-valuenow", "20");
+  },
+};
+
 /** A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging. */
 export const ActionsPressingTheTrackDragsAnEnd: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { hideFields: true },
+  args: { defaultValue: [20, 60], hideFields: true },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const track = canvasElement.querySelector<HTMLElement>(
@@ -396,6 +411,7 @@ export const ActionsPressingTheTrackDragsAnEnd: Story = {
 /** Commits on letting go of a key that moved a thumb; Tab alone commits nothing. */
 export const ActionsReportWhenLetGo: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { defaultValue: [20, 60] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -410,7 +426,7 @@ export const ActionsReportWhenLetGo: Story = {
 /** Each thumb drags on its own, stops at the other one, and reports once when let go. */
 export const ActionsDraggingAThumb: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { hideFields: true },
+  args: { defaultValue: [20, 60], hideFields: true },
   /* Firefox refuses to capture a pointer the browser didn't make, as a test's isn't. */
   beforeEach: () => {
     const capture = spyOn(
@@ -459,6 +475,7 @@ export const ActionsDraggingAThumb: Story = {
 /** Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other. */
 export const KeyboardMovesBothEnds: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { defaultValue: [20, 60] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -482,6 +499,7 @@ export const KeyboardMovesBothEnds: Story = {
 /** On the maximum thumb, Home stops at the minimum thumb and End reaches the end; a letter does nothing. */
 export const KeyboardMovesTheMaximum: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { defaultValue: [20, 60] },
   play: async ({ args, canvasElement }) => {
     const maximum = within(canvasElement).getByRole("slider", {
       name: "Yards maximum",
@@ -529,7 +547,7 @@ export const KeyboardStopsAtTheGap: Story = {
 /** Turned off, neither the keys, a drag nor a press on the track moves a thumb. */
 export const StatesDisabledStaysPut: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { disabled: true, hideFields: true },
+  args: { defaultValue: [20, 60], disabled: true, hideFields: true },
   play: async ({ args, canvasElement }) => {
     const minimum = within(canvasElement).getByRole("slider", {
       name: "Yards minimum",
@@ -555,7 +573,7 @@ export const StatesDisabledStaysPut: Story = {
  */
 export const StatesRangeShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { hideFields: true },
+  args: { defaultValue: [20, 60], hideFields: true },
   play: async ({ canvasElement }) => {
     const track = getComputedStyle(
       canvasElement.querySelector('[data-slot="range-slider-track"]')!,
@@ -648,7 +666,7 @@ export const FormsResetToTheStart: Story = {
  */
 export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { hideFields: true, size: "xs", value: [10, 90] },
+  args: { hideFields: true, size: "xs", defaultValue: [10, 90] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const name of ["Yards minimum", "Yards maximum"]) {
@@ -698,7 +716,7 @@ export const LayoutNarrowSpanUsesTheWholeTrack: Story = {
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
-  args: { hideFields: true },
+  args: { defaultValue: [20, 60], hideFields: true },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

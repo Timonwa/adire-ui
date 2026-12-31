@@ -7,21 +7,18 @@ import {
 } from "@/ui/composites/search-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
-/* Most stories hold the text, as an app filtering a list would; clearing reaches it through onChange. */
-function ControlledSearch(props: SearchInputProps & { initialValue?: string }) {
-  const { initialValue = "", onChange, ...rest } = props;
-  const [value, setValue] = useState(initialValue);
+/* An app that holds the text itself; clearing reaches it through onChange. */
+function ControlledSearch({ onChange, ...rest }: SearchInputProps) {
+  const [value, setValue] = useState("");
   return (
-    <div style={{ width: "20rem" }}>
-      <SearchInput
-        {...rest}
-        value={value}
-        onChange={(event) => {
-          setValue(event.target.value);
-          onChange?.(event);
-        }}
-      />
-    </div>
+    <SearchInput
+      {...rest}
+      value={value}
+      onChange={(event) => {
+        setValue(event.target.value);
+        onChange?.(event);
+      }}
+    />
   );
 }
 
@@ -98,7 +95,11 @@ const meta = {
         "Sets the native `required` attribute and adds an asterisk to the label",
     },
   },
-  render: (args) => <ControlledSearch {...args} />,
+  render: (args) => (
+    <div style={{ width: "20rem" }}>
+      <SearchInput {...args} />
+    </div>
+  ),
 } satisfies Meta<typeof SearchInput>;
 
 export default meta;
@@ -126,13 +127,7 @@ function SearchesOnLeave() {
 }
 
 /** A field to search with. A button to clear it shows once there's text. */
-export const Default: Story = {
-  render: (args) => (
-    <div style={{ width: "20rem" }}>
-      <SearchInput {...args} />
-    </div>
-  ),
-};
+export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
@@ -155,7 +150,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>
       {SIZES.map((size) => (
-        <ControlledSearch {...args} key={size} size={size} label={size} />
+        <SearchInput {...args} key={size} size={size} label={size} />
       ))}
     </div>
   ),
@@ -163,7 +158,7 @@ export const Sizes: Story = {
 
 /** With text already in it, the clear button is offered. */
 export const WithValue: Story = {
-  render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
+  args: { defaultValue: "Indigo Wax" },
 };
 
 /** A short note at the end of the label's row, such as whether the field is optional. */
@@ -183,20 +178,17 @@ export const WithoutAVisibleLabel: Story = {
 
 /** The message reaches the field as its description, and the field is marked invalid. */
 export const WithError: Story = {
-  args: { error: "Enter at least two characters." },
-  render: (args) => <ControlledSearch {...args} initialValue="j" />,
+  args: { defaultValue: "j", error: "Enter at least two characters." },
 };
 
 /** While results are on their way, the field says it's busy and the clear button shows a spinner. */
 export const Loading: Story = {
-  args: { loading: true },
-  render: (args) => <ControlledSearch {...args} initialValue="oniko" />,
+  args: { defaultValue: "oniko", loading: true },
 };
 
 /** Skipped by Tab, with the value still readable. */
 export const Disabled: Story = {
-  args: { disabled: true },
-  render: (args) => <ControlledSearch {...args} initialValue="Locked" />,
+  args: { defaultValue: "Locked", disabled: true },
 };
 
 /** `className` styles the field, here with a gradient pill. */
@@ -262,11 +254,6 @@ export const NamesItWithoutAVisibleLabel: Story = {
 /** Uncontrolled, the clear button still appears with text and empties the field. */
 export const ActionsClearWithoutYourState: Story = {
   tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ width: "20rem" }}>
-      <SearchInput {...args} />
-    </div>
-  ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("searchbox", { name: "Search" });
@@ -309,6 +296,7 @@ export const ActionsTypingBringsTheClearButton: Story = {
 /** Tab reaches the field, typing lands in it, Tab again reaches the clear button. */
 export const KeyboardReachesTheClearButton: Story = {
   tags: ["behavior", "!autodocs"],
+  render: (args) => <ControlledSearch {...args} />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
@@ -532,7 +520,7 @@ export const LayoutTextStartsAfterTheIcon: Story = {
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
-  render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
+  args: { defaultValue: "Indigo Wax" },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

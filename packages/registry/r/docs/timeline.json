@@ -85,9 +85,9 @@
       "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem icon={<CheckIcon />}>\n    <p className=\"font-semibold text-heading\">Draw the pattern</p>\n  </TimelineItem>\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Dip in indigo</p>\n  </TimelineItem>\n</Timeline>"
     },
     {
-      "name": "OrderUpdates",
+      "name": "WithDates",
       "kind": "example",
-      "description": "Events by date, with a tone on the items that need it and the same news in their words.",
+      "description": "Events by date, each with its day in a `<time>` and a dot in place of a number.",
       "code": "<Timeline aria-label=\"Order 1042\" marker=\"dot\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-02\">\n      2 March\n    </time>\n    <p className=\"font-semibold text-heading\">Ordered</p>\n  </TimelineItem>\n  <TimelineItem tone=\"warning\">\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-04\">\n      4 March\n    </time>\n    <p className=\"font-semibold text-heading\">Delayed at the dye works</p>\n  </TimelineItem>\n  <TimelineItem tone=\"success\">\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-09\">\n      9 March\n    </time>\n    <p className=\"font-semibold text-heading\">Delivered</p>\n  </TimelineItem>\n</Timeline>"
     },
     {

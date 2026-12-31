@@ -115,6 +115,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const NAIRA = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+});
+
 function ControlledSlider(props: Partial<SliderProps>) {
   const [opacity, setOpacity] = useState(0.6);
   return (
@@ -168,16 +174,35 @@ export const WithoutTheValue: Story = {
   args: { hideValue: true },
 };
 
-/** `formatValue` writes the value your way, here as a percentage. */
+/** `formatValue` writes the value your way, such as a currency, a unit or a percentage. A screen reader hears the same text. */
 export const FormattedValue: Story = {
-  args: {
-    label: "Wax opacity",
-    min: 0,
-    max: 1,
-    step: 0.05,
-    defaultValue: 0.6,
-    formatValue: (value) => `${Math.round(value * 100)}%`,
-  },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Slider
+        {...args}
+        label="Currency"
+        max={50_000}
+        step={500}
+        defaultValue={12_500}
+        formatValue={(naira) => NAIRA.format(naira)}
+      />
+      <Slider
+        {...args}
+        label="Unit"
+        max={50}
+        defaultValue={20}
+        formatValue={(km) => `${km} km`}
+      />
+      <Slider
+        {...args}
+        label="Percent"
+        max={1}
+        step={0.05}
+        defaultValue={0.6}
+        formatValue={(share) => `${Math.round(share * 100)}%`}
+      />
+    </div>
+  ),
 };
 
 /** `hideLabel` hides the label on screen. A screen reader still reads it. */

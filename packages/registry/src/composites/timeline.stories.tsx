@@ -141,8 +141,8 @@ export const WithIcons: Story = {
   ),
 };
 
-/** Events by date, with a tone on the items that need it and the same news in their words. */
-export const OrderUpdates: Story = {
+/** Events by date, each with its day in a `<time>` and a dot in place of a number. */
+export const WithDates: Story = {
   args: { marker: "dot", "aria-label": "Order 1042" },
   render: (args) => (
     <Timeline {...args}>
@@ -220,7 +220,7 @@ export const StatesDotsHaveNoNumber: Story = {
 
 /** A marker with a tone has a different color from a plain one. */
 export const LayoutToneColorsTheMarker: Story = {
-  ...OrderUpdates,
+  ...WithDates,
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const markers = canvasElement.querySelectorAll<HTMLElement>(

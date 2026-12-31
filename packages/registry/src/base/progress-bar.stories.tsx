@@ -153,16 +153,33 @@ export const WithValue: Story = {
   args: { showValue: true },
 };
 
-/** The label shown above the bar, and the value in words: "8 of 12 cloths". */
-export const WithLabelAndValueInWords: Story = {
-  args: {
-    value: 8,
-    max: 12,
-    showLabel: true,
-    showValue: true,
-    valueLabel: (_percent: number, value: number, _min: number, max: number) =>
-      `${value} of ${max} cloths`,
-  },
+/** `valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text. */
+export const FormattedValue: Story = {
+  args: { showLabel: true, showValue: true },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", width: "20rem" }}>
+      <ProgressBar {...args} label="Percent" />
+      <ProgressBar
+        {...args}
+        label="Count"
+        value={8}
+        max={12}
+        valueLabel={(_percent, value, _min, max) => `${value} of ${max} cloths`}
+      />
+      <ProgressBar
+        {...args}
+        label="Unit"
+        value={4.5}
+        max={6}
+        valueLabel={(_percent, value) => `${value} m`}
+      />
+    </div>
+  ),
+};
+
+/** `showLabel` shows the label above the bar. */
+export const WithLabel: Story = {
+  args: { showLabel: true },
 };
 
 /** Diagonal stripes on the fill. */

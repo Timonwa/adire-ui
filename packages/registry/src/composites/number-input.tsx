@@ -77,7 +77,7 @@ export interface NumberInputBaseProps extends Omit<
   largeStep?: number;
   /** The BCP 47 locale to show and read the number in, such as `"de-DE"`, where `1.500,5` is fifteen hundred and a half. Unset, the runtime's locale is used. */
   locale?: string;
-  /** How to show the number, through `Intl.NumberFormat`, such as `{ style: "currency", currency: "NGN" }` or `{ maximumFractionDigits: 2 }`. */
+  /** How to show the number: any option `Intl.NumberFormat` takes, such as `{ style: "currency", currency: "NGN" }`, `{ style: "percent" }`, `{ style: "unit", unit: "meter" }` or `{ maximumFractionDigits: 2 }`. */
   formatOptions?: Intl.NumberFormatOptions;
   /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
   hint?: ReactNode;

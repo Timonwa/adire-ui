@@ -55,7 +55,8 @@ const meta = {
     },
     formatOptions: {
       control: false,
-      description: "How to show the number, through Intl.NumberFormat",
+      description:
+        "How to show the number, such as a currency, a percentage or a unit, through Intl.NumberFormat",
     },
     variant: {
       control: "inline-radio",
@@ -123,15 +124,43 @@ export const WithARange: Story = {
   args: { defaultValue: 4, min: 1, max: 40 },
 };
 
-/** A price in naira, shown with its currency sign and grouped digits. */
-export const Currency: Story = {
-  args: {
-    label: "Price per yard",
-    defaultValue: 12500,
-    min: 0,
-    step: 500,
-    formatOptions: { style: "currency", currency: "NGN" },
-  },
+/** `formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit or a set number of decimals. */
+export const FormatOptions: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "20rem" }}>
+      <NumberInput
+        {...args}
+        label="Currency"
+        defaultValue={12500}
+        step={500}
+        formatOptions={{
+          style: "currency",
+          currency: "NGN",
+          currencyDisplay: "narrowSymbol",
+        }}
+      />
+      <NumberInput
+        {...args}
+        label="Percent"
+        defaultValue={0.15}
+        step={0.05}
+        formatOptions={{ style: "percent" }}
+      />
+      <NumberInput
+        {...args}
+        label="Unit"
+        defaultValue={12}
+        formatOptions={{ style: "unit", unit: "meter" }}
+      />
+      <NumberInput
+        {...args}
+        label="Two decimals"
+        defaultValue={2.5}
+        step={0.25}
+        formatOptions={{ minimumFractionDigits: 2 }}
+      />
+    </div>
+  ),
 };
 
 /** A number in German, where the comma is the decimal mark and the dot groups thousands. */

@@ -117,7 +117,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  SearchInput,\n  type SearchInputProps,\n} from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSearch(props: SearchInputProps & { initialValue?: string }) {\n  const { initialValue = \"\", onChange, ...rest } = props;\n  const [value, setValue] = useState(initialValue);\n  return (\n    <div style={{ width: \"20rem\" }}>\n      <SearchInput\n        {...rest}\n        value={value}\n        onChange={(event) => {\n          setValue(event.target.value);\n          onChange?.(event);\n        }}\n      />\n    </div>\n  );\n}",
+  "setup": "import { SearchInput } from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -135,55 +135,55 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the height, the text and the icons together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledSearch key={size} size={size} label={size} />\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <SearchInput key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithValue",
       "kind": "example",
       "description": "With text already in it, the clear button is offered.",
-      "code": "<ControlledSearch label=\"Search\" initialValue=\"Indigo Wax\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"Indigo Wax\" />\n</div>"
     },
     {
       "name": "WithHint",
       "kind": "example",
       "description": "A short note at the end of the label's row, such as whether the field is optional.",
-      "code": "<ControlledSearch label=\"Search\" hint=\"Optional\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" hint=\"Optional\" />\n</div>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
       "description": "A description under the field. A screen reader hears it after the label.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  description=\"Search by pattern, dyer or color.\"\n/>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" description=\"Search by pattern, dyer or color.\" />\n</div>"
     },
     {
       "name": "WithoutAVisibleLabel",
       "kind": "example",
       "description": "Bare field for a toolbar: no visible label, named through aria-label.",
-      "code": "<ControlledSearch aria-label=\"Find\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput aria-label=\"Find\" />\n</div>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message reaches the field as its description, and the field is marked invalid.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  error=\"Enter at least two characters.\"\n  initialValue=\"j\"\n/>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput\n    label=\"Search\"\n    defaultValue=\"j\"\n    error=\"Enter at least two characters.\"\n  />\n</div>"
     },
     {
       "name": "Loading",
       "kind": "example",
       "description": "While results are on their way, the field says it's busy and the clear button shows a spinner.",
-      "code": "<ControlledSearch label=\"Search\" loading initialValue=\"oniko\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"oniko\" loading />\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Skipped by Tab, with the value still readable.",
-      "code": "<ControlledSearch label=\"Search\" disabled initialValue=\"Locked\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"Locked\" disabled />\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the field, here with a gradient pill.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput\n    label=\"Search\"\n    className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  />\n</div>"
     },
     {
       "name": "NamesLeaveOutTheHint",

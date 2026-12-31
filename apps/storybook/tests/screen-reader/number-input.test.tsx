@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/number-input.stories";
 import { cleanup, render } from "./render";
 
-const { WithARange, Currency } = composeStories(stories);
+const { WithARange, FormatOptions } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -30,7 +30,7 @@ it("reads the field as a spin button with its name, value and range", async () =
 });
 
 it("reads a formatted value as the text shown", async () => {
-  const phrases = await readAll(await render(<Currency />));
-  await expect(phrases.join(" | ")).toMatch(/spinbutton, Price per yard/);
+  const phrases = await readAll(await render(<FormatOptions />));
+  await expect(phrases.join(" | ")).toMatch(/spinbutton, Currency/);
   await expect(phrases.join(" | ")).toMatch(/12,500/);
 });
