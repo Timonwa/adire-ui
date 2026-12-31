@@ -36,7 +36,7 @@ export function SaveButton() {
 }
 ```
 
-Every command that changes files lists the changes first, then asks.
+Every command that changes files lists the changes first, then asks. When `init` finishes, it also asks whether to add Adire UI's MCP server to your AI coding tool. When a newer version of the CLI is out, it asks once whether to use it.
 
 ## Commands
 
@@ -64,7 +64,7 @@ Each command's page has its options, examples and errors:
 | `-y`, `--yes`           | Applies the changes without asking, for scripts and CI                |
 | `--dry-run`             | Shows the changes and writes nothing                                  |
 | `--registry <location>` | Reads items from another copy of Adire UI's registry: a URL or folder |
-| `--no-update-notice`    | Doesn't say when a newer version of the CLI is out                    |
+| `--no-update-notice`    | Doesn't ask about a newer version of the CLI                          |
 
 ## What happens to your files
 
@@ -81,7 +81,7 @@ The CLI also reads these environment variables:
 | Variable             | Required | What it does                                                                                                                     |
 | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `ADIRE_UI_REGISTRY`  | No       | The [registry](https://www.adire-ui.com/docs/cli/registry) to read, as a URL or a folder. Without it, Adire UI's newest release. |
-| `NO_UPDATE_NOTIFIER` | No       | Any value turns off the notice about a newer version.                                                                            |
+| `NO_UPDATE_NOTIFIER` | No       | Any value turns off the question about a newer version.                                                                          |
 
 ## What it sends over the network
 

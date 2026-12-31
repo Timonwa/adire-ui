@@ -15,7 +15,7 @@ import { runMcp } from "./mcp.js";
 import { runMcpAdd } from "./mcp-config.js";
 import { ignoreClosedPipe } from "./closed-pipe.js";
 import { createTerminalIo, type Io } from "./prompt.js";
-import { findUpdateNotice, wantsNotice } from "./update-notice.js";
+import { offerUpdate, wantsNotice } from "./update-notice.js";
 import { version } from "./version.js";
 
 interface Flag {
@@ -298,11 +298,11 @@ const flagRow = (name: FlagName): [string, string] => {
 
 const HELP_ROW: [string, string] = ["-h, --help", "show this help"];
 
-/* Every command takes it, since the notice can follow any of them. */
+/* Every command takes it, since the question can come before any of them. */
 const NO_NOTICE = "no-update-notice";
 const NO_NOTICE_ROW: [string, string] = [
   `    --${NO_NOTICE}`,
-  "don't say when a newer version of the CLI is out",
+  "don't ask about a newer version of the CLI",
 ];
 
 /** One command's usage and the options it takes. */
@@ -451,17 +451,19 @@ const isEntry =
 if (isEntry) {
   ignoreClosedPipe(process.stdout);
   const argv = process.argv.slice(2);
-  /* Asked beside the command, so npm's answer is usually there by the time it's done. */
-  const notice = wantsNotice(argv, {
-    version,
-    env: process.env,
-    isTerminal: Boolean(process.stdout.isTTY),
-  })
-    ? findUpdateNotice({ version, env: process.env })
-    : null;
-  const { code, output } = await runCli(argv);
-  (code === 0 ? process.stdout : process.stderr).write(output);
-  process.exitCode = code;
-  const line = await notice;
-  if (line) process.stderr.write(`\n${line}\n`);
+  const io = createTerminalIo();
+  /* Before the command, so a yes runs it with the new version. */
+  const code =
+    io.interactive &&
+    wantsNotice(argv, { version, env: process.env, isTerminal: true })
+      ? await offerUpdate(
+          { argv, cwd: process.cwd(), version, env: process.env },
+          io,
+        )
+      : null;
+  if (code === null) {
+    const result = await runCli(argv);
+    (result.code === 0 ? process.stdout : process.stderr).write(result.output);
+    process.exitCode = result.code;
+  } else process.exitCode = code;
 }

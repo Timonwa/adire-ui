@@ -40,6 +40,7 @@ import {
   type InstallTarget,
   installPackages,
 } from "./package-manager.js";
+import { offerMcp } from "./mcp-config.js";
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
@@ -79,6 +80,8 @@ export interface InitOptions {
   uiPackage?: string;
   yes?: boolean;
   dryRun?: boolean;
+  /** The environment to look for CI and coding agents in; tests pass their own. */
+  env?: NodeJS.ProcessEnv;
   /** Runs the package manager; tests pass their own so nothing is installed. */
   install?: (command: InstallCommand) => boolean;
 }
@@ -321,7 +324,12 @@ async function init(options: InitOptions, io: Io): Promise<number> {
     return 1;
   }
   io.log(
-    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button\nUsing an AI coding tool? Connect it: npx adire-ui mcp add${leftForYou ? `\n\n${leftForYou}` : ""}`,
+    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${leftForYou ? `\n\n${leftForYou}` : ""}`,
+  );
+  await offerMcp(
+    project.dir,
+    options.yes ? { ...io, interactive: false } : io,
+    options.env,
   );
   return 0;
 }

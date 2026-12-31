@@ -388,7 +388,20 @@ describe("runInit", () => {
     );
   });
 
-  it("leaves AI tools' files alone, and names the command that connects one", async () => {
+  it("asks to add the MCP server once setup is done", async () => {
+    const app = nextApp({ "CLAUDE.md": "" });
+    const { io, questions } = makeIo();
+    expect(
+      await runInit({ cwd: app, registry, env: {}, install: () => true }, io),
+    ).toBe(0);
+    expect(questions).toEqual([
+      "Make these changes?",
+      "Add it to Claude Code?",
+    ]);
+    expect(read(app, ".mcp.json")).toContain("adire-ui");
+  });
+
+  it("with --yes, leaves AI tools' files alone and names the command that connects one", async () => {
     const app = nextApp({ ".vscode/settings.json": "{}", "CLAUDE.md": "" });
     const { io, logs } = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
