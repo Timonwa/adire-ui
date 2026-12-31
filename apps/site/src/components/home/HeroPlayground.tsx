@@ -57,7 +57,7 @@ export function HeroPlayground() {
   return (
     <div className="grid overflow-hidden rounded-2xl border border-border bg-surface-raised text-start shadow-4 md:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="flex min-w-0 flex-col">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3 text-sm">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 text-sm">
           <span className="font-medium text-heading">Button</span>
           <span className="flex items-center gap-3">
             <span className="text-xs text-subtle">

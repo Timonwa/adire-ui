@@ -18,13 +18,16 @@ import {
   type SliderName,
 } from "@/lib/utils";
 import type { LockName } from "@/lib/types";
+import { ColorPicker } from "@/ui/composites/color-picker";
 import { Slider } from "@/ui/composites/slider";
 import { LockButton } from "./LockButton";
-import { Label } from "@/ui/base/label";
 
 /* Listed as AGENTS.md orders the styles: Balanced, then each opposite pair. */
 const STYLE_OPTIONS = [
-  { label: "The middle", options: [{ value: "balanced", label: "Balanced" }] },
+  {
+    label: "In the middle",
+    options: [{ value: "balanced", label: "Balanced" }],
+  },
   {
     label: "Spacing",
     options: [
@@ -102,7 +105,6 @@ const SLIDER_GROUPS: {
 const ITEM = "max-md:w-38 max-md:shrink-0";
 
 const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-const HEX = /^#[0-9a-f]{6}$/i;
 
 function Swatch({ color }: { color: string | null }) {
   return (
@@ -183,6 +185,7 @@ export function BuilderControls({
     label: string,
     value: PresetColor | PresetBaseColor | null,
   ) => {
+    const name = title(family);
     const names: readonly string[] = family === "base" ? GRAYS : COLORS;
     const swatches = family === "base" ? GRAY_SWATCHES : PRESET_SWATCHES;
     const current =
@@ -193,7 +196,7 @@ export function BuilderControls({
         ? [
             {
               value: "none",
-              label: <SwatchLabel color={null}>None, uses Base</SwatchLabel>,
+              label: <SwatchLabel color={null}>None (uses Base)</SwatchLabel>,
             },
           ]
         : []),
@@ -201,17 +204,24 @@ export function BuilderControls({
         value: "custom",
         label: <SwatchLabel color={hex}>Custom</SwatchLabel>,
       },
-      ...names.map((name) => ({
-        value: name,
+      ...names.map((color) => ({
+        value: color,
         label: (
-          <SwatchLabel color={swatches[name] ?? null}>
-            {title(name)}
+          <SwatchLabel color={swatches[color] ?? null}>
+            {title(color)}
           </SwatchLabel>
         ),
       })),
     ];
     return (
-      <div className={cn("flex flex-col gap-1.5", ITEM)}>
+      <div
+        className={cn(
+          "flex flex-col gap-1.5",
+          ITEM,
+          /* The color picker is wider than the phone strip's fields. */
+          hex !== null && "max-md:w-42",
+        )}
+      >
         {withLock(
           label,
           family,
@@ -240,37 +250,14 @@ export function BuilderControls({
           />,
         )}
         {hex !== null && (
-          <div className="flex items-center gap-2">
-            <Label className="relative mb-0 size-8 shrink-0 cursor-pointer overflow-hidden rounded-md ring-1 ring-border-strong">
-              <span className="sr-only">{label} color</span>
-              <input
-                type="color"
-                value={hex}
-                onChange={(event) =>
-                  onChange({
-                    [family]: { hex: event.currentTarget.value.toLowerCase() },
-                  })
-                }
-                className="absolute -inset-2 size-[calc(100%+1rem)] cursor-pointer border-0 p-0"
-              />
-            </Label>
-            <div className="min-w-0 flex-1">
-              <Input
-                aria-label={`${label} color, as a hex code`}
-                size="sm"
-                spellCheck={false}
-                defaultValue={hex}
-                key={hex}
-                start={<Swatch color={hex} />}
-                onChange={(event) => {
-                  const typed = event.currentTarget.value.trim();
-                  if (HEX.test(typed))
-                    onChange({ [family]: { hex: typed.toLowerCase() } });
-                }}
-                className="font-mono"
-              />
-            </div>
-          </div>
+          <ColorPicker
+            label={`${name} color`}
+            size="sm"
+            value={hex}
+            onValueChange={(next) =>
+              onChange({ [family]: { hex: next } } as Partial<Preset>)
+            }
+          />
         )}
       </div>
     );
@@ -311,6 +298,7 @@ export function BuilderControls({
           aria-label={`${label} name`}
           size="sm"
           placeholder="Font name, such as Inter"
+          description="Load this font in your app. Themes don't load fonts."
           defaultValue={font.custom}
           onChange={(event) => {
             const name = event.currentTarget.value.trim();

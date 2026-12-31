@@ -66,7 +66,8 @@ export function ThemeBuilder({
     } catch {
       return {
         preset: null,
-        problem: "The preset code in this link isn't correct.",
+        problem:
+          "The theme in this link couldn't be opened, so this is the default theme. Ask for the link again.",
       };
     }
   }, [linked]);
@@ -133,14 +134,16 @@ export function ThemeBuilder({
           <span aria-hidden="true" className="text-subtle">
             /
           </span>
-          <Input
-            aria-label="Theme name"
-            value={name}
-            end={<Pencil aria-hidden="true" className="size-4! text-subtle" />}
-            spellCheck={false}
-            onChange={(event) => setName(event.currentTarget.value)}
-            className="h-8 w-24 rounded-md border-transparent bg-transparent px-1.5 font-mono text-sm text-text hover:border-border md:w-32 md:px-2"
-          />
+          <div className="w-40">
+            <Input
+              aria-label="Theme name"
+              size="sm"
+              value={name}
+              end={<Pencil aria-hidden="true" />}
+              spellCheck={false}
+              onChange={(event) => setName(event.currentTarget.value)}
+            />
+          </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 md:ms-auto md:w-auto md:flex-nowrap">
           <Button
@@ -172,12 +175,7 @@ export function ThemeBuilder({
         </div>
       </div>
       {status && (
-        <Alert
-          tone="danger"
-          size="sm"
-          radius="none"
-          className="shrink-0 px-4 md:px-6"
-        >
+        <Alert tone="danger" size="sm" radius="none" className="shrink-0">
           {status}
         </Alert>
       )}
@@ -216,14 +214,15 @@ export function ThemeBuilder({
           />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-subtle">
-          {/* Top-aligned, so opening the contrast list doesn't pull the rest of the bar down with it. */}
-          <div className="flex flex-wrap items-start gap-2 border-b border-border px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5 text-xs">
             <ContrastStatus failures={failures} />
-            <span className="flex h-7 items-center gap-1.5 text-subtle max-sm:hidden">
-              <Tag aria-hidden="true" className="size-3.5" />
-              adire-ui-registry <span className="font-mono">{version}</span>
-            </span>
-            <div className="ms-auto flex min-h-7 items-center gap-1">
+            {version !== "unreleased" && (
+              <span className="flex items-center gap-1.5 text-subtle max-sm:hidden">
+                <Tag aria-hidden="true" className="size-3.5" />
+                Adire UI {version}
+              </span>
+            )}
+            <div className="ms-auto flex items-center gap-1">
               <WidthPicker value={width} onValueChange={setWidth} />
               <IconButton
                 label={

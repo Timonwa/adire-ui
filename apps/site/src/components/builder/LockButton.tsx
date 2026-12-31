@@ -15,15 +15,16 @@ export function LockButton({
   onToggle: () => void;
 }) {
   return (
-    <Tooltip content={isLocked ? "Unlock" : "Lock"}>
+    <Tooltip
+      content={isLocked ? "Let Shuffle change it" : "Keep when shuffling"}
+    >
       <IconButton
         label={`Lock ${name}`}
-        aria-pressed={isLocked}
+        pressed={isLocked}
         variant="ghost"
         tone={isLocked ? "primary" : "neutral"}
         size="xs"
         onClick={onToggle}
-        className={isLocked ? "bg-accent-soft" : "text-subtle"}
       >
         {isLocked ? <Lock /> : <LockOpen />}
       </IconButton>

@@ -27,7 +27,9 @@ export function OpenPresetDialog({
       onOpenChange(false);
     } catch {
       /* Why it failed is no use to the reader: a wrong code is wrong, whatever was changed. */
-      setError("That preset code isn't correct.");
+      setError(
+        "That code doesn't work. Copy the whole code again and paste it here.",
+      );
     }
   }
 
@@ -36,8 +38,8 @@ export function OpenPresetDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Open a preset"
-      description="Paste a preset code from the theme builder or a shared link."
-      confirmLabel="Open"
+      description="Paste the preset code of a theme you or someone else made here."
+      confirmLabel="Open preset"
       cancelLabel="Cancel"
       onConfirm={submit}
       confirmDisabled={code.trim() === ""}

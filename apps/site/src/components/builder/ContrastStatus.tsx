@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Check, ChevronDown, TriangleAlert } from "lucide-react";
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
+import { List, ListItem } from "@/ui/base/list";
+import { Popover } from "@/ui/composites/popover";
 import type { ContrastFailure } from "@/lib/utils";
 
 const MODE_NAMES: Record<ContrastFailure["mode"], string> = {
@@ -46,64 +48,49 @@ function describeFailures(failures: ContrastFailure[]): string[] {
   });
 }
 
-/** A pill: every pair passes AA, or how many fall below it, opening the list of them. */
+/** Says every color pair passes WCAG AA, or how many problems there are, opening the list of them. */
 export function ContrastStatus({
   failures,
 }: {
   failures: ContrastFailure[] | null;
 }) {
-  const listId = useId();
   const [isOpen, setIsOpen] = useState(false);
   if (failures === null) return null;
   const count = failures.length;
-  /* contents: the pill sits in the bar's row and the list drops to a line of its own under it. */
   return (
-    <div className="contents">
-      <div role="status" className="flex">
-        {count === 0 ? (
-          <Badge
-            tone="success"
-            variant="soft"
-            radius="full"
-            className="h-7 gap-1.5 px-3 text-xs font-medium [&_svg]:size-3"
-          >
-            <Check aria-hidden="true" strokeWidth={2.5} />
-            Every pair passes AA
-          </Badge>
-        ) : (
-          <Button
-            variant="soft"
-            tone="warning"
-            size="xs"
-            radius="full"
-            aria-expanded={isOpen}
-            aria-controls={listId}
-            onClick={() => setIsOpen(!isOpen)}
-            start={<TriangleAlert strokeWidth={2.5} />}
-            end={
-              <ChevronDown
-                strokeWidth={2.5}
-                className={isOpen ? "rotate-180" : undefined}
-              />
-            }
-            className="h-7 gap-1.5 px-3 text-xs font-medium [&_svg]:size-3 [&_svg]:transition-transform"
-          >
-            {count === 1 ? "1 pair" : `${count} pairs`} below AA
-          </Button>
-        )}
-      </div>
-      {count > 0 && (
-        <div className="order-last basis-full">
-          <ul
-            id={listId}
-            hidden={!isOpen}
-            className="flex max-w-md flex-col gap-1 rounded-md border border-border bg-surface-raised p-3 text-text"
-          >
+    <div role="status" className="flex">
+      {count === 0 ? (
+        <Badge tone="success" start={<Check aria-hidden="true" />}>
+          Contrast passes WCAG AA
+        </Badge>
+      ) : (
+        <Popover
+          label="Contrast problems"
+          showLabel
+          size="lg"
+          open={isOpen}
+          onOpenChange={setIsOpen}
+          trigger={
+            <Button
+              variant="soft"
+              tone="warning"
+              size="xs"
+              radius="full"
+              start={<TriangleAlert />}
+              end={<ChevronDown />}
+            >
+              {count === 1
+                ? "1 contrast problem"
+                : `${count} contrast problems`}
+            </Button>
+          }
+        >
+          <List size="sm">
             {describeFailures(failures).map((line) => (
-              <li key={line}>{line}</li>
+              <ListItem key={line}>{line}</ListItem>
             ))}
-          </ul>
-        </div>
+          </List>
+        </Popover>
       )}
     </div>
   );
