@@ -14,6 +14,8 @@ import {
   SWATCHES,
   TARGET_FLOOR,
   SWATCH_COLORS,
+  RADIUS_CLASSES,
+  type Radius,
   type Size,
   type SwatchKey,
   type SwatchColor,
@@ -22,6 +24,9 @@ import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: the swatch's diameter, from `xs` to `3xl`. */
 export type SwatchSize = Size;
+
+/** A value of `radius`: each swatch's corners, from `none` for squares to `full` for circles. */
+export type SwatchRadius = Radius;
 
 /* The palette is a scale, not this component's own: an app storing a pick needs
    the keys without pulling a client component into its server graph. */
@@ -75,6 +80,10 @@ export interface SwatchPickerProps<Key extends string = SwatchKey> extends Omit<
   onValueChange?: (value: Key | "") => void;
   /** Sets each swatch's diameter. The hit area stays at least 24px at every size. */
   size?: SwatchSize;
+  /** Rounds each swatch's corners: `full` for circles, down to `none` for squares. */
+  radius?: SwatchRadius;
+  /** Draws a check mark on the chosen swatch, along with the ring around it. */
+  showCheck?: boolean;
   /** Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row. */
   columns?: number;
   /** Stops every swatch being picked, and leaves the value out of a form. */
@@ -98,6 +107,8 @@ export function SwatchPicker<Key extends string = SwatchKey>({
   defaultValue = "",
   onValueChange,
   size = "md",
+  radius = "full",
+  showCheck = false,
   columns,
   disabled = false,
   getSwatchLabel,
@@ -189,8 +200,9 @@ export function SwatchPicker<Key extends string = SwatchKey>({
             className={cn(
               /* ring-inset gives light swatches a detectable boundary —
 							   the lightest tint alone is ~2.4:1 on a light background. */
-              "box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
+              "box-content inline-grid place-items-center ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
               SIZES[size],
+              RADIUS_CLASSES[radius],
               TARGET_FLOOR,
               FOCUS_RING,
               /* The color is the content, so forced colors keeps it; the rings and the
@@ -201,7 +213,24 @@ export function SwatchPicker<Key extends string = SwatchKey>({
                 ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
                 : "enabled:hover:scale-110",
             )}
-          />
+          >
+            {showCheck && selected && (
+              /* White over a wider dark line, so the mark shows on any color, light or dark. */
+              <svg
+                /* The check mark on the chosen swatch, with `showCheck`. */
+                data-slot="swatch-picker-check"
+                viewBox="0 0 24 24"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="size-3/4"
+              >
+                <path d="M20 6 9 17l-5-5" className="stroke-black stroke-6" />
+                <path d="M20 6 9 17l-5-5" className="stroke-white stroke-3" />
+              </svg>
+            )}
+          </button>
         );
       })}
     </div>

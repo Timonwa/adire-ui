@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SwatchPicker } from "@/ui/base/swatch-picker";
 import {
+  RADIUS_STEPS,
   SIZES,
   SWATCHES,
   SWATCH_COLORS,
@@ -53,6 +54,17 @@ const meta = {
       options: [...SIZES],
       description:
         "Sets each swatch's diameter. The hit area stays at least 24px at every size.",
+    },
+    radius: {
+      control: "select",
+      options: [...RADIUS_STEPS],
+      description:
+        "Rounds each swatch's corners: `full` for circles, down to `none` for squares.",
+    },
+    showCheck: {
+      control: "boolean",
+      description:
+        "Draws a check mark on the chosen swatch, along with the ring around it.",
     },
     getSwatchLabel: {
       control: false,
@@ -127,6 +139,20 @@ export const Sizes: Story = {
   ),
 };
 
+/** Each step of `radius`, from squares to circles. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <SwatchPicker {...args} radius={radius} label={`Color, ${radius}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 /** `defaultValue` chooses the first color. */
 export const Preselected: Story = {
   args: { value: undefined, defaultValue: "green" },
@@ -135,6 +161,11 @@ export const Preselected: Story = {
 /** `columns` lays the swatches out in a grid of that many columns. */
 export const Grid: Story = {
   args: { columns: 4 },
+};
+
+/** `showCheck` draws a check mark on the chosen swatch, which reads on a light or a dark color. */
+export const WithACheckMark: Story = {
+  args: { value: undefined, defaultValue: "teal", showCheck: true },
 };
 
 /** `swatches` takes any colors, each with its own key, color and name. */
@@ -172,10 +203,11 @@ export const Disabled: Story = {
   args: { disabled: true, value: "teal" },
 };
 
-/** `className` on the component reaches the swatches inside it, here for square ones further apart. */
+/** `className` on the component reaches the swatches inside it, here turned into diamonds. */
 export const CustomClasses: Story = {
   args: {
-    className: "gap-4 **:data-[slot=swatch-picker-item]:rounded-none",
+    className:
+      "gap-5 p-2 **:data-[slot=swatch-picker-item]:rotate-45 **:data-[slot=swatch-picker-item]:rounded-sm",
   },
 };
 
@@ -383,6 +415,27 @@ export const StatesColorsAndChoiceSurviveForcedColors: Story = {
     if (window.matchMedia("(forced-colors: active)").matches) {
       await expect(style("Teal").forcedColorAdjust).toBe("none");
     }
+  },
+};
+
+/** The check mark is on the chosen swatch alone, moves with the choice, and leaves its name as it was. */
+export const StatesCheckFollowsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithACheckMark.args },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const marks = () =>
+      canvasElement.querySelectorAll('[data-slot="swatch-picker-check"]');
+    const teal = canvas.getByRole("button", { name: "Teal" });
+    const red = canvas.getByRole("button", { name: "Red" });
+    await expect(marks()).toHaveLength(1);
+    await expect(teal.contains(marks()[0] ?? null)).toBe(true);
+    await userEvent.click(red);
+    await expect(marks()).toHaveLength(1);
+    await expect(red.contains(marks()[0] ?? null)).toBe(true);
+    await expect(red).toHaveAccessibleName("Red");
+    await userEvent.click(red);
+    await expect(marks()).toHaveLength(0);
   },
 };
 
