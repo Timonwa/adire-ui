@@ -42,7 +42,8 @@ const meta = {
   argTypes: {
     pressed: {
       control: "boolean",
-      description: "Makes the button a toggle that stays pressed",
+      description:
+        "Makes the button a toggle that stays pressed. The `link` variant ignores it",
     },
     label: {
       control: "text",
@@ -245,7 +246,7 @@ export const Loading: Story = {
   },
 };
 
-/** A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon. */
+/** A toggle in a toolbar: `pressed` keeps it on, looking pushed in. */
 export const Pressed: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -321,8 +322,8 @@ export const KeyboardPresses: Story = {
   },
 };
 
-/** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
-export const StatesPressedShowsABar: Story = {
+/** `pressed` sets `aria-pressed` and draws the edge of the hollow, which a button that isn't pressed keeps clear. */
+export const StatesPressedLooksPushedIn: Story = {
   tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
@@ -331,8 +332,9 @@ export const StatesPressedShowsABar: Story = {
     const rulers = canvas.getByRole("button", { name: "Show the rulers" });
     await expect(grid).toHaveAttribute("aria-pressed", "true");
     await expect(rulers).toHaveAttribute("aria-pressed", "false");
-    await expect(getComputedStyle(grid, "::after").opacity).toBe("1");
-    await expect(getComputedStyle(rulers, "::after").opacity).toBe("0");
+    await expect(getComputedStyle(grid).borderTopColor).not.toBe(
+      getComputedStyle(rulers).borderTopColor,
+    );
   },
 };
 

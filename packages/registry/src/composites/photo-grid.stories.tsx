@@ -379,7 +379,7 @@ export const SelectingPhotos: Story = {
                   size="xs"
                   pressed={isSelected}
                   onClick={() => toggle(photo.src)}
-                  className="pointer-events-auto absolute start-2 top-2 border-2 border-on-media after:hidden"
+                  className="pointer-events-auto absolute start-2 top-2 border-2 border-on-media"
                 >
                   {isSelected && <CheckIcon />}
                 </IconButton>

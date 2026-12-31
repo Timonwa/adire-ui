@@ -245,15 +245,12 @@ export function ToggleGroup({
               onKeyDown={onKeyDown}
               className={getButtonClasses({
                 variant: "ghost",
-                tone: "neutral",
+                tone: isPressed ? "primary" : "neutral",
                 radius,
+                pressed: isPressed,
                 className: cn(
                   "shrink-0",
-                  /* forced-colors drops the color; borrow the system selection, and keep the
-                   ring a system color of its own. */
-                  "aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
                   TARGET_FLOOR,
-                  "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
                   sizes.button,
                   iconOnly && cn("px-0", sizes.square),
                 ),

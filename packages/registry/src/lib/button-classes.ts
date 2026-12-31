@@ -4,10 +4,10 @@ import {
   FOCUS_RING,
   LABEL_SURFACE_TONE_CLASSES,
   LABEL_TONE_CLASSES,
-  PRESSED_MARK,
   RADIUS_CLASSES,
   TEXT_TONE_CLASSES,
   TINT_HOVER_TONE_CLASSES,
+  TINT_TONE_CLASSES,
   type InteractiveVariant,
   type Radius,
   type Size,
@@ -97,7 +97,34 @@ const JUSTIFY_CLASSES: Record<ButtonJustify, string> = {
   between: "justify-between",
 };
 
-const BASE = `relative inline-flex items-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED} ${PRESSED_MARK}`;
+const BASE = `relative inline-flex items-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
+
+/* A pressed toggle's fill: a tint keeps the shade it has under the pointer, a look with no
+   fill takes one to sink into, and `solid` keeps its own, which the shadow darkens. */
+const PRESSED_TINT: Record<ButtonTone, string> = {
+  primary: "bg-accent-soft-hover",
+  secondary: "bg-secondary-soft-hover",
+  neutral: "bg-neutral-soft-hover",
+  success: "bg-success-soft-hover",
+  warning: "bg-warning-soft-hover",
+  danger: "bg-danger-soft-hover",
+  info: "bg-info-soft-hover",
+};
+const PRESSED_FILLS: Record<
+  Exclude<ButtonVariant, "solid" | "link">,
+  Record<ButtonTone, string>
+> = {
+  surface: PRESSED_TINT,
+  soft: PRESSED_TINT,
+  outline: TINT_TONE_CLASSES,
+  ghost: TINT_TONE_CLASSES,
+};
+/* The edge of the hollow, for a look with no border of its own to show it. */
+const PRESSED_EDGE = "border-current/60";
+
+/* Forced colors drops the fill and draws every border, so a pressed toggle borrows the system selection. */
+const PRESSED_FORCED_COLORS =
+  "forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]";
 
 /** The props that set how a Button looks, which `getButtonClasses` also takes. */
 export interface ButtonStyleProps {
@@ -123,6 +150,12 @@ export interface ButtonStyleProps {
   className?: string;
 }
 
+/** What `getButtonClasses` takes: Button's style props, and whether a toggle is pressed. */
+export interface ButtonClassesOptions extends ButtonStyleProps {
+  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. `link` ignores it, since a link has nothing to push in. */
+  pressed?: boolean;
+}
+
 /** Returns Button's classes for an element that can't be a Button, such as the label of a file input. */
 export function getButtonClasses({
   variant = "solid",
@@ -131,12 +164,24 @@ export function getButtonClasses({
   radius = "md",
   fullWidth = false,
   justify = "center",
+  pressed,
   className,
-}: ButtonStyleProps = {}): string {
+}: ButtonClassesOptions = {}): string {
+  const isToggle = pressed !== undefined && variant !== "link";
   return cn(
     BASE,
+    /* Under the look's own border, so a toggle keeps its width when it turns on. */
+    isToggle && "border border-transparent",
     VARIANTS[variant][tone],
     INTERACTION_CLASSES[variant][tone],
+    pressed &&
+      variant !== "link" && [
+        variant === "solid"
+          ? "shadow-pressed-solid"
+          : ["shadow-pressed", PRESSED_FILLS[variant][tone]],
+        (variant === "soft" || variant === "ghost") && PRESSED_EDGE,
+        PRESSED_FORCED_COLORS,
+      ],
     SIZES[size],
     JUSTIFY_CLASSES[justify],
     RADIUS_CLASSES[radius],

@@ -13,6 +13,7 @@ import {
   type ButtonJustify,
   type ButtonRadius,
   type ButtonSize,
+  type ButtonClassesOptions,
   type ButtonStyleProps,
   type ButtonTone,
   type ButtonVariant,
@@ -23,6 +24,7 @@ import { Spinner } from "@/ui/base/spinner";
 
 export { BUTTON_JUSTIFY, INTERACTIVE_VARIANTS, getButtonClasses };
 export type {
+  ButtonClassesOptions,
   ButtonJustify,
   ButtonRadius,
   ButtonSize,
@@ -79,7 +81,7 @@ export type ButtonProps =
   | (ButtonCommonProps &
       ComponentProps<"button"> & {
         href?: undefined;
-        /** Makes the button a toggle that stays pressed, such as Bold in a toolbar: it sets `aria-pressed` and shows a bar under the label while `true`. */
+        /** Makes the button a toggle that stays pressed, such as Bold in a toolbar: it sets `aria-pressed` and looks pushed in while `true`. The `link` variant ignores it. */
         pressed?: boolean;
       })
   | (ButtonCommonProps &
@@ -114,7 +116,9 @@ export function Button(props: ButtonProps) {
     children,
     ...rest
   } = props;
+  const { pressed: isPressed } = rest as { pressed?: boolean };
   const classes = getButtonClasses({
+    pressed: isPressed,
     variant,
     tone,
     size,
@@ -188,7 +192,7 @@ export function Button(props: ButtonProps) {
       disabled={softDisabled ? undefined : disabled}
       aria-disabled={inert || undefined}
       aria-busy={loading || undefined}
-      aria-pressed={pressed}
+      aria-pressed={variant === "link" ? undefined : pressed}
       {...buttonProps}
       /* After the spread, so the guard cannot be overwritten. preventDefault
 			   also stops a submit button from submitting mid-request. */

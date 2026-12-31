@@ -97,7 +97,7 @@
           "name": "pressed",
           "type": "boolean",
           "required": false,
-          "description": "Makes the button a toggle that stays pressed"
+          "description": "Makes the button a toggle that stays pressed. The `link` variant ignores it"
         },
         {
           "name": "href",
@@ -178,7 +178,7 @@
     {
       "name": "Pressed",
       "kind": "example",
-      "description": "A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon.",
+      "description": "A toggle in a toolbar: `pressed` keeps it on, looking pushed in.",
       "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <IconButton label=\"Show the grid\" pressed>\n    <Icon path={GRID} />\n  </IconButton>\n  <IconButton label=\"Show the rulers\" pressed={false}>\n    <Icon path={RULER} />\n  </IconButton>\n</div>"
     },
     {
@@ -209,9 +209,9 @@
       "description": "An icon-only control is still a button: focusable, and fired by Enter and Space."
     },
     {
-      "name": "StatesPressedShowsABar",
+      "name": "StatesPressedLooksPushedIn",
       "kind": "behavior",
-      "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
+      "description": "`pressed` sets `aria-pressed` and draws the edge of the hollow, which a button that isn't pressed keeps clear."
     },
     {
       "name": "StatesLoadingIgnoresAPress",

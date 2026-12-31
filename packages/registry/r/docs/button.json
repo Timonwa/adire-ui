@@ -168,7 +168,7 @@
           "name": "pressed",
           "type": "boolean",
           "required": false,
-          "description": "Makes the button a toggle that stays pressed"
+          "description": "Makes the button a toggle that stays pressed. The `link` variant ignores it"
         },
         {
           "name": "linkAs",
@@ -184,7 +184,7 @@
       ]
     }
   ],
-  "setup": "import { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  type ButtonVariant,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\nconst PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(\n  (variant) => variant !== \"link\",\n);",
   "stories": [
     {
       "name": "Default",
@@ -273,8 +273,8 @@
     {
       "name": "Pressed",
       "kind": "example",
-      "description": "Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed>\n    Bold\n  </Button>\n  <Button variant=\"ghost\" tone=\"neutral\" pressed={false}>\n    Italic\n  </Button>\n</div>"
+      "description": "`pressed` makes a toggle, such as Bold in a toolbar. Each variant but `link` looks pushed in while it's on; press one to compare.",
+      "code": "function Example() {\n  const [on, setOn] = useState<ButtonVariant[]>([...PRESSED_VARIANTS]);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {PRESSED_VARIANTS.map((variant) => (\n        <Button\n          key={variant}\n\n          variant={variant}\n          pressed={on.includes(variant)}\n          onClick={() =>\n            setOn((current) =>\n              current.includes(variant)\n                ? current.filter((each) => each !== variant)\n                : [...current, variant],\n            )\n          }\n        >\n          {variant}\n        </Button>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Disabled",
@@ -348,9 +348,14 @@
       "description": "Tab reaches the disabled button, which is marked `aria-disabled` and ignores a press."
     },
     {
-      "name": "StatesPressedShowsABar",
+      "name": "StatesPressedLooksPushedIn",
       "kind": "behavior",
-      "description": "`pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides."
+      "description": "A toggle that's on sets `aria-pressed` and looks pushed in, without changing its width."
+    },
+    {
+      "name": "StatesLinkIgnoresPressed",
+      "kind": "behavior",
+      "description": "The `link` variant can't be a toggle: `pressed` neither sets `aria-pressed` nor changes how it looks."
     },
     {
       "name": "StatesSpinnerReplacesTheStartIcon",

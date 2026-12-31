@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   BUTTON_JUSTIFY,
   BUTTON_LOADING_PLACEMENTS,
   Button,
+  type ButtonVariant,
   getButtonClasses,
   INTERACTIVE_VARIANTS,
 } from "@/ui/base/button";
@@ -65,7 +66,8 @@ const meta = {
   argTypes: {
     pressed: {
       control: "boolean",
-      description: "Makes the button a toggle that stays pressed",
+      description:
+        "Makes the button a toggle that stays pressed. The `link` variant ignores it",
     },
     variant: {
       control: "select",
@@ -323,30 +325,39 @@ export const WithYourOwnSpinner: Story = {
   },
 };
 
-/** Toggle buttons in a toolbar: `pressed` keeps one pressed, with a bar under its label. */
+/* A link isn't a toggle, so it's the one variant with no pressed look. */
+const PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(
+  (variant) => variant !== "link",
+);
+
+/** `pressed` makes a toggle, such as Bold in a toolbar. Each variant but `link` looks pushed in while it's on; press one to compare. */
 export const Pressed: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem" }}>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed
-      >
-        Bold
-      </Button>
-      <Button
-        size={args.size}
-        radius={args.radius}
-        variant="ghost"
-        tone="neutral"
-        pressed={false}
-      >
-        Italic
-      </Button>
-    </div>
-  ),
+  render: function Render({ size, radius, tone }) {
+    const [on, setOn] = useState<ButtonVariant[]>([...PRESSED_VARIANTS]);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {PRESSED_VARIANTS.map((variant) => (
+          <Button
+            key={variant}
+            size={size}
+            radius={radius}
+            tone={tone}
+            variant={variant}
+            pressed={on.includes(variant)}
+            onClick={() =>
+              setOn((current) =>
+                current.includes(variant)
+                  ? current.filter((each) => each !== variant)
+                  : [...current, variant],
+              )
+            }
+          >
+            {variant}
+          </Button>
+        ))}
+      </div>
+    );
+  },
 };
 
 /**
@@ -552,18 +563,38 @@ export const FocusReachesItWhileDisabled: Story = {
   },
 };
 
-/** `pressed` sets `aria-pressed` and shows the bar, which a button that isn't pressed hides. */
-export const StatesPressedShowsABar: Story = {
+/** A toggle that's on sets `aria-pressed` and looks pushed in, without changing its width. */
+export const StatesPressedLooksPushedIn: Story = {
+  ...Pressed,
   tags: ["behavior", "!autodocs"],
-  render: Pressed.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const bold = canvas.getByRole("button", { name: "Bold" });
-    const italic = canvas.getByRole("button", { name: "Italic" });
-    await expect(bold).toHaveAttribute("aria-pressed", "true");
-    await expect(italic).toHaveAttribute("aria-pressed", "false");
-    await expect(getComputedStyle(bold, "::after").opacity).toBe("1");
-    await expect(getComputedStyle(italic, "::after").opacity).toBe("0");
+    const isForced = matchMedia("(forced-colors: active)").matches;
+    /* Forced colors drops shadows, so there the fill shows it. */
+    const look = (button: HTMLElement) =>
+      getComputedStyle(button)[isForced ? "backgroundColor" : "boxShadow"];
+    for (const variant of PRESSED_VARIANTS) {
+      const button = canvas.getByRole("button", { name: variant });
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      const { width } = button.getBoundingClientRect();
+      const on = look(button);
+      await userEvent.click(button);
+      await userEvent.unhover(button);
+      await expect(button).toHaveAttribute("aria-pressed", "false");
+      await waitFor(() => expect(look(button)).not.toBe(on));
+      await expect(button.getBoundingClientRect().width).toBeCloseTo(width, 1);
+    }
+  },
+};
+
+/** The `link` variant can't be a toggle: `pressed` neither sets `aria-pressed` nor changes how it looks. */
+export const StatesLinkIgnoresPressed: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { variant: "link", pressed: true },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button");
+    await expect(button).not.toHaveAttribute("aria-pressed");
+    await expect(getComputedStyle(button).boxShadow).toBe("none");
   },
 };
 
