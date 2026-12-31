@@ -46,30 +46,6 @@ Use Mark to point the reader at words inside text, such as the matches in a sear
 
 ## Examples
 
-### Choose a tone
-
-`tone` sets the highlight's color: `primary`, the default, `secondary` or `neutral`. The status tones aren't offered, since a highlight isn't a status:
-
-```tsx preview
-import { Mark } from "@/ui/base/mark";
-
-export default function Tones() {
-  return (
-    <div className="grid gap-3">
-      <p>
-        Dyed in <Mark tone="primary">indigo</Mark> at the night market.
-      </p>
-      <p>
-        Dyed in <Mark tone="secondary">indigo</Mark> at the night market.
-      </p>
-      <p>
-        Dyed in <Mark tone="neutral">indigo</Mark> at the night market.
-      </p>
-    </div>
-  );
-}
-```
-
 ### Highlight search matches
 
 To highlight what a search matched, split the text on the query and wrap each match. This example matches without regard to case, and escapes the query so characters such as `.` or `(` match themselves:

@@ -87,12 +87,7 @@ export default function Shapes() {
         pageCount={20}
         onPageChange={setPage}
       />
-      <Pagination
-        variant="edges"
-        page={page}
-        pageCount={20}
-        onPageChange={setPage}
-      />
+      <Pagination showEdges page={page} pageCount={20} onPageChange={setPage} />
     </div>
   );
 }

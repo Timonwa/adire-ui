@@ -230,7 +230,7 @@ export default function PageControls() {
       renderItem={(pattern) => <PatternCard pattern={pattern} />}
       minItemWidth="8rem"
       pageSize={PAGE_SIZE}
-      paginationVariant="edges"
+      showPaginationEdges
       range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}
