@@ -85,12 +85,14 @@ export interface TooltipProps extends AriaAttributes {
    * description. Use it for a control with no text of its own, where the tip is its only name.
    */
   asLabel?: boolean;
+  /** Classes for the tip itself, such as its color or its width. The arrow takes the same background color. */
+  className?: string;
   /**
-   * Classes for the `inline-flex` wrapper around the child, not the tip. In a flex row it
-   * hugs the child, so a `w-full` child collapses with it: give the wrapper `flex-1` or
+   * Classes for the `inline-flex` box around the child. In a flex row it
+   * hugs the child, so a `w-full` child collapses with it: give the box `flex-1` or
    * `w-full` there. A grid track already stretches it.
    */
-  className?: string;
+  wrapperClassName?: string;
 }
 
 /**
@@ -119,6 +121,7 @@ export function Tooltip({
   offset = 6,
   asLabel = false,
   className,
+  wrapperClassName,
   onClick,
   ...aria
 }: TooltipProps) {
@@ -198,9 +201,9 @@ export function Tooltip({
     <>
       <span
         ref={anchorRef}
-        /* The wrapper around the child, which takes `className` and the tip is placed against. */
-        data-slot="tooltip"
-        className={cn("inline-flex", className)}
+        /* The box around the child, which the tip is placed against. It takes `wrapperClassName`. */
+        data-slot="tooltip-trigger"
+        className={cn("inline-flex", wrapperClassName)}
         onPointerEnter={(event) => {
           lastPointer.current = event.pointerType;
           if (event.pointerType === "touch") return;
@@ -233,18 +236,20 @@ export function Tooltip({
         popover="manual"
         id={tipId}
         role="tooltip"
-        /* The tip, in the top layer. */
-        data-slot="tooltip-content"
+        /* The tip, in the top layer. It takes `className`. */
+        data-slot="tooltip"
         /* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
         onPointerEnter={keepOpen}
         onPointerLeave={hideSoon}
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. */
-          `${POPOVER_RESET} max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2`,
+          /* overflow-visible: the browser clips a popover, which would cut the arrow off. */
+          `${POPOVER_RESET} max-w-64 overflow-visible rounded-md bg-neutral-strong text-on-neutral shadow-2`,
           /* Forced colors drop the fill, so a border keeps the tip's edge. */
           FORCED_COLORS_EDGE,
           SIZES[size],
+          className,
           !open && "hidden",
         )}
       >
@@ -255,7 +260,7 @@ export function Tooltip({
             /* The arrow pointing at the control, on the edge facing it. */
             data-slot="tooltip-arrow"
             className={cn(
-              "absolute size-2 rotate-45 bg-neutral-strong forced-colors:hidden",
+              "absolute size-2 rotate-45 bg-inherit forced-colors:hidden",
               ANCHOR_ARROW_CLASSES[placement.side],
             )}
           />

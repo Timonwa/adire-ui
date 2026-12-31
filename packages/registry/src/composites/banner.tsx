@@ -6,26 +6,40 @@ import { keepFocusNearby } from "@/lib/utils/focus";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
 import {
+  ELEVATION_CLASSES,
+  FOCUS_RING,
+  FORCED_COLORS_EDGE,
+  RADIUS_CLASSES,
   SURFACE_TONE_CLASSES,
   TEXT_DENSE_CLASSES,
+  type Elevation,
   type PassiveVariant,
+  type Radius,
+  type Size,
   type Tone,
   FIELD_BUTTON_SIZE_FOR,
 } from "@/lib/utils/scales";
-import { Card, type CardAxes } from "@/ui/composites/card";
 import { CloseButton } from "@/ui/base/close-button";
+import { Link } from "@/ui/base/link";
+
+/** A value of `size`: the padding, text, icon and close button together, from `xs` to `3xl`. */
+export type BannerSize = Size;
+/** A value of `radius`: the corners, from `none` to `full`. */
+export type BannerRadius = Radius;
+/** A value of `elevation`: `none` adds no shadow, and `1` to `4` add a shadow from your theme's ramp. */
+export type BannerElevation = Elevation;
 
 const SIZES: Record<
-  NonNullable<CardAxes["size"]>,
-  { icon: string; dismiss: "xs" | "sm" | "md" | "lg" }
+  BannerSize,
+  { pad: string; icon: string; dismiss: "xs" | "sm" | "md" | "lg" }
 > = {
-  xs: { icon: "size-3.5", dismiss: FIELD_BUTTON_SIZE_FOR.xs },
-  sm: { icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.sm },
-  md: { icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.md },
-  lg: { icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.lg },
-  xl: { icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.xl },
-  "2xl": { icon: "size-6", dismiss: FIELD_BUTTON_SIZE_FOR["2xl"] },
-  "3xl": { icon: "size-7", dismiss: FIELD_BUTTON_SIZE_FOR["3xl"] },
+  xs: { pad: "p-2", icon: "size-3.5", dismiss: FIELD_BUTTON_SIZE_FOR.xs },
+  sm: { pad: "p-3", icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.sm },
+  md: { pad: "p-4", icon: "size-4", dismiss: FIELD_BUTTON_SIZE_FOR.md },
+  lg: { pad: "p-5", icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.lg },
+  xl: { pad: "p-6", icon: "size-5", dismiss: FIELD_BUTTON_SIZE_FOR.xl },
+  "2xl": { pad: "p-8", icon: "size-6", dismiss: FIELD_BUTTON_SIZE_FOR["2xl"] },
+  "3xl": { pad: "p-10", icon: "size-7", dismiss: FIELD_BUTTON_SIZE_FOR["3xl"] },
 };
 
 /** A value of `variant`: how the bar is painted, `solid`, `soft` or `outline`. */
@@ -33,12 +47,18 @@ export type BannerVariant = PassiveVariant;
 /** A value of `tone`: the color family, such as `primary` or `warning`. */
 export type BannerTone = Tone;
 
-/** The props every Banner takes, whether it links or not: its look, Card's `size`, `radius` and `elevation`, and its own. */
-export interface BannerOwnProps extends Omit<CardAxes, "variant"> {
+/** The props every Banner takes, whether it links or not: its look, whether it shows, and what it holds. */
+export interface BannerOwnProps {
   /** How the bar is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
   variant?: BannerVariant;
   /** The color family. A status tone, such as `warning`, needs an icon or words that say it too. */
   tone?: BannerTone;
+  /** Sets the padding, text, icon and close button together. */
+  size?: BannerSize;
+  /** The corners. A bar across the whole page keeps them square. */
+  radius?: BannerRadius;
+  /** Adds a shadow from your theme's ramp, for a bar that floats over the page. */
+  elevation?: BannerElevation;
   /** Whether the bar renders at all, for a bar you control. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
   open?: boolean;
   /**
@@ -136,8 +156,13 @@ export function Banner({
   const showClose = dismissible && href === undefined;
 
   const shell = cn(
+    "block overflow-hidden",
     SURFACE_TONE_CLASSES[variant][tone],
     TEXT_DENSE_CLASSES[size],
+    sizes.pad,
+    RADIUS_CLASSES[radius],
+    elevation !== "none" && ELEVATION_CLASSES[elevation],
+    FORCED_COLORS_EDGE,
     className,
   );
 
@@ -184,41 +209,36 @@ export function Banner({
     </div>
   );
 
-  /* A plain Card, because the bar paints itself. */
-  const axes = { variant: "plain", size, radius, elevation } as const;
   /* A linking bar is an anchor, so the whole strip is one tab stop; otherwise it
 	   is an aside and only the action inside is focusable. The link is named by its
 	   visible text, not `label`, so speech input can say what it shows. */
   if (href !== undefined) {
     return (
-      <Card
-        /* The bar, a Card rendered as a named `aside`, or as one link with `href`. */
+      <Link
+        /* The bar, a named `aside`, or one link with `href`. */
         data-slot="banner"
-        {...axes}
+        as={linkAs}
         href={href}
-        linkAs={linkAs}
-        className={shell}
+        className={cn(shell, "gpu-layer hover-lift", FOCUS_RING)}
         {...regionProps}
         /* Sound: React only ever writes this anchor into the ref. */
         ref={ref as Ref<HTMLAnchorElement>}
       >
         {content}
-      </Card>
+      </Link>
     );
   }
 
   return (
-    <Card
-      /* The bar, a Card rendered as a named `aside`, or as one link with `href`. */
+    <aside
+      /* The bar, a named `aside`, or one link with `href`. */
       data-slot="banner"
-      {...axes}
-      as="aside"
       aria-label={label}
       className={shell}
       {...regionProps}
       ref={asideRef}
     >
       {content}
-    </Card>
+    </aside>
   );
 }

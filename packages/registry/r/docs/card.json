@@ -26,10 +26,8 @@
           "name": "variant",
           "type": "CardVariant",
           "values": [
-            "plain",
             "outline",
             "soft",
-            "solid",
             "raised"
           ],
           "required": false,

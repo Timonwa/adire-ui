@@ -62,6 +62,15 @@ const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
   "3xl": { panel: "w-128 p-7", close: "md" },
 };
 
+/* The panel's border, on the two sides of the turned square that face the trigger. */
+const ARROW_EDGES: Record<AnchorSide, string> = {
+  top: "border-r border-b",
+  bottom: "border-t border-l",
+  start:
+    "border-t border-r rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
+  end: "border-b border-l rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r",
+};
+
 /** Popover's props, plus the panel's `<div>` attributes. */
 export interface PopoverProps extends Omit<
   ComponentProps<"div">,
@@ -286,6 +295,8 @@ export function Popover({
           sizes.panel,
           TEXT_CLASSES[size],
           RADIUS_CLASSES[radius],
+          /* A panel that scrolls cuts its arrow off, so with one the body scrolls instead. */
+          arrow && "flex flex-col overflow-visible",
           !open && "hidden",
           className,
         )}
@@ -318,6 +329,8 @@ export function Popover({
           ref={contentRef}
           /* The box holding `children`. */
           data-slot="popover-body"
+          /* The extra room keeps a focus ring at the edge from being cut off. */
+          className={arrow ? "-m-1 min-h-0 overflow-auto p-1" : undefined}
         >
           {children}
         </div>
@@ -327,7 +340,8 @@ export function Popover({
             /* The arrow pointing at the trigger, on the edge facing it. */
             data-slot="popover-arrow"
             className={cn(
-              "absolute size-2.5 rotate-45 border-border bg-surface-raised forced-colors:hidden",
+              "absolute size-2.5 rotate-45 border-border bg-inherit forced-colors:hidden",
+              ARROW_EDGES[placement.side],
               ANCHOR_ARROW_CLASSES[placement.side],
             )}
           />

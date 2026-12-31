@@ -957,6 +957,41 @@
       ]
     },
     {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "File input",
+      "description": "A field for choosing files on the browser's own file input, with a label, hint and error, as tall as an Input at each size. For a drop area that checks and lists the files, use File upload.",
+      "files": [
+        {
+          "path": "src/base/file-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ]
+    },
+    {
+      "name": "file-input-story",
+      "type": "registry:item",
+      "title": "File input — Storybook story",
+      "description": "Optional: the FileInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/file-input",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/file-input.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "color-input",
       "type": "registry:ui",
       "title": "Color input",
@@ -1283,7 +1318,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button group",
-      "description": "A set of related Buttons or IconButtons, spaced apart or joined into one shape with attached, in a row or a column, named for screen readers as a group.",
+      "description": "A set of related Buttons or IconButtons, joined into one shape or, with spaced, set apart, in a row or a column, named for screen readers as a group.",
       "files": [
         {
           "path": "src/base/button-group.tsx",
@@ -1325,7 +1360,7 @@
       "title": "Scroll area — Storybook story",
       "description": "Optional: the ScrollArea story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/scroll-area"],
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scroll-area"],
       "files": [
         {
           "path": "src/base/scroll-area.stories.tsx",
@@ -1615,7 +1650,7 @@
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",
-      "description": "Collects files from a file button or a drop, checks them against accept, maxSize and maxFiles, says why any were turned away, and lists them with a remove button each. It never uploads: the app reads the files, or a form submits them from the native input.",
+      "description": "An area to press or drop files on, with an icon and the kinds, sizes and number of files it takes. It checks the files against those limits, says why any were turned away, and lists the rest with a remove button each. It never uploads: the app reads the files, or a form submits them from the native input.",
       "files": [
         {
           "path": "src/composites/file-upload.tsx",
@@ -1626,6 +1661,7 @@
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/icon-tile",
         "@adire-ui/number",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -2022,7 +2058,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in five looks: plain, outline, soft, solid or an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
+      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in three looks: outline, soft or an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -2054,10 +2090,10 @@
       "title": "Banner",
       "description": "Shows news about your whole site in a bar at the top of the page, above the header. Renders a named `aside` with a message, one action and a close button, or one link with `href`, and can close itself with `dismissible`.",
       "registryDependencies": [
-        "@adire-ui/card",
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/focus",
+        "@adire-ui/link",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -3651,7 +3687,6 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/banner",
-        "@adire-ui/card",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],

@@ -129,7 +129,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the wrapper around the child, such as `flex-1` where the child must fill a flex row"
+          "description": "Classes for the tip itself"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the box around the child, such as `flex-1` where the child must fill a flex row"
         }
       ],
       "passesThrough": []
@@ -188,14 +194,14 @@
     {
       "name": "FillingAFlexRow",
       "kind": "example",
-      "description": "A control that fills its share of a row needs `className=\"flex-1\"` on the Tooltip as well.",
-      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Tooltipped\n    </button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Untooltipped\n    </button>\n  </div>\n</div>"
+      "description": "A control that fills its share of a row needs `wrapperClassName=\"flex-1\"` on the Tooltip as well.",
+      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" wrapperClassName=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Tooltipped\n    </button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <button\n      type=\"button\"\n      className=\"w-full rounded-md border border-border p-4\"\n    >\n      Untooltipped\n    </button>\n  </div>\n</div>"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the box around the control, and from there reaches the tip beside it, here for a gradient.",
-      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  defaultOpen\n  className={\n    \"[&+[data-slot=tooltip-content]]:bg-linear-to-r [&+[data-slot=tooltip-content]]:from-violet-700 [&+[data-slot=tooltip-content]]:to-fuchsia-700 [&+[data-slot=tooltip-content]]:text-white\"\n  }\n>\n  <Button>Pending</Button>\n</Tooltip>"
+      "description": "`className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control.",
+      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  defaultOpen\n  className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-4 text-white\"\n  wrapperClassName=\"rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "NamesReadTheTipAfterTheControl",

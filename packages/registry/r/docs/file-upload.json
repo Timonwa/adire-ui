@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "FileUpload",
-      "description": "Collects files from a file button or a drop, checks them against `accept`, `maxSize` and `maxFiles`, and lists them with a remove button each. It never uploads: your app reads the files from `onFilesChange`, or a form submits them from the native input.",
+      "description": "An area to press or drop files on, which says what it takes. It checks each file against `accept`, `minSize`, `maxSize` and `maxFiles`, and lists them with a remove button each. It never uploads: your app reads the files from `onFilesChange`, or a form submits them from the native input. For a plain field one line tall, use FileInput.",
       "props": [
         {
           "name": "label",
@@ -43,6 +43,12 @@
           "description": "The kinds of file taken"
         },
         {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "description": "The smallest file taken, in bytes"
+        },
+        {
           "name": "maxSize",
           "type": "number",
           "required": false,
@@ -62,10 +68,17 @@
           "description": "Lets the reader choose several"
         },
         {
+          "name": "icon",
+          "type": "ReactNode | false",
+          "required": false,
+          "default": "An upload icon",
+          "description": "The icon at the top of the area, or false for none"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the drop zone"
+          "description": "A hint under the drop area"
         },
         {
           "name": "error",
@@ -93,7 +106,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The text and spacing"
+          "description": "The icon, text and spacing"
         },
         {
           "name": "labels",
@@ -105,7 +118,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box, which holds the label, the drop zone and the list. `className` styles the drop zone."
+          "description": "Classes for the outer box, which holds the label, the drop area and the list. `className` styles the drop area."
         },
         {
           "name": "disabled",
@@ -130,49 +143,55 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A box to drop files on, with a button that opens the file picker.",
+      "description": "An area to drop a file on. Pressing it anywhere opens the file picker.",
       "code": "<FileUpload label=\"Photos of the cloth\" />"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the box and the text together.",
+      "description": "Each size sets the icon, the text and the space around them together.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <FileUpload key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithLimits",
       "kind": "example",
-      "description": "Photos only, up to three, each under a size. Say the limits in the description.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  description=\"Up to three photos, 5 MB each.\"\n  locale=\"en-US\"\n/>"
+      "description": "Photos and PDFs, up to three, each within a smallest and a largest size. The area says so itself.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\".jpg,.png,.pdf\"\n  minSize={10_000}\n  maxSize={5_000_000}\n  multiple\n  maxFiles={3}\n  locale=\"en-US\"\n/>"
+    },
+    {
+      "name": "WithIcon",
+      "kind": "example",
+      "description": "Your own icon or logo at the top, here a photo for an area that takes only photos.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  accept=\"image/*\"\n  maxSize={5_000_000}\n  locale=\"en-US\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />\n      <circle cx=\"9\" cy=\"9\" r=\"2\" />\n      <path d=\"m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithFiles",
       "kind": "example",
       "description": "Two files already chosen, each with its size and a remove button.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  multiple\n  defaultFiles={[\n    makeFile(\"eleko-front.jpg\", 1_240_000, \"image/jpeg\"),\n    makeFile(\"eleko-detail.jpg\", 860_000, \"image/jpeg\"),\n  ]}\n/>"
     },
     {
       "name": "WithError",
       "kind": "example",
-      "description": "An error under the drop zone.",
-      "code": "<FileUpload label=\"Photos of the cloth\" error=\"Add at least one photo.\" />"
+      "description": "An error under the drop area.",
+      "code": "<FileUpload label=\"Photos of the cloth\" error=\"Add a photo of the cloth.\" />"
     },
     {
       "name": "Disabled",
       "kind": "example",
-      "description": "A box that takes no files.",
+      "description": "An area that takes no files.",
       "code": "<FileUpload label=\"Photos of the cloth\" disabled />"
     },
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the drop box, here with a gradient and rounder corners, and `wrapperClassName` everything around it: the label, the hints and the list.",
-      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  className=\"rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12\"\n  wrapperClassName=\"max-w-sm\"\n/>"
+      "description": "`className` styles the drop area, its icon included, and `wrapperClassName` the box around it: the label, the hints and the list.",
+      "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  className=\"rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12 **:data-[slot=file-upload-choose]:text-text **:data-[slot=icon-tile]:bg-linear-to-r **:data-[slot=icon-tile]:from-violet-700 **:data-[slot=icon-tile]:to-fuchsia-700 **:data-[slot=icon-tile]:text-white\"\n  wrapperClassName=\"rounded-[2rem] bg-linear-to-r from-violet-500/15 to-fuchsia-500/15 p-5\"\n/>"
     },
     {
       "name": "ActionsCheckEachFile",
       "kind": "behavior",
-      "description": "Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud."
+      "description": "Choosing files adds them to the list; the rest are turned away, said aloud."
     },
     {
       "name": "ActionsLimitAndRemoveFiles",
@@ -180,9 +199,14 @@
       "description": "Files past `maxFiles` are turned away, and a file's remove button takes it off."
     },
     {
+      "name": "ActionsPressAnywhereToChoose",
+      "kind": "behavior",
+      "description": "Pressing anywhere in the area opens the file picker, and pressing outside it doesn't."
+    },
+    {
       "name": "ActionsDropAddsFiles",
       "kind": "behavior",
-      "description": "A drop adds files, and the zone marks itself while a file is dragged over it."
+      "description": "A drop adds files, and the area marks itself while a file is dragged over it."
     },
     {
       "name": "StatesDisabledTakesNoDrop",

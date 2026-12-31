@@ -12,9 +12,9 @@ const meta = {
       control: "text",
       description: "Names the group for screen readers; it isn't shown",
     },
-    attached: {
+    spaced: {
       control: "boolean",
-      description: "Joins the buttons into one shape, sharing their edges",
+      description: "Sets the buttons apart in place of joining them",
     },
     orientation: {
       control: "inline-radio",
@@ -34,7 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Related buttons, spaced apart in a row. */
+/** Related buttons, joined into one shape in a row. */
 export const Default: Story = {
   render: (args) => (
     <ButtonGroup {...args}>
@@ -45,12 +45,8 @@ export const Default: Story = {
   ),
 };
 
-/**
- * Joined into one shape with `attached`, in each `variant`. Space `ghost` and `link`
- * apart in place of joining them, since they have no edge to share.
- */
+/** The buttons in each `variant`. Give every button in a group the same one. */
 export const Variants: Story = {
-  args: { attached: true },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
       {INTERACTIVE_VARIANTS.map((variant) => (
@@ -67,21 +63,26 @@ export const Variants: Story = {
   ),
 };
 
-/** Joined in a column, with `orientation="vertical"` and `attached`, in each `variant`. */
-export const Vertical: Story = {
-  args: { orientation: "vertical", attached: true },
+/**
+ * `spaced` sets the buttons apart. Use it for `ghost` and `link` buttons, which have no
+ * edge to share, and for a group that may wrap onto a second line.
+ */
+export const Spaced: Story = {
   render: (args) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-      {INTERACTIVE_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{ display: "grid", gap: "0.375rem", alignContent: "start" }}
-        >
-          <p className="font-semibold text-muted">{variant}</p>
-          <ButtonGroup {...args} label={`Pattern view, ${variant}`}>
-            <Button variant={variant}>Grid</Button>
-            <Button variant={variant}>List</Button>
-            <Button variant={variant}>Map</Button>
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      {[false, true].map((spaced) => (
+        <div key={String(spaced)} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">
+            {spaced ? "spaced" : "not spaced"}
+          </p>
+          <ButtonGroup
+            {...args}
+            spaced={spaced}
+            label={`Pattern view, ${spaced ? "spaced" : "not spaced"}`}
+          >
+            <Button variant="outline">Grid</Button>
+            <Button variant="outline">List</Button>
+            <Button variant="outline">Map</Button>
           </ButtonGroup>
         </div>
       ))}
@@ -89,18 +90,22 @@ export const Vertical: Story = {
   ),
 };
 
-/** `className` on the component reaches the buttons inside it, here for a gradient. */
+/** The buttons in a column. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
+};
+
+/** `className` styles the group, here as one gradient bar that holds the buttons. The buttons keep their own look. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "*:border-violet-500 *:bg-linear-to-r *:from-violet-700 *:to-fuchsia-700 *:text-white *:hover:text-white",
+      "rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/30 to-fuchsia-500/30 p-2",
   },
 };
 
 /** It's a named group, and each button keeps its own Tab stop. */
 export const KeyboardStopsAtEachButton: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { attached: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -113,10 +118,9 @@ export const KeyboardStopsAtEachButton: Story = {
   },
 };
 
-/** Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons. */
-export const LayoutAttachedButtonsShareCorners: Story = {
+/** Joined buttons lose the corners they share; the outer corners stay, unlike spaced buttons. */
+export const LayoutJoinedButtonsShareCorners: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { attached: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const grid = getComputedStyle(canvas.getByRole("button", { name: "Grid" }));
@@ -130,7 +134,7 @@ export const LayoutAttachedButtonsShareCorners: Story = {
 };
 
 /** A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows. */
-export const LayoutAttachedButtonsStayApart: Story = {
+export const LayoutALinePartsJoinedButtons: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <>
@@ -138,7 +142,6 @@ export const LayoutAttachedButtonsStayApart: Story = {
         INTERACTIVE_VARIANTS.map((variant) => (
           <ButtonGroup
             key={`${orientation} ${variant}`}
-            attached
             orientation={orientation}
             label={`${orientation} ${variant}`}
           >
@@ -179,7 +182,6 @@ export const LayoutAttachedButtonsStayApart: Story = {
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
-  args: { attached: true },
   play: async ({ canvasElement }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     const canvas = within(canvasElement);

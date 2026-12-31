@@ -211,6 +211,12 @@
       "code": "function Example() {\n  const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);\n  return (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"32rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Popover\n          key={align}\n          align={align}\n          label={`Filter aligned ${align}`}\n          open={openAlign === align}\n          onOpenChange={(next) => setOpenAlign(next ? align : null)}\n          trigger={\n            <Button variant=\"outline\" tone=\"neutral\">\n              {align}\n            </Button>\n          }\n        >\n          <Input label=\"Author\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        </Popover>\n      ))}\n    </div>\n  );\n}"
     },
     {
+      "name": "WithArrow",
+      "kind": "example",
+      "description": "`arrow` adds a small arrow that points at the button.",
+      "code": "<Popover\n  label=\"Filter patterns\"\n  trigger={<Button>Filter</Button>}\n  arrow\n  defaultOpen\n>\n  Patterns by Adeola Lawal, newest first.\n</Popover>"
+    },
+    {
       "name": "WithVisibleLabel",
       "kind": "example",
       "description": "The label shown as a heading at the top of the panel.",

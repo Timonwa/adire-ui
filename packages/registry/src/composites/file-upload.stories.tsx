@@ -63,6 +63,10 @@ const meta = {
       description: "Called with the files turned away, and why",
     },
     accept: { control: "text", description: "The kinds of file taken" },
+    minSize: {
+      control: "number",
+      description: "The smallest file taken, in bytes",
+    },
     maxSize: {
       control: "number",
       description: "The largest file taken, in bytes",
@@ -75,13 +79,17 @@ const meta = {
       control: "boolean",
       description: "Lets the reader choose several",
     },
-    description: { control: "text", description: "A hint under the drop zone" },
+    icon: {
+      control: false,
+      description: "The icon at the top of the area, or false for none",
+    },
+    description: { control: "text", description: "A hint under the drop area" },
     error: { control: "text", description: "An error message under the hint" },
     locale: { control: "text", description: "The locale for file sizes" },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The text and spacing",
+      description: "The icon, text and spacing",
     },
     labels: {
       control: false,
@@ -97,10 +105,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A box to drop files on, with a button that opens the file picker. */
+/** An area to drop a file on. Pressing it anywhere opens the file picker. */
 export const Default: Story = {};
 
-/** Each size sets the box and the text together. */
+/** Each size sets the icon, the text and the space around them together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -111,21 +119,46 @@ export const Sizes: Story = {
   ),
 };
 
-/** Photos only, up to three, each under a size. Say the limits in the description. */
+/** Photos and PDFs, up to three, each within a smallest and a largest size. The area says so itself. */
 export const WithLimits: Story = {
   args: {
-    accept: "image/*",
+    accept: ".jpg,.png,.pdf",
+    minSize: 10_000,
     maxSize: 5_000_000,
     multiple: true,
     maxFiles: 3,
-    description: "Up to three photos, 5 MB each.",
     locale: "en-US",
+  },
+};
+
+/** Your own icon or logo at the top, here a photo for an area that takes only photos. */
+export const WithIcon: Story = {
+  args: {
+    accept: "image/*",
+    maxSize: 5_000_000,
+    locale: "en-US",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <circle cx="9" cy="9" r="2" />
+        <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+      </svg>
+    ),
   },
 };
 
 /** Two files already chosen, each with its size and a remove button. */
 export const WithFiles: Story = {
   args: {
+    multiple: true,
     defaultFiles: [
       makeFile("eleko-front.jpg", 1_240_000, "image/jpeg"),
       makeFile("eleko-detail.jpg", 860_000, "image/jpeg"),
@@ -133,33 +166,34 @@ export const WithFiles: Story = {
   },
 };
 
-/** An error under the drop zone. */
+/** An error under the drop area. */
 export const WithError: Story = {
-  args: { error: "Add at least one photo." },
+  args: { error: "Add a photo of the cloth." },
 };
 
-/** A box that takes no files. */
+/** An area that takes no files. */
 export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvasElement }) => {
-    /* Nothing can be dropped here, so the zone doesn't ask for it. */
+    /* Nothing can be dropped here, so the area doesn't ask for it. */
     await expect(within(canvasElement).queryByText(/drop/)).toBeNull();
   },
 };
 
 /**
- * `className` styles the drop box, here with a gradient and rounder corners, and `wrapperClassName` everything around it: the
- * label, the hints and the list.
+ * `className` styles the drop area, its icon included, and `wrapperClassName` the box
+ * around it: the label, the hints and the list.
  */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12",
-    wrapperClassName: "max-w-sm",
+      "rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12 **:data-[slot=file-upload-choose]:text-text **:data-[slot=icon-tile]:bg-linear-to-r **:data-[slot=icon-tile]:from-violet-700 **:data-[slot=icon-tile]:to-fuchsia-700 **:data-[slot=icon-tile]:text-white",
+    wrapperClassName:
+      "rounded-[2rem] bg-linear-to-r from-violet-500/15 to-fuchsia-500/15 p-5",
   },
 };
 
-/** Choosing files adds them to the list; one too large and one of the wrong kind are turned away, said aloud. */
+/** Choosing files adds them to the list; the rest are turned away, said aloud. */
 export const ActionsCheckEachFile: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithLimits.args },
@@ -170,19 +204,27 @@ export const ActionsCheckEachFile: Story = {
     chooseFiles(input, [
       makeFile("oniko.png", 200_000, "image/png"),
       makeFile("huge.png", 6_000_000, "image/png"),
-      makeFile("notes.pdf", 1_000, "application/pdf"),
+      makeFile("tiny.png", 1_000, "image/png"),
+      makeFile("notes.txt", 20_000, "text/plain"),
     ]);
     await expect(args.onFilesChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ name: "oniko.png" }),
     ]);
     await expect(args.onReject).toHaveBeenCalledWith([
-      expect.objectContaining({ reason: "size" }),
+      expect.objectContaining({ reason: "too-large" }),
+      expect.objectContaining({ reason: "too-small" }),
       expect.objectContaining({ reason: "type" }),
     ]);
     const status = canvas.getByRole("status");
     await expect(status).toHaveTextContent("huge.png is larger than 5 MB.");
     await expect(status).toHaveTextContent(
-      "notes.pdf isn't a file type this takes.",
+      "notes.txt isn't a file type this takes.",
+    );
+    await expect(status).toHaveTextContent("tiny.png is smaller than 10 kB.");
+    await expect(input).toHaveAccessibleDescription(
+      expect.stringContaining(
+        "JPG, PNG or PDF from 10 kB to 5 MB each, 3 files at most",
+      ),
     );
     await expect(canvas.getByText("oniko.png")).toBeInTheDocument();
     await expect(
@@ -199,10 +241,10 @@ export const ActionsLimitAndRemoveFiles: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/Photos of the cloth/);
     chooseFiles(input, [
-      makeFile("a.png", 10, "image/png"),
-      makeFile("b.png", 10, "image/png"),
-      makeFile("c.png", 10, "image/png"),
-      makeFile("d.png", 10, "image/png"),
+      makeFile("a.png", 20_000, "image/png"),
+      makeFile("b.png", 20_000, "image/png"),
+      makeFile("c.png", 20_000, "image/png"),
+      makeFile("d.png", 20_000, "image/png"),
     ]);
     await expect(args.onReject).toHaveBeenCalledWith([
       expect.objectContaining({ reason: "count" }),
@@ -217,7 +259,36 @@ export const ActionsLimitAndRemoveFiles: Story = {
   },
 };
 
-/** A drop adds files, and the zone marks itself while a file is dragged over it. */
+/** Pressing anywhere in the area opens the file picker, and pressing outside it doesn't. */
+export const ActionsPressAnywhereToChoose: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const input =
+      within(canvasElement).getByLabelText<HTMLInputElement>(
+        /Photos of the cloth/,
+      );
+    const opened = fn();
+    /* Stopped, so no real file picker opens over the test. */
+    input.addEventListener("click", (event) => {
+      event.preventDefault();
+      opened();
+    });
+    const area = canvasElement.querySelector('[data-slot="file-upload"]');
+    const icon = canvasElement.querySelector('[data-slot="icon-tile"]');
+    const label = canvasElement.querySelector(
+      '[data-slot="file-upload-label"]',
+    );
+    if (!area || !icon || !label) throw new Error("a part is missing");
+    await userEvent.click(label);
+    await expect(opened).not.toHaveBeenCalled();
+    await userEvent.click(area);
+    await expect(opened).toHaveBeenCalledTimes(1);
+    await userEvent.click(icon);
+    await expect(opened).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** A drop adds files, and the area marks itself while a file is dragged over it. */
 export const ActionsDropAddsFiles: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {

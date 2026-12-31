@@ -23,14 +23,8 @@ import {
 export { ELEVATION_STEPS };
 
 /** The values of `variant`: how the card is painted. */
-export const CARD_VARIANTS = [
-  "plain",
-  "outline",
-  "soft",
-  "solid",
-  "raised",
-] as const;
-/** A value of `variant`: `plain` (no surface), `outline`, `soft`, `solid` (your theme's main color) or `raised` (an opaque surface with a border). */
+export const CARD_VARIANTS = ["outline", "soft", "raised"] as const;
+/** A value of `variant`: `outline`, `soft` or `raised` (an opaque surface with a border). */
 export type CardVariant = (typeof CARD_VARIANTS)[number];
 
 /** The values of `orientation`: whether the card's parts stack or sit side by side. */
@@ -41,10 +35,8 @@ export type CardOrientation = (typeof CARD_ORIENTATIONS)[number];
 /* soft is the theme's own card surface; raised is opaque, for a translucent theme where a
    soft card shows the page through it. */
 const VARIANTS: Record<CardVariant, string> = {
-  plain: "text-text",
   outline: SURFACE_TONE_CLASSES.outline.neutral,
   soft: SURFACE_TONE_CLASSES.soft.neutral,
-  solid: SURFACE_TONE_CLASSES.solid.primary,
   raised: "border border-card-border bg-surface-raised text-text",
 };
 /** A value of `size`: the card's padding, from `xs` to `3xl`. */
@@ -69,7 +61,7 @@ const SIZES: Record<CardSize, string> = {
 
 /** The props that set a card's look, whether it renders a link or another element. */
 export interface CardAxes {
-  /** How the card is painted: `plain` has no surface, `outline` draws a border on your theme's surface, `soft` is your theme's card surface, `solid` fills it with your theme's main color and `raised` is an opaque raised surface. */
+  /** How the card is painted: `outline` draws a border on your theme's surface, `soft` is your theme's card surface and `raised` is an opaque raised surface. */
   variant?: CardVariant;
   /** Sets the padding, which `CardImage` and a divided `CardFooter` reach past to the card's edge. */
   size?: CardSize;
@@ -294,10 +286,7 @@ export function CardDescription({
     <p
       /* The text under the title. */
       data-slot="card-description"
-      className={cn(
-        "text-muted group-data-[variant=solid]/card:text-inherit",
-        className,
-      )}
+      className={cn("text-muted", className)}
       {...props}
     >
       {children}
@@ -339,7 +328,7 @@ export function CardFooter({
       className={cn(
         "flex flex-wrap items-center gap-2",
         divided &&
-          "-mx-(--card-pad) border-t border-card-border px-(--card-pad) pt-(--card-pad) group-data-[variant=solid]/card:border-current/30",
+          "-mx-(--card-pad) border-t border-card-border px-(--card-pad) pt-(--card-pad)",
         className,
       )}
       {...props}

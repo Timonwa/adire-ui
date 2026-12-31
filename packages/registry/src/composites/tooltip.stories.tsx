@@ -84,8 +84,12 @@ const meta = {
     },
     className: {
       control: "text",
+      description: "Classes for the tip itself",
+    },
+    wrapperClassName: {
+      control: "text",
       description:
-        "Classes for the wrapper around the child, such as `flex-1` where the child must fill a flex row",
+        "Classes for the box around the child, such as `flex-1` where the child must fill a flex row",
     },
     onClick: {
       control: false,
@@ -162,6 +166,27 @@ export const Aligns: Story = {
 /** `arrow` adds a small arrow that points at the control. */
 export const WithArrow: Story = {
   args: { arrow: true, defaultOpen: true },
+  play: async ({ canvasElement }) => {
+    const tip = await within(canvasElement).findByRole("tooltip");
+    const arrow = tip.querySelector('[data-slot="tooltip-arrow"]');
+    if (!arrow) throw new Error("no arrow");
+    /* It sticks out of the tip, so a tip that clips what overflows would hide it. */
+    await expect(getComputedStyle(tip).overflowY).toBe("visible");
+    /* Forced colors draws no arrow. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await waitFor(() => {
+        const box = tip.getBoundingClientRect();
+        const point = arrow.getBoundingClientRect();
+        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
+        /* It points at the button, wherever along the edge that is. */
+        const button = within(canvasElement)
+          .getByRole("button", { name: "Pending" })
+          .getBoundingClientRect();
+        expect(
+          Math.abs(point.left + point.right - button.left - button.right) / 2,
+        ).toBeLessThan(2);
+      });
+  },
 };
 
 /** `delay={0}` shows it at once. */
@@ -206,11 +231,11 @@ export const AsTheControlsName: Story = {
   },
 };
 
-/** A control that fills its share of a row needs `className="flex-1"` on the Tooltip as well. */
+/** A control that fills its share of a row needs `wrapperClassName="flex-1"` on the Tooltip as well. */
 export const FillingAFlexRow: Story = {
   render: (args) => (
     <div className="flex w-full max-w-2xl gap-4">
-      <Tooltip {...args} className="flex-1">
+      <Tooltip {...args} wrapperClassName="flex-1">
         <button
           type="button"
           className="w-full rounded-md border border-border p-4"
@@ -237,12 +262,14 @@ export const FillingAFlexRow: Story = {
   },
 };
 
-/** `className` styles the box around the control, and from there reaches the tip beside it, here for a gradient. */
+/** `className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control. */
 export const CustomClasses: Story = {
   args: {
     defaultOpen: true,
     className:
-      "[&+[data-slot=tooltip-content]]:bg-linear-to-r [&+[data-slot=tooltip-content]]:from-violet-700 [&+[data-slot=tooltip-content]]:to-fuchsia-700 [&+[data-slot=tooltip-content]]:text-white",
+      "rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-4 text-white",
+    wrapperClassName:
+      "rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3",
   },
 };
 

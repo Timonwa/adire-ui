@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Toaster, toast, type Toast, TOAST_TONES } from "@/ui/composites/toast";
+import {
+  TOAST_POSITIONS,
+  TOAST_TONES,
+  Toaster,
+  toast,
+  type Toast,
+  type ToastPosition,
+} from "@/ui/composites/toast";
 
 const SAMPLE: Toast[] = [
   {
@@ -41,14 +48,7 @@ const meta = {
     },
     position: {
       control: "select",
-      options: [
-        "top-start",
-        "top-center",
-        "top-end",
-        "bottom-start",
-        "bottom-center",
-        "bottom-end",
-      ],
+      options: [...TOAST_POSITIONS],
       description: "Where the stack sits on screen",
     },
     max: {
@@ -153,27 +153,54 @@ export const WithAnAction: Story = {
   },
 };
 
-/** `position` moves the stack, here for an app with its main controls at the bottom. */
-export const TopCenter: Story = {
-  args: {
-    toasts: SAMPLE,
-    onDismiss: fn(),
-    duration: 0,
-    position: "top-center",
+/** Each place the stack can sit. Press one to see a toast there. */
+export const Positions: Story = {
+  parameters: { layout: "padded" },
+  render: function Render(args) {
+    const [position, setPosition] = useState<ToastPosition>("top-center");
+    return (
+      <>
+        <div className="grid max-w-xl grid-cols-3 gap-2">
+          {TOAST_POSITIONS.map((step) => (
+            <Button
+              key={step}
+              variant="outline"
+              tone="neutral"
+              onClick={() => {
+                setPosition(step);
+                toast.success({ id: "position", title: step });
+              }}
+            >
+              {step}
+            </Button>
+          ))}
+        </div>
+        <Toaster {...args} position={position} />
+      </>
+    );
   },
   play: async ({ canvasElement }) => {
-    /* Measured, not eyeballed: the stack has a max-width, so pinning both inline
-		   edges without auto margins over-constrains the box and CSS parks it against
-		   the start edge, which renders as top-start and looks like nothing is wrong. */
-    const doc = canvasElement.ownerDocument;
-    const region = within(doc.body).getByRole("region", {
-      name: "Notifications",
-    });
-    const box = region.getBoundingClientRect();
-    const viewport = doc.documentElement.clientWidth;
-    await expect(Math.abs(box.left - (viewport - box.right))).toBeLessThan(2);
-    /* And genuinely narrower than the viewport, or "centered" means nothing. */
-    await expect(box.width).toBeLessThan(viewport);
+    const canvas = within(canvasElement);
+    const root = canvasElement.ownerDocument.documentElement;
+    const isRtl = root.dir === "rtl";
+    const region = () =>
+      canvas
+        .getByRole("region", { name: "Notifications" })
+        .getBoundingClientRect();
+    for (const position of TOAST_POSITIONS) {
+      await userEvent.click(canvas.getByRole("button", { name: position }));
+      const [edge, side] = position.split("-");
+      await waitFor(() => {
+        const { left, right, top, bottom } = region();
+        const gaps = { left, right: root.clientWidth - right };
+        const isAtTop = top < window.innerHeight - bottom;
+        expect(isAtTop).toBe(edge === "top");
+        if (side === "center")
+          expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
+        else expect(gaps.left < gaps.right).toBe((side === "start") !== isRtl);
+      });
+    }
+    toast.dismiss();
   },
 };
 

@@ -83,7 +83,7 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useEffect } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Toaster, toast, type Toast, TOAST_TONES } from \"@/ui/composites/toast\";\n\nconst SAMPLE: Toast[] = [\n  {\n    id: \"1\",\n    tone: \"success\",\n    title: \"Pattern published\",\n    description: \"Indigo wax is live in your shop.\",\n  },\n  {\n    id: \"2\",\n    tone: \"warning\",\n    title: \"Stall almost full\",\n    description: \"48 of 50 pattern slots used.\",\n  },\n];",
+  "setup": "import { useEffect, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  TOAST_POSITIONS,\n  TOAST_TONES,\n  Toaster,\n  toast,\n  type Toast,\n  type ToastPosition,\n} from \"@/ui/composites/toast\";\n\nconst SAMPLE: Toast[] = [\n  {\n    id: \"1\",\n    tone: \"success\",\n    title: \"Pattern published\",\n    description: \"Indigo wax is live in your shop.\",\n  },\n  {\n    id: \"2\",\n    tone: \"warning\",\n    title: \"Stall almost full\",\n    description: \"48 of 50 pattern slots used.\",\n  },\n];",
   "stories": [
     {
       "name": "Default",
@@ -104,10 +104,10 @@
       "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Palette archived\",\n      description: \"Indigo Wax moved out of the registry.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n/>"
     },
     {
-      "name": "TopCenter",
+      "name": "Positions",
       "kind": "example",
-      "description": "`position` moves the stack, here for an app with its main controls at the bottom.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  onDismiss={() => {}}\n  duration={0}\n  position=\"top-center\"\n/>"
+      "description": "Each place the stack can sit. Press one to see a toast there.",
+      "code": "function Example() {\n  const [position, setPosition] = useState<ToastPosition>(\"top-center\");\n  return (\n    <>\n      <div className=\"grid max-w-xl grid-cols-3 gap-2\">\n        {TOAST_POSITIONS.map((step) => (\n          <Button\n            key={step}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => {\n              setPosition(step);\n              toast.success({ id: \"position\", title: step });\n            }}\n          >\n            {step}\n          </Button>\n        ))}\n      </div>\n      <Toaster position={position} />\n    </>\n  );\n}"
     },
     {
       "name": "CappedStack",

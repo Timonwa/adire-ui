@@ -30,14 +30,17 @@ export const TOAST_TONES = [
 const EXIT_FALLBACK_MS = 1000;
 /** The `tone` field's type: the outcome a toast reports, which sets its border and icon. */
 export type ToastTone = (typeof TOAST_TONES)[number];
-/** Where the stack sits on screen: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
-export type ToastPosition =
-  | "top-start"
-  | "top-center"
-  | "top-end"
-  | "bottom-start"
-  | "bottom-center"
-  | "bottom-end";
+/** The values of `position`: where the stack sits on screen. */
+export const TOAST_POSITIONS = [
+  "top-start",
+  "top-center",
+  "top-end",
+  "bottom-start",
+  "bottom-center",
+  "bottom-end",
+] as const;
+/** A value of `position`: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
+export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 
 /** One toast in the queue, as `toast()` stores it and Toaster's `toasts` takes it. */
 export interface Toast {

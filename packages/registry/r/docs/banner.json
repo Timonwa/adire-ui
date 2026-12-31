@@ -34,6 +34,54 @@
           "description": "The color family"
         },
         {
+          "name": "size",
+          "type": "BannerSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding, text and icon size together"
+        },
+        {
+          "name": "radius",
+          "type": "BannerRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "The corners; none meets the edges of the screen"
+        },
+        {
+          "name": "elevation",
+          "type": "BannerElevation",
+          "values": [
+            "1",
+            "2",
+            "none",
+            "3",
+            "4"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "The shadow, for a bar set inside the page"
+        },
+        {
           "name": "open",
           "type": "boolean",
           "required": false,
@@ -80,54 +128,6 @@
           "description": "The message"
         },
         {
-          "name": "size",
-          "type": "CardSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"md\"",
-          "description": "The padding, text and icon size together"
-        },
-        {
-          "name": "elevation",
-          "type": "CardElevation",
-          "values": [
-            "1",
-            "2",
-            "none",
-            "3",
-            "4"
-          ],
-          "required": false,
-          "default": "\"none\"",
-          "description": "The shadow, for a bar set inside the page"
-        },
-        {
-          "name": "radius",
-          "type": "CardRadius",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl",
-            "none",
-            "full"
-          ],
-          "required": false,
-          "default": "\"none\"",
-          "description": "The corners; none meets the edges of the screen"
-        },
-        {
           "name": "href",
           "type": "string",
           "required": false,
@@ -162,7 +162,7 @@
       ]
     }
   ],
-  "setup": "import { Banner } from \"@/ui/composites/banner\";\nimport { Link } from \"@/ui/base/link\";\nimport { ELEVATION_STEPS } from \"@/ui/composites/card\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst SparkIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18\" />\n  </svg>\n);",
+  "setup": "import { Banner } from \"@/ui/composites/banner\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  ELEVATION_STEPS,\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst SparkIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18\" />\n  </svg>\n);",
   "stories": [
     {
       "name": "Default",

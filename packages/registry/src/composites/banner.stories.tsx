@@ -3,8 +3,8 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Banner } from "@/ui/composites/banner";
 import { Link } from "@/ui/base/link";
-import { ELEVATION_STEPS } from "@/ui/composites/card";
 import {
+  ELEVATION_STEPS,
   PASSIVE_VARIANTS,
   RADIUS_STEPS,
   SIZES,
