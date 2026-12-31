@@ -1,0 +1,54 @@
+{
+  "name": "button-classes",
+  "wordSets": {
+    "ButtonVariant": [
+      "outline",
+      "soft",
+      "solid",
+      "surface",
+      "ghost",
+      "link"
+    ],
+    "ButtonTone": [
+      "primary",
+      "secondary",
+      "neutral",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "ButtonSize": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "ButtonRadius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none",
+      "full"
+    ],
+    "BUTTON_JUSTIFY": [
+      "center",
+      "start",
+      "end",
+      "between"
+    ],
+    "ButtonJustify": [
+      "center",
+      "start",
+      "end",
+      "between"
+    ]
+  }
+}

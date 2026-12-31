@@ -8,8 +8,9 @@
       "title": "Pagination (Firebase)",
       "description": "Previous and next controls for a list paged by Firestore cursor, with first and last in the edges shape. It takes whether a page exists each way and reports a direction rather than a page number, since a cursor knows where it is, not how far along. Pass href for links or onNavigate for buttons.",
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
-        "@adire-ui/link",
         "@adire-ui/scales"
       ],
       "files": [

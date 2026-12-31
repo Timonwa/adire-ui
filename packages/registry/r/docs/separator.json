@@ -33,9 +33,9 @@
           "name": "labelPlacement",
           "type": "SeparatorLabelPlacement",
           "values": [
+            "center",
             "start",
-            "end",
-            "center"
+            "end"
           ],
           "required": false,
           "default": "\"center\"",

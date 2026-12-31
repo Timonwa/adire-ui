@@ -2,13 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
 import {
-  DISABLED,
-  FOCUS_RING,
-  PRESSED_MARK,
-  RADIUS_CLASSES,
   TARGET_FLOOR,
   type Radius,
   type Size,
@@ -256,21 +253,21 @@ export function ToggleGroup({
               onClick={() => press(option.value)}
               onFocus={() => setFocusedValue(option.value)}
               onKeyDown={onKeyDown}
-              className={cn(
-                "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium text-nav-item transition-colors duration-fast",
-                "hover:bg-neutral-soft-hover hover:text-nav-item-hover",
-                PRESSED_MARK,
-                /* forced-colors drops the color; borrow the system selection, and keep the
+              className={getButtonClasses({
+                variant: "ghost",
+                tone: "neutral",
+                radius,
+                className: cn(
+                  "shrink-0",
+                  /* forced-colors drops the color; borrow the system selection, and keep the
                    ring a system color of its own. */
-                "aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
-                TARGET_FLOOR,
-                FOCUS_RING,
-                DISABLED,
-                "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
-                RADIUS_CLASSES[radius],
-                sizes.button,
-                iconOnly && cn("px-0", sizes.square),
-              )}
+                  "aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
+                  TARGET_FLOOR,
+                  "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
+                  sizes.button,
+                  iconOnly && cn("px-0", sizes.square),
+                ),
+              })}
             >
               {option.icon}
               {iconOnly ? (

@@ -87,8 +87,8 @@
           "name": "labelPlacement",
           "type": "SpinnerLabelPlacement",
           "values": [
-            "bottom",
-            "end"
+            "end",
+            "bottom"
           ],
           "required": false,
           "default": "\"bottom\"",

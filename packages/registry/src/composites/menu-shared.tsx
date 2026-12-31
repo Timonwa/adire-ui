@@ -9,6 +9,7 @@ import {
   type AnchorAlign,
   type AnchorSide,
 } from "@/lib/utils/anchor";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
@@ -106,9 +107,9 @@ const CHECK = (
 );
 
 const ITEM_TONE_CLASSES: Record<MenuItemTone, string> = {
-  neutral: "text-text",
-  danger: "text-danger-text",
-  success: "text-success-text",
+  neutral: "text-text hover:text-text",
+  danger: "text-danger-text hover:text-danger-text",
+  success: "text-success-text hover:text-success-text",
 };
 
 /** One item in a menu: an action it runs, or a page it opens with `href`. */
@@ -466,16 +467,21 @@ export function MenuList({
       ref: (node: HTMLElement | null) => {
         itemsRef.current[index] = node;
       },
-      className: cn(
-        "flex w-full cursor-pointer items-center text-start no-underline",
-        sizes.item,
-        RADIUS_CLASSES[radius === "none" ? "none" : "sm"],
-        FOCUS_RING_INSET,
-        ITEM_TONE_CLASSES[item.tone ?? "neutral"],
-        !item.disabled &&
-          "hover:bg-neutral-soft focus:bg-neutral-soft aria-expanded:bg-neutral-soft",
-        item.disabled && OPTION_DISABLED,
-      ),
+      className: getRowClasses({
+        radius: radius === "none" ? "none" : "sm",
+        className: cn(
+          "cursor-pointer",
+          sizes.item,
+          FOCUS_RING_INSET,
+          ITEM_TONE_CLASSES[item.tone ?? "neutral"],
+          !item.disabled &&
+            "focus:bg-neutral-soft aria-expanded:bg-neutral-soft",
+          item.disabled && [
+            OPTION_DISABLED,
+            "hover:bg-transparent hover:text-subtle",
+          ],
+        ),
+      }),
     };
 
     const body = (

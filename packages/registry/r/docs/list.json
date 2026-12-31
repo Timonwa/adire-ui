@@ -63,8 +63,8 @@
           "name": "markerAlign",
           "type": "ListMarkerAlign",
           "values": [
-            "start",
-            "center"
+            "center",
+            "start"
           ],
           "required": false,
           "default": "\"start\"",

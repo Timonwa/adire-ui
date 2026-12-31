@@ -1157,7 +1157,6 @@ export function DataTable<Row>({
                           onClick={() => onSortChange(next)}
                           className={cn(
                             "inline-flex items-center gap-1 rounded-xs font-semibold",
-                            "hover:text-nav-item-hover",
                             FOCUS_RING,
                           )}
                         >

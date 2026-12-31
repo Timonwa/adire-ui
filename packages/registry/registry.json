@@ -307,6 +307,19 @@
       "registryDependencies": ["@adire-ui/dom"]
     },
     {
+      "name": "button-classes",
+      "type": "registry:lib",
+      "title": "button-classes",
+      "description": "getButtonClasses returns Button's classes for an element that can't be a Button, and getRowClasses returns a ghost Button's for one row of a list. Both work in a server component.",
+      "files": [
+        {
+          "path": "src/lib/button-classes.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
+    },
+    {
       "name": "dismiss",
       "type": "registry:lib",
       "title": "dismiss",
@@ -431,6 +444,7 @@
       "title": "Chip",
       "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`; an unselected one stays gray.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -1161,7 +1175,11 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ]
     },
     {
       "name": "collapsible-story",
@@ -1450,7 +1468,7 @@
       "title": "Button",
       "description": "A native button for an action, or a link styled as one when you pass href. It takes a variant, tone, size and radius from your theme, shows a spinner while loading, and ships getButtonClasses to style another element as a button.",
       "registryDependencies": [
-        "@adire-ui/cn",
+        "@adire-ui/button-classes",
         "@adire-ui/link",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -1524,6 +1542,7 @@
       "description": "The trail of pages from the top of your app down to the current one. It renders a nav landmark around an ordered list, with the current page as text marked aria-current=\"page\", and a long trail wraps, scrolls or collapses behind a \"…\" button.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/icon-button",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],
@@ -1539,7 +1558,11 @@
       "type": "registry:ui",
       "title": "Segmented control",
       "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group and a form submits the choice, read-only too. With defaultValue it needs no client JavaScript. Options can show their icon alone, keeping the label as the accessible name.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/segmented-control.tsx",
@@ -1559,6 +1582,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -1806,6 +1830,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -1984,6 +2009,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/link",
         "@adire-ui/scales"
@@ -2081,7 +2107,11 @@
       "type": "registry:ui",
       "title": "Tabs — shared strip",
       "description": "The size, orientation and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/tabs-shared.tsx",
@@ -2950,6 +2980,7 @@
       },
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/kbd",
@@ -3028,6 +3059,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
@@ -3066,6 +3098,8 @@
       ],
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/link",
@@ -3203,6 +3237,7 @@
       "description": "Takes the place of content that failed to load, with a warning badge, a retry button that shows `retrying`, and technical details in a closed disclosure with a copy button. Render it as your error boundary's fallback and pass its reset as `onRetry`; it's announced politely by default.",
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/copy-button",
         "@adire-ui/icon-tile",
@@ -3223,8 +3258,9 @@
       "title": "Pagination",
       "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Four shapes: worded, summary, numbers and edges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
-        "@adire-ui/link",
         "@adire-ui/number",
         "@adire-ui/scales"
       ],

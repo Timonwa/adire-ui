@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import {
   FOCUS_RING_INSET,
@@ -113,7 +114,7 @@ export function getTabClasses({
       FOCUS_RING_INSET,
       selected
         ? "bg-surface-raised text-heading shadow-1"
-        : "text-nav-item hover:not-disabled:not-aria-disabled:bg-neutral-soft-hover hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+        : GHOST_ITEM_CLASSES.self,
       /* forced-colors drops the raised fill, so the selection takes the system's colors. */
       selected && `${FORCED_COLORS_SELECTED} forced-color-adjust-none`,
       fullWidth && !vertical && "flex-1",
@@ -134,11 +135,10 @@ export function getTabClasses({
     selected
       ? "border-accent font-medium text-heading"
       : cn(
-          "border-transparent font-medium text-nav-item",
+          "border-transparent font-medium",
           /* The hover fill is a pill inset from the tab's edges, so it never touches the rule. */
-          "relative isolate before:absolute before:inset-1 before:-z-10 before:rounded-sm before:transition-colors before:duration-fast",
-          /* :hover still matches a disabled tab, which would then look clickable. */
-          "hover:not-disabled:not-aria-disabled:before:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+          "relative isolate before:absolute before:inset-1 before:-z-10 before:rounded-md before:transition-colors before:duration-fast",
+          GHOST_ITEM_CLASSES.inset,
         ),
     /* forced-colors drops the underline's color, so the selection needs a non-color cue. */
     selected && "forced-colors:underline",

@@ -22,8 +22,8 @@
           "name": "loadingPlacement",
           "type": "ButtonLoadingPlacement",
           "values": [
-            "start",
-            "center"
+            "center",
+            "start"
           ],
           "required": false,
           "default": "\"start\"",
@@ -137,9 +137,9 @@
           "name": "justify",
           "type": "ButtonJustify",
           "values": [
+            "center",
             "start",
             "end",
-            "center",
             "between"
           ],
           "required": false,

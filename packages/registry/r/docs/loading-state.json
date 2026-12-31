@@ -54,22 +54,6 @@
           "description": "The content the panel stands in for, shown once `loading` is `false`, or covers with `overlay`."
         },
         {
-          "name": "size",
-          "type": "StateSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"md\"",
-          "description": "The padding, gaps, text and spinner size together"
-        },
-        {
           "name": "radius",
           "type": "StateRadius",
           "values": [
@@ -86,6 +70,22 @@
           "required": false,
           "default": "\"lg\"",
           "description": "The box's corners, for the outline and dashed variants"
+        },
+        {
+          "name": "size",
+          "type": "StateSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding, gaps, text and spinner size together"
         },
         {
           "name": "variant",

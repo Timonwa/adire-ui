@@ -8,10 +8,10 @@
       "end"
     ],
     "AnchorSide": [
-      "top",
-      "bottom",
       "start",
-      "end"
+      "end",
+      "top",
+      "bottom"
     ],
     "ANCHOR_ALIGNS": [
       "start",
@@ -19,9 +19,9 @@
       "end"
     ],
     "AnchorAlign": [
+      "center",
       "start",
-      "end",
-      "center"
+      "end"
     ]
   }
 }

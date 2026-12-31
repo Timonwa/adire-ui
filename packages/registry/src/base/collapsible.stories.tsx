@@ -68,7 +68,7 @@ export const CustomClasses: Story = {
   args: {
     defaultOpen: true,
     className:
-      "max-w-md overflow-hidden rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 **:data-[slot=collapsible-trigger]:flex **:data-[slot=collapsible-trigger]:justify-between **:data-[slot=collapsible-trigger]:rounded-none **:data-[slot=collapsible-trigger]:px-4 **:data-[slot=collapsible-trigger]:py-3 **:data-[slot=collapsible-trigger]:bg-linear-to-r **:data-[slot=collapsible-trigger]:from-violet-700 **:data-[slot=collapsible-trigger]:to-fuchsia-700 **:data-[slot=collapsible-trigger]:text-white **:data-[slot=collapsible-trigger]:hover:text-white **:data-[slot=collapsible-content]:p-4",
+      "max-w-md overflow-hidden rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 **:data-[slot=collapsible-trigger]:ms-0 **:data-[slot=collapsible-trigger]:flex **:data-[slot=collapsible-trigger]:justify-between **:data-[slot=collapsible-trigger]:rounded-none **:data-[slot=collapsible-trigger]:px-4 **:data-[slot=collapsible-trigger]:py-3 **:data-[slot=collapsible-trigger]:bg-linear-to-r **:data-[slot=collapsible-trigger]:from-violet-700 **:data-[slot=collapsible-trigger]:to-fuchsia-700 **:data-[slot=collapsible-trigger]:text-white **:data-[slot=collapsible-trigger]:hover:text-white **:data-[slot=collapsible-content]:p-4",
   },
 };
 

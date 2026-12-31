@@ -8,6 +8,7 @@
       "@/lib/utils/scales": ["../registry/src/lib/scales.ts"],
       "@/lib/utils/number": ["../registry/src/lib/number.ts"],
       "@/lib/utils/refs": ["../registry/src/lib/refs.ts"],
+      "@/lib/utils/button-classes": ["../registry/src/lib/button-classes.ts"],
       "@/lib/utils/dom": ["../registry/src/lib/dom.ts"],
       "@/lib/utils/state": ["../registry/src/lib/state.ts"],
       "@/lib/utils/focus": ["../registry/src/lib/focus.ts"],

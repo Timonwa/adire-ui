@@ -78,6 +78,12 @@ const config: StorybookConfig = {
             import.meta.url,
           ),
         ),
+        "@/lib/utils/button-classes": fileURLToPath(
+          new URL(
+            "../../../packages/registry/src/lib/button-classes.ts",
+            import.meta.url,
+          ),
+        ),
         "@/lib/utils/dom": fileURLToPath(
           new URL("../../../packages/registry/src/lib/dom.ts", import.meta.url),
         ),

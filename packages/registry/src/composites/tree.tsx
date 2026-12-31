@@ -7,6 +7,7 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from "react";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
@@ -14,6 +15,7 @@ import {
   TEXT_CLASSES,
   type Size,
   OPTION_DISABLED,
+  TINT_HOVER_TONE_CLASSES,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
@@ -259,16 +261,25 @@ export function Tree({
                 "--tree-indent": `${(level - 1) * 1.25 + 0.25}rem`,
               } as CSSProperties
             }
-            className={cn(
-              "flex cursor-pointer items-center gap-1.5 rounded-sm text-text hover:bg-neutral-soft",
-              /* Indented by the item's level, with room for the arrow at the first. */
-              "ps-(--tree-indent)",
-              /* The ring on the row, not the whole item, which holds the items under it too. */
-              "[li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2 [li:focus-visible>&]:outline-border-focus",
-              isSelected && ["font-medium", LABEL_TONE_CLASSES.soft.primary],
-              node.disabled && OPTION_DISABLED,
-              ROW[size],
-            )}
+            className={getRowClasses({
+              className: cn(
+                "cursor-pointer gap-1.5",
+                /* Indented by the item's level, with room for the arrow at the first. */
+                "ps-(--tree-indent)",
+                /* The ring on the row, not the whole item, which holds the items under it too. */
+                "[li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2 [li:focus-visible>&]:outline-border-focus",
+                isSelected && [
+                  "font-medium hover:text-accent-text",
+                  LABEL_TONE_CLASSES.soft.primary,
+                  TINT_HOVER_TONE_CLASSES.primary,
+                ],
+                node.disabled && [
+                  OPTION_DISABLED,
+                  "hover:bg-transparent hover:text-subtle",
+                ],
+                ROW[size],
+              ),
+            })}
           >
             <span
               aria-hidden="true"

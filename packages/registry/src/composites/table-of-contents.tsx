@@ -3,13 +3,9 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import type { ComponentProps } from "react";
 import { Link } from "@/ui/base/link";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import {
-  FOCUS_RING,
-  type Size,
-  NAV_ITEM,
-  TEXT_SMALL_CLASSES,
-} from "@/lib/utils/scales";
+import { type Size, TEXT_SMALL_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the text size of the label and the links, from `xs` to `3xl`. */
 export type TableOfContentsSize = Size;
@@ -162,15 +158,16 @@ export function TableOfContents({
                 /* One heading's link. */
                 data-slot="table-of-contents-link"
                 aria-current={isCurrent ? "location" : undefined}
-                className={cn(
-                  `${NAV_ITEM} -ms-px block border-s-2 border-transparent py-1 pe-2 no-underline transition-colors duration-fast`,
-                  /* The current link takes the accent rule and a heavier weight, so it never rests on color alone. */
-                  "aria-[current=location]:border-accent aria-[current=location]:font-medium aria-[current=location]:text-accent-text",
-                  "forced-colors:aria-[current=location]:border-[Highlight]",
-                  FOCUS_RING,
-                  INDENTS[depth],
-                  text.link,
-                )}
+                className={getRowClasses({
+                  className: cn(
+                    "-ms-px w-auto rounded-s-none border-s-2 border-transparent py-1 pe-2 text-muted",
+                    /* The current link takes the accent rule and a heavier weight, so it never rests on color alone. */
+                    "aria-[current=location]:border-accent aria-[current=location]:font-medium aria-[current=location]:text-accent-text",
+                    "forced-colors:aria-[current=location]:border-[Highlight]",
+                    INDENTS[depth],
+                    text.link,
+                  ),
+                })}
               >
                 {item.label}
               </Link>

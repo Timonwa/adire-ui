@@ -31,22 +31,6 @@
           "description": "How long the button shows `Copied`, in milliseconds"
         },
         {
-          "name": "size",
-          "type": "IconButtonSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"sm\"",
-          "description": "Sets the square's side and the icon's size together, matching Button's height at each step."
-        },
-        {
           "name": "radius",
           "type": "IconButtonRadius",
           "values": [
@@ -62,6 +46,22 @@
           ],
           "required": false,
           "description": "The corners. `full` makes a round button."
+        },
+        {
+          "name": "size",
+          "type": "IconButtonSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\"",
+          "description": "Sets the square's side and the icon's size together, matching Button's height at each step."
         },
         {
           "name": "variant",

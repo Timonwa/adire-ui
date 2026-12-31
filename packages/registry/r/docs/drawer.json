@@ -55,10 +55,10 @@
           "name": "edge",
           "type": "DrawerEdge",
           "values": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ],
           "required": false,
           "default": "\"end\"",
@@ -108,16 +108,16 @@
           "description": "The drawer's content, in the body that scrolls"
         },
         {
-          "name": "ref",
-          "type": "Ref<HTMLDialogElement>",
-          "required": false,
-          "description": "A ref to the `<dialog>` element"
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
           "description": "Classes for the `<dialog>` element"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDialogElement>",
+          "required": false,
+          "description": "A ref to the `<dialog>` element"
         },
         {
           "name": "size",

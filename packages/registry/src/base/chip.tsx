@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import {
@@ -13,7 +14,6 @@ import {
   TINT_HOVER_TONE_CLASSES,
   type Radius,
   type Size,
-  NAV_ITEM,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
@@ -27,7 +27,7 @@ export const CHIP_VARIANTS = ["outline", "soft"] as const;
 export type ChipVariant = (typeof CHIP_VARIANTS)[number];
 
 const IDLE_CLASSES: Record<ChipVariant, string> = {
-  outline: `${NAV_ITEM} border-border hover:border-border-strong`,
+  outline: `border-border ${GHOST_ITEM_CLASSES.self}`,
   soft: `border-transparent ${LABEL_TONE_CLASSES.soft.neutral} ${TINT_HOVER_TONE_CLASSES.neutral}`,
 };
 
@@ -108,9 +108,9 @@ export function Chip({
         "aria-pressed:forced-colors:border-[Highlight] aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
         FOCUS_RING,
         DISABLED,
-        RADIUS_CLASSES[radius],
         SIZES[size],
         isSelected ? LABEL_SURFACE_TONE_CLASSES.primary : IDLE_CLASSES[variant],
+        RADIUS_CLASSES[radius],
         className,
       )}
       {...props}

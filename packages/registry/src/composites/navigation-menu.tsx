@@ -2,16 +2,16 @@
 
 import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
 import {
-  FOCUS_RING,
   PANEL,
   TEXT_CLASSES,
   type Size,
-  NAV_ITEM,
   POPOVER_RESET,
 } from "@/lib/utils/scales";
 
@@ -39,16 +39,6 @@ export interface NavigationMenuItem {
   /** Makes the item a group: its button opens a panel of these links. */
   links?: readonly NavigationMenuLink[];
 }
-
-const BAR_ITEM: Record<NavigationMenuSize, string> = {
-  xs: "px-2 py-1",
-  sm: "px-2.5 py-1.5",
-  md: "px-3 py-2",
-  lg: "px-3.5 py-2.5",
-  xl: "px-4 py-3",
-  "2xl": "px-5 py-3.5",
-  "3xl": "px-6 py-4",
-};
 
 /** NavigationMenu's props, plus every `<nav>` attribute. */
 export interface NavigationMenuProps extends Omit<
@@ -112,9 +102,12 @@ function NavigationMenuGroup({
 
   return (
     <li className="relative">
-      <button
+      <Button
         ref={buttonRef}
-        type="button"
+        variant="ghost"
+        tone="neutral"
+        size={size}
+        end={CHEVRON}
         /* A group's button, which shows and hides its links. */
         data-slot="navigation-menu-trigger"
         aria-expanded={open}
@@ -127,16 +120,13 @@ function NavigationMenuGroup({
           }
         }}
         className={cn(
-          `${NAV_ITEM} group inline-flex items-center gap-1 rounded-sm font-medium transition-colors duration-fast aria-expanded:text-text`,
+          "group aria-expanded:bg-neutral-soft-hover aria-expanded:text-text",
           /* A group holding the current page is underlined, so the reader sees where they are. */
           holdsCurrent && "underline decoration-2 underline-offset-4",
-          FOCUS_RING,
-          BAR_ITEM[size],
         )}
       >
         {item.label}
-        {CHEVRON}
-      </button>
+      </Button>
       {/* After its button in the page's order, so Tab moves from the button into the links. */}
       <div
         ref={panelRef}
@@ -167,11 +157,11 @@ function NavigationMenuGroup({
                 data-slot="navigation-menu-panel-link"
                 aria-current={link.href === currentHref ? "page" : undefined}
                 onClick={onClose}
-                className={cn(
-                  "flex flex-col rounded-sm px-3 py-2 text-text no-underline hover:bg-neutral-soft",
-                  "aria-[current=page]:font-semibold aria-[current=page]:text-accent-text",
-                  FOCUS_RING,
-                )}
+                className={getRowClasses({
+                  radius: "sm",
+                  className:
+                    "flex-col items-start px-3 py-2 aria-[current=page]:font-semibold aria-[current=page]:text-accent-text",
+                })}
               >
                 <span>{link.label}</span>
                 {link.description && (
@@ -238,20 +228,18 @@ export function NavigationMenu({
             />
           ) : (
             <li key={item.id}>
-              <Link
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size={size}
                 href={item.href ?? "#"}
                 /* A link of its own in the bar. */
                 data-slot="navigation-menu-link"
                 aria-current={item.href === currentHref ? "page" : undefined}
-                className={cn(
-                  `${NAV_ITEM} inline-flex rounded-sm font-medium no-underline transition-colors duration-fast`,
-                  "aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4",
-                  FOCUS_RING,
-                  BAR_ITEM[size],
-                )}
+                className="aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
               >
                 {item.label}
-              </Link>
+              </Button>
             </li>
           ),
         )}

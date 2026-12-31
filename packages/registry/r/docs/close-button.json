@@ -20,6 +20,23 @@
           "description": "The icon, in place of the ✕"
         },
         {
+          "name": "radius",
+          "type": "IconButtonRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "description": "The corners. `full` makes a round button."
+        },
+        {
           "name": "size",
           "type": "IconButtonSize",
           "values": [
@@ -40,23 +57,6 @@
           "type": "boolean",
           "required": false,
           "description": "Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`."
-        },
-        {
-          "name": "radius",
-          "type": "IconButtonRadius",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl",
-            "none",
-            "full"
-          ],
-          "required": false,
-          "description": "The corners. `full` makes a round button."
         },
         {
           "name": "variant",

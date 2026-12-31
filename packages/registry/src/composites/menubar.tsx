@@ -5,7 +5,8 @@ import type { ComponentProps, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
 import { isRightToLeft } from "@/lib/utils/dom";
-import { FOCUS_RING, TEXT_CLASSES, NAV_ITEM } from "@/lib/utils/scales";
+import { TEXT_CLASSES } from "@/lib/utils/scales";
+import { Button } from "@/ui/base/button";
 import {
   MenuList,
   type MenuItem,
@@ -29,16 +30,6 @@ export interface MenubarMenu {
   /** Keeps the menu in the bar but stops it opening. */
   disabled?: boolean;
 }
-
-const BAR_ITEM: Record<MenubarSize, string> = {
-  xs: "px-2 py-1",
-  sm: "px-2.5 py-1",
-  md: "px-3 py-1.5",
-  lg: "px-3.5 py-2",
-  xl: "px-4 py-2.5",
-  "2xl": "px-5 py-3",
-  "3xl": "px-6 py-3.5",
-};
 
 /** Menubar's props, plus every `<div>` attribute. */
 export interface MenubarProps extends Omit<
@@ -175,25 +166,29 @@ export function Menubar({
         {menus.map((menu, index) => {
           const isOpen = openIndex === index;
           return (
-            <button
+            <Button
               key={menu.id}
+              variant="ghost"
+              tone="neutral"
+              size={size}
+              radius="sm"
               ref={(node) => {
                 barItems.current[index] = node;
               }}
-              type="button"
               role="menuitem"
               /* One menu's name in the bar, which opens it. */
               data-slot="menubar-trigger"
               aria-haspopup="menu"
               aria-expanded={isOpen}
               aria-controls={`${id}-menu-${index}`}
-              aria-disabled={menu.disabled || undefined}
+              /* Still reached with the arrows, so a reader learns the menu is there. */
+              disabled={menu.disabled}
+              focusableWhenDisabled
               /* Roving tabindex: one stop for the bar, arrows along it. */
               tabIndex={index === current ? 0 : -1}
               onKeyDown={(event) => onBarKeyDown(event, index)}
               onFocus={() => setCurrent(index)}
               onClick={() => {
-                if (menu.disabled) return;
                 setCurrent(index);
                 setOpenIndex(isOpen ? null : index);
               }}
@@ -204,15 +199,10 @@ export function Menubar({
                   setOpenIndex(index);
                 }
               }}
-              className={cn(
-                `${NAV_ITEM} rounded-sm font-medium transition-colors duration-fast hover:bg-neutral-soft aria-expanded:bg-neutral-soft aria-expanded:text-text`,
-                "aria-disabled:cursor-not-allowed aria-disabled:text-subtle aria-disabled:hover:bg-transparent",
-                FOCUS_RING,
-                BAR_ITEM[size],
-              )}
+              className="aria-expanded:bg-neutral-soft-hover aria-expanded:text-text"
             >
               {menu.label}
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -1,12 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import {
-  FOCUS_RING,
-  FOCUS_RING_INSET,
-  DISCLOSURE_ARROW,
-} from "@/lib/utils/scales";
+import { FOCUS_RING_INSET, DISCLOSURE_ARROW } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import { IconTile } from "@/ui/base/icon-tile";
 import { CopyButton } from "@/ui/base/copy-button";
@@ -155,14 +152,14 @@ export function ErrorState({
           className="group w-full max-w-[46ch] text-start"
         >
           <summary
-            className={cn(
-              "flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-xs text-muted text-sm",
-              "hover:underline",
-              FOCUS_RING,
-              /* Safari draws its own triangle without this. */
-              "[&::-webkit-details-marker]:hidden",
-              "mx-auto",
-            )}
+            className={getButtonClasses({
+              variant: "ghost",
+              tone: "neutral",
+              size: "sm",
+              /* Safari draws its own triangle unless its marker is hidden. */
+              className:
+                "mx-auto flex w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+            })}
           >
             {labels.details}
             <svg
@@ -173,7 +170,7 @@ export function ErrorState({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className={`${DISCLOSURE_ARROW} size-[1.15em]`}
+              className={`${DISCLOSURE_ARROW} shrink-0`}
             >
               <path d="m6 9 6 6 6-6" />
             </svg>

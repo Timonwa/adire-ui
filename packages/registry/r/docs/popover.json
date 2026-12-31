@@ -95,10 +95,10 @@
           "name": "side",
           "type": "AnchorSide",
           "values": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ],
           "required": false,
           "default": "\"bottom\"",
@@ -108,9 +108,9 @@
           "name": "align",
           "type": "AnchorAlign",
           "values": [
+            "center",
             "start",
-            "end",
-            "center"
+            "end"
           ],
           "required": false,
           "default": "\"start\"",

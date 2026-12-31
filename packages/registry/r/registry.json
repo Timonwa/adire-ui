@@ -325,6 +325,22 @@
       ]
     },
     {
+      "name": "button-classes",
+      "type": "registry:lib",
+      "title": "button-classes",
+      "description": "getButtonClasses returns Button's classes for an element that can't be a Button, and getRowClasses returns a ghost Button's for one row of a list. Both work in a server component.",
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/lib/button-classes.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "dismiss",
       "type": "registry:lib",
       "title": "dismiss",
@@ -462,6 +478,7 @@
       "title": "Chip",
       "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`; an unselected one stays gray.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -1271,6 +1288,7 @@
       "title": "Collapsible",
       "description": "One section that shows and hides its content, such as a show-more under a summary. A native details element with no box of its own and an animated reveal, so it opens with no JavaScript and a server component can render it.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales"
       ],
@@ -1638,7 +1656,7 @@
       "title": "Button",
       "description": "A native button for an action, or a link styled as one when you pass href. It takes a variant, tone, size and radius from your theme, shows a spinner while loading, and ships getButtonClasses to style another element as a button.",
       "registryDependencies": [
-        "@adire-ui/cn",
+        "@adire-ui/button-classes",
         "@adire-ui/link",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -1712,6 +1730,7 @@
       "description": "The trail of pages from the top of your app down to the current one. It renders a nav landmark around an ordered list, with the current page as text marked aria-current=\"page\", and a long trail wraps, scrolls or collapses behind a \"…\" button.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/icon-button",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],
@@ -1728,6 +1747,7 @@
       "title": "Segmented control",
       "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group and a form submits the choice, read-only too. With defaultValue it needs no client JavaScript. Options can show their icon alone, keeping the label as the accessible name.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales"
       ],
@@ -1744,6 +1764,7 @@
       "title": "Toggle group",
       "description": "A row of toggle buttons that stay pressed, such as text styles or an alignment in a toolbar, with one value or several on. The group is one Tab stop, the arrow keys move between its buttons, each button reports its state with aria-pressed, and the pressed values submit with a form through hidden inputs.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -2006,6 +2027,7 @@
       "title": "Tree",
       "description": "A tree of items that open and close, such as folders of files, following the ARIA tree view pattern: one Tab stop, Up and Down through the open items, Right to open or go in, Left to close or go up, typeahead, and Enter or a click to select.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -2217,6 +2239,7 @@
       "title": "Table of contents",
       "description": "A page's headings as links in a named nav landmark, with the one the reader has scrolled to marked as the current location, nested by level, with an offset for a sticky header.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/link",
         "@adire-ui/scales"
@@ -2330,6 +2353,7 @@
       "title": "Tabs — shared strip",
       "description": "The size, orientation and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales"
       ],
@@ -3235,6 +3259,7 @@
       "description": "One level of a menu and its submenus, which Menu, ContextMenu and Menubar place against their own trigger: the panel, its items, their keys and typeahead, and the item shape.",
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/kbd",
@@ -3319,6 +3344,7 @@
       "title": "Menubar",
       "description": "A row of menus, as at the top of an editor, following the ARIA menubar pattern: one Tab stop, left and right arrows along the bar, Down, Enter or Space to open a menu, and with one open, the arrows and the pointer move to the next. Its menus are Menu's, submenus included.",
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
@@ -3360,6 +3386,8 @@
       "description": "A site's header navigation: links in a bar, and groups whose buttons show a panel of links, one at a time. It follows the ARIA disclosure navigation pattern, closes on Escape, a press outside or focus leaving, marks the current page with aria-current, and routes its links through Link.",
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/link",
@@ -3514,6 +3542,7 @@
       "description": "Takes the place of content that failed to load, with a warning badge, a retry button that shows `retrying`, and technical details in a closed disclosure with a copy button. Render it as your error boundary's fallback and pass its reset as `onRetry`; it's announced politely by default.",
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/copy-button",
         "@adire-ui/icon-tile",
@@ -3534,8 +3563,9 @@
       "title": "Pagination",
       "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Four shapes: worded, summary, numbers and edges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
-        "@adire-ui/link",
         "@adire-ui/number",
         "@adire-ui/scales"
       ],

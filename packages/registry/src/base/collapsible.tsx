@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode, ToggleEvent } from "react";
+import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING, DISCLOSURE_ARROW, NAV_ITEM } from "@/lib/utils/scales";
+import { DISCLOSURE_ARROW } from "@/lib/utils/scales";
 
 /** Collapsible's props, plus every `<details>` attribute except `open`, which it takes as a boolean of its own. */
 export interface CollapsibleProps extends Omit<
@@ -62,10 +63,15 @@ export function Collapsible({
       <summary
         /* The `<summary>` the reader presses to show or hide the content. */
         data-slot="collapsible-trigger"
-        className={cn(
-          `${NAV_ITEM} inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xs font-medium [&::-webkit-details-marker]:hidden`,
-          FOCUS_RING,
-        )}
+        className={getButtonClasses({
+          variant: "ghost",
+          tone: "neutral",
+          size: "sm",
+          /* Pulled back by its own padding, so the words line up with the content under them,
+             and free to wrap, since a trigger can be a whole phrase. */
+          className:
+            "-ms-3 h-auto min-h-8 cursor-pointer list-none whitespace-normal py-1 text-start [&::-webkit-details-marker]:hidden",
+        })}
       >
         {trigger}
         {!hideChevron && (
@@ -78,7 +84,7 @@ export function Collapsible({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={`${DISCLOSURE_ARROW} size-[1.1em]`}
+            className={`${DISCLOSURE_ARROW} shrink-0`}
           >
             <path d="m6 9 6 6 6-6" />
           </svg>
