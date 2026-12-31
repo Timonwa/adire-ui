@@ -77,10 +77,13 @@
           "name": "radius",
           "type": "MenuRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
+            "2xl",
+            "3xl",
             "none"
           ],
           "required": true,

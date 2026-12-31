@@ -95,6 +95,26 @@
       "none",
       "full"
     ],
+    "BOX_RADII": [
+      "none",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "BoxRadius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none"
+    ],
     "Gap": [
       "xs",
       "sm",

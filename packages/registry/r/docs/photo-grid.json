@@ -70,6 +70,7 @@
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
@@ -202,6 +203,7 @@
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,

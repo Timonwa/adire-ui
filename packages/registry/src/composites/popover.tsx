@@ -22,12 +22,13 @@ import {
   isShown,
 } from "@/lib/utils/dom";
 import {
+  BOX_RADII,
   FOCUS_RING,
   PANEL,
   RADIUS_CLASSES,
   TARGET_FLOOR,
   TEXT_CLASSES,
-  type Radius,
+  type BoxRadius,
   type Size,
   POPOVER_RESET,
   SUBTITLE_TEXT,
@@ -38,17 +39,10 @@ import {
    the browser the check finds no `process` and would hide the warning. */
 declare const process: { env: { NODE_ENV?: string } };
 
-/** The corner steps a popover accepts: `none`, then `sm` to `2xl`. A floating panel stops short of round. */
-export const POPOVER_RADII = [
-  "none",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-  "2xl",
-] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
-/** A value of `radius`: the panel's corners, `none` or `sm` to `2xl`. */
-export type PopoverRadius = (typeof POPOVER_RADII)[number];
+/** The values `radius` takes, from `none` to `3xl`. */
+export const POPOVER_RADII = BOX_RADII;
+/** A value of `radius`: the panel's corners. */
+export type PopoverRadius = BoxRadius;
 /** A value of `size`: the panel's width, padding and text size together, from `xs` to `3xl`. */
 export type PopoverSize = Size;
 

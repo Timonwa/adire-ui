@@ -136,11 +136,13 @@
           "name": "radius",
           "type": "PopoverRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,

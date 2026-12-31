@@ -39,3 +39,9 @@ A toggle that's on looks pushed in, in place of the bar under its label: a `pres
 Menu's checkbox and radio items show their tick at the end of the row, as Select's options do, and so does ThemeModeToggle's `menu`. The items' corners follow the menu's `radius`, so the highlight under the pointer nests inside the panel; ContextMenu, Menubar and ThemeModeToggle do the same. Menubar's `radius` sets the corners of its bar too, not only its menus. The rows in a `md` panel are a little rounder, there and in Select, Combobox, Listbox, CommandMenu and NavigationMenu, and so are SegmentedControl's options.
 
 Pagination shows page numbers by default: its `variant` is `numbers`, where it was `worded`. For Previous and Next in words, pass `variant="worded"`. A row of numbers that can't fit, such as on a phone, wraps onto a second line. DataTable and CardGrid still show `summary`. The `edges` variant is gone, since it was `summary` with `showEdges`: pass `showEdges`, which works in every variant, or `showPaginationEdges` on DataTable and CardGrid.
+
+CommandMenu has a footer with the keys that move, choose and close, hidden on touch screens. Pass `footer` for your own content, or `null` for none. `labels` takes the words `move` and `choose`.
+
+ContextMenu opens at the pointer inside a parent that's scaled or transformed, where it used to open somewhere else, often off the screen.
+
+Every component with a `radius` takes `none` to `3xl`. Popover, Modal, AlertDialog and Drawer gain `xs` and `3xl`, Menu, ContextMenu and Menubar gain `xs`, `2xl` and `3xl`, and PhotoGrid gains `3xl`. `full` stays with the components a pill or a circle suits. `BOX_RADII` in `@/lib/utils/scales` lists the steps for a component of your own.

@@ -183,6 +183,20 @@ export const RADIUS_STEPS = [
 /** A step on the rounding ladder, from `none` to `full`. */
 export type Radius = (typeof RADIUS_STEPS)[number];
 
+/** The rounding steps for a box that holds content, such as a card or a menu: every step but `full`, whose curve would cut into what's inside. */
+export const BOX_RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+] as const satisfies readonly Radius[];
+/** A step for a box's corners, from `none` to `3xl`. */
+export type BoxRadius = (typeof BOX_RADII)[number];
+
 /**
  * The `rounded-*` class for each `radius` step. `none` through `3xl` are steps on the
  * theme's ladder, so a rounder or squarer theme moves them; `full` is a shape, a pill
@@ -206,7 +220,8 @@ export const RADIUS_CLASSES: Record<Radius, string> = {
 /** The corners of something inside a rounded box, such as a menu's row, by the box's `radius`: a little tighter, so the two curves nest. */
 export const INNER_RADIUS_CLASSES: Record<Radius, string> = {
   none: "rounded-none",
-  xs: "rounded-xs",
+  /* Two-thirds of the box: there's no step between this one and square. */
+  xs: "rounded-[calc(var(--radius-xs)*0.67)]",
   sm: "rounded-xs",
   /* Two-thirds of the box: the step below is half of it, which looks square inside. */
   md: "rounded-[calc(var(--radius-md)*0.67)]",

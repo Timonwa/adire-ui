@@ -26,7 +26,7 @@ import {
    narrowing a prop has one place to look. They are the shared ones, not copies. */
 /** The values `width` takes, from `xs` to `3xl`. */
 export const MODAL_WIDTHS = PANEL_WIDTHS;
-/** The values `radius` takes, from `none` to `2xl`. */
+/** The values `radius` takes, from `none` to `3xl`. */
 export const MODAL_RADII = PANEL_RADII;
 /** A value of `width`: the panel's maximum width. */
 export type ModalWidth = PanelWidth;

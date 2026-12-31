@@ -28,7 +28,7 @@ export type AlertDialogSize = Size;
 /* The panel's own ladders under this component's name. */
 /** The values `width` takes, from `xs` to `3xl`. */
 export const ALERT_DIALOG_WIDTHS = PANEL_WIDTHS;
-/** The values `radius` takes, from `none` to `2xl`. */
+/** The values `radius` takes, from `none` to `3xl`. */
 export const ALERT_DIALOG_RADII = PANEL_RADII;
 /** A value of `width`: the panel's maximum width. */
 export type AlertDialogWidth = PanelWidth;

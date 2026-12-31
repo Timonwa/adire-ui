@@ -30,7 +30,7 @@ export const DRAWER_EDGES = ["start", "end", "top", "bottom"] as const;
 export type DrawerEdge = (typeof DRAWER_EDGES)[number];
 /** The values of `radius`: the corners away from the screen's edge. */
 export const DRAWER_RADII = PANEL_RADII;
-/** A value of `radius`: the drawer's inner corners, from `none` to `2xl`. */
+/** A value of `radius`: the drawer's inner corners, from `none` to `3xl`. */
 export type DrawerRadius = PanelRadius;
 
 /* How far a swipe down on a bottom drawer must travel to close it, in pixels. */
@@ -127,35 +127,43 @@ const EDGES: Record<DrawerEdge, string> = {
 const INNER_CORNERS: Record<DrawerEdge, Record<DrawerRadius, string>> = {
   start: {
     none: "rounded-none",
+    xs: "rounded-e-xs",
     sm: "rounded-e-sm",
     md: "rounded-e-md",
     lg: "rounded-e-lg",
     xl: "rounded-e-xl",
     "2xl": "rounded-e-2xl",
+    "3xl": "rounded-e-3xl",
   },
   end: {
     none: "rounded-none",
+    xs: "rounded-s-xs",
     sm: "rounded-s-sm",
     md: "rounded-s-md",
     lg: "rounded-s-lg",
     xl: "rounded-s-xl",
     "2xl": "rounded-s-2xl",
+    "3xl": "rounded-s-3xl",
   },
   top: {
     none: "rounded-none",
+    xs: "rounded-b-xs",
     sm: "rounded-b-sm",
     md: "rounded-b-md",
     lg: "rounded-b-lg",
     xl: "rounded-b-xl",
     "2xl": "rounded-b-2xl",
+    "3xl": "rounded-b-3xl",
   },
   bottom: {
     none: "rounded-none",
+    xs: "rounded-t-xs",
     sm: "rounded-t-sm",
     md: "rounded-t-md",
     lg: "rounded-t-lg",
     xl: "rounded-t-xl",
     "2xl": "rounded-t-2xl",
+    "3xl": "rounded-t-3xl",
   },
 };
 

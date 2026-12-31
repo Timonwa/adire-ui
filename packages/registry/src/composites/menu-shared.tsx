@@ -14,12 +14,13 @@ import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
+  BOX_RADII,
   FOCUS_RING_INSET,
   INNER_RADIUS_CLASSES,
   PANEL,
   RADIUS_CLASSES,
   TEXT_CLASSES,
-  type Radius,
+  type BoxRadius,
   type Size,
   POPOVER_RESET,
   OPTION_DISABLED,
@@ -29,16 +30,10 @@ import {
 /** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
 export type MenuSize = Size;
 
-/** The corner steps a menu accepts: `none`, then `sm` to `xl`. A menu is a small surface, so it stops short of round. */
-export const MENU_RADII = [
-  "none",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
-/** A value of `radius`: the panel's corners, `none` or `sm` to `xl`. */
-export type MenuRadius = (typeof MENU_RADII)[number];
+/** The values `radius` takes, from `none` to `3xl`. */
+export const MENU_RADII = BOX_RADII;
+/** A value of `radius`: the panel's corners. */
+export type MenuRadius = BoxRadius;
 
 const SIZES: Record<
   MenuSize,

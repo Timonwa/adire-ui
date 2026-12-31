@@ -6,13 +6,14 @@ import { CloseButton } from "@/ui/base/close-button";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
+  BOX_RADII,
   PANEL_WIDTH_CLASSES,
   PANEL_WIDTHS,
   RADIUS_CLASSES,
   SCRIM,
   TARGET_FLOOR,
   type PanelWidth,
-  type Radius,
+  type BoxRadius,
   type Size,
   FIELD_BUTTON_SIZE_FOR,
 } from "@/lib/utils/scales";
@@ -137,17 +138,10 @@ export function backdropClose(
    here, once, so the two cannot drift apart again.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/** The corners a modal panel takes, from `none` to `2xl`. It never goes fully round. */
-export const PANEL_RADII = [
-  "none",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-  "2xl",
-] as const satisfies readonly Radius[];
+/** The corners a modal panel takes, from `none` to `3xl`. */
+export const PANEL_RADII = BOX_RADII;
 /** A value of `radius` on a modal panel: one of `PANEL_RADII`. */
-export type PanelRadius = (typeof PANEL_RADII)[number];
+export type PanelRadius = BoxRadius;
 
 /** The widths a modal panel takes, from `xs` to `3xl`: the shared `PANEL_WIDTHS` ladder. */
 export { PANEL_WIDTHS };
@@ -173,7 +167,7 @@ export interface PanelAxes {
    */
   width?: PanelWidth;
   /**
-   * The panel's corners, from `none` to `2xl`.
+   * The panel's corners, from `none` to `3xl`.
    * @default "lg"
    */
   radius?: PanelRadius;
