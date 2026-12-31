@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   SEGMENTED_CONTROL_ORIENTATIONS,
   SegmentedControl,
@@ -442,6 +442,38 @@ export const StatesDisabledOptionIsMarked: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
+  },
+};
+
+/** In a space too narrow for the row, choosing a half-hidden option brings all of it into view. */
+export const LayoutChosenOptionScrollsIntoView: Story = {
+  ...ManyOptions,
+  tags: ["behavior", "!autodocs"],
+  args: { ...ManyOptions.args, onValueChange: fn() },
+  render: (args) => (
+    <div style={{ maxWidth: "9rem" }}>
+      <SegmentedControl {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector(
+      '[data-slot="segmented-control-track"]',
+    )!;
+    const option = canvas.getByText("All").closest("label")!;
+    /* The row runs off its end edge, which is the left one in right-to-left. */
+    const isRtl = document.documentElement.dir === "rtl";
+    const cutOff = () => {
+      const row = track.getBoundingClientRect();
+      const box = option.getBoundingClientRect();
+      return isRtl ? row.left - box.left : box.right - row.right;
+    };
+    /* Half-hidden, because the browser already shows a chosen option that's fully out of view. */
+    track.scrollLeft += (cutOff() - option.offsetWidth / 2) * (isRtl ? -1 : 1);
+    await expect(cutOff()).toBeGreaterThan(5);
+    await userEvent.click(option);
+    /* Under a pixel, for rounding at a fractional scroll position. */
+    await waitFor(() => expect(cutOff()).toBeLessThan(1));
   },
 };
 

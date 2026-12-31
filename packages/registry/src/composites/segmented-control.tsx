@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -135,6 +135,11 @@ export interface SegmentedControlProps extends Omit<
   orientation?: SegmentedControlOrientation;
 }
 
+/* A row too long for its space scrolls, and choosing a half-hidden option leaves it cut off
+   unless it's scrolled into view. */
+const showOption = (radio: HTMLInputElement) =>
+  radio.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
 /**
  * A row of options where the reader picks one, such as a sort order or a view. It's a
  * `<fieldset>` of native radios, so the arrow keys move between options and a form
@@ -241,11 +246,20 @@ export function SegmentedControl({
                 disabled={option.disabled || isLocked}
                 className="peer sr-only"
                 {...(controlled
-                  ? { checked, onChange: () => onValueChange?.(option.value) }
+                  ? {
+                      checked,
+                      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                        showOption(event.currentTarget);
+                        onValueChange?.(option.value);
+                      },
+                    }
                   : {
                       defaultChecked: initialValue === option.value,
                       onChange: onValueChange
-                        ? () => onValueChange(option.value)
+                        ? (event: ChangeEvent<HTMLInputElement>) => {
+                            showOption(event.currentTarget);
+                            onValueChange(option.value);
+                          }
                         : undefined,
                     })}
               />
