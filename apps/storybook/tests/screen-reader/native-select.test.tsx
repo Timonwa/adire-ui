@@ -63,6 +63,6 @@ it("reads option groups by their labels", async () => {
 
 it("reads the hint after the name", async () => {
   await expect(readStory(<WithHint />)).resolves.toContain(
-    "combobox, Workshop city, Optional, has popup listbox, not expanded",
+    "combobox, Workshop city, lagos, Optional, has popup listbox, not expanded",
   );
 });

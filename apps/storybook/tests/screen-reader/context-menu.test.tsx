@@ -14,7 +14,7 @@ afterEach(async () => {
 /* Closed, the menu is hidden, so the reader hears only the area's own content. */
 it("reads the area's content and nothing of the closed menu", async () => {
   await virtual.start({ container: await render(<Default />) });
-  const phrases: string[] = [];
+  const phrases = [await virtual.lastSpokenPhrase()];
   for (let step = 0; step < 3; step++) {
     await virtual.next();
     phrases.push(await virtual.lastSpokenPhrase());
