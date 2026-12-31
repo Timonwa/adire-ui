@@ -334,7 +334,7 @@ export default function Totals() {
 
 ### Choose the look and density
 
-`variant="plain"` drops the frame and the header fill, for a table inside a card that frames it already. `borders` sets the rules: `none`, `rows` between rows, the default, or `all` around every cell. `size` sets the cell padding and text together, from `xs` to `3xl`, and defaults to `md`:
+`variant="plain"` drops the frame and the header fill, for a table inside a card that frames it already. `striped` tints every other row. `size` sets the cell padding and text together, from `xs` to `3xl`, and defaults to `md`:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
@@ -353,9 +353,9 @@ export default function Looks() {
         rowKey={(pattern) => pattern.id}
       />
       <DataTable
-        caption="Every rule, large"
+        caption="Striped, large"
         showCaption
-        borders="all"
+        striped
         size="lg"
         columns={columns}
         rows={patterns.slice(0, 3)}
@@ -366,7 +366,7 @@ export default function Looks() {
 }
 ```
 
-`radius` sets the frame's corners, worked out from your [style](/docs/theming/styles)'s `--radius`. `headerFilled` and `footerFilled` turn the fills on or off whatever the variant, and `striped` tints every other row.
+`radius` sets the frame's corners, worked out from your [style](/docs/theming/styles)'s `--radius`. `headerFilled` and `footerFilled` turn the fills on or off whatever the variant.
 
 ### Keep the header in view
 

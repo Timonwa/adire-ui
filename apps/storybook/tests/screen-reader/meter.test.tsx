@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/meter.stories";
 import { cleanup, render } from "./render";
 
-const { WithAUnit, NamedByARichLabel, OverTheLimit, SeatCount } =
+const { FormattedValue, NamesItByItsLabel, OverTheLimit, WithDescription } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -30,25 +30,25 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads a meter with its name, range and the numbers on screen", async () => {
-  await expect(readStory(<WithAUnit />)).resolves.toContain(
-    "meter, Gallery storage, min value 0, max value 10, current value 4.2 GB of 10 GB",
+  await expect(readStory(<FormattedValue />)).resolves.toContain(
+    "meter, Unit, min value 0, max value 10, current value 4.2 kg of 10 kg",
   );
 });
 
 it("names the meter by a label with markup in it", async () => {
-  await expect(readStory(<NamedByARichLabel />)).resolves.toContain(
-    "meter, Gallery storage, min value 0, max value 10, current value 4.2 GB of 10 GB",
+  await expect(readStory(<NamesItByItsLabel />)).resolves.toContain(
+    "meter, Indigo used, min value 0, max value 10, current value 4.2 kg of 10 kg",
   );
 });
 
 it("reads the overage as the description and the real figure as the value", async () => {
   await expect(readStory(<OverTheLimit />)).resolves.toContain(
-    "meter, Gallery storage, Over by 1.5 GB, min value 0, max value 10, current value 11.5 GB of 10 GB",
+    "meter, Indigo used, Over by 1.5 kg, min value 0, max value 10, current value 11.5 kg of 10 kg",
   );
 });
 
 it("reads the description after the name", async () => {
-  await expect(readStory(<SeatCount />)).resolves.toContain(
-    "meter, Seats, Add more galleries on a larger plan., min value 0, max value 20, current value 18 of 20",
+  await expect(readStory(<WithDescription />)).resolves.toContain(
+    "meter, Indigo used, Order more before the next workshop., min value 0, max value 10, current value 4.2 of 10",
   );
 });

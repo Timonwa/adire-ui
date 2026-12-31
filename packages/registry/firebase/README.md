@@ -29,12 +29,12 @@ Only the paging differs. Each Firebase component reports which way the reader as
 | Pagination's input   | `page` and `pageCount`                         | `hasPreviousPage` and `hasNextPage`                                    |
 | Pagination reports   | `onPageChange(page)`                           | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
 | Pagination links     | `href(page)`                                   | `href(direction)`                                                      |
-| Pagination shapes    | `worded`, `summary`, `numbers` and `edges`     | `worded`, `summary` and `edges`, with no page numbers                  |
+| Pagination shapes    | `numbers`, `worded` and `summary`              | `worded` and `summary`, with no page numbers                           |
 | Table and grid       | `totalCount`, `hasNextPage` and `onPageChange` | `hasPreviousPage`, `hasNextPage` and `onNavigate`                      |
 | Table and grid links | `pageHref(page)`                               | `pageHref(direction)`                                                  |
 | A `list`             | `useListControls` with page numbers            | `useListControls` with `paging: "cursor"`                              |
 
-In the `edges` shape, first and last sit outside previous and next. Pass `summary`, such as "Page 3", to show the reader where they are. DataTable and CardGrid still take `page` and `totalCount` when you know them, to label the range shown, such as "21–40 of 120".
+With `showEdges`, first and last sit outside previous and next; on DataTable and CardGrid the prop is `showPaginationEdges`. Pass `summary`, such as "Page 3", to show the reader where they are. DataTable and CardGrid still take `page` and `totalCount` when you know them, to label the range shown, such as "21–40 of 120".
 
 ## Install a component
 

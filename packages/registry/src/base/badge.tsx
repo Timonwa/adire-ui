@@ -9,6 +9,7 @@ import {
   type Radius,
   type Size,
   type Tone,
+  TEXT_TONE_CLASSES,
 } from "@/lib/utils/scales";
 import { Link } from "@/ui/base/link";
 
@@ -35,20 +36,11 @@ export type BadgeSize = Size;
 export type BadgeRadius = Radius;
 
 /* Text only: the tone's text color, as on a soft badge, with no fill or border. */
-const PLAIN_TONE_CLASSES: Record<BadgeTone, string> = {
-  primary: "text-accent-text",
-  secondary: "text-secondary-text",
-  neutral: "text-text",
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-danger-text",
-  info: "text-info-text",
-};
 
 const VARIANT_CLASSES: Record<BadgeVariant, Record<BadgeTone, string>> = {
   ...LABEL_TONE_CLASSES,
   surface: LABEL_SURFACE_TONE_CLASSES,
-  plain: PLAIN_TONE_CLASSES,
+  plain: TEXT_TONE_CLASSES,
 };
 
 /* As wide as it's tall at each size, for a count of one or two digits. */

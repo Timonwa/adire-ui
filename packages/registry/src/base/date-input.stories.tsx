@@ -1,9 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  within,
+  waitFor,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { DateInput } from "@/ui/base/date-input";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/DateInput",
@@ -17,8 +24,14 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    description: { control: "text", description: "A hint under the field" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the field",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     value: {
       control: false,
       description: "The chosen date, to control the field",
@@ -30,6 +43,11 @@ const meta = {
     },
     min: { control: "text", description: "The earliest date allowed" },
     max: { control: "text", description: "The latest date allowed" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -47,7 +65,29 @@ type Story = StoryObj<typeof meta>;
 /** A date field with its label, empty at first. */
 export const Default: Story = {};
 
-/** A date chosen at first, inside the dates the market is open. */
+/** Each look: a border, or a tint with no border. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <DateInput {...args} key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the height and the text together, so fields and buttons at one step line up. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
+      {SIZES.map((size) => (
+        <DateInput key={size} {...args} label={size} size={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** Only dates the market is open. Leaving the field with a date outside them shows an error. */
 export const WithARange: Story = {
   args: {
     label: "Market day",
@@ -59,24 +99,8 @@ export const WithARange: Story = {
 };
 
 /** An error under the field, which marks it invalid. */
-export const WithAnError: Story = {
+export const WithError: Story = {
   args: { error: "Choose a day after the cloth is waxed." },
-};
-
-/** Every size, from `xs` to `3xl`. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", maxWidth: "20rem" }}>
-      {SIZES.map((size) => (
-        <DateInput
-          key={size}
-          {...args}
-          label={`Dyeing day, ${size}`}
-          size={size}
-        />
-      ))}
-    </div>
-  ),
 };
 
 /** A field the reader can't change. */
@@ -84,8 +108,17 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "2026-12-29" },
 };
 
+/** `className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
+    wrapperClassName: "max-w-xs",
+  },
+};
+
 /** The field is a native date input named by its label, and reports the date as `YYYY-MM-DD`. */
-export const ReportsTheDate: Story = {
+export const ActionsReportTheDate: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const field = within(canvasElement).getByLabelText("Dyeing day");
@@ -98,22 +131,46 @@ export const ReportsTheDate: Story = {
   },
 };
 
-/** A date before `min` fails the browser's own check, and one inside the range passes. */
-export const KeepsToTheRange: Story = {
+/** A date outside the range shows the browser's own message when the reader leaves the field, and choosing one inside it takes the message away. */
+export const FormsKeepToTheRange: Story = {
   tags: ["behavior", "!autodocs"],
   args: { min: "2026-12-01", max: "2026-12-31" },
   play: async ({ canvasElement }) => {
     const field =
       within(canvasElement).getByLabelText<HTMLInputElement>("Dyeing day");
-    fireEvent.change(field, { target: { value: "2026-11-30" } });
-    await expect(field.validity.rangeUnderflow).toBe(true);
-    fireEvent.change(field, { target: { value: "2026-12-15" } });
-    await expect(field.validity.valid).toBe(true);
+    for (const outside of ["2026-11-30", "2027-01-02"]) {
+      field.focus();
+      fireEvent.change(field, { target: { value: outside } });
+      /* Still in the field, so the reader may not be done. */
+      await expect(field).not.toHaveAttribute("aria-invalid");
+      field.blur();
+      await waitFor(() => expect(field).toBeInvalid());
+      await expect(field.validationMessage).not.toBe("");
+      await expect(field).toHaveAccessibleDescription(field.validationMessage);
+      fireEvent.change(field, { target: { value: "2026-12-15" } });
+      await waitFor(() => expect(field).not.toHaveAttribute("aria-invalid"));
+      await expect(field).toHaveAccessibleDescription("");
+    }
+  },
+};
+
+/** The app's own `error` shows in place of the range message. */
+export const FormsPutTheAppsErrorFirst: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { max: "2026-12-31", error: "The market is closed then." },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText("Dyeing day");
+    field.focus();
+    fireEvent.change(field, { target: { value: "2027-01-02" } });
+    field.blur();
+    await expect(field).toHaveAccessibleDescription(
+      "The market is closed then.",
+    );
   },
 };
 
 /** The date submits under its `name` as `YYYY-MM-DD`. */
-export const SubmitsTheDate: Story = {
+export const FormsSendTheDate: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [sent, setSent] = useState("");

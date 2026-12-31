@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/listbox.stories";
 import { cleanup, render } from "./render";
 
-const { ChosenAtFirst, Multiple } = composeStories(stories);
+const { Preselected, Multiple } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -22,7 +22,7 @@ async function readAll(container: HTMLElement, steps: number) {
 }
 
 it("reads the list by its label, and the chosen option as selected", async () => {
-  const spoken = await readAll(await render(<ChosenAtFirst />), 8);
+  const spoken = await readAll(await render(<Preselected />), 8);
   await expect(spoken).toMatch(/listbox, Market/);
   await expect(spoken).toMatch(/option, Itoku, selected/);
   await expect(spoken).toMatch(/option, Oje, not selected/);

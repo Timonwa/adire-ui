@@ -139,10 +139,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Opens on the photo at `index`, which lets a grid open straight onto the photo that was
- * clicked rather than always onto the first.
- */
+/** A button that opens the photos at full size, starting with the first. */
 export const Default: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState(false);
@@ -153,32 +150,11 @@ export const Default: Story = {
       </>
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "View the photos" }),
-    );
-    await waitFor(
-      () =>
-        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
-      FIRST_OPEN,
-    );
-  },
 };
 
-/** A strip of thumbnails, for a set worth browsing rather than stepping through. */
+/** A strip of small photos, for a set to browse. */
 export const WithThumbnails: Story = {
   args: { thumbnails: true },
-};
-
-/** Zoom off, for photos that carry no detail worth magnifying. */
-export const WithoutZoom: Story = {
-  args: { zoom: false },
-};
-
-/** Without the counter, for a set small enough that position is obvious. */
-export const WithoutCounter: Story = {
-  args: { counter: false },
 };
 
 /** Captions ride under the picture. */
@@ -194,22 +170,20 @@ export const WithCaptions: Story = {
 /** Adds the full screen and download buttons to the toolbar, for a set worth keeping. */
 export const WithFullscreenAndDownload: Story = {
   args: { fullscreen: true, download: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
-    const viewer = await waitFor(() => {
-      const element = document.querySelector<HTMLElement>(".yarl__root");
-      expect(element).not.toBeNull();
-      return element as HTMLElement;
-    }, FIRST_OPEN);
-    await expect(
-      within(viewer).getByRole("button", { name: "Download" }),
-    ).toBeInTheDocument();
-  },
 };
 
-/** Every word the viewer says can be replaced, for a UI that isn't in English. */
-export const CustomWording: Story = {
+/** `zoom={false}`, for photos with no detail worth a closer look. */
+export const WithoutZoom: Story = {
+  args: { zoom: false },
+};
+
+/** `counter={false}`, for a small set. */
+export const WithoutCounter: Story = {
+  args: { counter: false },
+};
+
+/** `labels` replaces every word the viewer says, here in French. */
+export const WithYourOwnWords: Story = {
   args: {
     labels: {
       previous: "Précédente",
@@ -218,6 +192,17 @@ export const CustomWording: Story = {
       lightbox: "Visionneuse",
     },
   },
+};
+
+/** `className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it. */
+export const CustomClasses: Story = {
+  args: { className: "bg-linear-to-br from-violet-950 to-fuchsia-900" },
+};
+
+/** `labels` renames the viewer's previous, next and close buttons, with no English name left on Next. */
+export const NamesTheButtonsInYourOwnWords: Story = {
+  ...WithYourOwnWords,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
@@ -241,7 +226,7 @@ export const CustomWording: Story = {
 };
 
 /** Opening reports the index it opened on, so the caller stays the source of truth. */
-export const OpensOnThePhotoThatWasClicked: Story = {
+export const ActionsOpenOnThePressedPhoto: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -261,30 +246,8 @@ export const OpensOnThePhotoThatWasClicked: Story = {
   },
 };
 
-/** Arrow keys move through the set, in reading order. */
-export const KeyboardMovesThroughTheSet: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Indigo cloth" }));
-    await waitFor(
-      () =>
-        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
-      FIRST_OPEN,
-    );
-    /* Toward the end of the set: Left in right-to-left. */
-    const isRightToLeft = document.documentElement.dir === "rtl";
-    await userEvent.keyboard(isRightToLeft ? "{ArrowLeft}" : "{ArrowRight}");
-    await waitFor(async () =>
-      expect(
-        document.querySelector('.yarl__slide_current img[alt="Cloth drying"]'),
-      ).toBeInTheDocument(),
-    );
-  },
-};
-
 /** Download saves through a plain link, so the component itself fetches nothing. */
-export const DownloadFetchesNothing: Story = {
+export const ActionsDownloadFetchesNothing: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     download: true,
@@ -324,7 +287,7 @@ export const DownloadFetchesNothing: Story = {
 };
 
 /** `ref` reaches the viewer's root while it's open, with `className` on it, and clears on close. */
-export const RefReachesTheRoot: Story = {
+export const ActionsRefReachesTheViewer: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [index, setIndex] = useState<number>();
@@ -364,6 +327,63 @@ export const RefReachesTheRoot: Story = {
       }),
     );
     await waitFor(() => expect(rootRef.current).toBeNull());
+  },
+};
+
+/** Pressing the button opens the viewer. */
+export const ActionsOpenShowsTheViewer: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "View the photos" }),
+    );
+    await waitFor(
+      () =>
+        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+      FIRST_OPEN,
+    );
+  },
+};
+
+/** Arrow keys move through the set, in reading order. */
+export const KeyboardMovesThroughTheSet: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Indigo cloth" }));
+    await waitFor(
+      () =>
+        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+      FIRST_OPEN,
+    );
+    /* Toward the end of the set: Left in right-to-left. */
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    await userEvent.keyboard(isRightToLeft ? "{ArrowLeft}" : "{ArrowRight}");
+    await waitFor(async () =>
+      expect(
+        document.querySelector('.yarl__slide_current img[alt="Cloth drying"]'),
+      ).toBeInTheDocument(),
+    );
+  },
+};
+
+/** With `download`, the open viewer has a Download button. */
+export const LayoutDownloadJoinsTheToolbar: Story = {
+  ...WithFullscreenAndDownload,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
+    const viewer = await waitFor(() => {
+      const element = document.querySelector<HTMLElement>(".yarl__root");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    }, FIRST_OPEN);
+    await expect(
+      within(viewer).getByRole("button", { name: "Download" }),
+    ).toBeInTheDocument();
   },
 };
 

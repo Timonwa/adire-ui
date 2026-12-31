@@ -9,31 +9,31 @@ import {
   type AnchorAlign,
   type AnchorSide,
 } from "@/lib/utils/anchor";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
+  BOX_RADII,
   FOCUS_RING_INSET,
+  INNER_RADIUS_CLASSES,
   PANEL,
   RADIUS_CLASSES,
   TEXT_CLASSES,
-  type Radius,
+  type BoxRadius,
   type Size,
+  POPOVER_RESET,
+  OPTION_DISABLED,
+  ROW_ICON,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
 export type MenuSize = Size;
 
-/** The corner steps a menu accepts: `none`, then `sm` to `xl`. A menu is a small surface, so it stops short of round. */
-export const MENU_RADII = [
-  "none",
-  "sm",
-  "md",
-  "lg",
-  "xl",
-] as const satisfies readonly Radius[]; // `satisfies` checks each one is a real radius.
-/** A value of `radius`: the panel's corners, `none` or `sm` to `xl`. */
-export type MenuRadius = (typeof MENU_RADII)[number];
+/** The values `radius` takes, from `none` to `3xl`. */
+export const MENU_RADII = BOX_RADII;
+/** A value of `radius`: the panel's corners. */
+export type MenuRadius = BoxRadius;
 
 const SIZES: Record<
   MenuSize,
@@ -104,9 +104,9 @@ const CHECK = (
 );
 
 const ITEM_TONE_CLASSES: Record<MenuItemTone, string> = {
-  neutral: "text-text",
-  danger: "text-danger-text",
-  success: "text-success-text",
+  neutral: "text-text hover:text-text",
+  danger: "text-danger-text hover:text-danger-text",
+  success: "text-success-text hover:text-success-text",
 };
 
 /** One item in a menu: an action it runs, or a page it opens with `href`. */
@@ -115,7 +115,7 @@ export interface MenuItem {
   id: string;
   /** The item's text, which is also its accessible name and what typing a letter matches. */
   label: ReactNode;
-  /** An icon before the label. Size it in `em` so it follows the text, and give it `aria-hidden`. */
+  /** An icon before the label, sized to match the menu's `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
   /** A keyboard shortcut shown at the end of the item, hidden from screen readers. Menu only shows it: bind the keys yourself. */
   shortcut?: string;
@@ -295,7 +295,6 @@ export function MenuList({
     gap: isSubmenu ? 2 : 6,
   });
 
-  const lastIndex = items.length - 1;
   const firstEnabled = Math.max(
     0,
     items.findIndex((item) => !item.disabled),
@@ -323,12 +322,6 @@ export function MenuList({
     itemsRef.current[to]?.focus();
   };
 
-  /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
-  const step = (direction: 1 | -1) => {
-    if (items.length === 0) return;
-    move((activeIndex + direction + items.length) % items.length);
-  };
-
   const closeSub = () => {
     const index = openSub?.index;
     setOpenSub(null);
@@ -348,27 +341,23 @@ export function MenuList({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    /* Wraps, which the menu pattern asks for: a list of actions is a loop. Disabled items
+       are kept in the way, so a reader learns they exist. */
+    const next = getArrowKeyIndex(event, {
+      from: activeIndex,
+      count: items.length,
+      orientation: "vertical",
+    });
+    if (next !== null) {
+      event.preventDefault();
+      move(next);
+      return;
+    }
     /* The arrows into and out of a submenu follow the reading direction. */
     const rtl = isRightToLeft(event.currentTarget);
     const inward = rtl ? "ArrowLeft" : "ArrowRight";
     const outward = rtl ? "ArrowRight" : "ArrowLeft";
     switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        step(1);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        step(-1);
-        break;
-      case "Home":
-        event.preventDefault();
-        move(0);
-        break;
-      case "End":
-        event.preventDefault();
-        move(lastIndex);
-        break;
       case inward: {
         const item = items[activeIndex];
         if (item?.items && !item.disabled) {
@@ -464,29 +453,26 @@ export function MenuList({
       ref: (node: HTMLElement | null) => {
         itemsRef.current[index] = node;
       },
-      className: cn(
-        "flex w-full cursor-pointer items-center text-start no-underline",
-        sizes.item,
-        RADIUS_CLASSES[radius === "none" ? "none" : "sm"],
-        FOCUS_RING_INSET,
-        ITEM_TONE_CLASSES[item.tone ?? "neutral"],
-        !item.disabled &&
-          "hover:bg-neutral-soft focus:bg-neutral-soft aria-expanded:bg-neutral-soft",
-        item.disabled && "cursor-not-allowed text-subtle",
-      ),
+      className: getRowClasses({
+        className: cn(
+          "cursor-pointer",
+          INNER_RADIUS_CLASSES[radius],
+          sizes.item,
+          ROW_ICON,
+          FOCUS_RING_INSET,
+          ITEM_TONE_CLASSES[item.tone ?? "neutral"],
+          !item.disabled &&
+            "focus:bg-neutral-soft aria-expanded:bg-neutral-soft",
+          item.disabled && [
+            OPTION_DISABLED,
+            "hover:bg-transparent hover:text-subtle",
+          ],
+        ),
+      }),
     };
 
     const body = (
       <>
-        {hasToggles && (
-          <span
-            /* The space for a checkbox or radio item's tick, kept on every item so labels line up. */
-            data-slot="menu-item-indicator"
-            className="me-2 inline-flex w-[1em] shrink-0 justify-center"
-          >
-            {isToggle && item.checked ? CHECK : null}
-          </span>
-        )}
         {item.icon}
         <span className="flex min-w-0 flex-1 flex-col">
           <span
@@ -524,6 +510,15 @@ export function MenuList({
             className="ps-3 text-subtle"
           >
             {SUBMENU_ARROW}
+          </span>
+        )}
+        {hasToggles && (
+          <span
+            /* The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up. */
+            data-slot="menu-item-indicator"
+            className="inline-flex w-[1em] shrink-0 justify-center text-accent-text"
+          >
+            {isToggle && item.checked ? CHECK : null}
           </span>
         )}
       </>
@@ -567,7 +562,7 @@ export function MenuList({
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. */
-          cn("absolute inset-auto m-0", PANEL),
+          cn(POPOVER_RESET, PANEL),
           sizes.panel,
           TEXT_CLASSES[size],
           RADIUS_CLASSES[radius],

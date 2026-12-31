@@ -7,12 +7,20 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
+  type BrandTone,
   type Size,
-  type Tone,
+  CHOICE_BOX_CLASSES,
+  CHOICE_GROUP_INVALID,
+  CHOICE_LABEL_CLASSES,
+  GROUP_DESCRIPTION,
+  GROUP_ERROR,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected radio's dot, such as `primary` or `danger`. */
-export type RadioTone = Tone;
+/** A value of `tone`: the color of the selected radio's dot, `primary`, `secondary` or `neutral`. */
+export type RadioTone = BrandTone;
 /** A value of `size`: the radio and its text together, from `xs` to `3xl`. */
 export type RadioSize = Size;
 
@@ -20,13 +28,41 @@ const SIZES: Record<
   RadioSize,
   { control: string; label: string; description: string }
 > = {
-  xs: { control: "size-3.5", label: "text-xs", description: "text-2xs" },
-  sm: { control: "size-4", label: "text-sm", description: "text-xs" },
-  md: { control: "size-4.5", label: "text-sm", description: "text-xs" },
-  lg: { control: "size-5", label: "text-base", description: "text-sm" },
-  xl: { control: "size-6", label: "text-lg", description: "text-base" },
-  "2xl": { control: "size-7", label: "text-xl", description: "text-lg" },
-  "3xl": { control: "size-8", label: "text-2xl", description: "text-xl" },
+  xs: {
+    control: CHOICE_BOX_CLASSES.xs,
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
+  },
+  sm: {
+    control: CHOICE_BOX_CLASSES.sm,
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
+  },
+  md: {
+    control: CHOICE_BOX_CLASSES.md,
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
+  },
+  lg: {
+    control: CHOICE_BOX_CLASSES.lg,
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
+  },
+  xl: {
+    control: CHOICE_BOX_CLASSES.xl,
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
+  },
+  "2xl": {
+    control: CHOICE_BOX_CLASSES["2xl"],
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
+  },
+  "3xl": {
+    control: CHOICE_BOX_CLASSES["3xl"],
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
+  },
 };
 
 /** The values of `labelPlacement`: the side of the radio the label sits on. */
@@ -68,7 +104,7 @@ export interface RadioGroupProps extends Omit<
    * announced as "group".
    */
   label?: ReactNode;
-  /** A hint under the label. Screen readers read it on entering the group, through `aria-describedby`. */
+  /** A description under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -160,7 +196,7 @@ export function RadioGroup({
         <legend
           /* The group's label, its legend. */
           data-slot="radio-group-label"
-          className={cn("mb-2 font-medium text-text", sizes.label)}
+          className={cn(`${LABEL_TEXT} mb-2`, sizes.label)}
         >
           {label}
           {/* Visual echo only; `required` on the inputs is what gets announced. */}
@@ -174,20 +210,20 @@ export function RadioGroup({
       )}
       {description && (
         <span
-          /* The hint under the group's label. */
+          /* The description under the group's label. */
           data-slot="radio-group-description"
           id={descriptionId}
-          className={cn("mb-2 block text-muted", sizes.description)}
+          className={cn(`${GROUP_DESCRIPTION} block`, sizes.description)}
         >
           {description}
         </span>
       )}
       {errorText && (
         <span
-          /* The group's error message under the hint. */
+          /* The group's error message under the description. */
           data-slot="radio-group-error"
           id={errorId}
-          className={cn("mb-2 block text-danger-text", sizes.description)}
+          className={cn(`${GROUP_ERROR} block`, sizes.description)}
         >
           {errorText}
         </span>
@@ -212,6 +248,7 @@ export function RadioGroup({
             orientation === "vertical"
               ? "flex-col"
               : "flex-row flex-wrap gap-x-6",
+            error && CHOICE_GROUP_INVALID,
           )}
         >
           {children}
@@ -226,7 +263,7 @@ export interface RadioBaseProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "aria-label"
 > {
-  /** A hint under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`. */
+  /** A description under the label. Screen readers read it with the radio, through `aria-describedby`. It shows only with a visible `label`. */
   description?: ReactNode;
   /**
    * The color of this radio's dot when it's selected, in place of the group's.
@@ -246,22 +283,30 @@ export interface RadioBaseProps extends Omit<
 }
 
 /**
- * Radio's props. Pass a visible `label` or an `aria-label`: the type refuses a radio
- * with neither, so every radio has an accessible name.
+ * Radio's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a radio with none of them, so every radio has an accessible name.
  */
 export type RadioProps = RadioBaseProps &
   (
     | {
-        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The radio's accessible name when it has no visible label, such as a color swatch. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label`. */
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The radio's accessible name when it has no visible label, such as a color swatch. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -366,7 +411,7 @@ export function Radio({
         "flex items-start gap-2.5",
         /* Visual order only; one focusable inside, so the DOM order can stay radio-first. */
         placement === "start" && "flex-row-reverse justify-end",
-        isDisabled && "cursor-not-allowed opacity-70",
+        isDisabled && CHOICE_DISABLED,
         className,
       )}
     >
@@ -377,7 +422,7 @@ export function Radio({
           data-slot="radio-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !isDisabled && "cursor-pointer",
             sizes.label,
           )}
@@ -386,7 +431,7 @@ export function Radio({
         </label>
         {description && (
           <span
-            /* The hint under the radio's label. */
+            /* The description under the radio's label. */
             data-slot="radio-description"
             id={descriptionId}
             className={cn("block text-muted", sizes.description)}

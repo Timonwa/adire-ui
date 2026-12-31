@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/card-grid-firebase.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Paginated, Empty } = composeStories(stories);
+const { Default, WithPagination, Empty } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -29,20 +29,20 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads a named list with each card as an item", async () => {
   const phrases = await readStory(<Default />);
   await expect(phrases.slice(0, 4)).toEqual([
-    "list, Orders",
+    "list, Patterns",
     "listitem, level 1, position 1, set size 5",
     "article",
     "heading, Indigo Wax, level 3",
   ]);
-  await expect(phrases).toContain("end of list, Orders");
+  await expect(phrases).toContain("end of list, Patterns");
 });
 
 it("reads the range after the list, then the pages by name", async () => {
-  const phrases = await readStory(<Paginated />);
+  const phrases = await readStory(<WithPagination />);
   await expect(phrases.indexOf("1–2 of 5")).toBeGreaterThan(
-    phrases.indexOf("end of list, Orders"),
+    phrases.indexOf("end of list, Patterns"),
   );
-  await expect(phrases).toContain("navigation, Orders pages");
+  await expect(phrases).toContain("navigation, Patterns pages");
   await expect(phrases).toContain("button, Next page");
 });
 

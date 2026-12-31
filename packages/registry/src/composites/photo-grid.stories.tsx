@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { IconButton } from "@/ui/base/icon-button";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { Lightbox } from "@/ui/composites/lightbox";
 import {
@@ -9,7 +10,6 @@ import {
   PHOTO_GRID_RADII,
   PhotoGrid,
 } from "@/ui/composites/photo-grid";
-import { cn } from "@/lib/utils/cn";
 import { GAPS } from "@/lib/utils/scales";
 
 const CheckIcon = () => (
@@ -167,20 +167,96 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Each row's height is computed so the row fills the width; nothing is cropped. */
+/**
+ * Photos in rows that fill the width. Each row takes the height that fits, so no photo
+ * is cropped.
+ */
 export const Default: Story = {};
 
-/** Taller rows show fewer, larger photos per row. */
-export const TallerRows: Story = {
+/** The corners of each photo, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {PHOTO_GRID_RADII.map((radius) => (
+        <div key={radius} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{radius}</p>
+          <PhotoGrid
+            {...args}
+            radius={radius}
+            label={`Adire workshop, ${radius}`}
+            photos={PHOTOS.slice(0, 3)}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The space between photos. */
+export const Gaps: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {GAPS.map((gap) => (
+        <div key={gap} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{gap}</p>
+          <PhotoGrid
+            {...args}
+            gap={gap}
+            label={`Adire workshop, ${gap}`}
+            photos={PHOTOS.slice(0, 3)}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * Rows that fill the width, columns filled in order, or `masonry`, which fills the
+ * shortest column first.
+ */
+export const Layouts: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {PHOTO_GRID_LAYOUTS.map((layout) => (
+        <div key={layout} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{layout}</p>
+          <PhotoGrid
+            {...args}
+            layout={layout}
+            label={`Adire workshop, ${layout}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid picks by its width. */
+export const CustomColumns: Story = {
+  args: { layout: "masonry" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {[2, 3, 4].map((columns) => (
+        <div key={columns} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{columns}</p>
+          <PhotoGrid
+            {...args}
+            columns={columns}
+            label={`Adire workshop, ${columns} columns`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `rowHeight` sets how tall the rows aim to be, so a larger one puts fewer and larger photos in each. */
+export const CustomRowHeight: Story = {
   args: { rowHeight: 260 },
 };
 
-/** No gap and no rounding, for a mosaic that reads as one surface. */
-export const TightGap: Story = {
-  args: { gap: "none", radius: "none" },
-};
-
-/** Captions surface on hover and on keyboard focus, over a scrim. */
+/** Each photo's caption shows over it on hover and on keyboard focus. */
 export const WithCaptions: Story = {
   args: {
     onPhotoClick: fn(),
@@ -188,8 +264,57 @@ export const WithCaptions: Story = {
   },
 };
 
-/** Each tile is a button reporting its index; what that means is the caller's. */
-export const ClickingReportsTheIndex: Story = {
+/** One photo keeps its shape instead of stretching across the page. */
+export const SinglePhoto: Story = {
+  args: { photos: PHOTOS.slice(0, 1) },
+};
+
+/** A `disabled` photo is dimmed and can't be opened, and `overlayVisible` keeps the reason on it. */
+export const WithALockedPhoto: Story = {
+  args: {
+    onPhotoClick: fn(),
+    photos: PHOTOS.map((photo, index) =>
+      index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,
+    ),
+    renderOverlay: (photo) =>
+      photo.disabled ? (
+        <span className="absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs">
+          Working…
+        </span>
+      ) : null,
+  },
+};
+
+/** The first load: gray shapes in the same rows. */
+export const Loading: Story = {
+  args: { loading: true },
+};
+
+/** New photos on their way: the ones here stay in place, dimmed, until they arrive. */
+export const Busy: Story = {
+  args: { busy: true, busyLabel: "Updating the album" },
+};
+
+/** Nothing to show. */
+export const Empty: Story = {
+  args: { photos: [] },
+};
+
+/** `empty` takes the place of the line that says there's nothing. */
+export const WithYourOwnEmptyState: Story = {
+  args: {
+    photos: [],
+    empty: (
+      <EmptyState
+        title="No photos yet"
+        description="Upload the first one to start the gallery."
+      />
+    ),
+  },
+};
+
+/** With `onPhotoClick`, each photo is a button that tells your app which one was pressed. */
+export const OpeningAPhoto: Story = {
   args: { onPhotoClick: fn() },
   render: function Render(args) {
     const [opened, setOpened] = useState<number>();
@@ -210,89 +335,10 @@ export const ClickingReportsTheIndex: Story = {
       </div>
     );
   },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Folded wrapper" }),
-    );
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
-    await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
-  },
 };
 
-/** One photo still lays out as a row rather than stretching to fill the width. */
-export const SinglePhoto: Story = {
-  args: { photos: PHOTOS.slice(0, 1) },
-};
-
-/** Bones in the same justified rows, so nothing shifts when the photos arrive. */
-export const Loading: Story = { args: { loading: true } };
-
-/**
- * Refetching, where `loading` is a first load. The photos stay where they are,
- * dimmed and inert: swapping a measured grid for bones and back is what makes
- * an album jump on every filter.
- */
-export const Busy: Story = {
-  args: { busy: true, busyLabel: "Updating the album" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Still rendered, unlike `loading` — that is the whole difference. */
-    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
-  },
-};
-
-/** `columns` lays the photos in columns of equal width, filled in order. */
-export const Columns: Story = {
-  args: { layout: "columns", columns: 3 },
-};
-
-/** `masonry` fills the shortest column first, for photos of very different heights. */
-export const Masonry: Story = {
-  args: { layout: "masonry", columns: 3 },
-};
-
-/** With no photos and no `empty`, the grid shows its own empty state in the same named region. */
-export const EmptyByDefault: Story = {
-  args: { photos: [] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Adire workshop" });
-    await expect(within(region).getByText("No photos yet")).toBeVisible();
-  },
-};
-
-/** Nothing to show: your own empty state stands in for the rows. */
-export const Empty: Story = {
-  args: {
-    photos: [],
-    empty: (
-      <EmptyState
-        title="No photos yet"
-        description="Upload the first one to start the gallery."
-      />
-    ),
-  },
-};
-
-/** A locked tile dims; `overlayVisible` keeps its reason on screen without a hover. */
-export const LockedTile: Story = {
-  args: {
-    onPhotoClick: fn(),
-    photos: PHOTOS.map((photo, index) =>
-      index === 1 ? { ...photo, disabled: true, overlayVisible: true } : photo,
-    ),
-    renderOverlay: (photo) =>
-      photo.disabled ? (
-        <span className="absolute inset-x-0 bottom-0 bg-media-scrim p-2 text-center text-on-media text-xs">
-          Working…
-        </span>
-      ) : null,
-  },
-};
-
-/** Clicking a tile ticks it, and `renderOverlay` carries the rest of its controls. */
-export const SelectableWithActions: Story = {
+/** `renderOverlay` puts your own controls on each photo, here a tick and a remove button. */
+export const SelectingPhotos: Story = {
   args: { onPhotoClick: fn() },
   render: function Render(args) {
     const [selected, setSelected] = useState<string[]>([]);
@@ -326,28 +372,28 @@ export const SelectableWithActions: Story = {
             const isSelected = selected.includes(photo.src);
             return (
               <>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={`Select ${photo.alt}`}
+                <IconButton
+                  label={`Select ${photo.alt}`}
+                  variant="solid"
+                  tone={isSelected ? "primary" : "neutral"}
+                  size="xs"
+                  pressed={isSelected}
                   onClick={() => toggle(photo.src)}
-                  className={cn(
-                    "pointer-events-auto absolute start-2 top-2 flex size-6 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs border-2 border-on-media",
-                    isSelected ? "bg-on-media text-heading" : "bg-media-scrim",
-                  )}
+                  className="pointer-events-auto absolute start-2 top-2 border-2 border-on-media"
                 >
                   {isSelected && <CheckIcon />}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${photo.alt}`}
+                </IconButton>
+                <IconButton
+                  label={`Remove ${photo.alt}`}
+                  variant="solid"
+                  size="xs"
                   onClick={() =>
                     setRemoved((current) => [...current, photo.src])
                   }
-                  className="pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center rounded-xs bg-media-scrim text-on-media"
+                  className="pointer-events-auto absolute end-2 bottom-2"
                 >
                   <TrashIcon />
-                </button>
+                </IconButton>
               </>
             );
           }}
@@ -355,31 +401,11 @@ export const SelectableWithActions: Story = {
       </div>
     );
   },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    // A control in the overlay wins the click, rather than the open button under it.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Select Folded wrapper" }),
-    );
-    await expect(canvas.getByText("1 selected")).toBeVisible();
-    await expect(args.onPhotoClick).not.toHaveBeenCalled();
-
-    // And the tile underneath is a target too, so the whole photo ticks.
-    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
-    await expect(canvas.getByText("2 selected")).toBeVisible();
-  },
 };
 
-/** The grid ships no viewer; this is what pairing it with Lightbox looks like. */
-export const PairedWithALightbox: Story = {
+/** A Lightbox beside the grid opens the photo that was pressed. */
+export const WithALightbox: Story = {
   args: { onPhotoClick: fn() },
-  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
-     test's time on the lazy import. */
-  beforeEach: async () => {
-    await import("@/ui/composites/lightbox-shared");
-  },
   render: function Render(args) {
     const [opened, setOpened] = useState<number>();
     return (
@@ -401,6 +427,113 @@ export const PairedWithALightbox: Story = {
       </>
     );
   },
+};
+
+/** `className` on the component reaches the photos inside it, here for a gradient frame around each one. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=photo-grid-item]:bg-linear-to-br **:data-[slot=photo-grid-item]:from-violet-600 **:data-[slot=photo-grid-item]:to-fuchsia-600 **:data-[slot=photo-grid-item]:p-1.5 **:data-[slot=photo-grid-image]:rounded-sm",
+  },
+};
+
+/**
+ * A named region rather than a list: the rows are a layout, not an ordered set, and
+ * each photo carries its own alt text. The name is what a screen reader offers when
+ * skipping between regions of the page.
+ */
+export const NamesTheGallery: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const gallery = canvas.getByRole("region", { name: "Adire workshop" });
+    await expect(
+      within(gallery).getAllByRole("img", { hidden: true }),
+    ).toHaveLength(PHOTOS.length);
+    await expect(canvas.getByAltText("Cloth drying, tall")).toBeVisible();
+  },
+};
+
+/**
+ * A photo with no alt text still opens from a named button: its place in the gallery
+ * names it, so a screen reader never meets a button called nothing.
+ */
+export const NamesAPhotoWithNoAltText: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    onPhotoClick: fn(),
+    photos: PHOTOS.slice(0, 3).map((photo) => ({ ...photo, alt: "" })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Open photo 2 of 3" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * A tile's button holds its image, so the alt text is the button's name and is read
+ * once, not as an image and then again as the button.
+ */
+export const NamesEachPhotoOnce: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onPhotoClick: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tile = canvas.getByRole("button", { name: "Dye trays" });
+    await expect(tile).not.toHaveAttribute("aria-label");
+    await expect(within(tile).getByRole("img")).toHaveAttribute(
+      "alt",
+      "Dye trays",
+    );
+  },
+};
+
+/** Pressing a photo tells the app which one it was. */
+export const ActionsPressingAPhotoReportsIt: Story = {
+  ...OpeningAPhoto,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Folded wrapper" }),
+    );
+    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
+    await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
+  },
+};
+
+/** A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is. */
+export const ActionsOverlayControlWinsThePress: Story = {
+  ...SelectingPhotos,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A control in the overlay wins the click, rather than the open button under it.
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Select Folded wrapper" }),
+    );
+    await expect(canvas.getByText("1 selected")).toBeVisible();
+    await expect(args.onPhotoClick).not.toHaveBeenCalled();
+
+    // And the tile underneath is a target too, so the whole photo ticks.
+    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
+    await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
+    await expect(canvas.getByText("2 selected")).toBeVisible();
+  },
+};
+
+/** Pressing a photo opens the Lightbox. */
+export const ActionsAPhotoOpensTheLightbox: Story = {
+  ...WithALightbox,
+  tags: ["behavior", "!autodocs"],
+  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
+     test's time on the lazy import. */
+  beforeEach: async () => {
+    await import("@/ui/composites/lightbox-shared");
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
@@ -413,25 +546,22 @@ export const PairedWithALightbox: Story = {
   },
 };
 
-/**
- * A named region rather than a list: the rows are a layout, not an ordered set, and
- * each photo carries its own alt text. The name is what a screen reader offers when
- * skipping between regions of the page.
- */
-export const NamedGalleryRegion: Story = {
+/** Clickable tiles are real buttons: walkable by Tab, fired by Enter. */
+export const KeyboardOpensAPhoto: Story = {
   tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
+  args: { onPhotoClick: fn() },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const gallery = canvas.getByRole("region", { name: "Adire workshop" });
-    await expect(
-      within(gallery).getAllByRole("img", { hidden: true }),
-    ).toHaveLength(PHOTOS.length);
-    await expect(canvas.getByAltText("Cloth drying, tall")).toBeVisible();
+    await userEvent.tab();
+    const first = canvas.getByRole("button", { name: "Indigo pot, wide" });
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
   },
 };
 
 /** An overlay control is the tile button's sibling, so both are reachable by Tab. */
-export const OverlayControlsAreReachable: Story = {
+export const KeyboardReachesTheOverlaysControls: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     onPhotoClick: fn(),
@@ -459,56 +589,6 @@ export const OverlayControlsAreReachable: Story = {
   },
 };
 
-/** Clickable tiles are real buttons: walkable by Tab, fired by Enter. */
-export const KeyboardActivatesATile: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onPhotoClick: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const first = canvas.getByRole("button", { name: "Indigo pot, wide" });
-    await expect(first).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
-  },
-};
-
-/**
- * A photo with no alt text still opens from a named button: its place in the gallery
- * names it, so a screen reader never meets a button called nothing.
- */
-export const UntitledPhotosStillHaveNames: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    onPhotoClick: fn(),
-    photos: PHOTOS.slice(0, 3).map((photo) => ({ ...photo, alt: "" })),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Open photo 2 of 3" }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * A tile's button holds its image, so the alt text is the button's name and is read
- * once, not as an image and then again as the button.
- */
-export const TileIsNamedOnce: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onPhotoClick: fn() },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tile = canvas.getByRole("button", { name: "Dye trays" });
-    await expect(tile).not.toHaveAttribute("aria-label");
-    await expect(within(tile).getByRole("img")).toHaveAttribute(
-      "alt",
-      "Dye trays",
-    );
-  },
-};
-
 /** The focus ring sits inside the tile's edge, where the tile's clipping can't cut it off. */
 export const FocusShowsInsideTheTile: Story = {
   tags: ["behavior", "!autodocs"],
@@ -526,26 +606,8 @@ export const FocusShowsInsideTheTile: Story = {
   },
 };
 
-/**
- * With nothing on a tile to focus, its caption shows from the start: a keyboard can't
- * hover, so a caption that waits for hover would never be seen without a mouse.
- */
-export const CaptionsShowWithoutAPointer: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),
-  },
-  play: async ({ canvasElement }) => {
-    const caption = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="photo-grid-caption"]',
-    );
-    if (!caption) throw new Error("No caption");
-    await expect(getComputedStyle(caption).opacity).toBe("1");
-  },
-};
-
 /** While `loading`, the named region stays, says it's busy and announces the wait. */
-export const LoadingKeepsTheRegion: Story = {
+export const StatesLoadingKeepsTheRegion: Story = {
   tags: ["behavior", "!autodocs"],
   args: { loading: true },
   play: async ({ canvasElement }) => {
@@ -559,7 +621,7 @@ export const LoadingKeepsTheRegion: Story = {
 };
 
 /** `spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner. */
-export const BusyPropsReachTheLayer: Story = {
+export const StatesBusyPropsReachTheLayer: Story = {
   tags: ["behavior", "!autodocs"],
   args: { busy: true, spinner: false },
   play: async ({ canvasElement }) => {
@@ -570,6 +632,46 @@ export const BusyPropsReachTheLayer: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="spinner"]'),
     ).toBeNull();
+  },
+};
+
+/**
+ * With nothing on a tile to focus, its caption shows from the start: a keyboard can't
+ * hover, so a caption that waits for hover would never be seen without a mouse.
+ */
+export const StatesCaptionsShowWithoutAPointer: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    photos: PHOTOS.map((photo) => ({ ...photo, caption: photo.alt })),
+  },
+  play: async ({ canvasElement }) => {
+    const caption = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="photo-grid-caption"]',
+    );
+    if (!caption) throw new Error("No caption");
+    await expect(getComputedStyle(caption).opacity).toBe("1");
+  },
+};
+
+/** While new photos are on their way, the ones here stay. */
+export const StatesBusyKeepsThePhotos: Story = {
+  ...Busy,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Still rendered, unlike `loading` — that is the whole difference. */
+    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
+  },
+};
+
+/** With no photos, the named region says there are none. */
+export const StatesEmptySaysSo: Story = {
+  ...Empty,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Adire workshop" });
+    await expect(within(region).getByText("No photos yet")).toBeVisible();
   },
 };
 

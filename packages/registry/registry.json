@@ -273,7 +273,7 @@
       "name": "dom",
       "type": "registry:lib",
       "title": "dom",
-      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
+      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, getArrowKeyIndex for moving between items with the arrow keys, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
       "files": [
         {
           "path": "src/lib/dom.ts",
@@ -285,7 +285,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way.",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -305,6 +305,19 @@
         }
       ],
       "registryDependencies": ["@adire-ui/dom"]
+    },
+    {
+      "name": "button-classes",
+      "type": "registry:lib",
+      "title": "button-classes",
+      "description": "getButtonClasses returns Button's classes for an element that can't be a Button, and getRowClasses returns a ghost Button's for one row of a list. Both work in a server component.",
+      "files": [
+        {
+          "path": "src/lib/button-classes.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "dismiss",
@@ -348,7 +361,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "Shows a person's photo, their initials or a silhouette. The initials take a color picked from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials. With href, it's a link, such as to a profile.",
+      "description": "Shows a person's photo, their initials or a silhouette. The initials take a color made from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials. With href, it's a link, such as to a profile.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/image",
@@ -410,12 +423,13 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A native checkbox with its label and hint wired to it, in every tone and size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
+      "description": "A native checkbox with its label and description wired to it, in every size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -428,8 +442,9 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark and its tone's colors and sets `aria-pressed`; an unselected one stays gray.",
+      "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`; an unselected one stays gray.",
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -510,12 +525,16 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field for one line, with its label, hint, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
+      "description": "A text field for one line, with its label, description, error and character count wired to it. It takes an icon or a prefix inside, and its heights match Button's.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
+        "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -523,6 +542,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "field-shared",
+      "type": "registry:ui",
+      "title": "field-shared",
+      "description": "The description and error under a field, which every field component draws the same way. Installed with them.",
+      "files": [
+        {
+          "path": "src/base/field-shared.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "support": true
+      },
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "label",
@@ -588,10 +623,12 @@
       "name": "native-select",
       "type": "registry:ui",
       "title": "Native select",
-      "description": "The browser's own select, with its label, hint and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
+      "description": "The browser's own select, with its label, description and error wired to it and a chevron at its end. The open list is the platform's, which on a phone is its own picker; for a list drawn in your theme, use Select.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/spinner"
       ],
@@ -649,6 +686,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -663,7 +701,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any tone and size, with an optional description and a thumb that mirrors in right to left.",
+      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any size, with an optional description and a thumb that mirrors in right to left.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -699,12 +737,15 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "A text field for several lines, with its label, hint, error and character count wired to it. It can grow with its content up to `maxRows`.",
+      "description": "A text field for several lines, with its label, description, error and character count wired to it. It can grow with its content up to `maxRows`.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -732,7 +773,7 @@
       "title": "Kbd — Storybook story",
       "description": "Optional: the Kbd story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/kbd"],
+      "registryDependencies": ["@adire-ui/description-list", "@adire-ui/kbd"],
       "files": [
         {
           "path": "src/base/kbd.stories.tsx",
@@ -771,7 +812,7 @@
       "name": "mark",
       "type": "registry:ui",
       "title": "Mark",
-      "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's colors and the system's highlight color in forced colors mode.",
+      "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's main color and the system's highlight color in forced colors mode.",
       "files": [
         {
           "path": "src/base/mark.tsx",
@@ -813,7 +854,11 @@
       "title": "Visually hidden — Storybook story",
       "description": "Optional: the VisuallyHidden story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/visually-hidden"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/link",
+        "@adire-ui/visually-hidden"
+      ],
       "files": [
         {
           "path": "src/base/visually-hidden.stories.tsx",
@@ -865,7 +910,7 @@
       "name": "checkbox-group",
       "type": "registry:ui",
       "title": "Checkbox group",
-      "description": "A set of checkboxes that answer one question together, in a fieldset with its legend, hint and error, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state, and every ticked box submits its value under one name.",
+      "description": "A set of checkboxes that answer one question together, in a fieldset with its legend, description and error, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state, and every ticked box submits its value under one name.",
       "files": [
         {
           "path": "src/base/checkbox-group.tsx",
@@ -912,6 +957,7 @@
       "registryDependencies": [
         "@adire-ui/chip",
         "@adire-ui/cn",
+        "@adire-ui/scales",
         "@adire-ui/state"
       ]
     },
@@ -941,6 +987,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/choice-card",
+        "@adire-ui/fieldset",
         "@adire-ui/scales"
       ],
       "files": [
@@ -951,17 +998,118 @@
       ]
     },
     {
+      "name": "figure",
+      "type": "registry:ui",
+      "title": "Figure",
+      "description": "A picture, quotation or code sample with a caption under it, on a native <figure> and <figcaption>.",
+      "files": [
+        {
+          "path": "src/base/figure.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["@adire-ui/cn"]
+    },
+    {
+      "name": "figure-story",
+      "type": "registry:item",
+      "title": "Figure — Storybook story",
+      "description": "Optional: the Figure story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": ["@adire-ui/figure", "@adire-ui/image"],
+      "files": [
+        {
+          "path": "src/base/figure.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "File input",
+      "description": "A field for choosing files on the browser's own file input, with a label, description and error, as tall as an Input at each size. For a drop area that checks and lists the files, use File upload.",
+      "files": [
+        {
+          "path": "src/base/file-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ]
+    },
+    {
+      "name": "file-input-story",
+      "type": "registry:item",
+      "title": "File input — Storybook story",
+      "description": "Optional: the FileInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/file-input",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/file-input.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "color-input",
+      "type": "registry:ui",
+      "title": "Color input",
+      "description": "A field for one color on the browser's own color input, with a label, description and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
+      "files": [
+        {
+          "path": "src/base/color-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ]
+    },
+    {
+      "name": "color-input-story",
+      "type": "registry:item",
+      "title": "Color input — Storybook story",
+      "description": "Optional: the ColorInput story with interaction tests, for projects that run Storybook.",
+      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/color-input",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/color-input.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "date-input",
       "type": "registry:ui",
       "title": "Date input",
-      "description": "A field for one date on the browser's own date input, with a label, hint and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD.",
+      "description": "A field for one date on the browser's own date input, with a label, description and error. The browser shows the date in the reader's format and opens its own picker, and the value is always YYYY-MM-DD. A date outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/date-input.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/input"]
+      "registryDependencies": [
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
+      ]
     },
     {
       "name": "date-input-story",
@@ -985,14 +1133,18 @@
       "name": "time-input",
       "type": "registry:ui",
       "title": "Time input",
-      "description": "A field for one time of day on the browser's own time input, with a label, hint and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm.",
+      "description": "A field for one time of day on the browser's own time input, with a label, description and error. The browser shows the reader's own 12- or 24-hour clock, and the value is always 24-hour HH:mm. A time outside min and max shows an error.",
       "files": [
         {
           "path": "src/base/time-input.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/input"]
+      "registryDependencies": [
+        "@adire-ui/input",
+        "@adire-ui/refs",
+        "@adire-ui/state"
+      ]
     },
     {
       "name": "time-input-story",
@@ -1042,7 +1194,11 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ]
     },
     {
       "name": "collapsible-story",
@@ -1050,7 +1206,7 @@
       "title": "Collapsible — Storybook story",
       "description": "Optional: the Collapsible story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/collapsible"],
+      "registryDependencies": ["@adire-ui/collapsible", "@adire-ui/list"],
       "files": [
         {
           "path": "src/base/collapsible.stories.tsx",
@@ -1064,7 +1220,7 @@
       "title": "Skip link — Storybook story",
       "description": "Optional: the SkipLink story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/skip-link"],
+      "registryDependencies": ["@adire-ui/link", "@adire-ui/skip-link"],
       "files": [
         {
           "path": "src/base/skip-link.stories.tsx",
@@ -1076,14 +1232,14 @@
       "name": "blockquote",
       "type": "registry:ui",
       "title": "Blockquote",
-      "description": "A quotation set apart from the text around it, with a line at its start in a tone you choose and, with attribution, who said it underneath in a <figure>.",
+      "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with attribution, who said it underneath in a <figure>.",
       "files": [
         {
           "path": "src/base/blockquote.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn"]
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "blockquote-story",
@@ -1130,14 +1286,14 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell and caption parts, with sizes, stripes and a scrolling box.",
+      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell and caption parts, in four looks from no lines to one around every cell, with sizes, stripes and a scrolling box.",
       "files": [
         {
           "path": "src/base/table.tsx",
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": ["@adire-ui/cn"]
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "table-story",
@@ -1145,7 +1301,7 @@
       "title": "Table — Storybook story",
       "description": "Optional: the Table story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/table"],
+      "registryDependencies": ["@adire-ui/scales", "@adire-ui/table"],
       "files": [
         {
           "path": "src/base/table.stories.tsx",
@@ -1203,7 +1359,11 @@
       "title": "Copy button — Storybook story",
       "description": "Optional: the CopyButton story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/copy-button"],
+      "registryDependencies": [
+        "@adire-ui/code",
+        "@adire-ui/copy-button",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/copy-button.stories.tsx",
@@ -1230,7 +1390,7 @@
       "title": "Indicator — Storybook story",
       "description": "Optional: the Indicator story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/indicator"],
+      "registryDependencies": ["@adire-ui/icon-button", "@adire-ui/indicator"],
       "files": [
         {
           "path": "src/base/indicator.stories.tsx",
@@ -1242,7 +1402,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button group",
-      "description": "A set of related Buttons or IconButtons, spaced apart or joined into one shape with attached, in a row or a column, named for screen readers as a group.",
+      "description": "A set of related Buttons or IconButtons, joined into one shape or, with spaced, set apart, in a row or a column, named for screen readers as a group.",
       "files": [
         {
           "path": "src/base/button-group.tsx",
@@ -1284,7 +1444,11 @@
       "title": "Scroll area — Storybook story",
       "description": "Optional: the ScrollArea story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/scroll-area"],
+      "registryDependencies": [
+        "@adire-ui/cn",
+        "@adire-ui/list",
+        "@adire-ui/scroll-area"
+      ],
       "files": [
         {
           "path": "src/base/scroll-area.stories.tsx",
@@ -1323,7 +1487,7 @@
       "title": "Button",
       "description": "A native button for an action, or a link styled as one when you pass href. It takes a variant, tone, size and radius from your theme, shows a spinner while loading, and ships getButtonClasses to style another element as a button.",
       "registryDependencies": [
-        "@adire-ui/cn",
+        "@adire-ui/button-classes",
         "@adire-ui/link",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -1354,7 +1518,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title, in four variants. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It needs no client JavaScript unless a panel is disabled, so a server component can render it.",
+      "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title: set apart by lines, inside one border or each on its own. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It needs no client JavaScript unless a panel is disabled, so a server component can render it.",
       "registryDependencies": [
         "@adire-ui/accordion-trigger",
         "@adire-ui/cn",
@@ -1380,7 +1544,8 @@
         "@adire-ui/icon-button",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -1396,6 +1561,7 @@
       "description": "The trail of pages from the top of your app down to the current one. It renders a nav landmark around an ordered list, with the current page as text marked aria-current=\"page\", and a long trail wraps, scrolls or collapses behind a \"…\" button.",
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/icon-button",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],
@@ -1411,7 +1577,11 @@
       "type": "registry:ui",
       "title": "Segmented control",
       "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group and a form submits the choice, read-only too. With defaultValue it needs no client JavaScript. Options can show their icon alone, keeping the label as the accessible name.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/segmented-control.tsx",
@@ -1431,6 +1601,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -1489,6 +1660,7 @@
         "@adire-ui/icon-button",
         "@adire-ui/input-group",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ]
@@ -1525,6 +1697,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/scales",
         "@adire-ui/state"
       ]
@@ -1542,7 +1715,10 @@
       ],
       "registryDependencies": [
         "@adire-ui/cn",
+        "@adire-ui/color-input",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/state",
         "@adire-ui/swatch-picker"
@@ -1570,7 +1746,7 @@
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",
-      "description": "Collects files from a file button or a drop, checks them against accept, maxSize and maxFiles, says why any were turned away, and lists them with a remove button each. It never uploads: the app reads the files, or a form submits them from the native input.",
+      "description": "An area to press or drop files on, with an icon and the kinds, sizes and number of files it takes. It checks the files against those limits, says why any were turned away, and lists the rest with a remove button each. It never uploads: the app reads the files, or a form submits them from the native input.",
       "files": [
         {
           "path": "src/composites/file-upload.tsx",
@@ -1581,6 +1757,8 @@
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/icon-tile",
         "@adire-ui/number",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -1674,6 +1852,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/scales",
@@ -1719,7 +1898,11 @@
       "title": "Carousel — Storybook story",
       "description": "Optional: the Carousel story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/carousel"],
+      "registryDependencies": [
+        "@adire-ui/card",
+        "@adire-ui/carousel",
+        "@adire-ui/link"
+      ],
       "files": [
         {
           "path": "src/composites/carousel.stories.tsx",
@@ -1752,7 +1935,7 @@
       "title": "Splitter — Storybook story",
       "description": "Optional: the Splitter story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/splitter"],
+      "registryDependencies": ["@adire-ui/card", "@adire-ui/splitter"],
       "files": [
         {
           "path": "src/composites/splitter.stories.tsx",
@@ -1848,6 +2031,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/link",
         "@adire-ui/scales"
@@ -1925,11 +2109,31 @@
       ]
     },
     {
+      "name": "status-icons-shared",
+      "type": "registry:ui",
+      "title": "Status icons (shared)",
+      "description": "The success, warning, danger and info icons Alert, AlertDialog, ErrorState and Toast draw. Installed with any of them.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/composites/status-icons-shared.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "support": true
+      }
+    },
+    {
       "name": "tabs-shared",
       "type": "registry:ui",
       "title": "Tabs — shared strip",
-      "description": "The tone, size and orientation types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
-      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
+      "description": "The size, orientation and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
+      "registryDependencies": [
+        "@adire-ui/button-classes",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/tabs-shared.tsx",
@@ -1961,7 +2165,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in five variants including an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
+      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody and CardFooter as separate parts, stacked or across, in three looks: outline, soft or an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -1993,10 +2197,10 @@
       "title": "Banner",
       "description": "Shows news about your whole site in a bar at the top of the page, above the header. Renders a named `aside` with a message, one action and a close button, or one link with `href`, and can close itself with `dismissible`.",
       "registryDependencies": [
-        "@adire-ui/card",
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/focus",
+        "@adire-ui/link",
         "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
@@ -2101,6 +2305,8 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/select"
       ]
@@ -2130,9 +2336,8 @@
       "title": "Password input",
       "description": "A native password input with a toggle button that shows or hides what was typed. The toggle keeps one name and reports its state through aria-pressed, and the input stays type=\"password\" for password managers and autofill. Whether it shows can be controlled. The type refuses a field with no accessible name.",
       "registryDependencies": [
-        "@adire-ui/cn",
-        "@adire-ui/field",
         "@adire-ui/icon-button",
+        "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2201,6 +2406,7 @@
         "@adire-ui/cn",
         "@adire-ui/label",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2217,7 +2423,11 @@
       "title": "Slider — Storybook story",
       "description": "Optional: the Slider story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/scales", "@adire-ui/slider"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/scales",
+        "@adire-ui/slider"
+      ],
       "files": [
         {
           "path": "src/composites/slider.stories.tsx",
@@ -2232,11 +2442,11 @@
       "description": "A native search input with a magnifier at its start, a button that clears the text and a spinner while results load. The clear button and Escape empty it, controlled or not, and focus returns to the input. Enter calls onSubmit with the text. The type refuses a field with no accessible name.",
       "registryDependencies": [
         "@adire-ui/cn",
-        "@adire-ui/field",
         "@adire-ui/icon-button",
+        "@adire-ui/input",
         "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -2303,7 +2513,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters and sort, removable filter chips and an announced result count. Rows can open a page, run an action or carry their own actions, columns can be hidden from a columns menu or resized, selected rows get a bar of actions, and DataTableSkeleton or loading=\"skeleton\" holds the table's shape while its rows load. It's framed with a filled header by default, or plain.",
+      "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters and sort, removable filter chips and an announced result count. Rows can open a page, run an action or carry their own actions, columns can be hidden from a columns menu or resized, selected rows get a bar of actions, and DataTableSkeleton or loading=\"skeleton\" holds the table's shape while its rows load. It's framed with a filled header by default, or draws no lines, lines between rows or lines around every cell.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/button",
@@ -2381,10 +2591,12 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
+        "@adire-ui/dom",
         "@adire-ui/empty-state",
         "@adire-ui/list-controls",
         "@adire-ui/list-filter-menu",
         "@adire-ui/number",
+        "@adire-ui/scales",
         "@adire-ui/search-input",
         "@adire-ui/tag"
       ],
@@ -2459,13 +2671,15 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A form field that picks one value from a list drawn in your theme, with a label, hint, error and loading state, and optionally clearable or read-only. It follows the ARIA select-only combobox pattern, so focus stays on the field while the keys move through the options, and its open state can be controlled. A hidden native select carries name, required, autofill and form reset, so it works in any form, and the list sits in the top layer.",
+      "description": "A form field that picks one value from a list drawn in your theme, with a label, description, error and loading state, and optionally clearable or read-only. It follows the ARIA select-only combobox pattern, so focus stays on the field while the keys move through the options, and its open state can be controlled. A hidden native select carries name, required, autofill and form reset, so it works in any form, and the list sits in the top layer.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -2503,7 +2717,7 @@
       "name": "listbox",
       "type": "registry:ui",
       "title": "Listbox",
-      "description": "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys and typeahead. Groups, a hint and an error are supported, and the chosen values submit with a form through hidden inputs.",
+      "description": "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys and typeahead. Groups, a description and an error are supported, and the chosen values submit with a form through hidden inputs.",
       "files": [
         {
           "path": "src/composites/listbox.tsx",
@@ -2513,6 +2727,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -2553,6 +2768,8 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -2570,6 +2787,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/combobox",
+        "@adire-ui/input",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2583,7 +2801,7 @@
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command menu",
-      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, and each command can show its own keyboard shortcut.",
+      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, each command can show its own keyboard shortcut, and a footer shows the keys to use or your own content.",
       "files": [
         {
           "path": "src/composites/command-menu.tsx",
@@ -2591,6 +2809,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/kbd",
         "@adire-ui/listbox-shared",
@@ -2607,6 +2826,7 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/command-menu",
+        "@adire-ui/link",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2640,7 +2860,7 @@
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
-      "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it that turns amber and then red as it fills, or split into named parts with `sections`. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
+      "description": "Shows how much of a quota is used: a labeled bar with the amounts beside it, which can go from green to amber and then red as it fills, or split into named parts with `sections`. It renders a meter rather than a progress bar, and reads the amounts to screen readers. The thresholds can be set or turned off, and an amount over the limit is shown in words.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/number",
@@ -2663,7 +2883,8 @@
         "@adire-ui/cn",
         "@adire-ui/live-shared",
         "@adire-ui/refs",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -2676,10 +2897,12 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Ties a label, a hint and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid, aria-required and disabled, and points its label at that id. The label sits above the control or beside it, with an optional note. Input, Select and Textarea take these props themselves and don't need it.",
+      "description": "Ties a label, a hint, a description and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid, aria-required and disabled, and points its label at that id. The label sits above the control or beside it, with the hint at the end of its row. Input, Select and Textarea take these props themselves and don't need it.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
+        "@adire-ui/label",
         "@adire-ui/scales"
       ],
       "files": [
@@ -2693,7 +2916,7 @@
       "name": "fieldset",
       "type": "registry:ui",
       "title": "Fieldset",
-      "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared hint and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows, with an optional border. Disabling the group disables every control inside.",
+      "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared description and error, and lays the controls out in a stack, a wrapping row or columns that drop as the space narrows, with an optional border. Disabling the group disables every control inside.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -2760,6 +2983,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2786,6 +3010,7 @@
       },
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/kbd",
@@ -2841,6 +3066,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/context-menu",
+        "@adire-ui/link",
         "@adire-ui/menu",
         "@adire-ui/scales"
       ],
@@ -2863,6 +3089,7 @@
         }
       ],
       "registryDependencies": [
+        "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
@@ -2901,6 +3128,8 @@
       ],
       "registryDependencies": [
         "@adire-ui/anchor",
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/link",
@@ -2931,7 +3160,8 @@
         "@adire-ui/button",
         "@adire-ui/cn",
         "@adire-ui/modal-dialog",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -3037,11 +3267,13 @@
       "description": "Takes the place of content that failed to load, with a warning badge, a retry button that shows `retrying`, and technical details in a closed disclosure with a copy button. Render it as your error boundary's fallback and pass its reset as `onRetry`; it's announced politely by default.",
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
         "@adire-ui/copy-button",
         "@adire-ui/icon-tile",
         "@adire-ui/scales",
-        "@adire-ui/state-shared"
+        "@adire-ui/state-shared",
+        "@adire-ui/status-icons-shared"
       ],
       "files": [
         {
@@ -3054,10 +3286,11 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Four shapes: worded, summary, numbers and edges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
+      "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Three shapes, numbers, worded and summary, each with first and last page controls through showEdges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
       "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/button-classes",
         "@adire-ui/cn",
-        "@adire-ui/link",
         "@adire-ui/number",
         "@adire-ui/scales"
       ],
@@ -3118,7 +3351,11 @@
       "title": "Button — Storybook story",
       "description": "Optional: the Button story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/button", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/input",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/button.stories.tsx",
@@ -3134,6 +3371,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/avatar",
+        "@adire-ui/button",
         "@adire-ui/image",
         "@adire-ui/scales"
       ],
@@ -3224,7 +3462,12 @@
       "title": "Image — Storybook story",
       "description": "Optional: the Image story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/image", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/figure",
+        "@adire-ui/image",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/image.stories.tsx",
@@ -3240,7 +3483,9 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/icon-button",
         "@adire-ui/input",
+        "@adire-ui/label",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3256,7 +3501,11 @@
       "title": "Label — Storybook story",
       "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/label", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/input",
+        "@adire-ui/label",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/base/label.stories.tsx",
@@ -3270,7 +3519,11 @@
       "title": "Overlay — Storybook story",
       "description": "Optional: the Overlay story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/overlay"],
+      "registryDependencies": [
+        "@adire-ui/button",
+        "@adire-ui/card",
+        "@adire-ui/overlay"
+      ],
       "files": [
         {
           "path": "src/base/overlay.stories.tsx",
@@ -3326,7 +3579,7 @@
       "title": "Separator — Storybook story",
       "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/separator"],
+      "registryDependencies": ["@adire-ui/card", "@adire-ui/separator"],
       "files": [
         {
           "path": "src/base/separator.stories.tsx",
@@ -3446,7 +3699,11 @@
       "title": "Accordion — Storybook story",
       "description": "Optional: the Accordion story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": ["@adire-ui/accordion", "@adire-ui/scales"],
+      "registryDependencies": [
+        "@adire-ui/accordion",
+        "@adire-ui/list",
+        "@adire-ui/scales"
+      ],
       "files": [
         {
           "path": "src/composites/accordion.stories.tsx",
@@ -3582,7 +3839,6 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/banner",
-        "@adire-ui/card",
         "@adire-ui/link",
         "@adire-ui/scales"
       ],
@@ -3662,6 +3918,7 @@
         "@adire-ui/badge",
         "@adire-ui/button",
         "@adire-ui/data-table",
+        "@adire-ui/empty-state",
         "@adire-ui/list-controls",
         "@adire-ui/pagination",
         "@adire-ui/scales"
@@ -3700,6 +3957,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/card",
         "@adire-ui/input",
         "@adire-ui/loading-state",
         "@adire-ui/scales",
@@ -3721,6 +3979,8 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/error-state",
+        "@adire-ui/link",
+        "@adire-ui/list",
         "@adire-ui/scales",
         "@adire-ui/state-shared"
       ],
@@ -3770,6 +4030,7 @@
       "description": "Optional: the Select story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
+        "@adire-ui/label",
         "@adire-ui/native-select",
         "@adire-ui/scales",
         "@adire-ui/select"
@@ -3788,8 +4049,8 @@
       "description": "Optional: the PhotoGrid story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/cn",
         "@adire-ui/empty-state",
+        "@adire-ui/icon-button",
         "@adire-ui/lightbox",
         "@adire-ui/photo-grid",
         "@adire-ui/scales"
@@ -3937,6 +4198,7 @@
       "registryDependencies": [
         "@adire-ui/alert-dialog",
         "@adire-ui/button",
+        "@adire-ui/list",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3954,6 +4216,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/image",
         "@adire-ui/input",
         "@adire-ui/modal",
         "@adire-ui/scales"
@@ -3973,6 +4236,7 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/button",
+        "@adire-ui/description-list",
         "@adire-ui/drawer",
         "@adire-ui/input",
         "@adire-ui/scales",

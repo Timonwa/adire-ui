@@ -1,7 +1,8 @@
-import { createElement, type SyntheticEvent } from "react";
+import { createElement, type KeyboardEvent, type SyntheticEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   composeEventHandlers,
+  getArrowKeyIndex,
   getNodeText,
   isFocusable,
   isRightToLeft,
@@ -52,6 +53,91 @@ describe("isRightToLeft", () => {
     const [inside, outside] = host.querySelectorAll("span");
     expect(isRightToLeft(inside!)).toBe(true);
     expect(isRightToLeft(outside!)).toBe(false);
+  });
+});
+
+describe("getArrowKeyIndex", () => {
+  const press = (key: string, dir = "ltr") =>
+    ({
+      key,
+      currentTarget: mount(
+        `<div dir="${dir}"><button></button></div>`,
+      ).querySelector("button"),
+    }) as unknown as KeyboardEvent<HTMLElement>;
+
+  it("steps along the row and comes round at either end", () => {
+    expect(getArrowKeyIndex(press("ArrowRight"), { from: 0, count: 3 })).toBe(
+      1,
+    );
+    expect(getArrowKeyIndex(press("ArrowRight"), { from: 2, count: 3 })).toBe(
+      0,
+    );
+    expect(getArrowKeyIndex(press("ArrowLeft"), { from: 0, count: 3 })).toBe(2);
+  });
+
+  it("swaps left and right in a right-to-left page", () => {
+    const options = { from: 1, count: 3 };
+    expect(getArrowKeyIndex(press("ArrowRight", "rtl"), options)).toBe(0);
+    expect(getArrowKeyIndex(press("ArrowLeft", "rtl"), options)).toBe(2);
+  });
+
+  it("goes to the first and last items that can be used", () => {
+    const options = {
+      from: 1,
+      count: 4,
+      isDisabled: (index: number) => index === 0 || index === 3,
+    };
+    expect(getArrowKeyIndex(press("Home"), options)).toBe(1);
+    expect(getArrowKeyIndex(press("End"), options)).toBe(2);
+    expect(getArrowKeyIndex(press("ArrowRight"), { ...options, from: 2 })).toBe(
+      1,
+    );
+  });
+
+  it("leaves the keys across its direction, and every other key, alone", () => {
+    const options = { from: 1, count: 3 };
+    expect(getArrowKeyIndex(press("ArrowDown"), options)).toBeNull();
+    expect(getArrowKeyIndex(press("Enter"), options)).toBeNull();
+    expect(
+      getArrowKeyIndex(press("ArrowRight"), {
+        ...options,
+        orientation: "vertical",
+      }),
+    ).toBeNull();
+  });
+
+  it("stays put at the end when it doesn't come round", () => {
+    expect(
+      getArrowKeyIndex(press("ArrowDown"), {
+        from: 2,
+        count: 3,
+        orientation: "vertical",
+        loop: false,
+      }),
+    ).toBe(2);
+  });
+
+  it("moves by a row in a grid, passing over disabled items and stopping at the last row", () => {
+    const grid = {
+      count: 9,
+      columns: 3,
+      orientation: "both",
+      isDisabled: (index: number) => index === 4,
+    } as const;
+    expect(getArrowKeyIndex(press("ArrowDown"), { ...grid, from: 0 })).toBe(3);
+    expect(getArrowKeyIndex(press("ArrowDown"), { ...grid, from: 1 })).toBe(7);
+    expect(getArrowKeyIndex(press("ArrowDown"), { ...grid, from: 7 })).toBe(7);
+    expect(getArrowKeyIndex(press("ArrowRight"), { ...grid, from: 3 })).toBe(5);
+  });
+
+  it("stays put when every item is disabled", () => {
+    expect(
+      getArrowKeyIndex(press("ArrowRight"), {
+        from: 1,
+        count: 3,
+        isDisabled: () => true,
+      }),
+    ).toBe(1);
   });
 });
 

@@ -60,19 +60,25 @@
           "name": "formatOptions",
           "type": "Intl.NumberFormatOptions",
           "required": false,
-          "description": "How to show the number, through Intl.NumberFormat"
+          "description": "How to show the number, such as a currency, a percentage or a unit, through Intl.NumberFormat"
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "size",
@@ -89,6 +95,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "The field's and the buttons' size"
+        },
+        {
+          "name": "variant",
+          "type": "NumberInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "hideStepButtons",
@@ -132,6 +149,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -139,13 +162,25 @@
       ]
     }
   ],
-  "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A number between 1 and 40, with buttons that step it down and up.",
+      "description": "A number, with buttons that step it down and up.",
       "code": "<NumberInput label=\"Yards of cloth\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <NumberInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NumberInput key={size} label={size} size={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithARange",
@@ -154,10 +189,10 @@
       "code": "<NumberInput label=\"Yards of cloth\" defaultValue={4} min={1} max={40} />"
     },
     {
-      "name": "Currency",
+      "name": "FormatOptions",
       "kind": "example",
-      "description": "A price in naira, shown with its currency sign and grouped digits.",
-      "code": "<NumberInput\n  label=\"Price per yard\"\n  defaultValue={12500}\n  min={0}\n  step={500}\n  formatOptions={{ style: \"currency\", currency: \"NGN\" }}\n/>"
+      "description": "`formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit or a set number of decimals.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"20rem\" }}>\n  <NumberInput\n    label=\"Currency\"\n    defaultValue={12500}\n    step={500}\n    formatOptions={{\n      style: \"currency\",\n      currency: \"NGN\",\n      currencyDisplay: \"narrowSymbol\",\n    }}\n  />\n  <NumberInput\n    label=\"Percent\"\n    defaultValue={0.15}\n    step={0.05}\n    formatOptions={{ style: \"percent\" }}\n  />\n  <NumberInput\n    label=\"Unit\"\n    defaultValue={12}\n    formatOptions={{ style: \"unit\", unit: \"meter\" }}\n  />\n  <NumberInput\n    label=\"Two decimals\"\n    defaultValue={2.5}\n    step={0.25}\n    formatOptions={{ minimumFractionDigits: 2 }}\n  />\n</div>"
     },
     {
       "name": "InAnotherLocale",
@@ -166,10 +201,10 @@
       "code": "<NumberInput\n  label=\"Länge in Metern\"\n  locale=\"de-DE\"\n  defaultValue={1500.5}\n  step={0.5}\n/>"
     },
     {
-      "name": "WithAnError",
+      "name": "CustomPageStep",
       "kind": "example",
-      "description": "A hint and an error under the field.",
-      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  description=\"Up to 40 yards per order.\"\n  error=\"Order at least one yard.\"\n/>"
+      "description": "`largeStep` sets how much Page Up and Page Down change the number, here 25 in place of 10.",
+      "code": "<NumberInput label=\"Yards of cloth\" defaultValue={50} largeStep={25} />"
     },
     {
       "name": "WithoutStepButtons",
@@ -178,10 +213,16 @@
       "code": "<NumberInput label=\"Yards of cloth\" hideStepButtons />"
     },
     {
-      "name": "Sizes",
+      "name": "WithHint",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NumberInput key={size} label={`Yards of cloth, ${size}`} size={size} />\n  ))}\n</div>"
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<NumberInput label=\"Yards of cloth\" hint=\"Optional\" />"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A description and an error under the field.",
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  description=\"Up to 40 yards per order.\"\n  error=\"Order at least one yard.\"\n/>"
     },
     {
       "name": "Disabled",
@@ -190,29 +231,45 @@
       "code": "<NumberInput label=\"Yards of cloth\" disabled />"
     },
     {
-      "name": "KeysStepTheNumber",
-      "kind": "behavior",
-      "description": "The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the field, here with a large number in the middle.",
+      "code": "<NumberInput\n  label=\"Yards of cloth\"\n  defaultValue={4}\n  className=\"bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-center text-xl font-bold\"\n/>"
     },
     {
-      "name": "ButtonsStepAndStopAtTheBounds",
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
+      "name": "ActionsStepAndStopAtTheBounds",
       "kind": "behavior",
       "description": "The buttons step the number, keep focus in the field, and the one at a bound turns off."
     },
     {
-      "name": "TypingCommitsOnBlur",
+      "name": "ActionsTypingCountsOnLeaving",
       "kind": "behavior",
       "description": "Typing reports nothing until blur, then keeps the number inside the bounds."
     },
     {
-      "name": "ReadsTheLocale",
+      "name": "ActionsTypingFollowsTheLocale",
       "kind": "behavior",
       "description": "In German the dot groups thousands, so `1.500` reads as fifteen hundred, where elsewhere it would be one and a half."
     },
     {
-      "name": "SubmitsThePlainNumber",
+      "name": "KeyboardStepsTheNumber",
+      "kind": "behavior",
+      "description": "The arrows step by one, Page keys by ten, Home and End jump to the bounds, and none pass them."
+    },
+    {
+      "name": "FormsSendThePlainNumber",
       "kind": "behavior",
       "description": "The form gets the plain number under `name`, even when it submits before the typing is committed."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

@@ -191,26 +191,14 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Opens on the photo at `index`, which lets a grid open straight onto the photo that was clicked rather than always onto the first.",
+      "description": "A button that opens the photos at full size, starting with the first.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>View the photos</Button>\n      <Lightbox photos={PHOTOS} open={open} onOpenChange={setOpen} />\n    </>\n  );\n}"
     },
     {
       "name": "WithThumbnails",
       "kind": "example",
-      "description": "A strip of thumbnails, for a set worth browsing rather than stepping through.",
+      "description": "A strip of small photos, for a set to browse.",
       "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        thumbnails\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
-    },
-    {
-      "name": "WithoutZoom",
-      "kind": "example",
-      "description": "Zoom off, for photos that carry no detail worth magnifying.",
-      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        zoom={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
-    },
-    {
-      "name": "WithoutCounter",
-      "kind": "example",
-      "description": "Without the counter, for a set small enough that position is obvious.",
-      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        counter={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
       "name": "WithCaptions",
@@ -225,15 +213,53 @@
       "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        fullscreen\n        download\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "CustomWording",
+      "name": "WithoutZoom",
       "kind": "example",
-      "description": "Every word the viewer says can be replaced, for a UI that isn't in English.",
+      "description": "`zoom={false}`, for photos with no detail worth a closer look.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        zoom={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithoutCounter",
+      "kind": "example",
+      "description": "`counter={false}`, for a small set.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        counter={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithYourOwnWords",
+      "kind": "example",
+      "description": "`labels` replaces every word the viewer says, here in French.",
       "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        labels={{\n          previous: \"Précédente\",\n          next: \"Suivante\",\n          close: \"Fermer\",\n          lightbox: \"Visionneuse\",\n        }}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "OpensOnThePhotoThatWasClicked",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        className=\"bg-linear-to-br from-violet-950 to-fuchsia-900\"\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "NamesTheButtonsInYourOwnWords",
+      "kind": "behavior",
+      "description": "`labels` renames the viewer's previous, next and close buttons, with no English name left on Next."
+    },
+    {
+      "name": "ActionsOpenOnThePressedPhoto",
       "kind": "behavior",
       "description": "Opening reports the index it opened on, so the caller stays the source of truth."
+    },
+    {
+      "name": "ActionsDownloadFetchesNothing",
+      "kind": "behavior",
+      "description": "Download saves through a plain link, so the component itself fetches nothing."
+    },
+    {
+      "name": "ActionsRefReachesTheViewer",
+      "kind": "behavior",
+      "description": "`ref` reaches the viewer's root while it's open, with `className` on it, and clears on close."
+    },
+    {
+      "name": "ActionsOpenShowsTheViewer",
+      "kind": "behavior",
+      "description": "Pressing the button opens the viewer."
     },
     {
       "name": "KeyboardMovesThroughTheSet",
@@ -241,14 +267,9 @@
       "description": "Arrow keys move through the set, in reading order."
     },
     {
-      "name": "DownloadFetchesNothing",
+      "name": "LayoutDownloadJoinsTheToolbar",
       "kind": "behavior",
-      "description": "Download saves through a plain link, so the component itself fetches nothing."
-    },
-    {
-      "name": "RefReachesTheRoot",
-      "kind": "behavior",
-      "description": "`ref` reaches the viewer's root while it's open, with `className` on it, and clears on close."
+      "description": "With `download`, the open viewer has a Download button."
     },
     {
       "name": "RightToLeft",

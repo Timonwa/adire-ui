@@ -43,15 +43,18 @@
           "name": "radius",
           "type": "MenubarRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
+            "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The menus' corners"
+          "description": "The bar's and menus' corners"
         }
       ],
       "passesThrough": [
@@ -59,7 +62,7 @@
       ]
     }
   ],
-  "setup": "import { Menubar, type MenubarMenu } from \"@/ui/composites/menubar\";\n\nconst MENUS: MenubarMenu[] = [\n  {\n    id: \"file\",\n    label: \"File\",\n    items: [\n      { id: \"new\", label: \"New pattern\", shortcut: \"⌘N\" },\n      { id: \"open\", label: \"Open\" },\n      {\n        id: \"export\",\n        label: \"Export\",\n        items: [\n          { id: \"png\", label: \"As an image\" },\n          { id: \"pdf\", label: \"As a print sheet\" },\n        ],\n      },\n    ],\n  },\n  {\n    id: \"edit\",\n    label: \"Edit\",\n    items: [\n      { id: \"undo\", label: \"Undo\", shortcut: \"⌘Z\" },\n      { id: \"redo\", label: \"Redo\" },\n    ],\n  },\n  {\n    id: \"dye\",\n    label: \"Dye\",\n    disabled: true,\n    items: [{ id: \"indigo\", label: \"Indigo\" }],\n  },\n  {\n    id: \"view\",\n    label: \"View\",\n    items: [\n      { id: \"grid\", label: \"Show the grid\", type: \"checkbox\", checked: true },\n      { id: \"zoom\", label: \"Zoom to fit\" },\n    ],\n  },\n];",
+  "setup": "import { MENU_RADII } from \"@/ui/composites/menu\";\nimport { Menubar, type MenubarMenu } from \"@/ui/composites/menubar\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst MENUS: MenubarMenu[] = [\n  {\n    id: \"file\",\n    label: \"File\",\n    items: [\n      { id: \"new\", label: \"New pattern\", shortcut: \"⌘N\" },\n      { id: \"open\", label: \"Open\" },\n      {\n        id: \"export\",\n        label: \"Export\",\n        items: [\n          { id: \"png\", label: \"As an image\" },\n          { id: \"pdf\", label: \"As a print sheet\" },\n        ],\n      },\n    ],\n  },\n  {\n    id: \"edit\",\n    label: \"Edit\",\n    items: [\n      { id: \"undo\", label: \"Undo\", shortcut: \"⌘Z\" },\n      { id: \"redo\", label: \"Redo\" },\n    ],\n  },\n  {\n    id: \"dye\",\n    label: \"Dye\",\n    disabled: true,\n    items: [{ id: \"indigo\", label: \"Indigo\" }],\n  },\n  {\n    id: \"view\",\n    label: \"View\",\n    items: [\n      { id: \"grid\", label: \"Show the grid\", type: \"checkbox\", checked: true },\n      { id: \"zoom\", label: \"Zoom to fit\" },\n    ],\n  },\n];",
   "stories": [
     {
       "name": "Default",
@@ -68,24 +71,57 @@
       "code": "<Menubar menus={MENUS} label=\"Pattern editor\" />"
     },
     {
-      "name": "ArrowsMoveAlongTheBar",
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the bar and its menus together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Menubar menus={MENUS} size={size} label={`Pattern editor, ${size}`} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of the bar and its menus, from square to round. Open one to see its menu.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {MENU_RADII.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <Menubar\n        menus={MENUS}\n        radius={radius}\n        label={`Pattern editor, ${radius}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the bar, here with a gradient.",
+      "code": "<Menubar\n  menus={MENUS}\n  label=\"Pattern editor\"\n  className=\"border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsHoverMovesTheOpenMenu",
+      "kind": "behavior",
+      "description": "With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens."
+    },
+    {
+      "name": "ActionsPressingAgainCloses",
+      "kind": "behavior",
+      "description": "A second press closes a menu, and a disabled one never opens."
+    },
+    {
+      "name": "KeyboardMovesAlongTheBar",
       "kind": "behavior",
       "description": "One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap."
     },
     {
-      "name": "OpenMenusMoveWithTheArrows",
+      "name": "KeyboardJumpsToEnds",
+      "kind": "behavior",
+      "description": "Home and End go to the first and last menu the reader can open, and Enter opens it."
+    },
+    {
+      "name": "KeyboardMovesTheOpenMenu",
       "kind": "behavior",
       "description": "Down opens a menu onto its first item; with one open, the arrow moves to the next menu, open."
     },
     {
-      "name": "ChoosingReturnsToTheBar",
+      "name": "FocusReturnsToTheBarAfterAChoice",
       "kind": "behavior",
       "description": "Choosing an item runs it, closes the menu and returns focus to the bar."
     },
     {
-      "name": "HoverMovesTheOpenMenu",
+      "name": "StatesBarFollowsTheRadius",
       "kind": "behavior",
-      "description": "With a menu open, the pointer moves the open menu along the bar; a disabled menu never opens."
+      "description": "The bar and the menus' names in it follow `radius`, as the open menu does."
     },
     {
       "name": "RightToLeft",

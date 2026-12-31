@@ -21,13 +21,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the control, read with it through `aria-describedby`"
+          "description": "A description under the control, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; sets `aria-invalid` on the control"
+          "description": "An error message under the description; sets `aria-invalid` on the control"
         },
         {
           "name": "required",
@@ -44,10 +44,10 @@
           "description": "Turns the control off and dims the label"
         },
         {
-          "name": "optionalLabel",
+          "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A note beside the label of a field that isn't required"
+          "description": "A short note at the end of the label's row, such as Optional"
         },
         {
           "name": "orientation",
@@ -93,14 +93,38 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Wraps a control that has no label of its own and wires the two together.",
+      "description": "A label for a control that has none of its own.",
       "code": "<Field label=\"Rows per page\">\n  <RowsSelect />\n</Field>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the label and the lines under the control. Give the control its own `size` too.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n  {SIZES.map((size) => (\n    <Field key={size} size={size} label={size}>\n      <RowsSelect size={size} />\n    </Field>\n  ))}\n</div>"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "example",
+      "description": "The label beside the control, for a settings page laid out in two columns.",
+      "code": "<Field\n  label=\"Rows per page\"\n  orientation=\"horizontal\"\n  description=\"Applies to every list of patterns.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance under the control, wired as a description so it never joins the name.",
-      "code": "<Field label=\"Rows per page\" description=\"Applies to every list of palettes.\">\n  <RowsSelect />\n</Field>"
+      "description": "A description under the control, read after the label.",
+      "code": "<Field label=\"Rows per page\" description=\"Applies to every list of patterns.\">\n  <RowsSelect />\n</Field>"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A hint at the end of the label's row, read after the control's name and not as part of it.",
+      "code": "<Field label=\"Rows per page\" hint=\"Optional\">\n  <RowsSelect />\n</Field>"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "An asterisk on the label, and `aria-required` on the control. Set `required` on the control too, for the browser's own check.",
+      "code": "<Field\n  label=\"Rows per page\"\n  required\n  description=\"We need this to size your pages.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "WithError",
@@ -109,34 +133,10 @@
       "code": "<Field label=\"Rows per page\" error=\"Choose a page size.\">\n  <RowsSelect />\n</Field>"
     },
     {
-      "name": "Required",
-      "kind": "example",
-      "description": "Marks the label with an asterisk and sets `aria-required` on the control. Set `required` on the control too for the browser's own validation.",
-      "code": "<Field\n  label=\"Rows per page\"\n  required\n  description=\"We need this to size your pages.\"\n>\n  <RowsSelect />\n</Field>"
-    },
-    {
-      "name": "RespectsExistingWiring",
-      "kind": "example",
-      "description": "A control that already has an id or describedby of its own keeps them: its id stays, and its describedby is read first, then the field's description.",
-      "code": "<div>\n  <p id=\"rows-note\" className=\"mb-2 text-muted text-sm\">\n    Counted in bolts of cloth.\n  </p>\n  <Field label=\"Rows per page\" description=\"Applies everywhere.\">\n    <RowsSelect id=\"my-own-id\" aria-describedby=\"rows-note\" />\n  </Field>\n</div>"
-    },
-    {
       "name": "WithDescriptionAndError",
       "kind": "example",
-      "description": "Both lines show when both are given: the hint states the rule, and that rule is what a reader needs most while fixing the error it broke. `aria-describedby` points at the two of them, in reading order.",
-      "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of palettes.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
-    },
-    {
-      "name": "Optional",
-      "kind": "example",
-      "description": "Marks a field that isn't required, beside the label and outside its name.",
-      "code": "<Field label=\"Rows per page\" optionalLabel=\"Optional\">\n  <RowsSelect />\n</Field>"
-    },
-    {
-      "name": "Horizontal",
-      "kind": "example",
-      "description": "The label beside the control, for a settings page laid out in two columns.",
-      "code": "<Field\n  label=\"Rows per page\"\n  orientation=\"horizontal\"\n  description=\"Applies to every list of palettes.\"\n>\n  <RowsSelect />\n</Field>"
+      "description": "Both lines at once: the error says what went wrong, and the description still says the rule.",
+      "code": "<Field\n  label=\"Rows per page\"\n  description=\"Applies to every list of patterns.\"\n  error=\"Choose a page size.\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
       "name": "Disabled",
@@ -145,25 +145,50 @@
       "code": "<Field label=\"Rows per page\" disabled>\n  <RowsSelect />\n</Field>"
     },
     {
-      "name": "Sizes",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "The field's own label and helper text. Pass size to the control as well, because Field does not size what it wraps.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"22rem\" }}>\n  {SIZES.map((size) => (\n    <Field key={size} size={size} label={`Size ${size}`}>\n      <RowsSelect size={size} />\n    </Field>\n  ))}\n</div>"
+      "description": "`className` on the component reaches the label inside it, here for gradient text.",
+      "code": "<Field\n  label=\"Rows per page\"\n  className=\"**:data-[slot=label]:w-fit **:data-[slot=label]:bg-linear-to-r **:data-[slot=label]:from-violet-700 **:data-[slot=label]:to-fuchsia-700 **:data-[slot=label]:text-gradient dark:**:data-[slot=label]:from-violet-300 dark:**:data-[slot=label]:to-fuchsia-300\"\n>\n  <RowsSelect />\n</Field>"
     },
     {
-      "name": "LabelIsTiedToTheControl",
+      "name": "NamesTheControl",
       "kind": "behavior",
       "description": "The label points at the control's real id, so clicking the words focuses the control. A wrapper around the control can't do that."
     },
     {
-      "name": "ValidatedWithAPlainForm",
+      "name": "NamesKeepTheControlsOwnDescription",
+      "kind": "behavior",
+      "description": "A control with an id and a description of its own keeps both, and the field's is read after."
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The hint describes the control and stays out of its name."
+    },
+    {
+      "name": "NamesReadTheDescriptionAndTheError",
+      "kind": "behavior",
+      "description": "The description and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt."
+    },
+    {
+      "name": "StatesErrorWithoutAMessage",
+      "kind": "behavior",
+      "description": "`error={true}` marks the control invalid with no empty message to point at."
+    },
+    {
+      "name": "StatesDisabledReachesTheControl",
+      "kind": "behavior",
+      "description": "`disabled` on the field turns off the control inside and marks the field, so its label can dim."
+    },
+    {
+      "name": "FormsShowEachErrorAndFocusTheFirst",
       "kind": "behavior",
       "description": "Submitting shows each error and focuses the first invalid field; fixing a field clears its error. Any form library builds on the same props: name, value, a change callback, ref and error."
     },
     {
-      "name": "ErrorWithoutAMessage",
+      "name": "LayoutLabelBesideTheControl",
       "kind": "behavior",
-      "description": "`error={true}` marks the control invalid with no empty message to point at."
+      "description": "A horizontal field puts the control past the end of its label, not under it."
     },
     {
       "name": "RightToLeft",

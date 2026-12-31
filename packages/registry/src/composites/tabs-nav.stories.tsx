@@ -7,29 +7,54 @@ import {
   TabsNav,
   type TabsNavItem,
 } from "@/ui/composites/tabs-nav";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const ITEMS: TabsNavItem[] = [
-  { value: "overview", label: "Overview", href: "/palettes/indigo-wax" },
+  { value: "overview", label: "Overview", href: "/patterns/indigo-wax" },
   {
-    value: "swatches",
-    label: "Swatches",
-    href: "/palettes/indigo-wax/swatches",
+    value: "colors",
+    label: "Colors",
+    href: "/patterns/indigo-wax/colors",
   },
   {
-    value: "reviewers",
-    label: "Reviewers",
-    href: "/palettes/indigo-wax/reviewers",
+    value: "dyers",
+    label: "Dyers",
+    href: "/patterns/indigo-wax/dyers",
   },
   {
     value: "settings",
     label: "Settings",
-    href: "/palettes/indigo-wax/settings",
+    href: "/patterns/indigo-wax/settings",
   },
 ];
 
+/* One icon per item: four squares, a drop, a person and two sliders. */
+const ICON_PATHS: Record<string, string> = {
+  overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  colors: "M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z",
+  dyers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4",
+};
+
+const ICON_ITEMS: TabsNavItem[] = ITEMS.map((item) => ({
+  ...item,
+  icon: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICON_PATHS[item.value]} />
+    </svg>
+  ),
+}));
+
 const BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>
-  item.value === "reviewers"
+  item.value === "dyers"
     ? {
         ...item,
         badge: (
@@ -46,8 +71,8 @@ const meta = {
   component: TabsNav,
   args: {
     items: ITEMS,
-    label: "Palette sections",
-    current: "swatches",
+    label: "Pattern sections",
+    current: "colors",
   },
   argTypes: {
     variant: {
@@ -73,11 +98,6 @@ const meta = {
       control: false,
       description: "Replaces the router link for every link in the row",
     },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description: "The color of the underline on the current page's link",
-    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -99,96 +119,81 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Links in a nav landmark, not the ARIA tabs pattern: selecting one changes the
- * route, so there is no panel for role="tab" to promise.
- */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Palette sections" });
-    await expect(within(nav).getAllByRole("link")).toHaveLength(4);
-    await expect(canvas.queryByRole("tablist")).toBeNull();
-    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-    await expect(
-      canvas.getByRole("link", { name: "Swatches" }),
-    ).toHaveAttribute("aria-current", "page");
-  },
+/** Links to a set of pages, drawn as tabs. For panels on one page, use Tabs. */
+export const Default: Story = {};
+
+/** Each look: a line under the current page, or the current page raised in a tinted tray. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {TABS_VARIANTS.map((variant) => (
+        <div key={variant} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{variant}</p>
+          <TabsNav
+            {...args}
+            variant={variant}
+            label={`Pattern sections, ${variant}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/**
- * A disabled entry is read as a disabled link, so a screen reader still learns it
- * exists, but it has no address, takes no tab stop and does nothing when pressed.
- */
-export const WithDisabledItem: Story = {
+/** Each size sets the links' padding and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <TabsNav {...args} size={size} label={`Pattern sections, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Links in a column, for a settings sidebar. */
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
+};
+
+/** `fullWidth` shares the row evenly between the links. */
+export const FullWidth: Story = {
+  args: { fullWidth: true },
+};
+
+/** An icon before each link's label, sized with the link. */
+export const WithIcons: Story = {
+  args: { items: ICON_ITEMS },
+};
+
+/** A count or a status after a link's label. */
+export const WithBadges: Story = {
+  args: { items: BADGED_ITEMS },
+};
+
+/** A page that can't be opened now stays in the row, with no address to follow. */
+export const WithADisabledLink: Story = {
   args: {
     items: ITEMS.slice(0, 4).map((item, index) =>
       index === 3 ? { ...item, disabled: true } : item,
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("link")).toHaveLength(4);
-    const disabled = canvas.getByRole("link", { name: "Settings" });
-    await expect(disabled).toHaveAttribute("aria-disabled", "true");
-    await expect(disabled).not.toHaveAttribute("href");
-    await expect(disabled).not.toHaveAttribute("tabindex");
-    await expect(
-      canvas.getByRole("link", { name: "Reviewers" }),
-    ).not.toHaveAttribute("aria-disabled");
+};
 
-    /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted color proves nothing. */
-    await expect(disabled?.className).not.toMatch(
-      /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
-    );
+/** `className` styles the nav and the links inside it, here as pills in a tinted tray. */
+export const CustomClasses: Story = {
+  args: {
+    variant: "pills",
+    className:
+      "*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white",
   },
 };
 
-/** A column of links, for a settings sidebar. */
-export const Vertical: Story = {
-  args: { orientation: "vertical" },
-};
-
-/** The links share the container's width evenly. */
-export const FullWidth: Story = {
-  args: { fullWidth: true },
-};
-
-/** The color family of the current link and its indicator. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {TONES.map((tone) => (
-        <TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />
-      ))}
-    </div>
-  ),
-};
-
-/** Link padding and text together. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {SIZES.map((size) => (
-        <TabsNav {...args} key={size} size={size} label={`${size} nav`} />
-      ))}
-    </div>
-  ),
-};
-
-/** A count or status after a link's label, read as part of the link's name. */
-export const WithBadges: Story = {
-  args: { items: BADGED_ITEMS },
-};
-
-/** The `pills` look: the current page raised in a tinted tray. */
-export const Pills: Story = {
-  args: { variant: "pills" },
-};
-
 /** Only the open route is marked; every other tab is an ordinary link. */
-export const CurrentIsMarkedOnce: Story = {
+export const NamesOnlyTheCurrentPage: Story = {
   tags: ["behavior", "!autodocs"],
   args: { current: "settings" },
   play: async ({ canvasElement }) => {
@@ -198,6 +203,35 @@ export const CurrentIsMarkedOnce: Story = {
       .filter((link) => link.getAttribute("aria-current") === "page");
     await expect(marked).toHaveLength(1);
     await expect(marked[0]).toHaveAccessibleName("Settings");
+  },
+};
+
+/** The badge joins the link's name with a space, so a screen reader says "Dyers 2". */
+export const NamesReadTheBadge: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { items: BADGED_ITEMS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Dyers 2" })).toHaveAttribute(
+      "href",
+      "/patterns/indigo-wax/dyers",
+    );
+  },
+};
+
+/** The links sit in a named navigation landmark, with the current page marked. None is announced as a tab. */
+export const NamesLinksAndNotTabs: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Pattern sections" });
+    await expect(within(nav).getAllByRole("link")).toHaveLength(4);
+    await expect(canvas.queryByRole("tablist")).toBeNull();
+    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
+    await expect(canvas.getByRole("link", { name: "Colors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   },
 };
 
@@ -218,15 +252,26 @@ export const KeyboardWalksTheLinks: Story = {
   },
 };
 
-/** The badge joins the link's name with a space, so a screen reader says "Reviewers 2". */
-export const BadgeIsReadWithTheName: Story = {
+/** The link is announced as disabled, with no address and no hover fill. The others stay as they were. */
+export const StatesDisabledLinkHasNoAddress: Story = {
+  ...WithADisabledLink,
   tags: ["behavior", "!autodocs"],
-  args: { items: BADGED_ITEMS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    const disabled = canvas.getByRole("link", { name: "Settings" });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled).not.toHaveAttribute("href");
+    await expect(disabled).not.toHaveAttribute("tabindex");
     await expect(
-      canvas.getByRole("link", { name: "Reviewers 2" }),
-    ).toHaveAttribute("href", "/palettes/indigo-wax/reviewers");
+      canvas.getByRole("link", { name: "Dyers" }),
+    ).not.toHaveAttribute("aria-disabled");
+
+    /* No hover fill, which would make it look clickable. Checked on the classes:
+		   a synthetic hover never matches :hover, so the painted color proves nothing. */
+    await expect(disabled?.className).not.toMatch(
+      /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
+    );
   },
 };
 

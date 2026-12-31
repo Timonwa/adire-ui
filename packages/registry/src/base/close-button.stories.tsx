@@ -34,27 +34,57 @@ export const Default: Story = {};
 
 /** Each size, matching IconButton's steps. */
 export const Sizes: Story = {
+  args: { variant: "outline" },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
       {SIZES.map((size) => (
-        <CloseButton
-          {...args}
+        <div
           key={size}
-          size={size}
-          label={`Close, ${size}`}
-        />
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <CloseButton {...args} size={size} label={`Close, ${size}`} />
+        </div>
       ))}
     </div>
   ),
 };
 
 /** A label that says what closes, for a page with more than one panel open. */
-export const SpecificLabel: Story = {
+export const WithYourOwnLabel: Story = {
   args: { label: "Close the price list" },
 };
 
+/** Your own icon in place of the ✕, here an arrow for a panel that slides away to the side. */
+export const WithYourOwnIcon: Story = {
+  args: {
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="rtl:-scale-x-100"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    ),
+  },
+};
+
+/** `className` styles the button, here with a gradient circle. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
+  },
+};
+
 /** Tab reaches it, it's named "Close", and Enter presses it. */
-export const KeyboardCloses: Story = {
+export const KeyboardPresses: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Close" });
@@ -67,7 +97,7 @@ export const KeyboardCloses: Story = {
 };
 
 /** It never submits a form it sits in, since its type is "button". */
-export const DoesNotSubmit: Story = {
+export const FormsAreNotSent: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <form

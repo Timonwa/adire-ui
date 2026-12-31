@@ -5,7 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/theme-mode-toggle.stories";
 import { cleanup, render } from "./render";
 
-const { Default, ButtonShape, ButtonShapeWithLabel } = composeStories(stories);
+const { Default, ActionsButtonMovesToTheNextMode, ButtonWithTheModesName } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -41,14 +42,13 @@ it("reads the segmented shape as a named group of three radios", async () => {
 });
 
 it("names the button by the mode in force and the next, with an empty status after it", async () => {
-  await expect(readStory(<ButtonShape />)).resolves.toEqual([
-    "button, Theme: Light. Switch to Dark",
-    "status",
-  ]);
+  await expect(readStory(<ActionsButtonMovesToTheNextMode />)).resolves.toEqual(
+    ["button, Theme: Light. Switch to Dark", "status"],
+  );
 });
 
 it("keeps the same name when the mode's word shows beside the icon", async () => {
-  await expect(readStory(<ButtonShapeWithLabel />)).resolves.toContain(
+  await expect(readStory(<ButtonWithTheModesName />)).resolves.toContain(
     "button, Theme: Dark. Switch to System",
   );
 });

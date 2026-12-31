@@ -84,11 +84,7 @@
           "values": [
             "primary",
             "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "neutral"
           ],
           "required": false,
           "default": "\"primary\"",
@@ -164,8 +160,8 @@
           "name": "variant",
           "type": "FieldsetVariant",
           "values": [
-            "outline",
-            "plain"
+            "plain",
+            "outline"
           ],
           "required": false,
           "default": "\"plain\"",
@@ -187,18 +183,24 @@
           "name": "layout",
           "type": "FieldsetLayout",
           "values": [
+            "columns",
             "stack",
-            "row",
-            "columns"
+            "row"
           ],
           "required": false,
-          "description": "How the controls are arranged: `stack` runs down, `row` wraps along a line, and\n`columns` fills a grid that drops columns as the space narrows, for short fields\nsuch as address lines."
+          "description": "How the controls are arranged: `stack` puts one under another, `row` puts them side\nby side and wraps when there's no space, and `columns` lines them up in equal columns."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "How many columns the `columns` layout has. It has fewer where a column would be\nnarrower than `minColumnWidth`, such as on a phone. Unset, it has as many as fit."
         },
         {
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
-          "description": "The narrowest a column gets in the `columns` layout before the grid drops a column, as a CSS length."
+          "description": "The narrowest a column gets in the `columns` layout, as a CSS length."
         },
         {
           "name": "hideLegend",
@@ -212,114 +214,173 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  RangeSlider,\n  type RangeSliderProps,\n  type RangeSliderValue,\n} from \"@/ui/composites/range-slider\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction ControlledRange(\n  props: Partial<RangeSliderProps> & { initial?: RangeSliderValue },\n) {\n  const { initial = [20, 60], onValueChange, ...rest } = props;\n  const [range, setRange] = useState<RangeSliderValue>(initial);\n  return (\n    <div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n      <RangeSlider\n        label=\"Swatches\"\n        min={0}\n        max={100}\n        {...rest}\n        value={range}\n        onValueChange={(next) => {\n          setRange(next);\n          onValueChange?.(next);\n        }}\n      />\n    </div>\n  );\n}\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
+  "setup": "import {\n  parseRangeFieldValue,\n  RangeSlider,\n} from \"@/ui/composites/range-slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Drag a thumb or type a bound; the two stay in step, and the group reads as one field.",
-      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider label=\"Swatches\" min={0} max={100} />\n</div>"
-    },
-    {
-      "name": "TrackOnly",
-      "kind": "example",
-      "description": "Without the typed fields: the compact form for a filter rail.",
-      "code": "<ControlledRange label=\"Swatches\" min={0} max={100} hideFields />"
-    },
-    {
-      "name": "FullSpan",
-      "kind": "example",
-      "description": "The whole span selected, the state a filter opens in.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  value={[0, 100]}\n  initial={[0, 100]}\n/>"
-    },
-    {
-      "name": "Money",
-      "kind": "example",
-      "description": "Money, stored in minor units: the summary and screen readers get the formatted amount, the typed fields work in the major unit, and a currency sign sits in each field.",
-      "code": "<ControlledRange\n  label=\"Price\"\n  min={0}\n  max={10_000_000}\n  step={50_000}\n  value={[500_000, 2_500_000]}\n  formatValue={(kobo: number) => NAIRA.format(kobo / 100)}\n  formatFieldValue={(kobo: number) => String(kobo / 100)}\n  parseFieldValue={(text: string) => {\n    const naira = Number(text.replace(/[^\\d.]/g, \"\"));\n    return text.trim() === \"\" || Number.isNaN(naira)\n      ? null\n      : Math.round(naira * 100);\n  }}\n  fieldStart={<span>₦</span>}\n  initial={[500_000, 2_500_000]}\n/>"
-    },
-    {
-      "name": "WithUnit",
-      "kind": "example",
-      "description": "A unit after the number instead of a sign before it. `formatValue` carries it into the summary and each thumb's value text, so a screen reader hears \"5 km\", not \"5\".",
-      "code": "<ControlledRange\n  label=\"Distance\"\n  min={0}\n  max={50}\n  value={[5, 20]}\n  formatValue={(km: number) => `${km} km`}\n  fieldEnd={<span>km</span>}\n  initial={[5, 20]}\n/>"
+      "description": "Two ends to drag along a track, or to type.",
+      "code": "<RangeSlider label=\"Yards\" min={0} max={100} />"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Every tone the fill and thumbs can take.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {TONES.map((tone) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      hideFields\n      key={tone}\n      tone={tone}\n      label={`Swatches (${tone})`}\n    />\n  ))}\n</div>"
+      "description": "Each tone the track and the ends can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <RangeSlider\n      min={0}\n      max={100}\n      defaultValue={[20, 60]}\n      hideFields\n      key={tone}\n      tone={tone}\n      label={tone}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Track height, thumb size and the fields step together.",
-      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledRange\n      min={0}\n      max={100}\n      key={size}\n      size={size}\n      label={`Swatches (${size})`}\n    />\n  ))}\n</div>"
+      "description": "Each size sets the track, the ends and the fields together.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <RangeSlider\n      min={0}\n      max={100}\n      defaultValue={[20, 60]}\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
     },
     {
-      "name": "Uncontrolled",
+      "name": "Preselected",
       "kind": "example",
-      "description": "Uncontrolled: RangeSlider keeps the range itself, starting from `defaultValue`.",
-      "code": "<div style={{ width: \"24rem\", maxWidth: \"100%\" }}>\n  <RangeSlider\n    label={\"Swatches\"}\n    min={0}\n    max={100}\n    defaultValue={[30, 70]}\n    onValueChange={() => {}}\n  />\n</div>"
+      "description": "`defaultValue` chooses the first range.",
+      "code": "<RangeSlider label=\"Yards\" min={0} max={100} defaultValue={[30, 70]} />"
+    },
+    {
+      "name": "WithoutFields",
+      "kind": "example",
+      "description": "`hideFields` leaves the track alone, for a narrow space such as a sidebar of filters.",
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  hideFields\n/>"
+    },
+    {
+      "name": "FormattedValue",
+      "kind": "example",
+      "description": "`formatValue` writes the numbers above the track, and `fieldStart` and `fieldEnd` put a sign or a unit in the fields. When people type a different number from the one you keep, as 20% for 0.2, `formatFieldValue` and `parseFieldValue` convert it.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  <RangeSlider\n    min={0}\n    label=\"Currency\"\n    max={50_000}\n    step={500}\n    defaultValue={[5_000, 25_000]}\n    formatValue={(naira) => NAIRA.format(naira)}\n    fieldStart={<span>₦</span>}\n  />\n  <RangeSlider\n    min={0}\n    label=\"Unit\"\n    max={50}\n    defaultValue={[5, 20]}\n    formatValue={(km) => `${km} km`}\n    fieldEnd={<span>km</span>}\n  />\n  <RangeSlider\n    min={0}\n    label=\"Percent\"\n    max={1}\n    step={0.05}\n    defaultValue={[0.2, 0.6]}\n    formatValue={(share) => `${Math.round(share * 100)}%`}\n    formatFieldValue={(share) => String(Math.round(share * 100))}\n    parseFieldValue={(text) => {\n      const percent = parseRangeFieldValue(text);\n      return percent === null ? null : percent / 100;\n    }}\n    fieldEnd={<span>%</span>}\n  />\n</div>"
     },
     {
       "name": "KeepsAGap",
       "kind": "example",
-      "description": "The thumbs stay ten steps apart, so the range never closes up.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  minStepsBetweenThumbs={10}\n/>"
+      "description": "`minStepsBetweenThumbs` keeps the two ends apart.",
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  minStepsBetweenThumbs={10}\n/>"
     },
     {
       "name": "NarrowSpan",
       "kind": "example",
-      "description": "A span narrower than one still spreads its thumbs across the track.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={0.5}\n  step={0.05}\n  value={[0.1, 0.4]}\n  hideFields\n  initial={[0.1, 0.4]}\n/>"
+      "description": "A range smaller than one still uses the whole track.",
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={0.5}\n  step={0.05}\n  defaultValue={[0.1, 0.4]}\n  hideFields\n/>"
     },
     {
       "name": "WithDescriptionAndError",
       "kind": "example",
       "description": "Guidance and a group-level error, wired through the fieldset.",
-      "code": "<ControlledRange\n  label=\"Swatches\"\n  min={0}\n  max={100}\n  description=\"Palettes with this many swatches are shown.\"\n  error=\"Choose a range that includes at least one palette.\"\n/>"
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  description=\"Cloths with this many yards are shown.\"\n  error=\"Choose a range that includes at least one cloth.\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Nothing moves and nothing takes focus.",
-      "code": "<ControlledRange label=\"Swatches\" min={0} max={100} disabled />"
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  disabled\n/>"
     },
     {
-      "name": "OperatesByKeyboard",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the fill inside it, here for a gradient.",
+      "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  className=\"max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600\"\n/>"
+    },
+    {
+      "name": "NamesTheGroupAndItsEnds",
       "kind": "behavior",
-      "description": "Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other."
+      "description": "The label names the group and the minimum thumb, which reads its value."
     },
     {
-      "name": "TypedBoundMovesThumb",
+      "name": "NamesReadTheFormattedValue",
+      "kind": "behavior",
+      "description": "The thumb reads the price in naira, and the field shows the plain number."
+    },
+    {
+      "name": "NamesReadTheError",
+      "kind": "behavior",
+      "description": "The error is read with the group, without being announced as an alert."
+    },
+    {
+      "name": "ActionsTypingANumberMovesItsEnd",
       "kind": "behavior",
       "description": "Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected."
     },
     {
-      "name": "SubmitsWithAForm",
+      "name": "ActionsLetTheAppKeepTheRange",
       "kind": "behavior",
-      "description": "Given a `name`, both bounds are submitted with the form, low then high."
+      "description": "Given `value`, the range moves only when the app passes a new one."
     },
     {
-      "name": "SpanShowsInForcedColors",
+      "name": "ActionsPressingTheTrackDragsAnEnd",
       "kind": "behavior",
-      "description": "Forced colors drops the track and fill backgrounds, so the track keeps an edge and the chosen span is painted in the system highlight; outside it the fill is the tone."
+      "description": "A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging."
     },
     {
-      "name": "HitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "Without the typed fields there is no other way to set a bound, so each thumb's hit area is at least 24px across even at the smallest size: a press 11.5px from its center still lands on it."
-    },
-    {
-      "name": "CommitsWhenLetGo",
+      "name": "ActionsReportWhenLetGo",
       "kind": "behavior",
       "description": "Commits on letting go of a key that moved a thumb; Tab alone commits nothing."
     },
     {
-      "name": "TrackPressDrags",
+      "name": "ActionsDraggingAThumb",
       "kind": "behavior",
-      "description": "A press on the bare track jumps the nearer thumb there, focuses it and keeps dragging."
+      "description": "Each thumb drags on its own, stops at the other one, and reports once when let go."
+    },
+    {
+      "name": "KeyboardMovesBothEnds",
+      "kind": "behavior",
+      "description": "Arrows step, Page keys leap, Home and End reach the bounds; a thumb never crosses the other."
+    },
+    {
+      "name": "KeyboardMovesTheMaximum",
+      "kind": "behavior",
+      "description": "On the maximum thumb, Home stops at the minimum thumb and End reaches the end; a letter does nothing."
+    },
+    {
+      "name": "KeyboardPageUpMovesTen",
+      "kind": "behavior",
+      "description": "It starts on the default range. Page Up moves the minimum by ten and tells the app."
+    },
+    {
+      "name": "KeyboardStopsAtTheGap",
+      "kind": "behavior",
+      "description": "End takes the minimum as far as the gap allows and no farther."
+    },
+    {
+      "name": "StatesDisabledStaysPut",
+      "kind": "behavior",
+      "description": "Turned off, neither the keys, a drag nor a press on the track moves a thumb."
+    },
+    {
+      "name": "StatesRangeShowsInForcedColors",
+      "kind": "behavior",
+      "description": "Forced colors drops the track and fill backgrounds, so the track keeps an edge and the chosen span is painted in the system highlight; outside it the fill is the tone."
+    },
+    {
+      "name": "StatesDisabledCoversThumbsAndFields",
+      "kind": "behavior",
+      "description": "The minimum thumb is announced as disabled and its field is disabled."
+    },
+    {
+      "name": "FormsSendBothNumbers",
+      "kind": "behavior",
+      "description": "Given a `name`, both bounds are submitted with the form, low then high."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Without the typed fields there is no other way to set a bound, so each thumb's hit area is at least 24px across even at the smallest size: a press 11.5px from its center still lands on it."
+    },
+    {
+      "name": "LayoutHidesTheFields",
+      "kind": "behavior",
+      "description": "There are no number fields beside the track."
+    },
+    {
+      "name": "LayoutNarrowSpanUsesTheWholeTrack",
+      "kind": "behavior",
+      "description": "On a range smaller than one, each thumb sits at its share of the track."
     },
     {
       "name": "RightToLeft",

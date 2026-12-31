@@ -162,9 +162,12 @@ const NOTHING_MIRRORS = new Set([
   "avatar",
   "close-button",
   "code",
+  "color-input",
   "copy-button",
   "date-input",
   "fieldset",
+  "figure",
+  "file-input",
   "icon-tile",
   "image",
   "mark",
@@ -179,49 +182,152 @@ interface StoryCheck {
   name: string;
   isTagged: boolean;
   hasPlay: boolean;
-  /* A play function and no props of its own, so there's nothing in it to look at. */
-  isBehavior: boolean;
 }
 
 function readStories(src: string): StoryCheck[] {
   return [
-    ...src.matchAll(/export const (\w+): Story = \{([\s\S]*?)\n\};/g),
+    /* An empty story closes on its own line, so it can't swallow the one after it. */
+    ...src.matchAll(/export const (\w+): Story = \{(?:\};|([\s\S]*?)\n\};)/g),
   ].map(([, name = "", body = ""]) => {
-    const hasPlay = /\n  play:/.test(body);
-    /* Args that are only spies do not make it a variation. */
-    const args = body.match(/\n  args:\s*\{([\s\S]*?)\n?  \}/)?.[1] ?? "";
-    const settings = [
-      ...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
-    ].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
     return {
       name,
       isTagged: /\n  tags: \["behavior", "!autodocs"\]/.test(body),
-      hasPlay,
-      isBehavior:
-        name !== "Default" &&
-        hasPlay &&
-        !/\n  render:/.test(body) &&
-        settings.length === 0,
+      hasPlay: /\n  play\b/.test(body),
     };
   });
 }
 
 function findTagMistakes(src: string): string[] {
   return readStories(src).flatMap((story) => {
-    if (story.isBehavior && !story.isTagged)
-      return [`${story.name}: tests behavior but has no behavior tag`];
+    if (story.hasPlay && !story.isTagged)
+      return [`${story.name}: a story to look at holds a test`];
     if (story.isTagged && !story.hasPlay)
       return [`${story.name}: tagged behavior but has no play function`];
     return [];
   });
 }
 
-describe("behavior stories", () => {
-  /* The tag keeps them out of the sidebar and the docs page; they still run as tests. */
-  it("carry the behavior tag, and nothing else does", () => {
-    const wrong = files.flatMap((path) =>
-      findTagMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
+/* The stories that mean the same on every component, in the order they come. A story not
+   named here is an option, a state or something it can do, in the place the skill gives. */
+const STORY_ORDER = [
+  ["Default"],
+  ["Variants"],
+  ["Tones"],
+  ["Sizes"],
+  ["Radii"],
+  ["Preselected", "OpenAtFirst"],
+  ["Required"],
+  ["WithError", "WithDescriptionAndError"],
+  ["Loading"],
+  ["Busy"],
+  ["ReadOnly"],
+  ["Disabled"],
+  ["CustomClasses"],
+];
+
+/* What a test's name starts with, in the order the tests come. */
+const TEST_ORDER = [
+  "Names",
+  "Actions",
+  "Keyboard",
+  "Focus",
+  "Announcements",
+  "States",
+  "Forms",
+  "Layout",
+  "RightToLeft",
+];
+
+function findOrderMistakes(src: string): string[] {
+  const stories = readStories(src);
+  const firstTest = stories.findIndex(({ isTagged }) => isTagged);
+  const shown = stories.filter(({ isTagged }) => !isTagged);
+  const mistakes =
+    firstTest === -1
+      ? []
+      : stories
+          .slice(firstTest)
+          .filter(({ isTagged }) => !isTagged)
+          .map(({ name }) => `${name}: comes after a test`);
+  const customClasses = shown.findIndex(({ name }) => name === "CustomClasses");
+  if (customClasses !== -1 && customClasses !== shown.length - 1)
+    mistakes.push("CustomClasses: isn't the last story before the tests");
+  let previous = { name: "", place: -1 };
+  for (const { name } of shown) {
+    const place = STORY_ORDER.findIndex((names) => names.includes(name));
+    if (place === -1) continue;
+    if (place < previous.place)
+      mistakes.push(`${name}: comes after ${previous.name}`);
+    previous = { name, place };
+  }
+  previous = { name: "", place: -1 };
+  for (const { name } of stories.filter(({ isTagged }) => isTagged)) {
+    const place = TEST_ORDER.findIndex((group) =>
+      new RegExp(`^${group}(?![a-z])`).test(name),
     );
+    if (place === -1) {
+      mistakes.push(`${name}: doesn't start with a test group`);
+      continue;
+    }
+    if (place < previous.place)
+      mistakes.push(`${name}: comes after ${previous.name}`);
+    previous = { name, place };
+  }
+  return mistakes;
+}
+
+describe("story order", () => {
+  it("is the same on every component", () => {
+    const wrong = files.flatMap((path) =>
+      findOrderMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("is caught when it slips", () => {
+    const write = (...names: string[]) =>
+      names
+        .map((name) =>
+          /^(Names|Keyboard|Right|Closes)/.test(name)
+            ? `export const ${name}: Story = {\n  tags: ["behavior", "!autodocs"],\n};\n`
+            : `export const ${name}: Story = {\n  args: {},\n};\n`,
+        )
+        .join("\n");
+    expect(
+      findOrderMistakes(
+        write("Sizes", "Preselected", "Disabled", "CustomClasses", "NamesIt"),
+      ),
+    ).toEqual([]);
+    expect(findOrderMistakes(write("Disabled", "Preselected"))).toHaveLength(1);
+    expect(findOrderMistakes(write("CustomClasses", "Grid"))).toHaveLength(1);
+    expect(findOrderMistakes(write("NamesIt", "Grid"))).toHaveLength(1);
+    expect(
+      findOrderMistakes(write("NamesIt", "KeyboardMoves", "RightToLeft")),
+    ).toEqual([]);
+    expect(findOrderMistakes(write("KeyboardMoves", "NamesIt"))).toHaveLength(
+      1,
+    );
+    expect(findOrderMistakes(write("ClosesIt"))).toHaveLength(1);
+  });
+});
+
+describe("behavior stories", () => {
+  /* Storybook runs a play function in front of whoever opens the story, so in a story to
+     look at it would click and type on its own. The tag keeps the tests out of the sidebar. */
+  it("hold every test, so no story to look at moves by itself", () => {
+    const foundations = "../../apps/storybook/.storybook";
+    const pages = readdirSync(foundations)
+      .filter((file) => file.endsWith(".stories.tsx"))
+      .map((file) => join(foundations, file));
+    const wrong = [...files, ...pages].flatMap((path) => {
+      const src = read(path);
+      const shared = /\n  play\b/.test(src.split("export default")[0] ?? "")
+        ? ["the meta holds a test, which every story would run"]
+        : [];
+      return [...shared, ...findTagMistakes(src)].map(
+        (mistake) => `${path}: ${mistake}`,
+      );
+    });
     expect(wrong).toEqual([]);
   });
 
@@ -236,6 +342,13 @@ describe("behavior stories", () => {
       findTagMistakes(story(`${tag}  args: { size: "lg" },`)),
     ).toHaveLength(1);
     expect(findTagMistakes(story('  args: { size: "lg" },'))).toEqual([]);
+    expect(
+      findTagMistakes(story(`  args: { size: "lg" },\n${play}`)),
+    ).toHaveLength(1);
+    /* After an empty story too. */
+    expect(
+      findTagMistakes(`export const Default: Story = {};\n\n${story(play)}`),
+    ).toHaveLength(1);
   });
 
   it("include RightToLeft, last, for every component where something mirrors", () => {

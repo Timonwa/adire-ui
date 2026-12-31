@@ -59,8 +59,68 @@ type Story = StoryObj<typeof meta>;
 /** A site header: links of their own, and groups whose buttons show a panel of links. */
 export const Default: Story = {};
 
+/** Each size sets the bar and its panels together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <NavigationMenu {...args} size={size} label={`Main, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `currentHref` marks the link to the page the reader is on. */
+export const CurrentPage: Story = {
+  args: { currentHref: "#journal" },
+};
+
+/** `className` on the component reaches the links and menu names inside it, here for gradient pills. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "[&_[data-slot=navigation-menu-list]>li>:is(a,button)]:rounded-full [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:px-4 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:py-1.5 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:bg-linear-to-r [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:from-violet-500/20 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:to-fuchsia-500/20",
+  },
+};
+
+/** Only the link to the page the reader is on is announced as current. */
+export const NamesTheCurrentPage: Story = {
+  ...CurrentPage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(
+      canvas.getByRole("link", { name: "Home" }),
+    ).not.toHaveAttribute("aria-current");
+  },
+};
+
+/** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
+export const ActionsOpenOnePanelAtATime: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cloth = canvas.getByRole("button", { name: "Cloth" });
+    const dyers = canvas.getByRole("button", { name: "Dyers" });
+    await userEvent.click(cloth);
+    await userEvent.click(dyers);
+    await expect(dyers).toHaveAttribute("aria-expanded", "true");
+    await expect(cloth).toHaveAttribute("aria-expanded", "false");
+    /* Pressing the open group's button again closes it. */
+    await userEvent.click(dyers);
+    await expect(dyers).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 /** A group's button shows its panel, Tab moves into the links, and Escape closes and returns. */
-export const ButtonOpensThePanel: Story = {
+export const KeyboardOpensThePanel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -81,25 +141,8 @@ export const ButtonOpensThePanel: Story = {
   },
 };
 
-/** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
-export const OnePanelAtATime: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const cloth = canvas.getByRole("button", { name: "Cloth" });
-    const dyers = canvas.getByRole("button", { name: "Dyers" });
-    await userEvent.click(cloth);
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "true");
-    await expect(cloth).toHaveAttribute("aria-expanded", "false");
-    /* Pressing the open group's button again closes it. */
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
 /** Focus leaving the nav closes the open panel. */
-export const LeavingClosesThePanel: Story = {
+export const FocusLeavingClosesThePanel: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <>
@@ -115,21 +158,6 @@ export const LeavingClosesThePanel: Story = {
     await waitFor(() =>
       expect(dyers).toHaveAttribute("aria-expanded", "false"),
     );
-  },
-};
-
-/** The current page's link carries `aria-current="page"`, and no other does. */
-export const MarksTheCurrentPage: Story = {
-  args: { currentHref: "#journal" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(
-      canvas.getByRole("link", { name: "Home" }),
-    ).not.toHaveAttribute("aria-current");
   },
 };
 

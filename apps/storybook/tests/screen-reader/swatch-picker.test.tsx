@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/swatch-picker.stories";
 import { cleanup, render } from "./render";
 
-const { Default, SubmitsWithAForm } = composeStories(stories);
+const { Default, FormsSendTheColor } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -38,7 +38,7 @@ it("reads a named group of buttons, each named for its color and not pressed", a
 });
 
 it("reads the chosen swatch as pressed and the rest as not", async () => {
-  const phrases = await readStory(<SubmitsWithAForm />);
+  const phrases = await readStory(<FormsSendTheColor />);
   await expect(phrases).toContain("button, Brown, pressed");
   await expect(
     phrases.filter((phrase) => phrase.endsWith(", pressed")),

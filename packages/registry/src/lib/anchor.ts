@@ -95,6 +95,15 @@ export interface AnchoredPlacement {
   align: AnchorAlign;
 }
 
+/* How near a panel's corner its arrow may sit, in pixels, before the curve shows under it. */
+const ARROW_INSET = 16;
+
+/* A spot along an edge, held off its corners; an edge too short for that takes its middle. */
+function keepOffCorners(spot: number, length: number): number {
+  if (length < ARROW_INSET * 2) return length / 2;
+  return Math.min(Math.max(spot, ARROW_INSET), length - ARROW_INSET);
+}
+
 /**
  * Places the element in `panelRef` against the one in `anchorRef` while `open` is true,
  * flipped to the other side when there's no room, shifted to stay on screen and capped
@@ -135,6 +144,7 @@ export function useAnchoredPanel<
       panel.showPopover();
     }
     const place = () => {
+      let anchorCenter = { x: 0, y: 0 };
       void computePosition(anchor, panel, {
         placement:
           `${getPlacementSide(side, anchor)}${align === "center" ? "" : `-${align}`}` as Placement,
@@ -145,6 +155,8 @@ export function useAnchoredPanel<
           fitInView({
             padding,
             apply: ({ availableHeight, rects, elements }) => {
+              const { x, y, width, height } = rects.reference;
+              anchorCenter = { x: x + width / 2, y: y + height / 2 };
               elements.floating.style.maxHeight = maxHeight
                 ? `min(${maxHeight}, ${availableHeight}px)`
                 : `${availableHeight}px`;
@@ -158,6 +170,17 @@ export function useAnchoredPanel<
       }).then(({ x, y, placement: resolved, middlewareData }) => {
         panel.style.left = `${x}px`;
         panel.style.top = `${y}px`;
+        /* Where an arrow points, measured from inside the panel's border, as `absolute` is. */
+        const arrowX = anchorCenter.x - x - panel.clientLeft;
+        const arrowY = anchorCenter.y - y - panel.clientTop;
+        panel.style.setProperty(
+          "--arrow-x",
+          `${keepOffCorners(arrowX, panel.clientWidth)}px`,
+        );
+        panel.style.setProperty(
+          "--arrow-y",
+          `${keepOffCorners(arrowY, panel.clientHeight)}px`,
+        );
         /* A panel left floating over the page after its anchor scrolls away covers content. */
         panel.style.visibility = middlewareData.hide?.referenceHidden
           ? "hidden"
@@ -203,13 +226,13 @@ export function useAnchoredPanel<
 }
 
 /**
- * Classes that place a panel's arrow on the edge facing its anchor, for each side the panel
+ * Classes that place a panel's arrow on the edge facing its anchor, pointing at the anchor's middle, for each side the panel
  * opened on. Pass the side `useAnchoredPanel` returns, since the panel may have flipped, and
  * give the arrow the panel's background. The arrow is a small square turned 45 degrees.
  */
 export const ANCHOR_ARROW_CLASSES: Record<AnchorSide, string> = {
-  top: "-bottom-1 left-1/2 -translate-x-1/2",
-  bottom: "-top-1 left-1/2 -translate-x-1/2",
-  start: "-end-1 top-1/2 -translate-y-1/2",
-  end: "-start-1 top-1/2 -translate-y-1/2",
+  top: "-bottom-1 left-(--arrow-x,50%) -translate-x-1/2",
+  bottom: "-top-1 left-(--arrow-x,50%) -translate-x-1/2",
+  start: "-end-1 top-(--arrow-y,50%) -translate-y-1/2",
+  end: "-start-1 top-(--arrow-y,50%) -translate-y-1/2",
 };

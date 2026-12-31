@@ -4,53 +4,36 @@ import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import { FIELD_HEIGHT_CLASSES, type Size } from "@/lib/utils/scales";
+import {
+  FIELD_HEIGHT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
+  type Size,
+  FIELD_END_ICON,
+  FIELD_INVALID,
+  FIELD_TEXT_CLASSES,
+  FIELD_SLOT,
+  DISABLED_BOX,
+} from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "native-select-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "native-select-error",
+  },
+};
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
-
-/* Same height ladder as Input and Button — form rows sit flush. */
-const SIZES: Record<
-  NativeSelectSize,
-  { field: string; label: string; helper: string }
-> = {
-  xs: {
-    field: `${FIELD_HEIGHT_CLASSES["xs"]} ps-2.5 text-xs`,
-    label: "text-xs",
-    helper: "text-2xs",
-  },
-  sm: {
-    field: `${FIELD_HEIGHT_CLASSES["sm"]} ps-3 text-sm`,
-    label: "text-xs",
-    helper: "text-xs",
-  },
-  md: {
-    field: `${FIELD_HEIGHT_CLASSES["md"]} ps-3.5 text-control`,
-    label: "text-sm",
-    helper: "text-xs",
-  },
-  lg: {
-    field: `${FIELD_HEIGHT_CLASSES["lg"]} ps-4 text-base`,
-    label: "text-sm",
-    helper: "text-sm",
-  },
-  xl: {
-    field: `${FIELD_HEIGHT_CLASSES["xl"]} ps-4 text-base`,
-    label: "text-base",
-    helper: "text-sm",
-  },
-  "2xl": {
-    field: `${FIELD_HEIGHT_CLASSES["2xl"]} ps-5 text-lg`,
-    label: "text-lg",
-    helper: "text-base",
-  },
-  "3xl": {
-    field: `${FIELD_HEIGHT_CLASSES["3xl"]} ps-6 text-xl`,
-    label: "text-xl",
-    helper: "text-lg",
-  },
-};
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type NativeSelectVariant = FieldVariant;
 
 /** One option in NativeSelect's `options`, rendered as an `<option>`. */
 export interface NativeSelectOption {
@@ -77,7 +60,9 @@ export interface NativeSelectBaseProps extends Omit<
   ComponentProps<"select">,
   "size" | "aria-label"
 > {
-  /** A hint under the field. Screen readers read it with the field, through `aria-describedby`. */
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
+  /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the select and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
@@ -87,31 +72,41 @@ export interface NativeSelectBaseProps extends Omit<
   loading?: boolean;
   /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
   size?: NativeSelectSize;
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: NativeSelectVariant;
   /** The options as data, in place of `<option>` children. Put an option group in the array to list its options under a heading. */
   options?: (NativeSelectOption | NativeSelectOptionGroup)[];
   /** An icon inside the field at its start, such as a flag. Add `aria-hidden` to it; the chosen option names the field's value. */
   start?: ReactNode;
-  /** Classes for the field's outer box, which holds the label, the select and the hints. `className` styles the select itself. */
+  /** Classes for the field's outer box, which holds the label, the select and the lines under it. `className` styles the select itself. */
   wrapperClassName?: string;
 }
 
 /**
- * NativeSelect's props. Pass a visible `label` or an `aria-label`: the type refuses a
- * field with neither, so every field has an accessible name.
+ * NativeSelect's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type NativeSelectProps = NativeSelectBaseProps &
   (
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the field. Required unless you pass `aria-label`. */
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The field's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -122,11 +117,13 @@ export type NativeSelectProps = NativeSelectBaseProps &
  */
 export function NativeSelect({
   label,
+  hint,
   description,
   error,
   placeholder,
   loading = false,
   size = "md",
+  variant = "outline",
   options,
   start,
   wrapperClassName,
@@ -144,14 +141,15 @@ export function NativeSelect({
   ...props
 }: NativeSelectProps) {
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const showsPlaceholder = Boolean(placeholder) && props.value === undefined;
   const autoId = useId();
   const selectId = id ?? autoId;
+  const hintId = `${selectId}-hint`;
   const descriptionId = `${selectId}-description`;
   const errorId = `${selectId}-error`;
   /* `error={true}` marks the control invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
-  const sizes = SIZES[size];
   const hasHelper = Boolean(errorText || description);
   /* The value before a change, to put back one that slips through while loading. */
   const settledValue = useRef("");
@@ -159,6 +157,7 @@ export function NativeSelect({
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
     errorText ? errorId : undefined,
   );
@@ -167,14 +166,17 @@ export function NativeSelect({
     <span
       /* The box holding the select with its start icon and chevron. */
       data-slot="native-select-control"
-      className={cn("relative block", !label && !hasHelper && wrapperClassName)}
+      className="relative block"
     >
       {start && (
         <span
           /* The icon inside the field at its start. */
           data-slot="native-select-start"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-subtle [&_svg]:size-[1.1em]"
+          className={cn(
+            `${FIELD_SLOT} start-3`,
+            variant === "soft" ? "text-muted" : "text-subtle",
+          )}
         >
           {start}
         </span>
@@ -220,10 +222,14 @@ export function NativeSelect({
           onChange?.(event);
         }}
         className={cn(
-          "w-full appearance-none pe-9",
+          "w-full appearance-none",
+          FIELD_HEIGHT_CLASSES[size],
+          FIELD_TEXT_CLASSES[size],
+          /* After the size's own padding, which would win over it. */
+          "pe-9",
           start && "ps-9",
-          sizes.field,
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_VARIANT_CLASSES[variant],
+          FIELD_INVALID,
           className,
         )}
         {...props}
@@ -264,7 +270,7 @@ export function NativeSelect({
       </select>
       {/* Own chevron (spinner while loading) — logical end position, so it mirrors in RTL. */}
       {loading ? (
-        <Spinner className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle" />
+        <Spinner className={`${FIELD_END_ICON} size-[1em]`} />
       ) : (
         <svg
           /* The chevron at the field's end, replaced by a spinner while loading. */
@@ -276,7 +282,7 @@ export function NativeSelect({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="pointer-events-none absolute end-3 top-1/2 size-[1em] -translate-y-1/2 text-subtle"
+          className={`${FIELD_END_ICON} size-[1em]`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -284,54 +290,41 @@ export function NativeSelect({
     </span>
   );
 
-  if (!label && !hasHelper) return field;
-
+  /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     /* Dimmed only when disabled: a loading field is still in use, and its label keeps
        full contrast (1.4.3). */
     <span
-      /* The field's outer box: its label, the select and its hints. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the select and the lines under it. It takes `wrapperClassName`. */
       data-slot="native-select-field"
-      className={cn("block", disabled && "opacity-70", wrapperClassName)}
+      className={cn(
+        "block",
+        disabled && (label || hasHelper) && DISABLED_BOX,
+        wrapperClassName,
+      )}
     >
       {label && (
-        <label
-          /* The visible label above the field. */
-          data-slot="native-select-label"
-          htmlFor={selectId}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
-        </label>
+        <span className="mb-1.5 block">
+          <Label
+            htmlFor={selectId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       {field}
-      {description && (
-        <span
-          /* The hint under the field. */
-          data-slot="native-select-description"
-          id={descriptionId}
-          className={cn("mt-1.5 block text-muted", sizes.helper)}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          /* The error message under the hint. */
-          data-slot="native-select-error"
-          id={errorId}
-          /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-          className={cn("mt-1.5 block text-danger-text", sizes.helper)}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
     </span>
   );
 }

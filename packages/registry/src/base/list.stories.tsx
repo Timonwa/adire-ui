@@ -3,10 +3,11 @@ import { expect, within } from "storybook/test";
 import {
   LIST_MARKER_ALIGNS,
   LIST_MARKERS,
+  LIST_TONES,
   List,
   ListItem,
 } from "@/ui/base/list";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 function CheckIcon() {
   return (
@@ -54,7 +55,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...LIST_TONES],
       description: "The markers' color; a `ListItem` can set its own",
     },
     size: {
@@ -91,13 +92,40 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The browser's own bullets, in a real list, so a screen reader counts the items. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list");
-    await expect(list.tagName).toBe("UL");
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-  },
+export const Default: Story = {};
+
+/** Each tone the markers can take. */
+export const Tones: Story = {
+  args: { marker: "dot" },
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6">
+      {LIST_TONES.map((tone) => (
+        <List {...args} key={tone} tone={tone}>
+          <ListItem>First {tone} point</ListItem>
+          <ListItem>Second {tone} point</ListItem>
+        </List>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the text, the marker and the space between items together. */
+export const Sizes: Story = {
+  args: { marker: "dot", tone: "primary" },
+  render: (args) => (
+    <div className="grid gap-6">
+      {SIZES.map((size) => (
+        <List {...args} key={size} size={size}>
+          <ListItem>Size {size}, first line</ListItem>
+          <ListItem>
+            Size {size}, a longer point that wraps onto a second line, with its
+            dot beside the first line
+          </ListItem>
+        </List>
+      ))}
+    </div>
+  ),
 };
 
 /** Every marker, from the browser's bullets and numbers to the tone dot and none. */
@@ -115,24 +143,13 @@ export const Markers: Story = {
   ),
 };
 
-/** The tone dot, for a plan's features or a pattern's details. */
-export const Dots: Story = {
-  args: { marker: "dot", tone: "primary" },
-};
-
 /** A numbered list that starts at 4 and counts down. */
 export const Numbered: Story = {
   args: { marker: "decimal", start: 4, reversed: true },
-  play: async ({ canvasElement }) => {
-    const list = within(canvasElement).getByRole("list");
-    await expect(list.tagName).toBe("OL");
-    await expect(list).toHaveAttribute("start", "4");
-    await expect(list).toHaveAttribute("reversed");
-  },
 };
 
 /** An icon before every item, with one item setting its own icon and tone. */
-export const Icons: Story = {
+export const WithIcons: Story = {
   args: { icon: <CheckIcon />, tone: "success" },
   render: (args) => (
     <List {...args}>
@@ -142,40 +159,6 @@ export const Icons: Story = {
         Not for hot washes
       </ListItem>
     </List>
-  ),
-};
-
-/** Every tone the markers can take. */
-export const Tones: Story = {
-  args: { marker: "dot" },
-  parameters: { layout: "padded" },
-  render: (args) => (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6">
-      {TONES.map((tone) => (
-        <List {...args} key={tone} tone={tone}>
-          <ListItem>First {tone} point</ListItem>
-          <ListItem>Second {tone} point</ListItem>
-        </List>
-      ))}
-    </div>
-  ),
-};
-
-/** Text, marker and spacing scale together. */
-export const Sizes: Story = {
-  args: { marker: "dot", tone: "primary" },
-  render: (args) => (
-    <div className="grid gap-6">
-      {SIZES.map((size) => (
-        <List {...args} key={size} size={size}>
-          <ListItem>Size {size}, first line</ListItem>
-          <ListItem>
-            Size {size}, a longer point that wraps onto a second line, with its
-            dot beside the first line
-          </ListItem>
-        </List>
-      ))}
-    </div>
   ),
 };
 
@@ -209,11 +192,19 @@ export const Nested: Story = {
   ),
 };
 
+/** `className` styles the list, here with check marks in place of the dots. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "list-['✓__'] space-y-4 font-medium marker:font-bold marker:text-green-600",
+  },
+};
+
 /**
  * A list styled `list-none` keeps `role="list"`, which Safari drops otherwise; one
  * with the browser's markers needs no role.
  */
-export const DrawnMarkersKeepTheListRole: Story = {
+export const NamesKeepTheListRole: Story = {
   tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   render: (args) => (
@@ -237,7 +228,7 @@ export const DrawnMarkersKeepTheListRole: Story = {
  * A dot or an icon is drawn, not written: the list already tells a screen reader
  * there are items and how many, so a read-aloud marker would be noise.
  */
-export const MarkersAreNotAnnounced: Story = {
+export const NamesLeaveOutTheMarkers: Story = {
   tags: ["behavior", "!autodocs"],
   args: { icon: <CheckIcon /> },
   play: async ({ canvasElement }) => {
@@ -248,11 +239,22 @@ export const MarkersAreNotAnnounced: Story = {
   },
 };
 
+/** A screen reader hears a real bulleted list and counts its three items. */
+export const NamesListAndItsItems: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list");
+    await expect(list.tagName).toBe("UL");
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
 /**
  * The dots are background colors, which forced colors drops, so they take the system
  * text color there and the list still looks like a list.
  */
-export const DotsShowInForcedColors: Story = {
+export const StatesDotsShowInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
   args: { marker: "dot" },
   play: async ({ canvasElement }) => {
@@ -268,6 +270,18 @@ export const DotsShowInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
+  },
+};
+
+/** The decimal marker makes an ordered list that keeps the start number and the reversed order it's given. */
+export const StatesNumberedStartsAndReverses: Story = {
+  ...Numbered,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole("list");
+    await expect(list.tagName).toBe("OL");
+    await expect(list).toHaveAttribute("start", "4");
+    await expect(list).toHaveAttribute("reversed");
   },
 };
 

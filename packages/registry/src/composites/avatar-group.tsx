@@ -1,9 +1,8 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
-import { RADIUS_CLASSES } from "@/lib/utils/scales";
+import { LABEL_TONE_CLASSES, RADIUS_CLASSES } from "@/lib/utils/scales";
 import {
   Avatar,
-  type AvatarPickedTone,
   type AvatarRadius,
   type AvatarSize,
   type AvatarTone,
@@ -67,13 +66,8 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
   size?: AvatarSize;
   /** The corners of each face and the count. Defaults to `full`, a circle. */
   radius?: AvatarRadius;
-  /** The color behind initials. `auto` picks one from each name, so a person keeps the same color everywhere. */
+  /** The color behind initials. `auto` makes one from each name, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
-  /**
-   * The tones `tone="auto"` picks from for each face.
-   * @default Every tone but auto
-   */
-  allowedTones?: readonly AvatarPickedTone[];
   /**
    * Returns the words a screen reader hears for the count, in place of the visible "+3".
    * @default (count) => `${count} more`
@@ -99,7 +93,6 @@ export function AvatarGroup({
   maxVisible = 4,
   total,
   showRemainingNames = false,
-  allowedTones,
   size = "md",
   radius = "full",
   tone = "auto",
@@ -148,7 +141,6 @@ export function AvatarGroup({
               size={size}
               radius={radius}
               tone={tone}
-              allowedTones={allowedTones}
               className={cn("ring-2", ringClassName)}
             />
           </li>
@@ -165,7 +157,8 @@ export function AvatarGroup({
               data-slot="avatar-group-count"
               title={remainingNames || undefined}
               className={cn(
-                "flex items-center justify-center bg-neutral-soft font-medium text-text ring-2",
+                "flex items-center justify-center font-medium ring-2",
+                LABEL_TONE_CLASSES.soft.neutral,
                 ringClassName,
                 COUNT_SIZE[size],
                 COUNT_TEXT[size],

@@ -101,13 +101,19 @@
           "type": "PaginationVariant",
           "values": [
             "summary",
-            "worded",
             "numbers",
-            "edges"
+            "worded"
           ],
           "required": false,
           "default": "\"summary\"",
           "description": "The shape of the page control, as Pagination's `variant` takes it. It defaults to\n`summary`, two arrows beside the range line, since the line already says where you are."
+        },
+        {
+          "name": "showPaginationEdges",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. They need `totalCount`, or every row, to know the last page."
         },
         {
           "name": "pageHref",

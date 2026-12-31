@@ -55,6 +55,18 @@
           "description": "An icon beside the label"
         },
         {
+          "name": "variant",
+          "type": "StatVariant",
+          "values": [
+            "plain",
+            "outline",
+            "raised"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "The figure alone, or in a card"
+        },
+        {
           "name": "size",
           "type": "StatSize",
           "values": [
@@ -71,6 +83,23 @@
           "description": "The value's size, with the rest scaled to it"
         },
         {
+          "name": "radius",
+          "type": "StatRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The card's corners, on `outline` and `raised`"
+        },
+        {
           "name": "labels",
           "type": "Partial<StatLabels>",
           "required": false,
@@ -82,45 +111,69 @@
       ]
     }
   ],
-  "setup": "import { Stat } from \"@/ui/composites/stat\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { STAT_VARIANTS, Stat } from \"@/ui/composites/stat\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst STAT_RADII = RADIUS_STEPS.filter((radius) => radius !== \"full\");",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A figure that rose since last month.",
+      "description": "A figure and what it counts.",
       "code": "<Stat label=\"Cloths sold\" value=\"1,284\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: the figure alone, or in a card with a border, or a border and a shadow.",
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {STAT_VARIANTS.map((variant) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the figure and the text around it together.",
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {SIZES.map((size) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of the card, so they show on `outline` and `raised`.",
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {STAT_RADII.map((radius) => (\n    <Stat\n      value=\"1,284\"\n      variant=\"outline\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithIcon",
+      "kind": "example",
+      "description": "An icon beside the label.",
+      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  icon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0\" />\n    </svg>\n  }\n/>"
     },
     {
       "name": "WithAChange",
       "kind": "example",
-      "description": "How it changed, which way, and over what time.",
+      "description": "How it changed, which way and over what time.",
       "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  change=\"12%\"\n  trend=\"up\"\n  description=\"since last month\"\n/>"
     },
     {
       "name": "Trends",
       "kind": "example",
-      "description": "A rise, a fall and no change side by side.",
+      "description": "A rise, a fall and no change, side by side.",
       "code": "<div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n  <Stat label=\"Cloths sold\" value=\"1,284\" change=\"12%\" trend=\"up\" />\n  <Stat label=\"Orders\" value=\"312\" change=\"4%\" trend=\"down\" />\n  <Stat label=\"Dyers\" value=\"18\" change=\"0\" trend=\"flat\" />\n</div>"
     },
     {
       "name": "Inverted",
       "kind": "example",
-      "description": "Returns, where a fall is good, so it shows in the success color.",
+      "description": "`inverted` is for a figure where a fall is good news, such as returns.",
       "code": "<Stat label=\"Returns\" value=\"9\" change=\"3\" trend=\"down\" inverted />"
     },
     {
-      "name": "Sizes",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every size, from `xs` to `3xl`.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Stat\n      key={size}\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      label={`Cloths sold, ${size}`}\n      size={size}\n    />\n  ))}\n</div>"
+      "description": "`className` on the component reaches the figure inside it, here for large gradient text.",
+      "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  className=\"**:data-[slot=stat-value]:text-5xl **:data-[slot=stat-value]:bg-linear-to-r **:data-[slot=stat-value]:from-violet-700 **:data-[slot=stat-value]:to-fuchsia-700 **:data-[slot=stat-value]:text-gradient dark:**:data-[slot=stat-value]:from-violet-300 dark:**:data-[slot=stat-value]:to-fuchsia-300\"\n/>"
     },
     {
-      "name": "DirectionIsWritten",
+      "name": "NamesTheDirectionInWords",
       "kind": "behavior",
       "description": "The change reads with its direction in words, and the label is the term for the value."
     },
     {
-      "name": "InvertedSwapsTheColor",
+      "name": "StatesInvertedSwapsTheColor",
       "kind": "behavior",
       "description": "A fall is colored as bad, unless `inverted` makes it good."
     }

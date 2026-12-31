@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/icon-tile.stories";
 import { cleanup, render } from "./render";
 
-const { Default, OnlyLabeledIsAnnounced } = composeStories(stories);
+const { Default, NamesOnlyALabeledTile } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,7 +33,7 @@ it("reads nothing for an unlabeled icon tile, which is decoration", async () => 
 });
 
 it("reads a labeled icon tile as an image with that name", async () => {
-  await expect(readStory(<OnlyLabeledIsAnnounced />)).resolves.toEqual([
-    "image, Fast setup",
+  await expect(readStory(<NamesOnlyALabeledTile />)).resolves.toEqual([
+    "image, Fast delivery",
   ]);
 });

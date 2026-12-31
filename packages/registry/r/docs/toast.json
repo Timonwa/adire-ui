@@ -83,139 +83,164 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useEffect } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Toaster, toast, type Toast } from \"@/ui/composites/toast\";\n\nconst SAMPLE: Toast[] = [\n  {\n    id: \"1\",\n    tone: \"success\",\n    title: \"Pattern published\",\n    description: \"Indigo wax is live in your shop.\",\n  },\n  {\n    id: \"2\",\n    tone: \"warning\",\n    title: \"Stall almost full\",\n    description: \"48 of 50 pattern slots used.\",\n  },\n];",
+  "setup": "import { useEffect, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  TOAST_POSITIONS,\n  TOAST_TONES,\n  Toaster,\n  toast,\n  type Toast,\n  type ToastPosition,\n} from \"@/ui/composites/toast\";\n\nconst SAMPLE: Toast[] = [\n  {\n    id: \"1\",\n    tone: \"success\",\n    title: \"Pattern published\",\n    description: \"Indigo wax is live in your shop.\",\n  },\n  {\n    id: \"2\",\n    tone: \"warning\",\n    title: \"Stall almost full\",\n    description: \"48 of 50 pattern slots used.\",\n  },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "One Toaster in your app shows every toast that `toast()` sends, here when the button is pressed.",
+      "description": "A short message in the corner. One Toaster in your app shows every toast that `toast()` sends.",
       "code": "<>\n  <Button onClick={() => toast.success({ title: \"Pattern saved\" })}>\n    Save the pattern\n  </Button>\n  <Toaster />\n</>"
-    },
-    {
-      "name": "FromYourOwnState",
-      "kind": "example",
-      "description": "Your own state in place of toast(), here two toasts that stay until they're closed.",
-      "code": "<Toaster toasts={SAMPLE} duration={0} onDismiss={() => {}} />"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "One of each kind of outcome. Brand tones are left out: a toast reports what happened, and \"primary\" is not an outcome.",
-      "code": "<Toaster\n  duration={0}\n  toasts={[\n    { id: \"n\", title: \"Draft saved\" },\n    { id: \"s\", tone: \"success\", title: \"Pattern published\" },\n    { id: \"i\", tone: \"info\", title: \"New version available\" },\n    { id: \"w\", tone: \"warning\", title: \"Stall almost full\" },\n    { id: \"d\", tone: \"danger\", title: \"Publish failed\" },\n  ]}\n/>"
+      "description": "Each tone, for how something turned out.",
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(\n    TOAST_TONES.map((tone) => ({ id: tone, tone, title: tone })),\n  );\n  return (\n    <Toaster\n      duration={0}\n      max={TOAST_TONES.length}\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
       "name": "WithAnAction",
       "kind": "example",
-      "description": "A toast with an action has no timer by default, so the action stays reachable.",
-      "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Palette archived\",\n      description: \"Indigo Wax moved out of the registry.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n/>"
+      "description": "A toast with a button stays until it's closed, so there's time to press it.",
+      "code": "function Example() {\n  const [isShown, setIsShown] = useState(true);\n  const undo: Toast = {\n    id: \"undo\",\n    title: \"Pattern archived\",\n    description: \"Buyers can't order Indigo Wax any more.\",\n    action: (\n      <Button\n        size=\"xs\"\n        variant=\"outline\"\n        tone=\"neutral\"\n        onClick={() => setIsShown(false)}\n      >\n        Undo\n      </Button>\n    ),\n  };\n  return (\n    <Toaster\n      toasts={isShown ? [undo] : []}\n      onDismiss={() => setIsShown(false)}\n    />\n  );\n}"
     },
     {
-      "name": "Dismissing",
+      "name": "Positions",
       "kind": "example",
-      "description": "Dismissing is reported; removing it from the list is the caller's.",
-      "code": "<Toaster toasts={SAMPLE.slice(0, 1)} duration={0} onDismiss={() => {}} />"
+      "description": "Each place the stack can sit. Press one to see a toast there.",
+      "code": "function Example() {\n  const [position, setPosition] = useState<ToastPosition>(\"top-center\");\n  return (\n    <>\n      <div className=\"grid max-w-xl grid-cols-3 gap-2\">\n        {TOAST_POSITIONS.map((step) => (\n          <Button\n            key={step}\n            variant=\"outline\"\n            tone=\"neutral\"\n            onClick={() => {\n              setPosition(step);\n              toast.success({ id: \"position\", title: step });\n            }}\n          >\n            {step}\n          </Button>\n        ))}\n      </div>\n      <Toaster position={position} />\n    </>\n  );\n}"
     },
     {
       "name": "CappedStack",
       "kind": "example",
-      "description": "Past `max` the oldest stop being drawn, so a burst cannot bury the page.",
-      "code": "<Toaster\n  duration={0}\n  max={2}\n  toasts={Array.from({ length: 5 }, (_, index) => ({\n    id: String(index),\n    title: `Message ${index + 1}`,\n  }))}\n/>"
-    },
-    {
-      "name": "TopCenter",
-      "kind": "example",
-      "description": "Top center, for an app whose important controls sit at the bottom of the screen.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  position=\"top-center\"\n/>"
+      "description": "`max` is how many show at once, the newest first. Close one and the next one waiting takes its place.",
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(\n    [1, 2, 3, 4, 5].map((count) => ({\n      id: String(count),\n      title: `Message ${count}`,\n    })),\n  );\n  return (\n    <Toaster\n      duration={0}\n      max={2}\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
       "name": "StacksOverTime",
       "kind": "example",
-      "description": "Four arriving a second and a half apart, each keeping the default five seconds on screen, so the stack builds, shifts as one leaves, and closes up behind it. The other multi-toast stories mount their set at once, which shows a full stack but never the movement.",
-      "code": "function Example() {\n  useEffect(() => {\n    const arrivals: [string, string, Toast[\"tone\"]][] = [\n      [\"Pattern published\", \"Indigo wax is live in your shop.\", \"success\"],\n      [\"Swatches saved\", \"Twelve colors, ready to publish.\", \"neutral\"],\n      [\"Contrast is close\", \"One pairing sits just under 4.5:1.\", \"warning\"],\n      [\"Publish failed\", \"The registry rejected the manifest.\", \"danger\"],\n    ];\n    const timers = arrivals.map(([title, description, tone], index) =>\n      setTimeout(\n        () => toast({ id: title, title, description, tone }),\n        index * 1500,\n      ),\n    );\n    return () => {\n      for (const timer of timers) clearTimeout(timer);\n      toast.dismiss();\n    };\n  }, []);\n  return <Toaster />;\n}"
+      "description": "Toasts that arrive one after the other. Each leaves when its time is up, and the rest close the gap.",
+      "code": "function Example() {\n  useEffect(() => {\n    const arrivals: [string, string, Toast[\"tone\"]][] = [\n      [\"Pattern published\", \"Indigo wax is live in your shop.\", \"success\"],\n      [\"Colors saved\", \"Twelve colors, ready to publish.\", \"neutral\"],\n      [\n        \"Indigo is running low\",\n        \"There's enough for two more cloths.\",\n        \"warning\",\n      ],\n      [\"Publish failed\", \"The market is closed until six.\", \"danger\"],\n    ];\n    const timers = arrivals.map(([title, description, tone], index) =>\n      setTimeout(\n        () => toast({ id: title, title, description, tone }),\n        index * 1500,\n      ),\n    );\n    return () => {\n      for (const timer of timers) clearTimeout(timer);\n      toast.dismiss();\n    };\n  }, []);\n  return <Toaster />;\n}"
     },
     {
-      "name": "CalledFromAnywhere",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "The uncontrolled shape, and the reason the store exists: `toast()` is callable from anywhere (an event handler, a promise, a file that is not a component) with no provider to mount and no hook to thread.",
-      "code": "<div style={{ padding: \"1rem\", display: \"flex\", gap: \"0.5rem\" }}>\n  <Button onClick={() => toast.success({ title: \"Pattern published\" })}>\n    Publish palette\n  </Button>\n  <Button\n    variant=\"outline\"\n    tone=\"neutral\"\n    onClick={() => toast.danger({ title: \"Publish failed\" })}\n  >\n    Fail the publish\n  </Button>\n  <Toaster />\n</div>"
+      "description": "`className` styles the box that holds the toasts, here with rounder, tinted toasts.",
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(SAMPLE);\n  return (\n    <Toaster\n      duration={0}\n      className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950\"\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
-      "name": "LeavesOnItsOwn",
-      "kind": "example",
-      "description": "A toast with no action leaves on its own once its time is up.",
-      "code": "function Example() {\n  useEffect(() => {\n    toast({ id: \"brief\", title: \"Draft saved\" });\n    return () => toast.dismiss();\n  }, []);\n  return <Toaster duration={600} />;\n}"
-    },
-    {
-      "name": "OthersLeaveAfterOneIsClosed",
-      "kind": "example",
-      "description": "Closing one toast by keyboard hands focus to the other, which holds while focus is on it and leaves on its timer once focus moves on.",
-      "code": "function Example() {\n  useEffect(() => {\n    toast({ id: \"first\", title: \"Draft saved\" });\n    toast({ id: \"second\", title: \"Pattern updated\" });\n    return () => toast.dismiss();\n  }, []);\n  return <Toaster duration={600} />;\n}"
-    },
-    {
-      "name": "NextLeavesAfterTheLastIsClosed",
-      "kind": "example",
-      "description": "A toast shown after the last one was closed with the pointer still leaves.",
-      "code": "<div style={{ padding: \"1rem\" }}>\n  <Button onClick={() => toast({ title: \"Draft saved\" })}>Save draft</Button>\n  <Toaster duration={600} />\n</div>"
-    },
-    {
-      "name": "AnnouncedPolitely",
+      "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
-      "description": "A named region holding a `status` per toast, never `alert`, which interrupts whatever a screen reader is mid-sentence on. Something that must interrupt belongs in the page beside what failed, not in a corner that leaves. The region itself isn't live, so no toast is announced twice."
+      "description": "The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until they're closed."
     },
     {
-      "name": "TimersPauseWhileFocused",
+      "name": "ActionsReportAClosedToast",
       "kind": "behavior",
-      "description": "Timers hold while focus is inside the stack, so nothing vanishes mid-tab."
+      "description": "Closing a toast tells the app, which takes it off its list."
     },
     {
-      "name": "KeyboardDismisses",
+      "name": "ActionsLeaveWhenTimeIsUp",
       "kind": "behavior",
-      "description": "Every toast is dismissible by keyboard alone."
+      "description": "A toast with no button in it leaves once its time is up."
     },
     {
-      "name": "LeavesWithoutAnAnimation",
+      "name": "ActionsNextOneStillLeaves",
       "kind": "behavior",
-      "description": "With no exit animation (here switched off), animationend never comes, and a fallback still takes the toast away instead of leaving it on screen for good."
+      "description": "A toast sent after the last one was closed by hand still leaves on time."
     },
     {
-      "name": "WordsArriveAfterTheToast",
+      "name": "ActionsSendingItAgainRestartsTheTime",
       "kind": "behavior",
-      "description": "Each toast's status mounts empty and its words arrive one commit later, so screen readers announce them; its close button isn't part of what is read."
+      "description": "Showing a toast again with the same id restarts its time, so a repeated \"Saved\" doesn't vanish at once."
     },
     {
-      "name": "ClosingKeepsFocus",
-      "kind": "behavior",
-      "description": "Closing a toast by keyboard moves focus to the next toast's close button, and closing the last returns it to where it was before the stack, never to the page."
-    },
-    {
-      "name": "DismissPlaysTheExit",
+      "name": "ActionsDismissPlaysTheExit",
       "kind": "behavior",
       "description": "`toast.dismiss` plays the exit before the toast goes, as the close button does."
     },
     {
-      "name": "EscapeClosesTheFocusedToast",
-      "kind": "behavior",
-      "description": "Escape closes the toast that holds focus."
-    },
-    {
-      "name": "HotkeyReachesTheStack",
-      "kind": "behavior",
-      "description": "F6 moves focus into the stack from anywhere on the page; with `hotkey={false}` it doesn't."
-    },
-    {
-      "name": "HotkeyCanBeTurnedOff",
-      "kind": "behavior",
-      "description": "With `hotkey={false}`, F6 leaves focus where it was."
-    },
-    {
-      "name": "PromiseFollowsTheTask",
+      "name": "ActionsPromiseFollowsTheTask",
       "kind": "behavior",
       "description": "`toast.promise` shows the loading words while the task runs, then the success words in the same toast."
     },
     {
-      "name": "ReplacingRestartsTheTime",
+      "name": "ActionsDismissOneOrAll",
       "kind": "behavior",
-      "description": "Showing a toast again with the same id restarts its time, so a repeated \"Saved\" doesn't vanish at once."
+      "description": "Dismissing by id closes that toast alone; with no id, every toast closes."
+    },
+    {
+      "name": "ActionsPromiseSaysWhatFailed",
+      "kind": "behavior",
+      "description": "When the task fails, the toast says so, in words made from the error, and the other toasts stay as they were."
+    },
+    {
+      "name": "ActionsShowAndClose",
+      "kind": "behavior",
+      "description": "Pressing the button sends a toast, and its close button takes it away."
+    },
+    {
+      "name": "KeyboardCloses",
+      "kind": "behavior",
+      "description": "Every toast is dismissible by keyboard alone."
+    },
+    {
+      "name": "KeyboardEscapeClosesTheFocusedToast",
+      "kind": "behavior",
+      "description": "Escape closes the toast that holds focus."
+    },
+    {
+      "name": "KeyboardF6ReachesTheStack",
+      "kind": "behavior",
+      "description": "F6 moves focus into the stack from anywhere on the page; with `hotkey={false}` it doesn't."
+    },
+    {
+      "name": "KeyboardF6CanBeTurnedOff",
+      "kind": "behavior",
+      "description": "With `hotkey={false}`, F6 leaves focus where it was."
+    },
+    {
+      "name": "FocusMovesOnWhenItCloses",
+      "kind": "behavior",
+      "description": "Closing a toast by keyboard moves focus to the next toast's close button, and closing the last returns it to where it was before the stack, never to the page."
+    },
+    {
+      "name": "FocusHoldsTheTimers",
+      "kind": "behavior",
+      "description": "Timers hold while focus is inside the stack, so nothing vanishes mid-tab."
+    },
+    {
+      "name": "FocusMovingAwayLetsTheRestLeave",
+      "kind": "behavior",
+      "description": "Closing one toast moves focus to the next, which waits while it has focus and leaves once focus moves away."
+    },
+    {
+      "name": "AnnouncementsArePolite",
+      "kind": "behavior",
+      "description": "A named region holding a `status` per toast, never `alert`, which interrupts whatever a screen reader is mid-sentence on. Something that must interrupt belongs in the page beside what failed, not in a corner that leaves. The region itself isn't live, so no toast is announced twice."
+    },
+    {
+      "name": "AnnouncementsWordsArriveAfterTheToast",
+      "kind": "behavior",
+      "description": "Each toast's status mounts empty and its words arrive one commit later, so screen readers announce them; its close button isn't part of what is read."
+    },
+    {
+      "name": "StatesLeavesWithoutAnAnimation",
+      "kind": "behavior",
+      "description": "With no exit animation (here switched off), animationend never comes, and a fallback still takes the toast away instead of leaving it on screen for good."
+    },
+    {
+      "name": "StatesCapKeepsTheNewest",
+      "kind": "behavior",
+      "description": "Only as many toasts as the cap allows are on screen, with the newest among them."
+    },
+    {
+      "name": "LayoutShowsItsAction",
+      "kind": "behavior",
+      "description": "The toast shows the button you give it."
+    },
+    {
+      "name": "LayoutEachPositionSitsInItsPlace",
+      "kind": "behavior",
+      "description": "Each position puts the stack at its own edge and side of the screen."
     },
     {
       "name": "RightToLeft",

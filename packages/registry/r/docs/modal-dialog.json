@@ -143,16 +143,18 @@
           "name": "radius",
           "type": "PanelRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
             "2xl",
+            "3xl",
             "none"
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The panel's corners, from `none` to `2xl`."
+          "description": "The panel's corners, from `none` to `3xl`."
         },
         {
           "name": "size",

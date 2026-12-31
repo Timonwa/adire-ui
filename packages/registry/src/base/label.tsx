@@ -1,19 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
+import { LABEL_TEXT, TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the caption's text size, from `xs` to `3xl`, the same steps the form fields take. */
 export type LabelSize = Size;
-
-const SIZES: Record<LabelSize, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-sm",
-  xl: "text-base",
-  "2xl": "text-lg",
-  "3xl": "text-xl",
-};
 
 /** Label's props: a `<label>`'s attributes, plus the size, the required marker and the hint. */
 export interface LabelProps extends ComponentProps<"label"> {
@@ -29,17 +20,20 @@ export interface LabelProps extends ComponentProps<"label"> {
 
 /**
  * A caption for a control you lay out yourself, with an optional required marker and hint.
- * Input, Checkbox and the other fields render their own. Set `htmlFor` to the control's `id`.
+ * Input, Select and the other fields take a `label` and a `hint` and show them with this. Set `htmlFor` to the control's `id`.
  */
 export function Label({
   size = "md",
   required = false,
   hint,
   hintId,
+  htmlFor,
+  id,
   className,
   children,
   ...props
 }: LabelProps) {
+  const controlLabelId = htmlFor ? `${htmlFor}-label` : undefined;
   /* The hint sits OUTSIDE the <label>: anything inside it joins the control's
 	   accessible name, which would read "Display name Optional" — or change on
 	   every keystroke for a character count. Reference hintId with
@@ -48,12 +42,18 @@ export function Label({
     <span
       /* The row holding the caption and the hint. */
       data-slot="label-row"
-      className={cn("flex items-baseline justify-between gap-2", SIZES[size])}
+      className={cn(
+        "flex items-baseline justify-between gap-2",
+        TEXT_DENSE_CLASSES[size],
+      )}
     >
       <label
         /* The caption, tied to its control by `htmlFor`. It takes `className`. */
         data-slot="label"
-        className={cn("font-medium text-text", className)}
+        /* Named after its control, so the list a Select or Combobox opens can take its name from here. */
+        id={id ?? controlLabelId}
+        htmlFor={htmlFor}
+        className={cn(LABEL_TEXT, className)}
         {...props}
       >
         {children}

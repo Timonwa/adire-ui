@@ -8,9 +8,9 @@ import { cleanup, render } from "./render";
 const {
   Default,
   WithImage,
-  NoNameSilhouette,
-  Decorative,
-  BrokenImageFallsBack,
+  WithoutAName,
+  NamesNothingWhenDecorative,
+  StatesBrokenPhotoShowsInitials,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -49,17 +49,17 @@ it("reads a photo by its alt, which defaults to the name", async () => {
 });
 
 it("names a silhouette with no name by its fallback label", async () => {
-  await expect(readStory(<NoNameSilhouette />)).resolves.toEqual([
-    "image, Avatar",
-  ]);
+  await expect(readStory(<WithoutAName />)).resolves.toEqual(["image, Avatar"]);
 });
 
 it("keeps the name when the photo fails", async () => {
-  await expect(readStory(<BrokenImageFallsBack />)).resolves.toEqual([
+  await expect(readStory(<StatesBrokenPhotoShowsInitials />)).resolves.toEqual([
     "image, Gbemi Haruna",
   ]);
 });
 
 it("reads nothing for a decorative avatar", async () => {
-  await expect(readStory(<Decorative />)).resolves.toEqual([""]);
+  await expect(readStory(<NamesNothingWhenDecorative />)).resolves.toEqual([
+    "",
+  ]);
 });

@@ -58,22 +58,6 @@
           "description": "Called with the option's `value` when the reader chooses one"
         },
         {
-          "name": "tone",
-          "type": "SegmentedControlTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color of the selected option's text"
-        },
-        {
           "name": "size",
           "type": "SegmentedControlSize",
           "values": [
@@ -145,67 +129,49 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  SegmentedControl,\n  type SegmentedControlOption,\n} from \"@/ui/composites/segmented-control\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst SORTS: SegmentedControlOption[] = [\n  { value: \"newest\", label: \"Newest\" },\n  { value: \"popular\", label: \"Popular\" },\n  { value: \"price\", label: \"Price\" },\n];\n\nconst GridIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />\n  </svg>\n);\n\nconst ListIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M3 6h18\" />\n    <path d=\"M3 12h18\" />\n    <path d=\"M3 18h18\" />\n  </svg>\n);",
+  "setup": "import {\n  SegmentedControl,\n  type SegmentedControlOption,\n} from \"@/ui/composites/segmented-control\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst SORTS: SegmentedControlOption[] = [\n  { value: \"newest\", label: \"Newest\" },\n  { value: \"popular\", label: \"Popular\" },\n  { value: \"price\", label: \"Price\" },\n];\n\nconst GridIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />\n  </svg>\n);\n\nconst ListIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M3 6h18\" />\n    <path d=\"M3 12h18\" />\n    <path d=\"M3 18h18\" />\n  </svg>\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "One option is always chosen, the first unless you say otherwise. Real radios in a fieldset, working with no JavaScript.",
+      "description": "A few choices side by side, with one always chosen: the first, unless you say otherwise.",
       "code": "<SegmentedControl label=\"Sort by\" options={SORTS} />"
     },
     {
-      "name": "ChosenAtFirst",
+      "name": "Sizes",
       "kind": "example",
-      "description": "Starts on another option, when you don't keep the value yourself.",
+      "description": "Each size sets the options' padding and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <SegmentedControl options={SORTS} key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners of the control and of the chosen option, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <SegmentedControl\n      options={SORTS}\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
       "code": "<SegmentedControl label=\"Sort by\" options={SORTS} defaultValue=\"popular\" />"
-    },
-    {
-      "name": "Controlled",
-      "kind": "example",
-      "description": "The caller owns the value, for a choice that has to survive a route change or drive a fetch.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"popular\");\n  return (\n    <SegmentedControl\n      label=\"Sort by\"\n      options={SORTS}\n      value={value}\n      onValueChange={(next) => {\n        setValue(next);\n      }}\n    />\n  );\n}"
-    },
-    {
-      "name": "HiddenLabel",
-      "kind": "example",
-      "description": "The legend can be hidden from view, but never removed.",
-      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} hideLabel />"
     },
     {
       "name": "WithIcons",
       "kind": "example",
-      "description": "Icons beside the words. The words stay, because an icon alone rarely names a view.",
+      "description": "An icon beside each word.",
       "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n/>"
     },
     {
       "name": "IconsOnly",
       "kind": "example",
-      "description": "Icons alone, for a toolbar with no room for words. Each label stays on as the option's accessible name and its hover tooltip.",
+      "description": "`hideOptionLabels` leaves the icons alone, where there's no room for words. Each word stays as the option's name and its tip.",
       "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"list\", label: \"List\", icon: <ListIcon /> },\n  ]}\n  hideLabel\n  hideOptionLabels\n/>"
     },
     {
-      "name": "IconsOnlyMissingIcon",
+      "name": "HiddenLabel",
       "kind": "example",
-      "description": "An option given no icon keeps its text, rather than drawing a blank segment.",
-      "code": "<SegmentedControl\n  label=\"View\"\n  options={[\n    { value: \"grid\", label: \"Grid\", icon: <GridIcon /> },\n    { value: \"table\", label: \"Table\" },\n  ]}\n  hideLabel\n  hideOptionLabels\n/>"
-    },
-    {
-      "name": "FullWidth",
-      "kind": "example",
-      "description": "Fills its container and shares the width between the options, as a filter bar on a phone does.",
-      "code": "<div style={{ maxWidth: \"24rem\" }}>\n  <SegmentedControl label=\"Sort by\" options={SORTS} fullWidth />\n</div>"
-    },
-    {
-      "name": "SingleOptionDisabled",
-      "kind": "example",
-      "description": "One option unavailable while the rest stay pickable.",
-      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={[\n    { value: \"newest\", label: \"Newest\" },\n    { value: \"popular\", label: \"Popular\", disabled: true },\n    { value: \"price\", label: \"Price\" },\n  ]}\n/>"
-    },
-    {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "The whole control is locked, with the current choice still readable.",
-      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} disabled />"
+      "description": "`hideLabel` hides the question on screen. A screen reader still reads it.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} hideLabel />"
     },
     {
       "name": "ManyOptions",
@@ -214,22 +180,10 @@
       "code": "<SegmentedControl\n  label=\"Period\"\n  options={[\"1d\", \"1w\", \"1m\", \"3m\", \"1y\", \"All\"].map((v) => ({\n    value: v.toLowerCase(),\n    label: v,\n  }))}\n  defaultValue=\"1m\"\n/>"
     },
     {
-      "name": "Tones",
+      "name": "FullWidth",
       "kind": "example",
-      "description": "The color of the selected segment's text.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {TONES.map((tone) => (\n    <SegmentedControl options={SORTS} key={tone} tone={tone} label={tone} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Segment padding and text together.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <SegmentedControl options={SORTS} key={size} size={size} label={size} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "Rounding of the track and the selected segment inside it.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <SegmentedControl\n      options={SORTS}\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+      "description": "`fullWidth` fills the space and shares it between the options.",
+      "code": "<div style={{ maxWidth: \"24rem\" }}>\n  <SegmentedControl label=\"Sort by\" options={SORTS} fullWidth />\n</div>"
     },
     {
       "name": "Vertical",
@@ -244,24 +198,77 @@
       "code": "<SegmentedControl label=\"Sort by\" options={SORTS} readOnly />"
     },
     {
-      "name": "StartsOnTheFirstAvailableOption",
-      "kind": "behavior",
-      "description": "With nothing passed, an option the reader can't use is never the one chosen."
+      "name": "WithADisabledOption",
+      "kind": "example",
+      "description": "One option unavailable while the rest stay pickable.",
+      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={[\n    { value: \"newest\", label: \"Newest\" },\n    { value: \"popular\", label: \"Popular\", disabled: true },\n    { value: \"price\", label: \"Price\" },\n  ]}\n/>"
     },
     {
-      "name": "EachControlKeepsItsOwnChoice",
+      "name": "Disabled",
+      "kind": "example",
+      "description": "The whole control is locked, with the current choice still readable.",
+      "code": "<SegmentedControl label=\"Sort by\" options={SORTS} disabled />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here with a fully round track.",
+      "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  className=\"*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-linear-to-r *:data-[slot=segmented-control-track]:from-violet-500/30 *:data-[slot=segmented-control-track]:to-fuchsia-500/30 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n/>"
+    },
+    {
+      "name": "NamesIconsByTheirWord",
+      "kind": "behavior",
+      "description": "An option shown as an icon keeps its word as its name and its tip, and can still be chosen."
+    },
+    {
+      "name": "NamesTheGroupByAHiddenLabel",
+      "kind": "behavior",
+      "description": "The group keeps its name when the label is hidden."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the choice, with `value` and `onValueChange`."
+    },
+    {
+      "name": "ActionsEachControlKeepsItsOwnChoice",
       "kind": "behavior",
       "description": "Two controls with no `name` of their own don't share one choice."
     },
     {
-      "name": "KeyboardSelection",
+      "name": "ActionsChoosingMovesTheChoice",
+      "kind": "behavior",
+      "description": "The first option starts out chosen. Pressing another one moves the choice to it."
+    },
+    {
+      "name": "KeyboardMovesTheChoice",
       "kind": "behavior",
       "description": "Arrow keys move the selection, because a radio group already does that."
     },
     {
-      "name": "SelectionReadsInForcedColors",
+      "name": "StatesStartsOnTheFirstAvailableOption",
+      "kind": "behavior",
+      "description": "With nothing passed, an option the reader can't use is never the one chosen."
+    },
+    {
+      "name": "StatesOptionWithoutAnIconKeepsItsWord",
+      "kind": "behavior",
+      "description": "With `hideOptionLabels`, an option that has no icon keeps its word."
+    },
+    {
+      "name": "StatesChoiceShowsInForcedColors",
       "kind": "behavior",
       "description": "In forced colors the chosen segment takes the system's selection colors and keeps its words: the browser's backplate would otherwise hide the HighlightText label."
+    },
+    {
+      "name": "StatesStartsOnTheDefault",
+      "kind": "behavior",
+      "description": "The default option starts out chosen in place of the first."
+    },
+    {
+      "name": "StatesDisabledOptionIsMarked",
+      "kind": "behavior",
+      "description": "The option that isn't available is disabled."
     },
     {
       "name": "RightToLeft",

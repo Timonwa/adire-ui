@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { Card } from "@/ui/composites/card";
 import { SPLITTER_ORIENTATIONS, Splitter } from "@/ui/composites/splitter";
 
 function Panel({ children }: { children: string }) {
@@ -51,31 +52,30 @@ const meta = {
     },
   },
   parameters: { layout: "padded" },
-  decorators: [
-    (Story) => (
-      <div
-        style={{
-          height: "14rem",
-          border: "1px solid var(--border)",
-          borderRadius: "0.75rem",
-          overflow: "hidden",
-        }}
-      >
-        {Story()}
-      </div>
-    ),
-  ],
+  decorators: [(Story) => <Card className="grid h-56 p-0">{Story()}</Card>],
 } satisfies Meta<typeof Splitter>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A pattern list beside the pattern it opens, the list taking 40% at first. */
+/** Two panels side by side, with a line between them to drag. */
 export const Default: Story = {};
 
-/** Your own first size, and how small and large the first pane can go, in percent. */
+/**
+ * `defaultSize` sets the first panel's share, and `min` and `max` how small and large it
+ * can get, all in percent.
+ */
 export const WithLimits: Story = {
   args: { defaultSize: 40, min: 20, max: 80 },
+};
+
+/**
+ * `step` sets how far one press of an arrow key moves the line, here 20% of the space in
+ * place of 5%. Click the line, then press the left and right arrow keys. Dragging isn't
+ * affected.
+ */
+export const CustomStep: Story = {
+  args: { step: 20 },
 };
 
 /** One panel above the other. */
@@ -83,8 +83,43 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
+/** `className` on the component reaches the handle inside it, here for a thicker one with a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=splitter-handle]:w-1.5 **:data-[slot=splitter-handle]:bg-linear-to-b **:data-[slot=splitter-handle]:from-violet-600 **:data-[slot=splitter-handle]:to-fuchsia-600 **:data-[slot=splitter-handle]:*:hidden",
+  },
+};
+
+/** Dragging the separator resizes the first panel to where the pointer is. */
+export const ActionsDraggingResizes: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const handle = within(canvasElement).getByRole("separator");
+    const root = canvasElement.querySelector(
+      '[data-slot="splitter"]',
+    ) as HTMLElement;
+    const box = root.getBoundingClientRect();
+    const rtl = document.documentElement.dir === "rtl";
+    /* Three fifths of the way along, from the reading start. */
+    const x = rtl ? box.right - box.width * 0.6 : box.left + box.width * 0.6;
+    fireEvent.pointerDown(handle, {
+      pointerId: 1,
+      clientX: box.left,
+      clientY: box.top + 10,
+    });
+    fireEvent.pointerMove(handle, {
+      pointerId: 1,
+      clientX: x,
+      clientY: box.top + 10,
+    });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    await expect(args.onSizeChange).toHaveBeenLastCalledWith(60);
+  },
+};
+
 /** The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows. */
-export const KeysResize: Story = {
+export const KeyboardResizes: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithLimits.args },
   play: async ({ args, canvasElement }) => {
@@ -123,35 +158,8 @@ export const KeysResize: Story = {
   },
 };
 
-/** Dragging the separator resizes the first panel to where the pointer is. */
-export const DragResizes: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const handle = within(canvasElement).getByRole("separator");
-    const root = canvasElement.querySelector(
-      '[data-slot="splitter"]',
-    ) as HTMLElement;
-    const box = root.getBoundingClientRect();
-    const rtl = document.documentElement.dir === "rtl";
-    /* Three fifths of the way along, from the reading start. */
-    const x = rtl ? box.right - box.width * 0.6 : box.left + box.width * 0.6;
-    fireEvent.pointerDown(handle, {
-      pointerId: 1,
-      clientX: box.left,
-      clientY: box.top + 10,
-    });
-    fireEvent.pointerMove(handle, {
-      pointerId: 1,
-      clientX: x,
-      clientY: box.top + 10,
-    });
-    fireEvent.pointerUp(handle, { pointerId: 1 });
-    await expect(args.onSizeChange).toHaveBeenLastCalledWith(60);
-  },
-};
-
 /** In a column, Down grows the first panel and the separator runs across. */
-export const VerticalUsesUpAndDown: Story = {
+export const KeyboardVerticalUsesUpAndDown: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...WithLimits.args, orientation: "vertical" },
   play: async ({ args, canvasElement }) => {

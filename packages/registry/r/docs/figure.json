@@ -1,0 +1,57 @@
+{
+  "name": "figure",
+  "components": [
+    {
+      "name": "Figure",
+      "description": "A picture, quotation or code sample with a caption under it, on a native `<figure>` and `<figcaption>`, so the two stay together for screen readers.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the caption is about, such as an Image"
+        },
+        {
+          "name": "caption",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The text shown under the content"
+        },
+        {
+          "name": "captionClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the caption"
+        }
+      ],
+      "passesThrough": [
+        "figure"
+      ]
+    }
+  ],
+  "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\n\nconst CLOTH_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><pattern id=\"p\" width=\"50\" height=\"50\" patternUnits=\"userSpaceOnUse\"><rect width=\"50\" height=\"50\" fill=\"#23346b\"/><circle cx=\"25\" cy=\"25\" r=\"15\" fill=\"none\" stroke=\"#c9d6f5\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"5\" fill=\"#c9d6f5\"/></pattern></defs><rect width=\"400\" height=\"300\" fill=\"url(#p)\"/></svg>',\n)}`;",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A picture with a caption under it.",
+      "code": "<Figure caption=\"Oniko cloth, tied with raffia before dyeing\">\n  <Image src={CLOTH_SRC} alt=\"Rows of pale rings on dark blue\" />\n</Figure>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the figure, here as a framed print, and `captionClassName` its caption.",
+      "code": "<Figure\n  caption=\"Oniko cloth, tied with raffia before dyeing\"\n  className=\"max-w-sm rounded-2xl border border-violet-500/40 bg-linear-to-br from-violet-500/20 to-fuchsia-500/20 p-3 shadow-3\"\n  captionClassName=\"mt-3 text-center font-medium text-text italic\"\n>\n  <Image src={CLOTH_SRC} alt=\"Rows of pale rings on dark blue\" />\n</Figure>"
+    },
+    {
+      "name": "NamesThePictureWithItsCaption",
+      "kind": "behavior",
+      "description": "The caption is a `<figcaption>` inside the figure, after the picture, so a screen reader reads the two as one group."
+    },
+    {
+      "name": "LayoutNoEmptyCaption",
+      "kind": "behavior",
+      "description": "With no caption to show, the content stands alone, with no empty line under it."
+    }
+  ]
+}

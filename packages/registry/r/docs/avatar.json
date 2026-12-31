@@ -71,30 +71,19 @@
             "primary",
             "secondary",
             "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info",
             "auto"
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "The color behind the initials; `auto` picks one from `name`, so a person keeps the same color"
-        },
-        {
-          "name": "allowedTones",
-          "type": "readonly AvatarPickedTone[]",
-          "required": false,
-          "default": "Every tone but auto",
-          "description": "The tones `tone=\"auto\"` picks from, such as only the brand tones, so no avatar reads as a status"
+          "description": "The color behind the initials; `auto` makes one from `name`, so a person keeps the same color"
         },
         {
           "name": "variant",
           "type": "AvatarVariant",
           "values": [
-            "solid",
+            "outline",
             "soft",
-            "outline"
+            "solid"
           ],
           "required": false,
           "default": "\"soft\"",
@@ -139,55 +128,49 @@
       ]
     }
   ],
-  "setup": "import { Avatar } from \"@/ui/base/avatar\";\nimport {\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
+  "setup": "import { AVATAR_TONES, Avatar } from \"@/ui/base/avatar\";\nimport { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "With no image, the name becomes an initials chip in a tone derived from it.",
+      "description": "With no image, the name becomes initials on a color made from it.",
       "code": "<Avatar name=\"Adeola Lawal\" />"
-    },
-    {
-      "name": "WithImage",
-      "kind": "example",
-      "description": "A real portrait wins over the initials.",
-      "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
-    },
-    {
-      "name": "NoNameSilhouette",
-      "kind": "example",
-      "description": "Without a name there is nothing to abbreviate, so a silhouette stands in.",
-      "code": "<Avatar />"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size on the ladder, which is also every avatar diameter.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Avatar name=\"Adeola Lawal\" key={size} size={size} />\n  ))}\n</div>"
-    },
-    {
-      "name": "AutoTones",
-      "kind": "example",
-      "description": "With tone=\"auto\" the chip color is derived from the name, so the same person keeps the same color everywhere without anyone storing one.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The seven explicit tones (auto derives one of these from the name).",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <Avatar key={tone} tone={tone} name={tone} />\n  ))}\n</div>"
-    },
-    {
-      "name": "Radii",
-      "kind": "example",
-      "description": "Every corner the radius axis can take.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Avatar name=\"Adeola Lawal\" size=\"xl\" key={radius} radius={radius} />\n  ))}\n</div>"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each variant, with the same tone: a fill, a tint or an outline.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Avatar\n      name=\"Adeola Lawal\"\n      tone=\"primary\"\n      key={variant}\n      variant={variant}\n    />\n  ))}\n</div>"
+      "description": "Each look: a fill, a tint or an outline.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Avatar name=\"Adeola Lawal\" variant={variant} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. Left alone, an avatar makes its own color from the name.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {AVATAR_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Avatar name=\"Adeola Lawal\" tone={tone} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the diameter and the initials together.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <Avatar name=\"Adeola Lawal\" size={size} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Avatar name=\"Adeola Lawal\" size=\"xl\" radius={radius} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithImage",
+      "kind": "example",
+      "description": "A photo takes the place of the initials.",
+      "code": "<Avatar name=\"Adeola Lawal\" src={PORTRAIT} />"
+    },
+    {
+      "name": "ColorsFromNames",
+      "kind": "example",
+      "description": "With `tone=\"auto\"`, the color comes from the name, so a person keeps the same one everywhere without anyone storing it.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\n    \"Adeola Lawal\",\n    \"Gbemi Haruna\",\n    \"Amina Tijani\",\n    \"Kemi Jimoh\",\n    \"Tim Berners-Lee\",\n    \"Maryam Hamisu\",\n  ].map((name) => (\n    <Avatar key={name} name={name} />\n  ))}\n</div>"
     },
     {
       "name": "CustomFallback",
@@ -196,56 +179,92 @@
       "code": "<Avatar\n  name=\"Adeola Lawal\"\n  fallback={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n      className=\"size-1/2\"\n    >\n      <path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\" />\n    </svg>\n  }\n/>"
     },
     {
-      "name": "AllowedTones",
+      "name": "WithoutAName",
       "kind": "example",
-      "description": "`allowedTones` limits the colors `auto` picks from, here to the two brand tones.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {[\"Adeola Lawal\", \"Gbemi Haruna\", \"Amina Tijani\", \"Musa Jibril\"].map(\n    (name) => (\n      <Avatar allowedTones={[\"primary\", \"secondary\"]} key={name} name={name} />\n    ),\n  )}\n</div>"
+      "description": "With no name to shorten, a silhouette stands in.",
+      "code": "<Avatar />"
     },
     {
-      "name": "AsALink",
+      "name": "AsLink",
       "kind": "example",
       "description": "With `href`, the avatar is a link, such as to the person's profile page.",
       "code": "<Avatar name=\"Adeola Lawal\" href=\"/dyers/adeola\" />"
     },
     {
-      "name": "BrokenImageFallsBack",
-      "kind": "behavior",
-      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the avatar, here with a gradient.",
+      "code": "<Avatar\n  name=\"Adeola Lawal\"\n  className=\"bg-linear-to-br from-violet-700 to-fuchsia-700 text-white\"\n/>"
     },
     {
-      "name": "NewPhotoAfterAFailure",
-      "kind": "behavior",
-      "description": "A new photo after a failed one shows, rather than the initials staying for good."
-    },
-    {
-      "name": "Decorative",
-      "kind": "behavior",
-      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
-    },
-    {
-      "name": "RendersThroughTheProvider",
-      "kind": "behavior",
-      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
-    },
-    {
-      "name": "OneAvatarOverrides",
-      "kind": "behavior",
-      "description": "`imageAs` swaps the image component for one avatar."
-    },
-    {
-      "name": "FallbackNameCanBeTranslated",
+      "name": "NamesTheSilhouetteInYourOwnWords",
       "kind": "behavior",
       "description": "With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it."
     },
     {
-      "name": "LinkTakesFocusAndEnter",
+      "name": "NamesEveryLink",
+      "kind": "behavior",
+      "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
+    },
+    {
+      "name": "NamesNothingWhenDecorative",
+      "kind": "behavior",
+      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
+    },
+    {
+      "name": "NamesThePhoto",
+      "kind": "behavior",
+      "description": "The photo shows with the person's name as its alternative text."
+    },
+    {
+      "name": "NamesTheSilhouette",
+      "kind": "behavior",
+      "description": "With no name to use, the silhouette is an image named \"Avatar\"."
+    },
+    {
+      "name": "NamesALinkAndNoImage",
+      "kind": "behavior",
+      "description": "A linked avatar is a link named after the person that points to its `href`, with no image role inside it."
+    },
+    {
+      "name": "ActionsRenderThroughYourImageComponent",
+      "kind": "behavior",
+      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
+    },
+    {
+      "name": "ActionsSwapTheImageForOneAvatar",
+      "kind": "behavior",
+      "description": "`imageAs` swaps the image component for one avatar."
+    },
+    {
+      "name": "KeyboardFollowsALink",
       "kind": "behavior",
       "description": "A linked avatar is in the Tab order and follows its link on Enter."
     },
     {
-      "name": "LinkIsAlwaysNamed",
+      "name": "StatesBrokenPhotoShowsInitials",
       "kind": "behavior",
-      "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
+      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+    },
+    {
+      "name": "StatesNewPhotoReplacesABrokenOne",
+      "kind": "behavior",
+      "description": "A new photo after a failed one shows, rather than the initials staying for good."
+    },
+    {
+      "name": "LayoutShowsFirstAndLastInitials",
+      "kind": "behavior",
+      "description": "The initials come from the first and last words of the name, and the full name is what a screen reader hears."
+    },
+    {
+      "name": "LayoutGivesEachNameItsOwnColor",
+      "kind": "behavior",
+      "description": "Six different names get six different colors, except in forced colors, which paints them all alike."
+    },
+    {
+      "name": "LayoutFallbackReplacesTheInitials",
+      "kind": "behavior",
+      "description": "Your own fallback shows and the initials don't, while the avatar keeps the person's name."
     }
   ]
 }

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within, spyOn } from "storybook/test";
+import { Link } from "@/ui/base/link";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 import { Carousel } from "@/ui/composites/carousel";
 
 const CLOTHS = [
@@ -10,21 +12,15 @@ const CLOTHS = [
 
 function Slide({ name, note }: { name: string; note: string }) {
   return (
-    <figure
-      style={{
-        display: "grid",
-        placeItems: "center",
-        minHeight: "10rem",
-        background: "var(--neutral-soft)",
-        borderRadius: "0.75rem",
-        padding: "1rem",
-      }}
-    >
-      <figcaption>
-        <strong>{name}</strong> · {note}
-      </figcaption>
-      <a href="#">See the {name} cloth</a>
-    </figure>
+    <Card className="min-h-40 items-center justify-center">
+      <div className="text-center">
+        <CardTitle>{name}</CardTitle>
+        <CardDescription>{note}</CardDescription>
+      </div>
+      <Link href="#" variant="underline">
+        See the {name} cloth
+      </Link>
+    </Card>
   );
 }
 
@@ -74,13 +70,26 @@ type Story = StoryObj<typeof meta>;
 /** Three cloths, one at a time, with Previous, Next and a button for each. */
 export const Default: Story = {};
 
-/** Slides that turn on their own every four seconds, with a button to pause them. */
+/** `defaultIndex` picks the slide shown first, counted from 0. */
+export const StartsOnAnotherSlide: Story = {
+  args: { defaultIndex: 1 },
+};
+
+/** Slides that turn on their own every three seconds, with a button to pause them. */
 export const AutoPlay: Story = {
-  args: { autoPlayInterval: 4000, loop: true },
+  args: { autoPlayInterval: 3000, loop: true },
+};
+
+/** `className` on the component reaches the slides and the dots inside it, here for a gradient on both. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "[&_figure]:bg-linear-to-r! [&_figure]:from-violet-500/20 [&_figure]:to-fuchsia-500/20 [&_[aria-current]>span]:w-8 [&_[aria-current]>span]:bg-linear-to-r [&_[aria-current]>span]:from-violet-600 [&_[aria-current]>span]:to-fuchsia-600",
+  },
 };
 
 /** Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus. */
-export const ButtonsMoveAndStopAtTheEnds: Story = {
+export const ActionsMoveAndStopAtTheEnds: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -110,23 +119,8 @@ export const ButtonsMoveAndStopAtTheEnds: Story = {
   },
 };
 
-/** A slide's button shows it, and the slides read aloud as they change. */
-export const PickerShowsASlide: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const track = canvasElement.querySelector('[data-slot="carousel-track"]');
-    await expect(track).toHaveAttribute("aria-live", "polite");
-    await userEvent.click(canvas.getByRole("button", { name: "Show slide 3" }));
-    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
-    await expect(
-      canvas.getByRole("link", { name: "See the Alabere cloth" }),
-    ).toBeVisible();
-  },
-};
-
 /** Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button. */
-export const PlaysUntilPaused: Story = {
+export const ActionsPlayUntilPaused: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
@@ -150,8 +144,23 @@ export const PlaysUntilPaused: Story = {
   },
 };
 
+/** A slide's button shows it, and the slides read aloud as they change. */
+export const AnnouncementsReadTheShownSlide: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector('[data-slot="carousel-track"]');
+    await expect(track).toHaveAttribute("aria-live", "polite");
+    await userEvent.click(canvas.getByRole("button", { name: "Show slide 3" }));
+    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
+    await expect(
+      canvas.getByRole("link", { name: "See the Alabere cloth" }),
+    ).toBeVisible();
+  },
+};
+
 /** The slides hold still while the reader points at them or tabs into the carousel, and go on after. */
-export const HoldsStillForTheReader: Story = {
+export const StatesHoldStillForTheReader: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   play: async ({ args, canvasElement }) => {
@@ -184,7 +193,7 @@ export const HoldsStillForTheReader: Story = {
 };
 
 /** With reduced motion asked for, the slides wait for Play. */
-export const ReducedMotionWaitsForPlay: Story = {
+export const StatesReducedMotionWaitsForPlay: Story = {
   tags: ["behavior", "!autodocs"],
   args: { autoPlayInterval: 300, loop: true },
   beforeEach: () => {

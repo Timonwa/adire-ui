@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/loading-state.stories";
 import { cleanup, render } from "./render";
 
-const { AppearsImmediately, LabelHidden, OverContent } =
-  composeStories(stories);
+const { WithoutADelay, HiddenLabel, OverContent } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -30,7 +29,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the label as a status, and nothing for the spinner", async () => {
-  await expect(readStory(<AppearsImmediately />)).resolves.toEqual([
+  await expect(readStory(<WithoutADelay />)).resolves.toEqual([
     "status",
     "paragraph",
     "Loading\u2026",
@@ -40,7 +39,7 @@ it("reads the label as a status, and nothing for the spinner", async () => {
 });
 
 it("reads a hidden label the same way", async () => {
-  await expect(readStory(<LabelHidden delay={0} />)).resolves.toEqual([
+  await expect(readStory(<HiddenLabel delay={0} />)).resolves.toEqual([
     "status",
     "paragraph",
     "Loading\u2026",

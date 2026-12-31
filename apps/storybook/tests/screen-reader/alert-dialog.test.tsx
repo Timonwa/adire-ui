@@ -7,7 +7,7 @@ import { AlertDialog } from "@/ui/composites/alert-dialog";
 import * as stories from "@/ui/composites/alert-dialog.stories";
 import { cleanup, render } from "./render";
 
-const { WithDescription, RefReachesTheDialog } = composeStories(stories);
+const { WithDescription, ActionsRefReachesTheDialog } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -36,19 +36,19 @@ it("reads the trigger while the dialog is shut", async () => {
 
 it("reads the dialog named by its question and described by its consequence", async () => {
   await expect(
-    readStory(<RefReachesTheDialog {...WithDescription.args} />),
+    readStory(<ActionsRefReachesTheDialog {...WithDescription.args} />),
   ).resolves.toEqual([
-    "alertdialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
-    "heading, Publish the “Indigo Wax” palette?, level 2",
+    "alertdialog, Publish the “Indigo Wax” pattern?, Buyers see it at the market as soon as it's published.",
+    "heading, Publish the “Indigo Wax” pattern?, level 2",
     "button, Close",
     "paragraph",
-    "Anyone installing from your registry gets it as the default theme.",
+    "Buyers see it at the market as soon as it's published.",
     "end of paragraph",
     /* The empty status region that announces `busyLabel` in a dialog with no body. */
     "status",
     "button, Cancel",
-    "button, Publish palette",
-    "end of alertdialog, Publish the “Indigo Wax” palette?, Anyone installing from your registry gets it as the default theme.",
+    "button, Publish pattern",
+    "end of alertdialog, Publish the “Indigo Wax” pattern?, Buyers see it at the market as soon as it's published.",
   ]);
 });
 
@@ -57,15 +57,15 @@ it("reads the ways out as unavailable, not gone, while the answer runs", async (
     <AlertDialog
       open
       busy
-      title="Publish the “Indigo Wax” palette?"
+      title="Publish the “Indigo Wax” pattern?"
       onOpenChange={() => {}}
       onConfirm={() => {}}
-      confirmLabel="Publish palette"
+      confirmLabel="Publish pattern"
     />,
   );
   await expect(phrases).toContain("button, Close, disabled");
   await expect(phrases).toContain("button, Cancel, disabled");
-  await expect(phrases).toContain("button, Publish palette, busy, disabled");
+  await expect(phrases).toContain("button, Publish pattern, busy, disabled");
 });
 
 /* Real key presses, which a story's simulated Escape can't make: Chrome lets a second
@@ -76,7 +76,7 @@ it("stays open through repeated real Escapes when it must be answered", async ()
     <AlertDialog
       open
       dismissible={false}
-      title="Two themes claim the same name"
+      title="Two patterns share a name"
       onOpenChange={() => (closes += 1)}
       onConfirm={() => {}}
     />,

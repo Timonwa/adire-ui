@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Button } from "@/ui/base/button";
 import { OVERLAY_OPACITIES, Overlay } from "@/ui/base/overlay";
+import { Card } from "@/ui/composites/card";
 
 const meta = {
   title: "Base/Overlay/Overlay",
@@ -35,7 +37,7 @@ const meta = {
   render: (args) => (
     <div style={{ padding: "2rem", minHeight: "14rem" }}>
       <h3>Page content</h3>
-      <p>This text sits behind the overlay to show the dim and blur.</p>
+      <p>This text sits behind the overlay.</p>
       <Overlay {...args} />
     </div>
   ),
@@ -44,14 +46,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A scrim over the page: dims, blurs, and carries no semantics of its own. */
+function DismissDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ padding: "2rem", minHeight: "14rem" }}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Show overlay
+      </Button>
+      <Overlay open={open} onClick={() => setOpen(false)} data-testid="scrim" />
+    </div>
+  );
+}
+
+/** A layer that dims and blurs the page behind it. */
 export const Default: Story = {};
 
-/** All three scrim strengths. */
+/** Each strength. */
 export const Opacities: Story = {
   render: (args) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)" }}>
-      {(["light", "medium", "dark"] as const).map((opacity) => (
+      {OVERLAY_OPACITIES.map((opacity) => (
         <div
           key={opacity}
           style={{ position: "relative", height: "10rem", overflow: "hidden" }}
@@ -68,32 +82,33 @@ export const Opacities: Story = {
   ),
 };
 
-/** With `open` false, Overlay renders nothing at all. */
-export const Hidden: Story = {
-  args: { open: false },
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector('[role="presentation"]'),
-    ).toBeNull();
-  },
+/** `blur={false}` dims the page and leaves it sharp. */
+export const WithoutBlur: Story = {
+  args: { blur: false },
 };
 
 /** A scrim over one card while it saves, in place of the whole page. */
 export const Contained: Story = {
   args: { contained: true },
   render: (args) => (
-    <div
-      style={{
-        position: "relative",
-        width: "16rem",
-        padding: "1rem",
-        border: "1px solid var(--color-border)",
-      }}
-    >
+    <Card className="relative w-64">
       <p>Saving the indigo pattern…</p>
       <Overlay {...args} data-testid="scrim" />
-    </div>
+    </Card>
   ),
+};
+
+/** With `open` false, Overlay renders nothing at all. */
+export const Hidden: Story = {
+  args: { open: false },
+};
+
+/** `className` styles the layer, here with a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className: "bg-linear-to-br from-violet-900/80 to-fuchsia-800/80",
+    opacity: "light",
+  },
 };
 
 /**
@@ -101,7 +116,7 @@ export const Contained: Story = {
  * reader has to walk past. Whatever it covers is made unreachable by the dialog or
  * drawer above it, not by the overlay.
  */
-export const NotAnnounced: Story = {
+export const NamesNothingToAScreenReader: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const scrim = canvasElement.querySelector('[role="presentation"]');
@@ -112,24 +127,8 @@ export const NotAnnounced: Story = {
   },
 };
 
-function DismissDemo() {
-  const [open, setOpen] = useState(true);
-  return (
-    <div style={{ padding: "2rem", minHeight: "14rem" }}>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="border rounded px-3 py-1"
-      >
-        Show overlay
-      </button>
-      <Overlay open={open} onClick={() => setOpen(false)} data-testid="scrim" />
-    </div>
-  );
-}
-
 /** A click on the scrim closes it, through the app's own onClick and state. */
-export const ClickToDismiss: Story = {
+export const ActionsClickClosesIt: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <DismissDemo />,
   play: async ({ canvasElement }) => {
@@ -144,8 +143,19 @@ export const ClickToDismiss: Story = {
   },
 };
 
+/** With open set to false, nothing is added to the page. */
+export const StatesClosedRendersNothing: Story = {
+  ...Hidden,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('[role="presentation"]'),
+    ).toBeNull();
+  },
+};
+
 /** A contained scrim covers only its parent, not the viewport. */
-export const ContainedCoversItsParent: Story = {
+export const LayoutContainedCoversItsParent: Story = {
   tags: ["behavior", "!autodocs"],
   args: { contained: true },
   render: Contained.render,

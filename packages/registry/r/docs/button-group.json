@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ButtonGroup",
-      "description": "A set of related Buttons or IconButtons, spaced apart or, with `attached`, joined into one shape, such as the actions on a toolbar. Each button keeps its own Tab stop.",
+      "description": "A set of related Buttons or IconButtons, joined into one shape or, with `spaced`, set apart, such as the actions on a toolbar. Each button keeps its own Tab stop.",
       "props": [
         {
           "name": "label",
@@ -12,11 +12,11 @@
           "description": "Names the group for screen readers; it isn't shown"
         },
         {
-          "name": "attached",
+          "name": "spaced",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Joins the buttons into one shape, sharing their edges"
+          "description": "Sets the buttons apart in place of joining them"
         },
         {
           "name": "orientation",
@@ -35,35 +35,52 @@
       ]
     }
   ],
-  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
+  "setup": "import { Button, INTERACTIVE_VARIANTS } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Related buttons, spaced apart in a row.",
+      "description": "Related buttons, joined into one shape in a row.",
       "code": "<ButtonGroup label=\"Pattern view\">\n  <Button>Grid</Button>\n  <Button>List</Button>\n  <Button>Map</Button>\n</ButtonGroup>"
     },
     {
-      "name": "Attached",
+      "name": "Variants",
       "kind": "example",
-      "description": "Joined into one shape, sharing their edges.",
-      "code": "<ButtonGroup label=\"Pattern view\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "description": "The buttons in each `variant`. Give every button in a group the same one.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <ButtonGroup label={`Pattern view, ${variant}`}>\n        <Button variant={variant}>Grid</Button>\n        <Button variant={variant}>List</Button>\n        <Button variant={variant}>Map</Button>\n      </ButtonGroup>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Spaced",
+      "kind": "example",
+      "description": "`spaced` sets the buttons apart. Use it for `ghost` and `link` buttons, which have no edge to share, and for a group that may wrap onto a second line.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {[false, true].map((spaced) => (\n    <div key={String(spaced)} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">\n        {spaced ? \"spaced\" : \"not spaced\"}\n      </p>\n      <ButtonGroup\n        spaced={spaced}\n        label={`Pattern view, ${spaced ? \"spaced\" : \"not spaced\"}`}\n      >\n        <Button variant=\"outline\">Grid</Button>\n        <Button variant=\"outline\">List</Button>\n        <Button variant=\"outline\">Map</Button>\n      </ButtonGroup>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Vertical",
       "kind": "example",
-      "description": "In a column.",
-      "code": "<ButtonGroup label=\"Pattern view\" orientation=\"vertical\" attached>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+      "description": "The buttons in a column.",
+      "code": "<ButtonGroup label=\"Pattern view\" orientation=\"vertical\">\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
     },
     {
-      "name": "NamedGroupOfTabStops",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the group, here as one gradient bar that holds the buttons. The buttons keep their own look.",
+      "code": "<ButtonGroup\n  label=\"Pattern view\"\n  className=\"rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/30 to-fuchsia-500/30 p-2\"\n>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
+    },
+    {
+      "name": "KeyboardStopsAtEachButton",
       "kind": "behavior",
       "description": "It's a named group, and each button keeps its own Tab stop."
     },
     {
-      "name": "AttachedSharesCorners",
+      "name": "LayoutJoinedButtonsShareCorners",
       "kind": "behavior",
-      "description": "Attached buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
+      "description": "Joined buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
+    },
+    {
+      "name": "LayoutALinePartsJoinedButtons",
+      "kind": "behavior",
+      "description": "A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows."
     },
     {
       "name": "RightToLeft",

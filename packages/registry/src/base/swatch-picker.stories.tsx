@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SwatchPicker } from "@/ui/base/swatch-picker";
 import {
   SIZES,
@@ -110,69 +110,35 @@ function PickerDemo({
   );
 }
 
-/** Pick, see the key it hands back painted with its token, toggle off by clicking again. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const teal = canvas.getByRole("button", { name: "Teal" });
-    await userEvent.click(teal);
-    await expect(teal).toHaveAttribute("aria-pressed", "true");
-    /* Clicking the selected swatch clears the choice. */
-    await userEvent.click(teal);
-    await expect(teal).toHaveAttribute("aria-pressed", "false");
-  },
-};
+/** Pick a color, and press it again to clear it. */
+export const Default: Story = {};
 
-/** The app keeps the color, such as to show it on a label. */
-export const KeptByTheApp: Story = {
-  render: () => <PickerDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const teal = canvas.getByRole("button", { name: "Teal" });
-    await userEvent.click(teal);
-    await expect(
-      canvas.getByRole("button", { name: "Teal", pressed: true }),
-    ).toBeVisible();
-    await expect(canvas.getByText("teal")).toBeVisible();
-    /* Clicking the selected swatch clears the choice. */
-    await userEvent.click(teal);
-    await expect(canvas.getByText("none")).toBeVisible();
-  },
-};
-
-/** Swatch diameter. Larger steps are easier to hit on a touch screen. */
+/** Each size of the swatches. A larger one is easier to hit on a touch screen. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>
       {SIZES.map((size) => (
-        <SwatchPicker
-          {...args}
-          key={size}
-          size={size}
-          label={`Swatches ${size}`}
-        />
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <SwatchPicker {...args} size={size} label={`Color, ${size}`} />
+        </div>
       ))}
     </div>
   ),
 };
 
-/**
- * `getSwatchLabel` rewrites each swatch's accessible name, for a picker whose colors
- * mean something in your app or an interface that isn't in English. The hue name is
- * passed in, so the wording stays tied to the color.
- */
-export const CustomSwatchLabels: Story = {
-  args: { getSwatchLabel: (label: string) => `${label} label` },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Teal label" }),
-    ).toBeVisible();
-  },
+/** `defaultValue` chooses the first color. */
+export const Preselected: Story = {
+  args: { value: undefined, defaultValue: "green" },
+};
+
+/** `columns` lays the swatches out in a grid of that many columns. */
+export const Grid: Story = {
+  args: { columns: 4 },
 };
 
 /** `swatches` takes any colors, each with its own key, color and name. */
-export const OwnColors: Story = {
+export const WithYourOwnColors: Story = {
   args: {
     value: undefined,
     swatches: [
@@ -182,84 +148,39 @@ export const OwnColors: Story = {
       { key: "camwood", color: "#9b2d20", label: "Camwood" },
     ],
   },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("button")).toHaveLength(4);
-    /* The default palette is gone, not added to. */
-    await expect(canvas.queryByRole("button", { name: "Teal" })).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Kola nut" }));
-    await expect(args.onValueChange).toHaveBeenCalledWith("kola");
-  },
 };
 
-/** `columns` lays the swatches out in a grid of that many columns. */
-export const Grid: Story = {
-  args: { columns: 4 },
-  play: async ({ canvasElement }) => {
-    const [first, , , , fifth] = within(canvasElement).getAllByRole("button");
-    /* The fifth swatch starts the second row, under the first. */
-    await expect(fifth!.getBoundingClientRect().top).toBeGreaterThan(
-      first!.getBoundingClientRect().bottom,
-    );
-    await expect(
-      Math.abs(
-        fifth!.getBoundingClientRect().left -
-          first!.getBoundingClientRect().left,
-      ),
-    ).toBeLessThan(1);
-  },
+/**
+ * `getSwatchLabel` names each swatch, for colors that mean something in your app or a
+ * page that isn't in English.
+ */
+export const WithYourOwnNames: Story = {
+  args: { getSwatchLabel: (label: string) => `${label} label` },
 };
 
-/** Without `value`, the picker keeps its own state, starting at `defaultValue`. */
-export const Uncontrolled: Story = {
-  args: { value: undefined, defaultValue: "green" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Green", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Blue" }));
-    await expect(
-      canvas.getByRole("button", { name: "Blue", pressed: true }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Green", pressed: false }),
-    ).toBeVisible();
-    await expect(args.onValueChange).toHaveBeenCalledWith("blue");
+/** A swatch with `disabled` stays in the set but can't be picked. */
+export const WithADisabledSwatch: Story = {
+  args: {
+    swatches: SWATCHES.map((swatch) =>
+      swatch.key === "amber" ? { ...swatch, disabled: true } : swatch,
+    ),
   },
 };
 
 /** `disabled` stops every swatch being picked. */
 export const Disabled: Story = {
   args: { disabled: true, value: "teal" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const button of canvas.getAllByRole("button")) {
-      await expect(button).toBeDisabled();
-    }
-    await userEvent.click(canvas.getByRole("button", { name: "Blue" }), {
-      pointerEventsCheck: 0,
-    });
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
 };
 
-/** A swatch with `disabled` stays in the set but can't be picked. */
-export const DisabledSwatch: Story = {
+/** `className` on the component reaches the swatches inside it, here for square ones further apart. */
+export const CustomClasses: Story = {
   args: {
-    swatches: SWATCHES.map((swatch) =>
-      swatch.key === "amber" ? { ...swatch, disabled: true } : swatch,
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Amber" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Green" })).toBeEnabled();
+    className: "gap-4 **:data-[slot=swatch-picker-item]:rounded-none",
   },
 };
 
 /** The group is named; every swatch has a hue name. */
-export const EverySwatchIsNamed: Story = {
+export const NamesEverySwatch: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <PickerDemo />,
   play: async ({ canvasElement }) => {
@@ -285,6 +206,84 @@ export const EverySwatchIsNamed: Story = {
   },
 };
 
+/** A screen reader hears the name that getSwatchLabel returns for each swatch. */
+export const NamesComeFromGetSwatchLabel: Story = {
+  ...WithYourOwnNames,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Teal label" }),
+    ).toBeVisible();
+  },
+};
+
+/** The app keeps the color, such as to show it on a label. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <PickerDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const teal = canvas.getByRole("button", { name: "Teal" });
+    await userEvent.click(teal);
+    await expect(
+      canvas.getByRole("button", { name: "Teal", pressed: true }),
+    ).toBeVisible();
+    await expect(canvas.getByText("teal")).toBeVisible();
+    /* Clicking the selected swatch clears the choice. */
+    await userEvent.click(teal);
+    await expect(canvas.getByText("none")).toBeVisible();
+  },
+};
+
+/** Pressing a swatch picks it, and pressing it again clears the choice. */
+export const ActionsPressAgainClearsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const teal = canvas.getByRole("button", { name: "Teal" });
+    await userEvent.click(teal);
+    await expect(teal).toHaveAttribute("aria-pressed", "true");
+    /* Clicking the selected swatch clears the choice. */
+    await userEvent.click(teal);
+    await expect(teal).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** The starting color is picked at first. Pressing another swatch picks that one instead and tells the app. */
+export const ActionsPickReplacesTheStartingColor: Story = {
+  ...Preselected,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Blue" }));
+    await expect(
+      canvas.getByRole("button", { name: "Blue", pressed: true }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: false }),
+    ).toBeVisible();
+    await expect(args.onValueChange).toHaveBeenCalledWith("blue");
+  },
+};
+
+/** Your own swatches replace the default ones, and picking one tells the app its key. */
+export const ActionsPickOneOfYourOwnColors: Story = {
+  ...WithYourOwnColors,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("button")).toHaveLength(4);
+    /* The default pattern is gone, not added to. */
+    await expect(canvas.queryByRole("button", { name: "Teal" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Kola nut" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith("kola");
+  },
+};
+
 /** Tab reaches the first swatch, and Enter picks it. */
 export const KeyboardPicks: Story = {
   tags: ["behavior", "!autodocs"],
@@ -299,81 +298,11 @@ export const KeyboardPicks: Story = {
   },
 };
 
-/** Given a `name`, the selected key is submitted with the form. */
-export const SubmitsWithAForm: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { value: "brown" },
-  render: (args) => (
-    <form aria-label="Label">
-      <SwatchPicker {...args} name="color" />
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const form = within(canvasElement).getByRole("form");
-    await expect(new FormData(form as HTMLFormElement).get("color")).toBe(
-      "brown",
-    );
-  },
-};
-
-/**
- * Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the
- * target doesn't. A press just past the drawn edge still picks it.
- */
-export const HitAreaIsAtLeast24Pixels: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { size: "xs", onValueChange: fn() },
-  /* Padded, so every point around a swatch is on screen for elementFromPoint. */
-  render: (args) => (
-    <div style={{ padding: "1.5rem" }}>
-      <SwatchPicker {...args} />
-    </div>
-  ),
-  play: async ({ args, canvasElement }) => {
-    const teal = within(canvasElement).getByRole("button", { name: "Teal" });
-    const rect = teal.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    /* 11.5px from the center is inside a 24px square around the swatch. */
-    for (const [x, y] of [
-      [centerX + 11.5, centerY],
-      [centerX, centerY + 11.5],
-      [centerX, centerY - 11.5],
-    ] as const) {
-      await expect(document.elementFromPoint(x, y)).toBe(teal);
-    }
-    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
-    await expect(args.onValueChange).toHaveBeenCalledWith("teal");
-  },
-};
-
-/**
- * The colors are the content, so forced colors keeps them, and the chosen swatch keeps
- * a ring the others don't have.
- */
-export const ColorsAndChoiceSurviveForcedColors: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { value: "teal" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const style = (name: string) =>
-      getComputedStyle(canvas.getByRole("button", { name }));
-    await expect(style("Teal").boxShadow).not.toBe(style("Blue").boxShadow);
-    await expect(style("Red").backgroundColor).not.toBe(
-      style("Blue").backgroundColor,
-    );
-    /* Only forced colors reads the property; WebKit has no forced colors at all. */
-    if (window.matchMedia("(forced-colors: active)").matches) {
-      await expect(style("Teal").forcedColorAdjust).toBe("none");
-    }
-  },
-};
-
 /**
  * The swatches are one Tab stop: the arrow keys move between them and wrap, Home and End
  * jump to the ends, and a disabled swatch is stepped over.
  */
-export const ArrowKeysMoveBetweenSwatches: Story = {
+export const KeyboardArrowsMoveBetweenSwatches: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     swatches: SWATCHES.map((swatch) =>
@@ -416,7 +345,7 @@ export const ArrowKeysMoveBetweenSwatches: Story = {
 };
 
 /** With `columns`, the up and down arrows move by a row and stop at the first and last rows. */
-export const ArrowsMoveByRowInAGrid: Story = {
+export const KeyboardArrowsMoveByRowInAGrid: Story = {
   tags: ["behavior", "!autodocs"],
   args: { columns: 4 },
   play: async ({ canvasElement }) => {
@@ -435,8 +364,74 @@ export const ArrowsMoveByRowInAGrid: Story = {
   },
 };
 
+/**
+ * The colors are the content, so forced colors keeps them, and the chosen swatch keeps
+ * a ring the others don't have.
+ */
+export const StatesColorsAndChoiceSurviveForcedColors: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { value: "teal" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const style = (name: string) =>
+      getComputedStyle(canvas.getByRole("button", { name }));
+    await expect(style("Teal").boxShadow).not.toBe(style("Blue").boxShadow);
+    await expect(style("Red").backgroundColor).not.toBe(
+      style("Blue").backgroundColor,
+    );
+    /* Only forced colors reads the property; WebKit has no forced colors at all. */
+    if (window.matchMedia("(forced-colors: active)").matches) {
+      await expect(style("Teal").forcedColorAdjust).toBe("none");
+    }
+  },
+};
+
+/** A disabled swatch is turned off while the others can still be picked. */
+export const StatesDisabledSwatchLeavesTheRestOn: Story = {
+  ...WithADisabledSwatch,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Amber" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Green" })).toBeEnabled();
+  },
+};
+
+/** A disabled picker turns off every swatch, and clicking one tells the app nothing. */
+export const StatesDisabledStopsEverySwatch: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const button of canvas.getAllByRole("button")) {
+      await expect(button).toBeDisabled();
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Blue" }), {
+      pointerEventsCheck: 0,
+    });
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Given a `name`, the selected key is submitted with the form. */
+export const FormsSendTheColor: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { value: "brown" },
+  render: (args) => (
+    <form aria-label="Label">
+      <SwatchPicker {...args} name="color" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole("form");
+    await expect(new FormData(form as HTMLFormElement).get("color")).toBe(
+      "brown",
+    );
+  },
+};
+
 /** A disabled picker leaves its value out of the form, as a disabled native control does. */
-export const DisabledLeavesTheForm: Story = {
+export const FormsLeaveOutADisabledPicker: Story = {
   tags: ["behavior", "!autodocs"],
   args: { value: "brown", disabled: true },
   render: (args) => (
@@ -450,8 +445,92 @@ export const DisabledLeavesTheForm: Story = {
   },
 };
 
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <SwatchPicker {...args} name="choice" defaultValue="teal" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const swatch = (name: string) => canvas.getByRole("button", { name });
+    await userEvent.click(swatch("Gray"));
+    await expect(sent()).toEqual(["gray"]);
+    await expect(swatch("Gray")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["teal"]));
+    await waitFor(() =>
+      expect(swatch("Teal")).toHaveAttribute("aria-pressed", "true"),
+    );
+    await waitFor(() =>
+      expect(swatch("Gray")).toHaveAttribute("aria-pressed", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("teal"),
+    );
+  },
+};
+
 /**
- * In right to left the palette starts at the right: the first swatch is rightmost, and
+ * Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the
+ * target doesn't. A press just past the drawn edge still picks it.
+ */
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { size: "xs", onValueChange: fn() },
+  /* Padded, so every point around a swatch is on screen for elementFromPoint. */
+  render: (args) => (
+    <div style={{ padding: "1.5rem" }}>
+      <SwatchPicker {...args} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const teal = within(canvasElement).getByRole("button", { name: "Teal" });
+    const rect = teal.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    /* 11.5px from the center is inside a 24px square around the swatch. */
+    for (const [x, y] of [
+      [centerX + 11.5, centerY],
+      [centerX, centerY + 11.5],
+      [centerX, centerY - 11.5],
+    ] as const) {
+      await expect(document.elementFromPoint(x, y)).toBe(teal);
+    }
+    await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
+    await expect(args.onValueChange).toHaveBeenCalledWith("teal");
+  },
+};
+
+/** With four columns, the fifth swatch starts a second row right under the first. */
+export const LayoutColumnsSetTheRows: Story = {
+  ...Grid,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const [first, , , , fifth] = within(canvasElement).getAllByRole("button");
+    /* The fifth swatch starts the second row, under the first. */
+    await expect(fifth!.getBoundingClientRect().top).toBeGreaterThan(
+      first!.getBoundingClientRect().bottom,
+    );
+    await expect(
+      Math.abs(
+        fifth!.getBoundingClientRect().left -
+          first!.getBoundingClientRect().left,
+      ),
+    ).toBeLessThan(1);
+  },
+};
+
+/**
+ * In right to left the pattern starts at the right: the first swatch is rightmost, and
  * the left arrow moves on to the next swatch.
  */
 export const RightToLeft: Story = {

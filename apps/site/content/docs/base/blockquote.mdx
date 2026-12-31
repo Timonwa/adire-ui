@@ -68,26 +68,6 @@ When the quote comes from a page online, also pass its URL in the native `cite` 
 </Blockquote>
 ```
 
-### Choose a tone
-
-`tone` sets the color of the line at the quote's start: `neutral`, the default, `primary` or `secondary`:
-
-```tsx preview
-import { Blockquote } from "@/ui/base/blockquote";
-
-export default function Tones() {
-  return (
-    <div className="grid gap-4">
-      <Blockquote tone="neutral">Dyed by hand, rinsed in the river.</Blockquote>
-      <Blockquote tone="primary">Dyed by hand, rinsed in the river.</Blockquote>
-      <Blockquote tone="secondary">
-        Dyed by hand, rinsed in the river.
-      </Blockquote>
-    </div>
-  );
-}
-```
-
 ### Lay it out right to left
 
 In a right-to-left (RTL) layout, the line moves to the quote's right edge, where the text starts, and the attribution lines up under it.

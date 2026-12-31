@@ -12,8 +12,9 @@ const {
   WithStartAndEndContent,
   Required,
   ReadOnly,
-  NamedByAriaLabel,
+  WithoutAVisibleLabel,
   WithCount,
+  WithHint,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -63,8 +64,8 @@ it("reads a prefix or suffix with the field, and leaves an icon silent", async (
     "textbox, Email",
     "Price",
     "spinbutton, Price, $",
-    "Domain",
-    "textbox, Domain, .com, placeholder acme",
+    "Length",
+    "textbox, Length, yards, placeholder 4",
   ]);
 });
 
@@ -80,13 +81,19 @@ it("reads required and read-only from the control", async () => {
 });
 
 it("reads an aria-label as the name of a bare field", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "textbox, Search",
   ]);
 });
 
 it("reads the count with the field", async () => {
   await expect(readStory(<WithCount />)).resolves.toContain(
-    "textbox, Palette name, 0/20",
+    "textbox, Pattern name, 0/20",
+  );
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "textbox, Email, Optional",
   );
 });

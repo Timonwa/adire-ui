@@ -4,9 +4,15 @@ import { clampNumber, formatCount } from "@/lib/utils/number";
 import {
   FILL_TONE_CLASSES,
   RADIUS_CLASSES,
+  TEXT_TONE_CLASSES,
   type Radius,
   type Size,
   type Tone,
+  LABEL_TEXT,
+  TEXT_DENSE_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+  FORCED_COLORS_FILL,
+  FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's thickness and the text around it. */
@@ -14,7 +20,7 @@ export type MeterSize = Size;
 /** A value of `radius`: the corners of the bar, from `none` to `full`. */
 export type MeterRadius = Radius;
 
-/** One part of the whole, for `sections`, such as the photos in a storage quota. */
+/** One part of the whole, for `sections`, such as the indigo that went on scarves. */
 export interface MeterSection {
   /** The part's name, shown in the legend under the bar. */
   label: ReactNode;
@@ -27,12 +33,9 @@ export interface MeterSection {
   tone?: MeterTone;
 }
 
-/* Forced colors drops the fill's background, so it takes Highlight there (1.4.11). */
-const FORCED_FILL = "forced-colors:bg-[Highlight]";
-
 /**
- * The tones a meter below its thresholds takes. Success, warning and danger are left out,
- * because the meter turns amber and red itself as usage crosses a threshold.
+ * The tones a meter can take. Success, warning and danger are left out, because
+ * `thresholds` is what makes a meter green, amber and red.
  */
 export const METER_TONES = [
   "primary",
@@ -41,42 +44,86 @@ export const METER_TONES = [
   "info",
   /* `satisfies` checks each one is a real tone. */
 ] as const satisfies readonly Tone[];
-/** A value of `tone`: the fill's color below the thresholds. */
+/** A value of `tone`: the fill's color, until a threshold is crossed. */
 export type MeterTone = (typeof METER_TONES)[number];
 
 const SIZES: Record<
   MeterSize,
   { track: string; label: string; value: string; gap: string }
 > = {
-  xs: { track: "h-1", label: "text-xs", value: "text-xs", gap: "gap-1" },
-  sm: { track: "h-1.5", label: "text-xs", value: "text-xs", gap: "gap-1" },
-  md: { track: "h-2", label: "text-sm", value: "text-sm", gap: "gap-1.5" },
-  lg: { track: "h-2.5", label: "text-sm", value: "text-sm", gap: "gap-2" },
-  xl: { track: "h-3", label: "text-base", value: "text-base", gap: "gap-2" },
-  "2xl": { track: "h-4", label: "text-lg", value: "text-base", gap: "gap-2.5" },
-  "3xl": { track: "h-5", label: "text-xl", value: "text-lg", gap: "gap-3" },
+  xs: {
+    track: "h-1",
+    label: TEXT_DENSE_CLASSES.xs,
+    value: TEXT_SUPPORTING_CLASSES.xs,
+    gap: "gap-1",
+  },
+  sm: {
+    track: "h-1.5",
+    label: TEXT_DENSE_CLASSES.sm,
+    value: TEXT_SUPPORTING_CLASSES.sm,
+    gap: "gap-1",
+  },
+  md: {
+    track: "h-2",
+    label: TEXT_DENSE_CLASSES.md,
+    value: TEXT_SUPPORTING_CLASSES.md,
+    gap: "gap-1.5",
+  },
+  lg: {
+    track: "h-2.5",
+    label: TEXT_DENSE_CLASSES.lg,
+    value: TEXT_SUPPORTING_CLASSES.lg,
+    gap: "gap-2",
+  },
+  xl: {
+    track: "h-3",
+    label: TEXT_DENSE_CLASSES.xl,
+    value: TEXT_SUPPORTING_CLASSES.xl,
+    gap: "gap-2",
+  },
+  "2xl": {
+    track: "h-4",
+    label: TEXT_DENSE_CLASSES["2xl"],
+    value: TEXT_SUPPORTING_CLASSES["2xl"],
+    gap: "gap-2.5",
+  },
+  "3xl": {
+    track: "h-5",
+    label: TEXT_DENSE_CLASSES["3xl"],
+    value: TEXT_SUPPORTING_CLASSES["3xl"],
+    gap: "gap-3",
+  },
 };
 
 /** Meter's props, with the outer `<div>`'s attributes apart from `children`. */
 export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
   /** How much is used, in the same unit as `limit`. A value past `limit` shows how far over it is. */
   value: number;
-  /** The most that can be used, such as 10 for a 10 GB quota. */
+  /** The most that can be used, such as 10 for 10 kg of indigo. */
   limit: number;
-  /** Names the quota, such as "Storage", "Seats" or "API calls this month". It's also the meter's accessible name. */
+  /** Names the quota, such as "Indigo used" or "Workshop places". It's also the meter's accessible name. */
   label: ReactNode;
   /**
    * Formats both numbers for the line beside the label and for screen readers, such as
-   * `"8.2 GB"`. Without it, the numbers are written in US English with no unit.
+   * `"8.2 kg"`. Without it, the numbers are written in US English with no unit.
    */
   formatValue?: (value: number) => string;
   /**
-   * The fractions of `limit` at which the bar turns amber, then red. A quota filling up is
-   * bad news, and the color is the first warning most readers get. Pass `false` to keep `tone` throughout.
+   * The fractions of `limit` at which the bar goes from green to amber, then to red, such as
+   * `{ warning: 0.8, danger: 0.95 }`. Set it where filling up is bad news, such as a quota
+   * running out. Without it, or with `false`, the bar keeps `tone` however full it gets.
    */
   thresholds?: { warning: number; danger: number } | false;
-  /** The fill's color below the thresholds. */
+  /**
+   * The fill's color. With `thresholds`, it replaces the green the bar starts in.
+   * @default "primary", or green with `thresholds`
+   */
   tone?: MeterTone;
+  /**
+   * Your own tones past each threshold, in place of amber and red, such as
+   * `{ warning: "primary", danger: "success" }` where filling up is good news.
+   */
+  thresholdTones?: { warning?: Tone; danger?: Tone };
   /**
    * Splits the bar into the parts of the whole, each in its own tone, with a legend under
    * the bar that names each one and its amount. Their sum is the amount used, in place of `value`.
@@ -116,8 +163,8 @@ const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
 const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
 
 /**
- * Shows how much of a quota is used: a labeled bar with the numbers beside it, which turns
- * amber and then red as it fills. It renders `role="meter"`, a level within a range; use
+ * Shows how much of a quota is used: a labeled bar with the numbers beside it. Set
+ * `thresholds` to take it from green to amber and then red as it fills. It renders `role="meter"`, a level within a range; use
  * ProgressBar for a task moving to completion. The numbers are always shown and read to
  * screen readers, so the state never depends on color alone.
  */
@@ -126,8 +173,9 @@ export function Meter({
   limit,
   label,
   formatValue: formatValueProp,
-  thresholds = { warning: 0.8, danger: 0.95 },
-  tone = "primary",
+  thresholds = false,
+  thresholdTones,
+  tone,
   size = "md",
   sections,
   radius = "full",
@@ -169,12 +217,9 @@ export function Meter({
           ? "warning"
           : "normal";
 
-  const bar =
-    level === "danger"
-      ? "bg-danger"
-      : level === "warning"
-        ? FILL_TONE_CLASSES.warning
-        : FILL_TONE_CLASSES[tone];
+  const startTone: Tone = tone ?? (thresholds ? "success" : "primary");
+  const levelTone =
+    level === "normal" ? startTone : (thresholdTones?.[level] ?? level);
 
   return (
     <div
@@ -188,7 +233,7 @@ export function Meter({
           id={labelId}
           /* The quota's name, which names the meter. */
           data-slot="meter-label"
-          className={cn("font-medium text-text", sizes.label)}
+          className={cn(LABEL_TEXT, sizes.label)}
         >
           {label}
         </span>
@@ -198,11 +243,7 @@ export function Meter({
           className={cn(
             "tabular-nums",
             sizes.value,
-            level === "danger"
-              ? "text-danger-text"
-              : level === "warning"
-                ? "text-warning-text"
-                : "text-muted",
+            level === "normal" ? "text-muted" : TEXT_TONE_CLASSES[levelTone],
           )}
         >
           {summary ?? amountLabel(formatValue(used), formatValue(safeLimit))}
@@ -218,7 +259,7 @@ export function Meter({
         aria-valuenow={clampNumber(used, { min: 0, max: safeLimit })}
         aria-valuemin={0}
         aria-valuemax={safeLimit}
-        /* The numbers, not the percentage: "8.2 GB of 10 GB" is what the label
+        /* The numbers, not the percentage: "8.2 kg of 10 kg" is what the label
 				   says on screen, so it is what the meter should say out loud. */
         aria-valuetext={amountLabel(formatValue(used), formatValue(safeLimit))}
         /* Named by the visible label, whatever it holds, not only a string. */
@@ -228,7 +269,7 @@ export function Meter({
           "flex w-full overflow-hidden bg-neutral-soft",
           RADIUS_CLASSES[radius],
           /* forced-colors strips background colors; the border keeps the track. */
-          "forced-colors:border forced-colors:border-[ButtonBorder]",
+          FORCED_COLORS_CONTROL_EDGE,
           sizes.track,
         )}
       >
@@ -243,9 +284,9 @@ export function Meter({
                 FILL_TONE_CLASSES[
                   section.tone ??
                     METER_TONES[index % METER_TONES.length] ??
-                    tone
+                    startTone
                 ],
-                FORCED_FILL,
+                FORCED_COLORS_FILL,
                 /* Forced colors paints every part Highlight, so a line keeps them apart. */
                 "forced-colors:border-e-2 forced-colors:border-[Canvas]",
               )}
@@ -271,8 +312,8 @@ export function Meter({
             className={cn(
               "h-full transition-[width] duration-base",
               RADIUS_CLASSES[radius],
-              bar,
-              FORCED_FILL,
+              FILL_TONE_CLASSES[levelTone],
+              FORCED_COLORS_FILL,
             )}
             style={{ inlineSize: `${fraction * 100}%` }}
           />
@@ -299,7 +340,7 @@ export function Meter({
                   FILL_TONE_CLASSES[
                     section.tone ??
                       METER_TONES[index % METER_TONES.length] ??
-                      tone
+                      startTone
                   ],
                   "forced-colors:bg-[CanvasText]",
                 )}
@@ -318,7 +359,12 @@ export function Meter({
           id={descriptionId}
           /* The line under the bar: `description`, or how far over the limit it is. */
           data-slot="meter-description"
-          className={cn(sizes.value, over ? "text-danger-text" : "text-muted")}
+          className={cn(
+            sizes.value,
+            over
+              ? TEXT_TONE_CLASSES[thresholdTones?.danger ?? "danger"]
+              : "text-muted",
+          )}
         >
           {/* Over the limit is a fact worth saying in words: the bar can only be
 					    full, so it cannot show by how much. */}

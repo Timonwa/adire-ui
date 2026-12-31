@@ -70,21 +70,74 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Folders of pattern files, with the first open. */
+/** Files in folders that open and close. */
 export const Default: Story = {};
 
-/** A folder open at first. */
+/** Each size sets the items' height, icons and text together. */
+export const Sizes: Story = {
+  args: { defaultExpanded: ["patterns"] },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <div key={size} style={{ display: "grid", gap: "0.375rem" }}>
+          <p className="font-semibold text-muted">{size}</p>
+          <Tree {...args} size={size} label={`Pattern files, ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** `defaultExpanded` opens folders at first. */
 export const OpenAtFirst: Story = {
   args: { defaultExpanded: ["patterns"] },
 };
 
-/** An item selected and its folder open. */
+/** `defaultSelected` selects an item at first. Open the folders around it as well. */
 export const WithASelection: Story = {
   args: { defaultExpanded: ["patterns", "tied"], defaultSelected: "oniko" },
 };
 
+/** `className` on the component reaches the rows inside it, here for a gradient pill on the selected one. */
+export const CustomClasses: Story = {
+  args: {
+    defaultSelected: "notes",
+    className:
+      "max-w-xs **:data-[slot=tree-item-row]:rounded-full [&_[aria-selected=true]>[data-slot=tree-item-row]]:bg-linear-to-r [&_[aria-selected=true]>[data-slot=tree-item-row]]:from-violet-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:to-fuchsia-700 [&_[aria-selected=true]>[data-slot=tree-item-row]]:text-white [&_[aria-selected=true]>[data-slot=tree-item-row]]:hover:text-white",
+  },
+};
+
+/** Enter selects an item and a click does too; a disabled item can't be selected. */
+export const ActionsEnterAndAPressSelect: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...OpenAtFirst.args },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onSelectedChange).toHaveBeenLastCalledWith("eleko");
+    await expect(
+      canvas.getByRole("treeitem", { name: "Eleko" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(canvas.getByText("Notes"));
+    await expect(args.onSelectedChange).toHaveBeenLastCalledWith("notes");
+    await userEvent.click(canvas.getByText("Archive"));
+    await expect(args.onSelectedChange).not.toHaveBeenCalledWith("archive");
+  },
+};
+
+/** One Tab stop: only the item focused last is in the Tab order. */
+export const KeyboardStopsOnceInTheTree: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const items = canvas.getAllByRole("treeitem");
+    await expect(items.filter((item) => item.tabIndex === 0)).toHaveLength(1);
+  },
+};
+
 /** Up and Down move through the open items; Right opens then goes in, Left closes then goes up. */
-export const ArrowsMoveOpenAndClose: Story = {
+export const KeyboardArrowsMoveOpenAndClose: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...OpenAtFirst.args },
   play: async ({ args, canvasElement }) => {
@@ -124,7 +177,7 @@ export const ArrowsMoveOpenAndClose: Story = {
 };
 
 /** Home and End jump to the first and last open item, and typing jumps to a label. */
-export const HomeEndAndTyping: Story = {
+export const KeyboardReachesTheEndsAndFindsALabel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -139,35 +192,6 @@ export const HomeEndAndTyping: Story = {
     ).toHaveFocus();
     await userEvent.keyboard("n");
     await expect(canvas.getByRole("treeitem", { name: "Notes" })).toHaveFocus();
-  },
-};
-
-/** Enter selects an item and a click does too; a disabled item can't be selected. */
-export const SelectsWithEnterAndClick: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...OpenAtFirst.args },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(args.onSelectedChange).toHaveBeenLastCalledWith("eleko");
-    await expect(
-      canvas.getByRole("treeitem", { name: "Eleko" }),
-    ).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(canvas.getByText("Notes"));
-    await expect(args.onSelectedChange).toHaveBeenLastCalledWith("notes");
-    await userEvent.click(canvas.getByText("Archive"));
-    await expect(args.onSelectedChange).not.toHaveBeenCalledWith("archive");
-  },
-};
-
-/** One Tab stop: only the item focused last is in the Tab order. */
-export const OneTabStop: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const items = canvas.getAllByRole("treeitem");
-    await expect(items.filter((item) => item.tabIndex === 0)).toHaveLength(1);
   },
 };
 

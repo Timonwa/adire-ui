@@ -1,25 +1,21 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import {
-  DISABLED,
-  FOCUS_RING,
-  PRESSED_MARK,
-  RADIUS_CLASSES,
   TARGET_FLOOR,
   type Radius,
   type Size,
-  type Tone,
+  LABEL_TEXT,
+  TEXT_DENSE_CLASSES,
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
 /** A value of `size`: each button's height, padding, text and icon size, from `xs` to `3xl`. */
 export type ToggleGroupSize = Size;
-/** A value of `tone`: the color of a pressed button. */
-export type ToggleGroupTone = Tone;
 /** A value of `radius`: each button's corners, from `none` to `full`. */
 export type ToggleGroupRadius = Radius;
 /** The values of `orientation`: the buttons in a row or a column. */
@@ -39,17 +35,6 @@ export interface ToggleGroupOption {
   disabled?: boolean;
 }
 
-/* Local: the pressed fill and text in each tone, read from `aria-pressed`. */
-const PRESSED_TONES: Record<ToggleGroupTone, string> = {
-  primary: "aria-pressed:bg-accent-soft aria-pressed:text-accent-text",
-  secondary: "aria-pressed:bg-secondary-soft aria-pressed:text-secondary-text",
-  neutral: "aria-pressed:bg-neutral-soft aria-pressed:text-heading",
-  success: "aria-pressed:bg-success-soft aria-pressed:text-success-text",
-  warning: "aria-pressed:bg-warning-soft aria-pressed:text-warning-text",
-  danger: "aria-pressed:bg-danger-soft aria-pressed:text-danger-text",
-  info: "aria-pressed:bg-info-soft aria-pressed:text-info-text",
-};
-
 /* Icons follow the text size, as Button's do. An icon-only button is square. */
 const SIZES: Record<
   ToggleGroupSize,
@@ -58,37 +43,37 @@ const SIZES: Record<
   xs: {
     button: "h-6 gap-1 px-2 text-xs [&_svg]:size-3",
     square: "w-6",
-    label: "text-xs",
+    label: TEXT_DENSE_CLASSES.xs,
   },
   sm: {
     button: "h-7 gap-1.5 px-2.5 text-xs [&_svg]:size-3.5",
     square: "w-7",
-    label: "text-xs",
+    label: TEXT_DENSE_CLASSES.sm,
   },
   md: {
     button: "h-9 gap-1.5 px-3 text-sm [&_svg]:size-4",
     square: "w-9",
-    label: "text-sm",
+    label: TEXT_DENSE_CLASSES.md,
   },
   lg: {
     button: "h-10 gap-2 px-3.5 text-sm [&_svg]:size-4",
     square: "w-10",
-    label: "text-sm",
+    label: TEXT_DENSE_CLASSES.lg,
   },
   xl: {
     button: "h-11 gap-2 px-4 text-base [&_svg]:size-5",
     square: "w-11",
-    label: "text-base",
+    label: TEXT_DENSE_CLASSES.xl,
   },
   "2xl": {
     button: "h-13 gap-2.5 px-5 text-lg [&_svg]:size-6",
     square: "w-13",
-    label: "text-lg",
+    label: TEXT_DENSE_CLASSES["2xl"],
   },
   "3xl": {
     button: "h-15 gap-3 px-6 text-xl [&_svg]:size-7",
     square: "w-15",
-    label: "text-xl",
+    label: TEXT_DENSE_CLASSES["3xl"],
   },
 };
 
@@ -125,8 +110,6 @@ export interface ToggleGroupProps extends Omit<
    * string label becomes the button's `title` tooltip. An option with no `icon` keeps its text.
    */
   hideOptionLabels?: boolean;
-  /** The color of a pressed button. */
-  tone?: ToggleGroupTone;
   /** Sets each button's height, padding, text and icon size together. */
   size?: ToggleGroupSize;
   /** Sets each button's corners. */
@@ -156,7 +139,6 @@ export function ToggleGroup({
   onValueChange,
   name,
   hideOptionLabels = false,
-  tone = "primary",
   size = "md",
   radius = "md",
   orientation = "horizontal",
@@ -164,10 +146,12 @@ export function ToggleGroup({
   className,
   ...props
 }: ToggleGroupProps) {
+  const labelRef = useRef<HTMLSpanElement>(null);
   const labelId = `${useId()}-label`;
   const [pressedRaw, setPressed] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* Without `multiple`, only one value can be pressed, whatever was passed in. */
   const pressed = multiple ? pressedRaw : pressedRaw.slice(0, 1);
@@ -198,29 +182,19 @@ export function ToggleGroup({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
-    const reversed = isRightToLeft(event.currentTarget);
-    const keys = vertical
-      ? { prev: "ArrowUp", next: "ArrowDown" }
-      : reversed
-        ? { prev: "ArrowRight", next: "ArrowLeft" }
-        : { prev: "ArrowLeft", next: "ArrowRight" };
-    if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
     /* Read from the DOM so the order matches the screen; disabled buttons are skipped. */
     const buttons = Array.from(
       event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
         '[data-slot="toggle-group-item"]:not([disabled])',
       ) ?? [],
     );
-    if (buttons.length === 0) return;
-    const from = buttons.indexOf(event.currentTarget);
-    let index: number;
-    if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = buttons.length - 1;
-    /* Wraps, as a toolbar's arrows do. */
-    else if (event.key === keys.next) index = (from + 1) % buttons.length;
-    else index = (from - 1 + buttons.length) % buttons.length;
+    const index = getArrowKeyIndex(event, {
+      from: buttons.indexOf(event.currentTarget),
+      count: buttons.length,
+      orientation,
+    });
+    if (index === null) return;
+    event.preventDefault();
     buttons[index]?.focus();
   };
 
@@ -234,12 +208,11 @@ export function ToggleGroup({
       {...props}
     >
       <span
+        ref={labelRef}
         id={labelId}
         /* The group's name, hidden unless `showLabel`. */
         data-slot="toggle-group-label"
-        className={cn(
-          showLabel ? cn("font-medium text-text", sizes.label) : "sr-only",
-        )}
+        className={cn(showLabel ? cn(LABEL_TEXT, sizes.label) : "sr-only")}
       >
         {label}
       </span>
@@ -270,21 +243,18 @@ export function ToggleGroup({
               onClick={() => press(option.value)}
               onFocus={() => setFocusedValue(option.value)}
               onKeyDown={onKeyDown}
-              className={cn(
-                "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium text-nav-item transition-colors duration-fast",
-                "hover:bg-neutral-soft-hover hover:text-nav-item-hover",
-                PRESSED_MARK,
-                /* forced-colors drops the tone; borrow the system selection, and keep the
-                   ring a system color of its own. */
-                "aria-pressed:forced-colors:bg-[Highlight] aria-pressed:forced-colors:text-[HighlightText] aria-pressed:forced-colors:forced-color-adjust-none forced-colors:focus-visible:outline-[CanvasText]",
-                TARGET_FLOOR,
-                FOCUS_RING,
-                DISABLED,
-                PRESSED_TONES[tone],
-                RADIUS_CLASSES[radius],
-                sizes.button,
-                iconOnly && cn("px-0", sizes.square),
-              )}
+              className={getButtonClasses({
+                variant: "ghost",
+                tone: isPressed ? "primary" : "neutral",
+                radius,
+                pressed: isPressed,
+                className: cn(
+                  "shrink-0",
+                  TARGET_FLOOR,
+                  sizes.button,
+                  iconOnly && cn("px-0", sizes.square),
+                ),
+              })}
             >
               {option.icon}
               {iconOnly ? (

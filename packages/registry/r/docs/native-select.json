@@ -6,10 +6,16 @@
       "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
       "props": [
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it by screen readers"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
@@ -47,6 +53,17 @@
           "description": "The height, padding and text size together, matching Input's and Button's heights"
         },
         {
+          "name": "variant",
+          "type": "NativeSelectVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
           "name": "options",
           "type": "(NativeSelectOption | NativeSelectOptionGroup)[]",
           "required": false,
@@ -62,7 +79,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the select and the hints"
+          "description": "Classes for the outer box holding the label, the select and the lines under it"
         },
         {
           "name": "disabled",
@@ -87,6 +104,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -94,7 +117,7 @@
       ]
     }
   ],
-  "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -103,16 +126,58 @@
       "code": "<NativeSelect label=\"Workshop city\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <NativeSelect key={variant} variant={variant} label={variant}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so a select and an input at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect key={size} size={size} label={size}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
+    },
+    {
       "name": "WithPlaceholder",
       "kind": "example",
       "description": "A first option that says what to choose, and that can't be chosen itself.",
       "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<NativeSelect label=\"Workshop city\" hint=\"Optional\">\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance that is not an error, wired as a description so the name stays the label.",
+      "description": "A description under the field. A screen reader hears it after the label.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  description=\"Where you'll attend the workshop.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "WithStartIcon",
+      "kind": "example",
+      "description": "An icon at the field's start, such as a pin for a place.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+    },
+    {
+      "name": "OptionsAsData",
+      "kind": "example",
+      "description": "The options as data, with a group under a heading and an option that can't be chosen.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
+    },
+    {
+      "name": "WithGroups",
+      "kind": "example",
+      "description": "Options under headings, through the browser's own `<optgroup>`.",
+      "code": "<NativeSelect label=\"Dyer\" placeholder=\"Choose a dyer…\">\n  <optgroup label=\"Abeokuta\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Ibadan\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required on the field itself. Pair it with a placeholder, or the first real option counts as chosen.",
+      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\" required>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
       "name": "WithError",
@@ -121,27 +186,9 @@
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  error=\"Pick a city to continue.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "Grouped",
-      "kind": "example",
-      "description": "Grouped options, through the native `<optgroup>`.",
-      "code": "<NativeSelect label=\"Reviewer\" placeholder=\"Assign to…\">\n  <optgroup label=\"Dyers\">\n    <option value=\"adeola\">Adeola</option>\n    <option value=\"gbemi\">Gbemi</option>\n  </optgroup>\n  <optgroup label=\"Curators\">\n    <option value=\"amina\">Amina</option>\n    <option value=\"kemi\">Kemi</option>\n  </optgroup>\n</NativeSelect>"
-    },
-    {
-      "name": "Required",
-      "kind": "example",
-      "description": "Required on the control, with the asterisk as the visual echo. Pair it with a placeholder option that has an empty value, or the first real option counts as chosen.",
-      "code": "<NativeSelect label=\"Workshop city\" placeholder=\"Choose a city…\" required>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Heights from the shared field ladder, so a select and an input at the same step match.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <NativeSelect key={size} size={size} label={`Size ${size}`}>\n      <option value=\"lagos\">Lagos</option>\n      <option value=\"abuja\">Abuja</option>\n      <option value=\"ibadan\">Ibadan</option>\n    </NativeSelect>\n  ))}\n</div>"
-    },
-    {
       "name": "Loading",
       "kind": "example",
-      "description": "Options still arriving: a spinner in place of the chevron, and the field stays in the tab order but opens on no press or key and keeps its value.",
+      "description": "Options still on their way: a spinner in place of the arrow. The field can still be reached, but opens on nothing and keeps its value.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  onChange={() => {}}\n  loading\n  placeholder=\"Loading cities…\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
@@ -151,26 +198,65 @@
       "code": "<NativeSelect label=\"Workshop city\" disabled>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "OptionsAsData",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "The options as data, with a group under a heading and an option that can't be chosen.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  options={[\n    { value: \"abeokuta\", label: \"Abeokuta\" },\n    {\n      label: \"Lagos\",\n      options: [\n        { value: \"ikeja\", label: \"Ikeja\" },\n        { value: \"yaba\", label: \"Yaba\", disabled: true },\n      ],\n    },\n  ]}\n/>"
+      "description": "`className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label.",
+      "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
-      "name": "WithStartIcon",
-      "kind": "example",
-      "description": "An icon at the field's start, such as a pin for a place.",
-      "code": "<NativeSelect\n  label=\"Workshop city\"\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11Z\" />\n      <circle cx=\"12\" cy=\"10\" r=\"2\" />\n    </svg>\n  }\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
-      "name": "KeyboardReaches",
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the description after the field's name."
+    },
+    {
+      "name": "ActionsPickAnOption",
+      "kind": "behavior",
+      "description": "Picking an option changes the field's value and tells the app."
+    },
+    {
+      "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "A native select, so Tab reaches it and the platform's own list keys apply."
     },
     {
-      "name": "OptionsRenderNatively",
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
+      "name": "StatesDisabledOptionCantBeChosen",
       "kind": "behavior",
       "description": "Options from data render as real options and groups, and a disabled option can't be chosen."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "An error marks the field invalid and becomes its description."
+    },
+    {
+      "name": "StatesLoadingKeepsTheValue",
+      "kind": "behavior",
+      "description": "While options load, the field is marked busy and can be reached with Tab, but it won't open or change its value."
+    },
+    {
+      "name": "StatesDisabledTurnsTheFieldOff",
+      "kind": "behavior",
+      "description": "The disabled prop turns off the native select itself."
+    },
+    {
+      "name": "FormsMarkTheFieldRequired",
+      "kind": "behavior",
+      "description": "The field itself is required, so the browser and a screen reader both know."
+    },
+    {
+      "name": "LayoutTextStartsAfterTheIcon",
+      "kind": "behavior",
+      "description": "The text starts after the icon, never under it, in both reading directions."
     },
     {
       "name": "RightToLeft",

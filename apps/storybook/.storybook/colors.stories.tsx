@@ -115,7 +115,7 @@ const ROLE_GROUPS = [
   {
     title: "Surfaces",
     description:
-      "Backgrounds. bg-bg is the page and every card; bg-bg-subtle is the softer area behind cards; surface-raised is for anything floating above the page, such as a dropdown; field is the see-through fill behind every text field, so it shows on any of them.",
+      "Backgrounds. bg-bg is the page; bg-bg-subtle is a quiet area on it; bg-bg-inset is a gray fill, such as a neutral banner's; bg-surface is a card or a bar on the page; surface-raised is for anything floating above the page, such as a dropdown; field is the see-through fill behind every text field, so it shows on any of them.",
     swatches: [
       "bg-bg",
       "bg-bg-subtle",

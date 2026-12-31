@@ -25,13 +25,17 @@ import {
   SLIDER_SIZE_CLASSES,
   TARGET_FLOOR,
   type Size,
-  type Tone,
+  type BrandTone,
+  THUMB,
+  FORCED_COLORS_EDGE,
+  FORCED_COLORS_FILL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
 
 /** A value of `size`: the track height, thumb size, legend and fields together. */
 export type RangeSliderSize = Size;
 /** A value of `tone`: the color of the span between the thumbs, and the thumbs' rings. */
-export type RangeSliderTone = Tone;
+export type RangeSliderTone = BrandTone;
 /** The selected range as `[low, high]`, both between `min` and `max`, with `low` never above `high`. */
 export type RangeSliderValue = [number, number];
 
@@ -47,15 +51,10 @@ const SUMMARY_SIZES: Record<RangeSliderSize, string> = {
 };
 
 /* The thumb is a ring in the tone on the raised surface, so it reads against the fill. */
-const THUMB_TONES: Record<Tone, string> = {
+const THUMB_TONES: Record<RangeSliderTone, string> = {
   primary: "border-accent",
   secondary: "border-secondary",
   neutral: "border-neutral-tone",
-  success: "border-success",
-  /* As FILL_TONE_CLASSES: the yellow edge can't reach 3:1 against the page. */
-  warning: "border-warning-text",
-  danger: "border-danger",
-  info: "border-info",
 };
 
 type Handle = "low" | "high";
@@ -261,6 +260,7 @@ export function RangeSlider({
   const [value, setValue] = useControllableState<RangeSliderValue>(valueProp, {
     defaultValue: defaultValue ?? [min, max],
     onValueChange,
+    resetWith: trackRef,
   });
   const [low, high] = value;
   /* The real span: a track from 0 to 0.5 places its thumbs by halves, not by ones. */
@@ -413,7 +413,7 @@ export function RangeSlider({
            to `absolute`. */
         className={cn(
           TARGET_FLOOR,
-          "absolute top-1/2 -translate-y-1/2 touch-none rounded-full border-2 bg-surface-raised shadow-1 transition-transform",
+          `${THUMB} absolute top-1/2 -translate-y-1/2 touch-none border-2 transition-transform`,
           "ltr:-translate-x-1/2 rtl:translate-x-1/2",
           FOCUS_RING,
           "size-(--slider-thumb)",
@@ -433,7 +433,12 @@ export function RangeSlider({
       data-slot="range-slider"
       size={size}
       disabled={disabled}
-      className={cn("w-full", SLIDER_SIZE_CLASSES[size], className)}
+      className={cn(
+        "w-full",
+        SLIDER_SIZE_CLASSES[size],
+        disabled && DISABLED_BOX,
+        className,
+      )}
       {...props}
     >
       <output
@@ -469,7 +474,7 @@ export function RangeSlider({
              span between the thumbs is painted Highlight. */
           className={cn(
             "absolute inset-x-0 rounded-full bg-neutral-soft",
-            "forced-colors:border forced-colors:border-[CanvasText]",
+            FORCED_COLORS_EDGE,
             "h-(--slider-track)",
           )}
         />
@@ -477,7 +482,7 @@ export function RangeSlider({
           /* The span of the track between the two thumbs. */
           data-slot="range-slider-fill"
           className={cn(
-            "absolute rounded-full forced-colors:bg-[Highlight]",
+            `${FORCED_COLORS_FILL} absolute rounded-full`,
             "h-(--slider-track)",
             FILL_TONE_CLASSES[tone],
           )}

@@ -37,7 +37,9 @@
           "description": "Classes for the toolbar's row, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableSearch",
@@ -53,10 +55,12 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the part's root, merged with its own."
+          "description": "Classes for the search form, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "form"
+      ]
     },
     {
       "name": "DataTableFilterMenu",
@@ -72,7 +76,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the part's root, merged with its own."
+          "description": "Classes for the panel the button opens, merged with its own."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -97,7 +107,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the part's root, merged with its own."
+          "description": "Classes for the panel the button opens, merged with its own."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -106,6 +122,13 @@
       "name": "DataTableSortMenu",
       "description": "The sort alone, behind a \"Sort\" button. Nothing when the list has one fixed order.",
       "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Sort\"",
+          "description": "The button's text and the panel's name."
+        },
         {
           "name": "list",
           "type": "DataTableListControls",
@@ -116,13 +139,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the part's root, merged with its own."
+          "description": "Classes for the panel the button opens, merged with its own."
         },
         {
-          "name": "label",
-          "type": "string",
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false,
-          "default": "\"Sort\""
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -150,7 +173,9 @@
           "description": "Classes for the row of chips, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableNoMatches",
@@ -167,9 +192,88 @@
           "type": "Partial<DataTableListLabels>",
           "required": false,
           "description": "The state's words, to replace any of the English defaults."
+        },
+        {
+          "name": "radius",
+          "type": "StateRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The box's corners, for the `outline` and `dashed` variants."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`."
+        },
+        {
+          "name": "size",
+          "type": "StateSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding, gaps and text size together."
+        },
+        {
+          "name": "variant",
+          "type": "StateVariant",
+          "values": [
+            "plain",
+            "outline",
+            "dashed"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box around itself."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | false",
+          "required": false,
+          "default": "An inbox icon",
+          "description": "The icon inside the badge above the title, or `false` for no badge. Pass `media`\ninstead for an illustration that shouldn't sit in a badge."
+        },
+        {
+          "name": "headingLevel",
+          "type": "StateHeadingLevel",
+          "required": false,
+          "description": "Renders the title as a heading at this level, so it joins the outline screen reader\nusers move through. Set it only when nothing else heads the region the panel fills."
+        },
+        {
+          "name": "live",
+          "type": "StateLive",
+          "values": [
+            "off",
+            "polite",
+            "assertive"
+          ],
+          "required": false,
+          "default": "\"off\"",
+          "description": "How a screen reader announces the title and description when the panel appears. Keep\n`off` for a panel on the page at load, use `polite` when it replaces content, and\n`assertive` only when it interrupts a task."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableAnnouncer",
@@ -188,7 +292,9 @@
           "description": "The announcement's words, such as `results`, to replace the English default."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "p"
+      ]
     }
   ]
 }

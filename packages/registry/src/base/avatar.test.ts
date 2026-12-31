@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getInitialsFromName, getAvatarToneFromName } from "@/ui/base/avatar";
+import { getAvatarColorFromName, getInitialsFromName } from "@/ui/base/avatar";
 
 describe("getInitialsFromName", () => {
   it("takes the first and last word", () => {
@@ -47,62 +47,66 @@ describe("getInitialsFromName", () => {
   });
 });
 
-describe("getAvatarToneFromName", () => {
-  it("gives the same name the same tone every time", () => {
+/* A CSS color as the browser paints it, so any syntax comes back as red, green and blue. */
+function paint(color: string): number[] {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) throw new Error("No canvas");
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+
+function contrastWithWhite(color: string): number {
+  const [r = 0, g = 0, b = 0] = paint(color).map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+
+const manyNames = Array.from({ length: 1000 }, (_, index) => `Dyer ${index}`);
+
+describe("getAvatarColorFromName", () => {
+  it("gives the same name the same color, however it's typed", () => {
     /* The documented promise: one person keeps one color everywhere, with nothing
-		   stored to make it so. */
-    for (const name of ["Adeola Lawal", "Gbemi Haruna", "陈伟", ""]) {
-      expect(getAvatarToneFromName(name)).toBe(getAvatarToneFromName(name));
-    }
+       stored to make it so. */
+    const color = getAvatarColorFromName("Adeola Lawal");
+    expect(getAvatarColorFromName("Adeola Lawal")).toBe(color);
+    expect(getAvatarColorFromName("  adeola lawal ")).toBe(color);
+    expect(getAvatarColorFromName("Adeola Lawan")).not.toBe(color);
   });
 
-  it("spreads a set of names across more than one tone", () => {
-    const names = [
-      "Adeola Lawal",
-      "Gbemi Haruna",
-      "Amina Tijani",
-      "Kemi Jimoh",
-      "Tim Berners-Lee",
-      "Maryam Hamisu",
-      "Amaka Eze",
-      "Musa Jibril",
-    ];
-    /* Called with the name alone: passed straight to map, the index would land in the options. */
-    const tones = new Set(names.map((name) => getAvatarToneFromName(name)));
-    expect(tones.size).toBeGreaterThan(1);
+  it("rarely gives two people the same color", () => {
+    const colors = new Set(manyNames.map(getAvatarColorFromName));
+    expect(colors.size).toBeGreaterThan(990);
   });
 
-  it("picks only from the tones it's given", () => {
-    const names = [
-      "Adeola Lawal",
-      "Gbemi Haruna",
-      "Amina Tijani",
-      "Musa Jibril",
-    ];
-    for (const name of names) {
-      expect(["primary", "secondary"]).toContain(
-        getAvatarToneFromName(name, { tones: ["primary", "secondary"] }),
-      );
-    }
-    /* Without the option, some of these names land outside that pair. */
-    expect(
-      names.some(
-        (name) =>
-          !["primary", "secondary"].includes(getAvatarToneFromName(name)),
-      ),
-    ).toBe(true);
-  });
-
-  it("picks neutral from an empty list of tones", () => {
-    expect(getAvatarToneFromName("Adeola Lawal", { tones: [] })).toBe(
-      "neutral",
+  it("uses the whole color wheel", () => {
+    const tenths = new Set(
+      manyNames.map((name) => {
+        const hue = /([\d.]+)\)$/.exec(getAvatarColorFromName(name))?.[1];
+        return Math.floor(Number(hue) / 10);
+      }),
     );
+    expect(tenths.size).toBe(36);
   });
 
-  it("answers with a real tone for any name", () => {
-    for (const name of ["", " ", "x", "Adeola Lawal", "🙂", "a".repeat(500)]) {
-      expect(typeof getAvatarToneFromName(name)).toBe("string");
-      expect(getAvatarToneFromName(name).length).toBeGreaterThan(0);
+  it("keeps white text readable on every color (WCAG AA)", () => {
+    const lowest = Math.min(
+      ...manyNames.map((name) =>
+        contrastWithWhite(getAvatarColorFromName(name)),
+      ),
+    );
+    expect(lowest).toBeGreaterThanOrEqual(4.5);
+    /* The measure itself can fail: white on a light color is under. */
+    expect(contrastWithWhite("oklch(0.8 0.1 90)")).toBeLessThan(4.5);
+  });
+
+  it("answers for any text", () => {
+    for (const name of ["", " ", "陈伟", "🙂", "a".repeat(500)]) {
+      expect(CSS.supports("color", getAvatarColorFromName(name))).toBe(true);
     }
   });
 });

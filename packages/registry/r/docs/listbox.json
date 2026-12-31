@@ -15,13 +15,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the list"
+          "description": "A description under the list"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -51,6 +51,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "The options' padding and text"
+        },
+        {
+          "name": "variant",
+          "type": "ListboxVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "maxHeight",
@@ -94,6 +105,12 @@
           "type": "string",
           "required": false,
           "description": "The list's accessible name when it has no visible label."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "Identifies the element (or elements) that labels the current element.\nThe `id` of a Label you place yourself, which then names the list."
         }
       ],
       "passesThrough": [
@@ -101,7 +118,7 @@
       ]
     }
   ],
-  "setup": "import { Listbox } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { Listbox, type ListboxProps } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ListboxProps, { multiple?: false }>;",
   "stories": [
     {
       "name": "Default",
@@ -110,9 +127,21 @@
       "code": "<Listbox label=\"Market\" options={MARKETS} />"
     },
     {
-      "name": "ChosenAtFirst",
+      "name": "Variants",
       "kind": "example",
-      "description": "An option chosen at first, when you don't keep the value yourself.",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {FIELD_VARIANTS.map((variant) => (\n        <Listbox\n          {...(args as ChooseOne)}\n          key={variant}\n          variant={variant}\n          label={variant}\n        />\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the options' padding and text together.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Listbox> = {\n    label: \"Market\",\n    options: MARKETS,\n    onValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {SIZES.map((size) => (\n        <Listbox {...(args as ChooseOne)} key={size} size={size} label={size} />\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
       "code": "<Listbox label=\"Market\" options={MARKETS} defaultValue=\"itoku\" />"
     },
     {
@@ -122,15 +151,21 @@
       "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  multiple\n  defaultValue={[\"oje\", \"bodija\"]}\n/>"
     },
     {
-      "name": "Groups",
+      "name": "WithGroups",
       "kind": "example",
       "description": "Options under group headings.",
       "code": "<Listbox label=\"Market\" options={GROUPED} />"
     },
     {
-      "name": "WithAnError",
+      "name": "CustomListHeight",
       "kind": "example",
-      "description": "A hint and an error under the list.",
+      "description": "`maxHeight` sets how tall the list may get before it scrolls.",
+      "code": "<Listbox label=\"Market\" options={MARKETS} maxHeight=\"8rem\" />"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A description and an error under the list.",
       "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  description=\"The market the cloth ships from.\"\n  error=\"Choose a market.\"\n/>"
     },
     {
@@ -140,24 +175,45 @@
       "code": "<Listbox label=\"Market\" options={MARKETS} disabled defaultValue=\"oje\" />"
     },
     {
-      "name": "KeysMoveAndChoose",
-      "kind": "behavior",
-      "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the list, here with a gradient and rounder corners, short enough to scroll.",
+      "code": "<Listbox\n  label=\"Market\"\n  options={MARKETS}\n  className=\"max-h-40 rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
     },
     {
-      "name": "MultipleTogglesInOrder",
+      "name": "ActionsMultipleTogglesInOrder",
       "kind": "behavior",
       "description": "With `multiple`, each option toggles, and the list is reported in the options' order."
     },
     {
-      "name": "TypingFindsAnOption",
+      "name": "ActionsReportOnlyAChange",
+      "kind": "behavior",
+      "description": "Choosing the same option again reports nothing new, and a disabled one can't be chosen."
+    },
+    {
+      "name": "KeyboardMovesAndChooses",
+      "kind": "behavior",
+      "description": "One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses."
+    },
+    {
+      "name": "KeyboardTypingFindsAnOption",
       "kind": "behavior",
       "description": "Typing a letter moves to the first option that starts with it."
     },
     {
-      "name": "SubmitsTheChoice",
+      "name": "StatesDisabledChoosesNothing",
+      "kind": "behavior",
+      "description": "Turned off, the list leaves the Tab order and neither a press nor a key chooses."
+    },
+    {
+      "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

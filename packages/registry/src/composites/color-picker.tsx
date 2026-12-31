@@ -1,21 +1,37 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { ColorInput } from "@/ui/base/color-input";
+import { Input } from "@/ui/base/input";
 import { SwatchPicker, type Swatch } from "@/ui/base/swatch-picker";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HEIGHT_CLASSES,
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
-  FIELD_TEXT_CLASSES,
+  type FieldVariant,
   type Size,
+  FIELD_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
-import { useControllableState } from "@/lib/utils/state";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { useControllableState, useFormReset } from "@/lib/utils/state";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the fields. */
+    "data-slot": "color-picker-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "color-picker-error",
+  },
+};
 
 /** A value of `size`: the fields' height and text, and the swatches', from `xs` to `3xl`. */
 export type ColorPickerSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type ColorPickerVariant = FieldVariant;
 
 /** The words ColorPicker reads, so they can be in your app's language. */
 export interface ColorPickerLabels {
@@ -32,17 +48,6 @@ export const DEFAULT_COLOR_PICKER_LABELS: ColorPickerLabels = {
   picker: "Pick a color",
   hex: "Hex code",
   swatches: "Swatches",
-};
-
-/* Square on the field ladder, so the picker lines up with the hex field beside it. */
-const PICKER_SIZES: Record<ColorPickerSize, string> = {
-  xs: "size-7",
-  sm: "size-8",
-  md: "size-10",
-  lg: "size-11",
-  xl: "size-12",
-  "2xl": "size-14",
-  "3xl": "size-16",
 };
 
 /* Reads a hex color typed with or without `#`, in three or six digits, as lowercase `#rrggbb`. */
@@ -72,14 +77,16 @@ export interface ColorPickerProps extends Omit<
   onValueChange?: (value: string) => void;
   /** Colors to pick in one press, shown under the fields. Each `color` is a hex code and also its key. */
   swatches?: readonly Omit<Swatch, "key">[];
-  /** A hint under the fields. Screen readers read it with the group. */
+  /** A description under the fields. Screen readers read it with the group. */
   description?: ReactNode;
-  /** An error message under the hint. It marks the hex field invalid. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It marks the hex field invalid. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits the color as `#rrggbb` with a form under this name, through a hidden input. */
   name?: string;
   /** Sets the fields' height and text, and the swatches' size. */
   size?: ColorPickerSize;
+  /** How the two fields are painted: `outline` draws a border, and `soft` fills them with a tint and no border, which makes an empty field harder to spot. */
+  variant?: ColorPickerVariant;
   /** The words ColorPicker reads, merged over `DEFAULT_COLOR_PICKER_LABELS`. */
   labels?: Partial<ColorPickerLabels>;
 }
@@ -99,6 +106,7 @@ export function ColorPicker({
   error,
   name,
   size = "md",
+  variant = "outline",
   labels,
   disabled,
   className,
@@ -106,6 +114,7 @@ export function ColorPicker({
   ...props
 }: ColorPickerProps) {
   const words = { ...DEFAULT_COLOR_PICKER_LABELS, ...labels };
+  const labelRef = useRef<HTMLLegendElement>(null);
   const id = useId();
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
@@ -114,9 +123,11 @@ export function ColorPicker({
   const [color, setColor] = useControllableState(value, {
     defaultValue,
     onValueChange,
+    resetWith: labelRef,
   });
   /* What's typed in the hex field, until blur or Enter commits it; null shows the color. */
   const [draft, setDraft] = useState<string | null>(null);
+  useFormReset(labelRef, () => setDraft(null));
   const draftInvalid =
     draft !== null && draft.trim() !== "" && normalizeHexColor(draft) === null;
 
@@ -152,39 +163,32 @@ export function ColorPicker({
       data-slot="color-picker"
       disabled={disabled}
       aria-describedby={describedBy}
-      className={cn("min-w-0", disabled && "opacity-70", className)}
+      className={cn("min-w-0", disabled && DISABLED_BOX, className)}
     >
       <legend
+        ref={labelRef}
         /* What the color is for. */
         data-slot="color-picker-label"
-        className={cn(
-          "mb-1.5 font-medium text-text",
-          FIELD_LABEL_CLASSES[size],
-        )}
+        className={cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size])}
       >
         {label}
       </legend>
       <div className="flex items-center gap-2">
-        <input
-          type="color"
+        <ColorInput
           /* The browser's own color picker. */
           data-slot="color-picker-input"
           aria-label={words.picker}
-          /* A native color input can't be empty, so black stands in until a color is chosen. */
-          value={color || "#000000"}
-          onChange={(event) => commit(event.target.value.toLowerCase())}
-          className={cn(
-            "shrink-0 cursor-pointer rounded-md border border-border-strong bg-field p-1",
-            PICKER_SIZES[size],
-          )}
+          value={color}
+          onValueChange={commit}
+          size={size}
+          variant={variant}
         />
-        <input
-          type="text"
+        <Input
           /* The hex code, which the reader can type. */
           data-slot="color-picker-hex"
           aria-label={words.hex}
-          aria-invalid={error || draftInvalid ? true : undefined}
           aria-describedby={describedBy}
+          aria-invalid={error || draftInvalid ? true : undefined}
           autoComplete="off"
           spellCheck={false}
           maxLength={7}
@@ -198,12 +202,9 @@ export function ColorPicker({
               commitDraft();
             }
           }}
-          className={cn(
-            "w-32 font-mono uppercase",
-            "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
-            FIELD_HEIGHT_CLASSES[size],
-            FIELD_TEXT_CLASSES[size],
-          )}
+          size={size}
+          variant={variant}
+          className="w-32 font-mono uppercase"
         />
       </div>
       {keyed && keyed.length > 0 && (
@@ -223,29 +224,14 @@ export function ColorPicker({
           />
         </div>
       )}
-      {description && (
-        <span
-          id={descriptionId}
-          /* The hint under the fields. */
-          data-slot="color-picker-description"
-          className={cn("mt-1.5 block text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the hint. */
-          data-slot="color-picker-error"
-          className={cn(
-            "mt-1.5 block text-danger-text",
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined && (
         <input type="hidden" name={name} value={color} disabled={disabled} />
       )}

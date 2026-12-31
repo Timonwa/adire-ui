@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/pagination.stories";
 import { cleanup, render } from "./render";
 
-const { Default, FirstPage, NumbersEveryPageFits, RealLinks } =
-  composeStories(stories);
+const { Default, FirstPage, RealLinks } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,7 +27,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads each step by its full name, and the summary as the current page", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<Default variant="worded" />)).resolves.toEqual([
     "navigation, Pagination",
     "list",
     "listitem, level 1, position 1, set size 3",
@@ -56,7 +55,7 @@ it("reads a dead end as disabled, not as missing", async () => {
 });
 
 it("reads the current page number as the current page, and no other", async () => {
-  const phrases = await readStory(<NumbersEveryPageFits />);
+  const phrases = await readStory(<Default page={2} pageCount={5} />);
   /* Named "Page 2", where the reader is, not "Go to page 2". */
   await expect(phrases).toContain("button, Page 2, current page");
   await expect(phrases).toContain("button, Go to page 3");

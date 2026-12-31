@@ -43,7 +43,7 @@ it("reads the open panel as a named group, its heading and close button first", 
         showLabel
         trigger={<button type="button">Filter</button>}
       >
-        <p>Only palettes by this author.</p>
+        <p>Only patterns by this dyer.</p>
       </Popover>,
     ),
   ).resolves.toEqual([
@@ -54,7 +54,7 @@ it("reads the open panel as a named group, its heading and close button first", 
     "end of paragraph",
     "button, Close",
     "paragraph",
-    "Only palettes by this author.",
+    "Only patterns by this dyer.",
     "end of paragraph",
     "end of group, Filter patterns",
   ]);

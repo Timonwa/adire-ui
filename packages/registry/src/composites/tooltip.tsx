@@ -6,6 +6,7 @@ import type {
   MouseEventHandler,
   ReactElement,
   ReactNode,
+  Ref,
 } from "react";
 import {
   ANCHOR_ARROW_CLASSES,
@@ -18,7 +19,9 @@ import { useEscapeKey } from "@/lib/utils/dismiss";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
 import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
 import type { Size } from "@/lib/utils/scales";
+import { POPOVER_RESET, FORCED_COLORS_EDGE } from "@/lib/utils/scales";
 
 /** A value of `size`: the tip's padding and text size together, from `xs` to `3xl`. */
 export type TooltipSize = Size;
@@ -84,12 +87,16 @@ export interface TooltipProps extends AriaAttributes {
    * description. Use it for a control with no text of its own, where the tip is its only name.
    */
   asLabel?: boolean;
+  /** Classes for the tip itself, such as its color or its width. The arrow takes the same background color. */
+  className?: string;
   /**
-   * Classes for the `inline-flex` wrapper around the child, not the tip. In a flex row it
-   * hugs the child, so a `w-full` child collapses with it: give the wrapper `flex-1` or
+   * Classes for the `inline-flex` box around the child. In a flex row it
+   * hugs the child, so a `w-full` child collapses with it: give the box `flex-1` or
    * `w-full` there. A grid track already stretches it.
    */
-  className?: string;
+  wrapperClassName?: string;
+  /** A ref to the tip itself, the element that takes `className`. For the control, put a ref on the child. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -118,13 +125,16 @@ export function Tooltip({
   offset = 6,
   asLabel = false,
   className,
+  wrapperClassName,
   onClick,
+  ref,
   ...aria
 }: TooltipProps) {
   const id = useId();
   const tipId = `${id}-tip`;
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  const mergedTipRef = useMergedRefs(tipRef, ref);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [isOpen, setOpen] = useControllableState(openProp, {
     defaultValue: defaultOpen,
@@ -197,9 +207,9 @@ export function Tooltip({
     <>
       <span
         ref={anchorRef}
-        /* The wrapper around the child, which takes `className` and the tip is placed against. */
-        data-slot="tooltip"
-        className={cn("inline-flex", className)}
+        /* The box around the child, which the tip is placed against. It takes `wrapperClassName`. */
+        data-slot="tooltip-trigger"
+        className={cn("inline-flex", wrapperClassName)}
         onPointerEnter={(event) => {
           lastPointer.current = event.pointerType;
           if (event.pointerType === "touch") return;
@@ -228,22 +238,24 @@ export function Tooltip({
       </span>
 
       <div
-        ref={tipRef}
+        ref={mergedTipRef}
         popover="manual"
         id={tipId}
         role="tooltip"
-        /* The tip, in the top layer. */
-        data-slot="tooltip-content"
+        /* The tip, in the top layer. It takes `className`. */
+        data-slot="tooltip"
         /* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
         onPointerEnter={keepOpen}
         onPointerLeave={hideSoon}
         className={cn(
           /* inset-auto clears the popover's own `inset: 0`, whose leftover `right: 0`
              beats the placed `left` in right-to-left. */
-          "absolute inset-auto m-0 max-w-64 rounded-md bg-neutral-strong text-on-neutral shadow-2",
+          /* overflow-visible: the browser clips a popover, which would cut the arrow off. */
+          `${POPOVER_RESET} max-w-64 overflow-visible rounded-md bg-neutral-strong text-on-neutral shadow-2`,
           /* Forced colors drop the fill, so a border keeps the tip's edge. */
-          "forced-colors:border forced-colors:border-[CanvasText]",
+          FORCED_COLORS_EDGE,
           SIZES[size],
+          className,
           !open && "hidden",
         )}
       >
@@ -254,7 +266,7 @@ export function Tooltip({
             /* The arrow pointing at the control, on the edge facing it. */
             data-slot="tooltip-arrow"
             className={cn(
-              "absolute size-2 rotate-45 bg-neutral-strong forced-colors:hidden",
+              "absolute size-2 rotate-45 bg-inherit forced-colors:hidden",
               ANCHOR_ARROW_CLASSES[placement.side],
             )}
           />

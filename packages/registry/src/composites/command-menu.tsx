@@ -2,10 +2,20 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { CloseButton } from "@/ui/base/close-button";
 import { Kbd } from "@/ui/base/kbd";
 import { Modal } from "@/ui/composites/modal";
 import { cn } from "@/lib/utils/cn";
-import { TEXT_CLASSES, type SelectOption, type Size } from "@/lib/utils/scales";
+import {
+  TEXT_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+  type SelectOption,
+  type Size,
+  BARE_INPUT,
+  FIELD_BUTTON_SIZE_FOR,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+} from "@/lib/utils/scales";
 import {
   ListOption,
   OPTION_PADDING,
@@ -39,15 +49,24 @@ export interface CommandMenuGroup {
 
 /** The words CommandMenu shows and reads, so they can be in your app's language. */
 export interface CommandMenuLabels {
+  /** The word beside the Enter key in the footer. */
+  choose: string;
+  /** The close button's accessible name, and the word beside the Esc key in the footer. */
+  close: string;
   /** Shown when no command matches the search. */
   empty: string;
+  /** The word beside the arrow keys in the footer. */
+  move: string;
   /** The search field's accessible name. */
   search: string;
 }
 
 /** The English words, which `labels` overrides one by one. */
 export const DEFAULT_COMMAND_MENU_LABELS: CommandMenuLabels = {
+  choose: "Choose",
+  close: "Close",
   empty: "No commands found",
+  move: "Move",
   search: "Search commands",
 };
 
@@ -104,7 +123,13 @@ export interface CommandMenuProps {
   label?: string;
   /** The text in the search field while it's empty. */
   placeholder?: string;
-  /** Sets the search text and the commands' padding and text. */
+  /**
+   * The row under the commands, which stays in place while they scroll. By default it shows
+   * the keys that move, choose and close, except on a touch screen. Pass your own content
+   * to replace them, or `null` for no footer.
+   */
+  footer?: ReactNode;
+  /** Sets the search text, and the commands' and footer's padding and text. */
   size?: CommandMenuSize;
   /** The words CommandMenu shows and reads, merged over `DEFAULT_COMMAND_MENU_LABELS`. */
   labels?: Partial<CommandMenuLabels>;
@@ -115,7 +140,8 @@ export interface CommandMenuProps {
 /**
  * A command palette: a search field over a list of commands in a modal, such as "New
  * pattern" or "Go to orders". Typing narrows the list by each word, the arrows move, and
- * Enter runs the command and closes the menu. `shortcut` opens it from anywhere.
+ * Enter runs the command and closes the menu. A footer shows those keys. `shortcut` opens
+ * it from anywhere.
  */
 export function CommandMenu({
   open,
@@ -125,11 +151,19 @@ export function CommandMenu({
   shortcut,
   label = "Command menu",
   placeholder = "Type a command or search…",
+  footer,
   size = "md",
   labels,
   className,
 }: CommandMenuProps) {
   const words = { ...DEFAULT_COMMAND_MENU_LABELS, ...labels };
+  const showsKeys = footer === undefined;
+  const hasFooter = footer !== null && footer !== false;
+  const keyHints = [
+    { keys: ["↑", "↓"], word: words.move },
+    { keys: ["↵"], word: words.choose },
+    { keys: ["Esc"], word: words.close },
+  ];
   const listId = `${useId()}-list`;
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
@@ -222,6 +256,8 @@ export function CommandMenu({
       }}
       label={label}
       padded={false}
+      /* It sits beside the search field instead, in the menu's own row. */
+      hideClose
       width="md"
       /* Near the top rather than centered, so the list grows down without the field moving. */
       className={cn("mt-[12vh] self-start", className)}
@@ -231,34 +267,43 @@ export function CommandMenu({
         data-slot="command-menu"
         className={cn("flex flex-col", TEXT_CLASSES[size])}
       >
-        <input
-          /* The search field, a combobox whose list is always open. */
-          data-slot="command-menu-search"
-          data-initial-focus=""
-          type="text"
-          role="combobox"
-          aria-label={words.search}
-          aria-autocomplete="list"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={
-            commands[active] ? `${listId}-${active}` : undefined
-          }
-          autoComplete="off"
-          placeholder={placeholder}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(0);
-          }}
-          onKeyDown={handleKeyDown}
-          className={cn(
-            /* The panel draws the frame, so the field is a bare line with a rule under it. */
-            "w-full rounded-none border-0 border-b border-border bg-transparent pe-12 shadow-none focus:border-border focus:shadow-none focus:ring-0 focus:outline-hidden",
-            OPTION_PADDING[size],
-            "py-3",
-          )}
-        />
+        <div className="flex items-center border-b border-border pe-2">
+          <input
+            /* The search field, a combobox whose list is always open. */
+            data-slot="command-menu-search"
+            data-initial-focus=""
+            type="text"
+            role="combobox"
+            aria-label={words.search}
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-activedescendant={
+              commands[active] ? `${listId}-${active}` : undefined
+            }
+            autoComplete="off"
+            placeholder={placeholder}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            className={cn(
+              /* The panel draws the frame, so the field is a bare line. */
+              `${BARE_INPUT} min-w-0 flex-1`,
+              OPTION_PADDING[size],
+              "py-3",
+            )}
+          />
+          <CloseButton
+            /* The close button. */
+            data-slot="command-menu-close"
+            label={words.close}
+            size={FIELD_BUTTON_SIZE_FOR[size]}
+            onClick={close}
+          />
+        </div>
         <div
           ref={listRef}
           id={listId}
@@ -278,20 +323,13 @@ export function CommandMenu({
                 aria-labelledby={groupId}
                 /* Commands under one heading. */
                 data-slot="command-menu-group"
-                className={
-                  groupIndex > 0
-                    ? "mt-1 border-t border-border pt-1"
-                    : undefined
-                }
+                className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
               >
                 <div
                   id={groupId}
                   /* The group's heading, which names it. */
                   data-slot="command-menu-group-label"
-                  className={cn(
-                    "font-medium text-muted text-xs",
-                    OPTION_PADDING[size],
-                  )}
+                  className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
                 >
                   {item.label}
                 </div>
@@ -313,6 +351,35 @@ export function CommandMenu({
           >
             {words.empty}
           </p>
+        )}
+        {hasFooter && (
+          <div
+            /* The row under the commands, with the keys or your own content. */
+            data-slot="command-menu-footer"
+            /* A screen reader already says how to use the list, and would read the arrows as symbols. */
+            aria-hidden={showsKeys || undefined}
+            className={cn(
+              "flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border text-muted",
+              TEXT_SUPPORTING_CLASSES[size],
+              OPTION_PADDING[size],
+              /* A touch screen has no keys to press. */
+              showsKeys && "pointer-coarse:hidden",
+            )}
+          >
+            {showsKeys
+              ? keyHints.map(({ keys, word }) => (
+                  <span
+                    key={keys[0]}
+                    className="inline-flex items-center gap-1"
+                  >
+                    {keys.map((key) => (
+                      <Kbd key={key}>{key}</Kbd>
+                    ))}
+                    {word}
+                  </span>
+                ))
+              : footer}
+          </div>
         )}
       </div>
     </Modal>

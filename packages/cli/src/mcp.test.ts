@@ -300,7 +300,7 @@ describe("get_component", () => {
     expect(examples.every((example) => example.code === undefined)).toBe(true);
     expect(plain.files).toBeUndefined();
     expect(plain.guarantees).toContainEqual(
-      expect.objectContaining({ name: "KeyboardActivates" }),
+      expect.objectContaining({ name: "KeyboardPresses" }),
     );
 
     const full = (
@@ -319,8 +319,8 @@ describe("get_component", () => {
     expect(plain.exampleSetup).toBeUndefined();
     const [file] = full.files as { path: string; content: string }[];
     expect(file?.path).toBe("src/base/button.tsx");
-    expect(file?.content).toContain('from "~/lib/utils/cn"');
-    expect(file?.content).not.toContain('from "@/lib/utils/cn"');
+    expect(file?.content).toContain('from "~/lib/utils/scales"');
+    expect(file?.content).not.toContain('from "@/');
   });
 
   it("reads a Firebase twin by its full name", async () => {

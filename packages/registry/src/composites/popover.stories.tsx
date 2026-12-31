@@ -120,7 +120,7 @@ const meta = {
     return (
       <Popover {...args} open={open} onOpenChange={setOpen}>
         <div className="flex flex-col gap-2">
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           <Button size="sm" onClick={() => setOpen(false)}>
             Apply
           </Button>
@@ -133,52 +133,92 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A panel anchored to its trigger, holding content the reader interacts with, while the
- * page behind stays usable.
- */
+/* Module-level so the story can check the very spy it handed the trigger. */
+const onTriggerClick = fn();
+
+/** A panel beside the button that opens it. The page behind can still be used. */
 export const Default: Story = {
   render: (args) => (
     <Popover {...args}>Patterns by Adeola Lawal, newest first.</Popover>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filter patterns" }),
-      ).toBeVisible(),
+};
+
+/** Each size sets the panel's width and its text. */
+export const Sizes: Story = {
+  render: function Render(args) {
+    const [openSize, setOpenSize] = useState<Size | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {SIZES.map((size) => (
+          <Popover
+            {...args}
+            key={size}
+            size={size}
+            label={`Filter at ${size}`}
+            open={openSize === size}
+            onOpenChange={(next) => setOpenSize(next ? size : null)}
+            trigger={
+              <Button variant="outline" tone="neutral" size={size}>
+                {size}
+              </Button>
+            }
+          >
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
+          </Popover>
+        ))}
+      </div>
     );
   },
 };
 
-/** The label shown as a heading at the top of the panel. */
-export const WithVisibleLabel: Story = {
-  args: { showLabel: true },
-};
-
-/**
- * Without the heading the panel is bare, and the close button goes with it, since they
- * share a row. Escape and a click outside are then the only ways out, which is enough for a panel
- * holding one control, and not enough for one holding a form.
- */
-export const NamedWithoutAVisibleLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = canvas.getByRole("group", { name: "Filter patterns" });
-    /* Named for assistive tech even with nothing on screen saying so. */
-    await waitFor(() => expect(panel).toBeVisible());
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+/** The corners of the panel, from square to round. */
+export const Radii: Story = {
+  render: function Render(args) {
+    const [openRadius, setOpenRadius] = useState<
+      (typeof POPOVER_RADII)[number] | null
+    >(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+        {POPOVER_RADII.map((radius) => (
+          <Popover
+            {...args}
+            key={radius}
+            radius={radius}
+            label={`Filter at ${radius}`}
+            open={openRadius === radius}
+            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
+            trigger={
+              <Button variant="outline" tone="neutral">
+                {radius}
+              </Button>
+            }
+          >
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
+          </Popover>
+        ))}
+      </div>
+    );
   },
 };
 
-/**
- * Every edge it can take. Each is a preference rather than a promise: the panel flips to
- * the opposite edge when there is no room, which is why a story cannot assert where one
- * lands without owning the space around it.
- */
+/** `defaultOpen` opens it at first. */
+export const OpenAtFirst: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      defaultOpen
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Adeola Lawal
+        </Button>
+      }
+    >
+      Dyes indigo cloth at the night market, stall 12.
+    </Popover>
+  ),
+};
+
+/** Each side it can open from. With no room there, it opens on the opposite side. */
 export const Sides: Story = {
   render: function Render(args) {
     const [openSide, setOpenSide] = useState<AnchorSide | null>(null);
@@ -198,7 +238,7 @@ export const Sides: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -206,10 +246,7 @@ export const Sides: Story = {
   },
 };
 
-/**
- * Where it sits along that edge. Shown against triggers spread across the row, since
- * against a single centered trigger all three alignments look alike.
- */
+/** Where it sits along that side. */
 export const Aligns: Story = {
   render: function Render(args) {
     const [openAlign, setOpenAlign] = useState<AnchorAlign | null>(null);
@@ -236,7 +273,7 @@ export const Aligns: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>
@@ -244,79 +281,170 @@ export const Aligns: Story = {
   },
 };
 
-/** The rounding the panel accepts. A popover is small, so it stops short of round. */
-export const Radii: Story = {
-  render: function Render(args) {
-    const [openRadius, setOpenRadius] = useState<
-      (typeof POPOVER_RADII)[number] | null
-    >(null);
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-        {POPOVER_RADII.map((radius) => (
-          <Popover
-            {...args}
-            key={radius}
-            radius={radius}
-            label={`Filter at ${radius}`}
-            open={openRadius === radius}
-            onOpenChange={(next) => setOpenRadius(next ? radius : null)}
-            trigger={
-              <Button variant="outline" tone="neutral">
-                {radius}
-              </Button>
-            }
-          >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
-          </Popover>
-        ))}
-      </div>
-    );
+/** `arrow` adds a small arrow that points at the button. */
+export const WithArrow: Story = {
+  args: { arrow: true, defaultOpen: true },
+  render: (args) => (
+    <Popover {...args}>Patterns by Adeola Lawal, newest first.</Popover>
+  ),
+};
+
+/** The label shown as a heading at the top of the panel. */
+export const WithVisibleLabel: Story = {
+  args: { showLabel: true },
+};
+
+/** A panel at least as wide as its trigger, such as under a wide field. */
+export const MatchesTheTriggerWidth: Story = {
+  render: () => (
+    <Popover
+      label="Recent searches"
+      matchAnchorWidth
+      size="xs"
+      defaultOpen
+      trigger={
+        <Button variant="outline" tone="neutral" className="w-80">
+          Search patterns
+        </Button>
+      }
+    >
+      Indigo wax, kola nut.
+    </Popover>
+  ),
+};
+
+/** Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too. */
+export const OpenOnHover: Story = {
+  render: () => (
+    <Popover
+      label="Dyer"
+      openOnHover
+      arrow
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Adeola Lawal
+        </Button>
+      }
+    >
+      Dyes indigo cloth at the night market, stall 12.
+    </Popover>
+  ),
+};
+
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]",
   },
 };
 
 /**
- * Panel width and the text inside it. A popover is not modal, so one trigger per step
- * can sit in a row: open any two to compare them.
+ * Without the heading the panel is bare, and the close button goes with it, since they
+ * share a row. Escape and a click outside are then the only ways out, which is enough for a panel
+ * holding one control, and not enough for one holding a form.
  */
-export const Sizes: Story = {
-  render: function Render(args) {
-    const [openSize, setOpenSize] = useState<Size | null>(null);
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-        {SIZES.map((size) => (
-          <Popover
-            {...args}
-            key={size}
-            size={size}
-            label={`Filter at ${size}`}
-            open={openSize === size}
-            onOpenChange={(next) => setOpenSize(next ? size : null)}
-            trigger={
-              <Button variant="outline" tone="neutral" size={size}>
-                {size}
-              </Button>
-            }
-          >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
-          </Popover>
-        ))}
-      </div>
+export const NamesThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
+    /* Named for assistive tech even with nothing on screen saying so. */
+    await waitFor(() => expect(panel).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+  },
+};
+
+/** The trigger says whether it is open, and what it controls. */
+export const NamesTheButtonsState: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    /* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
+    await expect(trigger).not.toHaveAttribute("aria-haspopup");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
+    await expect(trigger).toHaveAttribute("aria-controls", panel.id);
+  },
+};
+
+/** A tooltip between the two still lets the state reach the button. */
+export const NamesTheButtonsStateInsideATooltip: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    trigger: (
+      <Tooltip content="Narrow the list">
+        <Button variant="outline" tone="neutral">
+          Filter
+        </Button>
+      </Tooltip>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+/** With no state of your own, the trigger opens and closes the panel itself. */
+export const ActionsOpenAndCloseWithoutYourState: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => (
+    <Popover
+      label="Dyer"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Adeola Lawal
+        </Button>
+      }
+    >
+      Dyes indigo cloth.
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Adeola Lawal" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** A click outside closes it too, since nothing is blocking the page. */
+export const ActionsPressingOutsideCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await userEvent.click(document.body);
+    /* It leaves on a transition now, so it is still in the tree for a moment after
+		   closing — the wait is the point rather than a flake. */
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter patterns" }),
+      ).toBeNull(),
     );
   },
 };
 
-/**
- * Non-modal: the page behind stays scrollable and clickable while the panel is open.
- * A dialog does the opposite: everything behind it is inert until it closes.
- */
-export const PageBehindStaysUsable: Story = {
+/** The page behind can still be scrolled and pressed while the panel is open. */
+export const ActionsPageBehindStaysUsable: Story = {
+  tags: ["behavior", "!autodocs"],
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     const [count, setCount] = useState(0);
     return (
       <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
         <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
         </Popover>
         <Button
           variant="ghost"
@@ -341,222 +469,11 @@ export const PageBehindStaysUsable: Story = {
   },
 };
 
-/** With no state of your own: `defaultOpen` opens it at first, and it keeps its own state after. */
-export const Uncontrolled: Story = {
-  render: () => (
-    <Popover
-      label="Dyer"
-      defaultOpen
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth at the night market, stall 12.
-    </Popover>
-  ),
-};
-
-/** Opens while the pointer rests on the trigger, such as a dyer's card; a click still opens it too. */
-export const OpenOnHover: Story = {
-  render: () => (
-    <Popover
-      label="Dyer"
-      openOnHover
-      arrow
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth at the night market, stall 12.
-    </Popover>
-  ),
-};
-
-/** A panel at least as wide as its trigger, such as under a wide field. */
-export const MatchesTheTriggerWidth: Story = {
-  render: () => (
-    <Popover
-      label="Recent searches"
-      matchAnchorWidth
-      size="xs"
-      defaultOpen
-      trigger={
-        <Button variant="outline" tone="neutral" className="w-80">
-          Search patterns
-        </Button>
-      }
-    >
-      Indigo wax, kola nut.
-    </Popover>
-  ),
-};
-
-/** Focus moves into the panel, because the panel holds controls to reach. */
-export const FocusMovesIntoThePanel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
-  },
-};
-
-/** Escape closes it and hands focus back to the trigger. */
-export const KeyboardEscapeCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter" });
-    await userEvent.click(trigger);
-    await userEvent.keyboard("{Escape}");
-    /* It leaves on a transition now, so it is still in the tree for a moment after
-		   closing — the wait is the point rather than a flake. */
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("group", { name: "Filter patterns" }),
-      ).toBeNull(),
-    );
-    await waitFor(() => expect(trigger).toHaveFocus());
-  },
-};
-
-/**
- * Tabbing out closes it, so it never stays open behind the reader's focus. Focus
- * stays where they moved it rather than jumping back to the trigger.
- */
-export const TabbingOutCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-        <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Author" placeholder="Adeola Lawal" size="sm" />
-        </Popover>
-        <Button variant="ghost" tone="neutral">
-          Next on the page
-        </Button>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await expect(canvas.getByRole("textbox", { name: "Author" })).toHaveFocus();
-    const next = canvas.getByRole("button", { name: "Next on the page" });
-    next.focus();
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("group", { name: "Filter patterns" }),
-      ).toBeNull(),
-    );
-    await expect(next).toHaveFocus();
-  },
-};
-
-/**
- * Escape closes one layer at a time: a tooltip inside the panel goes first, and only
- * the next press closes the panel.
- */
-export const EscapeClosesOneLayerAtATime: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <Popover {...args} open={open} onOpenChange={setOpen}>
-        <Tooltip content="Keeps every filter you set">
-          <Button size="sm">Save view</Button>
-        </Tooltip>
-      </Popover>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    /* Focus lands on the button inside, which shows its tooltip at once. */
-    await waitFor(async () =>
-      expect(await canvas.findByRole("tooltip")).toBeVisible(),
-    );
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
-    await expect(
-      canvas.getByRole("group", { name: "Filter patterns" }),
-    ).toBeVisible();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("group", { name: "Filter patterns" }),
-      ).toBeNull(),
-    );
-  },
-};
-
-/** A click outside closes it too, since nothing is blocking the page. */
-export const ClickOutsideCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await userEvent.click(document.body);
-    /* It leaves on a transition now, so it is still in the tree for a moment after
-		   closing — the wait is the point rather than a flake. */
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("group", { name: "Filter patterns" }),
-      ).toBeNull(),
-    );
-  },
-};
-
-/** The trigger says whether it is open, and what it controls. */
-export const TriggerAnnouncesState: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter" });
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    /* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
-    await expect(trigger).not.toHaveAttribute("aria-haspopup");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const panel = canvas.getByRole("group", { name: "Filter patterns" });
-    await expect(trigger).toHaveAttribute("aria-controls", panel.id);
-  },
-};
-
-/** A tooltip between the two still lets the state reach the button. */
-export const TriggerInsideATooltip: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    trigger: (
-      <Tooltip content="Narrow the list">
-        <Button variant="outline" tone="neutral">
-          Filter
-        </Button>
-      </Tooltip>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter" });
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  },
-};
-
-/* Module-level so the story can check the very spy it handed the trigger. */
-const onTriggerClick = fn();
-
 /**
  * The trigger keeps its own click handler: the panel's toggle runs beside it, even
  * through a tooltip wrapped around the trigger.
  */
-export const TriggerKeepsItsOwnClick: Story = {
+export const ActionsTheButtonKeepsItsOwnClick: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     trigger: (
@@ -577,37 +494,8 @@ export const TriggerKeepsItsOwnClick: Story = {
   },
 };
 
-/**
- * However wide its step, the panel stays inside a narrow screen, short of each edge by
- * the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10).
- */
-export const FitsANarrowScreen: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <Popover {...args} size="3xl" open={open} onOpenChange={setOpen}>
-        <Input label="Author" placeholder="Adeola Lawal" size="sm" />
-      </Popover>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = canvas.getByRole("group", { name: "Filter patterns" });
-    await waitFor(() => expect(panel).toBeVisible());
-    const viewport = document.documentElement.clientWidth;
-    await expect(getComputedStyle(panel).maxWidth).toBe(
-      `${window.innerWidth - 16}px`,
-    );
-    await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
-      viewport - 16,
-    );
-  },
-};
-
 /** Resting the pointer on the trigger opens the panel after the delay, and leaving closes it. */
-export const HoverOpensAndCloses: Story = {
+export const ActionsHoverOpensAndCloses: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <Popover
@@ -640,7 +528,7 @@ export const HoverOpensAndCloses: Story = {
 };
 
 /** Without `openOnHover`, resting the pointer opens nothing. */
-export const HoverAloneOpensNothing: Story = {
+export const ActionsHoverAloneOpensNothing: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <Popover
@@ -664,33 +552,140 @@ export const HoverAloneOpensNothing: Story = {
   },
 };
 
-/** With no state of your own, the trigger opens and closes the panel itself. */
-export const UncontrolledTogglesItself: Story = {
+/** A trigger that isn't an element can't open the panel, so the console says so while you develop. */
+export const ActionsTextTriggerWarns: Story = {
   tags: ["behavior", "!autodocs"],
-  render: () => (
-    <Popover
-      label="Dyer"
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth.
-    </Popover>
-  ),
+  args: { trigger: "Actions" },
+  beforeEach: () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    return () => warn.mockRestore();
+  },
+  play: async () => {
+    await waitFor(() =>
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("Popover: `trigger` must be an element"),
+      ),
+    );
+  },
+};
+
+/** Pressing the button opens the named panel. */
+export const ActionsTheButtonOpensThePanel: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Adeola Lawal" });
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filter patterns" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** Escape closes it and hands focus back to the trigger. */
+export const KeyboardEscapeCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filter" });
     await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{Escape}");
+    /* It leaves on a transition now, so it is still in the tree for a moment after
+		   closing — the wait is the point rather than a flake. */
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter patterns" }),
+      ).toBeNull(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+/**
+ * Escape closes one layer at a time: a tooltip inside the panel goes first, and only
+ * the next press closes the panel.
+ */
+export const KeyboardEscapeClosesOneLayerAtATime: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover {...args} open={open} onOpenChange={setOpen}>
+        <Tooltip content="Keeps every filter you set">
+          <Button size="sm">Save view</Button>
+        </Tooltip>
+      </Popover>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    /* Focus lands on the button inside, which shows its tooltip at once. */
+    await waitFor(async () =>
+      expect(await canvas.findByRole("tooltip")).toBeVisible(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
+    await expect(
+      canvas.getByRole("group", { name: "Filter patterns" }),
+    ).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter patterns" }),
+      ).toBeNull(),
+    );
+  },
+};
+
+/**
+ * Tabbing out closes it, so it never stays open behind the reader's focus. Focus
+ * stays where they moved it rather than jumping back to the trigger.
+ */
+export const KeyboardTabbingOutCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+        <Popover {...args} open={open} onOpenChange={setOpen}>
+          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
+        </Popover>
+        <Button variant="ghost" tone="neutral">
+          Next on the page
+        </Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveFocus();
+    const next = canvas.getByRole("button", { name: "Next on the page" });
+    next.focus();
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Filter patterns" }),
+      ).toBeNull(),
+    );
+    await expect(next).toHaveFocus();
+  },
+};
+
+/** Focus moves into the panel, because the panel holds controls to reach. */
+export const FocusMovesIntoThePanel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveFocus();
   },
 };
 
 /** `initialFocus` decides where focus lands when the panel opens, in place of its first control. */
-export const InitialFocusWins: Story = {
+export const FocusStartsWhereYouSay: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [target] = useState(() => ({ current: null as HTMLElement | null }));
@@ -704,7 +699,7 @@ export const InitialFocusWins: Story = {
           </Button>
         }
       >
-        <Input label="Author" size="sm" />
+        <Input label="Dyer" size="sm" />
         <Button
           size="sm"
           ref={(node) => {
@@ -723,25 +718,64 @@ export const InitialFocusWins: Story = {
       expect(canvas.getByRole("button", { name: "Apply" })).toHaveFocus(),
     );
     await expect(
-      canvas.getByRole("textbox", { name: "Author" }),
+      canvas.getByRole("textbox", { name: "Dyer" }),
     ).not.toHaveFocus();
   },
 };
 
-/** A trigger that isn't an element can't open the panel, so the console says so while you develop. */
-export const TextTriggerWarns: Story = {
+/**
+ * However wide its step, the panel stays inside a narrow screen, short of each edge by
+ * the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10).
+ */
+export const LayoutFitsANarrowScreen: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { trigger: "Actions" },
-  beforeEach: () => {
-    const warn = spyOn(console, "warn").mockImplementation(() => {});
-    return () => warn.mockRestore();
-  },
-  play: async () => {
-    await waitFor(() =>
-      expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining("Popover: `trigger` must be an element"),
-      ),
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <Popover {...args} size="3xl" open={open} onOpenChange={setOpen}>
+        <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
+      </Popover>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    const panel = canvas.getByRole("group", { name: "Filter patterns" });
+    await waitFor(() => expect(panel).toBeVisible());
+    const viewport = document.documentElement.clientWidth;
+    await expect(getComputedStyle(panel).maxWidth).toBe(
+      `${window.innerWidth - 16}px`,
+    );
+    await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
+      viewport - 16,
+    );
+  },
+};
+
+/** The arrow sticks out of the panel toward the button and lines up with its middle. */
+export const LayoutArrowPointsAtTheButton: Story = {
+  ...WithArrow,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const panel = await within(canvasElement).findByRole("group");
+    const arrow = panel.querySelector('[data-slot="popover-arrow"]');
+    if (!arrow) throw new Error("no arrow");
+    /* It sticks out of the panel, so a panel that clips what overflows would hide it. */
+    await expect(getComputedStyle(panel).overflowY).toBe("visible");
+    /* Forced colors draws no arrow. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await waitFor(() => {
+        const box = panel.getBoundingClientRect();
+        const point = arrow.getBoundingClientRect();
+        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
+        /* It points at the button, wherever along the edge that is. */
+        const button = within(canvasElement)
+          .getByRole("button", { name: "Filter" })
+          .getBoundingClientRect();
+        expect(
+          Math.abs(point.left + point.right - button.left - button.right) / 2,
+        ).toBeLessThan(2);
+      });
   },
 };
 
@@ -770,7 +804,7 @@ export const RightToLeft: Story = {
               </Button>
             }
           >
-            <Input label="Author" placeholder="Adeola Lawal" size="sm" />
+            <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
           </Popover>
         ))}
       </div>

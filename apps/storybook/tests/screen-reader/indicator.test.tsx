@@ -30,10 +30,10 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the button, then the label in place of the badge", async () => {
   const phrases = await readStory(<WithCount />);
-  expect(phrases).toEqual(["button, Messages", "3 unread messages"]);
+  expect(phrases).toEqual(["button, Order updates", "3 new order updates"]);
 });
 
 it("reads a dot's label", async () => {
   const phrases = await readStory(<Default />);
-  expect(phrases).toEqual(["button, Messages", "New messages"]);
+  expect(phrases).toEqual(["button, Order updates", "New order updates"]);
 });

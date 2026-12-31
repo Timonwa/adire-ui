@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/close-button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, SpecificLabel } = composeStories(stories);
+const { Default, WithYourOwnLabel } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,7 +33,7 @@ it("reads a button named Close", async () => {
 });
 
 it("reads a specific label in place of Close", async () => {
-  await expect(readStory(<SpecificLabel />)).resolves.toEqual([
+  await expect(readStory(<WithYourOwnLabel />)).resolves.toEqual([
     "button, Close the price list",
   ]);
 });

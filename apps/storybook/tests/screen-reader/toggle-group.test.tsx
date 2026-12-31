@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/toggle-group.stories";
 import { cleanup, render } from "./render";
 
-const { PressedAtFirst, IconsOnly } = composeStories(stories);
+const { Preselected, IconsOnly } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 it("reads the group by its hidden label, then each button with its pressed state", async () => {
-  await virtual.start({ container: await render(<PressedAtFirst />) });
+  await virtual.start({ container: await render(<Preselected />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Text style");
   const phrases: string[] = [];
   for (let step = 0; step < 6; step++) {

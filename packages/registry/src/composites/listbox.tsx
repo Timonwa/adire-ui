@@ -5,14 +5,21 @@ import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
-  FOCUS_RING,
+  FIELD_VARIANT_CLASSES,
   TEXT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
+  type FieldVariant,
   type Size,
+  FIELD_FOCUS,
+  FIELD_INVALID,
+  FIELD_LABEL,
+  OPTION_GROUP_DIVIDER,
+  OPTION_GROUP_LABEL,
+  DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
 import {
@@ -28,8 +35,21 @@ import {
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
 
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the list. */
+    "data-slot": "listbox-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "listbox-error",
+  },
+};
+
 /** A value of `size`: the options' padding and text, from `xs` to `3xl`. */
 export type ListboxSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type ListboxVariant = FieldVariant;
 
 /* The slots of each option's parts, which the shared list draws. */
 const OPTION_SLOTS: ListOptionSlots = {
@@ -82,9 +102,9 @@ export interface ListboxBaseProps extends Omit<
 > {
   /** The options, in order. Put an option group in the array to list its options under a heading. */
   options: readonly (SelectOption | SelectOptionGroup)[];
-  /** A hint under the list. Screen readers read it with the list, through `aria-describedby`. */
+  /** A description under the list. Screen readers read it with the list, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the hint. It sets `aria-invalid` on the list. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the list. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Submits each chosen value with a form under this name, through hidden inputs. */
   name?: string;
@@ -92,28 +112,38 @@ export interface ListboxBaseProps extends Omit<
   disabled?: boolean;
   /** Sets the options' padding and text. */
   size?: ListboxSize;
+  /** How the list is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: ListboxVariant;
   /** The tallest the list may get, as a CSS length. A longer list scrolls inside it. */
   maxHeight?: string;
 }
 
 /**
- * Listbox's props. Pass a visible `label` or an `aria-label`, and `multiple` to choose
- * several: the value is then a list of strings.
+ * Listbox's props. Pass a visible `label`, an `aria-label` or an `aria-labelledby`, and
+ * `multiple` to choose several: the value is then a list of strings.
  */
 export type ListboxProps = ListboxBaseProps &
   (ListboxSingleProps | ListboxMultipleProps) &
   (
     | {
-        /** The visible label above the list. Required unless you pass `aria-label`. */
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The list's accessible name when it has no visible label. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label above the list. Required unless you pass `aria-label`. */
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The list's accessible name when it has no visible label. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label above the list. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The list's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The `id` of a Label you place yourself, which then names the list. */
+        "aria-labelledby": string;
       }
   );
 
@@ -138,10 +168,12 @@ export function Listbox(props: ListboxProps) {
     name,
     disabled = false,
     size = "md",
+    variant = "outline",
     maxHeight = "16rem",
     className,
     id,
     "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
     "aria-describedby": consumerDescribedBy,
     onKeyDown,
     onFocus,
@@ -173,6 +205,7 @@ export function Listbox(props: ListboxProps) {
         if (props.multiple === true) props.onValueChange?.(next);
         else props.onValueChange?.(next[0] ?? "");
       },
+      resetWith: listRef,
     },
   );
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -233,16 +266,13 @@ export function Listbox(props: ListboxProps) {
   const active = items[activeIndex];
 
   return (
-    <div className={cn("flex flex-col", disabled && "opacity-70")}>
+    <div className={cn("flex flex-col", disabled && DISABLED_BOX)}>
       {label && (
         <span
           id={labelId}
           /* The visible label above the list. */
           data-slot="listbox-label"
-          className={cn(
-            "mb-1.5 font-medium text-text",
-            FIELD_LABEL_CLASSES[size],
-          )}
+          className={cn(FIELD_LABEL, FIELD_LABEL_CLASSES[size])}
         >
           {label}
         </span>
@@ -256,7 +286,7 @@ export function Listbox(props: ListboxProps) {
         data-slot="listbox"
         tabIndex={disabled ? -1 : 0}
         aria-multiselectable={multiple || undefined}
-        aria-labelledby={label ? labelId : undefined}
+        aria-labelledby={label ? labelId : ariaLabelledBy}
         aria-label={label ? undefined : ariaLabel}
         aria-describedby={joinIds(
           consumerDescribedBy,
@@ -279,9 +309,10 @@ export function Listbox(props: ListboxProps) {
         }}
         style={{ maxHeight, ...rest.style }}
         className={cn(
-          "overflow-y-auto rounded-md border border-border-strong bg-field p-1",
-          "aria-invalid:border-danger",
-          FOCUS_RING,
+          "overflow-y-auto rounded-md border p-1",
+          FIELD_VARIANT_CLASSES[variant],
+          FIELD_FOCUS,
+          FIELD_INVALID,
           TEXT_CLASSES[size],
           className,
         )}
@@ -296,18 +327,13 @@ export function Listbox(props: ListboxProps) {
               aria-labelledby={groupId}
               /* A group of options under one heading. */
               data-slot="listbox-group"
-              className={
-                groupIndex > 0 ? "mt-1 border-t border-border pt-1" : undefined
-              }
+              className={groupIndex > 0 ? OPTION_GROUP_DIVIDER : undefined}
             >
               <div
                 id={groupId}
                 /* The group's heading, which names it. */
                 data-slot="listbox-group-label"
-                className={cn(
-                  "font-medium text-muted text-xs",
-                  OPTION_PADDING[size],
-                )}
+                className={cn(OPTION_GROUP_LABEL, OPTION_PADDING[size])}
               >
                 {option.label}
               </div>
@@ -316,26 +342,14 @@ export function Listbox(props: ListboxProps) {
           );
         })}
       </div>
-      {description && (
-        <span
-          id={descriptionId}
-          /* The hint under the list. */
-          data-slot="listbox-description"
-          className={cn("mt-1.5 text-muted", FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the hint. */
-          data-slot="listbox-error"
-          className={cn("mt-1.5 text-danger-text", FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined &&
         chosen.map((chosenValue) => (
           <input

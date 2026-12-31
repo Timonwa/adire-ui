@@ -15,7 +15,7 @@
           "name": "selected",
           "type": "boolean",
           "required": false,
-          "description": "Shows the chip as pressed, with a check mark and the tone's colors, and sets `aria-pressed`."
+          "description": "Shows the chip as pressed, with a check mark in your theme's main color, and sets `aria-pressed`."
         },
         {
           "name": "defaultSelected",
@@ -34,8 +34,8 @@
           "name": "variant",
           "type": "ChipVariant",
           "values": [
-            "soft",
-            "outline"
+            "outline",
+            "soft"
           ],
           "required": false,
           "default": "\"outline\"",
@@ -46,22 +46,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "An icon before the text, sized to match `size`"
-        },
-        {
-          "name": "tone",
-          "type": "ChipTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "The color family a selected chip shows. An unselected chip stays gray in every tone."
         },
         {
           "name": "size",
@@ -103,7 +87,7 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Design\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Design\", \"Engineering\", \"Marketing\", \"Research\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { CHIP_VARIANTS, Chip } from \"@/ui/base/chip\";\nimport { SIZES, RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nfunction TogglingDemo() {\n  const [active, setActive] = useState<string[]>([\"Eleko\"]);\n  const toggle = (name: string) =>\n    setActive((current) =>\n      current.includes(name)\n        ? current.filter((x) => x !== name)\n        : [...current, name],\n    );\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {[\"Eleko\", \"Oniko\", \"Alabere\", \"Batik\"].map((name) => (\n        <Chip\n          key={name}\n          selected={active.includes(name)}\n          onClick={() => toggle(name)}\n        >\n          {name}\n        </Chip>\n      ))}\n    </div>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -112,28 +96,34 @@
       "code": "<Chip>Filter</Chip>"
     },
     {
-      "name": "Selected",
+      "name": "Variants",
       "kind": "example",
-      "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
-      "code": "<Chip selected>Filter</Chip>"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "Every tone in its selected state, next to one quiet unselected chip.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n  <Chip selected={false}>unselected</Chip>\n  {TONES.map((tone) => (\n    <Chip key={tone} tone={tone} selected>\n      {tone}\n    </Chip>\n  ))}\n</div>"
+      "description": "Each look, not pressed and pressed.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Height and text together. Chips usually sit in a row above a list, so pick the step that matches that row.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
+      "code": "<div\n  style={{\n    display: \"flex\",\n    flexWrap: \"wrap\",\n    gap: \"0.5rem\",\n    alignItems: \"center\",\n  }}\n>\n  {SIZES.map((size) => (\n    <Chip key={size} size={size} selected>\n      {size}\n    </Chip>\n  ))}\n</div>"
     },
     {
-      "name": "Toggling",
+      "name": "Radii",
       "kind": "example",
-      "description": "Each chip owns its own pressed state, so a set toggles independently.",
-      "code": "<TogglingDemo />"
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Chip key={radius} radius={radius}>\n      {radius}\n    </Chip>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithStartIcon",
+      "kind": "example",
+      "description": "An icon before the text that means the same as the words, such as a map pin for a place.",
+      "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z\" />\n      <circle cx=\"12\" cy=\"9.5\" r=\"2.5\" />\n    </svg>\n  }\n>\n  Lagos\n</Chip>"
+    },
+    {
+      "name": "Selected",
+      "kind": "example",
+      "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
+      "code": "<Chip selected>Filter</Chip>"
     },
     {
       "name": "Disabled",
@@ -142,41 +132,61 @@
       "code": "<Chip disabled selected>\n  Filter\n</Chip>"
     },
     {
-      "name": "Variants",
+      "name": "Toggling",
       "kind": "example",
-      "description": "Both variants side by side, each unselected and selected.",
-      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
+      "description": "Each chip owns its own pressed state, so a set toggles independently.",
+      "code": "<TogglingDemo />"
     },
     {
-      "name": "WithStartIcon",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "An icon before the text, such as a dye color.",
-      "code": "<Chip\n  start={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <circle cx=\"12\" cy=\"12\" r=\"6\" />\n    </svg>\n  }\n>\n  Indigo\n</Chip>"
+      "description": "`className` styles the chip, here with a gradient.",
+      "code": "<Chip className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\">\n  Filter\n</Chip>"
     },
     {
-      "name": "KeyboardToggles",
+      "name": "NamesTheSelectedState",
       "kind": "behavior",
-      "description": "A pressable chip is a button: Space and Enter both toggle it."
+      "description": "A selected chip is reported as a pressed button."
     },
     {
-      "name": "SelectedStandsApart",
-      "kind": "behavior",
-      "description": "A selected chip differs from the rest by more than its pressed state: it shows a check mark in every mode, its fill differs outside forced colors, and in forced colors, which drops the tone, it takes the system's selection colors instead of the page's."
-    },
-    {
-      "name": "HitAreaIsAtLeast24Pixels",
-      "kind": "behavior",
-      "description": "The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a press just above or below the drawn chip still toggles it."
-    },
-    {
-      "name": "KeepsItsOwnState",
+      "name": "ActionsKeepItsOwnState",
       "kind": "behavior",
       "description": "With no `selected`, a chip keeps its own state: a press toggles it and reports the new state through `onSelectedChange`."
     },
     {
-      "name": "ControlledWaitsForTheApp",
+      "name": "ActionsWaitForTheApp",
       "kind": "behavior",
       "description": "With `selected` passed, a press reports the change but the chip waits for the app to update it."
+    },
+    {
+      "name": "ActionsReportAPress",
+      "kind": "behavior",
+      "description": "A chip that isn't selected says so, and pressing it tells the app once."
+    },
+    {
+      "name": "ActionsToggleEachChipAlone",
+      "kind": "behavior",
+      "description": "Pressing one chip selects it, and pressing a selected one clears it."
+    },
+    {
+      "name": "KeyboardPresses",
+      "kind": "behavior",
+      "description": "A pressable chip is a button: Space and Enter both toggle it."
+    },
+    {
+      "name": "StatesSelectedStandsApart",
+      "kind": "behavior",
+      "description": "A selected chip differs from the rest by more than its pressed state: it shows a check mark in every mode, its fill differs outside forced colors, and in forced colors, which drops the fill, it takes the system's selection colors instead of the page's."
+    },
+    {
+      "name": "StatesDisabledReachesTheButton",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native button, even when the chip is selected."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a press just above or below the drawn chip still toggles it."
     },
     {
       "name": "RightToLeft",

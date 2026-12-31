@@ -77,16 +77,22 @@
           "description": "The text the field shows while nothing is chosen"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it through `aria-describedby`"
+          "description": "A description under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; sets `aria-invalid` and the danger border"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "required",
@@ -116,6 +122,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "The field's height, padding and text size together, on Input's steps"
+        },
+        {
+          "name": "variant",
+          "type": "SelectVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "maxHeight",
@@ -153,6 +170,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label, such as a select in a toolbar."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -160,43 +183,85 @@
       ]
     }
   ],
-  "setup": "import { useState, type ReactNode } from \"react\";\nimport { Select, type SelectOption } from \"@/ui/composites/select\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: SelectOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n  { value: \"turmeric\", label: \"Turmeric\" },\n];\n\nfunction Icon({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n      style={{ width: \"1.1em\", height: \"1.1em\" }}\n    >\n      {children}\n    </svg>\n  );\n}",
+  "setup": "import { type ReactNode } from \"react\";\nimport { Select, type SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: SelectOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n  { value: \"turmeric\", label: \"Turmeric\" },\n];\n\nfunction Icon({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n      style={{ width: \"1.1em\", height: \"1.1em\" }}\n    >\n      {children}\n    </svg>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A form field with a list drawn from the theme: the chosen value shows in the field.",
+      "description": "A field that opens a list to choose from, drawn in your theme.",
       "code": "<Select options={DYES} label=\"Dye\" />"
     },
     {
-      "name": "ChosenAtFirst",
+      "name": "Variants",
       "kind": "example",
-      "description": "An option chosen at first, when you don't keep the value yourself.",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <Select options={DYES} key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Select options={DYES} key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first answer.",
       "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" />"
+    },
+    {
+      "name": "WithPlaceholder",
+      "kind": "example",
+      "description": "`placeholder` shows until something is chosen.",
+      "code": "<Select options={DYES} label=\"Dye\" placeholder=\"Choose a dye…\" />"
     },
     {
       "name": "Clearable",
       "kind": "example",
-      "description": "A button beside the chevron clears the choice, for an optional field such as a filter.",
+      "description": "`clearable` adds a button that empties the field, for a choice the reader can leave out.",
       "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" clearable />"
     },
     {
-      "name": "ReadOnly",
+      "name": "WithHint",
       "kind": "example",
-      "description": "Read-only: the choice shows and can be read, but the list won't open.",
-      "code": "<Select options={DYES} label=\"Dye\" readOnly />"
-    },
-    {
-      "name": "Placeholder",
-      "kind": "example",
-      "description": "Nothing chosen yet: the placeholder stands in, and reads as muted.",
-      "code": "<Select options={DYES} label=\"Dye\" placeholder=\"Choose a dye…\" />"
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<Select options={DYES} label=\"Dye\" hint=\"Optional\" />"
     },
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "A helper line under the field, read with it by screen readers.",
+      "description": "A description under the field. A screen reader hears it after the label.",
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  description=\"The dye the cloth goes into first.\"\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "`aria-label` names the field where the text around it already says what it is.",
+      "code": "<Select options={DYES} aria-label=\"Rows per page\" />"
+    },
+    {
+      "name": "WithGroups",
+      "kind": "example",
+      "description": "Options under headings.",
+      "code": "<Select\n  options={[\n    {\n      label: \"Starch resist\",\n      options: [\n        { value: \"eleko\", label: \"Eleko\" },\n        { value: \"stencil\", label: \"Stenciled eleko\" },\n      ],\n    },\n    {\n      label: \"Tied and stitched\",\n      options: [\n        { value: \"oniko\", label: \"Oniko\" },\n        { value: \"alabere\", label: \"Alabere\" },\n      ],\n    },\n  ]}\n  label=\"Cloth\"\n  defaultValue=\"eleko\"\n/>"
+    },
+    {
+      "name": "WithIconsAndDescriptions",
+      "kind": "example",
+      "description": "An icon and a second line for each option, where the label alone says too little.",
+      "code": "<Select\n  options={[\n    {\n      value: \"private\",\n      label: \"Only me\",\n      description: \"Kept in your workshop\",\n      icon: (\n        <Icon>\n          <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"market\",\n      label: \"The market\",\n      description: \"Every dyer in the cooperative\",\n      icon: (\n        <Icon>\n          <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n          <circle cx=\"9\" cy=\"7\" r=\"4\" />\n          <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"public\",\n      label: \"Anyone\",\n      description: \"Anyone with the link\",\n      icon: (\n        <Icon>\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n          <path d=\"M2 12h20\" />\n        </Icon>\n      ),\n    },\n  ]}\n  label=\"Who sees the pattern\"\n  defaultValue=\"market\"\n/>"
+    },
+    {
+      "name": "CappedHeight",
+      "kind": "example",
+      "description": "`maxHeight` stops a long list at that height, and it scrolls from there.",
+      "code": "<Select\n  options={Array.from({ length: 20 }, (_, index) => ({\n    value: `bolt-${index + 1}`,\n    label: `Bolt ${index + 1}`,\n  }))}\n  label=\"Dye\"\n  maxHeight=\"10rem\"\n  defaultValue=\"bolt-1\"\n/>"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "A star marks the field for the eye, and a screen reader says it's required.",
+      "code": "<Select options={DYES} label=\"Dye\" required />"
     },
     {
       "name": "WithError",
@@ -205,76 +270,104 @@
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  error=\"Choose the dye before you start the batch.\"\n/>"
     },
     {
-      "name": "Required",
-      "kind": "example",
-      "description": "Required: the asterisk is for the eye, `aria-required` is what is announced.",
-      "code": "<Select options={DYES} label=\"Dye\" required />"
-    },
-    {
       "name": "Loading",
       "kind": "example",
-      "description": "Options still arriving: the field stays focusable and busy, and won't open.",
+      "description": "While the options are on their way, the field says it's busy and doesn't open.",
       "code": "<Select options={DYES} label=\"Dye\" loading />"
     },
     {
-      "name": "Choosing",
+      "name": "ReadOnly",
       "kind": "example",
-      "description": "Choosing reports the value, shows it in the field and closes the list.",
-      "code": "<Select options={DYES} label=\"Dye\" onValueChange={() => {}} />"
+      "description": "The choice can be read but not changed.",
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" readOnly />"
     },
     {
-      "name": "KeptByTheApp",
+      "name": "WithADisabledOption",
       "kind": "example",
-      "description": "Kept by the app: with `value`, the field shows the app's state.",
-      "code": "function Example() {\n  const [value, setValue] = useState(\"camwood\");\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <Select\n        options={DYES}\n        label=\"Dye\"\n        value={value}\n        onValueChange={setValue}\n      />\n      <p className=\"text-muted text-sm\">{`Dyeing in ${value}`}</p>\n    </div>\n  );\n}"
-    },
-    {
-      "name": "SelectedIsMarked",
-      "kind": "example",
-      "description": "The chosen option is ticked and marked `aria-selected`, not by color alone.",
-      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"kola\" />"
-    },
-    {
-      "name": "WithGroups",
-      "kind": "example",
-      "description": "Options under headings, as `optgroup` groups them in a native select.",
-      "code": "<Select\n  options={[\n    {\n      label: \"Starch resist\",\n      options: [\n        { value: \"eleko\", label: \"Eleko\" },\n        { value: \"stencil\", label: \"Stencilled eleko\" },\n      ],\n    },\n    {\n      label: \"Tied and stitched\",\n      options: [\n        { value: \"oniko\", label: \"Oniko\" },\n        { value: \"alabere\", label: \"Alabere\" },\n      ],\n    },\n  ]}\n  label=\"Cloth\"\n  defaultValue=\"eleko\"\n/>"
-    },
-    {
-      "name": "WithIconsAndDescriptions",
-      "kind": "example",
-      "description": "Descriptions and icons ride along when a label alone is too thin. Shown open: both live inside the options, so a closed field shows neither.",
-      "code": "<Select\n  options={[\n    {\n      value: \"private\",\n      label: \"Only me\",\n      description: \"Kept in your workshop\",\n      icon: (\n        <Icon>\n          <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n          <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"market\",\n      label: \"The market\",\n      description: \"Every dyer in the cooperative\",\n      icon: (\n        <Icon>\n          <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n          <circle cx=\"9\" cy=\"7\" r=\"4\" />\n          <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n        </Icon>\n      ),\n    },\n    {\n      value: \"public\",\n      label: \"Anyone\",\n      description: \"Anyone with the link\",\n      icon: (\n        <Icon>\n          <circle cx=\"12\" cy=\"12\" r=\"10\" />\n          <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" />\n          <path d=\"M2 12h20\" />\n        </Icon>\n      ),\n    },\n  ]}\n  label=\"Who sees the pattern\"\n  defaultValue=\"market\"\n/>"
-    },
-    {
-      "name": "WithDisabledOption",
-      "kind": "example",
-      "description": "A disabled option is announced as disabled and refuses selection.",
+      "description": "An option that can't be chosen now stays in the list, so the reader knows it exists.",
       "code": "<Select\n  options={[\n    ...DYES.slice(0, 2),\n    { value: \"kola\", label: \"Kola nut\", disabled: true },\n  ]}\n  label=\"Dye\"\n  onValueChange={() => {}}\n/>"
-    },
-    {
-      "name": "NamedByAriaLabel",
-      "kind": "example",
-      "description": "Named by `aria-label` where the surrounding text already says what it is.",
-      "code": "<Select options={DYES} aria-label=\"Rows per page\" />"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Every size step, on the same ladder as NativeSelect and Input.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", maxWidth: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <Select options={DYES} key={size} size={size} label={`Size ${size}`} />\n  ))}\n</div>"
-    },
-    {
-      "name": "CappedHeight",
-      "kind": "example",
-      "description": "The list's scroll cap. A long list stops at this height and scrolls inside itself, rather than running past the bottom of the window.",
-      "code": "<Select\n  options={Array.from({ length: 20 }, (_, index) => ({\n    value: `bolt-${index + 1}`,\n    label: `Bolt ${index + 1}`,\n  }))}\n  label=\"Dye\"\n  maxHeight=\"10rem\"\n  defaultValue=\"bolt-1\"\n/>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Not openable, with the current choice still readable.",
       "code": "<Select options={DYES} label=\"Dye\" disabled />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the field, here as a gradient pill.",
+      "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
+      "name": "NamesTheField",
+      "kind": "behavior",
+      "description": "The label names the field, which is announced as closed."
+    },
+    {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "The description is read with the field."
+    },
+    {
+      "name": "NamesItWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "The field takes its name from `aria-label`."
+    },
+    {
+      "name": "NamesItByASeparateLabel",
+      "kind": "behavior",
+      "description": "A Label placed on its own names the field through its `id`, and the list with it."
+    },
+    {
+      "name": "NamesEachGroupByItsHeading",
+      "kind": "behavior",
+      "description": "In the open list, a heading names the group of options under it."
+    },
+    {
+      "name": "NamesItAsRequired",
+      "kind": "behavior",
+      "description": "The field is announced as required."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the choice, with `value` and `onValueChange`."
+    },
+    {
+      "name": "ActionsChoosingReportsAndCloses",
+      "kind": "behavior",
+      "description": "Choosing an option tells the app, shows it in the field and closes the list."
+    },
+    {
+      "name": "ActionsPressingOutsideCloses",
+      "kind": "behavior",
+      "description": "Safari doesn't focus a button on click, so the field may never blur. A press outside still closes the list; a press inside it doesn't."
+    },
+    {
+      "name": "ActionsPressingTheLabelFocuses",
+      "kind": "behavior",
+      "description": "Pressing the label focuses the field and leaves the list closed, as on a native select."
+    },
+    {
+      "name": "ActionsYourAppCanOpenIt",
+      "kind": "behavior",
+      "description": "The list's open state can be controlled, and every open and close is reported."
+    },
+    {
+      "name": "ActionsFieldKeepsYourHandlers",
+      "kind": "behavior",
+      "description": "The field keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in runs beside the ones that open, move and close the list, not instead of them."
+    },
+    {
+      "name": "ActionsClearEmptiesTheField",
+      "kind": "behavior",
+      "description": "The clear button empties the field and tells the app. It then goes away and focus lands on the field."
     },
     {
       "name": "KeyboardOpensAndMoves",
@@ -287,6 +380,11 @@
       "description": "Home and End jump to the ends of the list."
     },
     {
+      "name": "KeyboardHomeAndEndOpenIt",
+      "kind": "behavior",
+      "description": "Home and End open a closed field on its first and last option, as on a native select."
+    },
+    {
       "name": "KeyboardChooses",
       "kind": "behavior",
       "description": "Enter chooses the active option; so does Space."
@@ -297,34 +395,39 @@
       "description": "Escape closes without choosing, and focus is still on the field."
     },
     {
-      "name": "KeyboardTypeaheadJumps",
+      "name": "KeyboardTabChoosesAndMovesOn",
+      "kind": "behavior",
+      "description": "Tab chooses the active option, then moves on, as the select-only combobox pattern does."
+    },
+    {
+      "name": "KeyboardAltArrowsOpenAndChoose",
+      "kind": "behavior",
+      "description": "Alt+Down opens the list; Alt+Up chooses the active option and closes it."
+    },
+    {
+      "name": "KeyboardPageKeysMoveTen",
+      "kind": "behavior",
+      "description": "Page Down and Page Up jump ten options at a time, stopping at the ends."
+    },
+    {
+      "name": "KeyboardTypingFindsAnOption",
       "kind": "behavior",
       "description": "Typing in the open list jumps to a label."
     },
     {
-      "name": "TypingOnTheClosedFieldOpensOnTheMatch",
+      "name": "KeyboardTypingOpensOnTheMatch",
       "kind": "behavior",
       "description": "Typing on the closed field opens the list on the first match, without choosing it."
     },
     {
-      "name": "KeyboardSkipsDisabled",
+      "name": "KeyboardTypingMatchesTextValue",
+      "kind": "behavior",
+      "description": "`textValue` is what typing matches when an option's label holds more than text."
+    },
+    {
+      "name": "KeyboardSkipsADisabledOption",
       "kind": "behavior",
       "description": "A disabled option is stepped over, never landed on."
-    },
-    {
-      "name": "ListMatchesTheFieldWidth",
-      "kind": "behavior",
-      "description": "The list opens under the field and is at least as wide as it."
-    },
-    {
-      "name": "MatchesTheNativeSelect",
-      "kind": "behavior",
-      "description": "Beside a NativeSelect at the same size: same height, border, surface, label and chevron, so the two can sit in one form row."
-    },
-    {
-      "name": "FieldKeepsCallerHandlers",
-      "kind": "behavior",
-      "description": "The field keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in runs beside the ones that open, move and close the list, not instead of them."
     },
     {
       "name": "KeyboardKeepsTheActiveOptionInView",
@@ -332,84 +435,109 @@
       "description": "The keyboard keeps the active option in view by scrolling the list itself."
     },
     {
-      "name": "RefReachesTheField",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the field, and Escape still hands focus back to it."
     },
     {
-      "name": "SubmitsWithAForm",
-      "kind": "behavior",
-      "description": "Given a `name`, the chosen value is submitted with the form, and follows each choice."
-    },
-    {
-      "name": "DisabledSubmitsNothing",
-      "kind": "behavior",
-      "description": "A disabled field submits nothing, as a disabled native field doesn't."
-    },
-    {
-      "name": "RequiredStopsTheSubmit",
-      "kind": "behavior",
-      "description": "`required` stops the submit while nothing is chosen, shows the browser's message as the field's error and focuses the field; once a dye is chosen the form submits."
-    },
-    {
-      "name": "FormResetRestoresTheDefault",
-      "kind": "behavior",
-      "description": "A form reset puts the field back to its `defaultValue`, as a native select does, and reports that change through `onValueChange`, so whatever follows the field follows."
-    },
-    {
-      "name": "ActiveOptionIsRinged",
+      "name": "FocusRingsTheActiveOption",
       "kind": "behavior",
       "description": "The active option is the keyboard's only focus indicator, so besides the tint it takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does."
     },
     {
-      "name": "PressingOutsideCloses",
+      "name": "FocusStaysWhenAnErrorAppears",
       "kind": "behavior",
-      "description": "Safari doesn't focus a button on click, so the field may never blur. A press outside still closes the list; a press inside it doesn't."
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
     },
     {
-      "name": "OptionsAreAtLeast24Pixels",
+      "name": "StatesChosenOptionIsTicked",
       "kind": "behavior",
-      "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
+      "description": "The chosen option has a tick and is marked for a screen reader, so color isn't the only sign."
     },
     {
-      "name": "TabChoosesAndMovesOn",
-      "kind": "behavior",
-      "description": "Tab chooses the active option, then moves on, as the select-only combobox pattern does."
-    },
-    {
-      "name": "AltArrowsOpenAndChoose",
-      "kind": "behavior",
-      "description": "Alt+Down opens the list; Alt+Up chooses the active option and closes it."
-    },
-    {
-      "name": "PageKeysJumpTen",
-      "kind": "behavior",
-      "description": "Page Down and Page Up jump ten options at a time, stopping at the ends."
-    },
-    {
-      "name": "OpenCanBeControlled",
-      "kind": "behavior",
-      "description": "The list's open state can be controlled, and every open and close is reported."
-    },
-    {
-      "name": "ResetToNothingReports",
-      "kind": "behavior",
-      "description": "A reset back to nothing chosen reports `\"\"`, so a controlled owner follows."
-    },
-    {
-      "name": "DisabledWithoutALabelDims",
-      "kind": "behavior",
-      "description": "A disabled field with no label still dims, through the forms layer, so it reads as off."
-    },
-    {
-      "name": "ErrorWithoutAMessage",
+      "name": "StatesErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the field invalid with no empty message to point at."
     },
     {
-      "name": "TypingMatchesTextValue",
+      "name": "StatesDisabledWithoutALabelDims",
       "kind": "behavior",
-      "description": "`textValue` is what typing matches when an option's label holds more than text."
+      "description": "A disabled field with no label still dims, through the forms layer, so it reads as off."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "The field is marked invalid and the message is read with it."
+    },
+    {
+      "name": "StatesLoadingStaysClosed",
+      "kind": "behavior",
+      "description": "While it loads, the field is busy and a press doesn't open it. The label keeps its full contrast."
+    },
+    {
+      "name": "StatesReadOnlyStaysClosed",
+      "kind": "behavior",
+      "description": "The field is announced as read-only, and neither a press nor an arrow key opens it."
+    },
+    {
+      "name": "StatesDisabledOptionCantBeChosen",
+      "kind": "behavior",
+      "description": "The option is announced as disabled, and pressing it changes nothing."
+    },
+    {
+      "name": "FormsSendTheChoice",
+      "kind": "behavior",
+      "description": "Given a `name`, the chosen value is submitted with the form, and follows each choice."
+    },
+    {
+      "name": "FormsTakeAnAutofilledValue",
+      "kind": "behavior",
+      "description": "A value the browser fills in is taken as a choice, and shows in the field."
+    },
+    {
+      "name": "FormsSendNothingWhileDisabled",
+      "kind": "behavior",
+      "description": "A disabled field submits nothing, as a disabled native field doesn't."
+    },
+    {
+      "name": "FormsRequiredStopsTheSubmit",
+      "kind": "behavior",
+      "description": "`required` stops the submit while nothing is chosen, shows the browser's message as the field's error and focuses the field; once a dye is chosen the form submits."
+    },
+    {
+      "name": "FormsResetToTheDefault",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to its `defaultValue`, as a native select does, and reports that change through `onValueChange`, so whatever follows the field follows."
+    },
+    {
+      "name": "FormsResetToNothingIsReported",
+      "kind": "behavior",
+      "description": "A reset back to nothing chosen reports `\"\"`, so a controlled owner follows."
+    },
+    {
+      "name": "LayoutListIsAsWideAsTheField",
+      "kind": "behavior",
+      "description": "The list opens under the field and is at least as wide as it."
+    },
+    {
+      "name": "LayoutMatchesTheNativeSelect",
+      "kind": "behavior",
+      "description": "Beside a NativeSelect at the same size: same height, border, surface, label and chevron, so the two can sit in one form row."
+    },
+    {
+      "name": "LayoutOptionsAreAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
+    },
+    {
+      "name": "LayoutShowsEachOptionsDescription",
+      "kind": "behavior",
+      "description": "In the open list, an option shows its second line."
+    },
+    {
+      "name": "LayoutLongListScrolls",
+      "kind": "behavior",
+      "description": "A long list stops at the height you set and scrolls."
     },
     {
       "name": "RightToLeft",

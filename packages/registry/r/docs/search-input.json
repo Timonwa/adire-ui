@@ -9,13 +9,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field, read with it through `aria-describedby`"
+          "description": "A description under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint; sets `aria-invalid` and the danger border"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "size",
@@ -32,6 +32,16 @@
           "required": false,
           "default": "\"md\"",
           "description": "The field's height, padding and text size, on the same steps as Input"
+        },
+        {
+          "name": "variant",
+          "type": "SearchInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "loading",
@@ -72,6 +82,18 @@
           "description": "Sets the native `required` attribute and adds an asterisk to the label"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+        },
+        {
           "name": "label",
           "type": "ReactNode",
           "required": false,
@@ -82,6 +104,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label, such as in a toolbar."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -89,69 +117,121 @@
       ]
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport {\n  SearchInput,\n  type SearchInputProps,\n} from \"@/ui/composites/search-input\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction ControlledSearch(props: SearchInputProps & { initialValue?: string }) {\n  const { initialValue = \"\", onChange, ...rest } = props;\n  const [value, setValue] = useState(initialValue);\n  return (\n    <div style={{ width: \"20rem\" }}>\n      <SearchInput\n        {...rest}\n        value={value}\n        onChange={(event) => {\n          setValue(event.target.value);\n          onChange?.(event);\n        }}\n      />\n    </div>\n  );\n}",
+  "setup": "import { SearchInput } from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A search box: type, and the clear button appears.",
+      "description": "A field to search with. A button to clear it shows once there's text.",
       "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" />\n</div>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", width: \"20rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <SearchInput key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height, the text and the icons together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <SearchInput key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
       "name": "WithValue",
       "kind": "example",
       "description": "With text already in it, the clear button is offered.",
-      "code": "<ControlledSearch label=\"Search\" initialValue=\"Indigo Wax\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"Indigo Wax\" />\n</div>"
     },
     {
-      "name": "Loading",
+      "name": "WithHint",
       "kind": "example",
-      "description": "Results on their way: the field says so, and the clear button shows a spinner and waits, still focusable but refusing a press.",
-      "code": "<ControlledSearch label=\"Search\" loading initialValue=\"jazz\" />"
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" hint=\"Optional\" />\n</div>"
     },
     {
       "name": "WithDescription",
       "kind": "example",
-      "description": "Guidance under the field, reaching it as its description.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  description=\"Search by palette name, author or swatch.\"\n/>"
+      "description": "A description under the field. A screen reader hears it after the label.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" description=\"Search by pattern, dyer or color.\" />\n</div>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "Bare field for a toolbar: no visible label, named through aria-label.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput aria-label=\"Find\" />\n</div>"
     },
     {
       "name": "WithError",
       "kind": "example",
       "description": "The message reaches the field as its description, and the field is marked invalid.",
-      "code": "<ControlledSearch\n  label=\"Search\"\n  error=\"Enter at least two characters.\"\n  initialValue=\"j\"\n/>"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput\n    label=\"Search\"\n    defaultValue=\"j\"\n    error=\"Enter at least two characters.\"\n  />\n</div>"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "While results are on their way, the field says it's busy and the clear button shows a spinner.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"oniko\" loading />\n</div>"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Skipped by Tab, with the value still readable.",
-      "code": "<ControlledSearch label=\"Search\" disabled initialValue=\"Locked\" />"
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput label=\"Search\" defaultValue=\"Locked\" disabled />\n</div>"
     },
     {
-      "name": "Sizes",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Every height on the ladder.",
-      "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <ControlledSearch key={size} size={size} label={`Size ${size}`} />\n  ))}\n</div>"
+      "description": "`className` styles the field, here with a gradient pill.",
+      "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput\n    label=\"Search\"\n    className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  />\n</div>"
     },
     {
-      "name": "NamedByAriaLabel",
-      "kind": "example",
-      "description": "Bare field for a toolbar: no visible label, named through aria-label.",
-      "code": "<ControlledSearch aria-label=\"Find\" />"
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
-      "name": "ErrorWithoutAVisibleLabel",
-      "kind": "example",
-      "description": "Named by aria-label alone, it still shows its error and is marked invalid.",
-      "code": "<ControlledSearch aria-label=\"Find\" error=\"Type at least two letters.\" />"
+      "name": "NamesTheErrorWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "Named by `aria-label` alone, the field still shows its error and is marked invalid."
     },
     {
-      "name": "ClearsByKeyboard",
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "The description is read with the field."
+    },
+    {
+      "name": "NamesItWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "The field takes its name from `aria-label`."
+    },
+    {
+      "name": "ActionsClearWithoutYourState",
+      "kind": "behavior",
+      "description": "Uncontrolled, the clear button still appears with text and empties the field."
+    },
+    {
+      "name": "ActionsTypingBringsTheClearButton",
+      "kind": "behavior",
+      "description": "Typing tells the app and brings the clear button, which isn't there while the field is empty."
+    },
+    {
+      "name": "KeyboardReachesTheClearButton",
       "kind": "behavior",
       "description": "Tab reaches the field, typing lands in it, Tab again reaches the clear button."
     },
     {
-      "name": "RefReachesTheField",
+      "name": "KeyboardEscapeClears",
+      "kind": "behavior",
+      "description": "Escape empties a field with text; on an empty field it does nothing."
+    },
+    {
+      "name": "KeyboardEnterSearches",
+      "kind": "behavior",
+      "description": "Enter hands the text to `onSubmit`, such as to run the search."
+    },
+    {
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the field, and clearing still puts focus back in it."
     },
@@ -161,19 +241,39 @@
       "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
     },
     {
-      "name": "ClearsWhenUncontrolled",
+      "name": "FocusStaysWhenAnErrorAppears",
       "kind": "behavior",
-      "description": "Uncontrolled, the clear button still appears with text and empties the field."
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
     },
     {
-      "name": "EscapeClears",
+      "name": "StatesTextShowsTheClearButton",
       "kind": "behavior",
-      "description": "Escape empties a field with text; on an empty field it does nothing."
+      "description": "A field that starts with text shows the clear button."
     },
     {
-      "name": "EnterSubmits",
+      "name": "StatesErrorMarksTheField",
       "kind": "behavior",
-      "description": "Enter hands the text to `onSubmit`, such as to run the search."
+      "description": "The field is marked invalid and the message shows, without being announced as an alert."
+    },
+    {
+      "name": "StatesLoadingKeepsTheText",
+      "kind": "behavior",
+      "description": "While it loads, the field is busy and pressing the clear button leaves the text alone."
+    },
+    {
+      "name": "StatesDisabledCoversTheField",
+      "kind": "behavior",
+      "description": "The field is disabled."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset empties the text, and the clear button goes with it."
+    },
+    {
+      "name": "LayoutTextStartsAfterTheIcon",
+      "kind": "behavior",
+      "description": "At every size, the text starts after the icon."
     },
     {
       "name": "RightToLeft",

@@ -248,6 +248,7 @@ export const AllStyles: Story = {
  * and compiles, in the default look, so this is the story that notices.
  */
 export const ResolvesToRealValues: Story = {
+  tags: ["behavior", "!autodocs"],
   /* About the default theme itself, so it keeps its style in the compact pass too. */
   globals: { style: "default" },
   render: () => (

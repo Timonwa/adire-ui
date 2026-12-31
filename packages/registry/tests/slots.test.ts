@@ -34,6 +34,7 @@ const NO_SLOT: Record<string, string> = {
   PanelClose: "takes its host's slot through ModalPanel's `closeProps`",
   BusyWrap: "takes its host's slot as `data-slot`",
   PageBar: "takes its host's slots through `slots`",
+  FieldMessages: "draws its host's slots, passed as `slots`",
   TabBadge: "takes its host's slot as `data-slot`",
   ListOption: "takes its host's slots through `slots`",
   MenuList: "renders the `menu` panel its host places",

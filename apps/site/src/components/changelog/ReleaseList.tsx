@@ -66,7 +66,7 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
           hideLabel
           name="changelog-package"
           size="sm"
-          tone="neutral"
+          className="[&_:checked+label]:text-heading"
           value={filter}
           onValueChange={(next) => isFilter(next) && setFilter(next)}
           options={FILTERS}

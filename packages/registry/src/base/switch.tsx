@@ -5,14 +5,27 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
+  CHOICE_INVALID_PEER,
   FOCUS_RING_PEER,
   TARGET_FLOOR,
   type Size,
   type Tone,
+  CHOICE_LABEL_CLASSES,
+  LABEL_TEXT,
+  TEXT_SMALL_CLASSES,
+  THUMB,
+  FORCED_COLORS_CONTROL_EDGE,
 } from "@/lib/utils/scales";
 
+/** The values of `tone`: the color the track fills with when the switch is on. `success` suits a setting whose "on" means good, such as a service that's running. */
+export const SWITCH_TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+] as const satisfies readonly Tone[];
 /** A value of `tone`: the color the track fills with when the switch is on. */
-export type SwitchTone = Tone;
+export type SwitchTone = (typeof SWITCH_TONES)[number];
 /** A value of `size`: the track, thumb, label and description sizes together, from `xs` to `3xl`. */
 export type SwitchSize = Size;
 
@@ -23,10 +36,6 @@ const TONES: Record<SwitchTone, string> = {
   secondary: "peer-checked:bg-secondary",
   neutral: "peer-checked:bg-neutral-tone",
   success: "peer-checked:bg-success",
-  /* The yellow can't hold the thumb at 3:1, so warning fills with its text color. */
-  warning: "peer-checked:bg-warning-text",
-  danger: "peer-checked:bg-danger",
-  info: "peer-checked:bg-info",
 };
 
 /* Thumb = track height − 4px; travel = track width − track height. */
@@ -44,50 +53,50 @@ const SIZES: Record<
     track: "h-4 w-7",
     thumb: "size-3",
     travel: "peer-checked:ltr:translate-x-3 peer-checked:rtl:-translate-x-3",
-    label: "text-xs",
-    description: "text-2xs",
+    label: CHOICE_LABEL_CLASSES.xs,
+    description: TEXT_SMALL_CLASSES.xs,
   },
   sm: {
     track: "h-5 w-9",
     thumb: "size-4",
     travel: "peer-checked:ltr:translate-x-4 peer-checked:rtl:-translate-x-4",
-    label: "text-sm",
-    description: "text-xs",
+    label: CHOICE_LABEL_CLASSES.sm,
+    description: TEXT_SMALL_CLASSES.sm,
   },
   md: {
     track: "h-6 w-11",
     thumb: "size-5",
     travel: "peer-checked:ltr:translate-x-5 peer-checked:rtl:-translate-x-5",
-    label: "text-sm",
-    description: "text-xs",
+    label: CHOICE_LABEL_CLASSES.md,
+    description: TEXT_SMALL_CLASSES.md,
   },
   lg: {
     track: "h-7 w-12",
     thumb: "size-6",
     travel: "peer-checked:ltr:translate-x-5 peer-checked:rtl:-translate-x-5",
-    label: "text-base",
-    description: "text-sm",
+    label: CHOICE_LABEL_CLASSES.lg,
+    description: TEXT_SMALL_CLASSES.lg,
   },
   xl: {
     track: "h-8 w-14",
     thumb: "size-7",
     travel: "peer-checked:ltr:translate-x-6 peer-checked:rtl:-translate-x-6",
-    label: "text-lg",
-    description: "text-base",
+    label: CHOICE_LABEL_CLASSES.xl,
+    description: TEXT_SMALL_CLASSES.xl,
   },
   "2xl": {
     track: "h-9 w-16",
     thumb: "size-8",
     travel: "peer-checked:ltr:translate-x-7 peer-checked:rtl:-translate-x-7",
-    label: "text-xl",
-    description: "text-lg",
+    label: CHOICE_LABEL_CLASSES["2xl"],
+    description: TEXT_SMALL_CLASSES["2xl"],
   },
   "3xl": {
     track: "h-10 w-20",
     thumb: "size-9",
     travel: "peer-checked:ltr:translate-x-10 peer-checked:rtl:-translate-x-10",
-    label: "text-2xl",
-    description: "text-xl",
+    label: CHOICE_LABEL_CLASSES["3xl"],
+    description: TEXT_SMALL_CLASSES["3xl"],
   },
 };
 
@@ -134,6 +143,14 @@ export type SwitchProps = SwitchBaseProps &
         label?: ReactNode;
         /** Names the switch when it has no visible `label`. */
         "aria-label": string;
+      }
+    | {
+        /** The visible label, which also names the switch for screen readers. Clicking it flips the switch. */
+        label?: ReactNode;
+        /** Names the switch when it has no visible `label`. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
       }
   );
 
@@ -213,12 +230,11 @@ export function Switch({
           "pointer-events-none absolute inset-0 rounded-full bg-border-strong transition-colors duration-base",
           /* forced-colors strips background colors, so the drawn track needs
   					   a border to stay visible in High Contrast Mode. */
-          "forced-colors:border forced-colors:border-[ButtonBorder]",
+          FORCED_COLORS_CONTROL_EDGE,
           TONES[tone],
           FOCUS_RING_PEER,
-          "peer-disabled:opacity-50",
           /* The track's own fill can't show an error, so it takes a danger outline. */
-          "peer-aria-invalid:outline-2 peer-aria-invalid:outline-offset-2 peer-aria-invalid:outline-danger",
+          CHOICE_INVALID_PEER,
         )}
       />
       <span
@@ -226,12 +242,11 @@ export function Switch({
         data-slot="switch-thumb"
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute start-0.5 top-0.5 rounded-full bg-surface-raised shadow-1 transition-[translate] duration-base ease-out-expo",
-          "forced-colors:border forced-colors:border-[ButtonBorder] forced-colors:bg-[ButtonFace]",
+          `${THUMB} pointer-events-none absolute start-0.5 top-0.5 transition-[translate] duration-base ease-out-expo`,
+          `${FORCED_COLORS_CONTROL_EDGE} forced-colors:bg-[ButtonFace]`,
           "flex items-center justify-center text-text [&_svg]:size-[70%]",
           sizes.thumb,
           sizes.travel,
-          "peer-disabled:opacity-70",
         )}
       >
         {thumbIcon}
@@ -251,7 +266,12 @@ export function Switch({
     <label
       /* The switch, with its hit area grown to 24px. It takes `className`. */
       data-slot="switch"
-      className={cn(trackClasses, TARGET_FLOOR, className)}
+      className={cn(
+        trackClasses,
+        TARGET_FLOOR,
+        "has-disabled:opacity-50",
+        className,
+      )}
     >
       {parts}
     </label>
@@ -273,7 +293,8 @@ export function Switch({
 				   center the control against the whole text block, iOS-style. */
         labelPlacement === "start" &&
           "flex-row-reverse items-center justify-between",
-        disabled && "cursor-not-allowed opacity-70",
+        /* Read from the input, so a disabled fieldset around it counts too. */
+        "has-disabled:cursor-not-allowed has-disabled:opacity-50",
         className,
       )}
     >
@@ -284,7 +305,7 @@ export function Switch({
           data-slot="switch-label"
           htmlFor={inputId}
           className={cn(
-            "block font-medium text-text",
+            `${LABEL_TEXT} block`,
             !disabled && "cursor-pointer",
             sizes.label,
           )}

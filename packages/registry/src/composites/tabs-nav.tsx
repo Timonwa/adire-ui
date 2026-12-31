@@ -12,7 +12,6 @@ export { TABS_ORIENTATIONS, TABS_VARIANTS } from "@/ui/composites/tabs-shared";
 export type {
   TabsOrientation,
   TabsSize,
-  TabsTone,
   TabsVariant,
 } from "@/ui/composites/tabs-shared";
 
@@ -59,7 +58,6 @@ export function TabsNav({
   label,
   current,
   linkAs,
-  tone = "primary",
   size = "md",
   orientation = "horizontal",
   fullWidth = false,
@@ -67,7 +65,7 @@ export function TabsNav({
   className,
   ...props
 }: TabsNavProps) {
-  const axes = { tone, size, orientation, fullWidth, variant };
+  const axes = { size, orientation, fullWidth, variant };
 
   return (
     <nav

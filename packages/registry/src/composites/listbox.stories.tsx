@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType, type ReactNode } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Listbox, type ListboxBaseProps } from "@/ui/composites/listbox";
+import {
+  Listbox,
+  type ListboxBaseProps,
+  type ListboxProps,
+} from "@/ui/composites/listbox";
 import type { SelectOption, SelectOptionGroup } from "@/lib/utils/scales";
-import { SIZES } from "@/lib/utils/scales";
+import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 const MARKETS: SelectOption[] = [
   { value: "oje", label: "Oje" },
@@ -41,6 +45,10 @@ type ListboxStoryArgs = ListboxBaseProps & {
   onValueChange?: (value: string | string[]) => void;
 };
 
+/* The props type splits on `multiple`, but Storybook's args carry both halves, so a story
+   that spreads them picks one first. */
+type ChooseOne = Extract<ListboxProps, { multiple?: false }>;
+
 const meta = {
   title: "Composites/Forms/Listbox",
   component: Listbox as ComponentType<ListboxStoryArgs>,
@@ -68,13 +76,24 @@ const meta = {
       control: false,
       description: "Called with the chosen value, or the list of them",
     },
-    description: { control: "text", description: "A hint under the list" },
-    error: { control: "text", description: "An error message under the hint" },
+    description: {
+      control: "text",
+      description: "A description under the list",
+    },
+    error: {
+      control: "text",
+      description: "An error message under the description",
+    },
     name: {
       control: "text",
       description: "The name each chosen value submits under",
     },
     disabled: { control: "boolean", description: "Turns the list off" },
+    variant: {
+      control: "inline-radio",
+      options: [...FIELD_VARIANTS],
+      description: "How the field is painted: with a border, or as a soft tint",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -92,8 +111,35 @@ type Story = StoryObj<typeof meta>;
 /** A list of markets shown in place, where the reader chooses one. */
 export const Default: Story = {};
 
-/** An option chosen at first, when you don't keep the value yourself. */
-export const ChosenAtFirst: Story = {
+/** Each look: a border, or a tint with no border. */
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {FIELD_VARIANTS.map((variant) => (
+        <Listbox
+          {...(args as ChooseOne)}
+          key={variant}
+          variant={variant}
+          label={variant}
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the options' padding and text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.25rem" }}>
+      {SIZES.map((size) => (
+        <Listbox {...(args as ChooseOne)} key={size} size={size} label={size} />
+      ))}
+    </div>
+  ),
+};
+
+/** `defaultValue` chooses the first answer. */
+export const Preselected: Story = {
   args: { defaultValue: "itoku" },
 };
 
@@ -103,12 +149,17 @@ export const Multiple: Story = {
 };
 
 /** Options under group headings. */
-export const Groups: Story = {
+export const WithGroups: Story = {
   args: { options: GROUPED },
 };
 
-/** A hint and an error under the list. */
-export const WithAnError: Story = {
+/** `maxHeight` sets how tall the list may get before it scrolls. */
+export const CustomListHeight: Story = {
+  args: { maxHeight: "8rem" },
+};
+
+/** A description and an error under the list. */
+export const WithDescriptionAndError: Story = {
   args: {
     description: "The market the cloth ships from.",
     error: "Choose a market.",
@@ -120,8 +171,54 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: "oje" },
 };
 
+/** `className` styles the list, here with a gradient and rounder corners, short enough to scroll. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "max-h-40 rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
+  },
+};
+
+/** With `multiple`, each option toggles, and the list is reported in the options' order. */
+export const ActionsMultipleTogglesInOrder: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("listbox")).toHaveAttribute(
+      "aria-multiselectable",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([
+      "oje",
+      "bodija",
+    ]);
+    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
+    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
+  },
+};
+
+/** Choosing the same option again reports nothing new, and a disabled one can't be chosen. */
+export const ActionsReportOnlyAChange: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { defaultValue: "oje" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("option", { name: "Itoku" }));
+    await expect(args.onValueChange).toHaveBeenCalledOnce();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("itoku");
+  },
+};
+
 /** One Tab stop: focus starts on the chosen option, the arrows skip a disabled one, and Space chooses. */
-export const KeysMoveAndChoose: Story = {
+export const KeyboardMovesAndChooses: Story = {
   tags: ["behavior", "!autodocs"],
   args: { defaultValue: "itoku" },
   play: async ({ args, canvasElement }) => {
@@ -149,31 +246,8 @@ export const KeysMoveAndChoose: Story = {
   },
 };
 
-/** With `multiple`, each option toggles, and the list is reported in the options' order. */
-export const MultipleTogglesInOrder: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { multiple: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("listbox")).toHaveAttribute(
-      "aria-multiselectable",
-      "true",
-    );
-    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
-    await userEvent.click(canvas.getByRole("option", { name: "Oje" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([
-      "oje",
-      "bodija",
-    ]);
-    await userEvent.click(canvas.getByRole("option", { name: "Bodija" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
-    await userEvent.click(canvas.getByRole("option", { name: "Kurmi" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oje"]);
-  },
-};
-
 /** Typing a letter moves to the first option that starts with it. */
-export const TypingFindsAnOption: Story = {
+export const KeyboardTypingFindsAnOption: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -187,8 +261,29 @@ export const TypingFindsAnOption: Story = {
   },
 };
 
+/** Turned off, the list leaves the Tab order and neither a press nor a key chooses. */
+export const StatesDisabledChoosesNothing: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...Disabled.args },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("listbox", { name: "Market" });
+    await expect(list).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(list).not.toHaveFocus();
+    list.focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await userEvent.click(canvas.getByRole("option", { name: "Itoku" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("option", { name: "Oje" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  },
+};
+
 /** Each chosen value submits under `name`. */
-export const SubmitsTheChoice: Story = {
+export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
   render: function Render(args) {
@@ -222,6 +317,40 @@ export const SubmitsTheChoice: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       /^oje$/,
+    );
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <Listbox {...(args as ChooseOne)} name="choice" defaultValue="oje" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const option = (name: string) => canvas.getByRole("option", { name });
+    await userEvent.click(option("Itoku"));
+    await expect(sent()).toEqual(["itoku"]);
+    await expect(option("Itoku")).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual(["oje"]));
+    await waitFor(() =>
+      expect(option("Oje")).toHaveAttribute("aria-selected", "true"),
+    );
+    await waitFor(() =>
+      expect(option("Itoku")).toHaveAttribute("aria-selected", "false"),
+    );
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith("oje"),
     );
   },
 };

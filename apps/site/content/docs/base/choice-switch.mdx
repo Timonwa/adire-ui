@@ -129,43 +129,6 @@ export default function PlacedOrder() {
 
 Unlike `disabled`, a read-only ChoiceSwitch keeps its normal look and stays in the Tab order.
 
-### Choose a tone
-
-`tone` sets the color the track fills with when the second option is chosen, from `primary`, the default, to `info`. With the first option chosen, the track stays gray in every tone. The `warning` tone fills with its darker text color, so the thumb still stands out against it:
-
-```tsx preview
-import { ChoiceSwitch, type ChoiceSwitchTone } from "@/ui/base/choice-switch";
-
-const TONES: ChoiceSwitchTone[] = [
-  "primary",
-  "secondary",
-  "neutral",
-  "success",
-  "warning",
-  "danger",
-  "info",
-];
-
-export default function Tones() {
-  return (
-    <div className="grid justify-items-start gap-3">
-      {TONES.map((tone) => (
-        <ChoiceSwitch
-          key={tone}
-          label={`Price, ${tone}`}
-          tone={tone}
-          defaultValue="wholesale"
-          options={[
-            { value: "retail", label: "Retail" },
-            { value: "wholesale", label: "Wholesale" },
-          ]}
-        />
-      ))}
-    </div>
-  );
-}
-```
-
 ### Set the size
 
 `size` sets the track, thumb and option labels together, from `xs` to `3xl`. It defaults to `md`:

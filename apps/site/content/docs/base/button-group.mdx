@@ -62,7 +62,7 @@ import { ButtonGroup } from "@/ui/base/button-group";
 
 export default function Attached() {
   return (
-    <ButtonGroup label="Zoom" attached>
+    <ButtonGroup label="Zoom">
       <Button variant="outline">Zoom out</Button>
       <Button variant="outline">Reset</Button>
       <Button variant="outline">Zoom in</Button>
@@ -84,7 +84,7 @@ import { IconButton } from "@/ui/base/icon-button";
 
 export default function Alignment() {
   return (
-    <ButtonGroup label="Text alignment" attached>
+    <ButtonGroup label="Text alignment">
       <IconButton variant="outline" label="Align left">
         <AlignLeft aria-hidden />
       </IconButton>
@@ -109,7 +109,7 @@ import { ButtonGroup } from "@/ui/base/button-group";
 
 export default function Vertical() {
   return (
-    <ButtonGroup label="Export" orientation="vertical" attached>
+    <ButtonGroup label="Export" orientation="vertical">
       <Button variant="outline">Export as PDF</Button>
       <Button variant="outline">Export as CSV</Button>
     </ButtonGroup>
@@ -130,7 +130,7 @@ import { ButtonGroup } from "@/ui/base/button-group";
 export default function RightToLeft() {
   return (
     <div dir="rtl" lang="ar">
-      <ButtonGroup label="طريقة العرض" attached>
+      <ButtonGroup label="طريقة العرض">
         <Button variant="outline">شبكة</Button>
         <Button variant="outline">قائمة</Button>
         <Button variant="outline">خريطة</Button>
@@ -141,7 +141,7 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <ButtonGroup label="Pattern view" attached>
+    <ButtonGroup label="Pattern view">
       <Button variant="outline">Grid</Button>
       <Button variant="outline">List</Button>
       <Button variant="outline">Map</Button>

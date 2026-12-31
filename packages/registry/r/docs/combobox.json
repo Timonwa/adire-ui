@@ -57,16 +57,22 @@
           "description": "Shows that the options are arriving"
         },
         {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A hint under the field"
+          "description": "A description under the field"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the hint"
+          "description": "An error message under the description"
         },
         {
           "name": "name",
@@ -89,6 +95,17 @@
           "required": false,
           "default": "\"md\"",
           "description": "The field's and the options' size"
+        },
+        {
+          "name": "variant",
+          "type": "ComboboxVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "maxHeight",
@@ -150,6 +167,12 @@
           "type": "string",
           "required": false,
           "description": "The field's accessible name when it has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -157,7 +180,7 @@
       ]
     }
   ],
-  "setup": "import { Combobox } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];",
+  "setup": "import type { ComponentProps } from \"react\";\nimport { Combobox, type ComboboxProps } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ComboboxProps, { multiple?: false }>;",
   "stories": [
     {
       "name": "Default",
@@ -166,16 +189,28 @@
       "code": "<Combobox label=\"Pattern\" options={PATTERNS} />"
     },
     {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Combobox> = {\n    label: \"Pattern\",\n    options: PATTERNS,\n    onValueChange: () => {},\n    onInputValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {FIELD_VARIANTS.map((variant) => (\n        <Combobox\n          {...(args as ChooseOne)}\n          key={variant}\n          variant={variant}\n          label={variant}\n        />\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Combobox> = {\n    label: \"Pattern\",\n    options: PATTERNS,\n    onValueChange: () => {},\n    onInputValueChange: () => {},\n  };\n  return (\n    <div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n      {SIZES.map((size) => (\n        <Combobox\n          {...(args as ChooseOne)}\n          key={size}\n          size={size}\n          label={size}\n        />\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithGroups",
+      "kind": "example",
+      "description": "Options under group headings.",
+      "code": "<Combobox label=\"Pattern\" options={GROUPED} />"
+    },
+    {
       "name": "Multiple",
       "kind": "example",
       "description": "Several patterns chosen, each shown as a tag.",
       "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"oniko\"]}\n/>"
-    },
-    {
-      "name": "Groups",
-      "kind": "example",
-      "description": "Options under group headings.",
-      "code": "<Combobox label=\"Pattern\" options={GROUPED} />"
     },
     {
       "name": "AllowCustomValue",
@@ -184,56 +219,130 @@
       "code": "<Combobox\n  label=\"Keywords\"\n  options={PATTERNS}\n  multiple\n  allowCustomValue\n  placeholder=\"Add a keyword\"\n/>"
     },
     {
+      "name": "CustomListHeight",
+      "kind": "example",
+      "description": "`maxHeight` sets how tall the list may get before it scrolls. Open it to see.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} maxHeight=\"8rem\" />"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} hint=\"Optional\" />"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A description and an error under the field.",
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
+    },
+    {
       "name": "Loading",
       "kind": "example",
       "description": "While results arrive, a spinner shows in the field and a message in the list.",
       "code": "<Combobox label=\"Pattern\" options={[]} loading />"
     },
     {
-      "name": "WithAnError",
+      "name": "Disabled",
       "kind": "example",
-      "description": "A hint and an error under the field.",
-      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  description=\"The pattern on the cloth.\"\n  error=\"Choose a pattern.\"\n/>"
+      "description": "A choice the reader can see but not change.",
+      "code": "<Combobox label=\"Pattern\" options={PATTERNS} disabled defaultValue=\"eleko\" />"
     },
     {
-      "name": "TypingNarrowsAndEnterChooses",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the text the reader types in, here with large gradient letters.",
+      "code": "<Combobox\n  label=\"Pattern\"\n  options={PATTERNS}\n  defaultValue=\"eleko\"\n  className=\"text-xl font-bold text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
+      "name": "ActionsTypingNarrowsAndEnterChooses",
       "kind": "behavior",
       "description": "Typing narrows the list and opens it; the arrows move, Enter chooses and fills the field."
     },
     {
-      "name": "ArrowsSkipADisabledOption",
-      "kind": "behavior",
-      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
-    },
-    {
-      "name": "EscapeClosesThenClears",
-      "kind": "behavior",
-      "description": "Escape closes the list and puts the text back; a second Escape clears the field."
-    },
-    {
-      "name": "SaysWhenNothingMatches",
-      "kind": "behavior",
-      "description": "With nothing matching, the list says so."
-    },
-    {
-      "name": "MultipleAddsAndRemovesTags",
-      "kind": "behavior",
-      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
-    },
-    {
-      "name": "AddsWhatIsTyped",
+      "name": "ActionsAddWhatIsTyped",
       "kind": "behavior",
       "description": "With `allowCustomValue`, an \"Add\" option ends the list and adds what's typed."
     },
     {
-      "name": "FilterOffShowsEveryOption",
+      "name": "ActionsMultipleAddsAndRemovesTags",
+      "kind": "behavior",
+      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
+    },
+    {
+      "name": "ActionsFilterOffShowsEveryOption",
       "kind": "behavior",
       "description": "With `filter={false}`, the list shows the options as given, for results filtered elsewhere."
     },
     {
-      "name": "SubmitsTheChoice",
+      "name": "ActionsLeavingSettlesTheText",
+      "kind": "behavior",
+      "description": "Leaving with a half-typed word puts the choice back, and leaving the field empty clears it."
+    },
+    {
+      "name": "ActionsChoosingAgainTakesItOff",
+      "kind": "behavior",
+      "description": "Pressing a chosen option again takes it off, and a disabled one can't be chosen."
+    },
+    {
+      "name": "ActionsPressingTheFrameFocusesTheText",
+      "kind": "behavior",
+      "description": "A press on the space around the tags puts the caret in the text, as on a native field."
+    },
+    {
+      "name": "KeyboardOpensAtEitherEnd",
+      "kind": "behavior",
+      "description": "Down opens on the first option and Up on the last one the reader can choose; the Page keys jump between them."
+    },
+    {
+      "name": "KeyboardAltArrowsOpenAndChoose",
+      "kind": "behavior",
+      "description": "Alt with Down opens without moving; Alt with Up chooses the active option, or closes with none."
+    },
+    {
+      "name": "KeyboardEnterPassesADisabledMatch",
+      "kind": "behavior",
+      "description": "When the first match is disabled, Enter chooses the first one that isn't."
+    },
+    {
+      "name": "KeyboardArrowsSkipADisabledOption",
+      "kind": "behavior",
+      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
+    },
+    {
+      "name": "KeyboardEscapeClosesThenClears",
+      "kind": "behavior",
+      "description": "Escape closes the list and puts the text back; a second Escape clears the field."
+    },
+    {
+      "name": "KeyboardReopensOnTheChoice",
+      "kind": "behavior",
+      "description": "Typing opens the list again after a choice, on the option already chosen."
+    },
+    {
+      "name": "AnnouncementsSayWhenNothingMatches",
+      "kind": "behavior",
+      "description": "With nothing matching, the list says so."
+    },
+    {
+      "name": "StatesErrorMatchesAPlainField",
+      "kind": "behavior",
+      "description": "In error and typed in, the frame shows the same border and ring as a plain field."
+    },
+    {
+      "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
     },
     {
       "name": "RightToLeft",

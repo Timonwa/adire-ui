@@ -277,7 +277,7 @@ export default function PageControls() {
       rows={rows}
       rowKey={(pattern) => pattern.id}
       pageSize={PAGE_SIZE}
-      paginationVariant="edges"
+      showPaginationEdges
       range={`Page ${index + 1}`}
       hasPreviousPage={index > 0}
       hasNextPage={index < LAST}

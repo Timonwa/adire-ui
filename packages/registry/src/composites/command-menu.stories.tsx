@@ -2,10 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
 import {
   CommandMenu,
   type CommandMenuGroup,
   type CommandMenuProps,
+  type CommandMenuSize,
 } from "@/ui/composites/command-menu";
 import { SIZES } from "@/lib/utils/scales";
 
@@ -83,6 +85,11 @@ const meta = {
       control: "text",
       description: "The text in the empty search field",
     },
+    footer: {
+      control: false,
+      description:
+        "The row under the commands: the keys by default, your own content, or `null` for none",
+    },
     size: {
       control: "select",
       options: [...SIZES],
@@ -113,36 +120,78 @@ export const Default: Story = {
   },
 };
 
-/** Opens from anywhere on the page with Ctrl and the key, or ⌘ and the key on a Mac. */
-export const WithShortcut: Story = {
-  args: { shortcut: "k" },
-};
-
-/** The menu open, with its commands in groups. */
-export const Open: Story = {
-  args: { open: true },
-};
-
-/** The shortcut opens a named dialog with focus in the search field. */
-export const ShortcutOpensWithFocusInSearch: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithShortcut.args },
-  play: async ({ args, canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(body.queryByRole("dialog")).toBeNull();
-    await userEvent.keyboard("{Control>}k{/Control}");
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
-    const dialog = await body.findByRole("dialog", { name: "Command menu" });
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("combobox", { name: "Search commands" }),
-      ).toHaveFocus(),
+/** Each size sets the search text and the commands together. */
+export const Sizes: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<CommandMenuSize | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {SIZES.map((size) => (
+          <Button
+            key={size}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(size)}
+          >
+            {size}
+          </Button>
+        ))}
+        {open && (
+          <CommandMenu
+            {...args}
+            open
+            size={open}
+            label={`Command menu (${open})`}
+            onOpenChange={() => setOpen(null)}
+          />
+        )}
+      </div>
     );
   },
 };
 
+/**
+ * `shortcut` opens the menu from anywhere on the page, with ⌘ and the key on a Mac or
+ * Ctrl and the key elsewhere.
+ */
+export const WithShortcut: Story = {
+  args: { shortcut: "k" },
+};
+
+/** `footer` puts your own content under the commands in place of the keys, such as a link to help. Open it to see. */
+export const WithYourOwnFooter: Story = {
+  args: {
+    footer: (
+      <>
+        Can’t find a command?{" "}
+        <Link href="#help" variant="underline">
+          Ask for help
+        </Link>
+      </>
+    ),
+  },
+};
+
+/** `footer={null}` leaves only the search and the commands. Open it to see. */
+export const WithoutAFooter: Story = {
+  args: { footer: null },
+};
+
+/** The menu as it opens, with its commands in groups. */
+export const Open: Story = {
+  args: { open: true },
+};
+
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950",
+  },
+};
+
 /** Typing narrows the commands by each word and their keywords; Enter runs the first and closes. */
-export const SearchNarrowsAndEnterRuns: Story = {
+export const ActionsSearchNarrowsAndEnterRuns: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
@@ -161,7 +210,7 @@ export const SearchNarrowsAndEnterRuns: Story = {
 };
 
 /** The arrows move the active command and skip a disabled one. */
-export const ArrowsMoveAndSkipDisabled: Story = {
+export const KeyboardArrowsSkipADisabledCommand: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ args, canvasElement }) => {
@@ -186,8 +235,26 @@ export const ArrowsMoveAndSkipDisabled: Story = {
   },
 };
 
+/** The shortcut opens a named dialog with focus in the search field. */
+export const FocusStartsInTheSearch: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithShortcut.args },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(body.queryByRole("dialog")).toBeNull();
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+    const dialog = await body.findByRole("dialog", { name: "Command menu" });
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("combobox", { name: "Search commands" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
 /** With nothing matching, the menu says so. */
-export const SaysWhenNothingMatches: Story = {
+export const AnnouncementsSayWhenNothingMatches: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
   play: async ({ canvasElement }) => {
@@ -200,6 +267,25 @@ export const SaysWhenNothingMatches: Story = {
       "No commands found",
     );
     await expect(body.queryAllByRole("option")).toHaveLength(0);
+  },
+};
+
+/** The footer stays in view under the commands as they scroll. */
+export const LayoutFooterStaysAsTheCommandsScroll: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithYourOwnFooter.args, open: true },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const list = await body.findByRole("listbox");
+    const link = body.getByRole("link", { name: "Ask for help" });
+    await expect(list.contains(link)).toBe(false);
+    const before = link.getBoundingClientRect().top;
+    await expect(before).toBeGreaterThanOrEqual(
+      list.getBoundingClientRect().bottom,
+    );
+    list.scrollTop = list.scrollHeight;
+    await expect(list.scrollTop).toBeGreaterThan(0);
+    await expect(link.getBoundingClientRect().top).toBe(before);
   },
 };
 

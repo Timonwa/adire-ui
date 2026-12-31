@@ -1926,12 +1926,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
+          0.0353,
           0.0588,
-          0.0902,
-          0.1686
+          0.1333
         ],
-        "alpha": 0.35,
-        "hex": "#0f172b"
+        "alpha": 1,
+        "hex": "#090f22"
       }
     },
     "raised": {

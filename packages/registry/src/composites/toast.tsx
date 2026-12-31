@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import type { Tone } from "@/lib/utils/scales";
 import { LiveText } from "@/ui/composites/live-shared";
+import { BORDER_TONE_CLASSES, SUBTITLE_TEXT } from "@/lib/utils/scales";
+import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
 /* `satisfies` checks each one is a real tone. */
 /** The tones a toast takes, one per kind of outcome. A toast reports what happened, so the brand tones are left out. */
@@ -28,14 +30,17 @@ export const TOAST_TONES = [
 const EXIT_FALLBACK_MS = 1000;
 /** The `tone` field's type: the outcome a toast reports, which sets its border and icon. */
 export type ToastTone = (typeof TOAST_TONES)[number];
-/** Where the stack sits on screen: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
-export type ToastPosition =
-  | "top-start"
-  | "top-center"
-  | "top-end"
-  | "bottom-start"
-  | "bottom-center"
-  | "bottom-end";
+/** The values of `position`: where the stack sits on screen. */
+export const TOAST_POSITIONS = [
+  "top-start",
+  "top-center",
+  "top-end",
+  "bottom-start",
+  "bottom-center",
+  "bottom-end",
+] as const;
+/** A value of `position`: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
+export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 
 /** One toast in the queue, as `toast()` stores it and Toaster's `toasts` takes it. */
 export interface Toast {
@@ -72,42 +77,16 @@ interface QueuedToast extends Toast {
 export type ToastInput = Omit<Toast, "id"> & { id?: string };
 
 const TONES: Record<ToastTone, { panel: string; icon: string }> = {
-  neutral: { panel: "border-border-strong", icon: "text-muted" },
-  success: { panel: "border-success", icon: "text-success" },
-  warning: { panel: "border-warning-border", icon: "text-warning" },
-  danger: { panel: "border-danger", icon: "text-danger" },
-  info: { panel: "border-info", icon: "text-info" },
+  neutral: { panel: BORDER_TONE_CLASSES.neutral, icon: "text-muted" },
+  success: { panel: BORDER_TONE_CLASSES.success, icon: "text-success" },
+  warning: { panel: BORDER_TONE_CLASSES.warning, icon: "text-warning" },
+  danger: { panel: BORDER_TONE_CLASSES.danger, icon: "text-danger" },
+  info: { panel: BORDER_TONE_CLASSES.info, icon: "text-info" },
 };
 
 const ICONS: Record<ToastTone, ReactNode> = {
   neutral: <circle cx="12" cy="12" r="10" />,
-  success: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m9 12 2 2 4-4" />
-    </>
-  ),
-  warning: (
-    <>
-      <path d="M12 9v4" />
-      <path d="M12 17h.01" />
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-    </>
-  ),
-  danger: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m15 9-6 6" />
-      <path d="m9 9 6 6" />
-    </>
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
-    </>
-  ),
+  ...STATUS_ICON_PATHS,
 };
 
 /* The centered pair pin both inline edges and then let `mx-auto` take the slack: the
@@ -604,7 +583,7 @@ function ToastItem({
           <p
             /* The bold first line, from `title`. */
             data-slot="toast-title"
-            className="font-semibold text-sm text-text"
+            className={`${SUBTITLE_TEXT} text-sm`}
           >
             {item.title}
           </p>

@@ -6,7 +6,7 @@ import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/slider.stories";
 import { cleanup, render } from "./render";
 
-const { WithARange, Controlled, Disabled } = composeStories(stories);
+const { WithARange, FormattedValue, Disabled } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -36,9 +36,9 @@ it("reads the label once, then the slider with its bounds and value", async () =
 });
 
 it("reads the formatted value, not the raw number", async () => {
-  const phrases = await readStory(<Controlled />);
+  const phrases = await readStory(<FormattedValue />);
   await expect(phrases.at(-1)).toBe(
-    "slider, Wax opacity, orientated horizontally, max value 1, min value 0, current value 60%",
+    "slider, Percent, orientated horizontally, max value 1, min value 0, current value 60%",
   );
 });
 

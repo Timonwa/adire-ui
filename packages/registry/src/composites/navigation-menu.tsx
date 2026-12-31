@@ -2,11 +2,19 @@
 
 import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
+import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { FOCUS_RING, PANEL, TEXT_CLASSES, type Size } from "@/lib/utils/scales";
+import {
+  INNER_RADIUS_CLASSES,
+  PANEL,
+  TEXT_CLASSES,
+  type Size,
+  POPOVER_RESET,
+} from "@/lib/utils/scales";
 
 /** A value of `size`: the bar's and the panels' padding and text, from `xs` to `3xl`. */
 export type NavigationMenuSize = Size;
@@ -32,16 +40,6 @@ export interface NavigationMenuItem {
   /** Makes the item a group: its button opens a panel of these links. */
   links?: readonly NavigationMenuLink[];
 }
-
-const BAR_ITEM: Record<NavigationMenuSize, string> = {
-  xs: "px-2 py-1",
-  sm: "px-2.5 py-1.5",
-  md: "px-3 py-2",
-  lg: "px-3.5 py-2.5",
-  xl: "px-4 py-3",
-  "2xl": "px-5 py-3.5",
-  "3xl": "px-6 py-4",
-};
 
 /** NavigationMenu's props, plus every `<nav>` attribute. */
 export interface NavigationMenuProps extends Omit<
@@ -105,9 +103,12 @@ function NavigationMenuGroup({
 
   return (
     <li className="relative">
-      <button
+      <Button
         ref={buttonRef}
-        type="button"
+        variant="ghost"
+        tone="neutral"
+        size={size}
+        end={CHEVRON}
         /* A group's button, which shows and hides its links. */
         data-slot="navigation-menu-trigger"
         aria-expanded={open}
@@ -120,16 +121,13 @@ function NavigationMenuGroup({
           }
         }}
         className={cn(
-          "group inline-flex items-center gap-1 rounded-sm font-medium text-nav-item transition-colors duration-fast hover:text-nav-item-hover aria-expanded:text-text",
+          "group aria-expanded:bg-neutral-soft-hover aria-expanded:text-text",
           /* A group holding the current page is underlined, so the reader sees where they are. */
           holdsCurrent && "underline decoration-2 underline-offset-4",
-          FOCUS_RING,
-          BAR_ITEM[size],
         )}
       >
         {item.label}
-        {CHEVRON}
-      </button>
+      </Button>
       {/* After its button in the page's order, so Tab moves from the button into the links. */}
       <div
         ref={panelRef}
@@ -145,7 +143,7 @@ function NavigationMenuGroup({
           }
         }}
         className={cn(
-          "absolute inset-auto m-0 min-w-56 rounded-md p-1.5",
+          `${POPOVER_RESET} min-w-56 rounded-md p-1.5`,
           PANEL,
           TEXT_CLASSES[size],
           !open && "hidden",
@@ -160,11 +158,12 @@ function NavigationMenuGroup({
                 data-slot="navigation-menu-panel-link"
                 aria-current={link.href === currentHref ? "page" : undefined}
                 onClick={onClose}
-                className={cn(
-                  "flex flex-col rounded-sm px-3 py-2 text-text no-underline hover:bg-neutral-soft",
-                  "aria-[current=page]:font-semibold aria-[current=page]:text-accent-text",
-                  FOCUS_RING,
-                )}
+                className={getRowClasses({
+                  className: cn(
+                    "flex-col items-start px-3 py-2 aria-[current=page]:font-semibold aria-[current=page]:text-accent-text",
+                    INNER_RADIUS_CLASSES.md,
+                  ),
+                })}
               >
                 <span>{link.label}</span>
                 {link.description && (
@@ -231,20 +230,18 @@ export function NavigationMenu({
             />
           ) : (
             <li key={item.id}>
-              <Link
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size={size}
                 href={item.href ?? "#"}
                 /* A link of its own in the bar. */
                 data-slot="navigation-menu-link"
                 aria-current={item.href === currentHref ? "page" : undefined}
-                className={cn(
-                  "inline-flex rounded-sm font-medium text-nav-item no-underline transition-colors duration-fast hover:text-nav-item-hover",
-                  "aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4",
-                  FOCUS_RING,
-                  BAR_ITEM[size],
-                )}
+                className="aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
               >
                 {item.label}
-              </Link>
+              </Button>
             </li>
           ),
         )}

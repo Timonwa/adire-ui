@@ -96,6 +96,8 @@ export interface PagingProps {
    * @default "summary"
    */
   paginationVariant?: PaginationVariant;
+  /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. They need `totalCount`, or every row, to know the last page. */
+  showPaginationEdges?: boolean;
   /** Returns each page's address, so the page controls are links instead of buttons. */
   pageHref?: (page: number) => string;
   /**
@@ -288,6 +290,7 @@ export function PageBar<Item>({
   label,
   size = "sm",
   paginationVariant = "summary",
+  showPaginationEdges = false,
   pageSizeOptions = [],
   hideRange = false,
   labels: labelOverrides,
@@ -345,6 +348,7 @@ export function PageBar<Item>({
         pageCount={paging.pageCount}
         /* Numbers need a page count; without one they would be invented. */
         variant={paging.isTotalKnown ? paginationVariant : "summary"}
+        showEdges={showPaginationEdges && paging.isTotalKnown}
         size={size}
         label={label}
         labels={labels}

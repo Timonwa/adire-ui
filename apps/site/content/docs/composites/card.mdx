@@ -59,11 +59,8 @@ Use Card to group content about one subject, such as a product, a workshop or a 
 
 `variant` sets how the card is painted:
 
-- `soft`, the default, tints it. In the `neutral` tone, it's your theme's card surface.
-- `solid` fills it with the tone.
 - `outline` draws a border on your theme's surface.
 - `raised` is your theme's opaque raised surface with a border.
-- `ghost` has no surface, only the padding.
 
 ```tsx preview
 import { Card } from "@/ui/composites/card";
@@ -71,39 +68,12 @@ import { Card } from "@/ui/composites/card";
 export default function Variants() {
   return (
     <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
-      <Card variant="soft">soft</Card>
-      <Card variant="solid" tone="primary">
-        solid
-      </Card>
       <Card variant="outline">outline</Card>
       <Card variant="raised">raised</Card>
-      <Card variant="ghost">ghost</Card>
     </div>
   );
 }
 ```
-
-Some themes draw the card surface translucent, so the page shows through a `soft` card. Use `raised` where a card must be opaque, such as over a photo.
-
-### Choose a tone
-
-`tone` sets the color family, from `primary` to `info`. It defaults to `neutral`. `raised` and `ghost` take no tone:
-
-```tsx preview
-import { Card } from "@/ui/composites/card";
-
-export default function Tones() {
-  return (
-    <div className="grid w-full grid-cols-3 gap-3">
-      <Card tone="primary">primary</Card>
-      <Card tone="secondary">secondary</Card>
-      <Card tone="neutral">neutral</Card>
-    </div>
-  );
-}
-```
-
-Don't show meaning by tone alone; say it in the card's text too.
 
 ### Set the padding, corners and shadow
 

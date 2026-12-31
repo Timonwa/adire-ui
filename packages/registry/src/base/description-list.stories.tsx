@@ -63,8 +63,16 @@ export const FromParts: Story = {
   ),
 };
 
+/** `className` on the component reaches the terms inside it, here for gradient text. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=description-list-term]:w-fit **:data-[slot=description-list-term]:bg-linear-to-r **:data-[slot=description-list-term]:from-violet-700 **:data-[slot=description-list-term]:to-fuchsia-700 **:data-[slot=description-list-term]:text-gradient dark:**:data-[slot=description-list-term]:from-violet-300 dark:**:data-[slot=description-list-term]:to-fuchsia-300",
+  },
+};
+
 /** It's a native `<dl>`, so screen readers read each term with its description. */
-export const TermsAndDescriptionsPair: Story = {
+export const NamesPairTermsWithDescriptions: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -77,8 +85,8 @@ export const TermsAndDescriptionsPair: Story = {
   },
 };
 
-/** Horizontal lines every description up in one column, whatever each term's length. */
-export const DescriptionsLineUp: Story = {
+/** Horizontal lines every description up in one column, clear of the terms, whatever each term's length. */
+export const LayoutDescriptionsLineUp: Story = {
   tags: ["behavior", "!autodocs"],
   args: { orientation: "horizontal" },
   play: async ({ canvasElement }) => {
@@ -90,6 +98,13 @@ export const DescriptionsLineUp: Story = {
     await expect(details[0]!.getBoundingClientRect().top).toBeLessThan(
       term.getBoundingClientRect().bottom,
     );
+    const { left, right } = term.getBoundingClientRect();
+    const detail = details[0]!.getBoundingClientRect();
+    const columnGap = getComputedStyle(term.closest("dl")!).columnGap;
+    /* Whichever side the term is on, the list's own gap keeps the two apart. */
+    await expect(
+      Math.max(detail.left - right, left - detail.right),
+    ).toBeCloseTo(parseFloat(columnGap), 0);
   },
 };
 

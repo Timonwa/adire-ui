@@ -43,7 +43,29 @@ type Story = StoryObj<typeof meta>;
 /** A single placeholder bone. Compose several to trace the shape of what is coming. */
 export const Default: Story = {};
 
-/** All three bone shapes. */
+/** The corners, from square to round. */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <Skeleton {...args} radius={radius} className="size-16" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each shape: a circle, a box and lines of text. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
@@ -54,6 +76,11 @@ export const Shapes: Story = {
       </div>
     </div>
   ),
+};
+
+/** A still placeholder, with the shimmer turned off. */
+export const WithoutTheShimmer: Story = {
+  args: { animated: false },
 };
 
 /** A loading card built from several placeholders, inside a region marked `aria-busy`. */
@@ -75,15 +102,6 @@ export const CardPlaceholder: Story = {
       </div>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    /* Bones are invisible to AT — the region announces busy instead. */
-    await expect(
-      canvasElement.querySelectorAll('[aria-hidden="true"]').length,
-    ).toBeGreaterThan(0);
-    await expect(
-      canvasElement.querySelector('[aria-busy="true"]'),
-    ).toBeTruthy();
-  },
 };
 
 /** Wrapped around the real content: the placeholder takes its exact shape while loading. */
@@ -96,13 +114,18 @@ export const WrapsContent: Story = {
   ),
 };
 
-/** A still placeholder, with the shimmer turned off. */
-export const Still: Story = {
-  args: { animated: false, className: "h-16 w-40" },
+/** `className` styles the placeholder, here with a gradient. */
+export const CustomClasses: Story = {
+  render: (args) => (
+    <Skeleton
+      {...args}
+      className="h-24 w-64 bg-linear-to-r! from-violet-300 via-fuchsia-200 to-violet-300 dark:from-violet-800 dark:via-fuchsia-900 dark:to-violet-800"
+    />
+  ),
 };
 
 /** Every bone is hidden from assistive technology, so a screen reader reads nothing. */
-export const NothingIsRead: Story = {
+export const NamesNothingToAScreenReader: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
     <div data-testid="bones" style={{ width: "10rem" }}>
@@ -120,11 +143,26 @@ export const NothingIsRead: Story = {
   },
 };
 
+/** The placeholders are hidden from a screen reader, and the region around them is marked busy instead. */
+export const NamesHideThePlaceholdersInABusyRegion: Story = {
+  ...CardPlaceholder,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    /* Bones are invisible to AT — the region announces busy instead. */
+    await expect(
+      canvasElement.querySelectorAll('[aria-hidden="true"]').length,
+    ).toBeGreaterThan(0);
+    await expect(
+      canvasElement.querySelector('[aria-busy="true"]'),
+    ).toBeTruthy();
+  },
+};
+
 /**
  * While loading, the wrapped content is in the page but invisible and hidden from screen
  * readers; once loading ends, the content shows and the placeholder is gone.
  */
-export const LoadingSwapsToContent: Story = {
+export const StatesLoadingSwapsToContent: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [loading, setLoading] = useState(true);
@@ -156,7 +194,7 @@ export const LoadingSwapsToContent: Story = {
 };
 
 /** `animated={false}` stops the shimmer. */
-export const StillHasNoAnimation: Story = {
+export const StatesStillHasNoAnimation: Story = {
   tags: ["behavior", "!autodocs"],
   args: { animated: false, className: "h-16 w-40" },
   play: async ({ canvasElement }) => {

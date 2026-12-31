@@ -109,29 +109,6 @@ export default function AutoTones() {
 
 The color sits behind a photo too, so a photo with transparent parts shows it.
 
-### Limit the colors the name can pick
-
-`auto` picks from every tone by default, including `success`, `warning` and `danger`. Next to status messages, a red or green avatar can read as a status. `allowedTones` lists the tones `auto` picks from, such as only your brand's two tones:
-
-```tsx preview
-import { Avatar } from "@/ui/base/avatar";
-
-const BRAND = ["primary", "secondary"] as const;
-
-export default function BrandTones() {
-  return (
-    <>
-      <Avatar name="Adeola Lawal" allowedTones={BRAND} />
-      <Avatar name="Gbemi Haruna" allowedTones={BRAND} />
-      <Avatar name="Kemi Jimoh" allowedTones={BRAND} />
-      <Avatar name="Maryam Hamisu" allowedTones={BRAND} />
-    </>
-  );
-}
-```
-
-A name still gets the same color every time, as long as the list stays the same.
-
 ### Choose a tone
 
 `tone` also takes one tone, from `primary` to `info`, for an avatar that should always have that color:
@@ -145,10 +122,6 @@ export default function Tones() {
       <Avatar tone="primary" name="Adeola Lawal" />
       <Avatar tone="secondary" name="Adeola Lawal" />
       <Avatar tone="neutral" name="Adeola Lawal" />
-      <Avatar tone="success" name="Adeola Lawal" />
-      <Avatar tone="warning" name="Adeola Lawal" />
-      <Avatar tone="danger" name="Adeola Lawal" />
-      <Avatar tone="info" name="Adeola Lawal" />
     </>
   );
 }
@@ -289,23 +262,21 @@ Pass `onLoad`, `onError` and `ref` through to the element, as `LazyImage` does w
 
 ### Match the initials and color elsewhere
 
-`getInitialsFromName` returns the initials Avatar shows for a name, and `getAvatarToneFromName` returns the color `auto` picks. Use them to match a person's avatar in your own component, such as a row in a list. `getAvatarToneFromName` takes the same list of tones as `allowedTones`, in a `tones` option:
+`getInitialsFromName` returns the initials Avatar shows for a name, and `getAvatarColorFromName` returns the color `auto` picks. Use them to match a person's avatar in your own component, such as a row in a list. `getAvatarColorFromName` returns a CSS color:
 
 ```tsx preview
-import { getAvatarToneFromName, getInitialsFromName } from "@/ui/base/avatar";
+import { getAvatarColorFromName, getInitialsFromName } from "@/ui/base/avatar";
 
 export default function Helpers() {
   return (
     <ul>
       <li>
         {getInitialsFromName("Adeola Bisi Lawal")},{" "}
-        {getAvatarToneFromName("Adeola Bisi Lawal")}
+        {getAvatarColorFromName("Adeola Bisi Lawal")}
       </li>
       <li>
         {getInitialsFromName("Gbemi Haruna")},{" "}
-        {getAvatarToneFromName("Gbemi Haruna", {
-          tones: ["primary", "secondary"],
-        })}
+        {getAvatarColorFromName("Gbemi Haruna")}
       </li>
     </ul>
   );

@@ -175,6 +175,7 @@ export function CardGrid<Row>({
   page: pageProp,
   totalCount,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   linkAs,
   range,
@@ -402,6 +403,7 @@ export function CardGrid<Row>({
           hideRange={hideRange}
           labels={labels}
           paginationVariant={paginationVariant}
+          showPaginationEdges={showPaginationEdges}
           pageHref={pageHref}
           linkAs={linkAs}
           /* The bar keeps its own gaps; the grid's would compete with them. */

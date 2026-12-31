@@ -23,7 +23,7 @@
       ]
     }
   ],
-  "setup": "import { Kbd } from \"@/ui/base/kbd\";",
+  "setup": "import { Fragment } from \"react\";\nimport {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\nimport { Kbd } from \"@/ui/base/kbd\";",
   "stories": [
     {
       "name": "Default",
@@ -32,29 +32,35 @@
       "code": "<Kbd>Enter</Kbd>"
     },
     {
-      "name": "Shortcut",
+      "name": "Shortcuts",
       "kind": "example",
-      "description": "A shortcut: keycaps inside an outer `<kbd>`, which is how HTML marks a key combination.",
-      "code": "<p>\n  Press{\" \"}\n  <kbd>\n    <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>\n  </kbd>{\" \"}\n  to search the patterns.\n</p>"
+      "description": "A list of shortcuts, as an app's help panel shows them. Each one is keycaps inside an outer `<kbd>`, which is how HTML marks a key combination.",
+      "code": "<DescriptionList orientation=\"horizontal\">\n  {[\n    { action: \"Search the patterns\", keys: [\"Ctrl\", \"K\"] },\n    { action: \"Save the pattern\", keys: [\"Ctrl\", \"S\"] },\n    { action: \"Undo the last change\", keys: [\"Ctrl\", \"Z\"] },\n    { action: \"Open the dye chart\", keys: [\"Ctrl\", \"Shift\", \"D\"] },\n  ].map(({ action, keys }) => (\n    <DescriptionListItem key={action} term={action} className=\"items-center\">\n      <kbd className=\"inline-flex gap-1\">\n        {keys.map((key) => (\n          <Kbd key={key}>{key}</Kbd>\n        ))}\n      </kbd>\n    </DescriptionListItem>\n  ))}\n</DescriptionList>"
     },
     {
-      "name": "KeySymbol",
+      "name": "KeySymbols",
       "kind": "example",
-      "description": "A symbol with `label`, so a screen reader says \"Command\" in place of the symbol.",
-      "code": "<Kbd label=\"Command\">⌘</Kbd>"
+      "description": "Symbols in place of names. `label` is what a screen reader says for each, shown here beside it.",
+      "code": "<div className=\"grid w-fit grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3\">\n  {[\n    { symbol: \"⌘\", label: \"Command\" },\n    { symbol: \"⌥\", label: \"Option\" },\n    { symbol: \"⇧\", label: \"Shift\" },\n    { symbol: \"↵\", label: \"Return\" },\n    { symbol: \"⌫\", label: \"Delete\" },\n  ].map(({ symbol, label }) => (\n    <Fragment key={label}>\n      <Kbd label={label}>{symbol}</Kbd>\n      <span aria-hidden=\"true\" className=\"text-sm text-muted\">\n        {label}\n      </span>\n    </Fragment>\n  ))}\n</div>"
     },
     {
-      "name": "LabelReplacesTheSymbol",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the key, here with a dark keycap.",
+      "code": "<Kbd className=\"rounded-lg border border-b-4 border-slate-500 bg-slate-800 px-3 py-1.5 text-base text-white\">\n  Enter\n</Kbd>"
+    },
+    {
+      "name": "NamesReplaceTheSymbolWithItsLabel",
       "kind": "behavior",
       "description": "With `label`, the symbol is hidden from screen readers and the label is read in its place."
     },
     {
-      "name": "TextIsReadAsIs",
+      "name": "NamesReadTheTextAsItIs",
       "kind": "behavior",
       "description": "Without `label`, the key's text is read as it is, with nothing hidden."
     },
     {
-      "name": "ShortcutDrawsOnlyTheKeys",
+      "name": "LayoutShortcutDrawsOnlyTheKeys",
       "kind": "behavior",
       "description": "In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't."
     },

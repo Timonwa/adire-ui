@@ -73,7 +73,7 @@ export default function ShowAnError() {
 
 ### Mark it required or optional
 
-`required` adds an asterisk after the label and sets `aria-required` on the control. The asterisk is hidden from screen readers, which say "required" from the control instead. Set `required` on the control too, so the browser checks it before a form submits. `optionalLabel` puts a note such as "Optional" beside the label of a field that isn't required, for a form where most fields are:
+`required` adds an asterisk after the label and sets `aria-required` on the control. The asterisk is hidden from screen readers, which say "required" from the control instead. Set `required` on the control too, so the browser checks it before a form submits. `hint` puts a note such as "Optional" beside the label of a field that isn't required, for a form where most fields are:
 
 ```tsx preview
 import { Field } from "@/ui/composites/field";
@@ -84,7 +84,7 @@ export default function RequiredAndOptional() {
       <Field label="Market day" required>
         <input type="date" name="marketDay" required />
       </Field>
-      <Field label="Closing day" optionalLabel="Optional">
+      <Field label="Closing day" hint="Optional">
         <input type="date" name="closingDay" />
       </Field>
     </div>

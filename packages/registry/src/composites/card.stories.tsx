@@ -16,12 +16,9 @@ import {
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { Image } from "@/ui/base/image";
-import {
-  PASSIVE_VARIANTS,
-  RADIUS_STEPS,
-  SIZES,
-  TONES,
-} from "@/lib/utils/scales";
+import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
+
+const CARD_RADII = RADIUS_STEPS.filter((radius) => radius !== "full");
 
 /* A generated swatch, so the story needs no network and no binary in the repo. */
 const PHOTO =
@@ -41,19 +38,13 @@ const meta = {
       control: "select",
       options: [...CARD_VARIANTS],
       description:
-        "How the card is painted: `solid` fills it, `soft` tints it, `outline` draws its border, `raised` is an opaque raised surface and `ghost` has none",
+        "How the card is painted: `outline` has a border, and `raised` a border and a shadow",
     },
     orientation: {
       control: "inline-radio",
       options: [...CARD_ORIENTATIONS],
       description:
         "Whether the card's parts stack or sit side by side, with a `CardImage` at the start",
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description:
-        "The color family. With `soft`, `neutral` is your theme's card surface",
     },
     size: {
       control: "select",
@@ -63,8 +54,8 @@ const meta = {
     },
     radius: {
       control: "select",
-      options: [...RADIUS_STEPS],
-      description: "The corners, from `none` to `full`",
+      options: [...CARD_RADII],
+      description: "The corners, from `none` to `3xl`",
     },
     elevation: {
       control: "select",
@@ -99,144 +90,101 @@ type Story = StoryObj<typeof meta>;
 
 /* The composed stories build the card by hand, so they take only the axes — the
    polymorphic href/as union cannot be spread blindly. */
-const axes = ({ variant, tone, size, radius, elevation }: CardAxes) => ({
+const axes = ({ variant, size, radius, elevation }: CardAxes) => ({
   variant,
-  tone,
   size,
   radius,
   elevation,
 });
 
-/** A bare `<Card>`: `soft` and `neutral`, your theme's card surface. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/A plain card/)).toBeVisible();
-  },
-};
+/* One plain card for every story that compares an option, so the option is what stands
+   out. Composed shows every part, the image included. */
+function WorkshopParts() {
+  return (
+    <>
+      <CardHeader>
+        <CardTitle>Adire workshop</CardTitle>
+        <CardDescription>Lagos, Saturday at 10am</CardDescription>
+      </CardHeader>
+      <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
+    </>
+  );
+}
 
-/** `as` picks the element: `article` for standalone content, `li` inside a list. */
-export const SemanticElement: Story = {
-  args: { as: "article" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("article")).toBeVisible();
-  },
-};
+/** A card with nothing but its content. */
+export const Default: Story = {};
 
-/** One link for the whole card, so a title, image and metadata share one tab stop. */
-export const AsLink: Story = {
-  args: {
-    href: "/posts/typography",
-    children: (
-      <>
-        <CardTitle>Type at small sizes</CardTitle>
-        <CardDescription>
-          What changes below 14px, and which of the usual rules stop applying.
-        </CardDescription>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link");
-    await expect(link).toHaveAttribute("href", "/posts/typography");
-    /* Everything inside is one stop, not three. */
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
-  },
-};
-
-/** Every variant in every tone. `soft` and `neutral` is your theme's card surface. */
-export const VariantsAndTones: Story = {
+/** Each look: a border, or a border and a shadow. Both have a solid fill, so a colored page never shows through. */
+export const Variants: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.5rem" }}>
-      {PASSIVE_VARIANTS.map((variant) => (
-        <div
-          key={variant}
-          style={{
-            display: "grid",
-            gap: "0.75rem",
-            gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
-          }}
-        >
-          {TONES.map((tone) => (
-            <Card {...args} key={tone} variant={variant} tone={tone}>
-              {`${variant} · ${tone}`}
-            </Card>
-          ))}
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
+      {CARD_VARIANTS.map((variant) => (
+        <div key={variant} className="grid gap-2">
+          <p className="text-sm text-muted">{variant}</p>
+          <Card {...axes(args)} variant={variant}>
+            <WorkshopParts />
+          </Card>
         </div>
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const tone of TONES) {
-      const card = canvas.getByText(`outline · ${tone}`);
-      await expect(getComputedStyle(card).backgroundColor).not.toBe(
-        "rgba(0, 0, 0, 0)",
-      );
-    }
-  },
 };
 
-/**
- * Padding, and the inset every section bleeds against, so an image can still reach the
- * card's edge.
- */
+/** Each size sets the padding and the space between the parts. */
 export const Sizes: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {SIZES.map((size) => (
-        <Card {...args} key={size} size={size}>
-          {`Size ${size}`}
-        </Card>
+        <div key={size} className="grid gap-2">
+          <p className="text-sm text-muted">{size}</p>
+          <Card {...axes(args)} size={size}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
 };
 
-/** Rounding of the card and of anything clipped to its edge. */
+/** The corners, from square to round. */
 export const Radii: Story = {
+  args: { children: undefined },
   render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
-      }}
-    >
-      {RADIUS_STEPS.map((radius) => (
-        <Card {...args} key={radius} radius={radius}>
-          {radius}
-        </Card>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
+      {CARD_RADII.map((radius) => (
+        <div key={radius} className="grid gap-2">
+          <p className="text-sm text-muted">{radius}</p>
+          <Card {...axes(args)} radius={radius}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
 };
 
-/** The elevation ramp, on a flat outline card so the shadow is the only variable. */
+/** Each shadow. */
 export const Elevations: Story = {
-  args: { variant: "outline" },
+  args: { children: undefined },
   render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(8rem, 1fr))",
-      }}
-    >
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {ELEVATION_STEPS.map((elevation) => (
-        <Card {...args} key={elevation} elevation={elevation}>
-          {elevation}
-        </Card>
+        <div key={elevation} className="grid gap-2">
+          <p className="text-sm text-muted">{elevation}</p>
+          <Card {...axes(args)} elevation={elevation}>
+            <WorkshopParts />
+          </Card>
+        </div>
       ))}
     </div>
   ),
 };
 
 /**
- * The composable shape: media that reaches the card's edge, a header with an
- * action slot, a body, and a footer with a full-width rule.
+ * Every part together: an image that reaches the edges, a header with something at its end,
+ * a body, and a footer under a line.
  */
 export const Composed: Story = {
   args: { size: "md", children: undefined },
@@ -253,104 +201,15 @@ export const Composed: Story = {
         </CardImage>
         <CardHeader action={<Badge tone="success">New</Badge>}>
           <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
         </CardHeader>
-        <CardBody>
-          Learn to dye a cloth from start to finish: folding, tying and two
-          rounds of indigo. Materials included.
-        </CardBody>
+        <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
         <CardFooter divided>
           <Button size="sm">Reserve a place</Button>
           <Button size="sm" variant="ghost" tone="neutral">
             Details
           </Button>
         </CardFooter>
-      </Card>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A real article with a real heading, not a div of styled text. */
-    await expect(canvas.getByRole("article")).toBeVisible();
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Adire workshop" }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("img")).toHaveAccessibleName(
-      "Indigo-dyed cloth drying on a line",
-    );
-  },
-};
-
-/** The whole composed card as one link, still a single Tab stop. */
-export const ComposedAsLink: Story = {
-  args: { href: "/workshops/adire", children: undefined },
-  render: (args) => (
-    <div style={{ maxWidth: "22rem" }}>
-      <Card {...axes(args)} href="/workshops/adire">
-        <CardImage>
-          <Image src={PHOTO} alt="" aspect="video" radius="none" />
-        </CardImage>
-        <CardHeader>
-          <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
-        </CardHeader>
-      </Card>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const card = canvas.getByRole("link");
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
-    /* A display class in the link branch would win the class merge against the
-		   flex layout and silently collapse every section gap. */
-    await expect(getComputedStyle(card).display).toBe("flex");
-    await expect(getComputedStyle(card).rowGap).not.toBe("normal");
-  },
-};
-
-/** Sections keep their spacing at every size, because they bleed against a token. */
-export const ComposedSizes: Story = {
-  args: { children: undefined },
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "1rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))",
-      }}
-    >
-      {SIZES.map((size) => (
-        <Card {...axes(args)} key={size} size={size}>
-          <CardImage>
-            <Image src={PHOTO} alt="" aspect="video" radius="none" />
-          </CardImage>
-          <CardHeader>
-            <CardTitle>Size {size}</CardTitle>
-          </CardHeader>
-          <CardFooter divided>
-            <Button size="xs">Action</Button>
-          </CardFooter>
-        </Card>
-      ))}
-    </div>
-  ),
-};
-
-/** `raised` is an opaque surface with a border, for a theme whose card surface lets the page show through; `ghost` has no surface. */
-export const RaisedAndGhost: Story = {
-  render: (args) => (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        gridTemplateColumns: "1fr 1fr",
-      }}
-    >
-      <Card {...args} variant="raised">
-        raised
-      </Card>
-      <Card {...args} variant="ghost">
-        ghost
       </Card>
     </div>
   ),
@@ -365,18 +224,99 @@ export const Horizontal: Story = {
         <CardImage>
           <Image
             src={PHOTO}
-            alt="Indigo cloth drying on a line"
+            alt="Indigo-dyed cloth drying on a line"
             aspect="square"
             radius="none"
           />
         </CardImage>
-        <CardBody>
-          <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos, Saturday at 10am</CardDescription>
-        </CardBody>
+        <div className="grid content-start gap-4">
+          <WorkshopParts />
+        </div>
       </Card>
     </div>
   ),
+};
+
+/** `as` picks the element: `article` for content that stands alone, `li` inside a list. */
+export const SemanticElement: Story = {
+  args: { as: "article", children: <WorkshopParts />, className: "max-w-sm" },
+};
+
+/** The whole card as one link, so its title and words are one Tab stop. */
+export const AsLink: Story = {
+  args: {
+    href: "/workshops/adire",
+    children: <WorkshopParts />,
+    className: "max-w-sm",
+  },
+};
+
+/** The composed card as one link, still a single Tab stop. It leaves the buttons out, because a link can't hold one. */
+export const ComposedAsLink: Story = {
+  args: { href: "/workshops/adire", children: undefined },
+  render: (args) => (
+    <div style={{ maxWidth: "22rem" }}>
+      <Card {...axes(args)} href="/workshops/adire">
+        <CardImage>
+          <Image src={PHOTO} alt="" aspect="video" radius="none" />
+        </CardImage>
+        <CardHeader action={<Badge tone="success">New</Badge>}>
+          <CardTitle>Adire workshop</CardTitle>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
+        </CardHeader>
+        <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>
+      </Card>
+    </div>
+  ),
+};
+
+/** `className` styles the card, here with a gradient. Each part takes its own. */
+export const CustomClasses: Story = {
+  args: {
+    children: <WorkshopParts />,
+    className:
+      "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white",
+  },
+};
+
+/** A composed card is a real article, with a heading for its title and a name for its image. */
+export const NamesTheArticleItsHeadingAndImage: Story = {
+  ...Composed,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A real article with a real heading, not a div of styled text. */
+    await expect(canvas.getByRole("article")).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Adire workshop" }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("img")).toHaveAccessibleName(
+      "Indigo-dyed cloth drying on a line",
+    );
+  },
+};
+
+/** `as="article"` makes the card an article for a screen reader. */
+export const NamesTheElementYouPick: Story = {
+  ...SemanticElement,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("article")).toBeVisible();
+  },
+};
+
+/** With `href`, the whole card is one link to that address, with no other link inside. */
+export const NamesOneLinkForTheCard: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link");
+    await expect(link).toHaveAttribute("href", "/workshops/adire");
+    /* Everything inside is one stop, not three. */
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+  },
 };
 
 /**
@@ -385,7 +325,7 @@ export const Horizontal: Story = {
  */
 export const KeyboardFollowsALinkedCard: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { href: "/posts/typography" },
+  args: { href: "/workshops/adire" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const card = canvas.getByRole("link");
@@ -402,7 +342,7 @@ export const KeyboardFollowsALinkedCard: Story = {
  * loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise
  * under a still cursor.
  */
-export const LiftHoldsThroughAViewTransition: Story = {
+export const StatesLiftHoldsThroughAViewTransition: Story = {
   tags: ["behavior", "!autodocs"],
   args: {
     href: "/cloths/indigo",
@@ -431,22 +371,29 @@ export const LiftHoldsThroughAViewTransition: Story = {
   },
 };
 
-/** A raised card is opaque, unlike a tinted one in a translucent theme, so nothing behind it shows through. */
-export const RaisedIsOpaque: Story = {
+/** Both variants are opaque, so a colored page never shows through, and only a raised card has a shadow. */
+export const StatesBothVariantsAreOpaque: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { variant: "raised", children: "Raised" },
+  render: Variants.render,
+  args: { children: undefined },
   play: async ({ canvasElement }) => {
-    const card = canvasElement.querySelector('[data-slot="card"]')!;
-    const color = getComputedStyle(card).backgroundColor;
-    /* Forced colors paints its own background, so the check holds outside it. */
+    /* Forced colors paints its own background and drops shadows. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(color).not.toMatch(/rgba\([^)]*,\s*0(\.\d+)?\)$/);
-    await expect(color).not.toBe("transparent");
+    for (const variant of CARD_VARIANTS) {
+      const card = canvasElement.querySelector(`[data-variant="${variant}"]`)!;
+      const { backgroundColor, boxShadow } = getComputedStyle(card);
+      /* A computed color names its alpha, after a comma or a slash, only below 1. */
+      await expect(backgroundColor).toMatch(/^(rgb|oklch|color)\([^/]+\)$/);
+      /* Tailwind CSS leaves layers of see-through black where there's no shadow. */
+      const shadow = boxShadow.replaceAll(/rgba\(0, 0, 0, 0\)[^,]*,?\s*/g, "");
+      if (variant === "raised") await expect(shadow).not.toMatch(/^(none)?$/);
+      else await expect(shadow).toMatch(/^(none)?$/);
+    }
   },
 };
 
 /** In a horizontal card the image sits beside the body, from the card's top to its bottom edge. */
-export const HorizontalImageBesideTheBody: Story = {
+export const LayoutHorizontalImageBesideTheBody: Story = {
   tags: ["behavior", "!autodocs"],
   args: { children: undefined },
   render: (args) => (
@@ -487,6 +434,30 @@ export const HorizontalImageBesideTheBody: Story = {
   },
 };
 
+/** The content passed as children shows in the card. */
+export const LayoutShowsItsContent: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/A plain card/)).toBeVisible();
+  },
+};
+
+/** A composed card that's a link is still a single link and keeps the space between its sections. */
+export const LayoutLinkKeepsTheGaps: Story = {
+  ...ComposedAsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole("link");
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+    /* A display class in the link branch would win the class merge against the
+		   flex layout and silently collapse every section gap. */
+    await expect(getComputedStyle(card).display).toBe("flex");
+    await expect(getComputedStyle(card).rowGap).not.toBe("normal");
+  },
+};
+
 /** In right to left a header's action sits at the card's left, after the title. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
@@ -497,7 +468,7 @@ export const RightToLeft: Story = {
       <Card {...axes(args)}>
         <CardHeader action={<Badge tone="success">New</Badge>}>
           <CardTitle>Adire workshop</CardTitle>
-          <CardDescription>Lagos · Saturday, 10am</CardDescription>
+          <CardDescription>Lagos, Saturday at 10am</CardDescription>
         </CardHeader>
       </Card>
     </div>

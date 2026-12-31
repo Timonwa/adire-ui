@@ -13,7 +13,16 @@ import {
 } from "@/ui/composites/modal-dialog";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { FOCUS_RING_INSET, SCRIM, type Size } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_INSET,
+  SCRIM,
+  type Size,
+  FIELD_BUTTON_SIZE_FOR,
+  PANEL_HEADER,
+  PANEL_WIDTH_CLASSES,
+  TEXT_SUPPORTING_CLASSES,
+  TITLE_TEXT,
+} from "@/lib/utils/scales";
 
 /** The values of `edge`: the side the drawer comes in from. */
 export const DRAWER_EDGES = ["start", "end", "top", "bottom"] as const;
@@ -21,7 +30,7 @@ export const DRAWER_EDGES = ["start", "end", "top", "bottom"] as const;
 export type DrawerEdge = (typeof DRAWER_EDGES)[number];
 /** The values of `radius`: the corners away from the screen's edge. */
 export const DRAWER_RADII = PANEL_RADII;
-/** A value of `radius`: the drawer's inner corners, from `none` to `2xl`. */
+/** A value of `radius`: the drawer's inner corners, from `none` to `3xl`. */
 export type DrawerRadius = PanelRadius;
 
 /* How far a swipe down on a bottom drawer must travel to close it, in pixels. */
@@ -39,18 +48,48 @@ const SIZES: Record<
   DrawerSize,
   { pad: string; title: string; description: string; close: Size }
 > = {
-  xs: { pad: "p-3", title: "text-sm", description: "text-xs", close: "xs" },
-  sm: { pad: "p-3.5", title: "text-base", description: "text-xs", close: "xs" },
-  md: { pad: "p-4", title: "text-lg", description: "text-sm", close: "sm" },
-  lg: { pad: "p-5", title: "text-xl", description: "text-sm", close: "sm" },
-  xl: { pad: "p-6", title: "text-xl", description: "text-base", close: "md" },
+  xs: {
+    pad: "p-3",
+    title: "text-sm",
+    description: TEXT_SUPPORTING_CLASSES.xs,
+    close: FIELD_BUTTON_SIZE_FOR.xs,
+  },
+  sm: {
+    pad: "p-3.5",
+    title: "text-base",
+    description: TEXT_SUPPORTING_CLASSES.sm,
+    close: FIELD_BUTTON_SIZE_FOR.sm,
+  },
+  md: {
+    pad: "p-4",
+    title: "text-lg",
+    description: TEXT_SUPPORTING_CLASSES.md,
+    close: FIELD_BUTTON_SIZE_FOR.md,
+  },
+  lg: {
+    pad: "p-5",
+    title: "text-xl",
+    description: TEXT_SUPPORTING_CLASSES.lg,
+    close: FIELD_BUTTON_SIZE_FOR.lg,
+  },
+  xl: {
+    pad: "p-6",
+    title: "text-xl",
+    description: TEXT_SUPPORTING_CLASSES.xl,
+    close: FIELD_BUTTON_SIZE_FOR.xl,
+  },
   "2xl": {
     pad: "p-7",
     title: "text-2xl",
-    description: "text-base",
-    close: "md",
+    description: TEXT_SUPPORTING_CLASSES["2xl"],
+    close: FIELD_BUTTON_SIZE_FOR["2xl"],
   },
-  "3xl": { pad: "p-8", title: "text-3xl", description: "text-lg", close: "lg" },
+  "3xl": {
+    pad: "p-8",
+    title: "text-3xl",
+    description: TEXT_SUPPORTING_CLASSES["3xl"],
+    close: FIELD_BUTTON_SIZE_FOR["3xl"],
+  },
 };
 
 /* The shared ladder, plus one step no other panel has: `full` is a takeover, and only a
@@ -65,13 +104,13 @@ export type DrawerDepth = (typeof DRAWER_DEPTHS)[number];
    and drops the scrim, the border and the rounding with it, since nothing is left behind
    it to dim or to frame. */
 const DEPTHS: Record<DrawerDepth, { side: string; block: string }> = {
-  xs: { side: "max-w-xs", block: "max-h-56" },
-  sm: { side: "max-w-sm", block: "max-h-72" },
-  md: { side: "max-w-md", block: "max-h-96" },
-  lg: { side: "max-w-lg", block: "max-h-128" },
-  xl: { side: "max-w-2xl", block: "max-h-160" },
-  "2xl": { side: "max-w-4xl", block: "max-h-192" },
-  "3xl": { side: "max-w-6xl", block: "max-h-224" },
+  xs: { side: PANEL_WIDTH_CLASSES.xs, block: "max-h-56" },
+  sm: { side: PANEL_WIDTH_CLASSES.sm, block: "max-h-72" },
+  md: { side: PANEL_WIDTH_CLASSES.md, block: "max-h-96" },
+  lg: { side: PANEL_WIDTH_CLASSES.lg, block: "max-h-128" },
+  xl: { side: PANEL_WIDTH_CLASSES.xl, block: "max-h-160" },
+  "2xl": { side: PANEL_WIDTH_CLASSES["2xl"], block: "max-h-192" },
+  "3xl": { side: PANEL_WIDTH_CLASSES["3xl"], block: "max-h-224" },
   full: { side: "max-w-none", block: "max-h-none h-full" },
 };
 
@@ -88,35 +127,43 @@ const EDGES: Record<DrawerEdge, string> = {
 const INNER_CORNERS: Record<DrawerEdge, Record<DrawerRadius, string>> = {
   start: {
     none: "rounded-none",
+    xs: "rounded-e-xs",
     sm: "rounded-e-sm",
     md: "rounded-e-md",
     lg: "rounded-e-lg",
     xl: "rounded-e-xl",
     "2xl": "rounded-e-2xl",
+    "3xl": "rounded-e-3xl",
   },
   end: {
     none: "rounded-none",
+    xs: "rounded-s-xs",
     sm: "rounded-s-sm",
     md: "rounded-s-md",
     lg: "rounded-s-lg",
     xl: "rounded-s-xl",
     "2xl": "rounded-s-2xl",
+    "3xl": "rounded-s-3xl",
   },
   top: {
     none: "rounded-none",
+    xs: "rounded-b-xs",
     sm: "rounded-b-sm",
     md: "rounded-b-md",
     lg: "rounded-b-lg",
     xl: "rounded-b-xl",
     "2xl": "rounded-b-2xl",
+    "3xl": "rounded-b-3xl",
   },
   bottom: {
     none: "rounded-none",
+    xs: "rounded-t-xs",
     sm: "rounded-t-sm",
     md: "rounded-t-md",
     lg: "rounded-t-lg",
     xl: "rounded-t-xl",
     "2xl": "rounded-t-2xl",
+    "3xl": "rounded-t-3xl",
   },
 };
 
@@ -288,7 +335,7 @@ export function Drawer({
             data-slot="drawer-header"
             {...swipe}
             className={cn(
-              "flex items-start justify-between gap-4 border-b border-border",
+              `${PANEL_HEADER} border-b border-border`,
               isBottom && "touch-none",
               sizes.pad,
             )}
@@ -298,7 +345,7 @@ export function Drawer({
                 /* The title. */
                 data-slot="drawer-title"
                 id={headingId}
-                className={cn("font-semibold text-heading", sizes.title)}
+                className={cn(TITLE_TEXT, sizes.title)}
               >
                 {title}
               </Heading>

@@ -1,17 +1,33 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
+import {
+  BORDER_TONE_CLASSES,
+  TEXT_DENSE_CLASSES,
+  type Size,
+  type TableVariant,
+} from "@/lib/utils/scales";
 
-/** The values of `size`: how much room each cell has. */
-export const TABLE_SIZES = ["sm", "md", "lg"] as const;
-/** A value of `size`: the padding in every cell. */
-export type TableSize = (typeof TABLE_SIZES)[number];
+/** A value of `size`: the padding in every cell and the text size, from `xs` to `3xl`. */
+export type TableSize = Size;
+export type { TableVariant };
+
+/* The same padding as DataTable's, held in variables the cells read, so the parts stay
+   server-safe. */
+const CELL_SIZES: Record<TableSize, string> = {
+  xs: "[--cell-x:--spacing(2)] [--cell-y:--spacing(1)]",
+  sm: "[--cell-x:--spacing(2.5)] [--cell-y:--spacing(1.5)]",
+  md: "[--cell-x:--spacing(3)] [--cell-y:--spacing(2)]",
+  lg: "[--cell-x:--spacing(3.5)] [--cell-y:--spacing(2.5)]",
+  xl: "[--cell-x:--spacing(4)] [--cell-y:--spacing(3)]",
+  "2xl": "[--cell-x:--spacing(5)] [--cell-y:--spacing(3.5)]",
+  "3xl": "[--cell-x:--spacing(6)] [--cell-y:--spacing(4)]",
+};
 
 /** Table's props, plus a `<table>`'s attributes. */
 export interface TableProps extends ComponentProps<"table"> {
-  /**
-   * How much room each cell has.
-   * @default "md"
-   */
+  /** The lines the table draws: `plain` one between rows, `outline` a frame and a filled header as well, and `bordered` one around every cell. */
+  variant?: TableVariant;
+  /** Sets every cell's padding and text size together, on the same steps as DataTable. */
   size?: TableSize;
   /** Shades every other body row, for a wide table that's hard to follow across. */
   striped?: boolean;
@@ -27,6 +43,7 @@ export interface TableProps extends ComponentProps<"table"> {
  * paging and selection, use DataTable.
  */
 export function Table({
+  variant = "plain",
   size = "md",
   striped = false,
   regionLabel,
@@ -34,6 +51,7 @@ export function Table({
   className,
   ...props
 }: TableProps) {
+  const framed = variant === "outline" || variant === "bordered";
   return (
     <div
       /* The box that scrolls when the table is wider than its container. */
@@ -43,15 +61,23 @@ export function Table({
         "aria-label": regionLabel,
         tabIndex: 0,
       })}
-      className={cn("w-full overflow-x-auto", wrapperClassName)}
+      className={cn(
+        "w-full overflow-x-auto",
+        framed && `rounded-lg ${BORDER_TONE_CLASSES.neutral}`,
+        wrapperClassName,
+      )}
     >
       <table
         /* The table. */
         data-slot="table"
         data-size={size}
+        data-variant={variant}
+        data-framed={framed || undefined}
         data-striped={striped || undefined}
         className={cn(
-          "group/table w-full caption-bottom border-collapse text-start text-sm",
+          "group/table w-full caption-bottom border-collapse text-start",
+          TEXT_DENSE_CLASSES[size],
+          CELL_SIZES[size],
           className,
         )}
         {...props}
@@ -69,7 +95,10 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
     <thead
       /* The header rows. */
       data-slot="table-header"
-      className={cn("border-b border-border-strong", className)}
+      className={cn(
+        "border-b border-border-strong group-data-framed/table:bg-bg-inset",
+        className,
+      )}
       {...props}
     />
   );
@@ -117,15 +146,18 @@ export function TableRow({ className, ...props }: TableRowProps) {
     <tr
       /* One row. */
       data-slot="table-row"
-      className={cn("border-b border-border last:border-b-0", className)}
+      className={cn(
+        "border-b border-border last:border-b-0",
+        "group-data-[variant=bordered]/table:[&>*:not(:last-child)]:border-e group-data-[variant=bordered]/table:[&>*:not(:last-child)]:border-border",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-/* Cell padding by the table's size, read from its data-size so the cells stay server-safe. */
-const CELL_PADDING =
-  "px-3 py-2 group-data-[size=sm]/table:px-2 group-data-[size=sm]/table:py-1 group-data-[size=lg]/table:px-4 group-data-[size=lg]/table:py-3";
+/* border-0 clears the lines base.css gives a bare table's cells; the rows draw these. */
+const CELL = "border-0 px-(--cell-x) py-(--cell-y)";
 
 /** TableHead's props, plus a `<th>`'s attributes. */
 export type TableHeadProps = ComponentProps<"th">;
@@ -142,8 +174,8 @@ export function TableHead({
       data-slot="table-head"
       scope={scope}
       className={cn(
-        "text-start align-bottom font-medium text-muted",
-        CELL_PADDING,
+        "text-start align-bottom font-medium text-muted group-data-framed/table:text-text",
+        CELL,
         className,
       )}
       {...props}
@@ -160,7 +192,7 @@ export function TableCell({ className, ...props }: TableCellProps) {
     <td
       /* A data cell. */
       data-slot="table-cell"
-      className={cn("align-top text-text", CELL_PADDING, className)}
+      className={cn("align-top text-text", CELL, className)}
       {...props}
     />
   );
@@ -175,7 +207,12 @@ export function TableCaption({ className, ...props }: TableCaptionProps) {
     <caption
       /* The table's title. */
       data-slot="table-caption"
-      className={cn("mt-2 text-start text-sm text-muted", className)}
+      className={cn(
+        "mt-2 text-start text-sm text-muted",
+        /* Inside the frame, it reads as the table's last row. */
+        "group-data-framed/table:mt-0 group-data-framed/table:border-t group-data-framed/table:border-border-strong group-data-framed/table:px-(--cell-x) group-data-framed/table:py-(--cell-y)",
+        className,
+      )}
       {...props}
     />
   );

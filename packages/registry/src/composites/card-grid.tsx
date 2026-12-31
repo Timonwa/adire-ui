@@ -173,6 +173,7 @@ export function CardGrid<Row>({
   onPageChange: onPageChangeProp,
   onPageSizeChange: onPageSizeChangeProp,
   paginationVariant,
+  showPaginationEdges,
   pageHref,
   linkAs,
   hideRange,
@@ -384,6 +385,7 @@ export function CardGrid<Row>({
           hideRange={hideRange}
           labels={labels}
           paginationVariant={paginationVariant}
+          showPaginationEdges={showPaginationEdges}
           pageHref={pageHref}
           linkAs={linkAs}
           /* The bar keeps its own gaps; the grid's would compete with them. */

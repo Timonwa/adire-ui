@@ -39,10 +39,10 @@
           "name": "side",
           "type": "AnchorSide",
           "values": [
-            "top",
-            "bottom",
             "start",
-            "end"
+            "end",
+            "top",
+            "bottom"
           ],
           "required": true,
           "description": "The edge of the anchor the panel opens from."
@@ -51,9 +51,9 @@
           "name": "align",
           "type": "AnchorAlign",
           "values": [
+            "center",
             "start",
-            "end",
-            "center"
+            "end"
           ],
           "required": true,
           "description": "Where the panel sits along that edge."
@@ -77,10 +77,13 @@
           "name": "radius",
           "type": "MenuRadius",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg",
             "xl",
+            "2xl",
+            "3xl",
             "none"
           ],
           "required": true,

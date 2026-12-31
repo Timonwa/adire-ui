@@ -11,7 +11,7 @@ import {
   SPINNER_VARIANTS,
   Spinner,
 } from "@/ui/base/spinner";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Feedback/Spinner",
@@ -69,130 +69,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The bare spinner. On its own it is decoration: pass a label, or put it in a region
- * that announces the wait.
- */
-export const Default: Story = {};
-
-/** The label on screen, under the spinner. With no words of your own, it reads “Loading…”. */
-export const WithVisibleLabel: Story = {
-  args: { showLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
-    const label = status.querySelector('[data-slot="spinner-label"]');
-    await expect(label).toBeVisible();
-    await expect(label).toHaveTextContent("Loading…");
-    /* One announced copy: the visible one is hidden from screen readers. */
-    await expect(label).toHaveAttribute("aria-hidden", "true");
-    const drawing = status.querySelector('[data-slot="spinner"]');
-    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      drawing!.getBoundingClientRect().bottom,
-    );
-  },
-};
-
-/** Your own words, under the spinner or after it on one line. */
-export const LabelPlacements: Story = {
-  args: { label: "Loading swatches…", showLabel: true },
-  render: (args) => (
-    <div style={{ display: "flex", gap: "3rem", alignItems: "center" }}>
-      {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (
-        <Spinner
-          {...args}
-          key={labelPlacement}
-          labelPlacement={labelPlacement}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/** A label for screen readers only, announced as a status region. */
-export const Labeled: Story = {
-  args: { label: "Loading results" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A live region announces its CONTENT, not a name — the sr-only text is
-		   what assistive tech reads when the spinner appears. */
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Loading results",
-    );
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner-label"]'),
-    ).toBeNull();
-  },
-};
-
-/** Every tone, plus `auto` taking its color from a colored parent. */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      {TONES.map((tone) => (
-        <Spinner {...args} key={tone} tone={tone} />
-      ))}
-      <span style={{ color: "var(--color-accent-strong)" }}>
-        <Spinner {...args} tone="auto" />
-      </span>
-    </div>
-  ),
-};
-
-/** Diameter and stroke together, so the circle stays even at every step, and a visible label grows with it. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      {SIZES.map((size) => (
-        <Spinner {...args} key={size} size={size} />
-      ))}
-      {SIZES.map((size) => (
-        <Spinner {...args} key={size} size={size} showLabel label={size} />
-      ))}
-    </div>
-  ),
-};
-
-/** Every shape: a ring, dots and bars. */
-export const Variants: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1.5rem" }}>
-      {SPINNER_VARIANTS.map((variant) => (
-        <Spinner {...args} key={variant} variant={variant} size="xl" />
-      ))}
-    </div>
-  ),
-};
-
-/** The ring at every thickness. */
-export const Thicknesses: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1.5rem" }}>
-      {SPINNER_THICKNESSES.map((thickness) => (
-        <Spinner {...args} key={thickness} thickness={thickness} size="xl" />
-      ))}
-    </div>
-  ),
-};
-
-/** Sized to the text around it, inside a line. */
-export const FollowsTheText: Story = {
-  render: (args) => (
-    <p style={{ fontSize: "1.5rem" }}>
-      Dyeing the cloth <Spinner {...args} size="text" />
-    </p>
-  ),
-};
-
-/** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */
-export const Decorative: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
-  },
-};
-
 /* Records every change under `root` from now on. A region whose text changed after it
    was inserted got its words late, as screen readers need; one inserted already full
    shows no change inside it. */
@@ -217,33 +93,224 @@ function ShowsOnPress() {
   const [isLoading, setIsLoading] = useState(false);
   return (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-      <Button onClick={() => setIsLoading(true)}>Load swatches</Button>
-      {isLoading && <Spinner label="Loading swatches" />}
+      <Button onClick={() => setIsLoading(true)}>Load patterns</Button>
+      {isLoading && <Spinner label="Loading patterns" />}
     </div>
   );
 }
 
 /**
+ * A spinner on its own is only a picture. Give it a label, or put it where something
+ * else says what's loading.
+ */
+export const Default: Story = {};
+
+/** Each shape: a ring, dots and bars. */
+export const Variants: Story = {
+  args: { size: "xl" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SPINNER_VARIANTS.map((variant) => (
+        <div
+          key={variant}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{variant}</p>
+          <Spinner {...args} variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each tone. `auto` takes the color of the text around it. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SPINNER_TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{tone}</p>
+          <Spinner {...args} tone={tone} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the spinner's width and its line together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SIZES.map((size) => (
+        <div
+          key={size}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <Spinner {...args} size={size} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each thickness of the ring. */
+export const Thicknesses: Story = {
+  args: { size: "xl" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SPINNER_THICKNESSES.map((thickness) => (
+        <div
+          key={thickness}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{thickness}</p>
+          <Spinner {...args} thickness={thickness} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Each speed. */
+export const Speeds: Story = {
+  args: { size: "xl" },
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {SPINNER_SPEEDS.map((speed) => (
+        <div
+          key={speed}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{speed}</p>
+          <Spinner {...args} speed={speed} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The label on screen, under the spinner. With no words of your own, it reads “Loading…”. */
+export const WithVisibleLabel: Story = {
+  args: { showLabel: true },
+};
+
+/** Your own words, under the spinner or after it on one line. */
+export const LabelPlacements: Story = {
+  args: { label: "Loading patterns…", showLabel: true },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "3rem", alignItems: "center" }}>
+      {SPINNER_LABEL_PLACEMENTS.map((labelPlacement) => (
+        <div
+          key={labelPlacement}
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{labelPlacement}</p>
+          <Spinner {...args} labelPlacement={labelPlacement} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** A label for screen readers only. */
+export const WithHiddenLabel: Story = {
+  args: { label: "Loading results" },
+};
+
+/** Sized to the text around it, inside a line. */
+export const FollowsTheText: Story = {
+  render: (args) => (
+    <p style={{ fontSize: "1.5rem" }}>
+      Dyeing the cloth <Spinner {...args} size="text" />
+    </p>
+  ),
+};
+
+/** `className` styles the spinner, here with a ring that fades from one color to the next. */
+export const CustomClasses: Story = {
+  args: {
+    size: "xl",
+    className:
+      "rounded-full bg-conic from-transparent via-violet-500 to-fuchsia-600 mask-[radial-gradient(closest-side,transparent_70%,black_72%)] text-transparent",
+  },
+};
+
+/** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */
+export const NamesNothingWithoutALabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+  },
+};
+
+/** The status region holds the label's words for a screen reader, with no label drawn on screen. */
+export const NamesReadAHiddenLabel: Story = {
+  ...WithHiddenLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A live region announces its CONTENT, not a name — the sr-only text is
+		   what assistive tech reads when the spinner appears. */
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Loading results",
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner-label"]'),
+    ).toBeNull();
+  },
+};
+
+/**
  * A labeled spinner's status region mounts empty and its label arrives one commit
  * later: a region that arrives already full is often read by no screen reader.
  */
-export const LabelArrivesAfterTheRegion: Story = {
+export const AnnouncementsLabelArrivesAfterTheRegion: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <ShowsOnPress />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const changedInside = watchChanges(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Load swatches" }),
+      canvas.getByRole("button", { name: "Load patterns" }),
     );
     const status = await canvas.findByRole("status");
-    await waitFor(() => expect(status).toHaveTextContent("Loading swatches"));
+    await waitFor(() => expect(status).toHaveTextContent("Loading patterns"));
     await expect(changedInside(status)).toBe(true);
   },
 };
 
 /** With children, the spinner stands in until `loading` turns false, then the children show. */
-export const StandsInForContent: Story = {
+export const StatesStandsInForContent: Story = {
   tags: ["behavior", "!autodocs"],
   render: function Render() {
     const [loading, setLoading] = useState(true);
@@ -271,6 +338,25 @@ export const StandsInForContent: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="spinner"]'),
     ).toBeNull();
+  },
+};
+
+/** The visible label reads “Loading…” under the spinner. It's hidden from a screen reader, so the words aren't read twice. */
+export const LayoutLabelSitsUnderTheSpinner: Story = {
+  ...WithVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("status");
+    const label = status.querySelector('[data-slot="spinner-label"]');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveTextContent("Loading…");
+    /* One announced copy: the visible one is hidden from screen readers. */
+    await expect(label).toHaveAttribute("aria-hidden", "true");
+    const drawing = status.querySelector('[data-slot="spinner"]');
+    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      drawing!.getBoundingClientRect().bottom,
+    );
   },
 };
 

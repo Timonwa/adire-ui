@@ -7,7 +7,7 @@ import {
   Radio,
   RadioGroup,
 } from "@/ui/base/radio";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { BRAND_TONES, SIZES } from "@/lib/utils/scales";
 
 const meta = {
   title: "Base/Forms/Radio",
@@ -22,7 +22,7 @@ const meta = {
     },
     tone: {
       control: "select",
-      options: [...TONES],
+      options: [...BRAND_TONES],
       description:
         "The color of the selected dot, set through `accent-color`, for every radio",
     },
@@ -68,21 +68,75 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function ControlledDemo() {
+  const [plan, setPlan] = useState("morning");
+  return (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <RadioGroup label="Workshop session" value={plan} onValueChange={setPlan}>
+        <Radio value="morning" label="Morning" />
+        <Radio value="afternoon" label="Afternoon" />
+      </RadioGroup>
+      <output>Selected: {plan}</output>
+    </div>
+  );
+}
+
 /** A named group, so a screen reader announces the question before the options. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Fieldset semantics — the group is named, the options are radios in it. */
-    await expect(
-      canvas.getByRole("group", { name: "Workshop session" }),
-    ).toBeVisible();
-    const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(afternoon).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Morning" }),
-    ).not.toBeChecked();
-  },
+export const Default: Story = {};
+
+/** Each tone a chosen option can take. */
+export const Tones: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {BRAND_TONES.map((tone) => (
+        <RadioGroup {...args} key={tone} tone={tone} label={tone}>
+          <Radio value="a" label="Selected" defaultChecked />
+          <Radio value="b" label="Unselected" />
+        </RadioGroup>
+      ))}
+    </div>
+  ),
+};
+
+/** Each size sets the dots and the text together. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {SIZES.map((size) => (
+        <RadioGroup {...args} key={size} size={size} label={size}>
+          <Radio value="a" label="Option" defaultChecked />
+        </RadioGroup>
+      ))}
+    </div>
+  ),
+};
+
+/** `defaultValue` on the group chooses the first answer. */
+export const Preselected: Story = {
+  args: { defaultValue: "afternoon" },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="morning" label="Morning" />
+      <Radio value="afternoon" label="Afternoon" />
+    </RadioGroup>
+  ),
+};
+
+/** For two or three short options that read as one line, such as sizes or a billing cycle. */
+export const Horizontal: Story = {
+  args: { orientation: "horizontal", label: "Size" },
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="s" label="S" />
+      <Radio value="m" label="M" defaultChecked />
+      <Radio value="l" label="L" />
+    </RadioGroup>
+  ),
+};
+
+/** Labels before their radios, as in a settings list. */
+export const LabelAtStart: Story = {
+  args: { labelPlacement: "start" },
 };
 
 /** A second line under an option's label. */
@@ -101,104 +155,14 @@ export const WithOptionDescriptions: Story = {
       />
     </RadioGroup>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
-    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
-  },
 };
 
-function ControlledDemo() {
-  const [plan, setPlan] = useState("morning");
-  return (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      <RadioGroup label="Workshop session" value={plan} onValueChange={setPlan}>
-        <Radio value="morning" label="Morning" />
-        <Radio value="afternoon" label="Afternoon" />
-      </RadioGroup>
-      <output>Selected: {plan}</output>
-    </div>
-  );
-}
-
-/** `value` and `onValueChange` on the group, so one piece of state holds the whole set. */
-export const Controlled: Story = {
-  render: () => <ControlledDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
-  },
-};
-
-/** For two or three short options that read as one line, such as sizes or a billing cycle. */
-export const Horizontal: Story = {
-  args: { orientation: "horizontal", label: "Size" },
-  render: (args) => (
-    <RadioGroup {...args}>
-      <Radio value="s" label="S" />
-      <Radio value="m" label="M" defaultChecked />
-      <Radio value="l" label="L" />
-    </RadioGroup>
-  ),
-};
-
-/**
- * HTML has no required fieldset, so the group marks every radio in it: one required
- * radio is what makes the whole group required. The asterisk sits on the legend.
- */
+/** The group is marked required, with the asterisk on its question. */
 export const Required: Story = {
   args: { required: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeRequired();
-    }
-  },
 };
 
-/** Every tone (each group pre-selected to show the dot color). */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {TONES.map((tone) => (
-        <RadioGroup {...args} key={tone} tone={tone} label={tone}>
-          <Radio value="a" label="Selected" defaultChecked />
-          <Radio value="b" label="Unselected" />
-        </RadioGroup>
-      ))}
-    </div>
-  ),
-};
-
-/** Control and label together, matched to the other form controls at the same step. */
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      {SIZES.map((size) => (
-        <RadioGroup {...args} key={size} size={size} label={`Size ${size}`}>
-          <Radio value="a" label="Option" defaultChecked />
-        </RadioGroup>
-      ))}
-    </div>
-  ),
-};
-
-/** Disabling the group disables every option, as a native fieldset does. */
-export const DisabledGroup: Story = {
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
-  },
-};
-
-/**
- * The group carries the rule and the error, read when a screen reader enters it; the
- * error marks the group invalid.
- */
+/** A description and an error for the whole group, read as a screen reader enters it. */
 export const WithDescriptionAndError: Story = {
   args: {
     description: "Each session dyes one length of cloth.",
@@ -210,38 +174,70 @@ export const WithDescriptionAndError: Story = {
       <Radio value="afternoon" label="Afternoon" />
     </RadioGroup>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("group", { name: "Workshop session" });
-    await expect(group).toHaveAccessibleDescription(
-      "Each session dyes one length of cloth. Choose a session to book your place.",
-    );
-    await expect(group).toHaveAttribute("aria-invalid", "true");
-    /* A field error is described, not live: a live region can be read twice, and the
-       app announces errors on submit by moving focus. */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-  },
-};
-
-/** The group picks its first selection with `defaultValue`, so no radio needs `defaultChecked`. */
-export const DefaultValue: Story = {
-  args: { defaultValue: "afternoon" },
-  render: (args) => (
-    <RadioGroup {...args}>
-      <Radio value="morning" label="Morning" />
-      <Radio value="afternoon" label="Afternoon" />
-    </RadioGroup>
-  ),
-};
-
-/** Labels before their radios, as in a settings list. */
-export const LabelAtStart: Story = {
-  args: { labelPlacement: "start" },
 };
 
 /** A booking the reader can see but not change. */
 export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "morning" },
+};
+
+/** Turning the group off turns off every option. */
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+/** `className` on a Radio, here for a violet circle and a gradient behind the one that's chosen. */
+export const CustomClasses: Story = {
+  render: (args) => {
+    const violetRadio =
+      "rounded-lg px-3 py-2 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500";
+    return (
+      <RadioGroup {...args} defaultValue="morning">
+        <Radio value="morning" label="Morning" className={violetRadio} />
+        <Radio value="afternoon" label="Afternoon" className={violetRadio} />
+      </RadioGroup>
+    );
+  },
+};
+
+/** A screen reader hears the second line as the option's description. */
+export const NamesReadAnOptionsDescription: Story = {
+  ...WithOptionDescriptions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
+    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
+  },
+};
+
+/** The app keeps the answer, with `value` and `onValueChange` on the group. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ControlledDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Afternoon"));
+    await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
+  },
+};
+
+/** Clicking an option's label picks it and leaves the others unpicked. The options sit in a group named by its question. */
+export const ActionsLabelPicksAnOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Fieldset semantics — the group is named, the options are radios in it. */
+    await expect(
+      canvas.getByRole("group", { name: "Workshop session" }),
+    ).toBeVisible();
+    const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
+    await userEvent.click(canvas.getByText("Afternoon"));
+    await expect(afternoon).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Morning" }),
+    ).not.toBeChecked();
+  },
 };
 
 /**
@@ -268,10 +264,89 @@ export const KeyboardMovesWithinTheGroup: Story = {
 };
 
 /**
+ * A read-only group keeps its selection when another radio is clicked, stays focusable,
+ * and takes the radiogroup role with `aria-readonly`.
+ */
+export const StatesReadOnlyKeepsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { readOnly: true, defaultValue: "morning" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("radiogroup", { name: "Workshop session" });
+    await expect(group).toHaveAttribute("aria-readonly", "true");
+    const [morning, afternoon] = canvas.getAllByRole("radio");
+    await userEvent.click(afternoon!);
+    await expect(morning).toBeChecked();
+    await expect(afternoon).not.toBeChecked();
+  },
+};
+
+/**
+ * A disabled group dims each radio's label, not only the inputs the fieldset disables, so
+ * the options look as unavailable as they are.
+ */
+export const StatesDisabledDimsTheLabels: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText("Morning");
+    const row = label.closest('[data-slot="radio"]');
+    await expect(Number(getComputedStyle(row ?? label).opacity)).toBeLessThan(
+      1,
+    );
+  },
+};
+
+/** An error marks the group invalid, is read after the group's description and outlines every circle. It isn't a live region, so it's never read twice. */
+export const StatesErrorMarksTheGroup: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Workshop session" });
+    await expect(group).toHaveAccessibleDescription(
+      "Each session dyes one length of cloth. Choose a session to book your place.",
+    );
+    await expect(group).toHaveAttribute("aria-invalid", "true");
+    /* A field error is described, not live: a live region can be read twice, and the
+       app announces errors on submit by moving focus. */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    /* Every circle takes the error outline, not only the message. */
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(getComputedStyle(radio).outlineStyle).toBe("solid");
+    }
+  },
+};
+
+/** Turning the group off disables every radio in it. */
+export const StatesDisabledTurnsOffEveryOption: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeDisabled();
+    }
+  },
+};
+
+/** Marking the group required makes every radio in it required. */
+export const FormsMarkEveryOptionRequired: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeRequired();
+    }
+  },
+};
+
+/**
  * A radio with no visible label is smaller than 24px at the compact sizes, so a label
  * around it grows the hit area: a press just outside the dot still selects it.
  */
-export const HitAreaIsAtLeast24Pixels: Story = {
+export const LayoutHitAreaIsAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
   /* Padded, so every point around the dot is on screen for elementFromPoint. */
   render: (args) => (
@@ -298,40 +373,6 @@ export const HitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX - 11.5, centerY)!);
     await expect(dot).toBeChecked();
-  },
-};
-
-/**
- * A read-only group keeps its selection when another radio is clicked, stays focusable,
- * and takes the radiogroup role with `aria-readonly`.
- */
-export const ReadOnlyKeepsTheSelection: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { readOnly: true, defaultValue: "morning" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("radiogroup", { name: "Workshop session" });
-    await expect(group).toHaveAttribute("aria-readonly", "true");
-    const [morning, afternoon] = canvas.getAllByRole("radio");
-    await userEvent.click(afternoon!);
-    await expect(morning).toBeChecked();
-    await expect(afternoon).not.toBeChecked();
-  },
-};
-
-/**
- * A disabled group dims each radio's label, not only the inputs the fieldset disables, so
- * the options look as unavailable as they are.
- */
-export const DisabledGroupDims: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText("Morning");
-    const row = label.closest('[data-slot="radio"]');
-    await expect(Number(getComputedStyle(row ?? label).opacity)).toBeLessThan(
-      1,
-    );
   },
 };
 

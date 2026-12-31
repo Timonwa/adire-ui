@@ -178,7 +178,7 @@
   /* One step further from the page than --bg-subtle, so a filled table
 	   header still reads apart from a striped row. Lighter in dark mode. */
   --bg-inset: var(--color-base-200);
-  --surface: rgba(248, 250, 252, 0.18);
+  --surface: var(--color-base-50);
   --surface-raised: var(--color-base-50);
   --field: color-mix(in srgb, var(--color-base-600) 7%, transparent);
   --overlay: rgba(2, 6, 24, 0.5);
@@ -244,6 +244,7 @@
   --warning-strong: var(--color-warning-500);
   --warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
   --on-warning: var(--color-warning-950);
+  --rating: #ffc107;
 
   --danger: var(--color-danger-600);
   --danger-strong: var(--color-danger-700);
@@ -318,7 +319,7 @@
   --bg: #010312;
   --bg-subtle: var(--color-base-950);
   --bg-inset: var(--color-base-900);
-  --surface: rgba(15, 23, 43, 0.35);
+  --surface: #090f22;
   --surface-raised: #090f22;
   --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
@@ -429,7 +430,7 @@
     --bg: #010312;
     --bg-subtle: var(--color-base-950);
     --bg-inset: var(--color-base-900);
-    --surface: rgba(15, 23, 43, 0.35);
+    --surface: #090f22;
     --surface-raised: #090f22;
     --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
     --overlay: rgba(0, 0, 0, 0.6);
@@ -704,6 +705,7 @@
   --color-warning-strong: var(--warning-strong);
   --color-warning-soft: var(--warning-soft);
   --color-on-warning: var(--on-warning);
+  --color-rating: var(--rating);
   --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);

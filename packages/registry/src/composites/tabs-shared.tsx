@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
+import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { FOCUS_RING_INSET, type Size, type Tone } from "@/lib/utils/scales";
+import {
+  FOCUS_RING_INSET,
+  type Size,
+  ICON_SIZE_CLASSES,
+  FORCED_COLORS_EDGE,
+  FORCED_COLORS_SELECTED,
+} from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected tab's underline, such as `primary` or `danger`. */
-export type TabsTone = Tone;
 /** A value of `size`: each tab's padding, text and icon size together, from `xs` to `3xl`. */
 export type TabsSize = Size;
 /** The values of `orientation`: the tabs in a row or in a column. */
@@ -15,42 +20,34 @@ export const TABS_VARIANTS = ["line", "pills"] as const;
 /** A value of `variant`: `line` underlines the selected tab on a rule; `pills` raises it in a tinted tray. */
 export type TabsVariant = (typeof TABS_VARIANTS)[number];
 
-/* A row that overflows fades at its edges where tabs run past, in place of a bare
-   hidden scrollbar, so it's clear there's more. */
-const OVERFLOW_FADE =
-  "[mask-image:linear-gradient(to_right,transparent,black_0.75rem,black_calc(100%-0.75rem),transparent)]";
-
-/* The selected tab's text stays the heading color in every tone; the tone colors the
-   underline, so a row of tabs never competes with the page's accent. */
-const INDICATORS: Record<TabsTone, string> = {
-  primary: "border-accent",
-  secondary: "border-secondary",
-  neutral: "border-border-strong",
-  success: "border-success",
-  /* The yellow underline can't reach 3:1 on the page, so it takes the text color. */
-  warning: "border-warning-text",
-  danger: "border-danger",
-  info: "border-info",
-};
-
 /** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
 export const TAB_SIZE_CLASSES: Record<
   TabsSize,
   { tab: string; icon: string; panel: string }
 > = {
-  xs: { tab: "px-2 py-1.5 text-xs", icon: "[&_svg]:size-3", panel: "pt-2" },
-  sm: { tab: "px-4 py-2 text-xs", icon: "[&_svg]:size-3.5", panel: "pt-2.5" },
-  md: { tab: "px-3 py-2.5 text-sm", icon: "[&_svg]:size-4", panel: "pt-3" },
-  lg: { tab: "px-3.5 py-3 text-sm", icon: "[&_svg]:size-4", panel: "pt-3.5" },
-  xl: { tab: "px-4 py-3 text-base", icon: "[&_svg]:size-5", panel: "pt-4" },
-  "2xl": { tab: "px-5 py-3.5 text-lg", icon: "[&_svg]:size-6", panel: "pt-5" },
-  "3xl": { tab: "px-6 py-4 text-xl", icon: "[&_svg]:size-7", panel: "pt-6" },
+  xs: { tab: "px-2 py-1.5 text-xs", icon: ICON_SIZE_CLASSES.xs, panel: "pt-2" },
+  sm: { tab: "px-4 py-2 text-xs", icon: ICON_SIZE_CLASSES.sm, panel: "pt-2.5" },
+  md: { tab: "px-3 py-2.5 text-sm", icon: ICON_SIZE_CLASSES.md, panel: "pt-3" },
+  lg: {
+    tab: "px-3.5 py-3 text-sm",
+    icon: ICON_SIZE_CLASSES.lg,
+    panel: "pt-3.5",
+  },
+  xl: { tab: "px-4 py-3 text-base", icon: ICON_SIZE_CLASSES.xl, panel: "pt-4" },
+  "2xl": {
+    tab: "px-5 py-3.5 text-lg",
+    icon: ICON_SIZE_CLASSES["2xl"],
+    panel: "pt-5",
+  },
+  "3xl": {
+    tab: "px-6 py-4 text-xl",
+    icon: ICON_SIZE_CLASSES["3xl"],
+    panel: "pt-6",
+  },
 };
 
-/** The look Tabs and TabsNav share: tone, size, orientation and full width. */
+/** The look Tabs and TabsNav share: size, orientation and full width. */
 export interface TabsAxes {
-  /** The color of the underline on the selected tab. Its text keeps the heading color in every tone. */
-  tone?: TabsTone;
   /** Sets each tab's padding, text size and icon size together. */
   size?: TabsSize;
   /** Lays the tabs out in a row, or in a column for a sidebar. */
@@ -77,7 +74,7 @@ export function getTabListClasses({
       vertical ? "w-fit flex-col" : "max-w-full overflow-x-auto scrollbar-none",
       fullWidth && !vertical && "w-full",
       /* forced-colors drops the tray's fill, so a border keeps it a tray. */
-      "forced-colors:border forced-colors:border-[CanvasText]",
+      FORCED_COLORS_EDGE,
     );
   }
   return cn(
@@ -88,7 +85,7 @@ export function getTabListClasses({
         cn("flex-col border-e border-border", !fullWidth && "w-fit")
       : cn(
           "max-w-full overflow-x-auto border-b border-border scrollbar-none",
-          !fullWidth && OVERFLOW_FADE,
+          !fullWidth && "overflow-fade",
         ),
     fullWidth && !vertical && "w-full",
   );
@@ -101,7 +98,6 @@ export function getTabListClasses({
  */
 export function getTabClasses({
   selected,
-  tone = "primary",
   size = "md",
   orientation = "horizontal",
   fullWidth = false,
@@ -118,10 +114,9 @@ export function getTabClasses({
       FOCUS_RING_INSET,
       selected
         ? "bg-surface-raised text-heading shadow-1"
-        : "text-nav-item hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+        : GHOST_ITEM_CLASSES.self,
       /* forced-colors drops the raised fill, so the selection takes the system's colors. */
-      selected &&
-        "forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+      selected && `${FORCED_COLORS_SELECTED} forced-color-adjust-none`,
       fullWidth && !vertical && "flex-1",
       !vertical && "shrink-0",
       sizes.tab,
@@ -138,13 +133,14 @@ export function getTabClasses({
       ? "-me-px rounded-s-md border-e-2 text-start"
       : "-mb-px rounded-t-md border-b-2",
     selected
-      ? cn("font-medium text-heading", INDICATORS[tone])
+      ? "border-accent font-medium text-heading"
       : cn(
-          "border-transparent font-medium text-nav-item",
-          /* :hover still matches a disabled tab, which would then look clickable. */
-          "hover:not-disabled:not-aria-disabled:bg-neutral-soft hover:not-disabled:not-aria-disabled:text-nav-item-hover",
+          "border-transparent font-medium",
+          /* The hover fill is a pill inset from the tab's edges, so it never touches the rule. */
+          "before:inset-1",
+          GHOST_ITEM_CLASSES.inset,
         ),
-    /* forced-colors drops the tone, so the selection needs a non-color cue. */
+    /* forced-colors drops the underline's color, so the selection needs a non-color cue. */
     selected && "forced-colors:underline",
     fullWidth && !vertical && "flex-1",
     !vertical && "shrink-0",

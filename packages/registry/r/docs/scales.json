@@ -37,6 +37,16 @@
       "danger",
       "info"
     ],
+    "BRAND_TONES": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
+    "BrandTone": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
     "SwatchKey": [
       "light-gray",
       "gray",
@@ -85,6 +95,26 @@
       "none",
       "full"
     ],
+    "BOX_RADII": [
+      "none",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "BoxRadius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none"
+    ],
     "Gap": [
       "xs",
       "sm",
@@ -95,6 +125,24 @@
       "3xl",
       "none"
     ],
+    "TABLE_VARIANTS": [
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "TableVariant": [
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "FIELD_VARIANTS": [
+      "outline",
+      "soft"
+    ],
+    "FieldVariant": [
+      "outline",
+      "soft"
+    ],
     "INTERACTIVE_VARIANTS": [
       "solid",
       "surface",
@@ -104,10 +152,10 @@
       "link"
     ],
     "InteractiveVariant": [
+      "outline",
+      "soft",
       "solid",
       "surface",
-      "soft",
-      "outline",
       "ghost",
       "link"
     ],
@@ -119,9 +167,9 @@
       "4"
     ],
     "Elevation": [
-      "none",
       "1",
       "2",
+      "none",
       "3",
       "4"
     ],
@@ -158,9 +206,9 @@
       "outline"
     ],
     "PassiveVariant": [
-      "solid",
+      "outline",
       "soft",
-      "outline"
+      "solid"
     ],
     "LINK_VARIANTS": [
       "plain",

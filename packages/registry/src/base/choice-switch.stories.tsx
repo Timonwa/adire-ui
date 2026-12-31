@@ -2,7 +2,7 @@ import { type ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
-import { SIZES, TONES } from "@/lib/utils/scales";
+import { SIZES } from "@/lib/utils/scales";
 
 const BILLING: [
   { value: string; label: string },
@@ -25,12 +25,6 @@ const meta = {
       control: "text",
       description:
         'Names the group for screen readers, such as "Price". It isn\'t shown.',
-    },
-    tone: {
-      control: "select",
-      options: [...TONES],
-      description:
-        "The color the track fills with when the second option is chosen.",
     },
     size: {
       control: "select",
@@ -82,87 +76,65 @@ function BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {
   );
 }
 
+/* Which half of its track a toggle's thumb sits in, from element positions. */
+function thumbSide(group: HTMLElement) {
+  const track = group.querySelector('[data-slot="choice-switch-track"]')!;
+  const thumb = group.querySelector('[data-slot="choice-switch-thumb"]')!;
+  const middle = (rect: DOMRect) => rect.left + rect.width / 2;
+  return middle(thumb.getBoundingClientRect()) >
+    middle(track.getBoundingClientRect())
+    ? "right"
+    : "left";
+}
+
+/* Relative luminance of a computed color, read back through a canvas so any color
+   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
+function luminance(color: string) {
+  const context = document.createElement("canvas").getContext("2d")!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+    const channel = value / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
+function contrast(one: string, two: string) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+}
+
 /** Click either label or the track: all three choose an option. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-  },
-};
+export const Default: Story = {};
 
-/** The app keeps the value, such as to switch what the page shows. */
-export const KeptByTheApp: Story = {
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByText("Selected: list")).toBeVisible();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByText("Selected: grid")).toBeVisible();
-  },
-};
-
-/**
- * The tone paints the selected half only; the unselected half stays neutral so the
- * choice reads at a glance.
- */
-export const Tones: Story = {
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      {TONES.map((tone) => (
-        <ChoiceSwitch
-          {...args}
-          key={tone}
-          tone={tone}
-          value="list"
-          label={`${tone} billing period`}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/**
- * Both halves scale as one control, which keeps the switch from splitting into two
- * buttons.
- */
+/** Each size sets the track and the words together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
       {SIZES.map((size) => (
-        <ChoiceSwitch
-          {...args}
+        <div
           key={size}
-          size={size}
-          value="list"
-          label={`${size} billing period`}
-        />
+          style={{ display: "grid", gap: "0.375rem", justifyItems: "center" }}
+        >
+          <p className="text-sm text-muted">{size}</p>
+          <ChoiceSwitch {...args} size={size} label={`View, ${size}`} />
+        </div>
       ))}
     </div>
   ),
 };
 
-/**
- * Neither half can be chosen, and both stay announced so the current one is still
- * readable.
- */
-export const Disabled: Story = {
-  args: { disabled: true, value: "list" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
-  },
+/** `defaultValue` chooses the option it starts on, and the switch keeps the choice from there. */
+export const Preselected: Story = {
+  args: { defaultValue: "list" },
 };
 
-/** No state of your own: the switch keeps its choice, starting from `defaultValue`. */
-export const Uncontrolled: Story = {
-  args: { defaultValue: "list" },
+/** A choice the reader can see but not change. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, defaultValue: "list" },
 };
 
 /** One option unavailable while the other stays open, such as a view a plan doesn't include. */
@@ -175,13 +147,24 @@ export const OneOptionDisabled: Story = {
   },
 };
 
-/** A choice the reader can see but not change. */
-export const ReadOnly: Story = {
-  args: { readOnly: true, defaultValue: "list" },
+/**
+ * Neither half can be chosen, and both stay announced so the current one is still
+ * readable.
+ */
+export const Disabled: Story = {
+  args: { disabled: true, value: "list" },
+};
+
+/** `className` on the component reaches the track inside it, here for a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "**:data-[slot=choice-switch-track]:bg-linear-to-r **:data-[slot=choice-switch-track]:from-violet-600 **:data-[slot=choice-switch-track]:to-fuchsia-600",
+  },
 };
 
 /** It is a choice, not a switch: a named radiogroup with two radios. */
-export const AnnouncedAsARadioGroup: Story = {
+export const NamesTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {
@@ -198,8 +181,66 @@ export const AnnouncedAsARadioGroup: Story = {
   },
 };
 
+/** Option values with spaces still tie each label to its radio, since ids come from `useId`. */
+export const NamesOptionsWhoseValuesHaveSpaces: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: {
+    options: [
+      { value: "retail price", label: "Retail" },
+      { value: "wholesale price", label: "Wholesale" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Wholesale"));
+    await expect(
+      canvas.getByRole("radio", { name: "Wholesale" }),
+    ).toBeChecked();
+  },
+};
+
+/** The app keeps the value, such as to switch what the page shows. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <BillingDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByText("Selected: list")).toBeVisible();
+    await userEvent.click(canvas.getByText("Grid"));
+    await expect(canvas.getByText("Selected: grid")).toBeVisible();
+  },
+};
+
+/**
+ * Uncontrolled, choosing an option moves the selection and reports it, with no `value`
+ * held by the app.
+ */
+export const ActionsChooseWithoutTheApp: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
+    await expect(args.onValueChange).toHaveBeenCalledWith("list");
+  },
+};
+
+/** Pressing either label chooses its option. */
+export const ActionsChooseFromEitherLabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Grid"));
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+  },
+};
+
 /** Arrow keys move between options, like any radio group. */
-export const KeyboardMovesSelection: Story = {
+export const KeyboardMovesTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => <BillingDemo />,
   play: async ({ canvasElement }) => {
@@ -211,22 +252,27 @@ export const KeyboardMovesSelection: Story = {
   },
 };
 
-/* Which half of its track a toggle's thumb sits in, from element positions. */
-function thumbSide(group: HTMLElement) {
-  const track = group.querySelector('[data-slot="choice-switch-track"]')!;
-  const thumb = group.querySelector('[data-slot="choice-switch-thumb"]')!;
-  const middle = (rect: DOMRect) => rect.left + rect.width / 2;
-  return middle(thumb.getBoundingClientRect()) >
-    middle(track.getBoundingClientRect())
-    ? "right"
-    : "left";
-}
+/** A read-only switch keeps its choice when the other label or the track is clicked. */
+export const StatesReadOnlyKeepsTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { readOnly: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radiogroup")).toHaveAttribute(
+      "aria-readonly",
+      "true",
+    );
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
 
 /**
  * The choice reads from the thumb's side, not only from color. Forced colors drops
  * both fills, so there the thumb takes a system color and the track an outline.
  */
-export const ChoiceReadsWithoutColor: Story = {
+export const StatesChoiceShowsWithoutColor: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
@@ -266,31 +312,11 @@ export const ChoiceReadsWithoutColor: Story = {
   },
 };
 
-/* Relative luminance of a computed color, read back through a canvas so any color
-   syntax the theme uses (oklch, color-mix) arrives as sRGB. */
-function luminance(color: string) {
-  const context = document.createElement("canvas").getContext("2d")!;
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
-    const channel = value / 255;
-    return channel <= 0.04045
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-
-function contrast(one: string, two: string) {
-  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
-  return (light! + 0.05) / (dark! + 0.05);
-}
-
 /**
  * The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on
- * the neutral track and on every tone's fill, in each mode the pass renders.
+ * the neutral track and on the filled one, in each mode the pass renders.
  */
-export const ThumbStandsOutFromTheTrack: Story = {
+export const StatesThumbStandsOutFromTheTrack: Story = {
   tags: ["behavior", "!autodocs"],
   render: () => (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
@@ -300,20 +326,16 @@ export const ThumbStandsOutFromTheTrack: Story = {
         value="grid"
         onValueChange={fn()}
       />
-      {TONES.map((tone) => (
-        <ChoiceSwitch
-          key={tone}
-          label={tone}
-          tone={tone}
-          options={BILLING}
-          value="list"
-          onValueChange={fn()}
-        />
-      ))}
+      <ChoiceSwitch
+        label="Filled"
+        options={BILLING}
+        value="list"
+        onValueChange={fn()}
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {
-    /* Forced colors paints both with system colors; ChoiceReadsWithoutColor covers it. */
+    /* Forced colors paints both with system colors; StatesChoiceShowsWithoutColor covers it. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
     const low = within(canvasElement)
       .getAllByRole("radiogroup")
@@ -331,51 +353,45 @@ export const ThumbStandsOutFromTheTrack: Story = {
   },
 };
 
-/**
- * Uncontrolled, choosing an option moves the selection and reports it, with no `value`
- * held by the app.
- */
-export const UncontrolledChooses: Story = {
+/** Both radios are disabled, so neither can be chosen. */
+export const StatesDisabledReachesBothOptions: Story = {
+  ...Disabled,
   tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
-    await expect(args.onValueChange).toHaveBeenCalledWith("list");
-  },
-};
-
-/** A read-only switch keeps its choice when the other label or the track is clicked. */
-export const ReadOnlyKeepsTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { readOnly: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radiogroup")).toHaveAttribute(
-      "aria-readonly",
-      "true",
-    );
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
-};
-
-/** Option values with spaces still tie each label to its radio, since ids come from `useId`. */
-export const ValuesWithSpaces: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    options: [
-      { value: "retail price", label: "Retail" },
-      { value: "wholesale price", label: "Wholesale" },
-    ],
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Wholesale"));
-    await expect(
-      canvas.getByRole("radio", { name: "Wholesale" }),
-    ).toBeChecked();
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeDisabled();
+    }
+  },
+};
+
+/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+export const FormsResetToTheStart: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <form
+      aria-label="Order"
+      style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+    >
+      <ChoiceSwitch {...args} name="choice" />
+      <button type="reset">Start over</button>
+    </form>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const sent = () => new FormData(form).getAll("choice");
+    const [start, end] = canvas.getAllByRole("radio");
+    await userEvent.click(end!);
+    await expect(sent()).toEqual([BILLING[1].value]);
+    await expect(end).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(sent()).toEqual([BILLING[0].value]));
+    await waitFor(() => expect(start).toBeChecked());
+    await waitFor(() => expect(args.onValueChange).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(BILLING[0].value),
+    );
   },
 };
 
