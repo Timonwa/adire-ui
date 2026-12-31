@@ -279,9 +279,13 @@ export const FollowsTheText: Story = {
   ),
 };
 
-/** `className` styles the spinner, here with your brand's color. */
+/** `className` styles the spinner, here with a ring that fades from one color to the next. */
 export const CustomClasses: Story = {
-  args: { className: "size-16 text-fuchsia-600", tone: "auto", size: "xl" },
+  args: {
+    size: "xl",
+    className:
+      "rounded-full bg-conic from-transparent via-violet-500 to-fuchsia-600 mask-[radial-gradient(closest-side,transparent_70%,black_72%)] text-transparent",
+  },
 };
 
 /** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */

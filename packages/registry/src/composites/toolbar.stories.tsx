@@ -120,7 +120,8 @@ export const Vertical: Story = {
 /** `className` styles the toolbar, here with a rounded tray. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 px-4 py-2",
+    className:
+      "w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 px-4 py-2",
   },
 };
 

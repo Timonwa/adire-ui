@@ -112,10 +112,10 @@ export const Hidden: Story = {
   },
 };
 
-/** `className` styles the layer, here with a violet tint. */
+/** `className` styles the layer, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "bg-violet-900/70",
+    className: "bg-linear-to-br from-violet-900/80 to-fuchsia-800/80",
   },
 };
 

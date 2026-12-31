@@ -416,17 +416,6 @@ export const WithASuccessAction: Story = {
   },
 };
 
-/** An action that can't run now stays in the list, so the reader knows it exists. */
-export const WithADisabledAction: Story = {
-  args: {
-    items: [
-      { id: "edit", label: "Edit palette", onSelect: fn() },
-      { id: "unpublish", label: "Unpublish", disabled: true },
-      { id: "archive", label: "Archive", onSelect: fn() },
-    ],
-  },
-};
-
 /** Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open. */
 export const CheckboxAndRadioItems: Story = {
   render: function Render() {
@@ -477,11 +466,22 @@ export const WithASubmenu: Story = {
   args: { items: SHARE_ITEMS },
 };
 
-/** `className` styles the panel, here with your brand's tint and rounder corners. Open it to see. */
+/** An action that can't run now stays in the list, so the reader knows it exists. */
+export const WithADisabledAction: Story = {
+  args: {
+    items: [
+      { id: "edit", label: "Edit palette", onSelect: fn() },
+      { id: "unpublish", label: "Unpublish", disabled: true },
+      { id: "archive", label: "Archive", onSelect: fn() },
+    ],
+  },
+};
+
+/** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-3xl border-violet-500 bg-violet-50 dark:bg-violet-950 p-2",
+      "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2",
   },
 };
 

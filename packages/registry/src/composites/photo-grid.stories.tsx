@@ -250,21 +250,6 @@ export const SinglePhoto: Story = {
   args: { photos: PHOTOS.slice(0, 1) },
 };
 
-/** The first load: gray shapes in the same rows. */
-export const Loading: Story = {
-  args: { loading: true },
-};
-
-/** New photos on their way: the ones here stay in place, dimmed, until they arrive. */
-export const Busy: Story = {
-  args: { busy: true, busyLabel: "Updating the album" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Still rendered, unlike `loading` — that is the whole difference. */
-    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
-  },
-};
-
 /** A `disabled` photo is dimmed and can't be opened, and `overlayVisible` keeps the reason on it. */
 export const WithALockedPhoto: Story = {
   args: {
@@ -278,6 +263,21 @@ export const WithALockedPhoto: Story = {
           Working…
         </span>
       ) : null,
+  },
+};
+
+/** The first load: gray shapes in the same rows. */
+export const Loading: Story = {
+  args: { loading: true },
+};
+
+/** New photos on their way: the ones here stay in place, dimmed, until they arrive. */
+export const Busy: Story = {
+  args: { busy: true, busyLabel: "Updating the album" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Still rendered, unlike `loading` — that is the whole difference. */
+    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
   },
 };
 
@@ -458,10 +458,11 @@ export const WithALightbox: Story = {
   },
 };
 
-/** `className` styles the box around the photos, here with a dark gallery wall. */
+/** `className` on the component reaches the photos inside it, here for a gradient frame around each one. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl bg-slate-800 p-6",
+    className:
+      "**:data-[slot=photo-grid-item]:bg-linear-to-br **:data-[slot=photo-grid-item]:from-violet-600 **:data-[slot=photo-grid-item]:to-fuchsia-600 **:data-[slot=photo-grid-item]:p-1.5 **:data-[slot=photo-grid-image]:rounded-sm",
   },
 };
 

@@ -446,10 +446,11 @@ export const WithYourOwnEmptyState: Story = {
   },
 };
 
-/** `className` styles the whole grid, its page controls included, here with a tinted panel. */
+/** `className` on the component reaches the cards inside it, here for a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+    className:
+      "**:data-[slot=card]:border-violet-500 **:data-[slot=card]:bg-linear-to-r **:data-[slot=card]:from-violet-500/20 **:data-[slot=card]:to-fuchsia-500/20",
   },
 };
 

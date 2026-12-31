@@ -34,6 +34,7 @@ export const Default: Story = {};
 
 /** Each size, matching IconButton's steps. */
 export const Sizes: Story = {
+  args: { variant: "outline" },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
       {SIZES.map((size) => (
@@ -54,11 +55,11 @@ export const WithYourOwnLabel: Story = {
   args: { label: "Close the price list" },
 };
 
-/** `className` styles the button, here with a filled circle. */
+/** `className` styles the button, here with a gradient circle. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-full bg-violet-700 text-white hover:bg-violet-800 hover:text-white",
+      "rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
   },
 };
 

@@ -109,11 +109,11 @@ export const Scrollbars: Story = {
   ),
 };
 
-/** `className` sets the box's size, and styles it, here with a tinted panel. */
+/** `className` sets the box's size, and styles it, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "h-40 w-80 rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+      "h-40 w-80 rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-6",
   },
 };
 

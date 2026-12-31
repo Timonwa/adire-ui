@@ -137,6 +137,25 @@ export const Sizes: Story = {
   ),
 };
 
+/** `defaultValue` chooses the first color. */
+export const Preselected: Story = {
+  args: { value: undefined, defaultValue: "green" },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Blue" }));
+    await expect(
+      canvas.getByRole("button", { name: "Blue", pressed: true }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Green", pressed: false }),
+    ).toBeVisible();
+    await expect(args.onValueChange).toHaveBeenCalledWith("blue");
+  },
+};
+
 /** `columns` lays the swatches out in a grid of that many columns. */
 export const Grid: Story = {
   args: { columns: 4 },
@@ -190,42 +209,6 @@ export const WithYourOwnNames: Story = {
   },
 };
 
-/** `defaultValue` chooses the first color. */
-export const ChosenAtFirst: Story = {
-  args: { value: undefined, defaultValue: "green" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Green", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Blue" }));
-    await expect(
-      canvas.getByRole("button", { name: "Blue", pressed: true }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Green", pressed: false }),
-    ).toBeVisible();
-    await expect(args.onValueChange).toHaveBeenCalledWith("blue");
-  },
-};
-
-/** The app keeps the color, such as to show it on a label. */
-export const KeptByTheApp: Story = {
-  render: () => <PickerDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const teal = canvas.getByRole("button", { name: "Teal" });
-    await userEvent.click(teal);
-    await expect(
-      canvas.getByRole("button", { name: "Teal", pressed: true }),
-    ).toBeVisible();
-    await expect(canvas.getByText("teal")).toBeVisible();
-    /* Clicking the selected swatch clears the choice. */
-    await userEvent.click(teal);
-    await expect(canvas.getByText("none")).toBeVisible();
-  },
-};
-
 /** A swatch with `disabled` stays in the set but can't be picked. */
 export const WithADisabledSwatch: Story = {
   args: {
@@ -255,10 +238,10 @@ export const Disabled: Story = {
   },
 };
 
-/** `className` styles the group, here with a rounded tray. */
+/** `className` on the component reaches the swatches inside it, here for square ones further apart. */
 export const CustomClasses: Story = {
   args: {
-    className: "w-fit rounded-full bg-violet-500/15 px-5 py-3",
+    className: "gap-4 **:data-[slot=swatch-picker-item]:rounded-none",
   },
 };
 
@@ -286,6 +269,24 @@ export const NamesEverySwatch: Story = {
     ]) {
       await expect(canvas.getByRole("button", { name })).toBeVisible();
     }
+  },
+};
+
+/** The app keeps the color, such as to show it on a label. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <PickerDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const teal = canvas.getByRole("button", { name: "Teal" });
+    await userEvent.click(teal);
+    await expect(
+      canvas.getByRole("button", { name: "Teal", pressed: true }),
+    ).toBeVisible();
+    await expect(canvas.getByText("teal")).toBeVisible();
+    /* Clicking the selected swatch clears the choice. */
+    await userEvent.click(teal);
+    await expect(canvas.getByText("none")).toBeVisible();
   },
 };
 

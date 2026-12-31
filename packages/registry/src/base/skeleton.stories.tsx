@@ -123,12 +123,14 @@ export const WrapsContent: Story = {
   ),
 };
 
-/** `className` sets the size, and styles the placeholder, here with the shape of a large card. */
+/** `className` styles the placeholder, here with a gradient. */
 export const CustomClasses: Story = {
-  args: {
-    className: "h-40 w-80 rounded-3xl",
-  },
-  render: (args) => <Skeleton {...args} />,
+  render: (args) => (
+    <Skeleton
+      {...args}
+      className="h-24 w-64 bg-linear-to-r! from-violet-300 via-fuchsia-200 to-violet-300 dark:from-violet-800 dark:via-fuchsia-900 dark:to-violet-800"
+    />
+  ),
 };
 
 /** Every bone is hidden from assistive technology, so a screen reader reads nothing. */

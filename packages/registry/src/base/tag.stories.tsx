@@ -187,11 +187,6 @@ export const Truncated: Story = {
   ),
 };
 
-/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
-export const Disabled: Story = {
-  args: { disabled: true, onRemove: fn() },
-};
-
 /** A button that takes the tag away. Its name ends with the tag's words. */
 export const Removable: Story = {
   args: { onRemove: fn() },
@@ -202,6 +197,11 @@ export const Removable: Story = {
     );
     await expect(args.onRemove).toHaveBeenCalledOnce();
   },
+};
+
+/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
+export const Disabled: Story = {
+  args: { disabled: true, onRemove: fn() },
 };
 
 /** Filters the reader chose, each of which they can remove. */
@@ -217,10 +217,10 @@ export const RemovingOneFromASet: Story = {
   },
 };
 
-/** `className` styles the tag, here with the shape of a price tag. */
+/** `className` styles the tag, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-s-sm rounded-e-full bg-violet-700 ps-3 pe-4 text-white",
+    className: "bg-linear-to-r from-violet-700 to-fuchsia-700 text-white",
   },
 };
 

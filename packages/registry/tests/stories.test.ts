@@ -217,6 +217,110 @@ function findTagMistakes(src: string): string[] {
   });
 }
 
+/* The stories that mean the same on every component, in the order they come. A story not
+   named here is an option, a state or something it can do, in the place the skill gives. */
+const STORY_ORDER = [
+  ["Default"],
+  ["Variants"],
+  ["Tones"],
+  ["Sizes"],
+  ["Radii"],
+  ["Preselected", "OpenAtFirst"],
+  ["Required"],
+  ["WithError", "WithDescriptionAndError"],
+  ["Loading"],
+  ["Busy"],
+  ["ReadOnly"],
+  ["Disabled"],
+  ["CustomClasses"],
+];
+
+/* What a test's name starts with, in the order the tests come. */
+const TEST_ORDER = [
+  "Names",
+  "Actions",
+  "Keyboard",
+  "Focus",
+  "Announcements",
+  "States",
+  "Forms",
+  "Layout",
+  "RightToLeft",
+];
+
+function findOrderMistakes(src: string): string[] {
+  const stories = readStories(src);
+  const firstTest = stories.findIndex(({ isTagged }) => isTagged);
+  const shown = stories.filter(({ isTagged }) => !isTagged);
+  const mistakes =
+    firstTest === -1
+      ? []
+      : stories
+          .slice(firstTest)
+          .filter(({ isTagged }) => !isTagged)
+          .map(({ name }) => `${name}: comes after a test`);
+  const customClasses = shown.findIndex(({ name }) => name === "CustomClasses");
+  if (customClasses !== -1 && customClasses !== shown.length - 1)
+    mistakes.push("CustomClasses: isn't the last story before the tests");
+  let previous = { name: "", place: -1 };
+  for (const { name } of shown) {
+    const place = STORY_ORDER.findIndex((names) => names.includes(name));
+    if (place === -1) continue;
+    if (place < previous.place)
+      mistakes.push(`${name}: comes after ${previous.name}`);
+    previous = { name, place };
+  }
+  previous = { name: "", place: -1 };
+  for (const { name } of stories.filter(({ isTagged }) => isTagged)) {
+    const place = TEST_ORDER.findIndex((group) =>
+      new RegExp(`^${group}(?![a-z])`).test(name),
+    );
+    if (place === -1) {
+      mistakes.push(`${name}: doesn't start with a test group`);
+      continue;
+    }
+    if (place < previous.place)
+      mistakes.push(`${name}: comes after ${previous.name}`);
+    previous = { name, place };
+  }
+  return mistakes;
+}
+
+describe("story order", () => {
+  it("is the same on every component", () => {
+    const wrong = files.flatMap((path) =>
+      findOrderMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("is caught when it slips", () => {
+    const write = (...names: string[]) =>
+      names
+        .map((name) =>
+          /^(Names|Keyboard|Right|Closes)/.test(name)
+            ? `export const ${name}: Story = {\n  tags: ["behavior", "!autodocs"],\n};\n`
+            : `export const ${name}: Story = {\n  args: {},\n};\n`,
+        )
+        .join("\n");
+    expect(
+      findOrderMistakes(
+        write("Sizes", "Preselected", "Disabled", "CustomClasses", "NamesIt"),
+      ),
+    ).toEqual([]);
+    expect(findOrderMistakes(write("Disabled", "Preselected"))).toHaveLength(1);
+    expect(findOrderMistakes(write("CustomClasses", "Grid"))).toHaveLength(1);
+    expect(findOrderMistakes(write("NamesIt", "Grid"))).toHaveLength(1);
+    expect(
+      findOrderMistakes(write("NamesIt", "KeyboardMoves", "RightToLeft")),
+    ).toEqual([]);
+    expect(findOrderMistakes(write("KeyboardMoves", "NamesIt"))).toHaveLength(
+      1,
+    );
+    expect(findOrderMistakes(write("ClosesIt"))).toHaveLength(1);
+  });
+});
+
 describe("behavior stories", () => {
   /* The tag keeps them out of the sidebar and the docs page; they still run as tests. */
   it("carry the behavior tag, and nothing else does", () => {

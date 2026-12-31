@@ -265,10 +265,10 @@ export const AsLink: Story = {
   },
 };
 
-/** `className` styles the avatar, here with a bright ring for someone with a new post. */
+/** `className` styles the avatar, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "ring-3 ring-fuchsia-600 ring-offset-3 ring-offset-(--bg)",
+    className: "bg-linear-to-br from-violet-700 to-fuchsia-700 text-white",
   },
 };
 

@@ -273,24 +273,11 @@ export const FullWidth: Story = {
   ),
 };
 
-/** The app keeps the mode itself, with `mode` and `onModeChange`. */
-export const KeptByTheApp: Story = {
-  render: () => <AppKeepsTheMode />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("radio", { name: "Light" }));
-    await expect(canvas.getByText("light")).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked();
-    /* The app's state, not the provider's storage. */
-    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
-  },
-};
-
 /** `className` styles the control, here with a rounded tray. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "w-fit rounded-full bg-violet-500/25 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent",
+      "w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
   },
 };
 
@@ -321,6 +308,20 @@ export const NamesAndIdsReachTheControl: Story = {
     await expect(
       canvasElement.querySelector("button#site-theme-button"),
     ).not.toBeNull();
+  },
+};
+
+/** The app keeps the mode itself, with `mode` and `onModeChange`. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <AppKeepsTheMode />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: "Light" }));
+    await expect(canvas.getByText("light")).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked();
+    /* The app's state, not the provider's storage. */
+    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
   },
 };
 

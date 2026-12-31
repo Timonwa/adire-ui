@@ -8,8 +8,8 @@ import {
 import { ICON_BUTTON_EDGES, IconButton } from "@/ui/base/icon-button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
-/* Story-local icon — the component is icon-library-agnostic. */
-function CloseIcon() {
+/* Story-local icons: the component is icon-library-agnostic. */
+function Icon({ path }: { path: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -17,18 +17,26 @@ function CloseIcon() {
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M6 6l12 12M18 6L6 18" />
+      <path d={path} />
     </svg>
   );
 }
+
+const MENU = "M4 6h16M4 12h16M4 18h16";
+const SLIDERS = "M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4";
+const BIN = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
+const GRID = "M4 4h16v16H4zM4 12h16M12 4v16";
+const RULER = "M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4";
+const ARROW_LEFT = "M19 12H5M11 6l-6 6 6 6";
 
 const meta = {
   title: "Base/Forms/IconButton",
   component: IconButton,
   args: {
-    label: "Close",
-    children: <CloseIcon />,
+    label: "Open menu",
+    children: <Icon path={MENU} />,
     onClick: fn(),
   },
   argTypes: {
@@ -95,7 +103,7 @@ export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     /* The label IS the accessible name. */
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
@@ -148,6 +156,7 @@ export const Tones: Story = {
 
 /** Square at every step, and matched to Button's heights so the two sit in one row. */
 export const Sizes: Story = {
+  args: { variant: "soft", tone: "primary" },
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
       {SIZES.map((size) => (
@@ -182,7 +191,7 @@ export const Radii: Story = {
 };
 
 /**
- * `edge="end"` at the end of a heading row: the close icon's edge lines up with the end of
+ * `edge="end"` at the end of a heading row: the icon's edge lines up with the end of
  * the text below, rather than sitting in from it.
  */
 export const Edge: Story = {
@@ -204,67 +213,15 @@ export const Edge: Story = {
 };
 
 /**
- * The icon gives way to a spinner while the action runs, and the button stops
- * responding to clicks.
- */
-export const Loading: Story = {
-  args: {
-    loading: true,
-    variant: "soft",
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Close" });
-    await expect(button).not.toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
-    await expect(button).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(button);
-    await expect(args.onClick).not.toHaveBeenCalled();
-  },
-};
-
-/**
- * Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct
- * from loading, which keeps focus so the busy state can be announced.
- */
-export const Disabled: Story = {
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeDisabled();
-  },
-};
-
-/** A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon. */
-export const Pressed: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.5rem" }}>
-      <IconButton
-        size={args.size}
-        radius={args.radius}
-        label="Show the grid"
-        pressed
-      >
-        {args.children}
-      </IconButton>
-      <IconButton
-        size={args.size}
-        radius={args.radius}
-        label="Show the rulers"
-        pressed={false}
-      >
-        {args.children}
-      </IconButton>
-    </div>
-  ),
-};
-
-/**
  * With href it renders an anchor, so an icon-only control can still be opened in a new
  * tab.
  */
 export const AsLink: Story = {
-  args: { href: "https://example.com", label: "Open settings" },
+  args: {
+    href: "https://example.com",
+    label: "Open settings",
+    children: <Icon path={SLIDERS} />,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -280,18 +237,80 @@ export const AsLink: Story = {
 export const TakesTheContainerTone: Story = {
   render: (args) => (
     <ButtonToneContext value="danger">
-      <IconButton {...args} tone={undefined} label="Close the warning" />
-      <IconButton {...args} label="Close as neutral" tone="neutral" />
+      <IconButton {...args} tone={undefined} label="Delete the pattern">
+        <Icon path={BIN} />
+      </IconButton>
+      <IconButton {...args} tone="neutral" label="Delete as neutral">
+        <Icon path={BIN} />
+      </IconButton>
     </ButtonToneContext>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const fromContainer = canvas.getByRole("button", {
-      name: "Close the warning",
+      name: "Delete the pattern",
     });
-    const own = canvas.getByRole("button", { name: "Close as neutral" });
+    const own = canvas.getByRole("button", { name: "Delete as neutral" });
     await expect(fromContainer.className).toContain("text-danger-text");
     await expect(own.className).not.toContain("text-danger-text");
+  },
+};
+
+/**
+ * The icon gives way to a spinner while the action runs, and the button stops
+ * responding to clicks.
+ */
+export const Loading: Story = {
+  args: {
+    loading: true,
+    variant: "soft",
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Open menu" });
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+/** A toggle in a toolbar: `pressed` keeps it pressed, with a bar under the icon. */
+export const Pressed: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <IconButton
+        size={args.size}
+        radius={args.radius}
+        label="Show the grid"
+        pressed
+      >
+        <Icon path={GRID} />
+      </IconButton>
+      <IconButton
+        size={args.size}
+        radius={args.radius}
+        label="Show the rulers"
+        pressed={false}
+      >
+        <Icon path={RULER} />
+      </IconButton>
+    </div>
+  ),
+};
+
+/**
+ * Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct
+ * from loading, which keeps focus so the busy state can be announced.
+ */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Open menu" }),
+    ).toBeDisabled();
   },
 };
 
@@ -348,7 +367,9 @@ export const LayoutMatchesButtonHeights: Story = {
             label="Delete"
             variant="soft"
             tone="danger"
-          />
+          >
+            <Icon path={BIN} />
+          </IconButton>
         </div>
       ))}
     </div>
@@ -373,8 +394,10 @@ export const RightToLeft: Story = {
   globals: { dir: "rtl" },
   render: (args) => (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <IconButton {...args} label="Go back" edge="start" />
-      <IconButton {...args} label="Close" edge="end" />
+      <IconButton {...args} label="Go back" edge="start">
+        <Icon path={ARROW_LEFT} />
+      </IconButton>
+      <IconButton {...args} edge="end" />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -383,7 +406,7 @@ export const RightToLeft: Story = {
       .querySelector("button")!
       .parentElement!.getBoundingClientRect();
     const start = canvas.getByRole("button", { name: "Go back" });
-    const end = canvas.getByRole("button", { name: "Close" });
+    const end = canvas.getByRole("button", { name: "Open menu" });
     await expect(start.getBoundingClientRect().right).toBeGreaterThan(
       row.right,
     );

@@ -327,37 +327,11 @@ export const WithADisabledTab: Story = {
   },
 };
 
-/**
- * The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the
- * address.
- */
-export const KeptByTheApp: Story = {
-  args: { onValueChange: fn() },
-  render: function Render(args) {
-    const [value, setValue] = useState("activity");
-    return (
-      <Tabs
-        {...args}
-        value={value}
-        onValueChange={(next) => {
-          setValue(next);
-          args.onValueChange?.(next);
-        }}
-      />
-    );
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
-    await expect(args.onValueChange).toHaveBeenCalledWith("settings");
-  },
-};
-
-/** `className` styles the whole, here with a tinted panel, with the tabs in the middle, and `listClassName` the row of tabs. */
+/** `className` on the component reaches the selected tab inside it, here for a gradient that rises from its line, and `listClassName` styles the row of tabs. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-lg rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+      "max-w-lg [&_[aria-selected=true]]:border-violet-500 [&_[aria-selected=true]]:bg-linear-to-t [&_[aria-selected=true]]:from-violet-500/30 [&_[aria-selected=true]]:to-transparent",
     listClassName: "justify-center",
   },
 };
@@ -412,6 +386,33 @@ export const NamesLinkAPanelWhoseValueHasASpace: Story = {
     await expect(
       canvas.getByRole("tabpanel", { name: "Night market" }),
     ).toBeVisible();
+  },
+};
+
+/**
+ * The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the
+ * address.
+ */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onValueChange: fn() },
+  render: function Render(args) {
+    const [value, setValue] = useState("activity");
+    return (
+      <Tabs
+        {...args}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          args.onValueChange?.(next);
+        }}
+      />
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Settings" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith("settings");
   },
 };
 

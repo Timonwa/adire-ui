@@ -235,10 +235,11 @@ export const AnnouncedPolitely: Story = {
   },
 };
 
-/** `className` styles the panel, here with a tinted panel. */
+/** `className` styles the panel, here with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "mx-auto max-w-md rounded-3xl bg-violet-500/15 py-12",
+    className:
+      "mx-auto max-w-md rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12",
   },
 };
 

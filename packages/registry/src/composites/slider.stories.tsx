@@ -167,6 +167,18 @@ export const WithoutTheValue: Story = {
   args: { hideValue: true },
 };
 
+/** `formatValue` writes the value your way, here as a percentage. */
+export const FormattedValue: Story = {
+  args: {
+    label: "Wax opacity",
+    min: 0,
+    max: 1,
+    step: 0.05,
+    defaultValue: 0.6,
+    formatValue: (value) => `${Math.round(value * 100)}%`,
+  },
+};
+
 /** `hideLabel` hides the label on screen. A screen reader still reads it. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
@@ -259,17 +271,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** The app keeps the value, and `formatValue` shows it as a percentage. */
-export const KeptByTheApp: Story = {
-  render: () => <ControlledSlider />,
-};
-
-/** `className` styles the box around the label and the track, here with your brand's color. */
+/** `className` on the component reaches the track inside it, here for a thick one in your brand's color. */
 export const CustomClasses: Story = {
   args: {
     defaultValue: 60,
     className:
-      "max-w-md [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--color-accent:var(--color-violet-600)] dark:[--color-accent:var(--color-violet-400)]",
+      "max-w-md [&_input]:[--slider-track:1rem] [&_input]:[--slider-fill:var(--color-violet-500)] [&_input]:[--slider-thumb-border:2px_solid_var(--color-violet-600)]",
   },
 };
 
@@ -301,6 +308,21 @@ export const NamesFollowTheLocale: Story = {
   play: async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
     await expect(slider).toHaveAttribute("aria-valuetext", "1.200");
+  },
+};
+
+/** The app keeps the value, with `value` and `onValueChange`. */
+export const ActionsLetTheAppKeepTheValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: () => <ControlledSlider />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const slider = canvas.getByRole("slider", { name: "Wax opacity" });
+    await expect(slider).toHaveValue("0.6");
+    fireEvent.change(slider, { target: { value: "0.8" } });
+    await expect(slider).toHaveValue("0.8");
+    await expect(canvas.getByText("80%")).toBeVisible();
+    await expect(canvas.queryByText("60%")).toBeNull();
   },
 };
 

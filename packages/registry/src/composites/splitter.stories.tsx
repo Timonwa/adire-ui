@@ -55,6 +55,7 @@ const meta = {
     (Story) => (
       <div
         style={{
+          display: "grid",
           height: "14rem",
           border: "1px solid var(--border)",
           borderRadius: "0.75rem",
@@ -86,10 +87,11 @@ export const Vertical: Story = {
   args: { orientation: "vertical" },
 };
 
-/** `className` styles the box around both panels, here with a tint and rounder corners. */
+/** `className` on the component reaches the handle inside it, here for a thicker one with a gradient. */
 export const CustomClasses: Story = {
   args: {
-    className: "rounded-3xl border-violet-500 bg-violet-500/15",
+    className:
+      "**:data-[slot=splitter-handle]:w-1.5 **:data-[slot=splitter-handle]:bg-linear-to-b **:data-[slot=splitter-handle]:from-violet-600 **:data-[slot=splitter-handle]:to-fuchsia-600 **:data-[slot=splitter-handle]:*:hidden",
   },
 };
 

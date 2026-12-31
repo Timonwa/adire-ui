@@ -181,11 +181,11 @@ export const WithADisabledLink: Story = {
   },
 };
 
-/** `className` styles the box around the links, here with a tinted panel. */
+/** `className` on the component reaches the current tab inside it, here for a gradient that rises from its line. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-2xl bg-violet-500/15 px-4 pt-2 [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)]",
+      "[&_[aria-current=page]]:border-violet-500 [&_[aria-current=page]]:bg-linear-to-t [&_[aria-current=page]]:from-violet-500/30 [&_[aria-current=page]]:to-transparent",
   },
 };
 

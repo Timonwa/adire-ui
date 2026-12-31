@@ -63,11 +63,11 @@ export const FromParts: Story = {
   ),
 };
 
-/** `className` styles the list, here with a tinted panel. */
+/** `className` on the component reaches the terms inside it, here for gradient text. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "max-w-md rounded-3xl bg-violet-500/10 dark:bg-violet-500/20 p-6",
+      "**:data-[slot=description-list-term]:w-fit **:data-[slot=description-list-term]:bg-linear-to-r **:data-[slot=description-list-term]:from-violet-700 **:data-[slot=description-list-term]:to-fuchsia-700 **:data-[slot=description-list-term]:text-gradient dark:**:data-[slot=description-list-term]:from-violet-300 dark:**:data-[slot=description-list-term]:to-fuchsia-300",
   },
 };
 

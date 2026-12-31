@@ -72,11 +72,11 @@ export const WithYourOwnLabels: Story = {
   args: { labels: { copy: "Copy the command", copied: "Command copied" } },
 };
 
-/** `className` styles the button, here with a filled circle. */
+/** `className` styles the button, here with a gradient circle. */
 export const CustomClasses: Story = {
   args: {
     className:
-      "rounded-full border-0 bg-violet-700 text-white hover:bg-violet-800 hover:text-white",
+      "rounded-full border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
   },
 };
 

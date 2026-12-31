@@ -228,10 +228,9 @@ export const CustomFallback: Story = {
   },
 };
 
-/** `className` styles the picture, here with an old photo's color, and `wrapperClassName` the frame around it. */
+/** `wrapperClassName` styles the frame around the picture, here with a tilted white print. `className` styles the picture itself. */
 export const CustomClasses: Story = {
   args: {
-    className: "sepia",
     wrapperClassName:
       "w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl",
   },

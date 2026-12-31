@@ -212,11 +212,6 @@ export const WithRouterComponent: Story = {
   },
 };
 
-/** A link to a page that isn't ready: shown, dimmed, and going nowhere. */
-export const Disabled: Story = {
-  args: { disabled: true, variant: "underline", children: "Night market" },
-};
-
 /** The link to the page you're on, marked with `aria-current="page"`, reads as where you are. */
 export const CurrentPage: Story = {
   render: (args) => (
@@ -234,6 +229,11 @@ export const CurrentPage: Story = {
       </Link>
     </nav>
   ),
+};
+
+/** A link to a page that isn't ready: shown, dimmed, and going nowhere. */
+export const Disabled: Story = {
+  args: { disabled: true, variant: "underline", children: "Night market" },
 };
 
 /** `className` styles the link, here with a thick underline. */

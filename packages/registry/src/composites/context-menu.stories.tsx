@@ -137,9 +137,12 @@ export const Radii: Story = {
   ),
 };
 
-/** `className` styles the area the menu opens over, not the menu, here with a tint and rounder corners. */
+/** `className` styles the area the menu opens over, not the menu, here with a gradient and rounder corners. */
 export const CustomClasses: Story = {
-  args: { className: "overflow-hidden rounded-3xl bg-violet-500/20" },
+  args: {
+    className:
+      "overflow-hidden rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
+  },
 };
 
 /** Choosing an item runs it and closes the menu. */
