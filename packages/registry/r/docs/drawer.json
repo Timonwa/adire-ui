@@ -288,9 +288,29 @@
       "description": "A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back."
     },
     {
+      "name": "ActionsOpenShowsThePanel",
+      "kind": "behavior",
+      "description": "Pressing the button opens the drawer, named by its heading."
+    },
+    {
+      "name": "ActionsPressOutsideClosesWithoutACloseButton",
+      "kind": "behavior",
+      "description": "`hideClose` takes away only the close button, so a press outside still closes the drawer."
+    },
+    {
+      "name": "ActionsPressOutsideKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `closeOnBackdrop` off, a press outside leaves the drawer open with its close button in place."
+    },
+    {
       "name": "KeyboardScrollsTheBody",
       "kind": "behavior",
       "description": "The body is a named region that takes focus, so a keyboard reader can scroll a body with nothing focusable in it (2.1.1)."
+    },
+    {
+      "name": "KeyboardEscapeKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `dismissible` off, Escape leaves the drawer open. There's no close button, and the footer's buttons still show."
     },
     {
       "name": "FocusStartsOnTheCloseButton",
@@ -316,6 +336,21 @@
       "name": "FocusStaysOutOfThePageBehind",
       "kind": "behavior",
       "description": "The page behind is inert while it is open: the platform's doing, not ours."
+    },
+    {
+      "name": "StatesBusyCannotBeClosed",
+      "kind": "behavior",
+      "description": "While something runs, the close button and Escape leave the drawer open, and the footer's buttons can't be used."
+    },
+    {
+      "name": "LayoutFooterShowsWithoutScrolling",
+      "kind": "behavior",
+      "description": "The footer's buttons show as soon as the drawer opens, with no need to scroll the form."
+    },
+    {
+      "name": "LayoutBodyMeetsTheHeader",
+      "kind": "behavior",
+      "description": "With `padded={false}`, the body has no space above its content."
     },
     {
       "name": "RightToLeft",

@@ -181,6 +181,21 @@
       "description": "A text trigger's name starts with its visible text, and says when filters apply."
     },
     {
+      "name": "NamesCountEachOption",
+      "kind": "behavior",
+      "description": "An option's `count` is read as part of its name, such as \"Indigo (24)\"."
+    },
+    {
+      "name": "NamesEverythingInYourOwnWords",
+      "kind": "behavior",
+      "description": "`label` and `labels` rename the button, the panel and the controls inside it."
+    },
+    {
+      "name": "NamesSayFiltersApply",
+      "kind": "behavior",
+      "description": "With `dirty`, the button's name says that filters are applied."
+    },
+    {
       "name": "ActionsReportOpening",
       "kind": "behavior",
       "description": "The panel's open state can be controlled, and every open and close is reported."
@@ -189,6 +204,11 @@
       "name": "ActionsKeepEveryCheckedValue",
       "kind": "behavior",
       "description": "A multi-choice filter's checkboxes sit in a group named by the filter, so each is announced as \"Dye, Indigo\", and checking two keeps both."
+    },
+    {
+      "name": "ActionsClearReportsThePress",
+      "kind": "behavior",
+      "description": "Pressing Clear filters in the open panel calls `onClear`."
     },
     {
       "name": "KeyboardReachesEveryControl",

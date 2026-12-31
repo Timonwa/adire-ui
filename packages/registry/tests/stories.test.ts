@@ -182,37 +182,25 @@ interface StoryCheck {
   name: string;
   isTagged: boolean;
   hasPlay: boolean;
-  /* A play function and no props of its own, so there's nothing in it to look at. */
-  isBehavior: boolean;
 }
 
 function readStories(src: string): StoryCheck[] {
   return [
-    ...src.matchAll(/export const (\w+): Story = \{([\s\S]*?)\n\};/g),
+    /* An empty story closes on its own line, so it can't swallow the one after it. */
+    ...src.matchAll(/export const (\w+): Story = \{(?:\};|([\s\S]*?)\n\};)/g),
   ].map(([, name = "", body = ""]) => {
-    const hasPlay = /\n  play:/.test(body);
-    /* Args that are only spies do not make it a variation. */
-    const args = body.match(/\n  args:\s*\{([\s\S]*?)\n?  \}/)?.[1] ?? "";
-    const settings = [
-      ...args.matchAll(/([a-zA-Z][\w-]*):\s*([^\n,]*)/g),
-    ].filter(([, , value = ""]) => !/^fn\(\)/.test(value.trim()));
     return {
       name,
       isTagged: /\n  tags: \["behavior", "!autodocs"\]/.test(body),
-      hasPlay,
-      isBehavior:
-        name !== "Default" &&
-        hasPlay &&
-        !/\n  render:/.test(body) &&
-        settings.length === 0,
+      hasPlay: /\n  play\b/.test(body),
     };
   });
 }
 
 function findTagMistakes(src: string): string[] {
   return readStories(src).flatMap((story) => {
-    if (story.isBehavior && !story.isTagged)
-      return [`${story.name}: tests behavior but has no behavior tag`];
+    if (story.hasPlay && !story.isTagged)
+      return [`${story.name}: a story to look at holds a test`];
     if (story.isTagged && !story.hasPlay)
       return [`${story.name}: tagged behavior but has no play function`];
     return [];
@@ -324,11 +312,22 @@ describe("story order", () => {
 });
 
 describe("behavior stories", () => {
-  /* The tag keeps them out of the sidebar and the docs page; they still run as tests. */
-  it("carry the behavior tag, and nothing else does", () => {
-    const wrong = files.flatMap((path) =>
-      findTagMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
-    );
+  /* Storybook runs a play function in front of whoever opens the story, so in a story to
+     look at it would click and type on its own. The tag keeps the tests out of the sidebar. */
+  it("hold every test, so no story to look at moves by itself", () => {
+    const foundations = "../../apps/storybook/.storybook";
+    const pages = readdirSync(foundations)
+      .filter((file) => file.endsWith(".stories.tsx"))
+      .map((file) => join(foundations, file));
+    const wrong = [...files, ...pages].flatMap((path) => {
+      const src = read(path);
+      const shared = /\n  play\b/.test(src.split("export default")[0] ?? "")
+        ? ["the meta holds a test, which every story would run"]
+        : [];
+      return [...shared, ...findTagMistakes(src)].map(
+        (mistake) => `${path}: ${mistake}`,
+      );
+    });
     expect(wrong).toEqual([]);
   });
 
@@ -343,6 +342,13 @@ describe("behavior stories", () => {
       findTagMistakes(story(`${tag}  args: { size: "lg" },`)),
     ).toHaveLength(1);
     expect(findTagMistakes(story('  args: { size: "lg" },'))).toEqual([]);
+    expect(
+      findTagMistakes(story(`  args: { size: "lg" },\n${play}`)),
+    ).toHaveLength(1);
+    /* After an empty story too. */
+    expect(
+      findTagMistakes(`export const Default: Story = {};\n\n${story(play)}`),
+    ).toHaveLength(1);
   });
 
   it("include RightToLeft, last, for every component where something mirrors", () => {

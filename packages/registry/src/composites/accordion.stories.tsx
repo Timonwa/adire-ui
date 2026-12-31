@@ -116,17 +116,7 @@ const panelOf = (canvas: Canvas, title: string) =>
  * Every panel closed, so the page opens at its shortest and the reader chooses what to
  * expand.
  */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const panel = panelOf(canvas, "Can I order my own pattern?");
-    await expect(panel).not.toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(panel).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(panel).not.toHaveAttribute("open");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: lines between the panels, one border around them all, or each panel on its own. */
 export const Variants: Story = {
@@ -218,16 +208,6 @@ export const WithYourOwnIcon: Story = {
 /** One panel at a time: the browser closes the open one when another opens, with no JavaScript. */
 export const Exclusive: Story = {
   args: { exclusive: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = panelOf(canvas, "How is the cloth dyed?");
-    const second = panelOf(canvas, "Can I order my own pattern?");
-    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
-    await expect(first).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(second).toHaveAttribute("open");
-    await expect(first).not.toHaveAttribute("open");
-  },
 };
 
 /** A disabled panel stays in place, dimmed, and can't be opened. */
@@ -371,12 +351,42 @@ export const ActionsExclusiveAccordionsStayApart: Story = {
   },
 };
 
+/** Pressing a panel's title opens it, and pressing it again closes it. */
+export const ActionsPressOpensAndCloses: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const panel = panelOf(canvas, "Can I order my own pattern?");
+    await expect(panel).not.toHaveAttribute("open");
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
+    await expect(panel).toHaveAttribute("open");
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
+    await expect(panel).not.toHaveAttribute("open");
+  },
+};
+
+/** With `exclusive`, opening a second panel closes the first. */
+export const ActionsOpeningOneClosesTheOther: Story = {
+  ...Exclusive,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = panelOf(canvas, "How is the cloth dyed?");
+    const second = panelOf(canvas, "Can I order my own pattern?");
+    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
+    await expect(first).toHaveAttribute("open");
+    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
+    await expect(second).toHaveAttribute("open");
+    await expect(first).not.toHaveAttribute("open");
+  },
+};
+
 /**
  * Tab reaches each title in order with no tabindex of our own: `<summary>` is already in
  * the tab order, and Enter/Space activation is the element's native behavior.
  * That last part can't be asserted here: synthetic key events are untrusted, and
- * browsers only run native activation for trusted ones. Default covers the
- * equivalent toggle via click.
+ * browsers only run native activation for trusted ones. ActionsPressOpensAndCloses
+ * covers the same toggle by a press.
  */
 export const KeyboardReachesEachTitle: Story = {
   tags: ["behavior", "!autodocs"],

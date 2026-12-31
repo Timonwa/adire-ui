@@ -116,6 +116,11 @@
       "description": "Every bone is hidden from assistive technology, so a screen reader reads nothing."
     },
     {
+      "name": "NamesHideThePlaceholdersInABusyRegion",
+      "kind": "behavior",
+      "description": "The placeholders are hidden from a screen reader, and the region around them is marked busy instead."
+    },
+    {
       "name": "StatesLoadingSwapsToContent",
       "kind": "behavior",
       "description": "While loading, the wrapped content is in the page but invisible and hidden from screen readers; once loading ends, the content shows and the placeholder is gone."

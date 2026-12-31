@@ -257,6 +257,12 @@ export const Animations: Story = {
       </Section>
     </Page>
   ),
+};
+
+/** Each demo runs slower than its token, slowly enough to see, while its label keeps the token's real speed. */
+export const LayoutDemosRunSlowly: Story = {
+  ...Animations,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const utility of ENTRANCES) {

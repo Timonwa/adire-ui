@@ -82,21 +82,7 @@ function ControlledDemo() {
 }
 
 /** A named group, so a screen reader announces the question before the options. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Fieldset semantics — the group is named, the options are radios in it. */
-    await expect(
-      canvas.getByRole("group", { name: "Workshop session" }),
-    ).toBeVisible();
-    const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(afternoon).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Morning" }),
-    ).not.toBeChecked();
-  },
-};
+export const Default: Story = {};
 
 /** Each tone a chosen option can take. */
 export const Tones: Story = {
@@ -169,22 +155,11 @@ export const WithOptionDescriptions: Story = {
       />
     </RadioGroup>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
-    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
-  },
 };
 
 /** The group is marked required, with the asterisk on its question. */
 export const Required: Story = {
   args: { required: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeRequired();
-    }
-  },
 };
 
 /** A hint and an error for the whole group, read as a screen reader enters it. */
@@ -199,21 +174,6 @@ export const WithDescriptionAndError: Story = {
       <Radio value="afternoon" label="Afternoon" />
     </RadioGroup>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("group", { name: "Workshop session" });
-    await expect(group).toHaveAccessibleDescription(
-      "Each session dyes one length of cloth. Choose a session to book your place.",
-    );
-    await expect(group).toHaveAttribute("aria-invalid", "true");
-    /* A field error is described, not live: a live region can be read twice, and the
-       app announces errors on submit by moving focus. */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    /* Every circle takes the error outline, not only the message. */
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(getComputedStyle(radio).outlineStyle).toBe("solid");
-    }
-  },
 };
 
 /** A booking the reader can see but not change. */
@@ -224,12 +184,6 @@ export const ReadOnly: Story = {
 /** Turning the group off turns off every option. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
-  },
 };
 
 /** `className` on a Radio, here for a violet circle and a gradient behind the one that's chosen. */
@@ -246,6 +200,17 @@ export const CustomClasses: Story = {
   },
 };
 
+/** A screen reader hears the second line as the option's description. */
+export const NamesReadAnOptionsDescription: Story = {
+  ...WithOptionDescriptions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
+    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
+  },
+};
+
 /** The app keeps the answer, with `value` and `onValueChange` on the group. */
 export const ActionsLetTheAppKeepTheValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -254,6 +219,24 @@ export const ActionsLetTheAppKeepTheValue: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText("Afternoon"));
     await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
+  },
+};
+
+/** Clicking an option's label picks it and leaves the others unpicked. The options sit in a group named by its question. */
+export const ActionsLabelPicksAnOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Fieldset semantics — the group is named, the options are radios in it. */
+    await expect(
+      canvas.getByRole("group", { name: "Workshop session" }),
+    ).toBeVisible();
+    const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
+    await userEvent.click(canvas.getByText("Afternoon"));
+    await expect(afternoon).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Morning" }),
+    ).not.toBeChecked();
   },
 };
 
@@ -311,6 +294,51 @@ export const StatesDisabledDimsTheLabels: Story = {
     await expect(Number(getComputedStyle(row ?? label).opacity)).toBeLessThan(
       1,
     );
+  },
+};
+
+/** An error marks the group invalid, joins the hint in its description and outlines every circle. It isn't a live region, so it's never read twice. */
+export const StatesErrorMarksTheGroup: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Workshop session" });
+    await expect(group).toHaveAccessibleDescription(
+      "Each session dyes one length of cloth. Choose a session to book your place.",
+    );
+    await expect(group).toHaveAttribute("aria-invalid", "true");
+    /* A field error is described, not live: a live region can be read twice, and the
+       app announces errors on submit by moving focus. */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    /* Every circle takes the error outline, not only the message. */
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(getComputedStyle(radio).outlineStyle).toBe("solid");
+    }
+  },
+};
+
+/** Turning the group off disables every radio in it. */
+export const StatesDisabledTurnsOffEveryOption: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeDisabled();
+    }
+  },
+};
+
+/** Marking the group required makes every radio in it required. */
+export const FormsMarkEveryOptionRequired: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeRequired();
+    }
   },
 };
 

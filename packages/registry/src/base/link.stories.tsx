@@ -76,17 +76,7 @@ function FakeRouterLink({
 }
 
 /** A plain `<a>` until LinkProvider sets your router's link. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
-    await expect(link.tagName).toBe("A");
-    await expect(link).toHaveAttribute("href", "/pricing");
-    /* Internal: same tab, no arrow. */
-    await expect(link).not.toHaveAttribute("target");
-    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
-  },
-};
+export const Default: Story = {};
 
 /**
  * Each look in a sentence. `plain`, the default, takes the look of the text around it;
@@ -110,20 +100,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const links = within(canvasElement).getAllByRole("link");
-    const plain = links[LINK_VARIANTS.indexOf("plain")]!;
-    const underline = links[LINK_VARIANTS.indexOf("underline")]!;
-    await expect(getComputedStyle(plain).textDecorationLine).toBe("none");
-    await expect(getComputedStyle(underline).textDecorationLine).toBe(
-      "underline",
-    );
-    /* Forced colors paints every link in the system's link color. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    const text = getComputedStyle(plain.parentElement!).color;
-    await expect(getComputedStyle(plain).color).toBe(text);
-    await expect(getComputedStyle(underline).color).not.toBe(text);
-  },
 };
 
 /** A link to another site: it opens a new tab, says so to screen readers and ends in an arrow. */
@@ -134,16 +110,6 @@ export const External: Story = {
     external: true,
     variant: "underline",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The accessible name includes the new-tab note; the visible text doesn't. */
-    const link = canvas.getByRole("link", {
-      name: "Pattern archive (opens in new tab)",
-    });
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
-  },
 };
 
 /**
@@ -152,13 +118,6 @@ export const External: Story = {
  */
 export const ExternalInTheSameTab: Story = {
   args: { ...External.args, target: "_self", rel: "nofollow" },
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
-    await expect(link).toHaveAttribute("target", "_self");
-    await expect(link).toHaveAttribute("rel", "nofollow");
-    await expect(link).not.toHaveAccessibleName(/new tab/);
-    await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
-  },
 };
 
 /**
@@ -167,12 +126,6 @@ export const ExternalInTheSameTab: Story = {
  */
 export const ExternalWithReferrer: Story = {
   args: { ...External.args, rel: "noopener" },
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
-    await expect(link).toHaveAttribute("rel", "noopener");
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAccessibleName(/new tab/);
-  },
 };
 
 /**
@@ -181,35 +134,16 @@ export const ExternalWithReferrer: Story = {
  */
 export const ExternalWithoutIcon: Story = {
   args: { ...External.args, externalIcon: null },
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link", {
-      name: "Pattern archive (opens in new tab)",
-    });
-    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
-  },
 };
 
 /** The new-tab note in the reader's language, through `newTabLabel`. */
 export const WithYourOwnNewTabNote: Story = {
   args: { ...External.args, newTabLabel: "(يفتح في علامة تبويب جديدة)" },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("link", {
-        name: "Pattern archive (يفتح في علامة تبويب جديدة)",
-      }),
-    ).toBeVisible();
-  },
 };
 
 /** `as` renders one link through your router, in place of the one LinkProvider sets. */
 export const WithRouterComponent: Story = {
   args: { as: FakeRouterLink },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Pricing" });
-    await expect(link).toHaveAttribute("data-router", "true");
-    await expect(link).toHaveAttribute("href", "/pricing");
-  },
 };
 
 /** The link to the page you're on, marked with `aria-current="page"`, reads as where you are. */
@@ -244,6 +178,19 @@ export const CustomClasses: Story = {
   },
 };
 
+/** Your `newTabLabel` takes the place of the English note in the link's name. */
+export const NamesTheNewTabInYourOwnWords: Story = {
+  ...WithYourOwnNewTabNote,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("link", {
+        name: "Pattern archive (يفتح في علامة تبويب جديدة)",
+      }),
+    ).toBeVisible();
+  },
+};
+
 /** Set once in the app's layout, and every Link inside renders through your router. */
 export const ActionsFollowYourRouter: Story = {
   tags: ["behavior", "!autodocs"],
@@ -254,6 +201,73 @@ export const ActionsFollowYourRouter: Story = {
       </LinkProvider>
     ),
   ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Pricing" });
+    await expect(link).toHaveAttribute("data-router", "true");
+    await expect(link).toHaveAttribute("href", "/pricing");
+  },
+};
+
+/** A link inside the app is a plain anchor to its address, with no `target` and no arrow. */
+export const ActionsStayInTheSameTab: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Pricing" });
+    await expect(link.tagName).toBe("A");
+    await expect(link).toHaveAttribute("href", "/pricing");
+    /* Internal: same tab, no arrow. */
+    await expect(link).not.toHaveAttribute("target");
+    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
+  },
+};
+
+/** An external link opens a new tab with a safe `rel`, says so in its name and shows the arrow. */
+export const ActionsOpenAnotherSiteInANewTab: Story = {
+  ...External,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The accessible name includes the new-tab note; the visible text doesn't. */
+    const link = canvas.getByRole("link", {
+      name: "Pattern archive (opens in new tab)",
+    });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
+  },
+};
+
+/** Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays. */
+export const ActionsUseYourTargetAndRel: Story = {
+  ...ExternalInTheSameTab,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link");
+    await expect(link).toHaveAttribute("target", "_self");
+    await expect(link).toHaveAttribute("rel", "nofollow");
+    await expect(link).not.toHaveAccessibleName(/new tab/);
+    await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
+  },
+};
+
+/** Your `rel` replaces the default, while the link still opens a new tab and says so. */
+export const ActionsUseYourRelAlone: Story = {
+  ...ExternalWithReferrer,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link");
+    await expect(link).toHaveAttribute("rel", "noopener");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAccessibleName(/new tab/);
+  },
+};
+
+/** The link renders through the component passed to `as`, which receives its address. */
+export const ActionsUseARouterForOneLink: Story = {
+  ...WithRouterComponent,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Pricing" });
@@ -314,6 +328,38 @@ export const StatesCurrentPageStandsApart: Story = {
     await expect(getComputedStyle(current).textDecorationLine).not.toContain(
       "underline",
     );
+  },
+};
+
+/** The plain link has no underline and takes the color of the text around it. The underline look has a line and, outside forced colors, a color of its own. */
+export const LayoutUnderlineStandsApart: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const links = within(canvasElement).getAllByRole("link");
+    const plain = links[LINK_VARIANTS.indexOf("plain")]!;
+    const underline = links[LINK_VARIANTS.indexOf("underline")]!;
+    await expect(getComputedStyle(plain).textDecorationLine).toBe("none");
+    await expect(getComputedStyle(underline).textDecorationLine).toBe(
+      "underline",
+    );
+    /* Forced colors paints every link in the system's link color. */
+    if (window.matchMedia("(forced-colors: active)").matches) return;
+    const text = getComputedStyle(plain.parentElement!).color;
+    await expect(getComputedStyle(plain).color).toBe(text);
+    await expect(getComputedStyle(underline).color).not.toBe(text);
+  },
+};
+
+/** With `externalIcon` set to `null` there's no arrow, and the name still says the link opens a new tab. */
+export const LayoutLeavesOutTheArrow: Story = {
+  ...ExternalWithoutIcon,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", {
+      name: "Pattern archive (opens in new tab)",
+    });
+    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
   },
 };
 

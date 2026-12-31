@@ -274,21 +274,11 @@ export const Loading: Story = {
 /** New photos on their way: the ones here stay in place, dimmed, until they arrive. */
 export const Busy: Story = {
   args: { busy: true, busyLabel: "Updating the album" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Still rendered, unlike `loading` — that is the whole difference. */
-    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
-  },
 };
 
 /** Nothing to show. */
 export const Empty: Story = {
   args: { photos: [] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Adire workshop" });
-    await expect(within(region).getByText("No photos yet")).toBeVisible();
-  },
 };
 
 /** `empty` takes the place of the line that says there's nothing. */
@@ -325,14 +315,6 @@ export const OpeningAPhoto: Story = {
         />
       </div>
     );
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Folded wrapper" }),
-    );
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
-    await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
   },
 };
 
@@ -400,31 +382,11 @@ export const SelectingPhotos: Story = {
       </div>
     );
   },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    // A control in the overlay wins the click, rather than the open button under it.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Select Folded wrapper" }),
-    );
-    await expect(canvas.getByText("1 selected")).toBeVisible();
-    await expect(args.onPhotoClick).not.toHaveBeenCalled();
-
-    // And the tile underneath is a target too, so the whole photo ticks.
-    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
-    await expect(canvas.getByText("2 selected")).toBeVisible();
-  },
 };
 
 /** A Lightbox beside the grid opens the photo that was pressed. */
 export const WithALightbox: Story = {
   args: { onPhotoClick: fn() },
-  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
-     test's time on the lazy import. */
-  beforeEach: async () => {
-    await import("@/ui/composites/lightbox-shared");
-  },
   render: function Render(args) {
     const [opened, setOpened] = useState<number>();
     return (
@@ -444,16 +406,6 @@ export const WithALightbox: Story = {
           onOpenChange={() => setOpened(undefined)}
         />
       </>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
-    /* The viewer loads lazily on first open, which under a busy test run can take
-		   longer than waitFor's one-second default. */
-    await waitFor(
-      () => expect(document.querySelector(".yarl__container")).toBeTruthy(),
-      { timeout: 5000 },
     );
   },
 };
@@ -515,6 +467,62 @@ export const NamesEachPhotoOnce: Story = {
     await expect(within(tile).getByRole("img")).toHaveAttribute(
       "alt",
       "Dye trays",
+    );
+  },
+};
+
+/** Pressing a photo tells the app which one it was. */
+export const ActionsPressingAPhotoReportsIt: Story = {
+  ...OpeningAPhoto,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Folded wrapper" }),
+    );
+    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
+    await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
+  },
+};
+
+/** A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is. */
+export const ActionsOverlayControlWinsThePress: Story = {
+  ...SelectingPhotos,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A control in the overlay wins the click, rather than the open button under it.
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Select Folded wrapper" }),
+    );
+    await expect(canvas.getByText("1 selected")).toBeVisible();
+    await expect(args.onPhotoClick).not.toHaveBeenCalled();
+
+    // And the tile underneath is a target too, so the whole photo ticks.
+    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
+    await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
+    await expect(canvas.getByText("2 selected")).toBeVisible();
+  },
+};
+
+/** Pressing a photo opens the Lightbox. */
+export const ActionsAPhotoOpensTheLightbox: Story = {
+  ...WithALightbox,
+  tags: ["behavior", "!autodocs"],
+  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
+     test's time on the lazy import. */
+  beforeEach: async () => {
+    await import("@/ui/composites/lightbox-shared");
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
+    /* The viewer loads lazily on first open, which under a busy test run can take
+		   longer than waitFor's one-second default. */
+    await waitFor(
+      () => expect(document.querySelector(".yarl__container")).toBeTruthy(),
+      { timeout: 5000 },
     );
   },
 };
@@ -623,6 +631,28 @@ export const StatesCaptionsShowWithoutAPointer: Story = {
     );
     if (!caption) throw new Error("No caption");
     await expect(getComputedStyle(caption).opacity).toBe("1");
+  },
+};
+
+/** While new photos are on their way, the ones here stay. */
+export const StatesBusyKeepsThePhotos: Story = {
+  ...Busy,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Still rendered, unlike `loading` — that is the whole difference. */
+    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
+  },
+};
+
+/** With no photos, the named region says there are none. */
+export const StatesEmptySaysSo: Story = {
+  ...Empty,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Adire workshop" });
+    await expect(within(region).getByText("No photos yet")).toBeVisible();
   },
 };
 

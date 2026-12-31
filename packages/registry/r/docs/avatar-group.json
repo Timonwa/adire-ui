@@ -188,6 +188,11 @@
       "description": "With `showRemainingNames`, the count names the hidden people; without it, it doesn't."
     },
     {
+      "name": "NamesTheCountInYourOwnWords",
+      "kind": "behavior",
+      "description": "`remainingLabel` replaces the count's words with your own."
+    },
+    {
       "name": "StatesTotalSetsTheCount",
       "kind": "behavior",
       "description": "`total` counts everyone past the faces, not just the people passed in."
@@ -196,6 +201,16 @@
       "name": "StatesNegativeMaxShowsNone",
       "kind": "behavior",
       "description": "A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last."
+    },
+    {
+      "name": "LayoutFacesAndACount",
+      "kind": "behavior",
+      "description": "The named list holds four faces and the count, each as an item of its own."
+    },
+    {
+      "name": "LayoutNoCountWhenEveryoneFits",
+      "kind": "behavior",
+      "description": "When everyone fits, the list holds only the faces and no count."
     },
     {
       "name": "RightToLeft",

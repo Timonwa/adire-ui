@@ -104,19 +104,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Previous and Next, with the page you're on between them. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Pagination" });
-    await expect(within(nav).getByText("Page 4 of 20")).toBeVisible();
-
-    /* The word is what a reader sees; the accessible name says which page. */
-    await userEvent.click(
-      within(nav).getByRole("button", { name: "Next page" }),
-    );
-    await expect(args.onPageChange).toHaveBeenCalledWith(5);
-  },
-};
+export const Default: Story = {};
 
 /** Each look: words, small arrows around the page, page numbers, or arrows to both ends as well. */
 export const Variants: Story = {
@@ -175,23 +163,11 @@ export const Radii: Story = {
 /** `hideSummary` leaves the two buttons alone, for a bar that already says which page this is. */
 export const WithoutSummary: Story = {
   args: { hideSummary: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toBeVisible();
-  },
 };
 
 /** `variant="numbers"` with few enough pages to show them all. */
 export const NumbersEveryPageFits: Story = {
   args: { variant: "numbers", page: 2, pageCount: 5 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation");
-    await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
-  },
 };
 
 /**
@@ -215,37 +191,16 @@ export const NumbersWithEdges: Story = {
 /** With `href`, each page is a real link, so it can be bookmarked or opened in a new tab. */
 export const RealLinks: Story = {
   args: { href: (page: number) => `?page=${page}`, onPageChange: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const next = canvas.getByRole("link", { name: "Next page" });
-    await expect(next).toHaveAttribute("href", "?page=5");
-  },
 };
 
 /** Nothing comes before the first page, so Previous is off. */
 export const FirstPage: Story = {
   args: { page: 1 },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = canvas.getByRole("button", { name: "Previous page" });
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(previous);
-    await expect(args.onPageChange).not.toHaveBeenCalled();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toBeEnabled();
-  },
 };
 
 /** Nothing comes after the last page, so Next is off. */
 export const LastPage: Story = {
   args: { page: 20 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-  },
 };
 
 /** Every control turned off, such as while the next page loads. */
@@ -271,6 +226,17 @@ export const NamesThePageBetweenTheArrows: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Go to page 5" }),
     ).toBeNull();
+  },
+};
+
+/** With an address for each page, Next is a link to the one after. */
+export const NamesRealLinksWithTheirAddress: Story = {
+  ...RealLinks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("link", { name: "Next page" });
+    await expect(next).toHaveAttribute("href", "?page=5");
   },
 };
 
@@ -315,6 +281,22 @@ export const ActionsJumpToTheEnds: Story = {
     await expect(args.onPageChange).toHaveBeenCalledWith(20);
     await userEvent.click(canvas.getByRole("button", { name: "First page" }));
     await expect(args.onPageChange).toHaveBeenCalledWith(1);
+  },
+};
+
+/** Pressing Next tells the app the page to go to. The controls are a named landmark that says which page this is. */
+export const ActionsNextReportsThePage: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Pagination" });
+    await expect(within(nav).getByText("Page 4 of 20")).toBeVisible();
+
+    /* The word is what a reader sees; the accessible name says which page. */
+    await userEvent.click(
+      within(nav).getByRole("button", { name: "Next page" }),
+    );
+    await expect(args.onPageChange).toHaveBeenCalledWith(5);
   },
 };
 
@@ -450,6 +432,34 @@ export const StatesNoPagesShowNothing: Story = {
   },
 };
 
+/** On the first page, Previous is announced as disabled and pressing it does nothing. */
+export const StatesPreviousIsOffOnTheFirstPage: Story = {
+  ...FirstPage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const previous = canvas.getByRole("button", { name: "Previous page" });
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(previous);
+    await expect(args.onPageChange).not.toHaveBeenCalled();
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toBeEnabled();
+  },
+};
+
+/** On the last page, Next is announced as disabled. */
+export const StatesNextIsOffOnTheLastPage: Story = {
+  ...LastPage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toHaveAttribute("aria-disabled", "true");
+  },
+};
+
 /**
  * Even at the smallest size and density, neighboring pages are 24px apart center to
  * center, which meets the spacing exception for a control under 24px.
@@ -470,6 +480,30 @@ export const LayoutPagesAreSpacedForPointers: Story = {
       );
       await expect(centers).toBeGreaterThanOrEqual(24);
     }
+  },
+};
+
+/** The page count is gone and the buttons stay. */
+export const LayoutHidesTheSummary: Story = {
+  ...WithoutSummary,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toBeVisible();
+  },
+};
+
+/** With few pages, every number shows between Previous and Next. */
+export const LayoutShowsEveryPageThatFits: Story = {
+  ...NumbersEveryPageFits,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation");
+    await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
   },
 };
 

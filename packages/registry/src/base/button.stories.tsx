@@ -173,15 +173,7 @@ function SavePatternButton() {
 const buttonRef = createRef<HTMLButtonElement>();
 
 /** A solid button in your theme's main color. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Dye the cloth" }),
-    );
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
+export const Default: Story = {};
 
 /** Each look, loudest first. One solid button on a page leads. */
 export const Variants: Story = {
@@ -282,11 +274,6 @@ export const Justify: Story = {
  */
 export const AsLink: Story = {
   args: { href: "https://example.com", children: "Visit site" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Visit site" });
-    await expect(link).toHaveAttribute("href", "https://example.com");
-  },
 };
 
 /**
@@ -302,28 +289,11 @@ export const DownloadLink: Story = {
     start: <DownloadIcon />,
     children: "Download the patterns",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Download the patterns" });
-    await expect(link).toHaveAttribute("download");
-    await expect(link).toHaveAttribute("href", "/patterns.pdf");
-  },
 };
 
 /** Announced as busy and inert to clicks while it works, without dropping focus. */
 export const Loading: Story = {
   args: { loading: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button");
-    /* Stays focusable and announced while loading — a disabled button would
-		   drop focus to <body> and silence aria-busy — but activation is inert. */
-    await expect(button).not.toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
-    await expect(button).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(button);
-    await expect(args.onClick).not.toHaveBeenCalled();
-  },
 };
 
 /** The label changes while the action runs, such as "Saving…" in place of "Save the pattern". */
@@ -372,10 +342,6 @@ export const Pressed: Story = {
  */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button")).toBeDisabled();
-  },
 };
 
 /**
@@ -384,16 +350,6 @@ export const Disabled: Story = {
  */
 export const FocusableWhileDisabled: Story = {
   args: { disabled: true, focusableWhenDisabled: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Dye the cloth" });
-    await expect(button).not.toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-    await userEvent.click(button);
-    await expect(args.onClick).not.toHaveBeenCalled();
-  },
 };
 
 /**
@@ -424,19 +380,11 @@ export const SubmitsAForm: Story = {
       <SavePatternButton />
     </form>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Save the pattern" });
-    await expect(button).toHaveAttribute("type", "submit");
-    const before = saves;
-    await userEvent.click(button);
-    await waitFor(() => expect(saves).toBe(before + 1));
-  },
 };
 
 /** Beside a text field it shares the field's corners, so a search box and its button read as one row. */
 export const BesideAField: Story = {
-  /* Unset, so the story checks the default rather than the meta's own `md`. */
+  /* Unset, so the button takes its default corners rather than the meta's `md`. */
   args: { children: "Search", radius: undefined },
   render: (args) => (
     <div className="flex items-center gap-2">
@@ -444,14 +392,6 @@ export const BesideAField: Story = {
       <Button {...args} />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const radius = (element: HTMLElement) =>
-      getComputedStyle(element).borderTopLeftRadius;
-    const field = canvas.getByRole("searchbox");
-    await expect(radius(field)).not.toBe("0px");
-    await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
-  },
 };
 
 /**
@@ -476,12 +416,6 @@ export const ButtonClassesOnALabel: Story = {
       <input type="file" className="sr-only" />
     </label>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const input = canvas.getByLabelText("Upload a swatch");
-    await expect(input).toHaveAttribute("type", "file");
-    await expect(input.closest("label")).toHaveClass("bg-accent-soft");
-  },
 };
 
 /**
@@ -493,13 +427,6 @@ export const CustomClasses: Story = {
     className:
       "rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-8 text-white",
     children: "Start dyeing",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Start dyeing" });
-    await expect(button).toHaveClass("px-8");
-    /* The md size's own padding is gone, not left to fight px-8. */
-    await expect(button).not.toHaveClass("px-4");
   },
 };
 
@@ -533,6 +460,41 @@ export const NamesStayWhileLoading: Story = {
   },
 };
 
+/** Pressing the button tells the app once. */
+export const ActionsReportAPress: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Dye the cloth" }),
+    );
+    await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+};
+
+/** With `href` it's a link named by its text that points to the address. */
+export const ActionsGoToTheAddress: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Visit site" });
+    await expect(link).toHaveAttribute("href", "https://example.com");
+  },
+};
+
+/** The plain anchor keeps the file's address and the `download` attribute. */
+export const ActionsDownloadTheFile: Story = {
+  ...DownloadLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Download the patterns" });
+    await expect(link).toHaveAttribute("download");
+    await expect(link).toHaveAttribute("href", "/patterns.pdf");
+  },
+};
+
 /**
  * Operable from the keyboard alone, by the platform's own rules: a button takes
  * focus in document order and fires on both Enter and Space.
@@ -558,6 +520,22 @@ export const FocusReachesItThroughARef: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(buttonRef.current).toBe(canvas.getByRole("button"));
+  },
+};
+
+/** Tab reaches the disabled button, which is marked `aria-disabled` and ignores a press. */
+export const FocusReachesItWhileDisabled: Story = {
+  ...FocusableWhileDisabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Dye the cloth" });
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
 
@@ -592,6 +570,47 @@ export const StatesSpinnerReplacesTheStartIcon: Story = {
   },
 };
 
+/** A loading button is marked busy and unavailable but isn't natively disabled, so it can keep focus. A press doesn't reach the app. */
+export const StatesLoadingIgnoresAPress: Story = {
+  ...Loading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+    /* Stays focusable and announced while loading — a disabled button would
+		   drop focus to <body> and silence aria-busy — but activation is inert. */
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+/** `disabled` lands on the native button, so the browser and screen readers both know. */
+export const StatesDisabledReachesTheButton: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button")).toBeDisabled();
+  },
+};
+
+/** Pressing the submit button runs the form's action once. */
+export const FormsRunTheAction: Story = {
+  ...SubmitsAForm,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save the pattern" });
+    await expect(button).toHaveAttribute("type", "submit");
+    const before = saves;
+    await userEvent.click(button);
+    await waitFor(() => expect(saves).toBe(before + 1));
+  },
+};
+
 /** The glyph grows with the label, rather than holding one hard-coded size. */
 export const LayoutIconsGrowWithTheButton: Story = {
   tags: ["behavior", "!autodocs"],
@@ -613,6 +632,45 @@ export const LayoutIconsGrowWithTheButton: Story = {
         .querySelector("svg")
         ?.getBoundingClientRect().width ?? Number.NaN;
     await expect(glyphOf("xs")).toBeLessThan(glyphOf("3xl"));
+  },
+};
+
+/** With no `radius` set, the button's corners are rounded exactly as much as the field's. */
+export const LayoutCornersMatchAField: Story = {
+  ...BesideAField,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const radius = (element: HTMLElement) =>
+      getComputedStyle(element).borderTopLeftRadius;
+    const field = canvas.getByRole("searchbox");
+    await expect(radius(field)).not.toBe("0px");
+    await expect(radius(canvas.getByRole("button"))).toBe(radius(field));
+  },
+};
+
+/** The label takes the soft button look and still names its file input. */
+export const LayoutClassesDressALabel: Story = {
+  ...ButtonClassesOnALabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Upload a swatch");
+    await expect(input).toHaveAttribute("type", "file");
+    await expect(input.closest("label")).toHaveClass("bg-accent-soft");
+  },
+};
+
+/** Your padding class replaces the size's own, so only one of the two is on the button. */
+export const LayoutYourClassesWin: Story = {
+  ...CustomClasses,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Start dyeing" });
+    await expect(button).toHaveClass("px-8");
+    /* The md size's own padding is gone, not left to fight px-8. */
+    await expect(button).not.toHaveClass("px-4");
   },
 };
 

@@ -92,14 +92,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The browser's own bullets, in a real list, so a screen reader counts the items. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list");
-    await expect(list.tagName).toBe("UL");
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-  },
-};
+export const Default: Story = {};
 
 /** Each tone the markers can take. */
 export const Tones: Story = {
@@ -153,12 +146,6 @@ export const Markers: Story = {
 /** A numbered list that starts at 4 and counts down. */
 export const Numbered: Story = {
   args: { marker: "decimal", start: 4, reversed: true },
-  play: async ({ canvasElement }) => {
-    const list = within(canvasElement).getByRole("list");
-    await expect(list.tagName).toBe("OL");
-    await expect(list).toHaveAttribute("start", "4");
-    await expect(list).toHaveAttribute("reversed");
-  },
 };
 
 /** An icon before every item, with one item setting its own icon and tone. */
@@ -252,6 +239,17 @@ export const NamesLeaveOutTheMarkers: Story = {
   },
 };
 
+/** A screen reader hears a real bulleted list and counts its three items. */
+export const NamesListAndItsItems: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list");
+    await expect(list.tagName).toBe("UL");
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
 /**
  * The dots are background colors, which forced colors drops, so they take the system
  * text color there and the list still looks like a list.
@@ -272,6 +270,18 @@ export const StatesDotsShowInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
+  },
+};
+
+/** The decimal marker makes an ordered list that keeps the start number and the reversed order it's given. */
+export const StatesNumberedStartsAndReverses: Story = {
+  ...Numbered,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole("list");
+    await expect(list.tagName).toBe("OL");
+    await expect(list).toHaveAttribute("start", "4");
+    await expect(list).toHaveAttribute("reversed");
   },
 };
 

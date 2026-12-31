@@ -338,6 +338,21 @@
       "description": "A tile's button holds its image, so the alt text is the button's name and is read once, not as an image and then again as the button."
     },
     {
+      "name": "ActionsPressingAPhotoReportsIt",
+      "kind": "behavior",
+      "description": "Pressing a photo tells the app which one it was."
+    },
+    {
+      "name": "ActionsOverlayControlWinsThePress",
+      "kind": "behavior",
+      "description": "A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is."
+    },
+    {
+      "name": "ActionsAPhotoOpensTheLightbox",
+      "kind": "behavior",
+      "description": "Pressing a photo opens the Lightbox."
+    },
+    {
       "name": "KeyboardOpensAPhoto",
       "kind": "behavior",
       "description": "Clickable tiles are real buttons: walkable by Tab, fired by Enter."
@@ -366,6 +381,16 @@
       "name": "StatesCaptionsShowWithoutAPointer",
       "kind": "behavior",
       "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
+    },
+    {
+      "name": "StatesBusyKeepsThePhotos",
+      "kind": "behavior",
+      "description": "While new photos are on their way, the ones here stay."
+    },
+    {
+      "name": "StatesEmptySaysSo",
+      "kind": "behavior",
+      "description": "With no photos, the named region says there are none."
     },
     {
       "name": "RightToLeft",

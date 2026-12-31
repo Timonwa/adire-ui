@@ -127,12 +127,7 @@ function WorkshopParts() {
 }
 
 /** A card with nothing but its content: `soft`, your theme's card surface. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/A plain card/)).toBeVisible();
-  },
-};
+export const Default: Story = {};
 
 /** Each look. `soft`, the default, is your theme's card surface. */
 export const Variants: Story = {
@@ -239,17 +234,6 @@ export const Composed: Story = {
       </Card>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A real article with a real heading, not a div of styled text. */
-    await expect(canvas.getByRole("article")).toBeVisible();
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Adire workshop" }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("img")).toHaveAccessibleName(
-      "Indigo-dyed cloth drying on a line",
-    );
-  },
 };
 
 /** With `orientation="horizontal"`, the image sits at the start, reaching the card's edges, beside the rest. */
@@ -278,10 +262,6 @@ export const Horizontal: Story = {
 /** `as` picks the element: `article` for content that stands alone, `li` inside a list. */
 export const SemanticElement: Story = {
   args: { as: "article", children: <WorkshopParts />, className: "max-w-sm" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("article")).toBeVisible();
-  },
 };
 
 /** The whole card as one link, so its title and words are one Tab stop. */
@@ -296,13 +276,6 @@ export const AsLink: Story = {
         </CardDescription>
       </>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link");
-    await expect(link).toHaveAttribute("href", "/posts/typography");
-    /* Everything inside is one stop, not three. */
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
   },
 };
 
@@ -322,15 +295,6 @@ export const ComposedAsLink: Story = {
       </Card>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const card = canvas.getByRole("link");
-    await expect(canvas.getAllByRole("link")).toHaveLength(1);
-    /* A display class in the link branch would win the class merge against the
-		   flex layout and silently collapse every section gap. */
-    await expect(getComputedStyle(card).display).toBe("flex");
-    await expect(getComputedStyle(card).rowGap).not.toBe("normal");
-  },
 };
 
 /** `className` styles the card, here with a gradient cover. Each part takes its own. */
@@ -339,6 +303,46 @@ export const CustomClasses: Story = {
     children: <WorkshopParts />,
     className:
       "max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white **:data-[slot=card-footer]:border-white/30",
+  },
+};
+
+/** A composed card is a real article, with a heading for its title and a name for its image. */
+export const NamesTheArticleItsHeadingAndImage: Story = {
+  ...Composed,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A real article with a real heading, not a div of styled text. */
+    await expect(canvas.getByRole("article")).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Adire workshop" }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("img")).toHaveAccessibleName(
+      "Indigo-dyed cloth drying on a line",
+    );
+  },
+};
+
+/** `as="article"` makes the card an article for a screen reader. */
+export const NamesTheElementYouPick: Story = {
+  ...SemanticElement,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("article")).toBeVisible();
+  },
+};
+
+/** With `href`, the whole card is one link to that address, with no other link inside. */
+export const NamesOneLinkForTheCard: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link");
+    await expect(link).toHaveAttribute("href", "/posts/typography");
+    /* Everything inside is one stop, not three. */
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
   },
 };
 
@@ -447,6 +451,30 @@ export const LayoutHorizontalImageBesideTheBody: Story = {
     await expect(body.top).toBeLessThan(image.bottom);
     const start = document.documentElement.dir === "rtl" ? "right" : "left";
     await expect(Math.abs(image[start] - card[start])).toBeLessThan(1);
+  },
+};
+
+/** The content passed as children shows in the card. */
+export const LayoutShowsItsContent: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/A plain card/)).toBeVisible();
+  },
+};
+
+/** A composed card that's a link is still a single link and keeps the space between its sections. */
+export const LayoutLinkKeepsTheGaps: Story = {
+  ...ComposedAsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole("link");
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+    /* A display class in the link branch would win the class merge against the
+		   flex layout and silently collapse every section gap. */
+    await expect(getComputedStyle(card).display).toBe("flex");
+    await expect(getComputedStyle(card).rowGap).not.toBe("normal");
   },
 };
 

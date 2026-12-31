@@ -105,16 +105,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The trail to here, with the current page as plain text rather than a link to itself. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A nav landmark with a real list inside — the structure screen readers use. */
-    const nav = canvas.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(nav).toBeVisible();
-    await expect(within(nav).getByRole("list")).toBeVisible();
-    await expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
-  },
-};
+export const Default: Story = {};
 
 /**
  * Each size sets the text and the separators together. A trail sits above the page's
@@ -190,18 +181,6 @@ export const SingleItem: Story = {
  */
 export const Collapsed: Story = {
   args: { items: DEEP, maxItems: 3, keepStart: 1, keepEnd: 1 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-    const expand = canvas.getByRole("button", {
-      name: "Show 4 hidden levels",
-    });
-    await userEvent.click(expand);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
-    await expect(
-      canvas.queryByRole("button", { name: /hidden levels/ }),
-    ).toBeNull();
-  },
 };
 
 /** `keepStart` and `keepEnd` choose how many levels stay at each end. */
@@ -243,6 +222,19 @@ export const NamesLeaveOutTheSeparators: Story = {
   },
 };
 
+/** The trail is a navigation landmark named "Breadcrumb", with a list inside that holds every level. */
+export const NamesTheTrail: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A nav landmark with a real list inside — the structure screen readers use. */
+    const nav = canvas.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(nav).toBeVisible();
+    await expect(within(nav).getByRole("list")).toBeVisible();
+    await expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
+  },
+};
+
 /** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
 export const ActionsReportEachPress: Story = {
   tags: ["behavior", "!autodocs"],
@@ -272,6 +264,24 @@ export const ActionsReportEachPress: Story = {
     /* The page didn't follow the link. */
     await expect(window.location.pathname).not.toBe(entry.href);
     delete document.body.dataset.navigatedTo;
+  },
+};
+
+/** The … button says how many levels it hides. Pressing it shows them all and removes the button. */
+export const ActionsShowTheHiddenLevels: Story = {
+  ...Collapsed,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+    const expand = canvas.getByRole("button", {
+      name: "Show 4 hidden levels",
+    });
+    await userEvent.click(expand);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
+    await expect(
+      canvas.queryByRole("button", { name: /hidden levels/ }),
+    ).toBeNull();
   },
 };
 

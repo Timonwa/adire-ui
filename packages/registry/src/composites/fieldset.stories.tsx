@@ -86,13 +86,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const border = (name: string) =>
-      getComputedStyle(canvas.getByRole("group", { name })).borderTopWidth;
-    await expect(border("plain")).toBe("0px");
-    await expect(border("outline")).not.toBe("0px");
-  },
 };
 
 /** Each size sets the legend and the hints. Each field keeps its own size. */
@@ -141,17 +134,6 @@ export const ColumnsLayout: Story = {
 /** The legend hidden on screen and still read, for a group that a heading nearby already names. */
 export const HiddenLegend: Story = {
   args: { hideLegend: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Still the group's name, though it takes no room on screen. */
-    await expect(
-      canvas.getByRole("group", { name: /Delivery address/ }),
-    ).toBeInTheDocument();
-    const legend = canvasElement.querySelector("legend");
-    await expect(
-      legend?.getBoundingClientRect().height ?? 0,
-    ).toBeLessThanOrEqual(1);
-  },
 };
 
 /** A hint for the whole group, above its fields. */
@@ -183,12 +165,6 @@ export const WithError: Story = {
 /** Turning the group off turns off every field in it. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const field of canvas.getAllByRole("textbox")) {
-      await expect(field).toBeDisabled();
-    }
-  },
 };
 
 /** `className` on the component reaches the legend inside it, here for large gradient text. */
@@ -240,6 +216,23 @@ export const NamesKeepYourOwnDescription: Story = {
   },
 };
 
+/** A hidden legend takes no room on screen and still names the group. */
+export const NamesTheGroupByAHiddenLegend: Story = {
+  ...HiddenLegend,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Still the group's name, though it takes no room on screen. */
+    await expect(
+      canvas.getByRole("group", { name: /Delivery address/ }),
+    ).toBeInTheDocument();
+    const legend = canvasElement.querySelector("legend");
+    await expect(
+      legend?.getBoundingClientRect().height ?? 0,
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
 /** `error={true}` marks the group invalid with no empty message to point at. */
 export const StatesErrorWithoutAMessage: Story = {
   tags: ["behavior", "!autodocs"],
@@ -249,5 +242,30 @@ export const StatesErrorWithoutAMessage: Story = {
     await expect(group).toHaveAttribute("aria-invalid", "true");
     await expect(group).not.toHaveAttribute("aria-describedby");
     await expect(within(canvasElement).queryByRole("alert")).toBeNull();
+  },
+};
+
+/** `disabled` on the group turns off every field inside it. */
+export const StatesDisabledReachesEveryField: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const field of canvas.getAllByRole("textbox")) {
+      await expect(field).toBeDisabled();
+    }
+  },
+};
+
+/** The outline look draws a border around the group, and the plain one draws none. */
+export const LayoutOnlyOutlineDrawsABorder: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const border = (name: string) =>
+      getComputedStyle(canvas.getByRole("group", { name })).borderTopWidth;
+    await expect(border("plain")).toBe("0px");
+    await expect(border("outline")).not.toBe("0px");
   },
 };

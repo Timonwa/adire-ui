@@ -82,14 +82,6 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const heights = SIZES.map((size) => canvas.getByLabelText(size)).map(
-      (field) => field.offsetHeight,
-    );
-    await expect(heights).toEqual([...heights].sort((a, b) => a - b));
-    await expect(new Set(heights).size).toBe(SIZES.length);
-  },
 };
 
 /** A hint under the field that says which files to choose. */
@@ -105,11 +97,6 @@ export const Multiple: Story = {
 /** A field with no label on screen, named through `aria-label`. */
 export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Photo of the border" },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByLabelText("Photo of the border"),
-    ).toBeVisible();
-  },
 };
 
 /** An error under the field, which marks it invalid. */
@@ -142,6 +129,17 @@ export const NamesTheError: Story = {
     await expect(field).toHaveAccessibleDescription(
       "Add a photo of the cloth.",
     );
+  },
+};
+
+/** With no label on screen, `aria-label` names the field. */
+export const NamesTheFieldWithoutALabel: Story = {
+  ...WithoutAVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByLabelText("Photo of the border"),
+    ).toBeVisible();
   },
 };
 
@@ -203,5 +201,19 @@ export const FormsSendTheFile: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       "eleko.jpg, false",
     );
+  },
+};
+
+/** Each size is taller than the one before it. */
+export const LayoutGrowsWithEachSize: Story = {
+  ...Sizes,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heights = SIZES.map((size) => canvas.getByLabelText(size)).map(
+      (field) => field.offsetHeight,
+    );
+    await expect(heights).toEqual([...heights].sort((a, b) => a - b));
+    await expect(new Set(heights).size).toBe(SIZES.length);
   },
 };

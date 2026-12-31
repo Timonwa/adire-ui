@@ -187,14 +187,39 @@
       "description": "No state rides on color alone: a finished step says \"completed\" in words, since no ARIA state means done, and the current step carries `aria-current=\"step\"`, which a screen reader announces in its own language."
     },
     {
+      "name": "NamesAPlainList",
+      "kind": "behavior",
+      "description": "The steps are a named list. With nothing to press, it isn't a navigation landmark."
+    },
+    {
+      "name": "NamesRealLinksWithTheirAddress",
+      "kind": "behavior",
+      "description": "A finished step is a link to its own address."
+    },
+    {
+      "name": "NamesEveryStepAsCompleted",
+      "kind": "behavior",
+      "description": "Every step is announced as completed, and none as the current one."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the step, here with its own Back and Continue buttons."
     },
     {
+      "name": "ActionsGoBackToAFinishedStep",
+      "kind": "behavior",
+      "description": "Pressing a finished step tells the app which one. The step you're on and the ones ahead aren't buttons, and every marker sits on one line."
+    },
+    {
       "name": "KeyboardGoesBack",
       "kind": "behavior",
       "description": "Tab stops at each finished step and nowhere else, and Enter and Space both go back to the one in focus."
+    },
+    {
+      "name": "LayoutStepsAheadAreButtons",
+      "kind": "behavior",
+      "description": "A step that's still ahead is a button too."
     },
     {
       "name": "RightToLeft",

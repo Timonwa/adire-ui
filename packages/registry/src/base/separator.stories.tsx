@@ -115,12 +115,6 @@ export const Vertical: Story = {
 /** Words in the line, such as the "OR" between two ways of signing in. Screen readers read them. */
 export const WithLabel: Story = {
   args: { label: "OR" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
-		   carries visible text and must not be hidden from assistive tech. */
-    await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
-  },
 };
 
 /** The label at the start, the center and the end of the line. */
@@ -154,10 +148,6 @@ export const Inset: Story = {
 /** A rule that marks real structure: `semantic` exposes the separator role. */
 export const AnnouncedAsSeparator: Story = {
   args: { semantic: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("separator")).toBeVisible();
-  },
 };
 
 /** `className` styles the line, here with a line that fades at both ends. */
@@ -195,6 +185,28 @@ export const NamesItByItsLabel: Story = {
     await expect(
       canvas.getByRole("separator", { name: "Or pay at the market" }),
     ).toBeVisible();
+  },
+};
+
+/** A label shows on screen and gives the separator its name, so it isn't hidden from a screen reader. */
+export const NamesKeepAVisibleLabel: Story = {
+  ...WithLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
+		   carries visible text and must not be hidden from assistive tech. */
+    await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
+  },
+};
+
+/** With semantic set, a screen reader finds the line as a separator. */
+export const NamesSemanticAsASeparator: Story = {
+  ...AnnouncedAsSeparator,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("separator")).toBeVisible();
   },
 };
 

@@ -53,11 +53,6 @@ export const Default: Story = {
       <input id="demo-field" aria-label="Display name" />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Display name"));
-    await expect(canvas.getByRole("textbox")).toHaveFocus();
-  },
 };
 
 /** Each text size. Pair it with a field at the same step. */
@@ -82,13 +77,6 @@ export const WithHint: Story = {
       <input id="demo-field" aria-describedby="demo-hint" />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox");
-    /* The hint must NOT join the name — it is a description. */
-    await expect(field).toHaveAccessibleName("Display name");
-    await expect(field).toHaveAccessibleDescription("Optional");
-  },
 };
 
 /**
@@ -104,14 +92,6 @@ export const CustomClasses: Story = {
   args: {
     className:
       "w-fit text-xs font-bold tracking-widest uppercase text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
-  },
-  play: async ({ canvasElement }) => {
-    const label = canvasElement.querySelector('[data-slot="label"]');
-    await expect(label?.tagName).toBe("LABEL");
-    await expect(label).toHaveClass("uppercase");
-    await expect(
-      canvasElement.querySelector('[data-slot="label-row"]'),
-    ).not.toHaveClass("uppercase");
   },
 };
 
@@ -134,6 +114,44 @@ export const NamesLeaveOutTheRequiredMarker: Story = {
     const field = canvas.getByRole("textbox");
     await expect(field).toHaveAccessibleName("Display name");
     await expect(field).toBeRequired();
+  },
+};
+
+/** The field is named by the label's words alone, and the hint is its description. */
+export const NamesLeaveOutTheHint: Story = {
+  ...WithHint,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox");
+    /* The hint must NOT join the name — it is a description. */
+    await expect(field).toHaveAccessibleName("Display name");
+    await expect(field).toHaveAccessibleDescription("Optional");
+  },
+};
+
+/** Pressing the label's words puts focus in its field. */
+export const FocusMovesToTheField: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Display name"));
+    await expect(canvas.getByRole("textbox")).toHaveFocus();
+  },
+};
+
+/** Your classes go on the label element and not on the row around it. */
+export const LayoutClassesLandOnTheLabel: Story = {
+  ...CustomClasses,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('[data-slot="label"]');
+    await expect(label?.tagName).toBe("LABEL");
+    await expect(label).toHaveClass("uppercase");
+    await expect(
+      canvasElement.querySelector('[data-slot="label-row"]'),
+    ).not.toHaveClass("uppercase");
   },
 };
 

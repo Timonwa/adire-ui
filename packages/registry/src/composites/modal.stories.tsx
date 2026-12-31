@@ -247,15 +247,6 @@ export const Default: Story = {
       </>
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    await waitFor(async () =>
-      expect(
-        await canvas.findByRole("dialog", { name: "Edit palette" }),
-      ).toBeVisible(),
-    );
-  },
 };
 
 /** Each size sets the padding and the close button. `width` sets how wide the panel is. */
@@ -397,15 +388,6 @@ export const WithoutPadding: Story = {
 /** No button in the corner. Escape and a press outside still close it. */
 export const WithoutACloseButton: Story = {
   args: { hideClose: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    /* Still leaveable: hideClose takes the button away, not the ways out. */
-    await userEvent.click(modal);
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-  },
 };
 
 /**
@@ -414,59 +396,16 @@ export const WithoutACloseButton: Story = {
  */
 export const StaysOpenWhenPressedOutside: Story = {
   args: { closeOnBackdrop: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    /* The backdrop is the dialog element itself — a click that lands on it and not on
-		   anything inside it. */
-    await userEvent.click(modal);
-    await waitFor(() => expect(modal).toBeVisible());
-    /* Escape still works: this prop is about the backdrop alone. */
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
-    );
-  },
 };
 
 /** No close button, and neither Escape nor a press outside closes it. Put the way out inside it. */
 export const MustBeAnswered: Story = {
   args: { dismissible: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    /* Even with hideClose left off in the meta: dismissible wins, or a modal that
-		   cannot be dismissed would ship with a button that dismisses it. */
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(modal).toBeVisible());
-    /* Chrome closes on a second real Escape unless close requests are off. */
-    await expect(modal).toHaveAttribute("closedby", "none");
-    await userEvent.click(modal);
-    await waitFor(() => expect(modal).toBeVisible());
-  },
 };
 
 /** While something runs, nothing closes it. */
 export const Busy: Story = {
   args: { busy: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    /* aria-disabled, not disabled: focus on it stays when the work begins. */
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(close).toHaveAttribute("aria-disabled", "true");
-    await expect(close).toBeEnabled();
-    await userEvent.click(close);
-    await waitFor(() => expect(modal).toBeVisible());
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(modal).toBeVisible());
-    await expect(modal).toHaveAttribute("closedby", "none");
-    await userEvent.click(modal);
-    await waitFor(() => expect(modal).toBeVisible());
-  },
 };
 
 /** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
@@ -578,6 +517,55 @@ export const ActionsBodyKeyResetsTheBody: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
     await waitFor(() =>
       expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
+    );
+  },
+};
+
+/** Pressing the button opens the modal, named by its title. */
+export const ActionsTheButtonOpensIt: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    await waitFor(async () =>
+      expect(
+        await canvas.findByRole("dialog", { name: "Edit palette" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
+/** With the close button hidden, a press outside still closes it. */
+export const ActionsPressingOutsideCloses: Story = {
+  ...WithoutACloseButton,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    /* Still leaveable: hideClose takes the button away, not the ways out. */
+    await userEvent.click(modal);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** A press outside leaves it open, with the close button still there. */
+export const ActionsPressingOutsideCanBeTurnedOff: Story = {
+  ...StaysOpenWhenPressedOutside,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* The backdrop is the dialog element itself — a click that lands on it and not on
+		   anything inside it. */
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+    /* Escape still works: this prop is about the backdrop alone. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
     );
   },
 };
@@ -793,6 +781,48 @@ export const StatesHiddenWhileOpenFreesThePage: Story = {
     await waitFor(() =>
       expect(document.querySelector("dialog:modal")).not.toBeNull(),
     );
+  },
+};
+
+/** There's no close button, and neither Escape nor a press outside closes it. */
+export const StatesMustBeAnsweredStaysOpen: Story = {
+  ...MustBeAnswered,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* Even with hideClose left off in the meta: dismissible wins, or a modal that
+		   cannot be dismissed would ship with a button that dismisses it. */
+    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(modal).toBeVisible());
+    /* Chrome closes on a second real Escape unless close requests are off. */
+    await expect(modal).toHaveAttribute("closedby", "none");
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
+  },
+};
+
+/** While it's busy, the close button, Escape and a press outside all leave it open. The close button can still take focus. */
+export const StatesBusyStaysOpen: Story = {
+  ...Busy,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const modal = await canvas.findByRole("dialog");
+    /* aria-disabled, not disabled: focus on it stays when the work begins. */
+    const close = canvas.getByRole("button", { name: "Close" });
+    await expect(close).toHaveAttribute("aria-disabled", "true");
+    await expect(close).toBeEnabled();
+    await userEvent.click(close);
+    await waitFor(() => expect(modal).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(modal).toBeVisible());
+    await expect(modal).toHaveAttribute("closedby", "none");
+    await userEvent.click(modal);
+    await waitFor(() => expect(modal).toBeVisible());
   },
 };
 

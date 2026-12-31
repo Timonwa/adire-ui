@@ -190,6 +190,16 @@
       "description": "The panel's status region mounts empty when the delay ends and the label arrives one commit later, so screen readers announce it; the spinner is not part of it."
     },
     {
+      "name": "AnnouncementsSayItIsLoading",
+      "kind": "behavior",
+      "description": "The wait is announced as a status, with words of its own."
+    },
+    {
+      "name": "AnnouncementsReadHiddenWords",
+      "kind": "behavior",
+      "description": "Words hidden on screen are still announced."
+    },
+    {
       "name": "StatesEveryWaitGetsItsDelay",
       "kind": "behavior",
       "description": "Each wait gets its own delay: a second load doesn't show the panel at once either."
@@ -203,6 +213,21 @@
       "name": "StatesStaysForTheMinimum",
       "kind": "behavior",
       "description": "A panel that just appeared stays for `minDuration` before the content replaces it, so a wait that ends a moment later doesn't flash it; without `minDuration` the content shows at once."
+    },
+    {
+      "name": "StatesNothingShowsBeforeTheDelay",
+      "kind": "behavior",
+      "description": "Nothing shows at first. The spinner arrives once the delay is over."
+    },
+    {
+      "name": "StatesNoDelayShowsAtOnce",
+      "kind": "behavior",
+      "description": "With no delay, the spinner is there from the start."
+    },
+    {
+      "name": "StatesOverlayKeepsTheContentOutOfReach",
+      "kind": "behavior",
+      "description": "The content stays visible but can't be reached, and the overlay covers all of it."
     },
     {
       "name": "RightToLeft",

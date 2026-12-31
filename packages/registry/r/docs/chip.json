@@ -144,6 +144,11 @@
       "code": "<Chip className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\">\n  Filter\n</Chip>"
     },
     {
+      "name": "NamesTheSelectedState",
+      "kind": "behavior",
+      "description": "A selected chip is reported as a pressed button."
+    },
+    {
       "name": "ActionsKeepItsOwnState",
       "kind": "behavior",
       "description": "With no `selected`, a chip keeps its own state: a press toggles it and reports the new state through `onSelectedChange`."
@@ -154,6 +159,16 @@
       "description": "With `selected` passed, a press reports the change but the chip waits for the app to update it."
     },
     {
+      "name": "ActionsReportAPress",
+      "kind": "behavior",
+      "description": "A chip that isn't selected says so, and pressing it tells the app once."
+    },
+    {
+      "name": "ActionsToggleEachChipAlone",
+      "kind": "behavior",
+      "description": "Pressing one chip selects it, and pressing a selected one clears it."
+    },
+    {
       "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "A pressable chip is a button: Space and Enter both toggle it."
@@ -162,6 +177,11 @@
       "name": "StatesSelectedStandsApart",
       "kind": "behavior",
       "description": "A selected chip differs from the rest by more than its pressed state: it shows a check mark in every mode, its fill differs outside forced colors, and in forced colors, which drops the fill, it takes the system's selection colors instead of the page's."
+    },
+    {
+      "name": "StatesDisabledReachesTheButton",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native button, even when the chip is selected."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

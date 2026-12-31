@@ -171,20 +171,6 @@ export const Horizontal: Story = {
     orientation: "horizontal",
     description: "Applies to every list of palettes.",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const label = canvas.getByText("Rows per page", { selector: "label" });
-    const control = canvas.getByRole("combobox");
-    const isRightToLeft = document.documentElement.dir === "rtl";
-    const labelBox = label.getBoundingClientRect();
-    const controlBox = control.getBoundingClientRect();
-    /* Beside, not above: the control starts past the label's far edge. */
-    await expect(
-      isRightToLeft
-        ? controlBox.right <= labelBox.left
-        : controlBox.left >= labelBox.right,
-    ).toBe(true);
-  },
 };
 
 /** A hint under the control, read after the label. */
@@ -195,14 +181,6 @@ export const WithDescription: Story = {
 /** Marks a field that isn't required, beside the label and outside its name. */
 export const Optional: Story = {
   args: { optionalLabel: "Optional" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Optional")).toBeVisible();
-    /* Outside the label, so it never joins the control's name. */
-    await expect(
-      canvas.getByRole("combobox", { name: "Rows per page" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /**
@@ -224,31 +202,11 @@ export const WithDescriptionAndError: Story = {
     description: "Applies to every list of palettes.",
     error: "Choose a page size.",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(/Applies to every list of palettes/),
-    ).toBeVisible();
-    /* Described, not live: the app moves focus to the field on submit (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByText("Choose a page size.")).toBeVisible();
-    const described = canvas
-      .getByRole("combobox")
-      .getAttribute("aria-describedby");
-    await expect(described?.split(" ")).toHaveLength(2);
-  },
 };
 
 /** Turned off: the control is disabled and the label dims with it. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("combobox")).toBeDisabled();
-    await expect(
-      canvasElement.querySelector('[data-slot="field"]'),
-    ).toHaveAttribute("data-disabled");
-  },
 };
 
 /** `className` on the component reaches the label inside it, here for gradient text. */
@@ -301,6 +259,39 @@ export const NamesKeepTheControlsOwnDescription: Story = {
   },
 };
 
+/** The optional mark shows beside the label and stays out of the control's name. */
+export const NamesLeaveOutTheOptionalMark: Story = {
+  ...Optional,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Optional")).toBeVisible();
+    /* Outside the label, so it never joins the control's name. */
+    await expect(
+      canvas.getByRole("combobox", { name: "Rows per page" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** The hint and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt. */
+export const NamesReadTheHintAndTheError: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText(/Applies to every list of palettes/),
+    ).toBeVisible();
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByText("Choose a page size.")).toBeVisible();
+    const described = canvas
+      .getByRole("combobox")
+      .getAttribute("aria-describedby");
+    await expect(described?.split(" ")).toHaveLength(2);
+  },
+};
+
 /** `error={true}` marks the control invalid with no empty message to point at. */
 export const StatesErrorWithoutAMessage: Story = {
   tags: ["behavior", "!autodocs"],
@@ -316,6 +307,19 @@ export const StatesErrorWithoutAMessage: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="field"]'),
     ).toHaveAttribute("data-invalid");
+  },
+};
+
+/** `disabled` on the field turns off the control inside and marks the field, so its label can dim. */
+export const StatesDisabledReachesTheControl: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("combobox")).toBeDisabled();
+    await expect(
+      canvasElement.querySelector('[data-slot="field"]'),
+    ).toHaveAttribute("data-disabled");
   },
 };
 
@@ -342,6 +346,26 @@ export const FormsShowEachErrorAndFocusTheFirst: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "Base palette" }),
     ).toHaveFocus();
+  },
+};
+
+/** A horizontal field puts the control past the end of its label, not under it. */
+export const LayoutLabelBesideTheControl: Story = {
+  ...Horizontal,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = canvas.getByText("Rows per page", { selector: "label" });
+    const control = canvas.getByRole("combobox");
+    const isRightToLeft = document.documentElement.dir === "rtl";
+    const labelBox = label.getBoundingClientRect();
+    const controlBox = control.getBoundingClientRect();
+    /* Beside, not above: the control starts past the label's far edge. */
+    await expect(
+      isRightToLeft
+        ? controlBox.right <= labelBox.left
+        : controlBox.left >= labelBox.right,
+    ).toBe(true);
   },
 };
 

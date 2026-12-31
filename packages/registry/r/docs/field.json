@@ -161,14 +161,34 @@
       "description": "A control with an id and a description of its own keeps both, and the field's hint is read after."
     },
     {
+      "name": "NamesLeaveOutTheOptionalMark",
+      "kind": "behavior",
+      "description": "The optional mark shows beside the label and stays out of the control's name."
+    },
+    {
+      "name": "NamesReadTheHintAndTheError",
+      "kind": "behavior",
+      "description": "The hint and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt."
+    },
+    {
       "name": "StatesErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the control invalid with no empty message to point at."
     },
     {
+      "name": "StatesDisabledReachesTheControl",
+      "kind": "behavior",
+      "description": "`disabled` on the field turns off the control inside and marks the field, so its label can dim."
+    },
+    {
       "name": "FormsShowEachErrorAndFocusTheFirst",
       "kind": "behavior",
       "description": "Submitting shows each error and focuses the first invalid field; fixing a field clears its error. Any form library builds on the same props: name, value, a change callback, ref and error."
+    },
+    {
+      "name": "LayoutLabelBesideTheControl",
+      "kind": "behavior",
+      "description": "A horizontal field puts the control past the end of its label, not under it."
     },
     {
       "name": "RightToLeft",

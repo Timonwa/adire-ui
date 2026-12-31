@@ -85,13 +85,6 @@ export const Orientations: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const both = within(canvasElement).getByRole("region", {
-      name: "Order history, both",
-    });
-    await expect(both.scrollHeight).toBeGreaterThan(both.clientHeight);
-    await expect(both.scrollWidth).toBeGreaterThan(both.clientWidth);
-  },
 };
 
 /**
@@ -165,6 +158,19 @@ export const LayoutOrientationSetsTheAxis: Story = {
     await expect(down.overflowX).toBe("hidden");
     await expect(across.overflowX).toBe("auto");
     await expect(across.overflowY).toBe("hidden");
+  },
+};
+
+/** With both, the content is taller and wider than the box, so it scrolls down and sideways. */
+export const LayoutBothScrollsInTwoDirections: Story = {
+  ...Orientations,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const both = within(canvasElement).getByRole("region", {
+      name: "Order history, both",
+    });
+    await expect(both.scrollHeight).toBeGreaterThan(both.clientHeight);
+    await expect(both.scrollWidth).toBeGreaterThan(both.clientWidth);
   },
 };
 

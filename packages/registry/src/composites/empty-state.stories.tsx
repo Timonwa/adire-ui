@@ -99,14 +99,7 @@ function SearchesOnPress() {
 }
 
 /** An icon and words of its own, before you add yours. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
-    /* Plain text by default: no heading is added to the page outline. */
-    await expect(canvas.queryByRole("heading")).toBeNull();
-  },
-};
+export const Default: Story = {};
 
 /** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
 export const Variants: Story = {
@@ -194,12 +187,6 @@ export const WithActions: Story = {
       </>
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Add item" }),
-    ).toBeVisible();
-  },
 };
 
 /** `icon={false}` drops the icon, for a space too small for one. */
@@ -213,12 +200,6 @@ export const WithoutIcon: Story = {
  */
 export const TitleAsHeading: Story = {
   args: { headingLevel: 3 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Nothing to show yet" }),
-    ).toBeVisible();
-  },
 };
 
 /**
@@ -227,12 +208,6 @@ export const TitleAsHeading: Story = {
  */
 export const AnnouncedPolitely: Story = {
   args: { live: "polite" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Nothing to show yet",
-    );
-  },
 };
 
 /** `className` styles the panel, here with a gradient. */
@@ -240,6 +215,29 @@ export const CustomClasses: Story = {
   args: {
     className:
       "mx-auto max-w-md rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12",
+  },
+};
+
+/** The default words show as plain text, so no heading joins the page's outline. */
+export const NamesTheTitleAsPlainText: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
+    /* Plain text by default: no heading is added to the page outline. */
+    await expect(canvas.queryByRole("heading")).toBeNull();
+  },
+};
+
+/** `headingLevel` makes the title a heading of that level for a screen reader. */
+export const NamesTheTitleAsAHeading: Story = {
+  ...TitleAsHeading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Nothing to show yet" }),
+    ).toBeVisible();
   },
 };
 
@@ -260,6 +258,30 @@ export const AnnouncementsWordsArriveAfterTheRegion: Story = {
     await waitFor(() => expect(status).toHaveTextContent("No swatches match"));
     await expect(changedInside(status)).toBe(true);
     await expect(within(status).queryByRole("button")).toBeNull();
+  },
+};
+
+/** `live="polite"` puts the words in a status region, so they're read when the screen reader is next free. */
+export const AnnouncementsPoliteIsAStatus: Story = {
+  ...AnnouncedPolitely,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Nothing to show yet",
+    );
+  },
+};
+
+/** The buttons passed as `actions` show in the panel. */
+export const LayoutShowsItsActions: Story = {
+  ...WithActions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Add item" }),
+    ).toBeVisible();
   },
 };
 

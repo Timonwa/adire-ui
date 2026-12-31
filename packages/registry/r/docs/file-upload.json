@@ -214,6 +214,11 @@
       "description": "A turned-off field takes no drop, and doesn't mark itself while a file is over it."
     },
     {
+      "name": "StatesDisabledDoesNotAskForADrop",
+      "kind": "behavior",
+      "description": "A turned-off area leaves out the words that ask for a drop."
+    },
+    {
       "name": "FormsSendTheFiles",
       "kind": "behavior",
       "description": "A form submits the chosen files from the native input, dropped ones included."

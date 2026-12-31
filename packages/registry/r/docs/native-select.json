@@ -186,6 +186,16 @@
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  wrapperClassName=\"max-w-xs\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the hint as the field's description."
+    },
+    {
+      "name": "ActionsPickAnOption",
+      "kind": "behavior",
+      "description": "Picking an option changes the field's value and tells the app."
+    },
+    {
       "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "A native select, so Tab reaches it and the platform's own list keys apply."
@@ -199,6 +209,31 @@
       "name": "StatesDisabledOptionCantBeChosen",
       "kind": "behavior",
       "description": "Options from data render as real options and groups, and a disabled option can't be chosen."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "An error marks the field invalid and becomes its description."
+    },
+    {
+      "name": "StatesLoadingKeepsTheValue",
+      "kind": "behavior",
+      "description": "While options load, the field is marked busy and can be reached with Tab, but it won't open or change its value."
+    },
+    {
+      "name": "StatesDisabledTurnsTheFieldOff",
+      "kind": "behavior",
+      "description": "The disabled prop turns off the native select itself."
+    },
+    {
+      "name": "FormsMarkTheFieldRequired",
+      "kind": "behavior",
+      "description": "The field itself is required, so the browser and a screen reader both know."
+    },
+    {
+      "name": "LayoutTextStartsAfterTheIcon",
+      "kind": "behavior",
+      "description": "The text starts after the icon, never under it, in both reading directions."
     },
     {
       "name": "RightToLeft",

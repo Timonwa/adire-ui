@@ -312,6 +312,21 @@
       "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs."
     },
     {
+      "name": "ActionsReportAPress",
+      "kind": "behavior",
+      "description": "Pressing the button tells the app once."
+    },
+    {
+      "name": "ActionsGoToTheAddress",
+      "kind": "behavior",
+      "description": "With `href` it's a link named by its text that points to the address."
+    },
+    {
+      "name": "ActionsDownloadTheFile",
+      "kind": "behavior",
+      "description": "The plain anchor keeps the file's address and the `download` attribute."
+    },
+    {
       "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
@@ -320,6 +335,11 @@
       "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the button element."
+    },
+    {
+      "name": "FocusReachesItWhileDisabled",
+      "kind": "behavior",
+      "description": "Tab reaches the disabled button, which is marked `aria-disabled` and ignores a press."
     },
     {
       "name": "StatesPressedShowsABar",
@@ -332,9 +352,39 @@
       "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work."
     },
     {
+      "name": "StatesLoadingIgnoresAPress",
+      "kind": "behavior",
+      "description": "A loading button is marked busy and unavailable but isn't natively disabled, so it can keep focus. A press doesn't reach the app."
+    },
+    {
+      "name": "StatesDisabledReachesTheButton",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native button, so the browser and screen readers both know."
+    },
+    {
+      "name": "FormsRunTheAction",
+      "kind": "behavior",
+      "description": "Pressing the submit button runs the form's action once."
+    },
+    {
       "name": "LayoutIconsGrowWithTheButton",
       "kind": "behavior",
       "description": "The glyph grows with the label, rather than holding one hard-coded size."
+    },
+    {
+      "name": "LayoutCornersMatchAField",
+      "kind": "behavior",
+      "description": "With no `radius` set, the button's corners are rounded exactly as much as the field's."
+    },
+    {
+      "name": "LayoutClassesDressALabel",
+      "kind": "behavior",
+      "description": "The label takes the soft button look and still names its file input."
+    },
+    {
+      "name": "LayoutYourClassesWin",
+      "kind": "behavior",
+      "description": "Your padding class replaces the size's own, so only one of the two is on the button."
     },
     {
       "name": "RightToLeft",

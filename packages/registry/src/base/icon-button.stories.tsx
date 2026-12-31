@@ -99,14 +99,7 @@ type Story = StoryObj<typeof meta>;
  * An icon-only control. The label prop is the accessible name and is required, since
  * there are no words to read.
  */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The label IS the accessible name. */
-    await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
+export const Default: Story = {};
 
 /** Each look in one tone, loudest first. */
 export const Variants: Story = {
@@ -222,12 +215,6 @@ export const AsLink: Story = {
     label: "Open settings",
     children: <Icon path={SLIDERS} />,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Open settings" }),
-    ).toHaveAttribute("href", "https://example.com");
-  },
 };
 
 /**
@@ -245,15 +232,6 @@ export const TakesTheContainerTone: Story = {
       </IconButton>
     </ButtonToneContext>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const fromContainer = canvas.getByRole("button", {
-      name: "Delete the pattern",
-    });
-    const own = canvas.getByRole("button", { name: "Delete as neutral" });
-    await expect(fromContainer.className).toContain("text-danger-text");
-    await expect(own.className).not.toContain("text-danger-text");
-  },
 };
 
 /**
@@ -264,15 +242,6 @@ export const Loading: Story = {
   args: {
     loading: true,
     variant: "soft",
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Open menu" });
-    await expect(button).not.toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
-    await expect(button).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(button);
-    await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
 
@@ -306,12 +275,6 @@ export const Pressed: Story = {
  */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Open menu" }),
-    ).toBeDisabled();
-  },
 };
 
 /** `className` styles the button, here with a round gradient button. */
@@ -319,6 +282,29 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-full border-0 bg-linear-to-br from-violet-700 to-fuchsia-700 text-white",
+  },
+};
+
+/** The button is named by its `label`, and pressing it tells the app once. */
+export const ActionsReportAPress: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The label IS the accessible name. */
+    await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
+    await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+};
+
+/** With `href` it's a link named by its `label` that points to the address. */
+export const ActionsGoToTheAddress: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Open settings" }),
+    ).toHaveAttribute("href", "https://example.com");
   },
 };
 
@@ -347,6 +333,33 @@ export const StatesPressedShowsABar: Story = {
     await expect(rulers).toHaveAttribute("aria-pressed", "false");
     await expect(getComputedStyle(grid, "::after").opacity).toBe("1");
     await expect(getComputedStyle(rulers, "::after").opacity).toBe("0");
+  },
+};
+
+/** A loading button keeps its name and is marked busy and unavailable without being natively disabled. A press doesn't reach the app. */
+export const StatesLoadingIgnoresAPress: Story = {
+  ...Loading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Open menu" });
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+/** `disabled` lands on the native button, which keeps its name. */
+export const StatesDisabledReachesTheButton: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Open menu" }),
+    ).toBeDisabled();
   },
 };
 
@@ -385,6 +398,21 @@ export const LayoutMatchesButtonHeights: Story = {
     await expect(heights("Delete").at(-1)).toBeGreaterThan(
       heights("Delete")[0]!,
     );
+  },
+};
+
+/** A button with no tone takes the container's, and one with its own tone keeps it. */
+export const LayoutToneComesFromTheContainer: Story = {
+  ...TakesTheContainerTone,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const fromContainer = canvas.getByRole("button", {
+      name: "Delete the pattern",
+    });
+    const own = canvas.getByRole("button", { name: "Delete as neutral" });
+    await expect(fromContainer.className).toContain("text-danger-text");
+    await expect(own.className).not.toContain("text-danger-text");
   },
 };
 

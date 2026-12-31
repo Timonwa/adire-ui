@@ -125,15 +125,7 @@ function FailsOnPress({ onRetry }: { onRetry?: () => void }) {
 }
 
 /** An icon and words of its own, before you add yours. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Polite by default: a failure that replaces content is worth announcing. */
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Something went wrong",
-    );
-  },
-};
+export const Default: Story = {};
 
 /** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
 export const Variants: Story = {
@@ -218,11 +210,6 @@ export const WithYourOwnWordsAndIcon: Story = {
 /** Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives. */
 export const WithRetry: Story = {
   args: { onRetry: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-    await expect(args.onRetry).toHaveBeenCalledOnce();
-  },
 };
 
 /** Retry sits first; anything else you pass follows it. */
@@ -244,14 +231,6 @@ export const WithDetails: Story = {
       "TypeError: Cannot read properties of undefined (reading 'total')\n  at ItemList (items.tsx:42:19)",
     onRetry: fn(),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/TypeError/)).not.toBeVisible();
-    await userEvent.click(canvas.getByText("Error details"));
-    await expect(canvas.getByText(/TypeError/)).toBeVisible();
-    // The stack is written to be passed on, so it is reachable to copy.
-    await expect(canvas.getByRole("button", { name: "Copy" })).toBeVisible();
-  },
 };
 
 /** Details that aren't plain text have nothing to copy, so there's no Copy button. */
@@ -263,14 +242,6 @@ export const WithDetailsAsNodes: Story = {
         <ListItem>Region eu-west-1</ListItem>
       </List>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Error details"));
-    await expect(canvas.getByText("Request 8f21c0")).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Copy" }),
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -292,12 +263,6 @@ export const WithYourOwnContent: Story = {
  */
 export const AnnouncedAssertively: Story = {
   args: { live: "assertive" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "Something went wrong",
-    );
-  },
 };
 
 /** While the retry runs, the retry button shows its spinner and stays focusable. */
@@ -310,6 +275,31 @@ export const CustomClasses: Story = {
   args: {
     className:
       "mx-auto max-w-md rounded-3xl bg-linear-to-r from-red-500/20 to-orange-500/20 py-12",
+  },
+};
+
+/** Pressing Try again calls `onRetry` once. */
+export const ActionsRetryReportsOnce: Story = {
+  ...WithRetry,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+/** The details are hidden until their title is pressed, then show with a Copy button. */
+export const ActionsShowTheDetails: Story = {
+  ...WithDetails,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/TypeError/)).not.toBeVisible();
+    await userEvent.click(canvas.getByText("Error details"));
+    await expect(canvas.getByText(/TypeError/)).toBeVisible();
+    // The stack is written to be passed on, so it is reachable to copy.
+    await expect(canvas.getByRole("button", { name: "Copy" })).toBeVisible();
   },
 };
 
@@ -409,6 +399,30 @@ export const AnnouncementsSayItsCopied: Story = {
   },
 };
 
+/** The failure is in a status region without being asked, so it's read when the screen reader is next free. */
+export const AnnouncementsPoliteByDefault: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Polite by default: a failure that replaces content is worth announcing. */
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Something went wrong",
+    );
+  },
+};
+
+/** `live="assertive"` puts the failure in an alert region, so it's read at once. */
+export const AnnouncementsAssertiveIsAnAlert: Story = {
+  ...AnnouncedAssertively,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Something went wrong",
+    );
+  },
+};
+
 /** A retrying button ignores presses and says it's busy, and a ready one runs the retry. */
 export const StatesRetryingIgnoresPresses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -436,6 +450,20 @@ export const LayoutKeepsYourContent: Story = {
       canvas.getByRole("link", { name: "Read the help page" }),
     ).toBeVisible();
     await expect(canvas.getByText("Error details")).toBeVisible();
+  },
+};
+
+/** Details that aren't plain text open like any others, with no Copy button. */
+export const LayoutNoCopyWithoutText: Story = {
+  ...WithDetailsAsNodes,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Error details"));
+    await expect(canvas.getByText("Request 8f21c0")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Copy" }),
+    ).not.toBeInTheDocument();
   },
 };
 

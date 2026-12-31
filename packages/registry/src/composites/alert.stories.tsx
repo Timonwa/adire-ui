@@ -138,12 +138,7 @@ function ClosesItself() {
  * A message about the thing beside it, not about the page: that is what separates an
  * alert from a banner.
  */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Your changes were saved.")).toBeVisible();
-  },
-};
+export const Default: Story = {};
 
 /** Each look in one tone, from the loudest to an outline. */
 export const Variants: Story = {
@@ -214,12 +209,6 @@ export const WithTitle: Story = {
  */
 export const TitleAsHeading: Story = {
   args: { title: "Scheduled maintenance", headingLevel: 3, tone: "warning" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
-    ).toBeVisible();
-  },
 };
 
 /** The way out, next to the problem. Keep to two actions, so the message stays quick to read. */
@@ -276,12 +265,6 @@ export const WithoutIcon: Story = {
 /** Read by a screen reader when it's next free, for a result such as a saved change. */
 export const AnnouncedPolitely: Story = {
   args: { live: "polite", tone: "success", children: "Profile updated." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Profile updated.",
-    );
-  },
 };
 
 /** Read at once, over whatever is being read. Use it rarely, for an error that can't wait. */
@@ -291,21 +274,11 @@ export const AnnouncedAssertively: Story = {
     tone: "danger",
     children: "Session expired. Sign in again to continue.",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("alert")).toBeVisible();
-  },
 };
 
 /** A close button, for a message the reader can do without. Leave it off when they need to act. */
 export const Dismissible: Story = {
   args: { onOpenChange: fn(), title: "Heads up", tone: "warning" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const dismiss = canvas.getByRole("button", { name: "Close" });
-    await userEvent.click(dismiss);
-    await expect(args.onOpenChange).toHaveBeenCalledOnce();
-  },
 };
 
 /** `className` styles the alert, here with a bar down its side. */
@@ -313,6 +286,18 @@ export const CustomClasses: Story = {
   args: {
     className:
       "max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-800 dark:text-violet-200",
+  },
+};
+
+/** `headingLevel` makes the title a heading of that level for a screen reader. */
+export const NamesTheTitleAsAHeading: Story = {
+  ...TitleAsHeading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Scheduled maintenance" }),
+    ).toBeVisible();
   },
 };
 
@@ -359,6 +344,18 @@ export const ActionsOnlyRevealedAlertsScroll: Story = {
   beforeEach: stubScrollIntoView,
   play: async () => {
     await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+  },
+};
+
+/** Pressing the close button calls `onOpenChange` once. */
+export const ActionsCloseReportsOnce: Story = {
+  ...Dismissible,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dismiss = canvas.getByRole("button", { name: "Close" });
+    await userEvent.click(dismiss);
+    await expect(args.onOpenChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -468,6 +465,28 @@ export const AnnouncementsRevealedDangerInterrupts: Story = {
   },
 };
 
+/** `live="polite"` puts the message in a status region, so it's read when the screen reader is next free. */
+export const AnnouncementsPoliteIsAStatus: Story = {
+  ...AnnouncedPolitely,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Profile updated.",
+    );
+  },
+};
+
+/** `live="assertive"` puts the message in an alert region, so it's read at once. */
+export const AnnouncementsAssertiveIsAnAlert: Story = {
+  ...AnnouncedAssertively,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toBeVisible();
+  },
+};
+
 /** A button that sets its own tone keeps it; one that doesn't takes the alert's. */
 export const StatesButtonsOwnToneWins: Story = {
   tags: ["behavior", "!autodocs"],
@@ -536,6 +555,15 @@ export const LayoutIconCentersOnTheFirstLine: Story = {
     await expect(
       Math.abs(centerOf(tallIcon) - centerOf(tallBody)),
     ).toBeGreaterThan(10);
+  },
+};
+
+/** The message passed as children shows on the page. */
+export const LayoutShowsItsMessage: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Your changes were saved.")).toBeVisible();
   },
 };
 

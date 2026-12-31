@@ -167,9 +167,24 @@
       "description": "Named by `aria-label` alone, the field still shows its error and is marked invalid."
     },
     {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "The hint is read with the field."
+    },
+    {
+      "name": "NamesItWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "The field takes its name from `aria-label`."
+    },
+    {
       "name": "ActionsClearWithoutYourState",
       "kind": "behavior",
       "description": "Uncontrolled, the clear button still appears with text and empties the field."
+    },
+    {
+      "name": "ActionsTypingBringsTheClearButton",
+      "kind": "behavior",
+      "description": "Typing tells the app and brings the clear button, which isn't there while the field is empty."
     },
     {
       "name": "KeyboardReachesTheClearButton",
@@ -202,9 +217,34 @@
       "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
     },
     {
+      "name": "StatesTextShowsTheClearButton",
+      "kind": "behavior",
+      "description": "A field that starts with text shows the clear button."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "The field is marked invalid and the message shows, without being announced as an alert."
+    },
+    {
+      "name": "StatesLoadingKeepsTheText",
+      "kind": "behavior",
+      "description": "While it loads, the field is busy and pressing the clear button leaves the text alone."
+    },
+    {
+      "name": "StatesDisabledCoversTheField",
+      "kind": "behavior",
+      "description": "The field is disabled."
+    },
+    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset empties the text, and the clear button goes with it."
+    },
+    {
+      "name": "LayoutTextStartsAfterTheIcon",
+      "kind": "behavior",
+      "description": "At every size, the text starts after the icon."
     },
     {
       "name": "RightToLeft",

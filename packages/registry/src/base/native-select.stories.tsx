@@ -94,15 +94,7 @@ type Story = StoryObj<typeof meta>;
  * The native select: the platform's own menu, which on a phone means the system
  * picker.
  */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    await userEvent.selectOptions(field, "abuja");
-    await expect(field).toHaveValue("abuja");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
@@ -139,12 +131,6 @@ export const WithPlaceholder: Story = {
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Where you'll attend the workshop." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("combobox", { name: "Workshop city" }),
-    ).toHaveAccessibleDescription("Where you'll attend the workshop.");
-  },
 };
 
 /** An icon at the field's start, such as a pin for a place. */
@@ -162,21 +148,6 @@ export const WithStartIcon: Story = {
         <circle cx="12" cy="10" r="2" />
       </svg>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox");
-    const box = field.getBoundingClientRect();
-    const icon = canvasElement
-      .querySelector('[data-slot="native-select-start"] svg')
-      ?.getBoundingClientRect();
-    const isRtl = document.documentElement.dir === "rtl";
-    const iconEnd = isRtl
-      ? box.right - (icon?.left ?? 0)
-      : (icon?.right ?? Infinity) - box.left;
-    /* The text starts after the icon, never under it. */
-    await expect(
-      parseFloat(getComputedStyle(field).paddingInlineStart),
-    ).toBeGreaterThan(iconEnd);
   },
 };
 
@@ -223,23 +194,11 @@ export const WithGroups: Story = {
  */
 export const Required: Story = {
   args: { ...WithPlaceholder.args, required: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("combobox", { name: /Workshop city/ }),
-    ).toBeRequired();
-  },
 };
 
 /** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
   args: { ...WithPlaceholder.args, error: "Pick a city to continue." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
-  },
 };
 
 /**
@@ -248,35 +207,11 @@ export const WithError: Story = {
  */
 export const Loading: Story = {
   args: { loading: true, placeholder: "Loading cities…", onChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    /* Keyboard users must still reach the field while its options load. */
-    await expect(field).not.toBeDisabled();
-    await expect(field).toHaveAttribute("aria-disabled", "true");
-    await expect(field).toHaveAttribute("aria-busy", "true");
-    await userEvent.tab();
-    await expect(field).toHaveFocus();
-    /* fireEvent returns false when the component prevented the default. */
-    await expect(fireEvent.keyDown(field, { key: "ArrowDown" })).toBe(false);
-    await expect(fireEvent.keyDown(field, { key: " " })).toBe(false);
-    await expect(fireEvent.mouseDown(field)).toBe(false);
-    await expect(fireEvent.keyDown(field, { key: "Tab" })).toBe(true);
-    await userEvent.selectOptions(field, "abuja");
-    await expect(field).toHaveValue("");
-    await expect(args.onChange).not.toHaveBeenCalled();
-  },
 };
 
 /** Not changeable and skipped by Tab, with the current choice still readable. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("combobox", { name: "Workshop city" }),
-    ).toBeDisabled();
-  },
 };
 
 /** `className` styles the field, here as a gradient pill, and `wrapperClassName` the box around it and its label. */
@@ -285,6 +220,30 @@ export const CustomClasses: Story = {
     className:
       "rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20",
     wrapperClassName: "max-w-xs",
+  },
+};
+
+/** A screen reader hears the hint as the field's description. */
+export const NamesReadTheDescription: Story = {
+  ...WithDescription,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "Workshop city" }),
+    ).toHaveAccessibleDescription("Where you'll attend the workshop.");
+  },
+};
+
+/** Picking an option changes the field's value and tells the app. */
+export const ActionsPickAnOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    await userEvent.selectOptions(field, "abuja");
+    await expect(field).toHaveValue("abuja");
+    await expect(args.onChange).toHaveBeenCalled();
   },
 };
 
@@ -335,6 +294,87 @@ export const StatesDisabledOptionCantBeChosen: Story = {
       canvas.getByRole("group", { name: "Lagos" }),
     ).toBeInTheDocument();
     await expect(canvas.getByRole("option", { name: "Yaba" })).toBeDisabled();
+  },
+};
+
+/** An error marks the field invalid and becomes its description. */
+export const StatesErrorMarksTheField: Story = {
+  ...WithError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
+  },
+};
+
+/** While options load, the field is marked busy and can be reached with Tab, but it won't open or change its value. */
+export const StatesLoadingKeepsTheValue: Story = {
+  ...Loading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Workshop city" });
+    /* Keyboard users must still reach the field while its options load. */
+    await expect(field).not.toBeDisabled();
+    await expect(field).toHaveAttribute("aria-disabled", "true");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    await userEvent.tab();
+    await expect(field).toHaveFocus();
+    /* fireEvent returns false when the component prevented the default. */
+    await expect(fireEvent.keyDown(field, { key: "ArrowDown" })).toBe(false);
+    await expect(fireEvent.keyDown(field, { key: " " })).toBe(false);
+    await expect(fireEvent.mouseDown(field)).toBe(false);
+    await expect(fireEvent.keyDown(field, { key: "Tab" })).toBe(true);
+    await userEvent.selectOptions(field, "abuja");
+    await expect(field).toHaveValue("");
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** The disabled prop turns off the native select itself. */
+export const StatesDisabledTurnsTheFieldOff: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: "Workshop city" }),
+    ).toBeDisabled();
+  },
+};
+
+/** The field itself is required, so the browser and a screen reader both know. */
+export const FormsMarkTheFieldRequired: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("combobox", { name: /Workshop city/ }),
+    ).toBeRequired();
+  },
+};
+
+/** The text starts after the icon, never under it, in both reading directions. */
+export const LayoutTextStartsAfterTheIcon: Story = {
+  ...WithStartIcon,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("combobox");
+    const box = field.getBoundingClientRect();
+    const icon = canvasElement
+      .querySelector('[data-slot="native-select-start"] svg')
+      ?.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === "rtl";
+    const iconEnd = isRtl
+      ? box.right - (icon?.left ?? 0)
+      : (icon?.right ?? Infinity) - box.left;
+    /* The text starts after the icon, never under it. */
+    await expect(
+      parseFloat(getComputedStyle(field).paddingInlineStart),
+    ).toBeGreaterThan(iconEnd);
   },
 };
 

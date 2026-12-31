@@ -196,13 +196,6 @@ export const WithCounts: Story = {
     ],
     defaultOpen: true,
   },
-  play: async () => {
-    await expect(
-      await within(document.body).findByRole("checkbox", {
-        name: "Indigo (24)",
-      }),
-    ).toBeInTheDocument();
-  },
 };
 
 /**
@@ -233,36 +226,11 @@ export const WithYourOwnWords: Story = {
       clear: "Effacer les filtres",
     },
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", {
-        name: "Filtrer et trier, filtres appliqués",
-      }),
-    );
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filtrer et trier" }),
-      ).toBeVisible(),
-    );
-    await expect(
-      canvas.getByRole("button", { name: "Effacer les filtres" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("radio", { name: "Décroissant" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /** `dirty` puts a dot on the button, says so in its name and turns Clear on. */
 export const Filtered: Story = {
   args: { ...WithSort.args, dirty: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: /filters applied/i }),
-    ).toBeVisible();
-  },
 };
 
 /** While the list is fetching, nothing in the panel can be pressed. */
@@ -286,21 +254,6 @@ export const Busy: Story = {
 /** Clear works once there's something to clear. */
 export const Clearing: Story = {
   args: { ...WithSort.args, dirty: true, onClear: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filter and sort" }),
-      ).toBeVisible(),
-    );
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Clear filters" }),
-    );
-    await expect(args.onClear).toHaveBeenCalled();
-  },
 };
 
 /** `className` styles the panel, here with your brand's gradient and rounder corners. Open it to see. */
@@ -371,6 +324,56 @@ export const NamesTheTextButtonByItsWords: Story = {
       name: "Status, filters applied",
     });
     await expect(trigger).toHaveTextContent("Status");
+  },
+};
+
+/** An option's `count` is read as part of its name, such as "Indigo (24)". */
+export const NamesCountEachOption: Story = {
+  ...WithCounts,
+  tags: ["behavior", "!autodocs"],
+  play: async () => {
+    await expect(
+      await within(document.body).findByRole("checkbox", {
+        name: "Indigo (24)",
+      }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** `label` and `labels` rename the button, the panel and the controls inside it. */
+export const NamesEverythingInYourOwnWords: Story = {
+  ...WithYourOwnWords,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Filtrer et trier, filtres appliqués",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filtrer et trier" }),
+      ).toBeVisible(),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Effacer les filtres" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("radio", { name: "Décroissant" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** With `dirty`, the button's name says that filters are applied. */
+export const NamesSayFiltersApply: Story = {
+  ...Filtered,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: /filters applied/i }),
+    ).toBeVisible();
   },
 };
 
@@ -445,6 +448,27 @@ export const ActionsKeepEveryCheckedValue: Story = {
     await expect(
       canvas.getByRole("button", { name: /filters applied/i }),
     ).toBeVisible();
+  },
+};
+
+/** Pressing Clear filters in the open panel calls `onClear`. */
+export const ActionsClearReportsThePress: Story = {
+  ...Clearing,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /filter and sort/i }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filter and sort" }),
+      ).toBeVisible(),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Clear filters" }),
+    );
+    await expect(args.onClear).toHaveBeenCalled();
   },
 };
 

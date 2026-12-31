@@ -258,6 +258,16 @@
       "description": "`locale` sets how the default formatter writes the value, here German, with a dot between thousands."
     },
     {
+      "name": "NamesItByAHiddenLabel",
+      "kind": "behavior",
+      "description": "The slider keeps its name when the label is hidden."
+    },
+    {
+      "name": "NamesLeaveOutTheMarks",
+      "kind": "behavior",
+      "description": "The marks show on screen and a screen reader skips them."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the value, with `value` and `onValueChange`."
@@ -291,6 +301,21 @@
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "Even at the smallest size the input is 24px tall, so a press just off the track still moves it."
+    },
+    {
+      "name": "LayoutButtonSitsAfterTheValue",
+      "kind": "behavior",
+      "description": "The button sits after the number, above the track."
+    },
+    {
+      "name": "LayoutFillStartsFromTheMiddle",
+      "kind": "behavior",
+      "description": "Below the middle, the fill runs from the thumb up to it."
+    },
+    {
+      "name": "LayoutVerticalIsTallerThanWide",
+      "kind": "behavior",
+      "description": "The track is taller than it is wide and is announced as vertical."
     },
     {
       "name": "RightToLeft",

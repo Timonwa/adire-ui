@@ -73,6 +73,11 @@
       "code": "<NavigationMenu\n  items={ITEMS}\n  className={\n    \"[&_[data-slot=navigation-menu-list]>li>:is(a,button)]:rounded-full [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:px-4 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:py-1.5 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:bg-linear-to-r [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:from-violet-500/20 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:to-fuchsia-500/20\"\n  }\n/>"
     },
     {
+      "name": "NamesTheCurrentPage",
+      "kind": "behavior",
+      "description": "Only the link to the page the reader is on is announced as current."
+    },
+    {
       "name": "ActionsOpenOnePanelAtATime",
       "kind": "behavior",
       "description": "One panel at a time: opening another group closes the first, and pressing the open one again closes it."

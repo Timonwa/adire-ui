@@ -45,7 +45,7 @@ it("reads the error after the name and marks the field invalid", async () => {
 
 it("reads the description and the count with the field", async () => {
   const phrases = await readStory(<WithCount />);
-  await expect(phrases[1]).toBe("textbox, Release notes, Keep it short. 0/40");
+  await expect(phrases[1]).toBe("textbox, Release notes, Keep it short. 24/40");
 });
 
 it("reads read-only and disabled from the field", async () => {

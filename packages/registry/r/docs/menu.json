@@ -221,6 +221,21 @@
       "code": "<Menu\n  items={ITEMS}\n  label=\"Palette actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2\"\n/>"
     },
     {
+      "name": "NamesSeparatorIsNotAnAction",
+      "kind": "behavior",
+      "description": "The line is announced as a separator and isn't counted as an action."
+    },
+    {
+      "name": "NamesTheGroupByItsLabel",
+      "kind": "behavior",
+      "description": "The heading names its group of items and isn't counted as an action."
+    },
+    {
+      "name": "NamesALinkWithItsAddress",
+      "kind": "behavior",
+      "description": "An item with an address is a menu item that carries the link."
+    },
+    {
       "name": "ActionsRunAndClose",
       "kind": "behavior",
       "description": "A click runs the item's action and closes the menu."
@@ -254,6 +269,11 @@
       "name": "ActionsTextTriggerWarns",
       "kind": "behavior",
       "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
+    },
+    {
+      "name": "ActionsTheButtonOpensTheMenu",
+      "kind": "behavior",
+      "description": "Pressing the button opens a named menu with every action in it."
     },
     {
       "name": "KeyboardMovesFocusOntoItems",
@@ -314,6 +334,16 @@
       "name": "StatesDisabledLinkHasNoAddress",
       "kind": "behavior",
       "description": "A disabled link has no address, so neither a click nor a middle-click opens it."
+    },
+    {
+      "name": "LayoutDangerousActionStandsApart",
+      "kind": "behavior",
+      "description": "The dangerous action takes the danger color, with a line above it."
+    },
+    {
+      "name": "LayoutSuccessActionTakesItsColor",
+      "kind": "behavior",
+      "description": "The success action takes the success color."
     },
     {
       "name": "RightToLeft",

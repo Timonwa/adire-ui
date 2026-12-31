@@ -96,11 +96,6 @@ export const Contained: Story = {
 /** With `open` false, Overlay renders nothing at all. */
 export const Hidden: Story = {
   args: { open: false },
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector('[role="presentation"]'),
-    ).toBeNull();
-  },
 };
 
 /** `className` styles the layer, here with a gradient. */
@@ -140,6 +135,17 @@ export const ActionsClickClosesIt: Story = {
     await waitFor(() =>
       expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument(),
     );
+  },
+};
+
+/** With open set to false, nothing is added to the page. */
+export const StatesClosedRendersNothing: Story = {
+  ...Hidden,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('[role="presentation"]'),
+    ).toBeNull();
   },
 };
 

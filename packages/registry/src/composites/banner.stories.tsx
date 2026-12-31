@@ -107,14 +107,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Square and full-bleed, so it sits flush above a header. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Complementary to the page, and named, so it can be skipped or found. */
-    const region = canvas.getByRole("complementary", { name: "Announcement" });
-    await expect(region).toHaveTextContent("Workshops are now running");
-  },
-};
+export const Default: Story = {};
 
 /** Each look, from the loudest to an outline. */
 export const Variants: Story = {
@@ -210,10 +203,6 @@ export const WithIconAndAction: Story = {
       </Link>
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: "See dates" })).toBeVisible();
-  },
 };
 
 /** A link to another site, which says it opens a new tab. */
@@ -238,16 +227,6 @@ export const AsLink: Story = {
     href: "/launch",
     icon: <SparkIcon />,
     children: "Adire UI 1.0 is out: read the notes",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Named by what it shows, so a speech-input user can say the words they see. */
-    const link = canvas.getByRole("link", {
-      name: "Adire UI 1.0 is out: read the notes",
-    });
-    await expect(link).toHaveAttribute("href", "/launch");
-    /* One stop for the strip, and no control nested inside it. */
-    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
   },
 };
 
@@ -278,22 +257,11 @@ export const AbovePageContent: Story = {
 /** A close button, which calls `onOpenChange`. */
 export const Dismissible: Story = {
   args: { onOpenChange: fn(), icon: <SparkIcon /> },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Close announcement" }),
-    );
-    await expect(args.onOpenChange).toHaveBeenCalledOnce();
-  },
 };
 
 /** `open={false}` renders nothing at all. */
 export const Closed: Story = {
   args: { open: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("complementary")).toBeNull();
-  },
 };
 
 /** `dismissible` shows the close button, and the bar closes with no state of your own. */
@@ -306,6 +274,33 @@ export const CustomClasses: Story = {
   args: {
     className:
       "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white",
+  },
+};
+
+/** The bar is a complementary region named "Announcement", so a screen reader can find it or skip it. */
+export const NamesTheRegion: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Complementary to the page, and named, so it can be skipped or found. */
+    const region = canvas.getByRole("complementary", { name: "Announcement" });
+    await expect(region).toHaveTextContent("Workshops are now running");
+  },
+};
+
+/** With `href`, the bar is a link named by the words it shows, with no button inside it. */
+export const NamesTheLinkByItsWords: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Named by what it shows, so a speech-input user can say the words they see. */
+    const link = canvas.getByRole("link", {
+      name: "Adire UI 1.0 is out: read the notes",
+    });
+    await expect(link).toHaveAttribute("href", "/launch");
+    /* One stop for the strip, and no control nested inside it. */
+    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
   },
 };
 
@@ -347,6 +342,19 @@ export const ActionsClosingHidesItAndReportsIt: Story = {
     );
     await expect(canvas.queryByRole("complementary")).toBeNull();
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
+  },
+};
+
+/** Pressing the close button calls `onOpenChange` once. */
+export const ActionsCloseReportsOnce: Story = {
+  ...Dismissible,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close announcement" }),
+    );
+    await expect(args.onOpenChange).toHaveBeenCalledOnce();
   },
 };
 
@@ -398,6 +406,16 @@ export const FocusMovesOnWhenItCloses: Story = {
   },
 };
 
+/** With `open={false}`, no region is left on the page for a screen reader to find. */
+export const StatesClosedRendersNothing: Story = {
+  ...Closed,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("complementary")).toBeNull();
+  },
+};
+
 /** The message is a `<div>`, so it can hold a list or other block content without breaking the HTML. */
 export const LayoutMessageHoldsBlockContent: Story = {
   tags: ["behavior", "!autodocs"],
@@ -412,6 +430,16 @@ export const LayoutMessageHoldsBlockContent: Story = {
     const content = canvasElement.querySelector('[data-slot="banner-content"]');
     await expect(content?.tagName).toBe("DIV");
     await expect(within(canvasElement).getByRole("list")).toBeVisible();
+  },
+};
+
+/** The link passed as `action` shows in the bar. */
+export const LayoutShowsItsAction: Story = {
+  ...WithIconAndAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "See dates" })).toBeVisible();
   },
 };
 

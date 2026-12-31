@@ -118,12 +118,6 @@ export const WithDescriptionAndError: Story = {
     error: "Choose at least one dye.",
     defaultValue: [],
   },
-  play: async ({ canvasElement }) => {
-    const boxes = within(canvasElement).getAllByRole("checkbox");
-    for (const box of boxes) {
-      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
-    }
-  },
 };
 
 /** One option the reader can't change, here a dye that's sold out. */
@@ -192,6 +186,18 @@ export const ActionsSelectAllTicksTheRest: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "Henna (sold out)" }),
     ).not.toBeChecked();
+  },
+};
+
+/** With an error on the group, every box in it has a solid outline. */
+export const StatesErrorOutlinesEveryBox: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const boxes = within(canvasElement).getAllByRole("checkbox");
+    for (const box of boxes) {
+      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+    }
   },
 };
 

@@ -89,15 +89,7 @@ type Story = StoryObj<typeof meta>;
 const inputRef = createRef<HTMLInputElement>();
 
 /** Label, control and message in one field, wired together, with nothing to connect by hand. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Email" });
-    await userEvent.type(field, "adeola@lawal.dev");
-    await expect(field).toHaveValue("adeola@lawal.dev");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
@@ -108,20 +100,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const styleOf = (name: string) =>
-      getComputedStyle(canvas.getByLabelText(name));
-    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
-    /* One color on every edge, so no line is left on any of them. */
-    await expect(soft.borderColor).toBe(soft.borderTopColor);
-    await expect(soft.borderRadius).toBe(outline.borderRadius);
-    /* Forced colors draws every border and drops the tint. */
-    if (matchMedia("(forced-colors: active)").matches) return;
-    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
-    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
-    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
-  },
 };
 
 /**
@@ -146,12 +124,6 @@ export const WithPlaceholder: Story = {
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "We never share your email." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("textbox", { name: "Email" }),
-    ).toHaveAccessibleDescription("We never share your email.");
-  },
 };
 
 /** An icon, a unit or a suffix inside the field. They swap sides in right to left. */
@@ -174,37 +146,16 @@ export const WithStartAndEndContent: Story = {
       />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A prefix or suffix is part of the value, so it's read with the field. */
-    await expect(
-      canvas.getByRole("spinbutton", { name: "Price" }),
-    ).toHaveAccessibleDescription("$");
-    await expect(
-      canvas.getByRole("textbox", { name: "Domain" }),
-    ).toHaveAccessibleDescription(".com");
-  },
 };
 
 /** How many characters are used and how many are allowed, shown before the limit is reached. */
 export const WithCount: Story = {
   args: { label: "Palette name", showCount: true, maxLength: 20 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Palette name" });
-    await expect(canvas.getByText("0/20")).toBeVisible();
-    await userEvent.type(field, "Ceremony");
-    await expect(canvas.getByText("8/20")).toBeVisible();
-  },
 };
 
 /** A bare field with no visible label, named through `aria-label`. */
 export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Search" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Search" })).toBeVisible();
-  },
 };
 
 /**
@@ -213,10 +164,6 @@ export const WithoutAVisibleLabel: Story = {
  */
 export const Required: Story = {
   args: { required: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: /Email/ })).toBeRequired();
-  },
 };
 
 /**
@@ -228,15 +175,6 @@ export const WithError: Story = {
     error: "That email address is already in use.",
     defaultValue: "taken@example.com",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Email" });
-    /* Invalid state is announced, and the message is the field's description. */
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "That email address is already in use.",
-    );
-  },
 };
 
 /** Both lines at once: the error says what went wrong, and the hint still says the rule. */
@@ -244,19 +182,6 @@ export const WithDescriptionAndError: Story = {
   args: {
     description: "We never share your email.",
     error: "Enter a valid email address.",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/never share/)).toBeVisible();
-    await expect(
-      canvas.getByText("Enter a valid email address."),
-    ).toBeVisible();
-    /* Described, not live: the app moves focus to the field on submit. */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    const described = canvas
-      .getByRole("textbox")
-      .getAttribute("aria-describedby");
-    await expect(described?.split(" ")).toHaveLength(2);
   },
 };
 
@@ -276,23 +201,11 @@ export const LoadingAtStart: Story = {
  */
 export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "adeola@example.com" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: /Email/ });
-    await expect(field).toHaveAttribute("readonly");
-    /* Still focusable, which is what separates it from disabled. */
-    field.focus();
-    await expect(field).toHaveFocus();
-  },
 };
 
 /** Not editable and skipped by Tab, with the value still readable. */
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "Locked value" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Email" })).toBeDisabled();
-  },
 };
 
 /** `className` styles the field, here with a line under the text in place of the box, and `wrapperClassName` the box around it and its label. */
@@ -301,6 +214,90 @@ export const CustomClasses: Story = {
     className:
       "rounded-none border-0 border-b-2 border-violet-500 bg-transparent px-0",
     wrapperClassName: "max-w-xs",
+  },
+};
+
+/** The field is named by its label, and the hint is its description. */
+export const NamesTheDescription: Story = {
+  ...WithDescription,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("textbox", { name: "Email" }),
+    ).toHaveAccessibleDescription("We never share your email.");
+  },
+};
+
+/** The text before or after the value is read as the field's description. */
+export const NamesTheUnitAndSuffix: Story = {
+  ...WithStartAndEndContent,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A prefix or suffix is part of the value, so it's read with the field. */
+    await expect(
+      canvas.getByRole("spinbutton", { name: "Price" }),
+    ).toHaveAccessibleDescription("$");
+    await expect(
+      canvas.getByRole("textbox", { name: "Domain" }),
+    ).toHaveAccessibleDescription(".com");
+  },
+};
+
+/** With no label on screen, `aria-label` names the field. */
+export const NamesTheFieldWithoutALabel: Story = {
+  ...WithoutAVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: "Search" })).toBeVisible();
+  },
+};
+
+/** The error is the field's description, and the field is marked invalid. */
+export const NamesTheError: Story = {
+  ...WithError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Email" });
+    /* Invalid state is announced, and the message is the field's description. */
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(
+      "That email address is already in use.",
+    );
+  },
+};
+
+/** The hint and the error both show, and the field points to both. Neither is a live alert. */
+export const NamesTheHintAndTheError: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/never share/)).toBeVisible();
+    await expect(
+      canvas.getByText("Enter a valid email address."),
+    ).toBeVisible();
+    /* Described, not live: the app moves focus to the field on submit. */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    const described = canvas
+      .getByRole("textbox")
+      .getAttribute("aria-describedby");
+    await expect(described?.split(" ")).toHaveLength(2);
+  },
+};
+
+/** The label names the field, typed text lands in it and the app hears the change. */
+export const ActionsReportTyping: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Email" });
+    await userEvent.type(field, "adeola@lawal.dev");
+    await expect(field).toHaveValue("adeola@lawal.dev");
+    await expect(args.onChange).toHaveBeenCalled();
   },
 };
 
@@ -354,6 +351,20 @@ export const FocusStaysWhenAnErrorAppears: Story = {
   },
 };
 
+/** A read-only field can still take focus, which a disabled one can't. */
+export const FocusReachesAReadOnlyField: Story = {
+  ...ReadOnly,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: /Email/ });
+    await expect(field).toHaveAttribute("readonly");
+    /* Still focusable, which is what separates it from disabled. */
+    field.focus();
+    await expect(field).toHaveFocus();
+  },
+};
+
 /** A controlled value is counted as given, so a reset from outside moves the count too. */
 export const StatesCountFollowsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -394,6 +405,29 @@ export const StatesLoadingStaysUsable: Story = {
   },
 };
 
+/** The count starts at zero and goes up to match what's typed. */
+export const StatesCountFollowsTyping: Story = {
+  ...WithCount,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Palette name" });
+    await expect(canvas.getByText("0/20")).toBeVisible();
+    await userEvent.type(field, "Ceremony");
+    await expect(canvas.getByText("8/20")).toBeVisible();
+  },
+};
+
+/** `disabled` lands on the native input, which keeps its name. */
+export const StatesDisabledReachesTheField: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: "Email" })).toBeDisabled();
+  },
+};
+
 /** A form reset puts the text back to where it started, and the count with it. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -415,6 +449,36 @@ export const FormsResetToTheStart: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(count).toHaveTextContent(/^5\D/));
     await waitFor(() => expect(field).toHaveValue("amaka"));
+  },
+};
+
+/** `required` lands on the input itself, so the browser and screen readers both know. */
+export const FormsRequireTheField: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: /Email/ })).toBeRequired();
+  },
+};
+
+/** The soft field has the outline look's corners, a see-through border on every edge and a different fill. Forced colors draws every border and drops the tint. */
+export const LayoutSoftHasNoBorder: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const styleOf = (name: string) =>
+      getComputedStyle(canvas.getByLabelText(name));
+    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
+    /* One color on every edge, so no line is left on any of them. */
+    await expect(soft.borderColor).toBe(soft.borderTopColor);
+    await expect(soft.borderRadius).toBe(outline.borderRadius);
+    /* Forced colors draws every border and drops the tint. */
+    if (matchMedia("(forced-colors: active)").matches) return;
+    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
   },
 };
 

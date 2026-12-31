@@ -234,6 +234,16 @@
       "description": "Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests."
     },
     {
+      "name": "NamesReadYourOwnWords",
+      "kind": "behavior",
+      "description": "A mode takes its name from the words you pass."
+    },
+    {
+      "name": "NamesIconsByTheirMode",
+      "kind": "behavior",
+      "description": "A mode shown as an icon keeps its name."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the mode itself, with `mode` and `onModeChange`."
@@ -257,6 +267,21 @@
       "name": "ActionsTwoOnOnePageStayApart",
       "kind": "behavior",
       "description": "Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two radio groups, so choosing in one leaves the other alone."
+    },
+    {
+      "name": "ActionsChoosingAModeSavesIt",
+      "kind": "behavior",
+      "description": "It starts on the device's mode. Choosing another one selects it and saves it."
+    },
+    {
+      "name": "ActionsButtonShowsTheModeAndReportsTheNext",
+      "kind": "behavior",
+      "description": "The button shows the mode in use, and pressing it tells the app the next one."
+    },
+    {
+      "name": "ActionsButtonOffersTheNextMode",
+      "kind": "behavior",
+      "description": "The button shows and names only the mode it moves to, and pressing it tells the app that mode."
     },
     {
       "name": "KeyboardArrowsMoveTheChoice",

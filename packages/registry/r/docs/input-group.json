@@ -303,6 +303,16 @@
       "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
     },
     {
+      "name": "NamesTheInputAndTheSelect",
+      "kind": "behavior",
+      "description": "The input and the select each have a name of their own. Typing an amount leaves the chosen currency as it was."
+    },
+    {
+      "name": "ActionsTypingFillsTheField",
+      "kind": "behavior",
+      "description": "What's typed into the input stays in it."
+    },
+    {
       "name": "KeyboardReachesEachPart",
       "kind": "behavior",
       "description": "Tab reaches the input, then each part inside the frame, in reading order."
@@ -323,9 +333,24 @@
       "description": "A disabled group with no label still dims its frame, so the whole field reads as off."
     },
     {
+      "name": "StatesErrorMarksEachPart",
+      "kind": "behavior",
+      "description": "The error marks both the input and the select as invalid, and describes both."
+    },
+    {
+      "name": "StatesDisabledReachesEachPart",
+      "kind": "behavior",
+      "description": "`disabled` on the group turns off both the input and the select."
+    },
+    {
       "name": "FormsSendBothValues",
       "kind": "behavior",
       "description": "A form submits the input's value and the select's, each under its own name."
+    },
+    {
+      "name": "LayoutSoftSwapsTheBorderForATint",
+      "kind": "behavior",
+      "description": "The soft look has a tint and no line on any edge, and the outline look has a border. Both share the same corners."
     },
     {
       "name": "RightToLeft",

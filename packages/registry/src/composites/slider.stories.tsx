@@ -183,11 +183,6 @@ export const FormattedValue: Story = {
 /** `hideLabel` hides the label on screen. A screen reader still reads it. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("slider", { name: "Dye depth" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /** `end` puts something of your own beside the number, here a button. */
@@ -198,23 +193,6 @@ export const WithAButtonBesideTheValue: Story = {
         Lock
       </Button>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const lock = canvas.getByRole("button", { name: "Lock" });
-    const value = canvasElement
-      .querySelector('[data-slot="slider-value"]')!
-      .getBoundingClientRect();
-    /* After the value in reading order, on the same line above the track. */
-    const box = lock.getBoundingClientRect();
-    if (lock.matches(":dir(rtl)")) {
-      await expect(box.right).toBeLessThanOrEqual(value.left);
-    } else {
-      await expect(box.left).toBeGreaterThanOrEqual(value.right);
-    }
-    await expect(box.bottom).toBeLessThanOrEqual(
-      canvas.getByRole("slider").getBoundingClientRect().top + 1,
-    );
   },
 };
 
@@ -229,14 +207,6 @@ export const WithMarks: Story = {
       { value: 12, label: "Deep" },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Deep")).toBeVisible();
-    /* Shown, not read: the slider's value already says where it is. */
-    await expect(
-      canvasElement.querySelector('[data-slot="slider-marks"]'),
-    ).toHaveAttribute("aria-hidden", "true");
-  },
 };
 
 /** `origin` is where the fill starts, here the middle of a track that goes below zero. */
@@ -248,23 +218,11 @@ export const FillFromTheMiddle: Story = {
     origin: 0,
     defaultValue: -3,
   },
-  play: async ({ canvasElement }) => {
-    const slider = within(canvasElement).getByRole("slider");
-    /* Below the origin, the fill runs from the thumb up to the middle. */
-    await expect(slider.style.getPropertyValue("--fill-start")).toBe("25%");
-    await expect(slider.style.getPropertyValue("--fill")).toBe("50%");
-  },
 };
 
 /** A track that runs upward and fills from the bottom. */
 export const Vertical: Story = {
   args: { orientation: "vertical" },
-  play: async ({ canvasElement }) => {
-    const slider = within(canvasElement).getByRole("slider");
-    const box = slider.getBoundingClientRect();
-    await expect(box.height).toBeGreaterThan(box.width);
-    await expect(slider).toHaveAttribute("aria-orientation", "vertical");
-  },
 };
 
 /** Disabled: dimmed, and neither the keys nor a press move it. */
@@ -309,6 +267,31 @@ export const NamesFollowTheLocale: Story = {
   play: async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole("slider");
     await expect(slider).toHaveAttribute("aria-valuetext", "1.200");
+  },
+};
+
+/** The slider keeps its name when the label is hidden. */
+export const NamesItByAHiddenLabel: Story = {
+  ...HiddenLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("slider", { name: "Dye depth" }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** The marks show on screen and a screen reader skips them. */
+export const NamesLeaveOutTheMarks: Story = {
+  ...WithMarks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Deep")).toBeVisible();
+    /* Shown, not read: the slider's value already says where it is. */
+    await expect(
+      canvasElement.querySelector('[data-slot="slider-marks"]'),
+    ).toHaveAttribute("aria-hidden", "true");
   },
 };
 
@@ -448,6 +431,53 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
         slider,
       );
     }
+  },
+};
+
+/** The button sits after the number, above the track. */
+export const LayoutButtonSitsAfterTheValue: Story = {
+  ...WithAButtonBesideTheValue,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lock = canvas.getByRole("button", { name: "Lock" });
+    const value = canvasElement
+      .querySelector('[data-slot="slider-value"]')!
+      .getBoundingClientRect();
+    /* After the value in reading order, on the same line above the track. */
+    const box = lock.getBoundingClientRect();
+    if (lock.matches(":dir(rtl)")) {
+      await expect(box.right).toBeLessThanOrEqual(value.left);
+    } else {
+      await expect(box.left).toBeGreaterThanOrEqual(value.right);
+    }
+    await expect(box.bottom).toBeLessThanOrEqual(
+      canvas.getByRole("slider").getBoundingClientRect().top + 1,
+    );
+  },
+};
+
+/** Below the middle, the fill runs from the thumb up to it. */
+export const LayoutFillStartsFromTheMiddle: Story = {
+  ...FillFromTheMiddle,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    /* Below the origin, the fill runs from the thumb up to the middle. */
+    await expect(slider.style.getPropertyValue("--fill-start")).toBe("25%");
+    await expect(slider.style.getPropertyValue("--fill")).toBe("50%");
+  },
+};
+
+/** The track is taller than it is wide and is announced as vertical. */
+export const LayoutVerticalIsTallerThanWide: Story = {
+  ...Vertical,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole("slider");
+    const box = slider.getBoundingClientRect();
+    await expect(box.height).toBeGreaterThan(box.width);
+    await expect(slider).toHaveAttribute("aria-orientation", "vertical");
   },
 };
 

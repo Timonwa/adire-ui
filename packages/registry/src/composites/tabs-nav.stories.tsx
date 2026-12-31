@@ -95,18 +95,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Links to a set of pages, drawn as tabs. For panels on one page, use Tabs. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Palette sections" });
-    await expect(within(nav).getAllByRole("link")).toHaveLength(4);
-    await expect(canvas.queryByRole("tablist")).toBeNull();
-    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-    await expect(
-      canvas.getByRole("link", { name: "Swatches" }),
-    ).toHaveAttribute("aria-current", "page");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a line under the current page, or the current page raised in a tinted tray. */
 export const Variants: Story = {
@@ -162,30 +151,14 @@ export const WithADisabledLink: Story = {
       index === 3 ? { ...item, disabled: true } : item,
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("link")).toHaveLength(4);
-    const disabled = canvas.getByRole("link", { name: "Settings" });
-    await expect(disabled).toHaveAttribute("aria-disabled", "true");
-    await expect(disabled).not.toHaveAttribute("href");
-    await expect(disabled).not.toHaveAttribute("tabindex");
-    await expect(
-      canvas.getByRole("link", { name: "Reviewers" }),
-    ).not.toHaveAttribute("aria-disabled");
-
-    /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted color proves nothing. */
-    await expect(disabled?.className).not.toMatch(
-      /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
-    );
-  },
 };
 
-/** `className` on the component reaches the current tab inside it, here for a gradient that rises from its line. */
+/** `className` styles the nav and the links inside it, here as pills in a tinted tray. */
 export const CustomClasses: Story = {
   args: {
+    variant: "pills",
     className:
-      "[&_[aria-current=page]]:border-violet-500 [&_[aria-current=page]]:bg-linear-to-t [&_[aria-current=page]]:from-violet-500/30 [&_[aria-current=page]]:to-transparent",
+      "*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white",
   },
 };
 
@@ -215,6 +188,21 @@ export const NamesReadTheBadge: Story = {
   },
 };
 
+/** The links sit in a named navigation landmark, with the current page marked. None is announced as a tab. */
+export const NamesLinksAndNotTabs: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Palette sections" });
+    await expect(within(nav).getAllByRole("link")).toHaveLength(4);
+    await expect(canvas.queryByRole("tablist")).toBeNull();
+    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
+    await expect(
+      canvas.getByRole("link", { name: "Swatches" }),
+    ).toHaveAttribute("aria-current", "page");
+  },
+};
+
 /**
  * Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do
  * nothing, since they belong to a tablist. Use `tabs` for panels on one page, and
@@ -229,6 +217,29 @@ export const KeyboardWalksTheLinks: Story = {
     await expect(links[0]).toHaveFocus();
     await userEvent.tab();
     await expect(links[1]).toHaveFocus();
+  },
+};
+
+/** The link is announced as disabled, with no address and no hover fill. The others stay as they were. */
+export const StatesDisabledLinkHasNoAddress: Story = {
+  ...WithADisabledLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    const disabled = canvas.getByRole("link", { name: "Settings" });
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled).not.toHaveAttribute("href");
+    await expect(disabled).not.toHaveAttribute("tabindex");
+    await expect(
+      canvas.getByRole("link", { name: "Reviewers" }),
+    ).not.toHaveAttribute("aria-disabled");
+
+    /* No hover fill, which would make it look clickable. Checked on the classes:
+		   a synthetic hover never matches :hover, so the painted color proves nothing. */
+    await expect(disabled?.className).not.toMatch(
+      /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
+    );
   },
 };
 

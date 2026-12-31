@@ -159,13 +159,6 @@ export const Default: Story = {
       <RangeSlider {...args} />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Swatches" })).toBeVisible();
-    await expect(
-      canvas.getByRole("slider", { name: "Swatches minimum" }),
-    ).toHaveAttribute("aria-valuetext", "0");
-  },
 };
 
 /** Each tone the track and the ends can take. */
@@ -216,24 +209,11 @@ export const Preselected: Story = {
       />
     </div>
   ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
-    minimum.focus();
-    await userEvent.keyboard("{PageUp}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
-  },
 };
 
 /** `hideFields` leaves the track alone, for a narrow space such as a sidebar of filters. */
 export const WithoutFields: Story = {
   args: { hideFields: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
-  },
 };
 
 /** Money kept in kobo and shown in naira, with the sign inside each field. */
@@ -254,15 +234,6 @@ export const Money: Story = {
     },
     fieldStart: <span>₦</span>,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("slider", { name: "Price minimum" }),
-    ).toHaveAttribute("aria-valuetext", "₦5,000.00");
-    await expect(canvas.getByRole("textbox", { name: "Minimum" })).toHaveValue(
-      "5000",
-    );
-  },
 };
 
 /** A unit after each number, which a screen reader also hears. */
@@ -280,27 +251,11 @@ export const WithUnit: Story = {
 /** `minStepsBetweenThumbs` keeps the two ends apart. */
 export const KeepsAGap: Story = {
   args: { minStepsBetweenThumbs: 10 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    minimum.focus();
-    await userEvent.keyboard("{End}");
-    /* End stops ten steps short of the maximum thumb at 60. */
-    await expect(minimum).toHaveAttribute("aria-valuenow", "50");
-    await expect(minimum).toHaveAttribute("aria-valuemax", "50");
-  },
 };
 
 /** A range smaller than one still uses the whole track. */
 export const NarrowSpan: Story = {
   args: { min: 0, max: 0.5, step: 0.05, value: [0.1, 0.4], hideFields: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
-    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
-    await expect(minimum.style.insetInlineStart).toBe("20%");
-    await expect(maximum.style.insetInlineStart).toBe("80%");
-  },
 };
 
 /** Everything chosen, as a filter starts. */
@@ -314,28 +269,11 @@ export const WithDescriptionAndError: Story = {
     description: "Palettes with this many swatches are shown.",
     error: "Choose a range that includes at least one palette.",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Described, not live: Fieldset's errors dropped role="alert" (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByRole("group")).toHaveAccessibleDescription(
-      /at least one palette/,
-    );
-  },
 };
 
 /** Nothing moves and nothing takes focus. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("slider", { name: "Swatches minimum" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("textbox", { name: "Minimum" }),
-    ).toBeDisabled();
-  },
 };
 
 /** `className` on the component reaches the fill inside it, here for a gradient. */
@@ -343,6 +281,48 @@ export const CustomClasses: Story = {
   args: {
     className:
       "max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600",
+  },
+};
+
+/** The label names the group and the minimum thumb, which reads its value. */
+export const NamesTheGroupAndItsEnds: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Swatches" })).toBeVisible();
+    await expect(
+      canvas.getByRole("slider", { name: "Swatches minimum" }),
+    ).toHaveAttribute("aria-valuetext", "0");
+  },
+};
+
+/** The thumb reads the price in naira, and the field shows the plain number. */
+export const NamesReadTheFormattedValue: Story = {
+  ...Money,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("slider", { name: "Price minimum" }),
+    ).toHaveAttribute("aria-valuetext", "₦5,000.00");
+    await expect(canvas.getByRole("textbox", { name: "Minimum" })).toHaveValue(
+      "5000",
+    );
+  },
+};
+
+/** The error is read with the group, without being announced as an alert. */
+export const NamesReadTheError: Story = {
+  ...WithDescriptionAndError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Described, not live: Fieldset's errors dropped role="alert" (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(canvas.getByRole("group")).toHaveAccessibleDescription(
+      /at least one palette/,
+    );
   },
 };
 
@@ -516,6 +496,36 @@ export const KeyboardMovesTheMaximum: Story = {
   },
 };
 
+/** It starts on the default range. Page Up moves the minimum by ten and tells the app. */
+export const KeyboardPageUpMovesTen: Story = {
+  ...Preselected,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
+    minimum.focus();
+    await userEvent.keyboard("{PageUp}");
+    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
+  },
+};
+
+/** End takes the minimum as far as the gap allows and no farther. */
+export const KeyboardStopsAtTheGap: Story = {
+  ...KeepsAGap,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    minimum.focus();
+    await userEvent.keyboard("{End}");
+    /* End stops ten steps short of the maximum thumb at 60. */
+    await expect(minimum).toHaveAttribute("aria-valuenow", "50");
+    await expect(minimum).toHaveAttribute("aria-valuemax", "50");
+  },
+};
+
 /** Turned off, neither the keys, a drag nor a press on the track moves a thumb. */
 export const StatesDisabledStaysPut: Story = {
   tags: ["behavior", "!autodocs"],
@@ -563,6 +573,21 @@ export const StatesRangeShowsInForcedColors: Story = {
     const highlight = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(fill.backgroundColor).toBe(highlight);
+  },
+};
+
+/** The minimum thumb is announced as disabled and its field is disabled. */
+export const StatesDisabledCoversThumbsAndFields: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("slider", { name: "Swatches minimum" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      canvas.getByRole("textbox", { name: "Minimum" }),
+    ).toBeDisabled();
   },
 };
 
@@ -640,6 +665,29 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
         await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
       }
     }
+  },
+};
+
+/** There are no number fields beside the track. */
+export const LayoutHidesTheFields: Story = {
+  ...WithoutFields,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
+  },
+};
+
+/** On a range smaller than one, each thumb sits at its share of the track. */
+export const LayoutNarrowSpanUsesTheWholeTrack: Story = {
+  ...NarrowSpan,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const minimum = canvas.getByRole("slider", { name: "Swatches minimum" });
+    const maximum = canvas.getByRole("slider", { name: "Swatches maximum" });
+    await expect(minimum.style.insetInlineStart).toBe("20%");
+    await expect(maximum.style.insetInlineStart).toBe("80%");
   },
 };
 

@@ -194,6 +194,16 @@
       "description": "A new `src` after a failed one shows the new picture, not the old fallback."
     },
     {
+      "name": "StatesLoadsLazilyByDefault",
+      "kind": "behavior",
+      "description": "With no `loading` set, the image is marked to load lazily."
+    },
+    {
+      "name": "StatesLoadsAtOnceWhenEager",
+      "kind": "behavior",
+      "description": "`loading=\"eager\"` reaches the image, so the browser loads it at once."
+    },
+    {
       "name": "LayoutFillModeStaysInTheFrame",
       "kind": "behavior",
       "description": "A fill-mode image stays inside the frame, because the frame is positioned."

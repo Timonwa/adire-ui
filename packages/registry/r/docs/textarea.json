@@ -150,13 +150,13 @@
       "name": "WithCount",
       "kind": "example",
       "description": "The count, which turns to the danger color at the limit.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    showCount\n    maxLength={40}\n    description=\"Keep it short.\"\n    defaultValue=\"Added the Eleko pattern.\"\n  />\n</div>"
     },
     {
       "name": "AutoGrow",
       "kind": "example",
       "description": "Grows as you type instead of scrolling.",
-      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n  />\n</div>"
+      "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    autoGrow\n    maxRows={8}\n    rows={2}\n    description=\"Grows up to 8 rows.\"\n    defaultValue={\n      \"Added the Eleko pattern.\\nFixed the price of Oniko cloth.\\nMoved the night market to Friday.\"\n    }\n  />\n</div>"
     },
     {
       "name": "Resizes",
@@ -195,6 +195,16 @@
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea\n    label=\"Release notes\"\n    className=\"rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg\"\n    wrapperClassName=\"max-w-xs\"\n  />\n</div>"
     },
     {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the hint as the field's description."
+    },
+    {
+      "name": "ActionsTypingTellsTheApp",
+      "kind": "behavior",
+      "description": "Typing changes the field's value and tells the app."
+    },
+    {
       "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it, with no focus trap and no lost keystrokes."
@@ -210,14 +220,44 @@
       "description": "Controlled, the count follows `value`, so text the app puts in without a keystroke (a template, a reset) is counted too."
     },
     {
+      "name": "StatesCountFollowsTheTyping",
+      "kind": "behavior",
+      "description": "The count goes up as text is typed and shows the limit beside it."
+    },
+    {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "An error marks the field invalid and becomes its description."
+    },
+    {
+      "name": "StatesReadOnlyTakesFocus",
+      "kind": "behavior",
+      "description": "A read-only field is marked as such and can still be focused."
+    },
+    {
+      "name": "StatesDisabledTurnsTheFieldOff",
+      "kind": "behavior",
+      "description": "The disabled prop turns off the native textarea itself."
+    },
+    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the text back to where it started, and the count and the height with it."
     },
     {
+      "name": "FormsMarkTheFieldRequired",
+      "kind": "behavior",
+      "description": "The field itself is required, so the browser and a screen reader both know."
+    },
+    {
       "name": "LayoutResizeFollowsTheProp",
       "kind": "behavior",
       "description": "`resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says."
+    },
+    {
+      "name": "LayoutGrowsWithTheText",
+      "kind": "behavior",
+      "description": "The field gets taller as lines are typed."
     },
     {
       "name": "RightToLeft",

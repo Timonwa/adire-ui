@@ -291,6 +291,21 @@
       "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
     },
     {
+      "name": "ActionsTheButtonOpensIt",
+      "kind": "behavior",
+      "description": "Pressing the button opens the modal, named by its title."
+    },
+    {
+      "name": "ActionsPressingOutsideCloses",
+      "kind": "behavior",
+      "description": "With the close button hidden, a press outside still closes it."
+    },
+    {
+      "name": "ActionsPressingOutsideCanBeTurnedOff",
+      "kind": "behavior",
+      "description": "A press outside leaves it open, with the close button still there."
+    },
+    {
       "name": "KeyboardScrollsTheBody",
       "kind": "behavior",
       "description": "The scrolling body is a named region that keyboard users can reach and scroll, since content past the fold is otherwise out of reach without a pointer."
@@ -329,6 +344,16 @@
       "name": "StatesHiddenWhileOpenFreesThePage",
       "kind": "behavior",
       "description": "Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
+    },
+    {
+      "name": "StatesMustBeAnsweredStaysOpen",
+      "kind": "behavior",
+      "description": "There's no close button, and neither Escape nor a press outside closes it."
+    },
+    {
+      "name": "StatesBusyStaysOpen",
+      "kind": "behavior",
+      "description": "While it's busy, the close button, Escape and a press outside all leave it open. The close button can still take focus."
     },
     {
       "name": "LayoutContentStaysClearOfTheCloseButton",

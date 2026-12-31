@@ -153,6 +153,11 @@
       "description": "The error reaches the field as its description, and marks it invalid."
     },
     {
+      "name": "NamesTheFieldWithoutALabel",
+      "kind": "behavior",
+      "description": "With no label on screen, `aria-label` names the field."
+    },
+    {
       "name": "ActionsReportTheFiles",
       "kind": "behavior",
       "description": "The field is a native file input, and reports the files as a list."
@@ -166,6 +171,11 @@
       "name": "FormsSendTheFile",
       "kind": "behavior",
       "description": "The file submits under the field's `name`, and a disabled field's is left out."
+    },
+    {
+      "name": "LayoutGrowsWithEachSize",
+      "kind": "behavior",
+      "description": "Each size is taller than the one before it."
     }
   ]
 }

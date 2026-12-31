@@ -74,14 +74,7 @@ function TogglingDemo() {
 }
 
 /** A filter that is not currently applied. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const chip = canvas.getByRole("button", { name: "Filter", pressed: false });
-    await userEvent.click(chip);
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
+export const Default: Story = {};
 
 /** Each look, not pressed and pressed. */
 export const Variants: Story = {
@@ -165,13 +158,6 @@ export const WithStartIcon: Story = {
  */
 export const Selected: Story = {
   args: { selected: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* pressed: true — the state is announced, not just painted. */
-    await expect(
-      canvas.getByRole("button", { name: "Filter", pressed: true }),
-    ).toBeVisible();
-  },
 };
 
 /**
@@ -180,29 +166,11 @@ export const Selected: Story = {
  */
 export const Disabled: Story = {
   args: { disabled: true, selected: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button")).toBeDisabled();
-  },
 };
 
 /** Each chip owns its own pressed state, so a set toggles independently. */
 export const Toggling: Story = {
   render: () => <TogglingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Design", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
-    await expect(
-      canvas.getByRole("button", { name: "Engineering", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Design" }));
-    await expect(
-      canvas.getByRole("button", { name: "Design", pressed: false }),
-    ).toBeVisible();
-  },
 };
 
 /** `className` styles the chip, here with a gradient. */
@@ -210,6 +178,19 @@ export const CustomClasses: Story = {
   args: {
     className:
       "border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white",
+  },
+};
+
+/** A selected chip is reported as a pressed button. */
+export const NamesTheSelectedState: Story = {
+  ...Selected,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* pressed: true — the state is announced, not just painted. */
+    await expect(
+      canvas.getByRole("button", { name: "Filter", pressed: true }),
+    ).toBeVisible();
   },
 };
 
@@ -240,6 +221,37 @@ export const ActionsWaitForTheApp: Story = {
     await userEvent.click(chip);
     await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
     await expect(chip).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** A chip that isn't selected says so, and pressing it tells the app once. */
+export const ActionsReportAPress: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chip = canvas.getByRole("button", { name: "Filter", pressed: false });
+    await userEvent.click(chip);
+    await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+};
+
+/** Pressing one chip selects it, and pressing a selected one clears it. */
+export const ActionsToggleEachChipAlone: Story = {
+  ...Toggling,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Design", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Engineering" }));
+    await expect(
+      canvas.getByRole("button", { name: "Engineering", pressed: true }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Design" }));
+    await expect(
+      canvas.getByRole("button", { name: "Design", pressed: false }),
+    ).toBeVisible();
   },
 };
 
@@ -301,6 +313,16 @@ export const StatesSelectedStandsApart: Story = {
     /* Without it the browser paints a Canvas backplate behind the HighlightText
        words, and the label vanishes. */
     await expect(getComputedStyle(selected).forcedColorAdjust).toBe("none");
+  },
+};
+
+/** `disabled` lands on the native button, even when the chip is selected. */
+export const StatesDisabledReachesTheButton: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button")).toBeDisabled();
   },
 };
 

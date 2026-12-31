@@ -86,13 +86,7 @@ function FillImage(props: ComponentProps<"img">) {
  * Loaded only as the reader nears it, in a frame that keeps its shape so the page
  * doesn't jump when the file arrives.
  */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const img = canvas.getByAltText("Abstract landscape");
-    await expect(img).toHaveAttribute("loading", "lazy");
-  },
-};
+export const Default: Story = {};
 
 /**
  * The corners, from square to round. The frame is clipped, not the file, so you can
@@ -184,13 +178,6 @@ export const Fits: Story = {
  */
 export const Eager: Story = {
   args: { loading: "eager" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
-      "loading",
-      "eager",
-    );
-  },
 };
 
 /** Your own content in the frame when there's no picture to show. */
@@ -323,6 +310,29 @@ export const StatesNewSourceReplacesABrokenOne: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="image-fallback"]'),
     ).toBeNull();
+  },
+};
+
+/** With no `loading` set, the image is marked to load lazily. */
+export const StatesLoadsLazilyByDefault: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const img = canvas.getByAltText("Abstract landscape");
+    await expect(img).toHaveAttribute("loading", "lazy");
+  },
+};
+
+/** `loading="eager"` reaches the image, so the browser loads it at once. */
+export const StatesLoadsAtOnceWhenEager: Story = {
+  ...Eager,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
+      "loading",
+      "eager",
+    );
   },
 };
 

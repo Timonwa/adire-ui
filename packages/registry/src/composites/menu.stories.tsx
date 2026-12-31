@@ -124,14 +124,7 @@ const onTriggerClick = fn();
 const onUnpublish = fn();
 
 /** A button that opens a list of actions. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu", { name: "Palette actions" });
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
-  },
-};
+export const Default: Story = {};
 
 /** Each size sets the items' padding, their text and the panel's width together. */
 export const Sizes: Story = {
@@ -308,14 +301,6 @@ export const WithASeparator: Story = {
       },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    /* A separator, and it is not announced as one of the actions. */
-    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
-  },
 };
 
 /** Items with the same `groupLabel` form a group under that heading. */
@@ -338,18 +323,6 @@ export const WithAGroupLabel: Story = {
       },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    const group = within(menu).getByRole("group", { name: "Dye the cloth in" });
-    await expect(within(group).getAllByRole("menuitem")).toHaveLength(2);
-    /* The heading is not one of the actions. */
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
-    await expect(
-      within(menu).queryByRole("menuitem", { name: /Dye the cloth in/ }),
-    ).toBeNull();
-  },
 };
 
 /** An item with `href` is a real link, so it can be opened in a new tab. */
@@ -359,12 +332,6 @@ export const WithALink: Story = {
       { id: "view", label: "View palette", href: "#/palettes/indigo-wax" },
       { id: "edit", label: "Edit palette", onSelect: fn() },
     ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const item = await canvas.findByRole("menuitem", { name: "View palette" });
-    await expect(item).toHaveAttribute("href", "#/palettes/indigo-wax");
   },
 };
 
@@ -382,15 +349,6 @@ export const WithADangerousAction: Story = {
       },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Delete palette" }),
-    ).toHaveClass("text-danger-text");
-    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-  },
 };
 
 /** `tone="success"` for an action that confirms something. */
@@ -405,14 +363,6 @@ export const WithASuccessAction: Story = {
         onSelect: fn(),
       },
     ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Approve palette" }),
-    ).toHaveClass("text-success-text");
   },
 };
 
@@ -482,6 +432,50 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2",
+  },
+};
+
+/** The line is announced as a separator and isn't counted as an action. */
+export const NamesSeparatorIsNotAnAction: Story = {
+  ...WithASeparator,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    /* A separator, and it is not announced as one of the actions. */
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+  },
+};
+
+/** The heading names its group of items and isn't counted as an action. */
+export const NamesTheGroupByItsLabel: Story = {
+  ...WithAGroupLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    const group = within(menu).getByRole("group", { name: "Dye the cloth in" });
+    await expect(within(group).getAllByRole("menuitem")).toHaveLength(2);
+    /* The heading is not one of the actions. */
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    await expect(
+      within(menu).queryByRole("menuitem", { name: /Dye the cloth in/ }),
+    ).toBeNull();
+  },
+};
+
+/** An item with an address is a menu item that carries the link. */
+export const NamesALinkWithItsAddress: Story = {
+  ...WithALink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const item = await canvas.findByRole("menuitem", { name: "View palette" });
+    await expect(item).toHaveAttribute("href", "#/palettes/indigo-wax");
   },
 };
 
@@ -660,6 +654,17 @@ export const ActionsTextTriggerWarns: Story = {
         expect.stringContaining("Menu: `trigger` must be an element"),
       ),
     );
+  },
+};
+
+/** Pressing the button opens a named menu with every action in it. */
+export const ActionsTheButtonOpensTheMenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu", { name: "Palette actions" });
+    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
   },
 };
 
@@ -968,6 +973,35 @@ export const StatesDisabledLinkHasNoAddress: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Help" }),
     ).toHaveAttribute("href", "#");
+  },
+};
+
+/** The dangerous action takes the danger color, with a line above it. */
+export const LayoutDangerousActionStandsApart: Story = {
+  ...WithADangerousAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Delete palette" }),
+    ).toHaveClass("text-danger-text");
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+  },
+};
+
+/** The success action takes the success color. */
+export const LayoutSuccessActionTakesItsColor: Story = {
+  ...WithASuccessAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    const menu = await canvas.findByRole("menu");
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Approve palette" }),
+    ).toHaveClass("text-success-text");
   },
 };
 

@@ -166,27 +166,6 @@ export const Aligns: Story = {
 /** `arrow` adds a small arrow that points at the control. */
 export const WithArrow: Story = {
   args: { arrow: true, defaultOpen: true },
-  play: async ({ canvasElement }) => {
-    const tip = await within(canvasElement).findByRole("tooltip");
-    const arrow = tip.querySelector('[data-slot="tooltip-arrow"]');
-    if (!arrow) throw new Error("no arrow");
-    /* It sticks out of the tip, so a tip that clips what overflows would hide it. */
-    await expect(getComputedStyle(tip).overflowY).toBe("visible");
-    /* Forced colors draws no arrow. */
-    if (!matchMedia("(forced-colors: active)").matches)
-      await waitFor(() => {
-        const box = tip.getBoundingClientRect();
-        const point = arrow.getBoundingClientRect();
-        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
-        /* It points at the button, wherever along the edge that is. */
-        const button = within(canvasElement)
-          .getByRole("button", { name: "Pending" })
-          .getBoundingClientRect();
-        expect(
-          Math.abs(point.left + point.right - button.left - button.right) / 2,
-        ).toBeLessThan(2);
-      });
-  },
 };
 
 /** `delay={0}` shows it at once. */
@@ -217,18 +196,6 @@ export const AsTheControlsName: Story = {
       </IconButton>
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Archive palette" });
-    trigger.focus();
-    /* Asserted through the wiring rather than by role: once the tip IS the
-		   control's name, it stops being exposed as a node of its own. */
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-labelledby"));
-    const tip = document.getElementById(
-      trigger.getAttribute("aria-labelledby") as string,
-    );
-    await expect(tip).toHaveTextContent("Archive palette");
-  },
 };
 
 /** A control that fills its share of a row needs `wrapperClassName="flex-1"` on the Tooltip as well. */
@@ -248,12 +215,6 @@ export const FillingAFlexRow: Story = {
     </div>
   ),
   parameters: { layout: "padded" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const width = (name: string) =>
-      canvas.getByRole("button", { name }).getBoundingClientRect().width;
-    await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
-  },
 };
 
 /** `className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control. */
@@ -317,6 +278,24 @@ export const NamesReadTheTipWhileItIsShut: Story = {
     await expect(
       canvas.getByRole("button", { name: "Archive palette" }),
     ).toBeInTheDocument();
+  },
+};
+
+/** When the control has focus, it takes its name from the tip. */
+export const NamesTheControlByItsTip: Story = {
+  ...AsTheControlsName,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Archive palette" });
+    trigger.focus();
+    /* Asserted through the wiring rather than by role: once the tip IS the
+		   control's name, it stops being exposed as a node of its own. */
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-labelledby"));
+    const tip = document.getElementById(
+      trigger.getAttribute("aria-labelledby") as string,
+    );
+    await expect(tip).toHaveTextContent("Archive palette");
   },
 };
 
@@ -466,6 +445,45 @@ export const StatesEdgeShowsInForcedColors: Story = {
     await expect(getComputedStyle(tip).borderTopWidth).toBe(
       isForced ? "1px" : "0px",
     );
+  },
+};
+
+/** The arrow sticks out of the tip toward the button and lines up with its middle. */
+export const LayoutArrowPointsAtTheControl: Story = {
+  ...WithArrow,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const tip = await within(canvasElement).findByRole("tooltip");
+    const arrow = tip.querySelector('[data-slot="tooltip-arrow"]');
+    if (!arrow) throw new Error("no arrow");
+    /* It sticks out of the tip, so a tip that clips what overflows would hide it. */
+    await expect(getComputedStyle(tip).overflowY).toBe("visible");
+    /* Forced colors draws no arrow. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await waitFor(() => {
+        const box = tip.getBoundingClientRect();
+        const point = arrow.getBoundingClientRect();
+        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
+        /* It points at the button, wherever along the edge that is. */
+        const button = within(canvasElement)
+          .getByRole("button", { name: "Pending" })
+          .getBoundingClientRect();
+        expect(
+          Math.abs(point.left + point.right - button.left - button.right) / 2,
+        ).toBeLessThan(2);
+      });
+  },
+};
+
+/** A button with a tooltip is as wide as the one beside it without. */
+export const LayoutFillsItsShareOfARow: Story = {
+  ...FillingAFlexRow,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const width = (name: string) =>
+      canvas.getByRole("button", { name }).getBoundingClientRect().width;
+    await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
   },
 };
 

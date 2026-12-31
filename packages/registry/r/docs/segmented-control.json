@@ -216,6 +216,16 @@
       "code": "<SegmentedControl\n  label=\"Sort by\"\n  options={SORTS}\n  className=\"*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-linear-to-r *:data-[slot=segmented-control-track]:from-violet-500/30 *:data-[slot=segmented-control-track]:to-fuchsia-500/30 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n/>"
     },
     {
+      "name": "NamesIconsByTheirWord",
+      "kind": "behavior",
+      "description": "An option shown as an icon keeps its word as its name and its tip, and can still be chosen."
+    },
+    {
+      "name": "NamesTheGroupByAHiddenLabel",
+      "kind": "behavior",
+      "description": "The group keeps its name when the label is hidden."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the choice, with `value` and `onValueChange`."
@@ -224,6 +234,11 @@
       "name": "ActionsEachControlKeepsItsOwnChoice",
       "kind": "behavior",
       "description": "Two controls with no `name` of their own don't share one choice."
+    },
+    {
+      "name": "ActionsChoosingMovesTheChoice",
+      "kind": "behavior",
+      "description": "The first option starts out chosen. Pressing another one moves the choice to it."
     },
     {
       "name": "KeyboardMovesTheChoice",
@@ -244,6 +259,16 @@
       "name": "StatesChoiceShowsInForcedColors",
       "kind": "behavior",
       "description": "In forced colors the chosen segment takes the system's selection colors and keeps its words: the browser's backplate would otherwise hide the HighlightText label."
+    },
+    {
+      "name": "StatesStartsOnTheDefault",
+      "kind": "behavior",
+      "description": "The default option starts out chosen in place of the first."
+    },
+    {
+      "name": "StatesDisabledOptionIsMarked",
+      "kind": "behavior",
+      "description": "The option that isn't available is disabled."
     },
     {
       "name": "RightToLeft",

@@ -127,19 +127,6 @@ export const Default: Story = {
       <SearchInput {...args} />
     </div>
   ),
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("searchbox", { name: "Search" });
-    await expect(
-      canvas.queryByRole("button", { name: "Clear search" }),
-    ).not.toBeInTheDocument();
-    await userEvent.type(field, "oniko");
-    await expect(field).toHaveValue("oniko");
-    await expect(args.onChange).toHaveBeenCalled();
-    await expect(
-      canvas.getByRole("button", { name: "Clear search" }),
-    ).toBeVisible();
-  },
 };
 
 /** Each look: a border, or a tint with no border. */
@@ -167,101 +154,39 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const isRtl = document.documentElement.dir === "rtl";
-    const icons = canvasElement.querySelectorAll(
-      '[data-slot="search-input-icon"]',
-    );
-    await expect(icons).toHaveLength(SIZES.length);
-    for (const [index, field] of canvas.getAllByRole("searchbox").entries()) {
-      const box = field.getBoundingClientRect();
-      const icon = icons[index]?.getBoundingClientRect();
-      const iconEnd = isRtl
-        ? box.right - (icon?.left ?? 0)
-        : (icon?.right ?? Infinity) - box.left;
-      /* The text starts after the icon, never under it. */
-      await expect(
-        parseFloat(getComputedStyle(field).paddingInlineStart),
-      ).toBeGreaterThan(iconEnd);
-    }
-  },
 };
 
 /** With text already in it, the clear button is offered. */
 export const WithValue: Story = {
   render: (args) => <ControlledSearch {...args} initialValue="Indigo Wax" />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox")).toHaveValue("Indigo Wax");
-    await expect(
-      canvas.getByRole("button", { name: "Clear search" }),
-    ).toBeVisible();
-  },
 };
 
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Search by palette name, author or swatch." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("searchbox", { name: "Search" }),
-    ).toHaveAccessibleDescription("Search by palette name, author or swatch.");
-  },
 };
 
 /** Bare field for a toolbar: no visible label, named through aria-label. */
 export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Find" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox", { name: "Find" })).toBeVisible();
-  },
 };
 
 /** The message reaches the field as its description, and the field is marked invalid. */
 export const WithError: Story = {
   args: { error: "Enter at least two characters." },
   render: (args) => <ControlledSearch {...args} initialValue="j" />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    /* Described, not live: the app moves focus to the field on submit (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(
-      canvas.getByText("Enter at least two characters."),
-    ).toBeVisible();
-  },
 };
 
 /** While results are on their way, the field says it's busy and the clear button shows a spinner. */
 export const Loading: Story = {
   args: { loading: true },
   render: (args) => <ControlledSearch {...args} initialValue="oniko" />,
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("searchbox");
-    await expect(field).toHaveAttribute("aria-busy", "true");
-    const clear = canvas.getByRole("button", { name: "Clear search" });
-    await expect(clear).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(clear);
-    await expect(field).toHaveValue("oniko");
-    await expect(args.onClear).not.toHaveBeenCalled();
-  },
 };
 
 /** Skipped by Tab, with the value still readable. */
 export const Disabled: Story = {
   args: { disabled: true },
   render: (args) => <ControlledSearch {...args} initialValue="Locked" />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("searchbox")).toBeDisabled();
-  },
 };
 
 /** `className` styles the field, here with a gradient pill. */
@@ -291,6 +216,28 @@ export const NamesTheErrorWithoutAVisibleLabel: Story = {
   },
 };
 
+/** The hint is read with the field. */
+export const NamesReadTheDescription: Story = {
+  ...WithDescription,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("searchbox", { name: "Search" }),
+    ).toHaveAccessibleDescription("Search by palette name, author or swatch.");
+  },
+};
+
+/** The field takes its name from `aria-label`. */
+export const NamesItWithoutAVisibleLabel: Story = {
+  ...WithoutAVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("searchbox", { name: "Find" })).toBeVisible();
+  },
+};
+
 /** Uncontrolled, the clear button still appears with text and empties the field. */
 export const ActionsClearWithoutYourState: Story = {
   tags: ["behavior", "!autodocs"],
@@ -316,6 +263,25 @@ export const ActionsClearWithoutYourState: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Clear search" }),
     ).toBeNull();
+  },
+};
+
+/** Typing tells the app and brings the clear button, which isn't there while the field is empty. */
+export const ActionsTypingBringsTheClearButton: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox", { name: "Search" });
+    await expect(
+      canvas.queryByRole("button", { name: "Clear search" }),
+    ).not.toBeInTheDocument();
+    await userEvent.type(field, "oniko");
+    await expect(field).toHaveValue("oniko");
+    await expect(args.onChange).toHaveBeenCalled();
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toBeVisible();
   },
 };
 
@@ -431,6 +397,63 @@ export const FocusStaysWhenAnErrorAppears: Story = {
   },
 };
 
+/** A field that starts with text shows the clear button. */
+export const StatesTextShowsTheClearButton: Story = {
+  ...WithValue,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("searchbox")).toHaveValue("Indigo Wax");
+    await expect(
+      canvas.getByRole("button", { name: "Clear search" }),
+    ).toBeVisible();
+  },
+};
+
+/** The field is marked invalid and the message shows, without being announced as an alert. */
+export const StatesErrorMarksTheField: Story = {
+  ...WithError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("searchbox")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    /* Described, not live: the app moves focus to the field on submit (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
+    await expect(
+      canvas.getByText("Enter at least two characters."),
+    ).toBeVisible();
+  },
+};
+
+/** While it loads, the field is busy and pressing the clear button leaves the text alone. */
+export const StatesLoadingKeepsTheText: Story = {
+  ...Loading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("searchbox");
+    await expect(field).toHaveAttribute("aria-busy", "true");
+    const clear = canvas.getByRole("button", { name: "Clear search" });
+    await expect(clear).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(clear);
+    await expect(field).toHaveValue("oniko");
+    await expect(args.onClear).not.toHaveBeenCalled();
+  },
+};
+
+/** The field is disabled. */
+export const StatesDisabledCoversTheField: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("searchbox")).toBeDisabled();
+  },
+};
+
 /** A form reset empties the text, and the clear button goes with it. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -455,6 +478,31 @@ export const FormsResetToTheStart: Story = {
       expect(canvas.queryByRole("button", { name: "Clear search" })).toBeNull(),
     );
     await waitFor(() => expect(field).toHaveValue(""));
+  },
+};
+
+/** At every size, the text starts after the icon. */
+export const LayoutTextStartsAfterTheIcon: Story = {
+  ...Sizes,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const isRtl = document.documentElement.dir === "rtl";
+    const icons = canvasElement.querySelectorAll(
+      '[data-slot="search-input-icon"]',
+    );
+    await expect(icons).toHaveLength(SIZES.length);
+    for (const [index, field] of canvas.getAllByRole("searchbox").entries()) {
+      const box = field.getBoundingClientRect();
+      const icon = icons[index]?.getBoundingClientRect();
+      const iconEnd = isRtl
+        ? box.right - (icon?.left ?? 0)
+        : (icon?.right ?? Infinity) - box.left;
+      /* The text starts after the icon, never under it. */
+      await expect(
+        parseFloat(getComputedStyle(field).paddingInlineStart),
+      ).toBeGreaterThan(iconEnd);
+    }
   },
 };
 

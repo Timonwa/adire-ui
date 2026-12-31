@@ -227,10 +227,6 @@ export const AlmostFull: Story = {
 /** Over the limit, it says by how much, since a full bar can't. */
 export const OverTheLimit: Story = {
   args: { ...WithAUnit.args, value: 11.5 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Over by 1.5 GB")).toBeVisible();
-  },
 };
 
 /** `className` on the component reaches the fill inside it, here for a gradient. */
@@ -436,6 +432,16 @@ export const StatesFillShowsInForcedColors: Story = {
     const highlight = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(fill.backgroundColor).toBe(highlight);
+  },
+};
+
+/** Past the limit, the words say how much it's over by. */
+export const StatesOverTheLimitSaysByHowMuch: Story = {
+  ...OverTheLimit,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Over by 1.5 GB")).toBeVisible();
   },
 };
 

@@ -261,7 +261,7 @@
       "name": "ReadOnly",
       "kind": "example",
       "description": "The choice can be read but not changed.",
-      "code": "<Select options={DYES} label=\"Dye\" readOnly />"
+      "code": "<Select options={DYES} label=\"Dye\" defaultValue=\"indigo\" readOnly />"
     },
     {
       "name": "WithADisabledOption",
@@ -280,6 +280,31 @@
       "kind": "example",
       "description": "`className` styles the field, here as a gradient pill.",
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "NamesTheField",
+      "kind": "behavior",
+      "description": "The label names the field, which is announced as closed."
+    },
+    {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "The hint is read with the field."
+    },
+    {
+      "name": "NamesItWithoutAVisibleLabel",
+      "kind": "behavior",
+      "description": "The field takes its name from `aria-label`."
+    },
+    {
+      "name": "NamesEachGroupByItsHeading",
+      "kind": "behavior",
+      "description": "In the open list, a heading names the group of options under it."
+    },
+    {
+      "name": "NamesItAsRequired",
+      "kind": "behavior",
+      "description": "The field is announced as required."
     },
     {
       "name": "ActionsLetTheAppKeepTheValue",
@@ -305,6 +330,11 @@
       "name": "ActionsFieldKeepsYourHandlers",
       "kind": "behavior",
       "description": "The field keeps the caller's own handlers: an `onClick` or `onKeyDown` passed in runs beside the ones that open, move and close the list, not instead of them."
+    },
+    {
+      "name": "ActionsClearEmptiesTheField",
+      "kind": "behavior",
+      "description": "The clear button empties the field and tells the app. It then goes away and focus lands on the field."
     },
     {
       "name": "KeyboardOpensAndMoves",
@@ -402,6 +432,26 @@
       "description": "A disabled field with no label still dims, through the forms layer, so it reads as off."
     },
     {
+      "name": "StatesErrorMarksTheField",
+      "kind": "behavior",
+      "description": "The field is marked invalid and the message is read with it."
+    },
+    {
+      "name": "StatesLoadingStaysClosed",
+      "kind": "behavior",
+      "description": "While it loads, the field is busy and a press doesn't open it. The label keeps its full contrast."
+    },
+    {
+      "name": "StatesReadOnlyStaysClosed",
+      "kind": "behavior",
+      "description": "The field is announced as read-only, and neither a press nor an arrow key opens it."
+    },
+    {
+      "name": "StatesDisabledOptionCantBeChosen",
+      "kind": "behavior",
+      "description": "The option is announced as disabled, and pressing it changes nothing."
+    },
+    {
       "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Given a `name`, the chosen value is submitted with the form, and follows each choice."
@@ -445,6 +495,16 @@
       "name": "LayoutOptionsAreAtLeast24Pixels",
       "kind": "behavior",
       "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
+    },
+    {
+      "name": "LayoutShowsEachOptionsDescription",
+      "kind": "behavior",
+      "description": "In the open list, an option shows its second line."
+    },
+    {
+      "name": "LayoutLongListScrolls",
+      "kind": "behavior",
+      "description": "A long list stops at the height you set and scrolls."
     },
     {
       "name": "RightToLeft",

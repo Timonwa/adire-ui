@@ -107,17 +107,6 @@ export const Default: Story = {
       <Toaster {...args} />
     </>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Save the pattern" }),
-    );
-    await waitFor(() =>
-      expect(canvas.getByText("Pattern saved")).toBeVisible(),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
-  },
 };
 
 /** Each tone, for how something turned out. */
@@ -143,13 +132,6 @@ export const WithAnAction: Story = {
         ),
       },
     ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The toast scales in, so it is briefly transparent: wait for it to arrive. */
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
-    );
   },
 };
 
@@ -179,29 +161,6 @@ export const Positions: Story = {
       </>
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const root = canvasElement.ownerDocument.documentElement;
-    const isRtl = root.dir === "rtl";
-    const region = () =>
-      canvas
-        .getByRole("region", { name: "Notifications" })
-        .getBoundingClientRect();
-    for (const position of TOAST_POSITIONS) {
-      await userEvent.click(canvas.getByRole("button", { name: position }));
-      const [edge, side] = position.split("-");
-      await waitFor(() => {
-        const { left, right, top, bottom } = region();
-        const gaps = { left, right: root.clientWidth - right };
-        const isAtTop = top < window.innerHeight - bottom;
-        expect(isAtTop).toBe(edge === "top");
-        if (side === "center")
-          expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
-        else expect(gaps.left < gaps.right).toBe((side === "start") !== isRtl);
-      });
-    }
-    toast.dismiss();
-  },
 };
 
 /** `max` is how many show at once. The oldest go first. */
@@ -213,12 +172,6 @@ export const CappedStack: Story = {
       id: String(index),
       title: `Message ${index + 1}`,
     })),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("status")).toHaveLength(2);
-    /* The newest survive. */
-    await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
   },
 };
 
@@ -507,6 +460,23 @@ export const ActionsPromiseSaysWhatFailed: Story = {
   },
 };
 
+/** Pressing the button sends a toast, and its close button takes it away. */
+export const ActionsShowAndClose: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Save the pattern" }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByText("Pattern saved")).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
+  },
+};
+
 /** Every toast is dismissible by keyboard alone. */
 export const KeyboardCloses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -773,6 +743,60 @@ export const StatesLeavesWithoutAnAnimation: Story = {
         timeout: 3000,
       },
     );
+  },
+};
+
+/** Only as many toasts as the cap allows are on screen, with the newest among them. */
+export const StatesCapKeepsTheNewest: Story = {
+  ...CappedStack,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("status")).toHaveLength(2);
+    /* The newest survive. */
+    await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
+  },
+};
+
+/** The toast shows the button you give it. */
+export const LayoutShowsItsAction: Story = {
+  ...WithAnAction,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The toast scales in, so it is briefly transparent: wait for it to arrive. */
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
+    );
+  },
+};
+
+/** Each position puts the stack at its own edge and side of the screen. */
+export const LayoutEachPositionSitsInItsPlace: Story = {
+  ...Positions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const root = canvasElement.ownerDocument.documentElement;
+    const isRtl = root.dir === "rtl";
+    const region = () =>
+      canvas
+        .getByRole("region", { name: "Notifications" })
+        .getBoundingClientRect();
+    for (const position of TOAST_POSITIONS) {
+      await userEvent.click(canvas.getByRole("button", { name: position }));
+      const [edge, side] = position.split("-");
+      await waitFor(() => {
+        const { left, right, top, bottom } = region();
+        const gaps = { left, right: root.clientWidth - right };
+        const isAtTop = top < window.innerHeight - bottom;
+        expect(isAtTop).toBe(edge === "top");
+        if (side === "center")
+          expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
+        else expect(gaps.left < gaps.right).toBe((side === "start") !== isRtl);
+      });
+    }
+    toast.dismiss();
   },
 };
 

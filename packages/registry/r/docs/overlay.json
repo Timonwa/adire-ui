@@ -86,6 +86,11 @@
       "description": "A click on the scrim closes it, through the app's own onClick and state."
     },
     {
+      "name": "StatesClosedRendersNothing",
+      "kind": "behavior",
+      "description": "With open set to false, nothing is added to the page."
+    },
+    {
       "name": "LayoutContainedCoversItsParent",
       "kind": "behavior",
       "description": "A contained scrim covers only its parent, not the viewport."

@@ -62,16 +62,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const outline = getComputedStyle(canvas.getByLabelText("outline"));
-    const soft = getComputedStyle(canvas.getByLabelText("soft"));
-    await expect(soft.borderBottomLeftRadius).toBe(soft.borderTopLeftRadius);
-    await expect(soft.borderBottomColor).toBe(soft.borderTopColor);
-    /* Forced colors draws every border, the see-through one included. */
-    if (!matchMedia("(forced-colors: active)").matches)
-      await expect(soft.borderBottomColor).not.toBe(outline.borderBottomColor);
-  },
 };
 
 /** Each size matches the height of an Input at the same step, so the two line up. */
@@ -97,11 +87,6 @@ export const WithDescription: Story = {
 /** A field with no label on screen, named through `aria-label`. */
 export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Border color" },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByLabelText("Border color"),
-    ).toBeVisible();
-  },
 };
 
 /** An error under the field, which marks it invalid. */
@@ -134,6 +119,17 @@ export const NamesTheError: Story = {
     await expect(field).toHaveAccessibleDescription(
       "Choose a color another cloth doesn't have.",
     );
+  },
+};
+
+/** With no label on screen, `aria-label` names the field. */
+export const NamesTheFieldWithoutALabel: Story = {
+  ...WithoutAVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByLabelText("Border color"),
+    ).toBeVisible();
   },
 };
 
@@ -216,5 +212,21 @@ export const FormsSendTheColor: Story = {
     await expect(canvasElement.querySelector("output")).toHaveTextContent(
       "#1f2a6b, false",
     );
+  },
+};
+
+/** The soft field has the same corners at the top and bottom and one border color on both edges. Outside forced colors, that color differs from the outline look's. */
+export const LayoutSoftHasEvenEdges: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outline = getComputedStyle(canvas.getByLabelText("outline"));
+    const soft = getComputedStyle(canvas.getByLabelText("soft"));
+    await expect(soft.borderBottomLeftRadius).toBe(soft.borderTopLeftRadius);
+    await expect(soft.borderBottomColor).toBe(soft.borderTopColor);
+    /* Forced colors draws every border, the see-through one included. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await expect(soft.borderBottomColor).not.toBe(outline.borderBottomColor);
   },
 };

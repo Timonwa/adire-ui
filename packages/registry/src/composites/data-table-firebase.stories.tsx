@@ -461,15 +461,7 @@ const pagingRegion = (canvasElement: HTMLElement) => {
 };
 
 /** Every row on one page, with a column's name read out for each cell. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A named table with real column headers. */
-    const table = canvas.getByRole("table", { name: "Recent palettes" });
-    await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
-    await expect(within(table).getAllByRole("row")).toHaveLength(5);
-  },
-};
+export const Default: Story = {};
 
 /** The three looks, from a line between rows to one around every cell. */
 export const Variants: Story = {
@@ -488,13 +480,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const frames = [
-      ...canvasElement.querySelectorAll('[data-slot="data-table"]'),
-    ].map((frame) => getComputedStyle(frame).borderTopWidth);
-    /* Only outline and bordered draw a frame. */
-    await expect(frames).toEqual(["0px", "1px", "1px"]);
-  },
 };
 
 /**
@@ -608,11 +593,6 @@ export const WithFooter: Story = {
           : column,
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("50,700")).toBeVisible();
-    await expect(canvas.getByText("4 palettes")).toBeVisible();
-  },
 };
 
 /** The footer row tinted to match the header. */
@@ -623,50 +603,21 @@ export const FilledFooter: Story = {
 /** The first fetch, before there are any rows to keep. */
 export const Loading: Story = {
   args: { loading: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
 };
 
 /** The table's own shape while its rows load, so nothing moves when they arrive. */
 export const Skeleton: Story = {
   render: () => <DataTableSkeleton columns={COLUMNS} rowActions />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Bones only: nothing the real table says is spelled out here, so the
-		   wait never reads as a table that arrived with its data missing. */
-    await expect(canvas.queryByText("Palette")).toBeNull();
-    /* Decoration throughout: the whole thing is hidden from assistive tech,
-		   which hears the region's aria-busy instead. */
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
 };
 
 /** New data is on its way. The rows stay on screen, dimmed, and can't be used until it arrives. */
 export const Busy: Story = {
   args: { busy: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The rows are still there — that is the whole point. */
-    await expect(
-      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
-    ).toBeVisible();
-    await expect(canvas.getByText("Updating…")).toBeInTheDocument();
-    /* Inert, so the sort buttons cannot be reached while it is in flight. */
-    await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
-  },
 };
 
 /** No rows, and no empty table left behind for a screen reader to walk through. */
 export const Empty: Story = {
   args: { rows: [] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("No rows to show")).toBeVisible();
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
 };
 
 /** The table reports the sort the reader asks for, and the app sorts the rows. */
@@ -696,28 +647,6 @@ export const Sorting: Story = {
         }}
       />
     );
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Only the sorted column says which way; the rest carry no aria-sort at all. */
-    const total = canvas.getByRole("columnheader", { name: /Installs/ });
-    await expect(total).toHaveAttribute("aria-sort", "descending");
-    await expect(
-      canvas.getByRole("columnheader", { name: /Author/ }),
-    ).not.toHaveAttribute("aria-sort");
-
-    /* desc → unsorted → asc: the third state is the way back to the original
-		   order, which a two-way toggle never offers. */
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
-    await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
-    await expect(total).not.toHaveAttribute("aria-sort");
-
-    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
-    await expect(args.onSortChange).toHaveBeenCalledWith({
-      columnId: "installs",
-      direction: "asc",
-    });
-    await expect(total).toHaveAttribute("aria-sort", "ascending");
   },
 };
 
@@ -750,23 +679,6 @@ export const Selection: Story = {
       />
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Every row's checkbox says which row it selects. */
-    const row = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
-    await expect(row).not.toBeChecked();
-    await userEvent.click(row);
-    await expect(row).toBeChecked();
-
-    /* Some but not all selected, so select-all is indeterminate. */
-    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
-    await expect(all).toBePartiallyChecked();
-
-    await userEvent.click(all);
-    await expect(
-      canvas.getByRole("checkbox", { name: "Select Starch" }),
-    ).toBeChecked();
-  },
 };
 
 /** Controls at the end of each row, each named after its row. */
@@ -782,16 +694,6 @@ export const RowActions: Story = {
         </Button>
       </>
     ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The column is named even though its header shows nothing. */
-    await expect(
-      canvas.getByRole("columnheader", { name: "Actions" }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole("button", { name: "Edit Indigo Wax" }),
-    ).toBeVisible();
   },
 };
 
@@ -812,41 +714,11 @@ export const RowLinks: Story = {
           : { ...column, width: "7rem" },
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Indigo Wax" });
-    const row = link.closest("tr");
-    if (!row) throw new Error("The link is not in a row");
-    const rowBox = row.getBoundingClientRect();
-    const tableBox = canvas.getByRole("table").getBoundingClientRect();
-    /* The overlay is the link's ::after, which only a hit test can see. */
-    const hit = (x: number, y: number) => document.elementFromPoint(x, y);
-    const middle = rowBox.top + rowBox.height / 2;
-    await expect(hit(rowBox.right - 8, middle)).toBe(link);
-    await expect(hit(rowBox.left + 8, middle)).toBe(link);
-    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));
-    await expect(document.documentElement.scrollWidth).toBe(
-      document.documentElement.clientWidth,
-    );
-  },
 };
 
 /** The table pages its own rows. Set how many show at first with `defaultPageSize`. */
 export const WithPagination: Story = {
   args: { defaultPageSize: 2 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(
-      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("rowheader", { name: "Kampala" }),
-    ).toBeVisible();
-  },
 };
 
 /**
@@ -906,19 +778,6 @@ export const StickyHeader: Story = {
       id: `${palette.id}-${index}`,
     })),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    const head = canvas.getByRole("columnheader", { name: "Palette" });
-    const top = head.getBoundingClientRect().top;
-    region.scrollTop = 60;
-    await waitFor(() => expect(region.scrollTop).toBe(60));
-    await expect(head.getBoundingClientRect().top).toBeCloseTo(top, 0);
-    /* The line under the header stays with it, over the rows passing beneath. */
-    await expect(getComputedStyle(head, "::after").borderBottomWidth).toBe(
-      "1px",
-    );
-  },
 };
 
 /**
@@ -932,19 +791,6 @@ export const StickyColumns: Story = {
       <PaletteTable {...args} />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent palettes" });
-    const left = (name: string) =>
-      canvas.getByRole("columnheader", { name }).getBoundingClientRect().left;
-    const before = { name: left("Palette"), status: left("Status") };
-    const author = left("Author");
-    await scrollSideways(region, 80);
-    await expect(left("Palette")).toBeCloseTo(before.name, 0);
-    await expect(left("Status")).toBeCloseTo(before.status, 0);
-    await expect(Math.abs(left("Author") - author)).toBeCloseTo(80, 0);
-    region.scrollLeft = 0;
-  },
 };
 
 /**
@@ -956,15 +802,6 @@ export const CustomClasses: Story = {
     className: "rounded-2xl border border-violet-500",
     tableClassName:
       "[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_thead_th]:text-white",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const table = canvas.getByRole("table");
-    await expect(table).toHaveClass("[&_thead_th]:text-white");
-    await expect(table).not.toHaveClass("rounded-2xl");
-    await expect(
-      canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("rounded-2xl");
   },
 };
 
@@ -1088,6 +925,49 @@ export const NamesNumbersInTheLocale: Story = {
     await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
       "1–5 of 12.500",
     );
+  },
+};
+
+/** The named table has a real header for each column and a row for each palette. */
+export const NamesEachColumn: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A named table with real column headers. */
+    const table = canvas.getByRole("table", { name: "Recent palettes" });
+    await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
+    await expect(within(table).getAllByRole("row")).toHaveLength(5);
+  },
+};
+
+/** The skeleton shows no column names, and a screen reader finds no table in it. */
+export const NamesNothingInTheSkeleton: Story = {
+  ...Skeleton,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Bones only: nothing the real table says is spelled out here, so the
+		   wait never reads as a table that arrived with its data missing. */
+    await expect(canvas.queryByText("Palette")).toBeNull();
+    /* Decoration throughout: the whole thing is hidden from assistive tech,
+		   which hears the region's aria-busy instead. */
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
+/** The column of row actions is named "Actions" though its header shows nothing, and each button names its row. */
+export const NamesTheActionsColumn: Story = {
+  ...RowActions,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The column is named even though its header shows nothing. */
+    await expect(
+      canvas.getByRole("columnheader", { name: "Actions" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: "Edit Indigo Wax" }),
+    ).toBeVisible();
   },
 };
 
@@ -1567,6 +1447,76 @@ export const ActionsPressARowWithFrozenColumns: Story = {
   },
 };
 
+/** Each press on a header reports the next sort, from descending to none to ascending. Only the sorted column says which way it runs. */
+export const ActionsSortReportsEachPress: Story = {
+  ...Sorting,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Only the sorted column says which way; the rest carry no aria-sort at all. */
+    const total = canvas.getByRole("columnheader", { name: /Installs/ });
+    await expect(total).toHaveAttribute("aria-sort", "descending");
+    await expect(
+      canvas.getByRole("columnheader", { name: /Author/ }),
+    ).not.toHaveAttribute("aria-sort");
+
+    /* desc → unsorted → asc: the third state is the way back to the original
+		   order, which a two-way toggle never offers. */
+    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await expect(args.onSortChange).toHaveBeenCalledWith(undefined);
+    await expect(total).not.toHaveAttribute("aria-sort");
+
+    await userEvent.click(canvas.getByRole("button", { name: /Installs/ }));
+    await expect(args.onSortChange).toHaveBeenCalledWith({
+      columnId: "installs",
+      direction: "asc",
+    });
+    await expect(total).toHaveAttribute("aria-sort", "ascending");
+  },
+};
+
+/** Each checkbox says which row it selects. Select all shows as partly checked while some rows are selected, and pressing it selects the rest. */
+export const ActionsSelectARowThenAll: Story = {
+  ...Selection,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Every row's checkbox says which row it selects. */
+    const row = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
+    await expect(row).not.toBeChecked();
+    await userEvent.click(row);
+    await expect(row).toBeChecked();
+
+    /* Some but not all selected, so select-all is indeterminate. */
+    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
+    await expect(all).toBePartiallyChecked();
+
+    await userEvent.click(all);
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select Starch" }),
+    ).toBeChecked();
+  },
+};
+
+/** Pressing Next page shows the next rows, and the range line follows. */
+export const ActionsPageThroughTheRows: Story = {
+  ...WithPagination,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(
+      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("rowheader", { name: "Kampala" }),
+    ).toBeVisible();
+  },
+};
+
 /** Enter sorts from a header, and Space selects a row. */
 export const KeyboardSortsAndSelects: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1818,6 +1768,17 @@ export const AnnouncementsSayRowsAreLoading: Story = {
   },
 };
 
+/** The first load says "Loading rows…" in a status region, with no table for a screen reader to find. */
+export const AnnouncementsSayTheFirstLoad: Story = {
+  ...Loading,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
+};
+
 /** Only the rows are replaced while they load, so a search can go on. */
 export const StatesLoadingKeepsTheToolbar: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1868,6 +1829,33 @@ export const StatesWarnWithoutARowHeader: Story = {
         expect.stringContaining("rowHeader"),
       ),
     );
+  },
+};
+
+/** While new data loads, the rows stay on screen and can't be used, and "Updating…" says why. */
+export const StatesBusyKeepsTheRows: Story = {
+  ...Busy,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The rows are still there — that is the whole point. */
+    await expect(
+      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("Updating…")).toBeInTheDocument();
+    /* Inert, so the sort buttons cannot be reached while it is in flight. */
+    await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
+  },
+};
+
+/** With no rows, a line says so and no empty table is left behind. */
+export const StatesEmptyLeavesNoTable: Story = {
+  ...Empty,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No rows to show")).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
   },
 };
 
@@ -1983,6 +1971,106 @@ export const LayoutToolbarCanBeDropped: Story = {
     await expect(canvas.queryByRole("search")).toBeNull();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.getByRole("navigation")).toBeVisible();
+  },
+};
+
+/** Only the outline and bordered looks draw a frame around the table. */
+export const LayoutFrameFollowsTheVariant: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const frames = [
+      ...canvasElement.querySelectorAll('[data-slot="data-table"]'),
+    ].map((frame) => getComputedStyle(frame).borderTopWidth);
+    /* Only outline and bordered draw a frame. */
+    await expect(frames).toEqual(["0px", "1px", "1px"]);
+  },
+};
+
+/** Each column's `footer` gets the rows, so the footer shows their count and total. */
+export const LayoutFooterAddsUpTheRows: Story = {
+  ...WithFooter,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("50,700")).toBeVisible();
+    await expect(canvas.getByText("4 palettes")).toBeVisible();
+  },
+};
+
+/** A press at either end of a row lands on its link, and the link never makes the page scroll sideways. */
+export const LayoutLinkCoversTheRow: Story = {
+  ...RowLinks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Indigo Wax" });
+    const row = link.closest("tr");
+    if (!row) throw new Error("The link is not in a row");
+    const rowBox = row.getBoundingClientRect();
+    const tableBox = canvas.getByRole("table").getBoundingClientRect();
+    /* The overlay is the link's ::after, which only a hit test can see. */
+    const hit = (x: number, y: number) => document.elementFromPoint(x, y);
+    const middle = rowBox.top + rowBox.height / 2;
+    await expect(hit(rowBox.right - 8, middle)).toBe(link);
+    await expect(hit(rowBox.left + 8, middle)).toBe(link);
+    await expect(Math.round(rowBox.width)).toBe(Math.round(tableBox.width));
+    await expect(document.documentElement.scrollWidth).toBe(
+      document.documentElement.clientWidth,
+    );
+  },
+};
+
+/** The header holds its place while the rows scroll, and the line under it stays with it. */
+export const LayoutHeaderStaysWhileRowsScroll: Story = {
+  ...StickyHeader,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const head = canvas.getByRole("columnheader", { name: "Palette" });
+    const top = head.getBoundingClientRect().top;
+    region.scrollTop = 60;
+    await waitFor(() => expect(region.scrollTop).toBe(60));
+    await expect(head.getBoundingClientRect().top).toBeCloseTo(top, 0);
+    /* The line under the header stays with it, over the rows passing beneath. */
+    await expect(getComputedStyle(head, "::after").borderBottomWidth).toBe(
+      "1px",
+    );
+  },
+};
+
+/** Scrolling sideways moves the other columns, while the frozen ones stay where they are. */
+export const LayoutFrozenColumnsHoldTheirPlace: Story = {
+  ...StickyColumns,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Recent palettes" });
+    const left = (name: string) =>
+      canvas.getByRole("columnheader", { name }).getBoundingClientRect().left;
+    const before = { name: left("Palette"), status: left("Status") };
+    const author = left("Author");
+    await scrollSideways(region, 80);
+    await expect(left("Palette")).toBeCloseTo(before.name, 0);
+    await expect(left("Status")).toBeCloseTo(before.status, 0);
+    await expect(Math.abs(left("Author") - author)).toBeCloseTo(80, 0);
+    region.scrollLeft = 0;
+  },
+};
+
+/** `className` lands on the frame and `tableClassName` on the table alone. */
+export const LayoutClassesReachTheirElements: Story = {
+  ...CustomClasses,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    await expect(table).toHaveClass("[&_thead_th]:text-white");
+    await expect(table).not.toHaveClass("rounded-2xl");
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table"]'),
+    ).toHaveClass("rounded-2xl");
   },
 };
 

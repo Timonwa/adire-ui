@@ -102,15 +102,6 @@ export const CardPlaceholder: Story = {
       </div>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    /* Bones are invisible to AT — the region announces busy instead. */
-    await expect(
-      canvasElement.querySelectorAll('[aria-hidden="true"]').length,
-    ).toBeGreaterThan(0);
-    await expect(
-      canvasElement.querySelector('[aria-busy="true"]'),
-    ).toBeTruthy();
-  },
 };
 
 /** Wrapped around the real content: the placeholder takes its exact shape while loading. */
@@ -149,6 +140,21 @@ export const NamesNothingToAScreenReader: Story = {
     );
     /* Nothing in it can be reached by role either. */
     await expect(within(bones).queryAllByRole("generic")).toHaveLength(0);
+  },
+};
+
+/** The placeholders are hidden from a screen reader, and the region around them is marked busy instead. */
+export const NamesHideThePlaceholdersInABusyRegion: Story = {
+  ...CardPlaceholder,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    /* Bones are invisible to AT — the region announces busy instead. */
+    await expect(
+      canvasElement.querySelectorAll('[aria-hidden="true"]').length,
+    ).toBeGreaterThan(0);
+    await expect(
+      canvasElement.querySelector('[aria-busy="true"]'),
+    ).toBeTruthy();
   },
 };
 

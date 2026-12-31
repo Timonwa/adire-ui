@@ -167,9 +167,24 @@
       "description": "A description of your own is read first, then the group's hint and error."
     },
     {
+      "name": "NamesTheGroupByAHiddenLegend",
+      "kind": "behavior",
+      "description": "A hidden legend takes no room on screen and still names the group."
+    },
+    {
       "name": "StatesErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the group invalid with no empty message to point at."
+    },
+    {
+      "name": "StatesDisabledReachesEveryField",
+      "kind": "behavior",
+      "description": "`disabled` on the group turns off every field inside it."
+    },
+    {
+      "name": "LayoutOnlyOutlineDrawsABorder",
+      "kind": "behavior",
+      "description": "The outline look draws a border around the group, and the plain one draws none."
     }
   ]
 }

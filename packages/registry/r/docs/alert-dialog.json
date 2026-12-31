@@ -309,6 +309,26 @@
       "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
     },
     {
+      "name": "ActionsOpenShowsTheQuestion",
+      "kind": "behavior",
+      "description": "Pressing the button opens the dialog, named by its question."
+    },
+    {
+      "name": "ActionsPressOutsideClosesWithoutACloseButton",
+      "kind": "behavior",
+      "description": "`hideClose` takes away only the close button, so a press outside still closes the dialog."
+    },
+    {
+      "name": "ActionsPressOutsideKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `closeOnBackdrop` off, a press outside leaves the dialog open with its close button in place."
+    },
+    {
+      "name": "KeyboardEscapeKeepsItOpen",
+      "kind": "behavior",
+      "description": "With `dismissible` off, Escape leaves the dialog open. There's no close button, and the browser is told to take no close request."
+    },
+    {
       "name": "FocusStartsOnTheSafeAnswer",
       "kind": "behavior",
       "description": "Focus starts on cancel, so pressing Enter on open dismisses rather than confirms. Mark another control `data-initial-focus` to start somewhere else."
@@ -327,6 +347,21 @@
       "name": "AnnouncementsSayItsBusy",
       "kind": "behavior",
       "description": "With no body, the busy label is still announced, from a status region rendered from the start."
+    },
+    {
+      "name": "StatesBusyCannotBeClosed",
+      "kind": "behavior",
+      "description": "While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus."
+    },
+    {
+      "name": "StatesConfirmWaitsWhileCancelWorks",
+      "kind": "behavior",
+      "description": "`confirmDisabled` turns off the confirm button and leaves Cancel on."
+    },
+    {
+      "name": "LayoutOnlyOneAnswer",
+      "kind": "behavior",
+      "description": "With no `onConfirm`, the dialog has a single button to close it and nothing to confirm."
     },
     {
       "name": "RightToLeft",

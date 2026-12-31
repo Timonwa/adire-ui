@@ -221,19 +221,6 @@ export const Speeds: Story = {
 /** The label on screen, under the spinner. With no words of your own, it reads “Loading…”. */
 export const WithVisibleLabel: Story = {
   args: { showLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
-    const label = status.querySelector('[data-slot="spinner-label"]');
-    await expect(label).toBeVisible();
-    await expect(label).toHaveTextContent("Loading…");
-    /* One announced copy: the visible one is hidden from screen readers. */
-    await expect(label).toHaveAttribute("aria-hidden", "true");
-    const drawing = status.querySelector('[data-slot="spinner"]');
-    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      drawing!.getBoundingClientRect().bottom,
-    );
-  },
 };
 
 /** Your own words, under the spinner or after it on one line. */
@@ -257,17 +244,6 @@ export const LabelPlacements: Story = {
 /** A label for screen readers only. */
 export const WithHiddenLabel: Story = {
   args: { label: "Loading results" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A live region announces its CONTENT, not a name — the sr-only text is
-		   what assistive tech reads when the spinner appears. */
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Loading results",
-    );
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner-label"]'),
-    ).toBeNull();
-  },
 };
 
 /** Sized to the text around it, inside a line. */
@@ -294,6 +270,23 @@ export const NamesNothingWithoutALabel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+  },
+};
+
+/** The status region holds the label's words for a screen reader, with no label drawn on screen. */
+export const NamesReadAHiddenLabel: Story = {
+  ...WithHiddenLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A live region announces its CONTENT, not a name — the sr-only text is
+		   what assistive tech reads when the spinner appears. */
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Loading results",
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="spinner-label"]'),
+    ).toBeNull();
   },
 };
 
@@ -345,6 +338,25 @@ export const StatesStandsInForContent: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="spinner"]'),
     ).toBeNull();
+  },
+};
+
+/** The visible label reads “Loading…” under the spinner. It's hidden from a screen reader, so the words aren't read twice. */
+export const LayoutLabelSitsUnderTheSpinner: Story = {
+  ...WithVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole("status");
+    const label = status.querySelector('[data-slot="spinner-label"]');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveTextContent("Loading…");
+    /* One announced copy: the visible one is hidden from screen readers. */
+    await expect(label).toHaveAttribute("aria-hidden", "true");
+    const drawing = status.querySelector('[data-slot="spinner"]');
+    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      drawing!.getBoundingClientRect().bottom,
+    );
   },
 };
 

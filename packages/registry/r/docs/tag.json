@@ -206,6 +206,16 @@
       "code": "<Tag className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  indigo\n</Tag>"
     },
     {
+      "name": "ActionsRemoveTellsTheApp",
+      "kind": "behavior",
+      "description": "Pressing the remove button tells the app once. The button's name ends with the tag's words."
+    },
+    {
+      "name": "ActionsRemoveLeavesTheOthers",
+      "kind": "behavior",
+      "description": "Removing one tag from a set takes only that tag away."
+    },
+    {
       "name": "KeyboardRemoves",
       "kind": "behavior",
       "description": "The remove control is its own button, so a tag is dismissible without a mouse."

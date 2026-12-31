@@ -222,6 +222,36 @@
       "code": "<Input\n  label=\"Email\"\n  className=\"rounded-none border-0 border-b-2 border-violet-500 bg-transparent px-0\"\n  wrapperClassName=\"max-w-xs\"\n/>"
     },
     {
+      "name": "NamesTheDescription",
+      "kind": "behavior",
+      "description": "The field is named by its label, and the hint is its description."
+    },
+    {
+      "name": "NamesTheUnitAndSuffix",
+      "kind": "behavior",
+      "description": "The text before or after the value is read as the field's description."
+    },
+    {
+      "name": "NamesTheFieldWithoutALabel",
+      "kind": "behavior",
+      "description": "With no label on screen, `aria-label` names the field."
+    },
+    {
+      "name": "NamesTheError",
+      "kind": "behavior",
+      "description": "The error is the field's description, and the field is marked invalid."
+    },
+    {
+      "name": "NamesTheHintAndTheError",
+      "kind": "behavior",
+      "description": "The hint and the error both show, and the field points to both. Neither is a live alert."
+    },
+    {
+      "name": "ActionsReportTyping",
+      "kind": "behavior",
+      "description": "The label names the field, typed text lands in it and the app hears the change."
+    },
+    {
       "name": "KeyboardReachesTheField",
       "kind": "behavior",
       "description": "Reachable by Tab, and typing lands in it."
@@ -237,6 +267,11 @@
       "description": "An error that appears leaves the field alone, so its focus and what was typed stay, even with no label."
     },
     {
+      "name": "FocusReachesAReadOnlyField",
+      "kind": "behavior",
+      "description": "A read-only field can still take focus, which a disabled one can't."
+    },
+    {
       "name": "StatesCountFollowsTheAppsValue",
       "kind": "behavior",
       "description": "A controlled value is counted as given, so a reset from outside moves the count too."
@@ -247,9 +282,29 @@
       "description": "A loading field stays usable: the reader can keep typing, and `aria-busy` says it's busy."
     },
     {
+      "name": "StatesCountFollowsTyping",
+      "kind": "behavior",
+      "description": "The count starts at zero and goes up to match what's typed."
+    },
+    {
+      "name": "StatesDisabledReachesTheField",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native input, which keeps its name."
+    },
+    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the text back to where it started, and the count with it."
+    },
+    {
+      "name": "FormsRequireTheField",
+      "kind": "behavior",
+      "description": "`required` lands on the input itself, so the browser and screen readers both know."
+    },
+    {
+      "name": "LayoutSoftHasNoBorder",
+      "kind": "behavior",
+      "description": "The soft field has the outline look's corners, a see-through border on every edge and a different fill. Forced colors draws every border and drops the tint."
     },
     {
       "name": "RightToLeft",

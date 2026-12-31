@@ -206,6 +206,16 @@
       "description": "`locale` puts the percent sign where the language puts it, here Turkish, which writes \"%62\"."
     },
     {
+      "name": "NamesReportTheNumbers",
+      "kind": "behavior",
+      "description": "A screen reader hears the bar's label, its value and its maximum."
+    },
+    {
+      "name": "NamesLeaveOutAnUnknownValue",
+      "kind": "behavior",
+      "description": "Without a value, the bar keeps its label and reports no number."
+    },
+    {
       "name": "StatesValueStaysInRange",
       "kind": "behavior",
       "description": "Values clamp, so the fill never overflows the track or reports more than `max`."
@@ -224,6 +234,11 @@
       "name": "StatesStillBarSitsInTheMiddle",
       "kind": "behavior",
       "description": "Under reduced motion the unknown-length bar holds still in the middle of the track, where it can't be read as 40% done. The passes don't emulate reduced motion, so the position is measured only where it is on."
+    },
+    {
+      "name": "LayoutValueShowsAsAPercentage",
+      "kind": "behavior",
+      "description": "The percentage is shown on screen when showValue is set."
     },
     {
       "name": "RightToLeft",

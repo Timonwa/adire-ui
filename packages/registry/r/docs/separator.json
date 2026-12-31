@@ -145,6 +145,16 @@
       "description": "A separator's content is presentational, so a label with markup in it would be lost; the divider takes its name from the label on screen instead."
     },
     {
+      "name": "NamesKeepAVisibleLabel",
+      "kind": "behavior",
+      "description": "A label shows on screen and gives the separator its name, so it isn't hidden from a screen reader."
+    },
+    {
+      "name": "NamesSemanticAsASeparator",
+      "kind": "behavior",
+      "description": "With semantic set, a screen reader finds the line as a separator."
+    },
+    {
       "name": "StatesLineShowsInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drops background colors, and the line is one, so it takes the system text color there instead of vanishing into the page."

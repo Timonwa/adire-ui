@@ -150,17 +150,6 @@ export const Default: Story = {
       </>
     );
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "View the photos" }),
-    );
-    await waitFor(
-      () =>
-        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
-      FIRST_OPEN,
-    );
-  },
 };
 
 /** A strip of small photos, for a set to browse. */
@@ -181,18 +170,6 @@ export const WithCaptions: Story = {
 /** Adds the full screen and download buttons to the toolbar, for a set worth keeping. */
 export const WithFullscreenAndDownload: Story = {
   args: { fullscreen: true, download: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
-    const viewer = await waitFor(() => {
-      const element = document.querySelector<HTMLElement>(".yarl__root");
-      expect(element).not.toBeNull();
-      return element as HTMLElement;
-    }, FIRST_OPEN);
-    await expect(
-      within(viewer).getByRole("button", { name: "Download" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /** `zoom={false}`, for photos with no detail worth a closer look. */
@@ -215,6 +192,17 @@ export const WithYourOwnWords: Story = {
       lightbox: "Visionneuse",
     },
   },
+};
+
+/** `className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it. */
+export const CustomClasses: Story = {
+  args: { className: "bg-linear-to-br from-violet-950 to-fuchsia-900" },
+};
+
+/** `labels` renames the viewer's previous, next and close buttons, with no English name left on Next. */
+export const NamesTheButtonsInYourOwnWords: Story = {
+  ...WithYourOwnWords,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
@@ -235,11 +223,6 @@ export const WithYourOwnWords: Story = {
     ).toBeInTheDocument();
     await expect(inViewer.queryByRole("button", { name: "Next" })).toBeNull();
   },
-};
-
-/** `className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it. */
-export const CustomClasses: Story = {
-  args: { className: "bg-linear-to-br from-violet-950 to-fuchsia-900" },
 };
 
 /** Opening reports the index it opened on, so the caller stays the source of truth. */
@@ -347,6 +330,23 @@ export const ActionsRefReachesTheViewer: Story = {
   },
 };
 
+/** Pressing the button opens the viewer. */
+export const ActionsOpenShowsTheViewer: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "View the photos" }),
+    );
+    await waitFor(
+      () =>
+        expect(document.querySelector(".yarl__container")).toBeInTheDocument(),
+      FIRST_OPEN,
+    );
+  },
+};
+
 /** Arrow keys move through the set, in reading order. */
 export const KeyboardMovesThroughTheSet: Story = {
   tags: ["behavior", "!autodocs"],
@@ -366,6 +366,24 @@ export const KeyboardMovesThroughTheSet: Story = {
         document.querySelector('.yarl__slide_current img[alt="Cloth drying"]'),
       ).toBeInTheDocument(),
     );
+  },
+};
+
+/** With `download`, the open viewer has a Download button. */
+export const LayoutDownloadJoinsTheToolbar: Story = {
+  ...WithFullscreenAndDownload,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Cloth drying" }));
+    const viewer = await waitFor(() => {
+      const element = document.querySelector<HTMLElement>(".yarl__root");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    }, FIRST_OPEN);
+    await expect(
+      within(viewer).getByRole("button", { name: "Download" }),
+    ).toBeInTheDocument();
   },
 };
 

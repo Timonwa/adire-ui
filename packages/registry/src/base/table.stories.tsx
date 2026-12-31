@@ -166,11 +166,6 @@ export const WithFooter: Story = {
       </TableFooter>
     </Table>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("rowheader", { name: "Total" }),
-    ).toBeVisible();
-  },
 };
 
 /** A table wider than its container scrolls, in a named box keyboard users can reach. */
@@ -196,6 +191,17 @@ export const NamesTheTableWithItsCaption: Story = {
       canvas.getByRole("table", { name: "Price list, night market" }),
     ).toBeVisible();
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(3);
+  },
+};
+
+/** A screen reader finds the footer's first cell as the header of its row. */
+export const NamesTheFooterRow: Story = {
+  ...WithFooter,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("rowheader", { name: "Total" }),
+    ).toBeVisible();
   },
 };
 

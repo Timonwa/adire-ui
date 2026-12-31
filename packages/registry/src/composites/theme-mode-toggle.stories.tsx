@@ -120,16 +120,7 @@ function AppKeepsTheMode() {
 }
 
 /** Light, dark or whatever the reader's device uses. `ThemeModeProvider` saves the choice. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Theme" })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
-    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
-    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
-    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: every mode side by side, one button that moves to the next, or a menu. */
 export const Variants: Story = {
@@ -198,10 +189,6 @@ export const WithVisibleLabel: Story = {
 /** `labels` renames the modes. */
 export const WithYourOwnWords: Story = {
   args: { labels: { light: "Day", dark: "Night", system: "Auto" } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Auto" })).toBeChecked();
-  },
 };
 
 /**
@@ -210,11 +197,6 @@ export const WithYourOwnWords: Story = {
  */
 export const IconsOnly: Story = {
   args: { hideOptionLabels: true, mode: "light", onModeChange: fn() },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Dark" }),
-    ).toBeInTheDocument();
-  },
 };
 
 /** `showModeLabel` puts the mode's name beside the button's icon. */
@@ -224,14 +206,6 @@ export const ButtonWithTheModesName: Story = {
     showModeLabel: true,
     mode: "dark",
     onModeChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Dark")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
-    );
-    await expect(args.onModeChange).toHaveBeenCalledWith("system");
   },
 };
 
@@ -245,16 +219,6 @@ export const ButtonShowingTheNextMode: Story = {
     labels: { light: "Light mode", dark: "Dark mode" },
     mode: "light",
     onModeChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Switch to Dark mode" });
-    await expect(button).toHaveTextContent("Dark mode");
-    /* The mode in force is neither shown nor named. */
-    await expect(button).not.toHaveTextContent("Light mode");
-    await expect(button).not.toHaveAccessibleName(/Light/);
-    await userEvent.click(button);
-    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
   },
 };
 
@@ -308,6 +272,27 @@ export const NamesAndIdsReachTheControl: Story = {
     await expect(
       canvasElement.querySelector("button#site-theme-button"),
     ).not.toBeNull();
+  },
+};
+
+/** A mode takes its name from the words you pass. */
+export const NamesReadYourOwnWords: Story = {
+  ...WithYourOwnWords,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Auto" })).toBeChecked();
+  },
+};
+
+/** A mode shown as an icon keeps its name. */
+export const NamesIconsByTheirMode: Story = {
+  ...IconsOnly,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("radio", { name: "Dark" }),
+    ).toBeInTheDocument();
   },
 };
 
@@ -408,6 +393,49 @@ export const ActionsTwoOnOnePageStayApart: Story = {
     await userEvent.click(header.getByRole("radio", { name: "Dark" }));
     await expect(header.getByRole("radio", { name: "Dark" })).toBeChecked();
     await expect(menu.getByRole("radio", { name: "Light" })).toBeChecked();
+  },
+};
+
+/** It starts on the device's mode. Choosing another one selects it and saves it. */
+export const ActionsChoosingAModeSavesIt: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Theme" })).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
+    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
+    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
+  },
+};
+
+/** The button shows the mode in use, and pressing it tells the app the next one. */
+export const ActionsButtonShowsTheModeAndReportsTheNext: Story = {
+  ...ButtonWithTheModesName,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Dark")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
+    );
+    await expect(args.onModeChange).toHaveBeenCalledWith("system");
+  },
+};
+
+/** The button shows and names only the mode it moves to, and pressing it tells the app that mode. */
+export const ActionsButtonOffersTheNextMode: Story = {
+  ...ButtonShowingTheNextMode,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Switch to Dark mode" });
+    await expect(button).toHaveTextContent("Dark mode");
+    /* The mode in force is neither shown nor named. */
+    await expect(button).not.toHaveTextContent("Light mode");
+    await expect(button).not.toHaveAccessibleName(/Light/);
+    await userEvent.click(button);
+    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
   },
 };
 

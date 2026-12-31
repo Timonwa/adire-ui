@@ -164,6 +164,11 @@
       "description": "The caption names the table, and header cells name their columns."
     },
     {
+      "name": "NamesTheFooterRow",
+      "kind": "behavior",
+      "description": "A screen reader finds the footer's first cell as the header of its row."
+    },
+    {
       "name": "KeyboardReachesTheScrollingBox",
       "kind": "behavior",
       "description": "With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't."

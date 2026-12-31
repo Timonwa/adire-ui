@@ -85,15 +85,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** An amount and its currency in one field. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const amount = within(canvasElement).getByRole("textbox", {
-      name: "Price",
-    });
-    await userEvent.type(amount, "5000");
-    await expect(amount).toHaveValue("5000");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
@@ -104,22 +96,6 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const styleOf = (name: string) =>
-      getComputedStyle(
-        canvas.getByLabelText(name).closest('[data-slot="input-group-frame"]')!,
-      );
-    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
-    /* One color on every edge, so no line is left on any of them. */
-    await expect(soft.borderColor).toBe(soft.borderTopColor);
-    await expect(soft.borderRadius).toBe(outline.borderRadius);
-    /* Forced colors draws every border and drops the tint. */
-    if (matchMedia("(forced-colors: active)").matches) return;
-    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
-    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
-    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
-  },
 };
 
 /** Each size lines up with an Input or a Button of the same size. */
@@ -191,15 +167,6 @@ export const SelectAtEnd: Story = {
       />
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const amount = canvas.getByRole("textbox", { name: "Price" });
-    await userEvent.type(amount, "5000");
-    await expect(amount).toHaveValue("5000");
-    await expect(
-      canvas.getByRole("combobox", { name: "Currency" }),
-    ).toHaveTextContent("NGN");
-  },
 };
 
 /** A button after the input, such as one that copies its value. */
@@ -236,31 +203,11 @@ export const Required: Story = {
 /** The error marks the input and the list inside it, and turns the border red. */
 export const WithError: Story = {
   args: { ...SelectAtEnd.args, error: "Enter a price above zero." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const amount = canvas.getByRole("textbox", { name: "Price" });
-    const currency = canvas.getByRole("combobox", { name: "Currency" });
-    await expect(amount).toHaveAttribute("aria-invalid", "true");
-    await expect(currency).toHaveAttribute("aria-invalid", "true");
-    await expect(amount).toHaveAccessibleDescription(
-      "Enter a price above zero.",
-    );
-    await expect(currency).toHaveAccessibleDescription(
-      "Enter a price above zero.",
-    );
-  },
 };
 
 /** Disabled: the input and the select inside both stop taking input. */
 export const Disabled: Story = {
   args: { ...SelectAtEnd.args, disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Price" })).toBeDisabled();
-    await expect(
-      canvas.getByRole("combobox", { name: "Currency" }),
-    ).toBeDisabled();
-  },
 };
 
 /** `className` styles the input inside the frame, here with a large gradient price at the end. */
@@ -269,6 +216,33 @@ export const CustomClasses: Story = {
     defaultValue: "12,500",
     className:
       "text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300",
+  },
+};
+
+/** The input and the select each have a name of their own. Typing an amount leaves the chosen currency as it was. */
+export const NamesTheInputAndTheSelect: Story = {
+  ...SelectAtEnd,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const amount = canvas.getByRole("textbox", { name: "Price" });
+    await userEvent.type(amount, "5000");
+    await expect(amount).toHaveValue("5000");
+    await expect(
+      canvas.getByRole("combobox", { name: "Currency" }),
+    ).toHaveTextContent("NGN");
+  },
+};
+
+/** What's typed into the input stays in it. */
+export const ActionsTypingFillsTheField: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const amount = within(canvasElement).getByRole("textbox", {
+      name: "Price",
+    });
+    await userEvent.type(amount, "5000");
+    await expect(amount).toHaveValue("5000");
   },
 };
 
@@ -370,6 +344,38 @@ export const StatesDisabledDimsWithoutALabel: Story = {
   },
 };
 
+/** The error marks both the input and the select as invalid, and describes both. */
+export const StatesErrorMarksEachPart: Story = {
+  ...WithError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const amount = canvas.getByRole("textbox", { name: "Price" });
+    const currency = canvas.getByRole("combobox", { name: "Currency" });
+    await expect(amount).toHaveAttribute("aria-invalid", "true");
+    await expect(currency).toHaveAttribute("aria-invalid", "true");
+    await expect(amount).toHaveAccessibleDescription(
+      "Enter a price above zero.",
+    );
+    await expect(currency).toHaveAccessibleDescription(
+      "Enter a price above zero.",
+    );
+  },
+};
+
+/** `disabled` on the group turns off both the input and the select. */
+export const StatesDisabledReachesEachPart: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: "Price" })).toBeDisabled();
+    await expect(
+      canvas.getByRole("combobox", { name: "Currency" }),
+    ).toBeDisabled();
+  },
+};
+
 /** A form submits the input's value and the select's, each under its own name. */
 export const FormsSendBothValues: Story = {
   tags: ["behavior", "!autodocs"],
@@ -388,6 +394,28 @@ export const FormsSendBothValues: Story = {
     await expect(data.get("price")).toBe("750");
     await expect(data.get("currency")).toBe("NGN");
     await expect(data.get("unknown")).toBeNull();
+  },
+};
+
+/** The soft look has a tint and no line on any edge, and the outline look has a border. Both share the same corners. */
+export const LayoutSoftSwapsTheBorderForATint: Story = {
+  ...Variants,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const styleOf = (name: string) =>
+      getComputedStyle(
+        canvas.getByLabelText(name).closest('[data-slot="input-group-frame"]')!,
+      );
+    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
+    /* One color on every edge, so no line is left on any of them. */
+    await expect(soft.borderColor).toBe(soft.borderTopColor);
+    await expect(soft.borderRadius).toBe(outline.borderRadius);
+    /* Forced colors draws every border and drops the tint. */
+    if (matchMedia("(forced-colors: active)").matches) return;
+    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
   },
 };
 

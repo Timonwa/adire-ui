@@ -108,16 +108,7 @@ function contrast(one: string, two: string) {
 }
 
 /** Click either label or the track: all three choose an option. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-  },
-};
+export const Default: Story = {};
 
 /** Each size sets the track and the words together. */
 export const Sizes: Story = {
@@ -162,12 +153,6 @@ export const OneOptionDisabled: Story = {
  */
 export const Disabled: Story = {
   args: { disabled: true, value: "list" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
-  },
 };
 
 /** `className` on the component reaches the track inside it, here for a gradient. */
@@ -238,6 +223,19 @@ export const ActionsChooseWithoutTheApp: Story = {
     await userEvent.click(canvas.getByText("List"));
     await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
     await expect(args.onValueChange).toHaveBeenCalledWith("list");
+  },
+};
+
+/** Pressing either label chooses its option. */
+export const ActionsChooseFromEitherLabel: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
+    await userEvent.click(canvas.getByText("List"));
+    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Grid"));
+    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
   },
 };
 
@@ -352,6 +350,18 @@ export const StatesThumbStandsOutFromTheTrack: Story = {
       })
       .filter((result) => Number.parseFloat(result.split(" ")[1]!) < 3);
     await expect(low).toEqual([]);
+  },
+};
+
+/** Both radios are disabled, so neither can be chosen. */
+export const StatesDisabledReachesBothOptions: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toBeDisabled();
+    }
   },
 };
 

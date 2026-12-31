@@ -174,10 +174,6 @@ export const WithError: Story = {
 /** An area that takes no files. */
 export const Disabled: Story = {
   args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    /* Nothing can be dropped here, so the area doesn't ask for it. */
-    await expect(within(canvasElement).queryByText(/drop/)).toBeNull();
-  },
 };
 
 /**
@@ -319,6 +315,16 @@ export const StatesDisabledTakesNoDrop: Story = {
     dropFiles(zone, [olokun]);
     await expect(zone).not.toHaveAttribute("data-dragging");
     await expect(args.onFilesChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A turned-off area leaves out the words that ask for a drop. */
+export const StatesDisabledDoesNotAskForADrop: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    /* Nothing can be dropped here, so the area doesn't ask for it. */
+    await expect(within(canvasElement).queryByText(/drop/)).toBeNull();
   },
 };
 

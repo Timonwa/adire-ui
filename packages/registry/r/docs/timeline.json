@@ -101,6 +101,11 @@
       "description": "With dots, the marker shows no number and shrinks to a dot."
     },
     {
+      "name": "LayoutToneColorsTheMarker",
+      "kind": "behavior",
+      "description": "A marker with a tone has a different color from a plain one."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left each marker sits at the right of its content."

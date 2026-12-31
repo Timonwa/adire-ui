@@ -164,9 +164,39 @@
       "code": "<Link\n  href=\"/pricing\"\n  className=\"font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8\"\n>\n  Pricing\n</Link>"
     },
     {
+      "name": "NamesTheNewTabInYourOwnWords",
+      "kind": "behavior",
+      "description": "Your `newTabLabel` takes the place of the English note in the link's name."
+    },
+    {
       "name": "ActionsFollowYourRouter",
       "kind": "behavior",
       "description": "Set once in the app's layout, and every Link inside renders through your router."
+    },
+    {
+      "name": "ActionsStayInTheSameTab",
+      "kind": "behavior",
+      "description": "A link inside the app is a plain anchor to its address, with no `target` and no arrow."
+    },
+    {
+      "name": "ActionsOpenAnotherSiteInANewTab",
+      "kind": "behavior",
+      "description": "An external link opens a new tab with a safe `rel`, says so in its name and shows the arrow."
+    },
+    {
+      "name": "ActionsUseYourTargetAndRel",
+      "kind": "behavior",
+      "description": "Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays."
+    },
+    {
+      "name": "ActionsUseYourRelAlone",
+      "kind": "behavior",
+      "description": "Your `rel` replaces the default, while the link still opens a new tab and says so."
+    },
+    {
+      "name": "ActionsUseARouterForOneLink",
+      "kind": "behavior",
+      "description": "The link renders through the component passed to `as`, which receives its address."
     },
     {
       "name": "KeyboardReachesTheLink",
@@ -182,6 +212,16 @@
       "name": "StatesCurrentPageStandsApart",
       "kind": "behavior",
       "description": "The current page's link is set apart by weight as well as color, so it isn't marked by color alone, while its neighbor keeps the link look."
+    },
+    {
+      "name": "LayoutUnderlineStandsApart",
+      "kind": "behavior",
+      "description": "The plain link has no underline and takes the color of the text around it. The underline look has a line and, outside forced colors, a color of its own."
+    },
+    {
+      "name": "LayoutLeavesOutTheArrow",
+      "kind": "behavior",
+      "description": "With `externalIcon` set to `null` there's no arrow, and the name still says the link opens a new tab."
     },
     {
       "name": "RightToLeft",

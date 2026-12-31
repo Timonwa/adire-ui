@@ -257,9 +257,19 @@
       "code": "function Example() {\n  const violetRadio =\n    \"rounded-lg px-3 py-2 has-checked:bg-linear-to-r has-checked:from-violet-500/20 has-checked:to-fuchsia-500/20 [&_input]:accent-violet-500\";\n  return (\n    <RadioGroup label=\"Workshop session\" defaultValue=\"morning\">\n      <Radio value=\"morning\" label=\"Morning\" className={violetRadio} />\n      <Radio value=\"afternoon\" label=\"Afternoon\" className={violetRadio} />\n    </RadioGroup>\n  );\n}"
     },
     {
+      "name": "NamesReadAnOptionsDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the second line as the option's description."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the answer, with `value` and `onValueChange` on the group."
+    },
+    {
+      "name": "ActionsLabelPicksAnOption",
+      "kind": "behavior",
+      "description": "Clicking an option's label picks it and leaves the others unpicked. The options sit in a group named by its question."
     },
     {
       "name": "KeyboardMovesWithinTheGroup",
@@ -275,6 +285,21 @@
       "name": "StatesDisabledDimsTheLabels",
       "kind": "behavior",
       "description": "A disabled group dims each radio's label, not only the inputs the fieldset disables, so the options look as unavailable as they are."
+    },
+    {
+      "name": "StatesErrorMarksTheGroup",
+      "kind": "behavior",
+      "description": "An error marks the group invalid, joins the hint in its description and outlines every circle. It isn't a live region, so it's never read twice."
+    },
+    {
+      "name": "StatesDisabledTurnsOffEveryOption",
+      "kind": "behavior",
+      "description": "Turning the group off disables every radio in it."
+    },
+    {
+      "name": "FormsMarkEveryOptionRequired",
+      "kind": "behavior",
+      "description": "Marking the group required makes every radio in it required."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

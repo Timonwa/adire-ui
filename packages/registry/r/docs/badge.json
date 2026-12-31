@@ -210,6 +210,11 @@
       "description": "A circle badge holding one digit is exactly as wide as it's tall."
     },
     {
+      "name": "LayoutShowsItsWords",
+      "kind": "behavior",
+      "description": "The badge's words are on the page."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the dot sits at the right of the words, where the badge starts."

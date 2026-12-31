@@ -230,6 +230,11 @@
       "description": "The `summary` look says which page this is, and offers no page numbers."
     },
     {
+      "name": "NamesRealLinksWithTheirAddress",
+      "kind": "behavior",
+      "description": "With an address for each page, Next is a link to the one after."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the page and picks the items. Pagination only says which page was asked for."
@@ -238,6 +243,11 @@
       "name": "ActionsJumpToTheEnds",
       "kind": "behavior",
       "description": "In the `edges` look, the outer arrows go to the first and last pages."
+    },
+    {
+      "name": "ActionsNextReportsThePage",
+      "kind": "behavior",
+      "description": "Pressing Next tells the app the page to go to. The controls are a named landmark that says which page this is."
     },
     {
       "name": "KeyboardReachesEveryControl",
@@ -270,9 +280,29 @@
       "description": "With no pages, nothing renders, rather than \"Page 1 of 0\"."
     },
     {
+      "name": "StatesPreviousIsOffOnTheFirstPage",
+      "kind": "behavior",
+      "description": "On the first page, Previous is announced as disabled and pressing it does nothing."
+    },
+    {
+      "name": "StatesNextIsOffOnTheLastPage",
+      "kind": "behavior",
+      "description": "On the last page, Next is announced as disabled."
+    },
+    {
       "name": "LayoutPagesAreSpacedForPointers",
       "kind": "behavior",
       "description": "Even at the smallest size and density, neighboring pages are 24px apart center to center, which meets the spacing exception for a control under 24px."
+    },
+    {
+      "name": "LayoutHidesTheSummary",
+      "kind": "behavior",
+      "description": "The page count is gone and the buttons stay."
+    },
+    {
+      "name": "LayoutShowsEveryPageThatFits",
+      "kind": "behavior",
+      "description": "With few pages, every number shows between Previous and Next."
     },
     {
       "name": "RightToLeft",

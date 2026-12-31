@@ -185,6 +185,21 @@
       "description": "The error reaches the checkbox as its description and marks it invalid, without a live alert."
     },
     {
+      "name": "NamesTheDescription",
+      "kind": "behavior",
+      "description": "The box is named by its label alone, and the helper line is its description."
+    },
+    {
+      "name": "NamesTheBoxWithoutALabel",
+      "kind": "behavior",
+      "description": "With no label on screen, `aria-label` names the box."
+    },
+    {
+      "name": "ActionsLabelTicksTheBox",
+      "kind": "behavior",
+      "description": "Pressing the label's words ticks the box and tells the app once."
+    },
+    {
       "name": "KeyboardTicks",
       "kind": "behavior",
       "description": "Space toggles, because it is a real checkbox and not a styled div."
@@ -205,6 +220,16 @@
       "description": "A read-only checkbox stays focusable and keeps its state when clicked or pressed with Space, and screen readers hear it's read-only."
     },
     {
+      "name": "StatesIndeterminateReachesTheBox",
+      "kind": "behavior",
+      "description": "The native checkbox is set to indeterminate, which is what screen readers report as mixed."
+    },
+    {
+      "name": "StatesDisabledReachesTheBox",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native checkbox, so the browser and screen readers both know."
+    },
+    {
       "name": "FormsSendAnUncheckedValue",
       "kind": "behavior",
       "description": "With `uncheckedValue`, a form submits that value while the box is clear and the box's own value once it's ticked, never both."
@@ -213,6 +238,11 @@
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the box back to where it started, and what it sends goes with it."
+    },
+    {
+      "name": "FormsRequireTheBox",
+      "kind": "behavior",
+      "description": "`required` lands on the checkbox itself, so the browser and screen readers both know."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

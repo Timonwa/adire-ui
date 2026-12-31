@@ -146,9 +146,29 @@
       "description": "The group is named; every swatch has a hue name."
     },
     {
+      "name": "NamesComeFromGetSwatchLabel",
+      "kind": "behavior",
+      "description": "A screen reader hears the name that getSwatchLabel returns for each swatch."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the color, such as to show it on a label."
+    },
+    {
+      "name": "ActionsPressAgainClearsTheChoice",
+      "kind": "behavior",
+      "description": "Pressing a swatch picks it, and pressing it again clears the choice."
+    },
+    {
+      "name": "ActionsPickReplacesTheStartingColor",
+      "kind": "behavior",
+      "description": "The starting color is picked at first. Pressing another swatch picks that one instead and tells the app."
+    },
+    {
+      "name": "ActionsPickOneOfYourOwnColors",
+      "kind": "behavior",
+      "description": "Your own swatches replace the default ones, and picking one tells the app its key."
     },
     {
       "name": "KeyboardPicks",
@@ -171,6 +191,16 @@
       "description": "The colors are the content, so forced colors keeps them, and the chosen swatch keeps a ring the others don't have."
     },
     {
+      "name": "StatesDisabledSwatchLeavesTheRestOn",
+      "kind": "behavior",
+      "description": "A disabled swatch is turned off while the others can still be picked."
+    },
+    {
+      "name": "StatesDisabledStopsEverySwatch",
+      "kind": "behavior",
+      "description": "A disabled picker turns off every swatch, and clicking one tells the app nothing."
+    },
+    {
       "name": "FormsSendTheColor",
       "kind": "behavior",
       "description": "Given a `name`, the selected key is submitted with the form."
@@ -189,6 +219,11 @@
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the target doesn't. A press just past the drawn edge still picks it."
+    },
+    {
+      "name": "LayoutColumnsSetTheRows",
+      "kind": "behavior",
+      "description": "With four columns, the fifth swatch starts a second row right under the first."
     },
     {
       "name": "RightToLeft",

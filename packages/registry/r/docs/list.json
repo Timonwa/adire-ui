@@ -184,9 +184,19 @@
       "description": "A dot or an icon is drawn, not written: the list already tells a screen reader there are items and how many, so a read-aloud marker would be noise."
     },
     {
+      "name": "NamesListAndItsItems",
+      "kind": "behavior",
+      "description": "A screen reader hears a real bulleted list and counts its three items."
+    },
+    {
       "name": "StatesDotsShowInForcedColors",
       "kind": "behavior",
       "description": "The dots are background colors, which forced colors drops, so they take the system text color there and the list still looks like a list."
+    },
+    {
+      "name": "StatesNumberedStartsAndReverses",
+      "kind": "behavior",
+      "description": "The decimal marker makes an ordered list that keeps the start number and the reversed order it's given."
     },
     {
       "name": "RightToLeft",

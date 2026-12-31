@@ -93,12 +93,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The resting badge: a soft neutral label, sized to sit inline with body text. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Badge")).toBeVisible();
-  },
-};
+export const Default: Story = {};
 
 /** Each look in one tone, from the loudest to plain text. */
 export const Variants: Story = {
@@ -290,6 +285,15 @@ export const LayoutCircleIsSquare: Story = {
     const badge = within(canvasElement).getByText("8");
     const box = badge.getBoundingClientRect();
     await expect(Math.round(box.width)).toBe(Math.round(box.height));
+  },
+};
+
+/** The badge's words are on the page. */
+export const LayoutShowsItsWords: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Badge")).toBeVisible();
   },
 };
 

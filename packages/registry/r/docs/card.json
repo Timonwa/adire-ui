@@ -293,6 +293,21 @@
       "code": "<Card className=\"max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white **:data-[slot=card-footer]:border-white/30\">\n  <WorkshopParts />\n</Card>"
     },
     {
+      "name": "NamesTheArticleItsHeadingAndImage",
+      "kind": "behavior",
+      "description": "A composed card is a real article, with a heading for its title and a name for its image."
+    },
+    {
+      "name": "NamesTheElementYouPick",
+      "kind": "behavior",
+      "description": "`as=\"article\"` makes the card an article for a screen reader."
+    },
+    {
+      "name": "NamesOneLinkForTheCard",
+      "kind": "behavior",
+      "description": "With `href`, the whole card is one link to that address, with no other link inside."
+    },
+    {
       "name": "KeyboardFollowsALinkedCard",
       "kind": "behavior",
       "description": "A linked card is one link, not a clickable box: one tab stop, followed by Enter, with the focus ring drawn around the whole card."
@@ -311,6 +326,16 @@
       "name": "LayoutHorizontalImageBesideTheBody",
       "kind": "behavior",
       "description": "In a horizontal card the image sits beside the body, from the card's top to its bottom edge."
+    },
+    {
+      "name": "LayoutShowsItsContent",
+      "kind": "behavior",
+      "description": "The content passed as children shows in the card."
+    },
+    {
+      "name": "LayoutLinkKeepsTheGaps",
+      "kind": "behavior",
+      "description": "A composed card that's a link is still a single link and keeps the space between its sections."
     },
     {
       "name": "RightToLeft",

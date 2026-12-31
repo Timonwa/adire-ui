@@ -77,6 +77,11 @@
       "description": "Vertical scrolling hides sideways overflow; horizontal hides the other way."
     },
     {
+      "name": "LayoutBothScrollsInTwoDirections",
+      "kind": "behavior",
+      "description": "With both, the content is taller and wider than the box, so it scrolls down and sideways."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left a sideways scroll starts at the right edge."

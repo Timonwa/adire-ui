@@ -87,17 +87,7 @@ function contrast(one: string, two: string) {
 }
 
 /** A setting that takes effect at once. For a choice that's sent with a form, use a Checkbox. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Real switch semantics — announced as a switch, toggled from the label. */
-    const toggle = canvas.getByRole("switch", { name: "New palette alerts" });
-    await expect(toggle).not.toBeChecked();
-    await userEvent.click(canvas.getByText("New palette alerts"));
-    await expect(toggle).toBeChecked();
-    await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
+export const Default: Story = {};
 
 /** Each tone a switch can take when it's on. */
 export const Tones: Story = {
@@ -128,12 +118,6 @@ export const WithDescription: Story = {
     description: "New palettes, every Monday morning.",
     defaultChecked: true,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: "Weekly digest" }),
-    ).toHaveAccessibleDescription("New palettes, every Monday morning.");
-  },
 };
 
 /** Label first, for a settings row. It sits against the switch unless the row is given `w-full`. */
@@ -142,13 +126,6 @@ export const LabelAtStart: Story = {
     labelPlacement: "start",
     label: "Two-factor authentication",
     description: "Ask for a code on every sign-in.",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Two-factor authentication"));
-    await expect(
-      canvas.getByRole("switch", { name: "Two-factor authentication" }),
-    ).toBeChecked();
   },
 };
 
@@ -173,12 +150,6 @@ export const WithThumbIcon: Story = {
 /** A switch with no visible label, named through `aria-label`. */
 export const WithoutAVisibleLabel: Story = {
   args: { label: undefined, "aria-label": "Dark mode" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: "Dark mode" }),
-    ).toBeVisible();
-  },
 };
 
 /**
@@ -190,12 +161,6 @@ export const Required: Story = {
     label: "Accept the data policy",
     required: true,
     defaultChecked: false,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: /Accept the data policy/ }),
-    ).toBeRequired();
   },
 };
 
@@ -218,10 +183,6 @@ export const Disabled: Story = {
     disabled: true,
     defaultChecked: true,
     label: "Locked by the registry owner",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("switch")).toBeDisabled();
   },
 };
 
@@ -261,6 +222,57 @@ export const NamesTheError: Story = {
       "Turn this on to list your cloth at the market.",
     );
     await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+};
+
+/** A screen reader hears the line under the label as the switch's description. */
+export const NamesReadTheDescription: Story = {
+  ...WithDescription,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: "Weekly digest" }),
+    ).toHaveAccessibleDescription("New palettes, every Monday morning.");
+  },
+};
+
+/** Without a visible label, a screen reader hears the switch's aria-label. */
+export const NamesComeFromAriaLabel: Story = {
+  ...WithoutAVisibleLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: "Dark mode" }),
+    ).toBeVisible();
+  },
+};
+
+/** Clicking the label turns the switch on and tells the app once. */
+export const ActionsLabelTurnsItOn: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Real switch semantics — announced as a switch, toggled from the label. */
+    const toggle = canvas.getByRole("switch", { name: "New palette alerts" });
+    await expect(toggle).not.toBeChecked();
+    await userEvent.click(canvas.getByText("New palette alerts"));
+    await expect(toggle).toBeChecked();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+  },
+};
+
+/** A label placed before the switch still turns it on when clicked. */
+export const ActionsLabelAtStartTurnsItOn: Story = {
+  ...LabelAtStart,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Two-factor authentication"));
+    await expect(
+      canvas.getByRole("switch", { name: "Two-factor authentication" }),
+    ).toBeChecked();
   },
 };
 
@@ -381,6 +393,28 @@ export const StatesReadOnlyKeepsItsSetting: Story = {
     await userEvent.keyboard(" ");
     await expect(toggle).toBeChecked();
     await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** The disabled prop disables the switch's own input. */
+export const StatesDisabledTurnsTheSwitchOff: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("switch")).toBeDisabled();
+  },
+};
+
+/** The switch itself is required, so the browser and a screen reader both know. */
+export const FormsMarkTheSwitchRequired: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("switch", { name: /Accept the data policy/ }),
+    ).toBeRequired();
   },
 };
 

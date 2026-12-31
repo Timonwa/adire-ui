@@ -291,6 +291,11 @@
       "description": "A trigger that isn't an element can't open the panel, so the console says so while you develop."
     },
     {
+      "name": "ActionsTheButtonOpensThePanel",
+      "kind": "behavior",
+      "description": "Pressing the button opens the named panel."
+    },
+    {
       "name": "KeyboardEscapeCloses",
       "kind": "behavior",
       "description": "Escape closes it and hands focus back to the trigger."
@@ -319,6 +324,11 @@
       "name": "LayoutFitsANarrowScreen",
       "kind": "behavior",
       "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
+    },
+    {
+      "name": "LayoutArrowPointsAtTheButton",
+      "kind": "behavior",
+      "description": "The arrow sticks out of the panel toward the button and lines up with its middle."
     },
     {
       "name": "RightToLeft",

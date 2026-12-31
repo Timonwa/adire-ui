@@ -190,13 +190,6 @@ export const Truncated: Story = {
 /** A button that takes the tag away. Its name ends with the tag's words. */
 export const Removable: Story = {
   args: { onRemove: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove indigo" }),
-    );
-    await expect(args.onRemove).toHaveBeenCalledOnce();
-  },
 };
 
 /** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
@@ -207,6 +200,32 @@ export const Disabled: Story = {
 /** Filters the reader chose, each of which they can remove. */
 export const RemovingOneFromASet: Story = {
   render: () => <FilterListDemo />,
+};
+
+/** `className` styles the tag, here with a gradient. */
+export const CustomClasses: Story = {
+  args: {
+    className: "bg-linear-to-r from-violet-700 to-fuchsia-700 text-white",
+  },
+};
+
+/** Pressing the remove button tells the app once. The button's name ends with the tag's words. */
+export const ActionsRemoveTellsTheApp: Story = {
+  ...Removable,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove indigo" }),
+    );
+    await expect(args.onRemove).toHaveBeenCalledOnce();
+  },
+};
+
+/** Removing one tag from a set takes only that tag away. */
+export const ActionsRemoveLeavesTheOthers: Story = {
+  ...RemovingOneFromASet,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -214,13 +233,6 @@ export const RemovingOneFromASet: Story = {
     );
     await expect(canvas.queryByText("resist")).not.toBeInTheDocument();
     await expect(canvas.getByText("indigo")).toBeVisible();
-  },
-};
-
-/** `className` styles the tag, here with a gradient. */
-export const CustomClasses: Story = {
-  args: {
-    className: "bg-linear-to-r from-violet-700 to-fuchsia-700 text-white",
   },
 };
 

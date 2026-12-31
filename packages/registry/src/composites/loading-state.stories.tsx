@@ -101,16 +101,7 @@ function watchChanges(root: Element) {
 }
 
 /** A spinner and words of its own, before you add yours. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A live region, so the wait is announced and not just drawn. It arrives after
-		   the default delay, so this waits rather than reading the first paint. */
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
-    );
-  },
-};
+export const Default: Story = {};
 
 /** Each look: no box, a border, or a dashed border that reads as a space waiting to be filled. */
 export const Variants: Story = {
@@ -171,35 +162,16 @@ export const WithYourOwnWords: Story = {
 /** The words hidden on screen and still read aloud. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
-    );
-    /* sr-only, so it reaches a screen reader without taking space on screen. */
-    await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
-  },
 };
 
 /** A longer wait before anything shows, so a quick fetch never flashes a spinner. */
 export const LongerDelay: Story = {
   args: { delay: 600 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).toBeNull();
-    await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
-      timeout: 2000,
-    });
-  },
 };
 
 /** `delay={0}` shows it at once, for a wait that's sure to be long, such as a report. */
 export const WithoutADelay: Story = {
   args: { delay: 0 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toBeVisible();
-  },
 };
 
 /** With `loading` and `children`, it stands in for the content until that arrives. */
@@ -238,24 +210,6 @@ export const OverContent: Story = {
       </Card>
     </LoadingState>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent(
-        "Saving the pattern…",
-      ),
-    );
-    const input = canvas.getByLabelText("Pattern name");
-    await expect(input).toBeVisible();
-    await expect(input.closest("[inert]")).not.toBeNull();
-    /* The scrim covers the content's whole box. */
-    const area = canvasElement.querySelector('[data-slot="loading-state"]')!;
-    const scrim = canvasElement.querySelector('[data-slot="overlay"]')!;
-    await expect(scrim.getBoundingClientRect().height).toBeCloseTo(
-      area.getBoundingClientRect().height,
-      0,
-    );
-  },
 };
 
 /** `className` styles the panel, here with a gradient. */
@@ -326,6 +280,33 @@ export const AnnouncementsReadTheWordsAfterTheDelay: Story = {
     await expect(
       status.querySelector('[data-slot="spinner"]'),
     ).not.toBeInTheDocument();
+  },
+};
+
+/** The wait is announced as a status, with words of its own. */
+export const AnnouncementsSayItIsLoading: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* A live region, so the wait is announced and not just drawn. It arrives after
+		   the default delay, so this waits rather than reading the first paint. */
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
+    );
+  },
+};
+
+/** Words hidden on screen are still announced. */
+export const AnnouncementsReadHiddenWords: Story = {
+  ...HiddenLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
+    );
+    /* sr-only, so it reaches a screen reader without taking space on screen. */
+    await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
   },
 };
 
@@ -408,6 +389,53 @@ export const StatesStaysForTheMinimum: Story = {
     await expect(
       await canvas.findByText("Held content", {}, { timeout: 2000 }),
     ).toBeVisible();
+  },
+};
+
+/** Nothing shows at first. The spinner arrives once the delay is over. */
+export const StatesNothingShowsBeforeTheDelay: Story = {
+  ...LongerDelay,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
+      timeout: 2000,
+    });
+  },
+};
+
+/** With no delay, the spinner is there from the start. */
+export const StatesNoDelayShowsAtOnce: Story = {
+  ...WithoutADelay,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toBeVisible();
+  },
+};
+
+/** The content stays visible but can't be reached, and the overlay covers all of it. */
+export const StatesOverlayKeepsTheContentOutOfReach: Story = {
+  ...OverContent,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        "Saving the pattern…",
+      ),
+    );
+    const input = canvas.getByLabelText("Pattern name");
+    await expect(input).toBeVisible();
+    await expect(input.closest("[inert]")).not.toBeNull();
+    /* The scrim covers the content's whole box. */
+    const area = canvasElement.querySelector('[data-slot="loading-state"]')!;
+    const scrim = canvasElement.querySelector('[data-slot="overlay"]')!;
+    await expect(scrim.getBoundingClientRect().height).toBeCloseTo(
+      area.getBoundingClientRect().height,
+      0,
+    );
   },
 };
 

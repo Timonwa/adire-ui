@@ -106,15 +106,7 @@ function contrast(one: Element, two: Element) {
 }
 
 /** Determinate progress, reported as numbers a screen reader can read out. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
-    /* Real progress semantics — a screen reader hears the numbers. */
-    await expect(bar).toHaveAttribute("aria-valuenow", "62");
-    await expect(bar).toHaveAttribute("aria-valuemax", "100");
-  },
-};
+export const Default: Story = {};
 
 /** Each tone, on the track and the fill together. */
 export const Tones: Story = {
@@ -159,10 +151,6 @@ export const Radii: Story = {
 /** The percentage beside the bar, for a wait long enough to want a figure. */
 export const WithValue: Story = {
   args: { showValue: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("62%")).toBeVisible();
-  },
 };
 
 /** The label shown above the bar, and the value in words: "8 of 12 photos". */
@@ -195,11 +183,6 @@ export const Vertical: Story = {
 /** No `value`: a bar sweeps the track while the length of the wait is unknown. */
 export const Indeterminate: Story = {
   args: { value: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
-    await expect(bar).not.toHaveAttribute("aria-valuenow");
-  },
 };
 
 /** `className` on the component reaches the fill inside it, here for a gradient. */
@@ -241,6 +224,29 @@ export const NamesFollowTheLocale: Story = {
   play: async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole("progressbar");
     await expect(bar).toHaveAttribute("aria-valuetext", "%62");
+  },
+};
+
+/** A screen reader hears the bar's label, its value and its maximum. */
+export const NamesReportTheNumbers: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
+    /* Real progress semantics — a screen reader hears the numbers. */
+    await expect(bar).toHaveAttribute("aria-valuenow", "62");
+    await expect(bar).toHaveAttribute("aria-valuemax", "100");
+  },
+};
+
+/** Without a value, the bar keeps its label and reports no number. */
+export const NamesLeaveOutAnUnknownValue: Story = {
+  ...Indeterminate,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar", { name: "Uploading photos" });
+    await expect(bar).not.toHaveAttribute("aria-valuenow");
   },
 };
 
@@ -335,6 +341,16 @@ export const StatesStillBarSitsInTheMiddle: Story = {
     await expect(
       Math.abs(inner.left - outer.left - (outer.right - inner.right)),
     ).toBeLessThan(1);
+  },
+};
+
+/** The percentage is shown on screen when showValue is set. */
+export const LayoutValueShowsAsAPercentage: Story = {
+  ...WithValue,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("62%")).toBeVisible();
   },
 };
 

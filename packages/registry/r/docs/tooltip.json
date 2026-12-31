@@ -214,6 +214,11 @@
       "description": "The tip is wired while it is shut too: a control whose only name is the tip is never nameless, and a described control reads its description in browse mode (4.1.2)."
     },
     {
+      "name": "NamesTheControlByItsTip",
+      "kind": "behavior",
+      "description": "When the control has focus, it takes its name from the tip."
+    },
+    {
       "name": "ActionsReportOpenAndClose",
       "kind": "behavior",
       "description": "`onOpenChange` reports the tip opening on focus and closing on blur."
@@ -252,6 +257,16 @@
       "name": "StatesEdgeShowsInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drop the tip's fill, so a border keeps its edge there."
+    },
+    {
+      "name": "LayoutArrowPointsAtTheControl",
+      "kind": "behavior",
+      "description": "The arrow sticks out of the tip toward the button and lines up with its middle."
+    },
+    {
+      "name": "LayoutFillsItsShareOfARow",
+      "kind": "behavior",
+      "description": "A button with a tooltip is as wide as the one beside it without."
     },
     {
       "name": "RightToLeft",

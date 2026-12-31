@@ -133,16 +133,7 @@ function CursorList() {
 }
 
 /** Previous and Next, each reporting the direction asked for. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("navigation", { name: "Pagination" }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(args.onNavigate).toHaveBeenCalledWith("next");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: words, small arrows around the page, or arrows to both ends as well. */
 export const Variants: Story = {
@@ -216,38 +207,16 @@ export const RealLinks: Story = {
     href: (direction: CursorDirection) => `?page=${direction}`,
     onNavigate: undefined,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Next page" }),
-    ).toHaveAttribute("href", "?page=next");
-  },
 };
 
 /** Nothing comes before the first page, so Previous is off. */
 export const FirstPage: Story = {
   args: { hasPreviousPage: false, summary: "Page 1" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = canvas.getByRole("button", { name: "Previous page" });
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(previous);
-    await expect(args.onNavigate).not.toHaveBeenCalled();
-  },
 };
 
 /** Nothing comes after the last page, so Next is off. */
 export const LastPage: Story = {
   args: { hasNextPage: false, summary: "Page 62" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("button", { name: "Previous page" }),
-    ).toBeVisible();
-  },
 };
 
 /** Every control turned off, such as while the next page loads. */
@@ -260,6 +229,18 @@ export const CustomClasses: Story = {
   args: {
     className:
       "**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20",
+  },
+};
+
+/** With an address for each page, Next is a link to the one after. */
+export const NamesRealLinksWithTheirAddress: Story = {
+  ...RealLinks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Next page" }),
+    ).toHaveAttribute("href", "?page=next");
   },
 };
 
@@ -291,6 +272,19 @@ export const ActionsJumpToTheEnds: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith("first");
     await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
     await expect(args.onNavigate).toHaveBeenCalledWith("last");
+  },
+};
+
+/** Pressing Next tells the app to go forward. The controls are a named landmark. */
+export const ActionsNextReportsTheDirection: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("navigation", { name: "Pagination" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(args.onNavigate).toHaveBeenCalledWith("next");
   },
 };
 
@@ -346,6 +340,34 @@ export const StatesDisabledGoesNowhere: Story = {
     await expect(next).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(next);
     await expect(args.onNavigate).not.toHaveBeenCalled();
+  },
+};
+
+/** On the first page, Previous is announced as disabled and pressing it does nothing. */
+export const StatesPreviousIsOffOnTheFirstPage: Story = {
+  ...FirstPage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const previous = canvas.getByRole("button", { name: "Previous page" });
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(previous);
+    await expect(args.onNavigate).not.toHaveBeenCalled();
+  },
+};
+
+/** On the last page, Next is announced as disabled. */
+export const StatesNextIsOffOnTheLastPage: Story = {
+  ...LastPage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      canvas.getByRole("button", { name: "Previous page" }),
+    ).toBeVisible();
   },
 };
 

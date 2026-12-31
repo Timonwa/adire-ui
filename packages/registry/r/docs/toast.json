@@ -173,6 +173,11 @@
       "description": "When the task fails, the toast says so, in words made from the error, and the other toasts stay as they were."
     },
     {
+      "name": "ActionsShowAndClose",
+      "kind": "behavior",
+      "description": "Pressing the button sends a toast, and its close button takes it away."
+    },
+    {
       "name": "KeyboardCloses",
       "kind": "behavior",
       "description": "Every toast is dismissible by keyboard alone."
@@ -221,6 +226,21 @@
       "name": "StatesLeavesWithoutAnAnimation",
       "kind": "behavior",
       "description": "With no exit animation (here switched off), animationend never comes, and a fallback still takes the toast away instead of leaving it on screen for good."
+    },
+    {
+      "name": "StatesCapKeepsTheNewest",
+      "kind": "behavior",
+      "description": "Only as many toasts as the cap allows are on screen, with the newest among them."
+    },
+    {
+      "name": "LayoutShowsItsAction",
+      "kind": "behavior",
+      "description": "The toast shows the button you give it."
+    },
+    {
+      "name": "LayoutEachPositionSitsInItsPlace",
+      "kind": "behavior",
+      "description": "Each position puts the stack at its own edge and side of the screen."
     },
     {
       "name": "RightToLeft",

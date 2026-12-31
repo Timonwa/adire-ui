@@ -212,6 +212,21 @@
       "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
     },
     {
+      "name": "NamesThePhoto",
+      "kind": "behavior",
+      "description": "The photo shows with the person's name as its alternative text."
+    },
+    {
+      "name": "NamesTheSilhouette",
+      "kind": "behavior",
+      "description": "With no name to use, the silhouette is an image named \"Avatar\"."
+    },
+    {
+      "name": "NamesALinkAndNoImage",
+      "kind": "behavior",
+      "description": "A linked avatar is a link named after the person that points to its `href`, with no image role inside it."
+    },
+    {
       "name": "ActionsRenderThroughYourImageComponent",
       "kind": "behavior",
       "description": "Inside an ImageProvider, the portrait renders through the app's image component."
@@ -235,6 +250,21 @@
       "name": "StatesNewPhotoReplacesABrokenOne",
       "kind": "behavior",
       "description": "A new photo after a failed one shows, rather than the initials staying for good."
+    },
+    {
+      "name": "LayoutShowsFirstAndLastInitials",
+      "kind": "behavior",
+      "description": "The initials come from the first and last words of the name, and the full name is what a screen reader hears."
+    },
+    {
+      "name": "LayoutGivesEachNameItsOwnColor",
+      "kind": "behavior",
+      "description": "Six different names get six different colors, except in forced colors, which paints them all alike."
+    },
+    {
+      "name": "LayoutFallbackReplacesTheInitials",
+      "kind": "behavior",
+      "description": "Your own fallback shows and the initials don't, while the avatar keeps the person's name."
     }
   ]
 }

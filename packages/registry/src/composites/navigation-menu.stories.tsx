@@ -76,6 +76,20 @@ export const Sizes: Story = {
 /** `currentHref` marks the link to the page the reader is on. */
 export const CurrentPage: Story = {
   args: { currentHref: "#journal" },
+};
+
+/** `className` on the component reaches the links and menu names inside it, here for gradient pills. */
+export const CustomClasses: Story = {
+  args: {
+    className:
+      "[&_[data-slot=navigation-menu-list]>li>:is(a,button)]:rounded-full [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:px-4 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:py-1.5 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:bg-linear-to-r [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:from-violet-500/20 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:to-fuchsia-500/20",
+  },
+};
+
+/** Only the link to the page the reader is on is announced as current. */
+export const NamesTheCurrentPage: Story = {
+  ...CurrentPage,
+  tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
@@ -85,14 +99,6 @@ export const CurrentPage: Story = {
     await expect(
       canvas.getByRole("link", { name: "Home" }),
     ).not.toHaveAttribute("aria-current");
-  },
-};
-
-/** `className` on the component reaches the links and menu names inside it, here for gradient pills. */
-export const CustomClasses: Story = {
-  args: {
-    className:
-      "[&_[data-slot=navigation-menu-list]>li>:is(a,button)]:rounded-full [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:px-4 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:py-1.5 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:bg-linear-to-r [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:from-violet-500/20 [&_[data-slot=navigation-menu-list]>li>:is(a,button)]:to-fuchsia-500/20",
   },
 };
 

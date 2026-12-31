@@ -141,15 +141,6 @@ export const Default: Story = {
   render: (args) => (
     <Popover {...args}>Patterns by Adeola Lawal, newest first.</Popover>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filter patterns" }),
-      ).toBeVisible(),
-    );
-  },
 };
 
 /** Each size sets the panel's width and its text. */
@@ -296,27 +287,6 @@ export const WithArrow: Story = {
   render: (args) => (
     <Popover {...args}>Patterns by Adeola Lawal, newest first.</Popover>
   ),
-  play: async ({ canvasElement }) => {
-    const panel = await within(canvasElement).findByRole("group");
-    const arrow = panel.querySelector('[data-slot="popover-arrow"]');
-    if (!arrow) throw new Error("no arrow");
-    /* It sticks out of the panel, so a panel that clips what overflows would hide it. */
-    await expect(getComputedStyle(panel).overflowY).toBe("visible");
-    /* Forced colors draws no arrow. */
-    if (!matchMedia("(forced-colors: active)").matches)
-      await waitFor(() => {
-        const box = panel.getBoundingClientRect();
-        const point = arrow.getBoundingClientRect();
-        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
-        /* It points at the button, wherever along the edge that is. */
-        const button = within(canvasElement)
-          .getByRole("button", { name: "Filter" })
-          .getBoundingClientRect();
-        expect(
-          Math.abs(point.left + point.right - button.left - button.right) / 2,
-        ).toBeLessThan(2);
-      });
-  },
 };
 
 /** The label shown as a heading at the top of the panel. */
@@ -599,6 +569,21 @@ export const ActionsTextTriggerWarns: Story = {
   },
 };
 
+/** Pressing the button opens the named panel. */
+export const ActionsTheButtonOpensThePanel: Story = {
+  ...Default,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("group", { name: "Filter patterns" }),
+      ).toBeVisible(),
+    );
+  },
+};
+
 /** Escape closes it and hands focus back to the trigger. */
 export const KeyboardEscapeCloses: Story = {
   tags: ["behavior", "!autodocs"],
@@ -764,6 +749,33 @@ export const LayoutFitsANarrowScreen: Story = {
     await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
       viewport - 16,
     );
+  },
+};
+
+/** The arrow sticks out of the panel toward the button and lines up with its middle. */
+export const LayoutArrowPointsAtTheButton: Story = {
+  ...WithArrow,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const panel = await within(canvasElement).findByRole("group");
+    const arrow = panel.querySelector('[data-slot="popover-arrow"]');
+    if (!arrow) throw new Error("no arrow");
+    /* It sticks out of the panel, so a panel that clips what overflows would hide it. */
+    await expect(getComputedStyle(panel).overflowY).toBe("visible");
+    /* Forced colors draws no arrow. */
+    if (!matchMedia("(forced-colors: active)").matches)
+      await waitFor(() => {
+        const box = panel.getBoundingClientRect();
+        const point = arrow.getBoundingClientRect();
+        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
+        /* It points at the button, wherever along the edge that is. */
+        const button = within(canvasElement)
+          .getByRole("button", { name: "Filter" })
+          .getBoundingClientRect();
+        expect(
+          Math.abs(point.left + point.right - button.left - button.right) / 2,
+        ).toBeLessThan(2);
+      });
   },
 };
 

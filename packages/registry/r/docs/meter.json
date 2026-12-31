@@ -266,6 +266,11 @@
       "description": "Forced colors drops background colors, so the fill takes Highlight there and the track keeps a border; outside it, the fill still differs from the track."
     },
     {
+      "name": "StatesOverTheLimitSaysByHowMuch",
+      "kind": "behavior",
+      "description": "Past the limit, the words say how much it's over by."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the fill grows from the right, so it meets the track's right edge."

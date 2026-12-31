@@ -102,6 +102,21 @@
       "description": "The asterisk is a visual marker only: the field's name stays the label's words and never gains a stray \"*\". What makes a field required for assistive tech is `required` on the control itself, which is why the marker alone is not enough."
     },
     {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by the label's words alone, and the hint is its description."
+    },
+    {
+      "name": "FocusMovesToTheField",
+      "kind": "behavior",
+      "description": "Pressing the label's words puts focus in its field."
+    },
+    {
+      "name": "LayoutClassesLandOnTheLabel",
+      "kind": "behavior",
+      "description": "Your classes go on the label element and not on the row around it."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right to left the caption starts at the right and the hint sits at the left."

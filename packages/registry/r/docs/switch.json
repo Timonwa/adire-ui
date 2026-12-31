@@ -179,6 +179,26 @@
       "description": "The error reaches the switch as its description and marks it invalid, without a live alert."
     },
     {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the line under the label as the switch's description."
+    },
+    {
+      "name": "NamesComeFromAriaLabel",
+      "kind": "behavior",
+      "description": "Without a visible label, a screen reader hears the switch's aria-label."
+    },
+    {
+      "name": "ActionsLabelTurnsItOn",
+      "kind": "behavior",
+      "description": "Clicking the label turns the switch on and tells the app once."
+    },
+    {
+      "name": "ActionsLabelAtStartTurnsItOn",
+      "kind": "behavior",
+      "description": "A label placed before the switch still turns it on when clicked."
+    },
+    {
       "name": "KeyboardFlips",
       "kind": "behavior",
       "description": "Space toggles: the switch is a checkbox underneath, so the platform handles it."
@@ -197,6 +217,16 @@
       "name": "StatesReadOnlyKeepsItsSetting",
       "kind": "behavior",
       "description": "A read-only switch stays focusable and keeps its state when clicked, its label clicked or Space pressed, reports no change, and screen readers hear it's read-only."
+    },
+    {
+      "name": "StatesDisabledTurnsTheSwitchOff",
+      "kind": "behavior",
+      "description": "The disabled prop disables the switch's own input."
+    },
+    {
+      "name": "FormsMarkTheSwitchRequired",
+      "kind": "behavior",
+      "description": "The switch itself is required, so the browser and a screen reader both know."
     },
     {
       "name": "LayoutHitAreaIsAtLeast24Pixels",

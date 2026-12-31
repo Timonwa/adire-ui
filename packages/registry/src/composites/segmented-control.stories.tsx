@@ -131,22 +131,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A few choices side by side, with one always chosen: the first, unless you say otherwise. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("group", { name: "Sort by" });
-    await expect(group).toBeVisible();
-    const radios = canvas.getAllByRole("radio");
-    await expect(radios).toHaveLength(3);
-    await expect(canvas.getByRole("radio", { name: "Newest" })).toBeChecked();
-
-    await userEvent.click(canvas.getByText("Price"));
-    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
-  },
-};
+export const Default: Story = {};
 
 /** Each size sets the options' padding and text together. */
 export const Sizes: Story = {
@@ -178,13 +163,6 @@ export const Radii: Story = {
 /** `defaultValue` chooses the first answer. */
 export const Preselected: Story = {
   args: { defaultValue: "popular" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
-  },
 };
 
 /** An icon beside each word. */
@@ -212,25 +190,11 @@ export const IconsOnly: Story = {
       { value: "list", label: "List", icon: <ListIcon /> },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("radio", { name: "List" });
-    await expect(
-      canvasElement.querySelector(`label[for="${list.id}"]`),
-    ).toHaveAttribute("title", "List");
-    await userEvent.click(list);
-    await expect(list).toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "Grid" })).not.toBeChecked();
-  },
 };
 
 /** `hideLabel` hides the question on screen. A screen reader still reads it. */
 export const HiddenLabel: Story = {
   args: { hideLabel: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
-  },
 };
 
 /** A longer set, as a picker for a date range uses. */
@@ -274,10 +238,6 @@ export const WithADisabledOption: Story = {
       { value: "price", label: "Price" },
     ],
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
-  },
 };
 
 /** The whole control is locked, with the current choice still readable. */
@@ -290,6 +250,32 @@ export const CustomClasses: Story = {
   args: {
     className:
       "*:data-[slot=segmented-control-track]:rounded-full *:data-[slot=segmented-control-track]:bg-linear-to-r *:data-[slot=segmented-control-track]:from-violet-500/30 *:data-[slot=segmented-control-track]:to-fuchsia-500/30 *:data-[slot=segmented-control-track]:p-1.5 **:data-[slot=segmented-control-item]:rounded-full [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]",
+  },
+};
+
+/** An option shown as an icon keeps its word as its name and its tip, and can still be chosen. */
+export const NamesIconsByTheirWord: Story = {
+  ...IconsOnly,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("radio", { name: "List" });
+    await expect(
+      canvasElement.querySelector(`label[for="${list.id}"]`),
+    ).toHaveAttribute("title", "List");
+    await userEvent.click(list);
+    await expect(list).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Grid" })).not.toBeChecked();
+  },
+};
+
+/** The group keeps its name when the label is hidden. */
+export const NamesTheGroupByAHiddenLabel: Story = {
+  ...HiddenLabel,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
   },
 };
 
@@ -337,6 +323,25 @@ export const ActionsEachControlKeepsItsOwnChoice: Story = {
     await expect(
       group("Patterns").getByRole("radio", { name: "Newest" }),
     ).toBeChecked();
+  },
+};
+
+/** The first option starts out chosen. Pressing another one moves the choice to it. */
+export const ActionsChoosingMovesTheChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Sort by" });
+    await expect(group).toBeVisible();
+    const radios = canvas.getAllByRole("radio");
+    await expect(radios).toHaveLength(3);
+    await expect(canvas.getByRole("radio", { name: "Newest" })).toBeChecked();
+
+    await userEvent.click(canvas.getByText("Price"));
+    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
   },
 };
 
@@ -414,6 +419,29 @@ export const StatesChoiceShowsInForcedColors: Story = {
     await expect(style.backgroundColor).toBe(system.backgroundColor);
     await expect(style.color).toBe(system.color);
     probe.remove();
+  },
+};
+
+/** The default option starts out chosen in place of the first. */
+export const StatesStartsOnTheDefault: Story = {
+  ...Preselected,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: "Newest" }),
+    ).not.toBeChecked();
+  },
+};
+
+/** The option that isn't available is disabled. */
+export const StatesDisabledOptionIsMarked: Story = {
+  ...WithADisabledOption,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
   },
 };
 

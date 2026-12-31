@@ -89,15 +89,7 @@ type Story = StoryObj<typeof meta>;
 const textareaRef = createRef<HTMLTextAreaElement>();
 
 /** Label, control and message in one field, wired together. */
-export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
-    await userEvent.type(field, "Fixed the thing.");
-    await expect(field).toHaveValue("Fixed the thing.");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
 export const Variants: Story = {
@@ -130,21 +122,15 @@ export const Sizes: Story = {
 /** A hint under the field. A screen reader hears it after the label. */
 export const WithDescription: Story = {
   args: { description: "Markdown is supported." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("textbox", { name: "Release notes" }),
-    ).toHaveAccessibleDescription("Markdown is supported.");
-  },
 };
 
 /** The count, which turns to the danger color at the limit. */
 export const WithCount: Story = {
-  args: { showCount: true, maxLength: 40, description: "Keep it short." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(canvas.getByRole("textbox"), "Twelve chars");
-    await expect(canvas.getByText("12/40")).toBeVisible();
+  args: {
+    showCount: true,
+    maxLength: 40,
+    description: "Keep it short.",
+    defaultValue: "Added the Eleko pattern.",
   },
 };
 
@@ -155,13 +141,8 @@ export const AutoGrow: Story = {
     maxRows: 8,
     rows: 2,
     description: "Grows up to 8 rows.",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox");
-    const before = field.clientHeight;
-    await userEvent.type(field, "One\nTwo\nThree\nFour");
-    await expect(field.clientHeight).toBeGreaterThan(before);
+    defaultValue:
+      "Added the Eleko pattern.\nFixed the price of Oniko cloth.\nMoved the night market to Friday.",
   },
 };
 
@@ -179,25 +160,11 @@ export const Resizes: Story = {
 /** Required on the control, with the asterisk on the label as the visual echo. */
 export const Required: Story = {
   args: { required: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("textbox", { name: /Release notes/ }),
-    ).toBeRequired();
-  },
 };
 
 /** The message is announced and the control is marked invalid. */
 export const WithError: Story = {
   args: { error: "Release notes cannot be empty." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Release notes" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "Release notes cannot be empty.",
-    );
-  },
 };
 
 /**
@@ -206,24 +173,11 @@ export const WithError: Story = {
  */
 export const ReadOnly: Story = {
   args: { readOnly: true, defaultValue: "Generated from the commit log." },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: /Release notes/ });
-    await expect(field).toHaveAttribute("readonly");
-    field.focus();
-    await expect(field).toHaveFocus();
-  },
 };
 
 /** Not editable and skipped by Tab, with the content still readable. */
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "Locked content" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("textbox", { name: "Release notes" }),
-    ).toBeDisabled();
-  },
 };
 
 /** `className` styles the field, here with the look of a sticky note, and `wrapperClassName` the box around it and its label. */
@@ -231,6 +185,30 @@ export const CustomClasses: Story = {
   args: {
     className: "rounded-sm border-0 bg-amber-200 p-4 text-amber-950 shadow-lg",
     wrapperClassName: "max-w-xs",
+  },
+};
+
+/** A screen reader hears the hint as the field's description. */
+export const NamesReadTheDescription: Story = {
+  ...WithDescription,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("textbox", { name: "Release notes" }),
+    ).toHaveAccessibleDescription("Markdown is supported.");
+  },
+};
+
+/** Typing changes the field's value and tells the app. */
+export const ActionsTypingTellsTheApp: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    await userEvent.type(field, "Fixed the thing.");
+    await expect(field).toHaveValue("Fixed the thing.");
+    await expect(args.onChange).toHaveBeenCalled();
   },
 };
 
@@ -292,6 +270,57 @@ export const StatesCountFollowsTheAppsValue: Story = {
   },
 };
 
+/** The count goes up as text is typed and shows the limit beside it. */
+export const StatesCountFollowsTheTyping: Story = {
+  ...WithCount,
+  tags: ["behavior", "!autodocs"],
+  args: { ...WithCount.args, defaultValue: "" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox"), "Twelve chars");
+    await expect(canvas.getByText("12/40")).toBeVisible();
+  },
+};
+
+/** An error marks the field invalid and becomes its description. */
+export const StatesErrorMarksTheField: Story = {
+  ...WithError,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Release notes" });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(
+      "Release notes cannot be empty.",
+    );
+  },
+};
+
+/** A read-only field is marked as such and can still be focused. */
+export const StatesReadOnlyTakesFocus: Story = {
+  ...ReadOnly,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: /Release notes/ });
+    await expect(field).toHaveAttribute("readonly");
+    field.focus();
+    await expect(field).toHaveFocus();
+  },
+};
+
+/** The disabled prop turns off the native textarea itself. */
+export const StatesDisabledTurnsTheFieldOff: Story = {
+  ...Disabled,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("textbox", { name: "Release notes" }),
+    ).toBeDisabled();
+  },
+};
+
 /** A form reset puts the text back to where it started, and the count and the height with it. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -325,6 +354,18 @@ export const FormsResetToTheStart: Story = {
   },
 };
 
+/** The field itself is required, so the browser and a screen reader both know. */
+export const FormsMarkTheFieldRequired: Story = {
+  ...Required,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("textbox", { name: /Release notes/ }),
+    ).toBeRequired();
+  },
+};
+
 /** `resize` sets the handle's direction, and `autoGrow` turns the handle off whatever `resize` says. */
 export const LayoutResizeFollowsTheProp: Story = {
   tags: ["behavior", "!autodocs"],
@@ -342,6 +383,20 @@ export const LayoutResizeFollowsTheProp: Story = {
     await expect(style("Fixed")).toBe("none");
     await expect(style("Free")).toBe("both");
     await expect(style("Growing")).toBe("none");
+  },
+};
+
+/** The field gets taller as lines are typed. */
+export const LayoutGrowsWithTheText: Story = {
+  ...AutoGrow,
+  tags: ["behavior", "!autodocs"],
+  args: { ...AutoGrow.args, defaultValue: "" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox");
+    const before = field.clientHeight;
+    await userEvent.type(field, "One\nTwo\nThree\nFour");
+    await expect(field.clientHeight).toBeGreaterThan(before);
   },
 };
 

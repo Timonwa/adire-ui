@@ -101,14 +101,7 @@ function FrameworkImage(props: ComponentProps<"img">) {
 }
 
 /** With no image, the name becomes initials on a color made from it. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
-    /* First + last word initials — middle names never leak in. */
-    await expect(avatar).toHaveTextContent("AL");
-  },
-};
+export const Default: Story = {};
 
 /** Each look: a fill, a tint or an outline. */
 export const Variants: Story = {
@@ -185,10 +178,6 @@ export const WithImage: Story = {
     src: PORTRAIT,
     name: "Adeola Lawal",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Adeola Lawal")).toBeVisible();
-  },
 };
 
 /**
@@ -210,14 +199,6 @@ export const ColorsFromNames: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const colors = within(canvasElement)
-      .getAllByRole("img")
-      .map((avatar) => getComputedStyle(avatar).backgroundColor);
-    /* Six people, six colors; forced colors paints them all alike. */
-    if (!window.matchMedia("(forced-colors: active)").matches)
-      await expect(new Set(colors).size).toBe(colors.length);
-  },
 };
 
 /** Your own fallback, such as a dyer's icon, in place of the initials. */
@@ -236,34 +217,16 @@ export const CustomFallback: Story = {
       </svg>
     ),
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
-    await expect(avatar.querySelector("svg")).not.toBeNull();
-    await expect(avatar).not.toHaveTextContent("AL");
-  },
 };
 
 /** With no name to shorten, a silhouette stands in. */
 export const WithoutAName: Story = {
   args: { name: undefined },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("img", { name: "Avatar" })).toBeVisible();
-  },
 };
 
 /** With `href`, the avatar is a link, such as to the person's profile page. */
 export const AsLink: Story = {
   args: { href: "/dyers/adeola", name: "Adeola Lawal" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Adeola Lawal" });
-    await expect(link).toHaveAttribute("href", "/dyers/adeola");
-    await expect(link).toHaveTextContent("AL");
-    /* A link, not an image inside one. */
-    await expect(canvas.queryByRole("img")).toBeNull();
-  },
 };
 
 /** `className` styles the avatar, here with a gradient. */
@@ -315,6 +278,40 @@ export const NamesNothingWhenDecorative: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
+  },
+};
+
+/** The photo shows with the person's name as its alternative text. */
+export const NamesThePhoto: Story = {
+  ...WithImage,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByAltText("Adeola Lawal")).toBeVisible();
+  },
+};
+
+/** With no name to use, the silhouette is an image named "Avatar". */
+export const NamesTheSilhouette: Story = {
+  ...WithoutAName,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("img", { name: "Avatar" })).toBeVisible();
+  },
+};
+
+/** A linked avatar is a link named after the person that points to its `href`, with no image role inside it. */
+export const NamesALinkAndNoImage: Story = {
+  ...AsLink,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Adeola Lawal" });
+    await expect(link).toHaveAttribute("href", "/dyers/adeola");
+    await expect(link).toHaveTextContent("AL");
+    /* A link, not an image inside one. */
+    await expect(canvas.queryByRole("img")).toBeNull();
   },
 };
 
@@ -400,5 +397,42 @@ export const StatesNewPhotoReplacesABrokenOne: Story = {
       expect(args.onLoadingStatusChange).toHaveBeenLastCalledWith("loaded"),
     );
     await expect(canvas.queryByText("GH")).toBeNull();
+  },
+};
+
+/** The initials come from the first and last words of the name, and the full name is what a screen reader hears. */
+export const LayoutShowsFirstAndLastInitials: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
+    /* First + last word initials — middle names never leak in. */
+    await expect(avatar).toHaveTextContent("AL");
+  },
+};
+
+/** Six different names get six different colors, except in forced colors, which paints them all alike. */
+export const LayoutGivesEachNameItsOwnColor: Story = {
+  ...ColorsFromNames,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const colors = within(canvasElement)
+      .getAllByRole("img")
+      .map((avatar) => getComputedStyle(avatar).backgroundColor);
+    /* Six people, six colors; forced colors paints them all alike. */
+    if (!window.matchMedia("(forced-colors: active)").matches)
+      await expect(new Set(colors).size).toBe(colors.length);
+  },
+};
+
+/** Your own fallback shows and the initials don't, while the avatar keeps the person's name. */
+export const LayoutFallbackReplacesTheInitials: Story = {
+  ...CustomFallback,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const avatar = canvas.getByRole("img", { name: "Adeola Lawal" });
+    await expect(avatar.querySelector("svg")).not.toBeNull();
+    await expect(avatar).not.toHaveTextContent("AL");
   },
 };

@@ -145,18 +145,6 @@ export const OrderUpdates: Story = {
       </TimelineItem>
     </Timeline>
   ),
-  play: async ({ canvasElement }) => {
-    const markers = canvasElement.querySelectorAll<HTMLElement>(
-      '[data-slot="timeline-marker"]',
-    );
-    const [plain, , delivered] = [...markers].map(
-      (marker) => getComputedStyle(marker).backgroundColor,
-    );
-    /* Forced colors paints every dot the system color, by design. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(delivered).not.toBe(plain);
-    }
-  },
 };
 
 /** `className` on the component reaches the markers inside it, here for a gradient. */
@@ -206,6 +194,24 @@ export const StatesDotsHaveNoNumber: Story = {
       /none|normal/,
     );
     await expect(marker.getBoundingClientRect().width).toBeLessThan(20);
+  },
+};
+
+/** A marker with a tone has a different color from a plain one. */
+export const LayoutToneColorsTheMarker: Story = {
+  ...OrderUpdates,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const markers = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-slot="timeline-marker"]',
+    );
+    const [plain, , delivered] = [...markers].map(
+      (marker) => getComputedStyle(marker).backgroundColor,
+    );
+    /* Forced colors paints every dot the system color, by design. */
+    if (!matchMedia("(forced-colors: active)").matches) {
+      await expect(delivered).not.toBe(plain);
+    }
   },
 };
 

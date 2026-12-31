@@ -149,6 +149,11 @@
       "description": "The error reaches the field as its description, and marks it invalid."
     },
     {
+      "name": "NamesTheFieldWithoutALabel",
+      "kind": "behavior",
+      "description": "With no label on screen, `aria-label` names the field."
+    },
+    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the color, such as to show its code beside the field."
@@ -167,6 +172,11 @@
       "name": "FormsSendTheColor",
       "kind": "behavior",
       "description": "The color submits under its `name`, and a disabled field's is left out."
+    },
+    {
+      "name": "LayoutSoftHasEvenEdges",
+      "kind": "behavior",
+      "description": "The soft field has the same corners at the top and bottom and one border color on both edges. Outside forced colors, that color differs from the outline look's."
     }
   ]
 }

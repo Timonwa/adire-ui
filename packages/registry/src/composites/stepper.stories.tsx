@@ -88,14 +88,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The steps of a flow, with the ones behind you ticked and the one you're on marked. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Progress" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
-    await expect(canvas.queryByRole("navigation")).toBeNull();
-  },
-};
+export const Default: Story = {};
 
 /** Each tone the finished steps can take. */
 export const Tones: Story = {
@@ -143,56 +136,16 @@ export const RealLinks: Story = {
     current: 2,
     href: (step: StepperStep) => `#/order/${step.id}`,
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
-      "href",
-      "#/order/cloth",
-    );
-  },
 };
 
 /** With `onStepChange`, each finished step is a button that goes back to it. */
 export const FinishedStepsAsButtons: Story = {
   args: { current: 2, onStepChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Every marker on one line. A button centers its own content vertically, so a
-		   stretched control drops the marker of any step with fewer words than its
-		   tallest sibling — visible only once the steps have uneven descriptions. */
-    const markers = [...canvasElement.querySelectorAll("li")].map((li) =>
-      Math.round(
-        li
-          .querySelector("span[aria-hidden='true'].rounded-full")
-          ?.getBoundingClientRect().top ?? -1,
-      ),
-    );
-    await expect(new Set(markers).size).toBe(1);
-
-    /* The step you are on is not a control — there is nowhere to go — so its
-		   aria-current stays on the list item. */
-    await expect(
-      canvas.getByRole("listitem", { current: "step" }),
-    ).toHaveTextContent("Delivery");
-    /* Navigable, so it is a landmark now. */
-    await expect(
-      canvas.getByRole("navigation", { name: "Progress" }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: /Pattern/ }));
-    await expect(args.onStepChange).toHaveBeenCalledWith(0);
-
-    /* The step ahead is not a control: the flow has not validated it yet. */
-    await expect(canvas.queryByRole("button", { name: /Placed/ })).toBeNull();
-  },
 };
 
 /** `allowAhead` lets the reader jump ahead as well, for a flow that checks nothing along the way. */
 export const StepsAheadReachable: Story = {
   args: { current: 1, onStepChange: fn(), allowAhead: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: /Placed/ })).toBeVisible();
-  },
 };
 
 /** At the start, with nothing behind to go back to. */
@@ -203,13 +156,6 @@ export const FirstStep: Story = {
 /** At the end, with every step ticked. `current` is the number of steps. */
 export const AllComplete: Story = {
   args: { current: STEPS.length },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
-    await expect(
-      canvas.queryByRole("listitem", { current: "step" }),
-    ).toBeNull();
-  },
 };
 
 /** A step that needs fixing, and one that can be skipped. Both say so in words as well. */
@@ -258,6 +204,43 @@ export const NamesEachStepsState: Story = {
   },
 };
 
+/** The steps are a named list. With nothing to press, it isn't a navigation landmark. */
+export const NamesAPlainList: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Progress" });
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+    await expect(canvas.queryByRole("navigation")).toBeNull();
+  },
+};
+
+/** A finished step is a link to its own address. */
+export const NamesRealLinksWithTheirAddress: Story = {
+  ...RealLinks,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
+      "href",
+      "#/order/cloth",
+    );
+  },
+};
+
+/** Every step is announced as completed, and none as the current one. */
+export const NamesEveryStepAsCompleted: Story = {
+  ...AllComplete,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
+    await expect(
+      canvas.queryByRole("listitem", { current: "step" }),
+    ).toBeNull();
+  },
+};
+
 /** The app keeps the step, here with its own Back and Continue buttons. */
 export const ActionsLetTheAppKeepTheValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -291,6 +274,41 @@ export const ActionsLetTheAppKeepTheValue: Story = {
   },
 };
 
+/** Pressing a finished step tells the app which one. The step you're on and the ones ahead aren't buttons, and every marker sits on one line. */
+export const ActionsGoBackToAFinishedStep: Story = {
+  ...FinishedStepsAsButtons,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Every marker on one line. A button centers its own content vertically, so a
+		   stretched control drops the marker of any step with fewer words than its
+		   tallest sibling — visible only once the steps have uneven descriptions. */
+    const markers = [...canvasElement.querySelectorAll("li")].map((li) =>
+      Math.round(
+        li
+          .querySelector("span[aria-hidden='true'].rounded-full")
+          ?.getBoundingClientRect().top ?? -1,
+      ),
+    );
+    await expect(new Set(markers).size).toBe(1);
+
+    /* The step you are on is not a control — there is nowhere to go — so its
+		   aria-current stays on the list item. */
+    await expect(
+      canvas.getByRole("listitem", { current: "step" }),
+    ).toHaveTextContent("Delivery");
+    /* Navigable, so it is a landmark now. */
+    await expect(
+      canvas.getByRole("navigation", { name: "Progress" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Pattern/ }));
+    await expect(args.onStepChange).toHaveBeenCalledWith(0);
+
+    /* The step ahead is not a control: the flow has not validated it yet. */
+    await expect(canvas.queryByRole("button", { name: /Placed/ })).toBeNull();
+  },
+};
+
 /**
  * Tab stops at each finished step and nowhere else, and Enter and Space both go back to
  * the one in focus.
@@ -316,6 +334,16 @@ export const KeyboardGoesBack: Story = {
     await expect(
       canvas.getByRole("navigation", { name: "Progress" }),
     ).not.toContainElement(document.activeElement as HTMLElement);
+  },
+};
+
+/** A step that's still ahead is a button too. */
+export const LayoutStepsAheadAreButtons: Story = {
+  ...StepsAheadReachable,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: /Placed/ })).toBeVisible();
   },
 };
 

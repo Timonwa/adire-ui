@@ -91,14 +91,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Four faces and a count for the rest. */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Attendees" });
-    /* Four faces plus the count, each its own list item. */
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-  },
-};
+export const Default: Story = {};
 
 /** Each tone, for the people with no photo. With `auto`, each name keeps its own color. */
 export const Tones: Story = {
@@ -150,10 +143,6 @@ export const Radii: Story = {
 /** `remainingLabel` rewrites the count, such as in another language. */
 export const WithYourOwnCountWords: Story = {
   args: { maxVisible: 3, remainingLabel: (count) => `and ${count} others` },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("and 3 others")).toBeInTheDocument();
-  },
 };
 
 /** The hidden names on the count, as a tooltip on hover and in the words screen readers hear. */
@@ -169,11 +158,6 @@ export const WithATotal: Story = {
 /** Everyone fits, so there's no count. */
 export const FewerThanMaxVisible: Story = {
   args: { people: PEOPLE.slice(0, 3) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Attendees" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-  },
 };
 
 /** One person, for a list that grows. */
@@ -243,6 +227,16 @@ export const NamesListTheHiddenPeople: Story = {
   },
 };
 
+/** `remainingLabel` replaces the count's words with your own. */
+export const NamesTheCountInYourOwnWords: Story = {
+  ...WithYourOwnCountWords,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("and 3 others")).toBeInTheDocument();
+  },
+};
+
 /** `total` counts everyone past the faces, not just the people passed in. */
 export const StatesTotalSetsTheCount: Story = {
   tags: ["behavior", "!autodocs"],
@@ -263,6 +257,28 @@ export const StatesNegativeMaxShowsNone: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("6 more")).toBeInTheDocument();
     await expect(canvas.queryByAltText("Adeola Lawal")).toBeNull();
+  },
+};
+
+/** The named list holds four faces and the count, each as an item of its own. */
+export const LayoutFacesAndACount: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Attendees" });
+    /* Four faces plus the count, each its own list item. */
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+  },
+};
+
+/** When everyone fits, the list holds only the faces and no count. */
+export const LayoutNoCountWhenEveryoneFits: Story = {
+  ...FewerThanMaxVisible,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Attendees" });
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
   },
 };
 
