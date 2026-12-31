@@ -39,14 +39,17 @@ Every component's stories come in this order, using only the lines that apply to
 3. **`Tones`:** its color.
 4. **`Sizes`:** chosen each time an app uses it.
 5. **`Radii`:** after size, because the theme usually sets it.
-6. **Its other options**, such as `Borders`, `Elevations`, `Widths` or an optional part (`WithFooter`).
-7. **Its states, together:** disabled, error, loading, busy, empty.
-8. **What it can do**, such as sorting or selecting rows, where Controls can't show it.
-9. **`CustomClasses`:** what `className`, and any other class prop, styles. Show a realistic design someone could copy into their own site, chosen for what the component is, such as a pull quote, a price tag or a table with a colored header. It has to look clearly different from the default at a glance, in light and dark, and it has to look good. Use a brand color of its own (violet), since the theme already has props for its own colors.
+6. **How it starts:** `Preselected` with a value chosen, or `OpenAtFirst`.
+7. **Its other options**, such as `Elevations`, `Widths`, `Multiple`, `AsLink` or an optional part (`WithFooter`).
+8. **Its states, together, in this order:** required, error, loading, busy, empty, read-only, one part disabled, all of it disabled.
+9. **What it can do**, such as sorting or selecting rows, where Controls can't show it.
+10. **`CustomClasses`:** `className`, and any other class prop, in use. Change the component itself, with a short line of classes that does one or two things, such as a violet circle on a Radio: never only a panel around it, and never a whole redesign, since an app that wants one edits the file. Where the component's parts are inside, reach them with a selector on their `data-slot` (`**:data-[slot=stat-value]:text-5xl`). Write classes used twice in the story once, in a constant. It has to differ from the default at a glance, in light and dark. Use a gradient (violet to fuchsia) rather than a plain color, which reads as one more `tone`, and never show only what a prop or ordinary setup gives, such as a radius or a height. Style every part the reader sees together: a panel that opens takes the look along with its trigger. Keep the content the same as in `Default`.
 
-One story shows one option, with every value side by side and labeled. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
+Build every story from the component's default look. Where that look draws no edge, such as `ghost` or `plain`, `Sizes` and `Radii` pass `variant="outline"`, because a size or a corner can't be seen without one.
 
-Use the same name for the same thing on every component. A story that shows something also checks it, in its own `play` function.
+One story shows one option, with every value side by side and labeled. Fill a component that holds content with a real example, such as a whole card or a full message: the value's name alone makes a card look like a button. `Default` stays the least code. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
+
+Use the same name for the same thing on every component. `stories.test.ts` checks the order of the names every component shares. A story that shows something also checks it, in its own `play` function.
 
 Don't write a story for these, because the passes or other pages already cover them:
 
@@ -64,7 +67,7 @@ Give every story a `/** … */` doc comment that says what it shows and, where i
 A story shows how the component looks. A test proves it works for everyone and keeps working after a change. A check that needs no story to look at gets a behavior story, after every story above: it has a `play` function, sets no props but `fn()` spies or the data it needs, and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
 
 1. **Names:** a screen reader is told what each part is.
-2. **Actions:** pressing something does the right thing and tells the app.
+2. **Actions:** pressing something does the right thing and tells the app. The app keeping the value itself, with `value` and `onValueChange`, is a test here, `ActionsLetTheAppKeepTheValue`, never a UI story, because it looks the same until it's used.
 3. **Keyboard:** everything works without a mouse.
 4. **Focus:** the reader can see where they are and never loses their place.
 5. **Announcements:** a change is read aloud.
@@ -73,7 +76,7 @@ A story shows how the component looks. A test proves it works for everyone and k
 8. **Layout:** it holds up when space is tight.
 9. **`RightToLeft`:** always last, for a component where something mirrors. See Check what mirrors.
 
-Start each name with its group and say the one thing it proves, such as `KeyboardResizesAColumn` or `FocusStartsOnTheSafeAnswer`. Every story, tests included, is already checked by Axe in every pass, so don't write a test for contrast or for a mode.
+`stories.test.ts` checks the order. Start each name with its group and say the one thing it proves, such as `KeyboardResizesAColumn` or `FocusStartsOnTheSafeAnswer`. Every story, tests included, is already checked by Axe in every pass, so don't write a test for contrast or for a mode.
 
 ## Remember that stories become example code
 
