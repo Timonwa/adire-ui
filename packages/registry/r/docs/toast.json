@@ -95,13 +95,13 @@
       "name": "Tones",
       "kind": "example",
       "description": "Each tone, for how something turned out.",
-      "code": "<Toaster\n  duration={0}\n  toasts={TOAST_TONES.map((tone) => ({ id: tone, tone, title: tone }))}\n/>"
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(\n    TOAST_TONES.map((tone) => ({ id: tone, tone, title: tone })),\n  );\n  return (\n    <Toaster\n      duration={0}\n      max={TOAST_TONES.length}\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
       "name": "WithAnAction",
       "kind": "example",
       "description": "A toast with a button stays until it's closed, so there's time to press it.",
-      "code": "<Toaster\n  toasts={[\n    {\n      id: \"undo\",\n      title: \"Pattern archived\",\n      description: \"Buyers can't order Indigo Wax any more.\",\n      action: (\n        <Button size=\"xs\" variant=\"outline\" tone=\"neutral\">\n          Undo\n        </Button>\n      ),\n    },\n  ]}\n/>"
+      "code": "function Example() {\n  const [isShown, setIsShown] = useState(true);\n  const undo: Toast = {\n    id: \"undo\",\n    title: \"Pattern archived\",\n    description: \"Buyers can't order Indigo Wax any more.\",\n    action: (\n      <Button\n        size=\"xs\"\n        variant=\"outline\"\n        tone=\"neutral\"\n        onClick={() => setIsShown(false)}\n      >\n        Undo\n      </Button>\n    ),\n  };\n  return (\n    <Toaster\n      toasts={isShown ? [undo] : []}\n      onDismiss={() => setIsShown(false)}\n    />\n  );\n}"
     },
     {
       "name": "Positions",
@@ -112,8 +112,8 @@
     {
       "name": "CappedStack",
       "kind": "example",
-      "description": "`max` is how many show at once. The oldest go first.",
-      "code": "<Toaster\n  duration={0}\n  max={2}\n  toasts={Array.from({ length: 5 }, (_, index) => ({\n    id: String(index),\n    title: `Message ${index + 1}`,\n  }))}\n/>"
+      "description": "`max` is how many show at once, the newest first. Close one and the next one waiting takes its place.",
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(\n    [1, 2, 3, 4, 5].map((count) => ({\n      id: String(count),\n      title: `Message ${count}`,\n    })),\n  );\n  return (\n    <Toaster\n      duration={0}\n      max={2}\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
       "name": "StacksOverTime",
@@ -125,7 +125,7 @@
       "name": "CustomClasses",
       "kind": "example",
       "description": "`className` styles the box that holds the toasts, here with rounder, tinted toasts.",
-      "code": "<Toaster\n  toasts={SAMPLE}\n  duration={0}\n  onDismiss={() => {}}\n  className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950\"\n/>"
+      "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(SAMPLE);\n  return (\n    <Toaster\n      duration={0}\n      className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950\"\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
       "name": "ActionsLetTheAppKeepTheValue",

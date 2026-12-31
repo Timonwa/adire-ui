@@ -209,7 +209,12 @@ export const Truncated: Story = {
 
 /** A button that takes the tag away. Its name ends with the tag's words. */
 export const Removable: Story = {
-  args: { onRemove: fn() },
+  render: function Render(args) {
+    const [isShown, setIsShown] = useState(true);
+    return (
+      <>{isShown && <Tag {...args} onRemove={() => setIsShown(false)} />}</>
+    );
+  },
 };
 
 /** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
@@ -231,8 +236,8 @@ export const CustomClasses: Story = {
 
 /** Pressing the remove button tells the app once. The button's name ends with the tag's words. */
 export const ActionsRemoveTellsTheApp: Story = {
-  ...Removable,
   tags: ["behavior", "!autodocs"],
+  args: { onRemove: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

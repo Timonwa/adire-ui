@@ -191,7 +191,7 @@
       "name": "Removable",
       "kind": "example",
       "description": "A button that takes the tag away. Its name ends with the tag's words.",
-      "code": "<Tag onRemove={() => {}}>indigo</Tag>"
+      "code": "function Example() {\n  const [isShown, setIsShown] = useState(true);\n  return <>{isShown && <Tag onRemove={() => setIsShown(false)}>indigo</Tag>}</>;\n}"
     },
     {
       "name": "Disabled",

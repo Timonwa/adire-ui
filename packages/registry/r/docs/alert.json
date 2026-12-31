@@ -136,7 +136,7 @@
       ]
     }
   ],
-  "setup": "import { ALERT_VARIANTS, Alert } from \"@/ui/composites/alert\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
+  "setup": "import { useState } from \"react\";\nimport { ALERT_VARIANTS, Alert } from \"@/ui/composites/alert\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
@@ -160,7 +160,7 @@
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the padding, the icon and the text together. Match what the alert sits in.",
-      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} title={size} onOpenChange={() => {}}>\n      Your changes were saved.\n    </Alert>\n  ))}\n</div>"
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} title={size}>\n      Your changes were saved.\n    </Alert>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
@@ -220,7 +220,7 @@
       "name": "Dismissible",
       "kind": "example",
       "description": "A close button, for a message the reader can do without. Leave it off when they need to act.",
-      "code": "<Alert onOpenChange={() => {}} title=\"Heads up\" tone=\"warning\">\n  Your changes were saved.\n</Alert>"
+      "code": "function Example() {\n  const [isOpen, setIsOpen] = useState(true);\n  return (\n    <>\n      {isOpen && (\n        <Alert title=\"Heads up\" tone=\"warning\" onOpenChange={setIsOpen}>\n          Your changes were saved.\n        </Alert>\n      )}\n    </>\n  );\n}"
     },
     {
       "name": "CustomClasses",

@@ -256,7 +256,14 @@ export const AbovePageContent: Story = {
 
 /** A close button, which calls `onOpenChange`. */
 export const Dismissible: Story = {
-  args: { onOpenChange: fn(), icon: <SparkIcon /> },
+  render: function Render({ children }) {
+    const [isOpen, setIsOpen] = useState(true);
+    return (
+      <Banner icon={<SparkIcon />} open={isOpen} onOpenChange={setIsOpen}>
+        {children}
+      </Banner>
+    );
+  },
 };
 
 /** `open={false}` renders nothing at all. */
@@ -347,8 +354,8 @@ export const ActionsClosingHidesItAndReportsIt: Story = {
 
 /** Pressing the close button calls `onOpenChange` once. */
 export const ActionsCloseReportsOnce: Story = {
-  ...Dismissible,
   tags: ["behavior", "!autodocs"],
+  args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

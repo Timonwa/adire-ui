@@ -171,13 +171,7 @@ export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>
       {SIZES.map((size) => (
-        <Alert
-          {...args}
-          key={size}
-          size={size}
-          title={size}
-          onOpenChange={fn()}
-        />
+        <Alert {...args} key={size} size={size} title={size} />
       ))}
     </div>
   ),
@@ -283,7 +277,11 @@ export const AnnouncedAssertively: Story = {
 
 /** A close button, for a message the reader can do without. Leave it off when they need to act. */
 export const Dismissible: Story = {
-  args: { onOpenChange: fn(), title: "Heads up", tone: "warning" },
+  args: { title: "Heads up", tone: "warning" },
+  render: function Render(args) {
+    const [isOpen, setIsOpen] = useState(true);
+    return <>{isOpen && <Alert {...args} onOpenChange={setIsOpen} />}</>;
+  },
 };
 
 /** `className` styles the alert, here with a bar down its side. */
@@ -357,8 +355,8 @@ export const ActionsOnlyRevealedAlertsScroll: Story = {
 
 /** Pressing the close button calls `onOpenChange` once. */
 export const ActionsCloseReportsOnce: Story = {
-  ...Dismissible,
   tags: ["behavior", "!autodocs"],
+  args: { onOpenChange: fn() },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const dismiss = canvas.getByRole("button", { name: "Close" });

@@ -57,7 +57,7 @@ export const Default: Story = {};
 export const Variants: Story = {
   args: { change: "12%", trend: "up", description: "since last month" },
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "16rem" }}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {STAT_VARIANTS.map((variant) => (
         <Stat {...args} key={variant} variant={variant} label={variant} />
       ))}
@@ -69,7 +69,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   args: { change: "12%", trend: "up", description: "since last month" },
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.25rem" }}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {SIZES.map((size) => (
         <Stat {...args} key={size} size={size} label={size} />
       ))}
@@ -81,7 +81,7 @@ export const Sizes: Story = {
 export const Radii: Story = {
   args: { variant: "outline" },
   render: (args) => (
-    <div style={{ display: "grid", gap: "1.25rem", maxWidth: "16rem" }}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6">
       {STAT_RADII.map((radius) => (
         <Stat {...args} key={radius} radius={radius} label={radius} />
       ))}

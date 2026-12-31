@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/timeline.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDots } = composeStories(stories);
+const { Default, OrderUpdates } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -39,12 +39,12 @@ it("reads a named list with each item's position and content, and no marker", as
 });
 
 it("reads dated events with their time element", async () => {
-  const phrases = await readStory(<WithDots />);
+  const phrases = await readStory(<OrderUpdates />);
   await expect(phrases.slice(0, 5)).toEqual([
-    "list, Adeola's dye works",
+    "list, Order 1042",
     "listitem, level 1, position 1, set size 3",
     "time",
-    "March 2026",
+    "2 March",
     "end of time",
   ]);
 });

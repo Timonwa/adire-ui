@@ -113,25 +113,50 @@ export const Default: Story = {
 export const Tones: Story = {
   args: {
     duration: 0,
-    toasts: TOAST_TONES.map((tone) => ({ id: tone, tone, title: tone })),
+    max: TOAST_TONES.length,
+  },
+  render: function Render(args) {
+    const [toasts, setToasts] = useState<Toast[]>(
+      TOAST_TONES.map((tone) => ({ id: tone, tone, title: tone })),
+    );
+    return (
+      <Toaster
+        {...args}
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((shown) => shown.filter((item) => item.id !== id))
+        }
+      />
+    );
   },
 };
 
 /** A toast with a button stays until it's closed, so there's time to press it. */
 export const WithAnAction: Story = {
-  args: {
-    toasts: [
-      {
-        id: "undo",
-        title: "Pattern archived",
-        description: "Buyers can't order Indigo Wax any more.",
-        action: (
-          <Button size="xs" variant="outline" tone="neutral">
-            Undo
-          </Button>
-        ),
-      },
-    ],
+  render: function Render(args) {
+    const [isShown, setIsShown] = useState(true);
+    const undo: Toast = {
+      id: "undo",
+      title: "Pattern archived",
+      description: "Buyers can't order Indigo Wax any more.",
+      action: (
+        <Button
+          size="xs"
+          variant="outline"
+          tone="neutral"
+          onClick={() => setIsShown(false)}
+        >
+          Undo
+        </Button>
+      ),
+    };
+    return (
+      <Toaster
+        {...args}
+        toasts={isShown ? [undo] : []}
+        onDismiss={() => setIsShown(false)}
+      />
+    );
   },
 };
 
@@ -163,15 +188,28 @@ export const Positions: Story = {
   },
 };
 
-/** `max` is how many show at once. The oldest go first. */
+/** `max` is how many show at once, the newest first. Close one and the next one waiting takes its place. */
 export const CappedStack: Story = {
   args: {
     duration: 0,
     max: 2,
-    toasts: Array.from({ length: 5 }, (_, index) => ({
-      id: String(index),
-      title: `Message ${index + 1}`,
-    })),
+  },
+  render: function Render(args) {
+    const [toasts, setToasts] = useState<Toast[]>(
+      [1, 2, 3, 4, 5].map((count) => ({
+        id: String(count),
+        title: `Message ${count}`,
+      })),
+    );
+    return (
+      <Toaster
+        {...args}
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((shown) => shown.filter((item) => item.id !== id))
+        }
+      />
+    );
   },
 };
 
@@ -211,11 +249,21 @@ export const StacksOverTime: Story = {
 /** `className` styles the box that holds the toasts, here with rounder, tinted toasts. */
 export const CustomClasses: Story = {
   args: {
-    toasts: SAMPLE,
     duration: 0,
-    onDismiss: fn(),
     className:
       "max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950",
+  },
+  render: function Render(args) {
+    const [toasts, setToasts] = useState<Toast[]>(SAMPLE);
+    return (
+      <Toaster
+        {...args}
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((shown) => shown.filter((item) => item.id !== id))
+        }
+      />
+    );
   },
 };
 
@@ -759,6 +807,12 @@ export const StatesCapKeepsTheNewest: Story = {
     await expect(canvas.getAllByRole("status")).toHaveLength(2);
     /* The newest survive. */
     await waitFor(() => expect(canvas.getByText("Message 5")).toBeVisible());
+    /* Closing one brings back the newest of those waiting. */
+    const [first] = canvas.getAllByRole("button", { name: "Close" });
+    await userEvent.click(first!);
+    await waitFor(() => expect(canvas.queryByText("Message 5")).toBeNull());
+    await expect(canvas.getByText("Message 3")).toBeInTheDocument();
+    await expect(canvas.queryByText("Message 2")).toBeNull();
   },
 };
 

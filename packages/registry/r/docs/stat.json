@@ -123,19 +123,19 @@
       "name": "Variants",
       "kind": "example",
       "description": "Each look: the figure alone, or in a card with a border, or a border and a shadow.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"16rem\" }}>\n  {STAT_VARIANTS.map((variant) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {STAT_VARIANTS.map((variant) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Each size sets the figure and the text around it together.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {SIZES.map((size) => (\n    <Stat\n      value=\"1,284\"\n      change=\"12%\"\n      trend=\"up\"\n      description=\"since last month\"\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
       "description": "The corners of the card, so they show on `outline` and `raised`.",
-      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"16rem\" }}>\n  {STAT_RADII.map((radius) => (\n    <Stat\n      value=\"1,284\"\n      variant=\"outline\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n  {STAT_RADII.map((radius) => (\n    <Stat\n      value=\"1,284\"\n      variant=\"outline\"\n      key={radius}\n      radius={radius}\n      label={radius}\n    />\n  ))}\n</div>"
     },
     {
       "name": "WithIcon",
