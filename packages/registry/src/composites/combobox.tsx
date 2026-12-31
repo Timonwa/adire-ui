@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { Tag } from "@/ui/base/tag";
@@ -12,7 +13,6 @@ import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
 import {
   FIELD_FRAME_VARIANT_CLASSES,
-  FIELD_HELPER_CLASSES,
   PANEL,
   TEXT_CLASSES,
   type SelectOption,
@@ -20,9 +20,7 @@ import {
   type FieldVariant,
   type Size,
   BARE_INPUT,
-  FIELD_DESCRIPTION,
   FIELD_END_ICON,
-  FIELD_ERROR,
   FIELD_FRAME,
   OPTION_GROUP_DIVIDER,
   OPTION_GROUP_LABEL,
@@ -42,6 +40,17 @@ import {
   scrollOptionIntoView,
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "combobox-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "combobox-error",
+  },
+};
 
 /** A value of `size`: the field's height and text, and the options', from `xs` to `3xl`. */
 export type ComboboxSize = Size;
@@ -693,26 +702,14 @@ export function Combobox(props: ComboboxProps) {
         </div>
       </div>
 
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the field. */
-          data-slot="combobox-description"
-          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="combobox-error"
-          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined &&
         chosen.map((value) => (
           <input

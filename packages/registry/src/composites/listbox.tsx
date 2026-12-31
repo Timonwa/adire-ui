@@ -5,7 +5,6 @@ import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
   TEXT_CLASSES,
@@ -13,8 +12,6 @@ import {
   type SelectOptionGroup,
   type FieldVariant,
   type Size,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
   FIELD_FOCUS,
   FIELD_INVALID,
   FIELD_LABEL,
@@ -22,6 +19,7 @@ import {
   OPTION_GROUP_LABEL,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useControllableState } from "@/lib/utils/state";
 import {
@@ -36,6 +34,17 @@ import {
   scrollOptionIntoView,
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the list. */
+    "data-slot": "listbox-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "listbox-error",
+  },
+};
 
 /** A value of `size`: the options' padding and text, from `xs` to `3xl`. */
 export type ListboxSize = Size;
@@ -333,26 +342,14 @@ export function Listbox(props: ListboxProps) {
           );
         })}
       </div>
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the list. */
-          data-slot="listbox-description"
-          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="listbox-error"
-          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined &&
         chosen.map((chosenValue) => (
           <input

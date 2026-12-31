@@ -7,19 +7,28 @@ import { joinIds } from "@/lib/utils/dom";
 import {
   FIELD_FRAME_VARIANT_CLASSES,
   FIELD_HEIGHT_CLASSES,
-  FIELD_HELPER_CLASSES,
   FIELD_TEXT_CLASSES,
   FOCUS_RING_INSET,
   type FieldVariant,
   type Size,
   BARE_INPUT,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
   FIELD_FRAME,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
 import { Select, type SelectProps } from "@/ui/composites/select";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the frame. */
+    "data-slot": "input-group-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "input-group-error",
+  },
+};
 
 /** A value of `size`: the frame's height and the text size together, on Input's steps from `xs` to `3xl`. */
 export type InputGroupSize = Size;
@@ -221,30 +230,14 @@ export function InputGroup({
         </span>
       )}
       {field}
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the frame. */
-          data-slot="input-group-description"
-          className={cn(
-            `${FIELD_DESCRIPTION} block`,
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="input-group-error"
-          /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
     </span>
   );
 }

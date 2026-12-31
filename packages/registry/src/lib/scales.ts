@@ -484,12 +484,6 @@ export const FIELD_LABEL_CLASSES = TEXT_DENSE_CLASSES;
 /** The label above a field. */
 export const FIELD_LABEL = `mb-1.5 ${LABEL_TEXT}`;
 
-/** The description under a field. */
-export const FIELD_DESCRIPTION = "mt-1.5 text-muted";
-
-/** The error message under a field. */
-export const FIELD_ERROR = "mt-1.5 text-danger-text";
-
 /** The description under the name of a group of choices, above the choices. */
 export const GROUP_DESCRIPTION = "mb-2 text-muted";
 

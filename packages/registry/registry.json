@@ -273,7 +273,7 @@
       "name": "dom",
       "type": "registry:lib",
       "title": "dom",
-      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
+      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, getArrowKeyIndex for moving between items with the arrow keys, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
       "files": [
         {
           "path": "src/lib/dom.ts",
@@ -529,6 +529,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -541,6 +542,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "field-shared",
+      "type": "registry:ui",
+      "title": "field-shared",
+      "description": "The description and error under a field, which every field component draws the same way. Installed with them.",
+      "files": [
+        {
+          "path": "src/base/field-shared.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "support": true
+      },
+      "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"]
     },
     {
       "name": "label",
@@ -610,6 +627,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/spinner"
@@ -723,6 +741,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -1678,6 +1697,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/scales",
         "@adire-ui/state"
       ]
@@ -1697,6 +1717,7 @@
         "@adire-ui/cn",
         "@adire-ui/color-input",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/state",
@@ -1736,6 +1757,7 @@
         "@adire-ui/close-button",
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/icon-tile",
         "@adire-ui/number",
         "@adire-ui/scales",
@@ -2283,6 +2305,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/scales",
         "@adire-ui/select"
@@ -2654,6 +2677,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
@@ -2702,6 +2726,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
         "@adire-ui/scales",
@@ -2742,6 +2767,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/listbox-shared",
         "@adire-ui/refs",
@@ -2873,6 +2899,7 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
+        "@adire-ui/field-shared",
         "@adire-ui/label",
         "@adire-ui/scales"
       ],

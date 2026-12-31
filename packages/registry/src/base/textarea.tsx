@@ -11,11 +11,22 @@ import {
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_HELPER_CLASSES,
   FIELD_INVALID,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "textarea-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "textarea-error",
+  },
+};
 
 /** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
 export type TextareaSize = Size;
@@ -238,37 +249,15 @@ export function Textarea({
         )}
         {...props}
       />
-      {(hasHelper || showCount) && (
-        <span
-          className={cn(
-            "mt-1.5 flex items-baseline justify-between gap-3",
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          <span className="flex flex-col gap-1">
-            {description && (
-              <span
-                /* The description under the field. */
-                data-slot="textarea-description"
-                id={descriptionId}
-                className="text-muted"
-              >
-                {description}
-              </span>
-            )}
-            {errorText && (
-              /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-              <span
-                /* The error message under the description. */
-                data-slot="textarea-error"
-                id={errorId}
-                className="text-danger-text"
-              >
-                {errorText}
-              </span>
-            )}
-          </span>
-          {showCount && (
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+        end={
+          showCount && (
             <span
               /* The character count under the field at its end. */
               data-slot="textarea-count"
@@ -280,9 +269,9 @@ export function Textarea({
             >
               {maxLength ? `${length}/${maxLength}` : length}
             </span>
-          )}
-        </span>
-      )}
+          )
+        }
+      />
     </span>
   );
 }

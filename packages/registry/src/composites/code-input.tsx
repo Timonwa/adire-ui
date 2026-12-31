@@ -11,17 +11,26 @@ import type {
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
   FIELD_INVALID,
   FIELD_LABEL,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useControllableState } from "@/lib/utils/state";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the boxes. */
+    "data-slot": "code-input-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "code-input-error",
+  },
+};
 
 /** A value of `size`: each box's size and text, and the label's, from `xs` to `3xl`. */
 export type CodeInputSize = Size;
@@ -309,26 +318,14 @@ export function CodeInput({
           );
         })}
       </div>
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the boxes. */
-          data-slot="code-input-description"
-          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. Described, not live, as on every field. */
-          data-slot="code-input-error"
-          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined && (
         <input type="hidden" name={name} value={code} disabled={disabled} />
       )}

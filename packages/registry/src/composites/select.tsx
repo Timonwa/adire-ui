@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { CloseButton } from "@/ui/base/close-button";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
 import { useAnchoredPanel } from "@/lib/utils/anchor";
@@ -17,13 +18,10 @@ import {
   TEXT_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_HELPER_CLASSES,
   FIELD_VARIANT_CLASSES,
   type SelectOption,
   type SelectOptionGroup,
-  FIELD_DESCRIPTION,
   FIELD_END_ICON,
-  FIELD_ERROR,
   FIELD_INVALID,
   FIELD_TEXT_CLASSES,
   OPTION_GROUP_DIVIDER,
@@ -45,6 +43,17 @@ import {
   stepOption,
   type ListOptionSlots,
 } from "@/ui/composites/listbox-shared";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "select-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "select-error",
+  },
+};
 
 /** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
@@ -623,30 +632,14 @@ export function Select({
         </span>
       )}
       {field}
-      {description && (
-        <span
-          /* The description under the field. */
-          data-slot="select-description"
-          id={descriptionId}
-          className={cn(
-            `${FIELD_DESCRIPTION} block`,
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {description}
-        </span>
-      )}
-      {shownError && (
-        <span
-          /* The error message under the description. */
-          data-slot="select-error"
-          id={errorId}
-          /* Described, not live: a live error can be read twice, so focus moves here on submit. */
-          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
-        >
-          {shownError}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={shownError}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
     </div>
   );
 }

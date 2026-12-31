@@ -14,12 +14,23 @@ import {
   type FieldVariant,
   type Size,
   FIELD_INVALID,
-  FIELD_HELPER_CLASSES,
   FIELD_SLOT,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "input-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "input-error",
+  },
+};
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
@@ -263,37 +274,15 @@ export function Input({
         </span>
       )}
       {field}
-      {(hasHelper || showCount) && (
-        <span
-          className={cn(
-            "mt-1.5 flex items-baseline justify-between gap-3",
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          <span className="flex flex-col gap-1">
-            {description && (
-              <span
-                /* The description under the field. */
-                data-slot="input-description"
-                id={descriptionId}
-                className="text-muted"
-              >
-                {description}
-              </span>
-            )}
-            {errorText && (
-              /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-              <span
-                /* The error message under the description. */
-                data-slot="input-error"
-                id={errorId}
-                className="text-danger-text"
-              >
-                {errorText}
-              </span>
-            )}
-          </span>
-          {showCount && (
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+        end={
+          showCount && (
             <span
               /* The character count under the field at its end. */
               data-slot="input-count"
@@ -305,9 +294,9 @@ export function Input({
             >
               {props.maxLength ? `${length}/${props.maxLength}` : length}
             </span>
-          )}
-        </span>
-      )}
+          )
+        }
+      />
     </span>
   );
 }

@@ -1,0 +1,74 @@
+{
+  "name": "field-shared",
+  "components": [
+    {
+      "name": "FieldMessages",
+      "description": "The description and error under a field, drawn the same under every one. Both show when both are given: the description states the rule, and the reader needs it most while fixing the error. It renders nothing when there's nothing to say.",
+      "props": [
+        {
+          "name": "size",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": true,
+          "description": "The field's size, which sets the lines' text size."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The line that explains the field."
+        },
+        {
+          "name": "descriptionId",
+          "type": "string",
+          "required": true,
+          "description": "The description's `id`, for the control's `aria-describedby`."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The message that says what's wrong. It shows under the description, never in its place."
+        },
+        {
+          "name": "errorId",
+          "type": "string",
+          "required": true,
+          "description": "The error's `id`, for the control's `aria-describedby`."
+        },
+        {
+          "name": "slots",
+          "type": "FieldMessageSlots",
+          "required": true,
+          "description": "The names the two lines carry in the page."
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What sits at the end of the row, such as a character count."
+        },
+        {
+          "name": "as",
+          "type": "\"span\" | \"div\"",
+          "values": [
+            "span",
+            "div"
+          ],
+          "required": false,
+          "default": "\"span\"",
+          "description": "The element each line renders as. Use `div` where a description may hold a list or paragraphs."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

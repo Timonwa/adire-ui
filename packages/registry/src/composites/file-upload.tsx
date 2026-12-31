@@ -14,11 +14,21 @@ import {
   FIELD_FRAME,
   TEXT_CLASSES,
   type Size,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
   FIELD_LABEL,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the drop area. */
+    "data-slot": "file-upload-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "file-upload-error",
+  },
+};
 
 /** A value of `size`: the drop area's icon, text and spacing, from `xs` to `3xl`. */
 export type FileUploadSize = Size;
@@ -510,26 +520,14 @@ export function FileUpload({
           )}
         </span>
       </label>
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the drop area. */
-          data-slot="file-upload-description"
-          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="file-upload-error"
-          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {/* Announced as it changes, so a reader who dropped a file hears why it wasn't added. */}
       <div
         id={statusId}

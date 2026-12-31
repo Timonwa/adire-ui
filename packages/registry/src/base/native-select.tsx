@@ -9,17 +9,26 @@ import {
   FIELD_VARIANT_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_DESCRIPTION,
   FIELD_END_ICON,
-  FIELD_ERROR,
   FIELD_INVALID,
-  FIELD_HELPER_CLASSES,
   FIELD_TEXT_CLASSES,
   FIELD_SLOT,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
 import { Spinner } from "@/ui/base/spinner";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "native-select-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "native-select-error",
+  },
+};
 
 /** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
@@ -308,30 +317,14 @@ export function NativeSelect({
         </span>
       )}
       {field}
-      {description && (
-        <span
-          /* The description under the field. */
-          data-slot="native-select-description"
-          id={descriptionId}
-          className={cn(
-            `${FIELD_DESCRIPTION} block`,
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          /* The error message under the description. */
-          data-slot="native-select-error"
-          id={errorId}
-          /* Described, not live: a live error can be read twice, so the app moves focus on submit. */
-          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
     </span>
   );
 }

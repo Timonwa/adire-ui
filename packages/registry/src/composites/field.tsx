@@ -8,13 +8,20 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
-import {
-  FIELD_HELPER_CLASSES,
-  type Size,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
-} from "@/lib/utils/scales";
+import type { Size } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { Label } from "@/ui/base/label";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the control. */
+    "data-slot": "field-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "field-error",
+  },
+};
 
 /** A value of `size`: the text size of the label and the lines under the control, from `xs` to `3xl`. */
 export type FieldSize = Size;
@@ -121,32 +128,16 @@ export function Field({
     : children;
 
   const helpers = (
-    <>
-      {description && (
-        /* A div, so a description may hold a list or paragraphs of its own. */
-        <div
-          id={descriptionId}
-          /* The description under the control. */
-          data-slot="field-description"
-          className={cn(FIELD_DESCRIPTION, FIELD_HELPER_CLASSES[size])}
-        >
-          {description}
-        </div>
-      )}
-      {errorText && (
-        /* Both, when both are given: the description states the rule, and the reader
-				   needs that rule most while fixing the error it broke. Described, not
-				   live: a live error can be read twice, so the app moves focus on submit. */
-        <p
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="field-error"
-          className={cn(FIELD_ERROR, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </p>
-      )}
-    </>
+    <FieldMessages
+      size={size}
+      description={description}
+      descriptionId={descriptionId}
+      error={errorText}
+      errorId={errorId}
+      slots={MESSAGE_SLOTS}
+      /* A description may hold a list or paragraphs of its own. */
+      as="div"
+    />
   );
 
   return (

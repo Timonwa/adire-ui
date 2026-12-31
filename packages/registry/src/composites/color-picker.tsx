@@ -8,16 +8,25 @@ import { SwatchPicker, type Swatch } from "@/ui/base/swatch-picker";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import {
-  FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
   type FieldVariant,
   type Size,
-  FIELD_DESCRIPTION,
-  FIELD_ERROR,
   FIELD_LABEL,
   DISABLED_BOX,
 } from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
+
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the fields. */
+    "data-slot": "color-picker-description",
+  },
+  error: {
+    /* The error message under the description. */
+    "data-slot": "color-picker-error",
+  },
+};
 
 /** A value of `size`: the fields' height and text, and the swatches', from `xs` to `3xl`. */
 export type ColorPickerSize = Size;
@@ -215,29 +224,14 @@ export function ColorPicker({
           />
         </div>
       )}
-      {description && (
-        <span
-          id={descriptionId}
-          /* The description under the fields. */
-          data-slot="color-picker-description"
-          className={cn(
-            `${FIELD_DESCRIPTION} block`,
-            FIELD_HELPER_CLASSES[size],
-          )}
-        >
-          {description}
-        </span>
-      )}
-      {errorText && (
-        <span
-          id={errorId}
-          /* The error message under the description. */
-          data-slot="color-picker-error"
-          className={cn(`${FIELD_ERROR} block`, FIELD_HELPER_CLASSES[size])}
-        >
-          {errorText}
-        </span>
-      )}
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+      />
       {name !== undefined && (
         <input type="hidden" name={name} value={color} disabled={disabled} />
       )}

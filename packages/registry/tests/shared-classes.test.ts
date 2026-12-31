@@ -94,8 +94,8 @@ describe("shared looks are written once, in scales.ts", () => {
   });
 
   it("finds a copied look and a copied size table", () => {
-    expect(findCopies('className="mt-1.5 block text-muted"')).toContain(
-      "FIELD_DESCRIPTION",
+    expect(findCopies('className="mb-2 block text-muted"')).toContain(
+      "GROUP_DESCRIPTION",
     );
     /* A constant beside the copy, whose own braces must not end the row early. */
     const table = scales.SIZES.map(
