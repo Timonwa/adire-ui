@@ -118,7 +118,7 @@ Every component has a story file, and `packages/registry/tests/stories.test.ts` 
 - The meta ends in `satisfies Meta<typeof Component>` and has `component` and `argTypes`. The file declares `type Story = StoryObj<typeof meta>`.
 - The title is `Base/<Group>/<Name>` or `Composites/<Group>/<Name>`. The group is Disclosure, Display, Feedback, Forms, Navigation or Overlay.
 - The first story is `Default`, and every story has a doc comment, which Storybook shows as its description.
-- Stories that show a variation come first. Stories that only test behavior with a `play` function come after them and carry `tags: ["behavior", "!autodocs"]`, which hides them from the docs page and the sidebar. To see them, pick the `behavior` tag in the sidebar's filter.
+- Stories that show a variation come first and never have a `play` function. Every test is a story of its own with one, after them, and carries `tags: ["behavior", "!autodocs"]`, which hides them from the docs page and the sidebar. To see them, pick the `behavior` tag in the sidebar's filter.
 - Sizes, tones and radius steps come from the `SIZES`, `TONES` and `RADIUS_STEPS` ladders in `packages/registry/src/lib/scales.ts`.
 
 Write story copy in the world of adire cloth: dyers, patterns, markets. `packages/registry/src/base/button.stories.tsx` is a complete example.

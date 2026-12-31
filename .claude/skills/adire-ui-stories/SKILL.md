@@ -49,7 +49,7 @@ Build every story from the component's default look. Where that look draws no ed
 
 One story shows one option, with every value side by side and labeled. Fill a component that holds content with a real example, such as a whole card or a full message: the value's name alone makes a card look like a button. `Default` stays the least code. Every boolean that changes the look gets its own story, showing it off and on, and stays off in the others. Never put two options in one grid, such as every variant in every tone, because it reads as what the component is meant to look like. Put two together only when seeing them together makes a point, and say what it is in the doc comment.
 
-Use the same name for the same thing on every component. `stories.test.ts` checks the order of the names every component shares. A story that shows something also checks it, in its own `play` function.
+Use the same name for the same thing on every component. `stories.test.ts` checks the order of the names every component shares. A story to look at never has a `play` function, not even one that only checks: Storybook runs it in front of whoever opens the story, so the component would click, type or open by itself. `stories.test.ts` fails on one. Show the component as it starts, closed and with its first option chosen, and prove what it does in a hidden test.
 
 Don't write a story for these, because the passes or other pages already cover them:
 
@@ -64,7 +64,7 @@ Give every story a `/** … */` doc comment that says what it shows and, where i
 
 ## Order the tests
 
-A story shows how the component looks. A test proves it works for everyone and keeps working after a change. A check that needs no story to look at gets a behavior story, after every story above: it has a `play` function, sets no props but `fn()` spies or the data it needs, and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
+A story shows how the component looks. A test proves it works for everyone and keeps working after a change. Every check goes in a behavior story, after every story above: it has a `play` function, spreads the story it tests where it needs that one's props (`...WithDescription`), and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
 
 1. **Names:** a screen reader is told what each part is.
 2. **Actions:** pressing something does the right thing and tells the app. The app keeping the value itself, with `value` and `onValueChange`, is a test here, `ActionsLetTheAppKeepTheValue`, never a UI story, because it looks the same until it's used.
@@ -97,7 +97,7 @@ onClose={() => {
 }}
 ```
 
-An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the play test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `alert-dialog.stories.tsx`).
+An overlay story renders its own trigger, such as `<Button onClick={() => setOpen(true)}>Open dialog</Button>`, so the story starts closed and a hidden test opens it the way a person does. A ladder story for an overlay renders one button per step and opens one step at a time, because a modal dialog owns the top layer (`Sizes` in `alert-dialog.stories.tsx`).
 
 ## Write sample text and wrapper markup
 
