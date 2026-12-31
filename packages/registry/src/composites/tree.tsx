@@ -9,7 +9,7 @@ import type {
 } from "react";
 import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
   LABEL_TONE_CLASSES,
   TEXT_CLASSES,
@@ -159,6 +159,17 @@ export function Tree({
     const at = visible.findIndex((entry) => entry.node.id === node.id);
     const entry = visible[at];
     if (!entry) return;
+    const next = getArrowKeyIndex(event, {
+      from: at,
+      count: visible.length,
+      orientation: "vertical",
+      loop: false,
+    });
+    if (next !== null) {
+      event.preventDefault();
+      focusItem(visible[next]?.node.id);
+      return;
+    }
     /* In and out of a branch follow the reading direction. */
     const rtl = isRightToLeft(event.currentTarget);
     const inward = rtl ? "ArrowLeft" : "ArrowRight";
@@ -166,22 +177,6 @@ export function Tree({
     const isBranch = Boolean(node.children?.length);
     const isOpen = expanded.includes(node.id);
     switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        focusItem(visible[at + 1]?.node.id);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        focusItem(visible[at - 1]?.node.id);
-        break;
-      case "Home":
-        event.preventDefault();
-        focusItem(visible[0]?.node.id);
-        break;
-      case "End":
-        event.preventDefault();
-        focusItem(visible[visible.length - 1]?.node.id);
-        break;
       case inward:
         event.preventDefault();
         if (isBranch && !isOpen) toggle(node.id, true);

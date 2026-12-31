@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useControllableState } from "@/lib/utils/state";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import {
   TAB_SIZE_CLASSES,
   TabBadge,
@@ -114,16 +114,6 @@ export function Tabs({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
-    const reversed = isRightToLeft(event.currentTarget);
-    const keys = vertical
-      ? { prev: "ArrowUp", next: "ArrowDown" }
-      : reversed
-        ? { prev: "ArrowRight", next: "ArrowLeft" }
-        : { prev: "ArrowLeft", next: "ArrowRight" };
-    if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-
     /* Read the enabled tabs from the DOM so the order always matches what a
 		   user sees, whatever the caller did to the items array. */
     const tabs = Array.from(
@@ -131,17 +121,14 @@ export function Tabs({
         '[role="tab"]:not([disabled])',
       ) ?? [],
     );
-    if (tabs.length === 0) return;
-
-    /* From the focused tab, not the selected one: manual activation moves focus alone. */
-    const from = tabs.indexOf(event.currentTarget);
-    let index: number;
-    if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = tabs.length - 1;
-    /* Wraps, per the ARIA pattern. */
-    else if (event.key === keys.next) index = (from + 1) % tabs.length;
-    else index = (from - 1 + tabs.length) % tabs.length;
-
+    const index = getArrowKeyIndex(event, {
+      /* From the focused tab, not the selected one: manual activation moves focus alone. */
+      from: tabs.indexOf(event.currentTarget),
+      count: tabs.length,
+      orientation,
+    });
+    if (index === null) return;
+    event.preventDefault();
     const target = tabs[index];
     if (!target) return;
     target.focus();

@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import { TEXT_CLASSES } from "@/lib/utils/scales";
 import { Button } from "@/ui/base/button";
 import {
@@ -84,54 +84,30 @@ export function Menubar({
     onDismiss: () => setOpenIndex(null),
   });
 
-  /* The next menu that can open, wrapping along the bar. */
-  const neighbor = (from: number, direction: 1 | -1) => {
-    for (let step = 1; step <= menus.length; step++) {
-      const index = (from + direction * step + menus.length) % menus.length;
-      if (!menus[index]?.disabled) return index;
-    }
-    return from;
-  };
-
   const focusBarItem = (index: number) => {
     setCurrent(index);
     barItems.current[index]?.focus();
   };
 
-  /* Moves along the bar; with a menu open, the next one opens in its place. */
-  const moveAlong = (direction: 1 | -1, keepOpen: boolean) => {
-    const next = neighbor(current, direction);
-    focusBarItem(next);
-    if (keepOpen) setOpenIndex(next);
-  };
-
-  const directionOf = (event: KeyboardEvent<HTMLElement>) => {
-    const rtl = isRightToLeft(event.currentTarget);
-    if (event.key === "ArrowRight") return rtl ? -1 : 1;
-    if (event.key === "ArrowLeft") return rtl ? 1 : -1;
-    return 0;
-  };
+  /* The menu a key moves to along the bar, passing over the ones that can't open. */
+  const getBarIndex = (event: KeyboardEvent<HTMLElement>) =>
+    getArrowKeyIndex(event, {
+      from: current,
+      count: menus.length,
+      isDisabled: (at) => Boolean(menus[at]?.disabled),
+    });
 
   const onBarKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const direction = directionOf(event);
-    if (direction !== 0) {
+    const next = getBarIndex(event);
+    if (next !== null) {
       event.preventDefault();
-      /* An open menu holds focus, so the bar's own arrows only ever move with every menu closed. */
-      moveAlong(direction, false);
+      focusBarItem(next);
       return;
     }
     switch (event.key) {
-      case "Home":
-        event.preventDefault();
-        focusBarItem(neighbor(-1, 1));
-        break;
-      case "End":
-        event.preventDefault();
-        focusBarItem(neighbor(menus.length, -1));
-        break;
       case "ArrowDown":
       case "Enter":
       case " ":
@@ -143,10 +119,11 @@ export function Menubar({
 
   /* An arrow a menu didn't use: the left and right arrows on a leaf move to the next menu. */
   const onMenuKey = (event: KeyboardEvent<HTMLElement>) => {
-    const direction = directionOf(event);
-    if (direction === 0) return;
+    const next = getBarIndex(event);
+    if (next === null) return;
     event.preventDefault();
-    moveAlong(direction, true);
+    focusBarItem(next);
+    setOpenIndex(next);
   };
 
   return (

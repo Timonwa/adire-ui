@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { getButtonClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
-import { isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import {
   TARGET_FLOOR,
   type Radius,
@@ -182,29 +182,19 @@ export function ToggleGroup({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    /* Horizontal arrows follow the reading order, so they swap in right-to-left. */
-    const reversed = isRightToLeft(event.currentTarget);
-    const keys = vertical
-      ? { prev: "ArrowUp", next: "ArrowDown" }
-      : reversed
-        ? { prev: "ArrowRight", next: "ArrowLeft" }
-        : { prev: "ArrowLeft", next: "ArrowRight" };
-    if (![keys.prev, keys.next, "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
     /* Read from the DOM so the order matches the screen; disabled buttons are skipped. */
     const buttons = Array.from(
       event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
         '[data-slot="toggle-group-item"]:not([disabled])',
       ) ?? [],
     );
-    if (buttons.length === 0) return;
-    const from = buttons.indexOf(event.currentTarget);
-    let index: number;
-    if (event.key === "Home") index = 0;
-    else if (event.key === "End") index = buttons.length - 1;
-    /* Wraps, as a toolbar's arrows do. */
-    else if (event.key === keys.next) index = (from + 1) % buttons.length;
-    else index = (from - 1 + buttons.length) % buttons.length;
+    const index = getArrowKeyIndex(event, {
+      from: buttons.indexOf(event.currentTarget),
+      count: buttons.length,
+      orientation,
+    });
+    if (index === null) return;
+    event.preventDefault();
     buttons[index]?.focus();
   };
 

@@ -12,7 +12,7 @@ import {
 import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
-import { getNodeText, isRightToLeft } from "@/lib/utils/dom";
+import { getArrowKeyIndex, getNodeText, isRightToLeft } from "@/lib/utils/dom";
 import {
   FOCUS_RING_INSET,
   PANEL,
@@ -298,7 +298,6 @@ export function MenuList({
     gap: isSubmenu ? 2 : 6,
   });
 
-  const lastIndex = items.length - 1;
   const firstEnabled = Math.max(
     0,
     items.findIndex((item) => !item.disabled),
@@ -326,12 +325,6 @@ export function MenuList({
     itemsRef.current[to]?.focus();
   };
 
-  /* Wraps, which the menu pattern asks for — a list of actions is a loop. */
-  const step = (direction: 1 | -1) => {
-    if (items.length === 0) return;
-    move((activeIndex + direction + items.length) % items.length);
-  };
-
   const closeSub = () => {
     const index = openSub?.index;
     setOpenSub(null);
@@ -351,27 +344,23 @@ export function MenuList({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    /* Wraps, which the menu pattern asks for: a list of actions is a loop. Disabled items
+       are kept in the way, so a reader learns they exist. */
+    const next = getArrowKeyIndex(event, {
+      from: activeIndex,
+      count: items.length,
+      orientation: "vertical",
+    });
+    if (next !== null) {
+      event.preventDefault();
+      move(next);
+      return;
+    }
     /* The arrows into and out of a submenu follow the reading direction. */
     const rtl = isRightToLeft(event.currentTarget);
     const inward = rtl ? "ArrowLeft" : "ArrowRight";
     const outward = rtl ? "ArrowRight" : "ArrowLeft";
     switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        step(1);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        step(-1);
-        break;
-      case "Home":
-        event.preventDefault();
-        move(0);
-        break;
-      case "End":
-        event.preventDefault();
-        move(lastIndex);
-        break;
       case inward: {
         const item = items[activeIndex];
         if (item?.items && !item.disabled) {
