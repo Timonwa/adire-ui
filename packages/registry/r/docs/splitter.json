@@ -112,6 +112,11 @@
       "description": "Dragging the separator resizes the first panel to where the pointer is."
     },
     {
+      "name": "ActionsTakeARef",
+      "kind": "behavior",
+      "description": "A `ref` reaches the outer box."
+    },
+    {
       "name": "KeyboardResizes",
       "kind": "behavior",
       "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."

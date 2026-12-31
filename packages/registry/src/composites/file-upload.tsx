@@ -7,6 +7,7 @@ import { IconTile, type IconTileSize } from "@/ui/base/icon-tile";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
 import { formatNumberWithLocale } from "@/lib/utils/number";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
   CHOICE_DISABLED,
   FIELD_HELPER_CLASSES,
@@ -337,6 +338,7 @@ export function FileUpload({
   disabled,
   id,
   "aria-describedby": consumerDescribedBy,
+  ref,
   ...props
 }: FileUploadProps) {
   const words = { ...DEFAULT_FILE_UPLOAD_LABELS, ...labels };
@@ -349,6 +351,7 @@ export function FileUpload({
   /* `error={true}` marks the input invalid with no message to show or point at. */
   const errorText = error === true ? undefined : error;
   const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const [files, setFiles] = useControllableState(filesProp, {
     defaultValue: defaultFiles,
     onValueChange: onFilesChange,
@@ -459,7 +462,7 @@ export function FileUpload({
       >
         <input
           {...props}
-          ref={inputRef}
+          ref={mergedRef}
           id={inputId}
           type="file"
           /* The native file input, hidden but focusable. */

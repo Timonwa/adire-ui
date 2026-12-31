@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   NavigationMenu,
@@ -55,6 +56,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const navRef = createRef<HTMLElement>();
 
 /** A site header: links of their own, and groups whose buttons show a panel of links. */
 export const Default: Story = {};
@@ -116,6 +119,18 @@ export const ActionsOpenOnePanelAtATime: Story = {
     /* Pressing the open group's button again closes it. */
     await userEvent.click(dyers);
     await expect(dyers).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** A `ref` reaches the navigation landmark. */
+export const ActionsTakeARef: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <NavigationMenu {...args} ref={navRef} />,
+  play: async ({ canvasElement }) => {
+    await expect(navRef.current).not.toBeNull();
+    await expect(navRef.current).toBe(
+      canvasElement.querySelector('[data-slot="navigation-menu"]'),
+    );
   },
 };
 

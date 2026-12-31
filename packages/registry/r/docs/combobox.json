@@ -320,6 +320,11 @@
       "description": "Escape closes the list and puts the text back; a second Escape clears the field."
     },
     {
+      "name": "KeyboardStaysOnTheChosenOption",
+      "kind": "behavior",
+      "description": "After a choice clears the typed letters, the arrow keys and Enter carry on from the option just chosen."
+    },
+    {
       "name": "KeyboardReopensOnTheChoice",
       "kind": "behavior",
       "description": "Typing opens the list again after a choice, on the option already chosen."
@@ -328,6 +333,11 @@
       "name": "AnnouncementsSayWhenNothingMatches",
       "kind": "behavior",
       "description": "With nothing matching, the list says so."
+    },
+    {
+      "name": "AnnouncementsSayWhatWasRemoved",
+      "kind": "behavior",
+      "description": "Taking a value off is read aloud, whether by its button, by Backspace or in the list, because focus says nothing of it."
     },
     {
       "name": "StatesErrorMatchesAPlainField",

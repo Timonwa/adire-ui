@@ -1954,6 +1954,7 @@
         "@adire-ui/field-shared",
         "@adire-ui/icon-tile",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -2134,6 +2135,7 @@
         "@adire-ui/cn",
         "@adire-ui/dom",
         "@adire-ui/number",
+        "@adire-ui/refs",
         "@adire-ui/scales",
         "@adire-ui/state"
       ],
@@ -3424,6 +3426,7 @@
         "@adire-ui/cn",
         "@adire-ui/dismiss",
         "@adire-ui/link",
+        "@adire-ui/refs",
         "@adire-ui/scales"
       ],
       "files": [

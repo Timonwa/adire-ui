@@ -10,6 +10,7 @@ import type {
 import { cn } from "@/lib/utils/cn";
 import { isRightToLeft } from "@/lib/utils/dom";
 import { clampNumber, roundNumberToDecimal } from "@/lib/utils/number";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { FOCUS_RING } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
@@ -71,10 +72,12 @@ export function Splitter({
   max = 90,
   step = 5,
   className,
+  ref,
   ...props
 }: SplitterProps) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(rootRef, ref);
   /* The pointer dragging the separator, if one is. */
   const dragging = useRef<number | null>(null);
   const [first, second] = Children.toArray(children);
@@ -135,7 +138,7 @@ export function Splitter({
   return (
     <div
       {...props}
-      ref={rootRef}
+      ref={mergedRef}
       /* The two panels and the separator. It takes `className`. */
       data-slot="splitter"
       data-orientation={orientation}
