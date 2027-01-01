@@ -29,108 +29,108 @@
     Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Primary — the brand's leading hue. */
-  --color-primary-50: #faf6fa;
-  --color-primary-100: #f4ebf6;
-  --color-primary-200: #ead9ee;
-  --color-primary-300: #dcbfe2;
-  --color-primary-400: #c6a0ce;
-  --color-primary-500: #b188ba;
-  --color-primary-600: #966f9f;
-  --color-primary-700: #7c5b83;
-  --color-primary-800: #634969;
-  --color-primary-900: #523e57;
-  --color-primary-950: #302333;
+  --color-primary-50: oklch(97.7% 0.00721 320.41);
+  --color-primary-100: oklch(95% 0.01802 320.41);
+  --color-primary-200: oklch(90.5% 0.03424 320.41);
+  --color-primary-300: oklch(84% 0.05677 320.41);
+  --color-primary-400: oklch(75.4% 0.07749 320.41);
+  --color-primary-500: oklch(68.3% 0.0856 320.41);
+  --color-primary-600: oklch(59.8% 0.0838 320.41);
+  --color-primary-700: oklch(52.01% 0.07299 320.41);
+  --color-primary-800: oklch(44.6% 0.06037 320.41);
+  --color-primary-900: oklch(39.5% 0.04866 320.41);
+  --color-primary-950: oklch(27.8% 0.03424 320.41);
 
   /* Secondary — the supporting hue. */
-  --color-secondary-50: #fdf5f7;
-  --color-secondary-100: #fbe9ee;
-  --color-secondary-200: #f8d5df;
-  --color-secondary-300: #f0b9ca;
-  --color-secondary-400: #df97ae;
-  --color-secondary-500: #cc7e98;
-  --color-secondary-600: #af667e;
-  --color-secondary-700: #93556a;
-  --color-secondary-800: #744353;
-  --color-secondary-900: #603946;
-  --color-secondary-950: #392028;
+  --color-secondary-50: oklch(97.7% 0.0085 358.74);
+  --color-secondary-100: oklch(95% 0.02125 358.74);
+  --color-secondary-200: oklch(90.5% 0.04038 358.74);
+  --color-secondary-300: oklch(84% 0.06694 358.74);
+  --color-secondary-400: oklch(75.4% 0.09138 358.74);
+  --color-secondary-500: oklch(68.3% 0.10094 358.74);
+  --color-secondary-600: oklch(59.8% 0.09882 358.74);
+  --color-secondary-700: oklch(52.71% 0.08607 358.74);
+  --color-secondary-800: oklch(44.6% 0.07119 358.74);
+  --color-secondary-900: oklch(39.5% 0.05738 358.74);
+  --color-secondary-950: oklch(27.8% 0.04038 358.74);
 
   /* Foundation — the brand's grays, a lilac-tinted gray
 	   (Tailwind CSS's own neutral/gray/slate/stone/zinc remain untouched). */
-  --color-base-50: #fbfafb;
-  --color-base-100: #f6f3f7;
-  --color-base-200: #e9e4eb;
-  --color-base-300: #d9d1dd;
-  --color-base-400: #aa9ab2;
-  --color-base-500: #83718c;
-  --color-base-600: #5d4c65;
-  --color-base-700: #493950;
-  --color-base-800: #2e2233;
-  --color-base-900: #1e1323;
-  --color-base-950: #0d0611;
+  --color-base-50: oklch(98.5% 0.00245 314.44);
+  --color-base-100: oklch(96.8% 0.00489 314.44);
+  --color-base-200: oklch(92.4% 0.01162 314.44);
+  --color-base-300: oklch(87% 0.01835 314.44);
+  --color-base-400: oklch(70.7% 0.03853 314.44);
+  --color-base-500: oklch(57.48% 0.04587 314.44);
+  --color-base-600: oklch(44.3% 0.04465 314.44);
+  --color-base-700: oklch(37.2% 0.04281 314.44);
+  --color-base-800: oklch(27.4% 0.03364 314.44);
+  --color-base-900: oklch(21% 0.03364 314.44);
+  --color-base-950: oklch(13.8% 0.02875 314.44);
 
   /* Status hues — consistent across all themes. */
-  --color-success-50: #f2f9f4;
-  --color-success-100: #e0f1e5;
-  --color-success-200: #c2e3cc;
-  --color-success-300: #94cda7;
-  --color-success-400: #5faf7b;
-  --color-success-500: #3a9159;
-  --color-success-600: #277946;
-  --color-success-700: #1f6139;
-  --color-success-800: #1c4e30;
-  --color-success-900: #184029;
-  --color-success-950: #0b2416;
+  --color-success-50: oklch(97.55% 0.00989 155.1);
+  --color-success-100: oklch(94.22% 0.02403 155.14);
+  --color-success-200: oklch(88.56% 0.04678 154.94);
+  --color-success-300: oklch(79.86% 0.07984 155.02);
+  --color-success-400: oklch(68.87% 0.11076 153.89);
+  --color-success-500: oklch(58.9% 0.11989 152.54);
+  --color-success-600: oklch(51.33% 0.11254 152.48);
+  --color-success-700: oklch(43.98% 0.09353 153.27);
+  --color-success-800: oklch(38.09% 0.07455 154.25);
+  --color-success-900: oklch(33.55% 0.06112 155.73);
+  --color-success-950: oklch(23.56% 0.04146 156.56);
 
-  --color-warning-50: #fdf8ed;
-  --color-warning-100: #f9edcc;
-  --color-warning-200: #f2d994;
-  --color-warning-300: #ecc35c;
-  --color-warning-400: #e5ab35;
-  --color-warning-500: #d18d1f;
-  --color-warning-600: #b06d17;
-  --color-warning-700: #8d4f16;
-  --color-warning-800: #743f19;
-  --color-warning-900: #603419;
-  --color-warning-950: #371a0a;
+  --color-warning-50: oklch(98% 0.01546 86.42);
+  --color-warning-100: oklch(94.71% 0.04504 90.39);
+  --color-warning-200: oklch(89.04% 0.09158 90.38);
+  --color-warning-300: oklch(83.34% 0.12949 87.56);
+  --color-warning-400: oklch(77.61% 0.1437 80.7);
+  --color-warning-500: oklch(69.54% 0.13987 72.7);
+  --color-warning-600: oklch(59.46% 0.12491 65.83);
+  --color-warning-700: oklch(49.17% 0.10692 57.7);
+  --color-warning-800: oklch(42.61% 0.08957 53.04);
+  --color-warning-900: oklch(37.51% 0.07463 50.29);
+  --color-warning-950: oklch(25.53% 0.05282 47.8);
 
-  --color-danger-50: #fcf3f2;
-  --color-danger-100: #f9e5e3;
-  --color-danger-200: #f4cfcc;
-  --color-danger-300: #ecaca7;
-  --color-danger-400: #e07c74;
-  --color-danger-500: #d05348;
-  --color-danger-600: #b3261e;
-  --color-danger-700: #9e1b1b;
-  --color-danger-800: #83191c;
-  --color-danger-900: #6e1a1e;
-  --color-danger-950: #3c0a0c;
+  --color-danger-50: oklch(97.09% 0.0098 25.07);
+  --color-danger-100: oklch(93.74% 0.02213 24.44);
+  --color-danger-200: oklch(88.51% 0.04203 23.45);
+  --color-danger-300: oklch(80.3% 0.07606 23.94);
+  --color-danger-400: oklch(69.5% 0.12528 25.59);
+  --color-danger-500: oklch(60.41% 0.16066 27.85);
+  --color-danger-600: oklch(50.13% 0.17832 28.7);
+  --color-danger-700: oklch(45.33% 0.16613 27.03);
+  --color-danger-800: oklch(39.98% 0.14078 25.16);
+  --color-danger-900: oklch(36.04% 0.11722 22.91);
+  --color-danger-950: oklch(23.86% 0.07744 23.27);
 
-  --color-info-50: #f1f7fb;
-  --color-info-100: #e1eef7;
-  --color-info-200: #c3ddee;
-  --color-info-300: #92c2e0;
-  --color-info-400: #5aa1cd;
-  --color-info-500: #3585b8;
-  --color-info-600: #256b9c;
-  --color-info-700: #1f567e;
-  --color-info-800: #1e4968;
-  --color-info-900: #1e3e57;
-  --color-info-950: #132837;
+  --color-info-50: oklch(97.28% 0.00834 236.56);
+  --color-info-100: oklch(94.2% 0.01846 237.77);
+  --color-info-200: oklch(88.37% 0.03633 236.53);
+  --color-info-300: oklch(79.06% 0.06618 236.14);
+  --color-info-400: oklch(68.02% 0.0968 237.69);
+  --color-info-500: oklch(59.07% 0.10966 240.41);
+  --color-info-600: oklch(50.81% 0.10375 243.42);
+  --color-info-700: oklch(43.68% 0.08732 243.96);
+  --color-info-800: oklch(39.04% 0.071 242.93);
+  --color-info-900: oklch(35.17% 0.0579 244.11);
+  --color-info-950: oklch(26.69% 0.03902 241.35);
 
   /* Decorative tints — for user-pickable color coding (labels, calendars,
 	   tags). Numbered, not color-named, and identical across themes so stored
 	   picks stay valid; consumed by swatch-picker. */
-  --color-tint-1: #a6a6ab;
-  --color-tint-2: #57575e;
-  --color-tint-3: #8f6a4e;
-  --color-tint-4: #c96f2f;
-  --color-tint-5: #d1a01f;
-  --color-tint-6: #3a9159;
-  --color-tint-7: #37918d;
-  --color-tint-8: #3585b8;
-  --color-tint-9: #8b5fa8;
-  --color-tint-10: #c05f8f;
-  --color-tint-11: #d05348;
+  --color-tint-1: oklch(72.67% 0.00714 286.22);
+  --color-tint-2: oklch(45.93% 0.01124 285.95);
+  --color-tint-3: oklch(55.48% 0.06253 58.14);
+  --color-tint-4: oklch(63.28% 0.1368 52.48);
+  --color-tint-5: oklch(73.2% 0.14269 85.16);
+  --color-tint-6: oklch(58.9% 0.11989 152.54);
+  --color-tint-7: oklch(60.24% 0.0846 191.04);
+  --color-tint-8: oklch(59.07% 0.10966 240.41);
+  --color-tint-9: oklch(56.14% 0.1189 310.81);
+  --color-tint-10: oklch(61.56% 0.13564 350.85);
+  --color-tint-11: oklch(60.41% 0.16066 27.85);
 
   /* ==== Style: Soft (corners, spacing, type, depth, motion) ==== */
   /* ---- The look, one seed per group -------------------------------------------
@@ -321,7 +321,7 @@
   --warning-strong: var(--color-warning-500);
   --warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
   --on-warning: var(--color-warning-950);
-  --rating: #ffc107;
+  --rating: oklch(84.42% 0.17216 84.93);
 
   --danger: var(--color-danger-600);
   --danger-strong: var(--color-danger-700);
@@ -416,11 +416,11 @@
 [data-mode="dark"] {
   color-scheme: dark;
 
-  --bg: #07030b;
+  --bg: oklch(11.19% 0.02732 313.31);
   --bg-subtle: var(--color-base-950);
   --bg-inset: var(--color-base-900);
-  --surface: #160d1a;
-  --surface-raised: #160d1a;
+  --surface: oklch(17.79% 0.02941 315.08);
+  --surface-raised: oklch(17.79% 0.02941 315.08);
   --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
   --glass-bg: rgba(13, 6, 17, 0.3);
@@ -483,7 +483,7 @@
   --danger: var(--color-danger-400);
   --danger-strong: var(--color-danger-300);
   --danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
-  --on-danger: #2b0908;
+  --on-danger: oklch(20.04% 0.05683 25.48);
 
   --info: var(--color-info-400);
   --info-strong: var(--color-info-300);
@@ -527,11 +527,11 @@
   :root:not([data-mode="light"]) {
     color-scheme: dark;
 
-    --bg: #07030b;
+    --bg: oklch(11.19% 0.02732 313.31);
     --bg-subtle: var(--color-base-950);
     --bg-inset: var(--color-base-900);
-    --surface: #160d1a;
-    --surface-raised: #160d1a;
+    --surface: oklch(17.79% 0.02941 315.08);
+    --surface-raised: oklch(17.79% 0.02941 315.08);
     --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
     --overlay: rgba(0, 0, 0, 0.6);
     --glass-bg: rgba(13, 6, 17, 0.3);
@@ -606,7 +606,7 @@
     --danger: var(--color-danger-400);
     --danger-strong: var(--color-danger-300);
     --danger-soft: color-mix(in srgb, var(--color-danger-400) 16%, transparent);
-    --on-danger: #2b0908;
+    --on-danger: oklch(20.04% 0.05683 25.48);
 
     --info: var(--color-info-400);
     --info-strong: var(--color-info-300);

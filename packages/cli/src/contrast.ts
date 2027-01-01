@@ -1,5 +1,7 @@
 /* The contrast check's pure parts, with no node imports, so the website's theme builder runs the same check in the browser. */
 
+import { oklchToRgb, parseOklch } from "./oklch.js";
+
 export const stripComments = (css: string) =>
   css.replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -111,7 +113,7 @@ export function resolveColor(
   return value === undefined ? null : toRgba(value, scope, theme, depth);
 }
 
-/** Channels 0–255 and alpha, from hex, rgb() or color-mix(in srgb, …); null when unreadable. */
+/** Channels 0–255 and alpha, from hex, rgb(), oklch() or color-mix(in srgb, …); null when unreadable. */
 function toRgba(
   raw: string,
   scope: Scope,
@@ -132,6 +134,12 @@ function toRgba(
       return [channel(0), channel(2), channel(4), channel(6) / 255];
     return null;
   }
+  const oklch = parseOklch(value);
+  if (oklch)
+    return [
+      ...oklchToRgb(oklch.lightness, oklch.chroma, oklch.hue),
+      oklch.alpha,
+    ];
   match = value.match(/^rgba?\((.+)\)$/);
   if (match?.[1]) {
     const numbers = match[1]

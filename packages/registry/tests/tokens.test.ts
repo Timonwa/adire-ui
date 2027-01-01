@@ -92,6 +92,13 @@ describe("the check against the W3C format", () => {
       "a color channel over 1",
       { $type: "color", $value: { ...color, components: [0, 146, 184] } },
     ],
+    [
+      "an OKLCH lightness written as a percentage",
+      {
+        $type: "color",
+        $value: { colorSpace: "oklch", components: [60.9, 0.126, 221.723] },
+      },
+    ],
     ["no type", { $value: 1 }],
     ["an unknown type", { $type: "string", $value: "dashed" }],
     ["an alias to nothing", { $value: "{missing}" }],

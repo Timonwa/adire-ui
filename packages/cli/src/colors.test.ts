@@ -15,6 +15,7 @@ import {
   PRESET_SWATCHES,
   STEPS,
   colorRamp,
+  colorToHex,
   generateColors,
 } from "./colors.js";
 
@@ -92,7 +93,7 @@ function colorVariables(body: Map<string, string>): Set<string> {
   const colors = new Set<string>(
     body.has("--shadow-hue") ? ["--shadow-hue"] : [],
   );
-  const literal = /#[0-9a-f]{3,8}\b|rgba?\(|color-mix\(|var\(--color-/i;
+  const literal = /#[0-9a-f]{3,8}\b|oklch\(|rgba?\(|color-mix\(|var\(--color-/i;
   let grew = true;
   while (grew) {
     grew = false;
@@ -252,42 +253,16 @@ describe("generateColors", () => {
     expect(css).not.toMatch(/--elevation|calc\(/);
   });
 
-  it("starts every preset ramp from Tailwind CSS 4.3.3's values", () => {
+  it("takes every preset ramp from Tailwind CSS's own values", () => {
     const tailwind = readFileSync(
       join(repo, "node_modules", "tailwindcss", "theme.css"),
       "utf8",
     );
-    /* oklch() to sRGB hex, clipping each channel as the recorded values were. */
-    const toHex = (L: number, C: number, H: number) => {
-      const a = C * Math.cos((H * Math.PI) / 180);
-      const b = C * Math.sin((H * Math.PI) / 180);
-      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-      const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-      const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-      return `#${[
-        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-      ]
-        .map((x) => {
-          const c = Math.min(1, Math.max(0, x));
-          const v = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-          return Math.round(v * 255)
-            .toString(16)
-            .padStart(2, "0");
-        })
-        .join("")}`;
-    };
     const presets = { ...HUE_PRESETS, ...GRAY_PRESETS };
     for (const [name, { ramp }] of Object.entries(presets)) {
       STEPS.forEach((step, i) => {
-        const match = new RegExp(
-          `--color-${name}-${step}: oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+|none)\\)`,
-        ).exec(tailwind);
-        expect(match, `${name}-${step}`).not.toBeNull();
-        const [, L = "", C = "", H = ""] = match ?? [];
-        expect(ramp[i], `${name}-${step}`).toBe(
-          toHex(Number(L) / 100, Number(C), H === "none" ? 0 : Number(H)),
+        expect(tailwind, `${name}-${step}`).toContain(
+          `--color-${name}-${step}: ${ramp[i]};`,
         );
       });
     }
@@ -357,7 +332,7 @@ describe("generateColors", () => {
 
   it("keeps a custom hex at its nearest step, on a ramp that darkens step by step", () => {
     for (const hex of ["#7c5b83", "#f5d90a", "#111111", "#fff8e1"]) {
-      const ramp = colorRamp({ hex });
+      const ramp = colorRamp({ hex }).map(colorToHex);
       expect(ramp).toContain(hex);
       expect(ramp).toHaveLength(STEPS.length);
       const lightness = ramp.map((step) => {

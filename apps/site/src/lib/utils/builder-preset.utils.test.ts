@@ -56,7 +56,7 @@ describe("the builder's default preset", () => {
 
   it("keeps a hex when a ramp matches no named option", () => {
     const edited = theme.replace(
-      /--color-primary-600:\s*#[0-9a-f]{6};/i,
+      /--color-primary-600:\s*[^;]+;/,
       "--color-primary-600: #123456;",
     );
     const preset = defaultPreset(sources(edited));

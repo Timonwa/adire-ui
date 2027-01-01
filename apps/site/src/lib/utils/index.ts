@@ -5,6 +5,7 @@ export {
   GRAYS,
   GRAY_SWATCHES,
   PRESET_SWATCHES,
+  colorToHex,
   SLIDERS,
   SLIDER_ORDER,
   STYLES,

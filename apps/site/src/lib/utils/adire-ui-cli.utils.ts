@@ -30,6 +30,7 @@ export {
   PRESET_SWATCHES,
   STEPS,
   colorRamp,
+  colorToHex,
 } from "adire-ui/dist/colors.js";
 export {
   TOKEN_MODES,
