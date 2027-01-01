@@ -2,7 +2,7 @@
   "name": "menu-shared",
   "type": "registry:ui",
   "title": "Menu internals",
-  "description": "One level of a menu and its submenus, which Menu, ContextMenu and Menubar place against their own trigger: the panel, its items, their keys and typeahead, and the item shape.",
+  "description": "One level of a menu and its submenus, which Menu, ContextMenu, and Menubar place against their own trigger: the panel, its items, their keys and typeahead, and the item shape.",
   "registryDependencies": [
     "@adire-ui/anchor",
     "@adire-ui/button-classes",

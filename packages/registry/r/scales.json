@@ -2,7 +2,7 @@
   "name": "scales",
   "type": "registry:lib",
   "title": "scales",
-  "description": "The size, radius, tone and gap words the components share, each mapped to its Tailwind CSS classes, plus the shared focus ring, disabled look and target-size classes. Use it in your own components to match Adire UI's props.",
+  "description": "The size, radius, tone, and gap words the components share, each mapped to its Tailwind CSS classes, plus the shared focus ring, disabled look, and target-size classes. Use it in your own components to match Adire UI's props.",
   "files": [
     {
       "path": "src/lib/scales.ts",

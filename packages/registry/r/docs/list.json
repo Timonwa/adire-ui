@@ -117,6 +117,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "list",
+      "part": "The list."
+    },
+    {
+      "slot": "list-item",
+      "part": "Each item."
+    },
+    {
+      "slot": "list-item-marker",
+      "part": "The dot or icon before an item's content."
+    }
+  ],
   "setup": "import { LIST_MARKERS, LIST_TONES, List, ListItem } from \"@/ui/base/list\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction CrossIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M18 6 6 18M6 6l12 12\" />\n    </svg>\n  );\n}",
   "stories": [
     {

@@ -183,6 +183,56 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "select-description",
+      "part": "The description under the field."
+    },
+    {
+      "slot": "select-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "select-option",
+      "part": "One option in the list."
+    },
+    {
+      "slot": "select-option-label",
+      "part": "The option's label."
+    },
+    {
+      "slot": "select-option-description",
+      "part": "The option's second line, from its `description`."
+    },
+    {
+      "slot": "select-option-indicator",
+      "part": "The box at the option's end that holds the check for the chosen option."
+    },
+    {
+      "slot": "select-icon",
+      "part": "The chevron at the field's end."
+    },
+    {
+      "slot": "select",
+      "part": "The field, a button with the combobox role."
+    },
+    {
+      "slot": "select-value",
+      "part": "The chosen option's label, or the placeholder."
+    },
+    {
+      "slot": "select-list",
+      "part": "The list of options, in the top layer."
+    },
+    {
+      "slot": "select-group",
+      "part": "A group of options under one heading."
+    },
+    {
+      "slot": "select-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import { type ReactNode } from \"react\";\nimport { Select, type SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: SelectOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n  { value: \"turmeric\", label: \"Turmeric\" },\n];\n\nfunction Icon({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n      style={{ width: \"1.1em\", height: \"1.1em\" }}\n    >\n      {children}\n    </svg>\n  );\n}",
   "stories": [
     {
@@ -513,6 +563,11 @@
       "name": "FormsResetToNothingIsReported",
       "kind": "behavior",
       "description": "A reset back to nothing chosen reports `\"\"`, so a controlled owner follows."
+    },
+    {
+      "name": "FormsResetKeepsTheSentChoice",
+      "kind": "behavior",
+      "description": "React resets a form once its `action` is done. With the sent choice passed back as `defaultValue`, the field still shows that choice and sends it again."
     },
     {
       "name": "LayoutListIsAsWideAsTheField",

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useState, type ReactNode } from "react";
+import { createRef, useActionState, useState, type ReactNode } from "react";
 import {
   expect,
   fireEvent,
@@ -1189,6 +1189,41 @@ export const FormsResetToNothingIsReported: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(field).toHaveTextContent("Choose a dye…"));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+  },
+};
+
+/**
+ * React resets a form once its `action` is done. With the sent choice passed back as
+ * `defaultValue`, the field still shows that choice and sends it again.
+ */
+export const FormsResetKeepsTheSentChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [sent, send] = useActionState(
+      (_: string, data: FormData) => String(data.get("dye")),
+      "",
+    );
+    return (
+      <form aria-label="Batch" action={send}>
+        <Select {...args} name="dye" defaultValue={sent} />
+        <button type="submit">Start the batch</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const field = canvas.getByRole("combobox", { name: "Dye" });
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Kola nut" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Start the batch" }),
+    );
+    await waitFor(() => expect(onReset).toHaveBeenCalledOnce());
+    await waitFor(() => expect(new FormData(form).get("dye")).toBe("kola"));
+    await expect(field).toHaveTextContent("Kola nut");
   },
 };
 

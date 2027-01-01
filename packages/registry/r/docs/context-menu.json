@@ -101,6 +101,52 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "context-menu",
+      "part": "The area the menu opens over. It takes `className`."
+    },
+    {
+      "slot": "menu-item",
+      "part": "One item, a button or a link."
+    },
+    {
+      "slot": "menu-item-label",
+      "part": "The item's label."
+    },
+    {
+      "slot": "menu-item-description",
+      "part": "The line under the label, from `description`."
+    },
+    {
+      "slot": "menu-item-shortcut",
+      "part": "The shortcut at the item's end, drawn as keys."
+    },
+    {
+      "slot": "menu-item-submenu-icon",
+      "part": "The arrow at the end of an item that opens a submenu."
+    },
+    {
+      "slot": "menu-item-indicator",
+      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+    },
+    {
+      "slot": "menu",
+      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+    },
+    {
+      "slot": "menu-separator",
+      "part": "The rule above an item with `separatorBefore`."
+    },
+    {
+      "slot": "menu-group",
+      "part": "A group of items that share a `groupLabel`."
+    },
+    {
+      "slot": "menu-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import { Link } from \"@/ui/base/link\";\nimport { ContextMenu } from \"@/ui/composites/context-menu\";\nimport { MENU_RADII, type MenuItem } from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"open\", label: \"Open pattern\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", shortcut: \"⌘D\", onSelect: () => {} },\n  {\n    id: \"move\",\n    label: \"Move to\",\n    items: [\n      { id: \"indigo\", label: \"Indigo collection\" },\n      { id: \"kola\", label: \"Kola collection\" },\n    ],\n  },\n  {\n    id: \"delete\",\n    label: \"Delete pattern\",\n    tone: \"danger\",\n    separatorBefore: true,\n    onSelect: () => {},\n  },\n];\n\nfunction Area({\n  hint = \"Right-click here, or press and hold on a touch screen\",\n}: {\n  hint?: string;\n}) {\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        placeContent: \"center\",\n        justifyItems: \"center\",\n        gap: \"0.25rem\",\n        padding: \"1rem\",\n        textAlign: \"center\",\n        minHeight: \"10rem\",\n        border: \"1px dashed var(--border-strong)\",\n        borderRadius: \"0.75rem\",\n      }}\n    >\n      <Link href=\"#eleko\" variant=\"underline\">\n        Eleko pattern\n      </Link>\n      <p className=\"text-muted\">{hint}</p>\n    </div>\n  );\n}",
   "stories": [
     {

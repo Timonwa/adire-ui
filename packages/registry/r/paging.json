@@ -2,7 +2,7 @@
   "name": "paging",
   "type": "registry:ui",
   "title": "Paging (shared)",
-  "description": "The paging DataTable and CardGrid share. It holds the usePaging hook, which works out the page, its items and its range for a list paged in memory or by your server, announces each move once its rows arrive, and PageBar, the count line, rows-per-page control and page controls under the list.",
+  "description": "The paging DataTable and CardGrid share. It holds the usePaging hook, which works out the page, its items, and its range for a list paged in memory or by your server, announces each move once its rows arrive, and PageBar, the count line, rows-per-page control, and page controls under the list.",
   "registryDependencies": [
     "@adire-ui/cn",
     "@adire-ui/number",

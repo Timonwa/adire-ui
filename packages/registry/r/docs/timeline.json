@@ -52,6 +52,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "timeline",
+      "part": "The ordered list of items. It takes `className`."
+    },
+    {
+      "slot": "timeline-item",
+      "part": "One item, with its marker, its content and the rule joining it to the next."
+    },
+    {
+      "slot": "timeline-marker",
+      "part": "An item's marker: its number, a dot or its icon."
+    },
+    {
+      "slot": "timeline-rule",
+      "part": "The rule joining an item's marker to the next one's."
+    },
+    {
+      "slot": "timeline-content",
+      "part": "The box holding an item's content."
+    }
+  ],
   "setup": "import {\n  TIMELINE_MARKERS,\n  Timeline,\n  TimelineItem,\n  TIMELINE_TONES,\n} from \"@/ui/composites/timeline\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}",
   "stories": [
     {

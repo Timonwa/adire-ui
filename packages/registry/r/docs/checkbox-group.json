@@ -105,6 +105,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "checkbox-group",
+      "part": "The fieldset that holds the checkboxes. It takes `className`."
+    },
+    {
+      "slot": "checkbox-group-label",
+      "part": "The group's label, its legend."
+    },
+    {
+      "slot": "checkbox-group-description",
+      "part": "The description under the group's label."
+    },
+    {
+      "slot": "checkbox-group-error",
+      "part": "The group's error message under the description."
+    },
+    {
+      "slot": "checkbox-group-all",
+      "part": "The box above the options that ticks or clears them all."
+    },
+    {
+      "slot": "checkbox-group-options",
+      "part": "The box that lays out the checkboxes."
+    }
+  ],
   "setup": "import {\n  CheckboxGroup,\n  type CheckboxGroupOption,\n} from \"@/ui/base/checkbox-group\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: CheckboxGroupOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n];",
   "stories": [
     {

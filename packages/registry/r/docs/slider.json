@@ -167,6 +167,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "slider",
+      "part": "The box holding the label row and the range."
+    },
+    {
+      "slot": "slider-end",
+      "part": "The end of the label row, holding the value and `end`."
+    },
+    {
+      "slot": "slider-value",
+      "part": "The formatted value beside the label."
+    },
+    {
+      "slot": "slider-input",
+      "part": "The native range input: the track, fill and thumb."
+    },
+    {
+      "slot": "slider-marks",
+      "part": "The labeled points along the track. Hidden from screen readers, which hear the value itself."
+    },
+    {
+      "slot": "slider-mark",
+      "part": "One mark: a tick and its label."
+    }
+  ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport { Slider } from \"@/ui/composites/slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n  maximumFractionDigits: 0,\n});",
   "stories": [
     {

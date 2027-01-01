@@ -10,7 +10,7 @@ import {
   describePlan,
 } from "./init.js";
 import { contentFor, planInstall, targetsFor } from "./install.js";
-import type { InstallCommand } from "./package-manager.js";
+import type { RunInstall } from "./package-manager.js";
 import type { Io } from "./prompt.js";
 import {
   chooseRegistry,
@@ -33,7 +33,7 @@ export interface UpdateOptions {
   yes?: boolean;
   dryRun?: boolean;
   overwrite?: boolean;
-  install?: (command: InstallCommand) => boolean;
+  install?: RunInstall;
   /** Where a release's registry is read from; tests pass their own folders. */
   releaseRegistry?: (version: string) => string | null;
 }
@@ -144,7 +144,7 @@ async function update(options: UpdateOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (!installDependencies(root, plan, options.install, io)) return 1;
+  if (!(await installDependencies(root, plan, options.install, io))) return 1;
   const conflicted = plan.merged.filter((file) => file.conflicts > 0);
   io.log(
     conflicted.length > 0

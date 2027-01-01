@@ -113,6 +113,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "spinner",
+      "part": "The spinner's drawing: a ring, dots or bars."
+    },
+    {
+      "slot": "spinner-label",
+      "part": "The visible label, with `showLabel`."
+    }
+  ],
   "setup": "import {\n  SPINNER_LABEL_PLACEMENTS,\n  SPINNER_SPEEDS,\n  SPINNER_THICKNESSES,\n  SPINNER_TONES,\n  SPINNER_VARIANTS,\n  Spinner,\n} from \"@/ui/base/spinner\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

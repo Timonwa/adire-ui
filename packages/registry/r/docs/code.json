@@ -28,6 +28,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "code",
+      "part": "The code."
+    }
+  ],
   "setup": "import { CODE_VARIANTS, Code } from \"@/ui/base/code\";",
   "stories": [
     {

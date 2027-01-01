@@ -180,6 +180,75 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "matchOptionText",
+      "signature": "matchOptionText(option, text)",
+      "description": "The default filter: the option's text contains what's typed, ignoring case."
+    }
+  ],
+  "slots": [
+    {
+      "slot": "combobox-description",
+      "part": "The description under the field."
+    },
+    {
+      "slot": "combobox-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "combobox-option",
+      "part": "One option in the list."
+    },
+    {
+      "slot": "combobox-option-label",
+      "part": "The option's label."
+    },
+    {
+      "slot": "combobox-option-description",
+      "part": "The option's second line, from its `description`."
+    },
+    {
+      "slot": "combobox-option-indicator",
+      "part": "The box at the option's end that holds the check while chosen."
+    },
+    {
+      "slot": "combobox-frame",
+      "part": "The frame around the tags and the text, which draws the border and focus ring."
+    },
+    {
+      "slot": "combobox-tag",
+      "part": "One chosen value."
+    },
+    {
+      "slot": "combobox",
+      "part": "The text the reader types. It takes `className`."
+    },
+    {
+      "slot": "combobox-announcement",
+      "part": "The words read aloud when a chosen value is taken off, never shown."
+    },
+    {
+      "slot": "combobox-panel",
+      "part": "The panel under the field, in the top layer."
+    },
+    {
+      "slot": "combobox-status",
+      "part": "The message shown while loading or when nothing matches."
+    },
+    {
+      "slot": "combobox-list",
+      "part": "The list of matching options."
+    },
+    {
+      "slot": "combobox-group",
+      "part": "A group of options under one heading."
+    },
+    {
+      "slot": "combobox-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport { Combobox, type ComboboxProps } from \"@/ui/composites/combobox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: SelectOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"olokun\", label: \"Olokun\", description: \"Goddess of the sea\" },\n  { value: \"ibadandun\", label: \"Ibadandun\" },\n  { value: \"batik\", label: \"Batik\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Starch resist\",\n    options: [\n      { value: \"eleko\", label: \"Eleko\" },\n      { value: \"olokun\", label: \"Olokun\" },\n    ],\n  },\n  {\n    label: \"Tied and stitched\",\n    options: [\n      { value: \"oniko\", label: \"Oniko\" },\n      { value: \"alabere\", label: \"Alabere\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ComboboxProps, { multiple?: false }>;",
   "stories": [
     {

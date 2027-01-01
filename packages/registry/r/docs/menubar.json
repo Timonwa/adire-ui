@@ -62,6 +62,56 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "menubar",
+      "part": "The bar holding the menus' names. It takes `className`."
+    },
+    {
+      "slot": "menubar-trigger",
+      "part": "One menu's name in the bar, which opens it."
+    },
+    {
+      "slot": "menu-item",
+      "part": "One item, a button or a link."
+    },
+    {
+      "slot": "menu-item-label",
+      "part": "The item's label."
+    },
+    {
+      "slot": "menu-item-description",
+      "part": "The line under the label, from `description`."
+    },
+    {
+      "slot": "menu-item-shortcut",
+      "part": "The shortcut at the item's end, drawn as keys."
+    },
+    {
+      "slot": "menu-item-submenu-icon",
+      "part": "The arrow at the end of an item that opens a submenu."
+    },
+    {
+      "slot": "menu-item-indicator",
+      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+    },
+    {
+      "slot": "menu",
+      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+    },
+    {
+      "slot": "menu-separator",
+      "part": "The rule above an item with `separatorBefore`."
+    },
+    {
+      "slot": "menu-group",
+      "part": "A group of items that share a `groupLabel`."
+    },
+    {
+      "slot": "menu-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import { MENU_RADII } from \"@/ui/composites/menu\";\nimport { Menubar, type MenubarMenu } from \"@/ui/composites/menubar\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst MENUS: MenubarMenu[] = [\n  {\n    id: \"file\",\n    label: \"File\",\n    items: [\n      { id: \"new\", label: \"New pattern\", shortcut: \"⌘N\" },\n      { id: \"open\", label: \"Open\" },\n      {\n        id: \"export\",\n        label: \"Export\",\n        items: [\n          { id: \"png\", label: \"As an image\" },\n          { id: \"pdf\", label: \"As a print sheet\" },\n        ],\n      },\n    ],\n  },\n  {\n    id: \"edit\",\n    label: \"Edit\",\n    items: [\n      { id: \"undo\", label: \"Undo\", shortcut: \"⌘Z\" },\n      { id: \"redo\", label: \"Redo\" },\n    ],\n  },\n  {\n    id: \"dye\",\n    label: \"Dye\",\n    disabled: true,\n    items: [{ id: \"indigo\", label: \"Indigo\" }],\n  },\n  {\n    id: \"view\",\n    label: \"View\",\n    items: [\n      { id: \"grid\", label: \"Show the grid\", type: \"checkbox\", checked: true },\n      { id: \"zoom\", label: \"Zoom to fit\" },\n    ],\n  },\n];",
   "stories": [
     {

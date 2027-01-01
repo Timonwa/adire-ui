@@ -1,0 +1,25 @@
+{
+  "name": "focus",
+  "functions": [
+    {
+      "name": "useReturnFocus",
+      "signature": "useReturnFocus( open: boolean, { containerRef, enabled = true }: ReturnFocusOptions = {}, )",
+      "description": "When `open` turns false, puts focus back on the element that had it when `open` turned true, but only when focus was lost: left on the page body or inside `containerRef`. If the reader closed the panel by clicking or tabbing somewhere else, focus stays there."
+    },
+    {
+      "name": "useFocusHeldWhileInert",
+      "signature": "useFocusHeldWhileInert( holderRef: RefObject<HTMLElement | null>, { inert }: FocusHeldWhileInertOptions, ): FocusHeldWhileInertHandlers",
+      "description": "Keeps focus off the page body when `inert` lands on the subtree holding it (2.4.3). While `inert` is true, focus waits on the element in `holderRef`, which sits outside the subtree, and goes back to the control it left once `inert` is false again. Spread the returned `onFocus` and `onBlur` on the subtree that turns inert."
+    },
+    {
+      "name": "keepFocusNearby",
+      "signature": "keepFocusNearby(node: HTMLElement | null)",
+      "description": "A ref callback for something the reader can remove while focus is inside it, such as an alert, a tag or a banner. When the element leaves the page with focus inside, focus moves to the next control after it, or the last one before it, instead of falling to the page (WCAG 2.4.3). It looks inside the open `<dialog>` when there is one, and leaves focus alone when your code already moved it."
+    }
+  ],
+  "types": [
+    "interface ReturnFocusOptions {\n  /** The panel, so focus left inside it when it closes counts as lost and goes back to the opener. */\n  containerRef?: RefObject<HTMLElement | null>;\n  /**\n   * Whether to return focus at all, such as `false` when the close moves focus on purpose.\n   * @default true\n   */\n  enabled?: boolean;\n}",
+    "interface FocusHeldWhileInertOptions {\n  /** Whether the subtree is inert now, such as while its data is replaced. */\n  inert: boolean;\n}",
+    "interface FocusHeldWhileInertHandlers {\n  /** Remembers which control inside the subtree had focus. */\n  onFocus: (event: FocusEvent<HTMLElement>) => void;\n  /** Forgets it once focus leaves the subtree. */\n  onBlur: (event: FocusEvent<HTMLElement>) => void;\n}"
+  ]
+}

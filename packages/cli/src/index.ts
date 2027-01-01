@@ -8,6 +8,7 @@ import { runInit } from "./init.js";
 import { runRemove } from "./remove.js";
 import { runCheck } from "./check.js";
 import { runDiff, runList } from "./status.js";
+import { runDoctor } from "./doctor.js";
 import { runTheme } from "./theme.js";
 import { runTokens } from "./tokens.js";
 import { runUpdate } from "./update.js";
@@ -233,6 +234,11 @@ export const COMMANDS = {
         { cwd, ...(theme ? { theme } : {}), ...text("output"), yes, dryRun },
         io,
       ),
+  },
+  doctor: {
+    summary: "check your setup, and say how to fix what's wrong",
+    flags: [],
+    run: ({ cwd }, io) => runDoctor({ cwd }, io),
   },
   mcp: {
     summary: "run the MCP server, for AI coding tools",

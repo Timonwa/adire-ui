@@ -40,6 +40,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "scroll-area",
+      "part": "The scrolling box."
+    }
+  ],
   "setup": "import { List, ListItem } from \"@/ui/base/list\";\nimport {\n  SCROLL_AREA_ORIENTATIONS,\n  SCROLL_AREA_SCROLLBARS,\n  ScrollArea,\n} from \"@/ui/base/scroll-area\";\nimport { cn } from \"@/lib/utils/cn\";\n\nconst ORDERS = Array.from(\n  { length: 20 },\n  (_, index) => `Order ${4800 + index}: indigo wax, ${(index % 5) + 1} yards`,\n);",
   "stories": [
     {

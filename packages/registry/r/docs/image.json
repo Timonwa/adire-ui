@@ -113,6 +113,36 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "useImageComponent",
+      "signature": "useImageComponent(): ElementType",
+      "description": "Returns the image component the nearest `ImageProvider` set, or `\"img\"` outside one, for your own components that should follow it."
+    },
+    {
+      "name": "useImageLoadingStatus",
+      "signature": "useImageLoadingStatus( src: string | null | undefined, onLoadingStatusChange?: (status: ImageLoadingStatus) => void, ): ImageLoadingState",
+      "description": "Tracks whether the image at `src` has loaded or failed, for your own components that show a fallback as Image and Avatar do. A new `src` starts again at `loading`."
+    }
+  ],
+  "types": [
+    "type ImageLoadingStatus = (typeof IMAGE_LOADING_STATUSES)[number];",
+    "interface ImageLoadingState {\n  /** Where the image for the current `src` is. */\n  status: ImageLoadingStatus;\n  /** Put on the `<img>`, so an image that loaded before hydration still counts as loaded. */\n  ref: RefCallback<HTMLImageElement>;\n  /** Put on the `<img>` as its `onLoad`. */\n  onLoad: () => void;\n  /** Put on the `<img>` as its `onError`. */\n  onError: () => void;\n}"
+  ],
+  "slots": [
+    {
+      "slot": "image-frame",
+      "part": "The frame that sets the size, shape and corners, and clips the picture."
+    },
+    {
+      "slot": "image-fallback",
+      "part": "The box shown in place of the picture when there's no file or it fails."
+    },
+    {
+      "slot": "image",
+      "part": "The picture itself, rendered through your image component."
+    }
+  ],
   "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><pattern id=\"p\" width=\"50\" height=\"50\" patternUnits=\"userSpaceOnUse\"><rect width=\"50\" height=\"50\" fill=\"#23346b\"/><circle cx=\"25\" cy=\"25\" r=\"15\" fill=\"none\" stroke=\"#c9d6f5\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"5\" fill=\"#c9d6f5\"/></pattern></defs><rect width=\"400\" height=\"300\" fill=\"url(#p)\"/></svg>',\n)}`;",
   "stories": [
     {

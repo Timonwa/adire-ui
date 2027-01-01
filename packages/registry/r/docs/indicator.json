@@ -79,6 +79,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "indicator",
+      "part": "The element and its badge together."
+    },
+    {
+      "slot": "indicator-badge",
+      "part": "The dot or count on the corner."
+    }
+  ],
   "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport {\n  INDICATOR_PLACEMENTS,\n  INDICATOR_TONES,\n  Indicator,\n} from \"@/ui/base/indicator\";\n\nfunction BellButton({ label = \"Order updates\" }: { label?: string }) {\n  return (\n    <IconButton label={label} variant=\"outline\">\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\" />\n      </svg>\n    </IconButton>\n  );\n}",
   "stories": [
     {

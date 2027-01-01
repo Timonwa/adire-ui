@@ -154,6 +154,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "theme-mode-toggle",
+      "part": "The button that opens the menu of modes, showing the current one."
+    },
+    {
+      "slot": "theme-mode-toggle-status",
+      "part": "The hidden live region that says the new mode after a press."
+    },
+    {
+      "slot": "theme-mode-toggle-icon",
+      "part": "The mode's icon beside its name in the labeled button."
+    }
+  ],
   "setup": "import {\n  THEME_MODE_TOGGLE_VARIANTS,\n  ThemeModeToggle,\n} from \"@/ui/composites/theme-mode-toggle\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

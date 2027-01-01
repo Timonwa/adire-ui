@@ -24,8 +24,8 @@ class RemoveError extends UserError {}
 /* The item init puts in a server-rendered app's root layout. */
 const MODE_SCRIPT = "theme-mode-script";
 
-/* The stylesheets, the theme files and the mode script: every component reads them. */
-function isSetup(name: string, config: AdireUiConfig): boolean {
+/** Whether an item is part of the setup: the stylesheets, the theme files and the mode script, which every component reads. */
+export function isSetup(name: string, config: AdireUiConfig): boolean {
   if (name === "css" || name === MODE_ITEM) return true;
   if (!name.startsWith("theme-")) return false;
   const files = Object.keys(config.installed[name]?.files ?? {});

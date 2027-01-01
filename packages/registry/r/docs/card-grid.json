@@ -268,6 +268,56 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "card-grid-container",
+      "part": "The box holding the toolbar, chips and grid, with `list`."
+    },
+    {
+      "slot": "card-grid",
+      "part": "The grid's box, holding the empty state when there are no items."
+    },
+    {
+      "slot": "card-grid-list",
+      "part": "The `<ul>` laid out as the grid."
+    },
+    {
+      "slot": "card-grid-item",
+      "part": "One item, holding a `renderSkeleton` placeholder."
+    },
+    {
+      "slot": "card-grid-load-more",
+      "part": "The box under the grid holding `loadMore`."
+    },
+    {
+      "slot": "card-grid-page-bar",
+      "part": "The bar under the grid, holding the count, the items-per-page control and the pages."
+    },
+    {
+      "slot": "card-grid-page-bar-rows",
+      "part": "The items-per-page label and its Select, shown with `pageSizeOptions`."
+    },
+    {
+      "slot": "card-grid-page-bar-count",
+      "part": "The line saying which items show, such as \"11–20 of 41\"."
+    },
+    {
+      "slot": "data-table-toolbar",
+      "part": "The toolbar above the table, with `list`."
+    },
+    {
+      "slot": "data-table-search",
+      "part": "The search form in the toolbar."
+    },
+    {
+      "slot": "data-table-chips",
+      "part": "The row of applied-filter chips."
+    },
+    {
+      "slot": "data-table-no-matches",
+      "part": "The state shown when a search or filter matches nothing."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { CardGrid } from \"@/ui/composites/card-grid\";\nimport {\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { useListControls } from \"@/ui/composites/list-controls\";\nimport { Skeleton } from \"@/ui/base/skeleton\";\nimport { GAPS } from \"@/lib/utils/scales\";\nimport { PAGINATION_VARIANTS } from \"@/ui/composites/pagination\";\n\ninterface Pattern {\n  id: string;\n  name: string;\n  dyer: string;\n  orders: string;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PATTERNS: Pattern[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    dyer: \"Adeola Lawal\",\n    orders: \"24,000\",\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    dyer: \"Gbemi Haruna\",\n    orders: \"8,500\",\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    dyer: \"Kemi Jimoh\",\n    orders: \"15,200\",\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    dyer: \"Amaka Eze\",\n    orders: \"3,000\",\n    status: \"archived\",\n  },\n  {\n    id: \"5\",\n    name: \"Batik\",\n    dyer: \"Musa Jibril\",\n    orders: \"41,750\",\n    status: \"published\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst PatternCard = (pattern: Pattern) => (\n  <Card as=\"article\" size=\"md\">\n    <CardHeader\n      action={\n        <Badge tone={STATUS_TONE[pattern.status]}>{pattern.status}</Badge>\n      }\n    >\n      <CardTitle headingLevel={3}>{pattern.name}</CardTitle>\n      <CardDescription>{pattern.dyer}</CardDescription>\n    </CardHeader>\n    <p className=\"font-semibold\">{pattern.orders}</p>\n  </Card>\n);",
   "stories": [
     {

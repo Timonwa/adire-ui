@@ -134,6 +134,40 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "meter",
+      "part": "The box holding the label row, the bar and the description."
+    },
+    {
+      "slot": "meter-label",
+      "part": "The quota's name, which names the meter."
+    },
+    {
+      "slot": "meter-value",
+      "part": "The amounts beside the label, or `summary`."
+    },
+    {
+      "slot": "meter-track",
+      "part": "The track, with the meter role."
+    },
+    {
+      "slot": "meter-section",
+      "part": "One part of the whole, in its own tone."
+    },
+    {
+      "slot": "meter-fill",
+      "part": "The filled part of the track."
+    },
+    {
+      "slot": "meter-legend",
+      "part": "The list naming each part and its amount."
+    },
+    {
+      "slot": "meter-description",
+      "part": "The line under the bar: `description`, or how far over the limit it is."
+    }
+  ],
   "setup": "import { METER_TONES, Meter } from \"@/ui/composites/meter\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst kg = (amount: number) => `${amount} kg`;\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n  maximumFractionDigits: 0,\n});\n\nconst THRESHOLDS = { warning: 0.8, danger: 0.95 };\n\nconst LEVELS = [\n  { name: \"Empty\", value: 0 },\n  { name: \"Light\", value: 2 },\n  { name: \"Halfway\", value: 5 },\n  { name: \"Nearly full\", value: 8.4 },\n  { name: \"Almost full\", value: 9.8 },\n  { name: \"Over the limit\", value: 11.5 },\n];",
   "stories": [
     {

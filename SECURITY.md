@@ -48,11 +48,12 @@ To see what differs first, run `npx adire-ui@latest diff <component>`.
 
 ## What's in scope
 
-Adire UI's components hold no secrets and make no network calls. The CLI reads the registry and the list of releases from GitHub and its own newest version from npm, and it sends nothing about you or your app. A report is in scope when one of these parts does something it shouldn't:
+Adire UI's components hold no secrets and make no network calls. The CLI reads the registry and the list of releases from GitHub and its own newest version from npm. Its MCP server also reads the docs from `www.adire-ui.com`. The CLI sends nothing about you or your app. A report is in scope when one of these parts does something it shouldn't:
 
 | Part              | Examples of a vulnerability                                                                                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The CLI           | Writing files outside the project, changing files it didn't show you first, contacting anything but those addresses and a registry you chose, running code from registry files |
+| The MCP server    | Changing an app without the id of a plan it returned first, or taking a `dir` outside the folder it runs in                                                                    |
 | Components        | Rendering text from props as HTML, or otherwise letting props run script                                                                                                       |
 | `ThemeModeScript` | Its fixed inline script, the only place Adire UI sets HTML directly                                                                                                            |
 | The registry      | A file that installs somewhere other than its stated path, or an item that pulls in a dependency it doesn't declare                                                            |

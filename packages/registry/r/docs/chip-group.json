@@ -112,6 +112,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "chip-group",
+      "part": "The group holding the label and the chips. It takes `className`."
+    },
+    {
+      "slot": "chip-group-label",
+      "part": "The group's name above the chips."
+    },
+    {
+      "slot": "chip-group-options",
+      "part": "The row of chips, which wraps."
+    }
+  ],
   "setup": "import { CHIP_VARIANTS } from \"@/ui/base/chip\";\nimport { ChipGroup, type ChipGroupOption } from \"@/ui/base/chip-group\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PATTERNS: ChipGroupOption[] = [\n  { value: \"eleko\", label: \"Eleko\" },\n  { value: \"oniko\", label: \"Oniko\" },\n  { value: \"alabere\", label: \"Alabere\" },\n  { value: \"batik\", label: \"Batik\" },\n];",
   "stories": [
     {

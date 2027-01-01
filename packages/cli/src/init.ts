@@ -36,7 +36,7 @@ import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
   declaredDependencies,
   getInstallCommand,
-  type InstallCommand,
+  type RunInstall,
   type InstallTarget,
   installPackages,
 } from "./package-manager.js";
@@ -80,10 +80,12 @@ export interface InitOptions {
   uiPackage?: string;
   yes?: boolean;
   dryRun?: boolean;
+  /** Leave out the offer to connect an AI tool, for a run that comes from one. */
+  skipMcpOffer?: boolean;
   /** The environment to look for CI and coding agents in; tests pass their own. */
   env?: NodeJS.ProcessEnv;
   /** Runs the package manager; tests pass their own so nothing is installed. */
-  install?: (command: InstallCommand) => boolean;
+  install?: RunInstall;
 }
 
 /** Where Adire UI lives in this project: the folder holding adire-ui.json, and the package it belongs to. */
@@ -308,10 +310,18 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   const commands = installs.map(({ packages, dev }) =>
     getInstallCommand(target, packages, { dev }),
   );
-  const failed = installs.findIndex(
-    ({ packages, dev }) =>
-      !installPackages(target, packages, dev, options.install).isInstalled,
-  );
+  let failed = -1;
+  for (const [index, { packages, dev }] of installs.entries()) {
+    const { isInstalled } = await installPackages(
+      target,
+      packages,
+      dev,
+      options.install,
+    );
+    if (isInstalled) continue;
+    failed = index;
+    break;
+  }
   if (presetWrite) warnContrast(presetWrite.path, io);
   if (failed !== -1) {
     const [first] = commands;
@@ -326,11 +336,12 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   io.log(
     `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${leftForYou ? `\n\n${leftForYou}` : ""}`,
   );
-  await offerMcp(
-    project.dir,
-    options.yes ? { ...io, interactive: false } : io,
-    options.env,
-  );
+  if (!options.skipMcpOffer)
+    await offerMcp(
+      project.dir,
+      options.yes ? { ...io, interactive: false } : io,
+      options.env,
+    );
   return 0;
 }
 
@@ -411,7 +422,8 @@ function planStylesheetImport(
   return steps;
 }
 
-function checkRequirements(project: ProjectInfo): void {
+/** Stops when the project lacks what Adire UI needs, saying how to get it. */
+export function checkRequirements(project: ProjectInfo): void {
   if (!project.hasReact) {
     throw new InitError(
       "Adire UI needs React, and this project doesn't use it yet.",

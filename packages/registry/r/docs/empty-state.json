@@ -108,6 +108,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "empty-state",
+      "part": "The panel: its media, words and actions in one centered stack."
+    },
+    {
+      "slot": "empty-state-title",
+      "part": "The title, a paragraph or a heading at `headingLevel`."
+    },
+    {
+      "slot": "empty-state-description",
+      "part": "The description under the title."
+    },
+    {
+      "slot": "empty-state-text",
+      "part": "The title and description, and the live region when `live` is set."
+    },
+    {
+      "slot": "empty-state-actions",
+      "part": "The row of buttons or links from `actions`."
+    }
+  ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {

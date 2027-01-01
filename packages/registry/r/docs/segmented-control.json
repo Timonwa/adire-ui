@@ -129,6 +129,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "segmented-control",
+      "part": "The `<fieldset>` around the whole control."
+    },
+    {
+      "slot": "segmented-control-label",
+      "part": "The `<legend>` that names the group."
+    },
+    {
+      "slot": "segmented-control-track",
+      "part": "The track that holds the options."
+    },
+    {
+      "slot": "segmented-control-item",
+      "part": "One option: the label that draws it, with its radio hidden beside it."
+    }
+  ],
   "setup": "import {\n  SegmentedControl,\n  type SegmentedControlOption,\n} from \"@/ui/composites/segmented-control\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst SORTS: SegmentedControlOption[] = [\n  { value: \"newest\", label: \"Newest\" },\n  { value: \"popular\", label: \"Popular\" },\n  { value: \"price\", label: \"Price\" },\n];\n\nconst GridIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n    <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />\n  </svg>\n);\n\nconst ListIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M3 6h18\" />\n    <path d=\"M3 12h18\" />\n    <path d=\"M3 18h18\" />\n  </svg>\n);",
   "stories": [
     {

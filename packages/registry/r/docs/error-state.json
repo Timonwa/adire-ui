@@ -134,6 +134,36 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "error-state",
+      "part": "The panel: its icon, words, details and actions in one centered stack."
+    },
+    {
+      "slot": "error-state-title",
+      "part": "The title, a paragraph or a heading at `headingLevel`."
+    },
+    {
+      "slot": "error-state-description",
+      "part": "The description under the title."
+    },
+    {
+      "slot": "error-state-text",
+      "part": "The title and description, and the live region when `live` is set."
+    },
+    {
+      "slot": "error-state-actions",
+      "part": "The row of buttons or links from `actions`."
+    },
+    {
+      "slot": "error-state-details",
+      "part": "The disclosure holding `details`, closed until the reader opens it."
+    },
+    {
+      "slot": "error-state-details-text",
+      "part": "The scrolling box with the details' text."
+    }
+  ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport { ErrorState } from \"@/ui/composites/error-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {

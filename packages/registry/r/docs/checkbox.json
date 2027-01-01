@@ -106,6 +106,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "checkbox-input",
+      "part": "The native checkbox inside, which takes `ref` and every `<input>` prop."
+    },
+    {
+      "slot": "checkbox",
+      "part": "The checkbox, with its hit area. It takes `className`."
+    },
+    {
+      "slot": "checkbox-label",
+      "part": "The visible label beside the box."
+    },
+    {
+      "slot": "checkbox-description",
+      "part": "The description under the label."
+    },
+    {
+      "slot": "checkbox-error",
+      "part": "The error message under the description."
+    }
+  ],
   "setup": "import { Checkbox } from \"@/ui/base/checkbox\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

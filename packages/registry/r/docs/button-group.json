@@ -35,6 +35,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "button-group",
+      "part": "The group holding the buttons."
+    }
+  ],
   "setup": "import { Button, INTERACTIVE_VARIANTS } from \"@/ui/base/button\";\nimport { ButtonGroup } from \"@/ui/base/button-group\";",
   "stories": [
     {

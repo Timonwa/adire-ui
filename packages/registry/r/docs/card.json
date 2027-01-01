@@ -222,6 +222,40 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "card",
+      "part": "The card, or the link when it has `href`."
+    },
+    {
+      "slot": "card-image",
+      "part": "The media at the top, reaching the card's edges."
+    },
+    {
+      "slot": "card-header",
+      "part": "The row holding the title, the description and the action."
+    },
+    {
+      "slot": "card-header-action",
+      "part": "The box at the end of the header holding `action`."
+    },
+    {
+      "slot": "card-title",
+      "part": "The title heading."
+    },
+    {
+      "slot": "card-description",
+      "part": "The text under the title."
+    },
+    {
+      "slot": "card-body",
+      "part": "The main content."
+    },
+    {
+      "slot": "card-footer",
+      "part": "The row at the bottom, for actions or details."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport {\n  CARD_VARIANTS,\n  Card,\n  type CardAxes,\n  CardBody,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardImage,\n  CardTitle,\n  ELEVATION_STEPS,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst CARD_RADII = RADIUS_STEPS.filter((radius) => radius !== \"full\");\n\nconst PHOTO =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"270\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2f3f6b\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"480\" height=\"270\" fill=\"url(#g)\"/><circle cx=\"150\" cy=\"120\" r=\"60\" fill=\"#e8dfec\" opacity=\"0.35\"/><circle cx=\"330\" cy=\"170\" r=\"90\" fill=\"#e8dfec\" opacity=\"0.2\"/></svg>`,\n  );\n\nconst axes = ({ variant, size, radius, elevation }: CardAxes) => ({\n  variant,\n  size,\n  radius,\n  elevation,\n});\n\nfunction WorkshopParts() {\n  return (\n    <>\n      <CardHeader>\n        <CardTitle>Adire workshop</CardTitle>\n        <CardDescription>Lagos, Saturday at 10am</CardDescription>\n      </CardHeader>\n      <CardBody>Learn to fold, tie and dye a cloth of your own.</CardBody>\n    </>\n  );\n}",
   "stories": [
     {

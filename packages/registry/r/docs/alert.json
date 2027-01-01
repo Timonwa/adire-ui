@@ -136,6 +136,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "alert-title",
+      "part": "The bold title, a paragraph or a heading at `headingLevel`."
+    },
+    {
+      "slot": "alert-description",
+      "part": "The message, from `children`."
+    },
+    {
+      "slot": "alert",
+      "part": "The alert's box, holding the icon, body and close button in a row."
+    },
+    {
+      "slot": "alert-icon",
+      "part": "The box around an icon you pass in `icon`."
+    },
+    {
+      "slot": "alert-body",
+      "part": "The column holding the title, message and actions."
+    },
+    {
+      "slot": "alert-actions",
+      "part": "The row of buttons or links from `actions`."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { ALERT_VARIANTS, Alert } from \"@/ui/composites/alert\";\nimport { Button } from \"@/ui/base/button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {

@@ -204,6 +204,40 @@
       "passesThrough": []
     }
   ],
+  "slots": [
+    {
+      "slot": "alert-dialog-close",
+      "part": "The close button."
+    },
+    {
+      "slot": "alert-dialog",
+      "part": "The `<dialog>` element, which takes `className` and `ref`."
+    },
+    {
+      "slot": "alert-dialog-header",
+      "part": "The row with the icon, the title and the close button."
+    },
+    {
+      "slot": "alert-dialog-icon",
+      "part": "The tone's icon, shown for `success`, `warning`, `danger` and `info`."
+    },
+    {
+      "slot": "alert-dialog-title",
+      "part": "The title."
+    },
+    {
+      "slot": "alert-dialog-description",
+      "part": "The description."
+    },
+    {
+      "slot": "alert-dialog-body",
+      "part": "The box holding `children`."
+    },
+    {
+      "slot": "alert-dialog-footer",
+      "part": "The row with the cancel and confirm buttons."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport {\n  ALERT_DIALOG_TONES,\n  ALERT_DIALOG_RADII,\n  ALERT_DIALOG_WIDTHS,\n  type AlertDialogTone,\n  type AlertDialogWidth,\n  AlertDialog,\n  type AlertDialogSize,\n} from \"@/ui/composites/alert-dialog\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

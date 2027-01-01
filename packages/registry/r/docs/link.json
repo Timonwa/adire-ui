@@ -95,6 +95,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "link",
+      "part": "The link."
+    },
+    {
+      "slot": "link-icon",
+      "part": "The mark after an external link's text."
+    }
+  ],
   "setup": "import { AnchorHTMLAttributes } from \"react\";\nimport { Link } from \"@/ui/base/link\";\nimport { LINK_VARIANTS } from \"@/lib/utils/scales\";\n\nfunction FakeRouterLink({\n  href,\n  children,\n  ...props\n}: AnchorHTMLAttributes<HTMLAnchorElement>) {\n  return (\n    <a href={href} data-router=\"true\" {...props}>\n      {children}\n    </a>\n  );\n}",
   "stories": [
     {

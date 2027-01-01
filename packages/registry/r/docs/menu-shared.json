@@ -160,5 +160,47 @@
         "div"
       ]
     }
+  ],
+  "slots": [
+    {
+      "slot": "menu-item",
+      "part": "One item, a button or a link."
+    },
+    {
+      "slot": "menu-item-label",
+      "part": "The item's label."
+    },
+    {
+      "slot": "menu-item-description",
+      "part": "The line under the label, from `description`."
+    },
+    {
+      "slot": "menu-item-shortcut",
+      "part": "The shortcut at the item's end, drawn as keys."
+    },
+    {
+      "slot": "menu-item-submenu-icon",
+      "part": "The arrow at the end of an item that opens a submenu."
+    },
+    {
+      "slot": "menu-item-indicator",
+      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+    },
+    {
+      "slot": "menu",
+      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+    },
+    {
+      "slot": "menu-separator",
+      "part": "The rule above an item with `separatorBefore`."
+    },
+    {
+      "slot": "menu-group",
+      "part": "A group of items that share a `groupLabel`."
+    },
+    {
+      "slot": "menu-group-label",
+      "part": "The group's heading, which names it."
+    }
   ]
 }
