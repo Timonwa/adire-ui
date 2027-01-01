@@ -48,7 +48,7 @@ export function AdireUiLogoArtwork({
           <circle key={radius} cx={center} cy={center} r={radius} />
         ))}
       </g>
-      {variant === "logo" && <path fill={palette.artwork} d={WORDMARK_PATH} />}
+      {variant === "logo" && <path fill={palette.name} d={WORDMARK_PATH} />}
     </>
   );
 }

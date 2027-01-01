@@ -59,8 +59,6 @@ const geometry = ({ tileRadius, tileSize, ringStroke, ringRadii }) =>
 for (const [name, svg] of Object.entries(parsed)) {
   if (geometry(svg) !== geometry(parsed.logo))
     throw new Error(`${name}.svg draws a different mark from logo.svg`);
-  if (svg.wordmark && svg.wordmark.fill !== svg.artwork)
-    throw new Error(`${name}.svg colors its name apart from its tile`);
 }
 if (parsed["logo-light"].wordmark?.path !== parsed.logo.wordmark?.path)
   throw new Error("logo-light.svg spells the name differently from logo.svg");
@@ -89,10 +87,10 @@ export const WORDMARK_PATH =
   "${logo.wordmark.path}";
 
 /* Keyed by the artwork's color, as the files are: dark artwork for light backgrounds.
-   The cutout is the rings, and the page color the artwork was drawn for. */
+   The artwork is the tile, and the cutout is the rings and the plain color behind the lockup in its PNGs and banners. */
 export const ADIRE_UI_LOGO_PALETTES = {
-  dark: { artwork: "${parsed.logo.artwork}", cutout: "${parsed.logo.cutout}" },
-  light: { artwork: "${parsed["logo-light"].artwork}", cutout: "${parsed["logo-light"].cutout}" },
+  dark: { artwork: "${parsed.logo.artwork}", cutout: "${parsed.logo.cutout}", name: "${parsed.logo.wordmark.fill}" },
+  light: { artwork: "${parsed["logo-light"].artwork}", cutout: "${parsed["logo-light"].cutout}", name: "${parsed["logo-light"].wordmark.fill}" },
 } as const;
 `,
 );
@@ -135,7 +133,7 @@ async function iconRaster(size, name = "icon") {
   });
 }
 
-/* A lockup on its cutout color with clear space on every side. Clear space is the
+/* A lockup on its cutout color, the theme's on-accent, with clear space on every side. Clear space is the
    inner ring's outer diameter, the mark's smallest whole element. */
 const CLEAR_SPACE = 2 * (Math.min(...logo.ringRadii) + logo.ringStroke / 2);
 async function logoRaster(name, markHeight) {

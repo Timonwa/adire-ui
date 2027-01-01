@@ -42,7 +42,7 @@ const MODES = [
 
 const ICON_HEIGHTS = [16, 24, 32, 48] as const;
 
-/* The files carry fixed colors, so their previews sit on the color each was drawn for. */
+/* The files carry fixed colors, so their previews sit on the same plain color as their PNGs. */
 const backdrop = (color: AdireUiLogoColor): CSSProperties => ({
   background: ADIRE_UI_LOGO_PALETTES[color].cutout,
 });
@@ -92,15 +92,11 @@ const RASTER_FILES = [
   ],
   ["icon.png", iconPng, "The linked 192px icon search engines prefer"],
   ["apple-icon.png", appleIconPng, "iOS home-screen bookmarks, 180px"],
-  [
-    "banner-x.png",
-    bannerXPng,
-    "X header, 1500 by 500, on the light background",
-  ],
+  ["banner-x.png", bannerXPng, "X header, 1500 by 500, on white"],
   [
     "banner-x-light.png",
     bannerXLightPng,
-    "X header, 1500 by 500, on the dark background",
+    "X header, 1500 by 500, on dark lilac",
   ],
 ] as const;
 
@@ -156,7 +152,7 @@ export const Downloads: Story = {
     <Page>
       <Section
         title="Logo and icon files"
-        description="The SVG is the source of every file; use it wherever SVG works. Use the PNG where it doesn't: email, which drops SVG, and social profiles. Every PNG is opaque, on the color its artwork was drawn for."
+        description="The SVG is the source of every file; use it wherever SVG works. Use the PNG where it doesn't: email, which drops SVG, and social profiles. Every PNG is opaque: the logos sit on the color of their own rings, and the icons fill their square with the tile's color."
       >
         <ul className="grid gap-6 sm:grid-cols-2">
           {BRAND_FILES.map((file) => {
