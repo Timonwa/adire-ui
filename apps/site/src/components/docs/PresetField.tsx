@@ -1,5 +1,6 @@
 "use client";
 
+import { Code } from "@/ui/base/code";
 import { useCopyToClipboard } from "@/lib/hooks";
 import { FOCUS_RING, cn } from "@/lib/utils";
 
@@ -13,15 +14,15 @@ export function PresetField({ preset }: { preset: string }) {
         type="button"
         onClick={() => void copy(preset)}
         className={cn(
-          "flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface-raised ps-5 pe-5 text-start transition-colors hover:border-border-strong",
+          "flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface-raised py-4 ps-5 pe-5 text-start transition-colors hover:border-border-strong",
           FOCUS_RING,
         )}
       >
+        {/* The spaces keep the button's name readable, "Preset <code> Copy". */}
         <span className="shrink-0 text-sm text-muted">Preset</span>{" "}
-        {/* The spaces keep the button's name readable, "Preset <code> Copy". The code drops the inline-code chip, so the field shows one border, not a box inside a box. */}
-        <code className="min-w-0 flex-1 truncate rounded-none border-0 bg-transparent px-0 py-4 font-mono text-[0.8125rem] leading-6 text-text">
+        <Code variant="plain" className="min-w-0 flex-1 truncate">
           {preset}
-        </code>{" "}
+        </Code>{" "}
         <span className="shrink-0 text-xs text-muted">
           {isCopied ? "Copied" : "Copy"}
         </span>

@@ -38,9 +38,8 @@ export function FullPreviewModeSwitch() {
       label={`Preview: ${mode}. Switch to ${next}`}
       variant="outline"
       tone="neutral"
-      size="md"
       onClick={() => setModeAttribute(next)}
-      className="fixed end-4 bottom-4 z-50 bg-surface-raised text-text shadow-md"
+      className="fixed end-4 bottom-4 z-50 bg-surface-raised shadow-2"
     >
       {mode === "dark" ? <Moon /> : <Sun />}
     </IconButton>

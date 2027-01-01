@@ -30,7 +30,6 @@ export function ShowcasePageContent() {
               target="_blank"
               rel="noopener noreferrer"
               variant="outline"
-              radius="xl"
               className="h-full"
             >
               <CardImage>

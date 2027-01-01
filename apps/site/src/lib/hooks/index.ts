@@ -1,5 +1,4 @@
 /** The site's React hooks, one per file. */
-export { useActiveHeading } from "./use-active-heading";
 export {
   useCopyToClipboard,
   type CopyToClipboard,

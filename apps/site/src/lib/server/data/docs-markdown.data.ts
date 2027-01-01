@@ -21,6 +21,7 @@ import {
 import { resolveBlockItem } from "@/lib/server/data/registry.data";
 import { listThemes } from "@/lib/server/data/themes.data";
 import type { ComponentEntry, ExportDoc } from "@/lib/types";
+import { getListSeparator } from "@/lib/utils/list.utils";
 import { getPropsElement } from "@/lib/utils/props.utils";
 import { getThemePreviewUrl } from "@/lib/utils/preview-url.utils";
 
@@ -56,14 +57,10 @@ function table(headers: string[], rows: string[][]): string {
   ].join("\n");
 }
 
-/** "A, B, and C", as ComponentInstall joins what a component brings. */
+/* The parts as one sentence, as ComponentInstall writes them on the page. */
 const joinWithAnd = (parts: string[]) =>
   parts
-    .map((part, index) =>
-      index === 0
-        ? part
-        : `${index === parts.length - 1 ? ", and " : ", "}${part}`,
-    )
+    .map((part, index) => `${getListSeparator(index, parts.length)}${part}`)
     .join("");
 
 function installMarkdown(entry: ComponentEntry): string {
@@ -72,7 +69,7 @@ function installMarkdown(entry: ComponentEntry): string {
     ...install.components.map((component) => code(component.title)),
     ...(install.helpers.length
       ? [
-          `the ${install.helpers.map(code).join(" and ")} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
+          `the ${joinWithAnd(install.helpers.map(code))} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
         ]
       : []),
   ];

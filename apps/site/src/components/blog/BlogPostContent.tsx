@@ -5,13 +5,17 @@ import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
 import { ROUTES, SITE_URL } from "@/lib/config";
 import { toCategoryTitle } from "@/lib/constants";
 import { getPost, getPostContent, listPosts } from "@/lib/server";
+import type { BlogPost } from "@/lib/types";
 import { formatDay } from "@/lib/utils";
 import { getMDXComponents } from "@/ui/mdx/mdx-components";
 import { AuthorByline } from "./BlogAuthor";
 import { CategoryBadge } from "./BlogCategory";
-import { PostNav } from "./PostNav";
 import { ShareLinks } from "./ShareLinks";
 import { OnThisPage } from "@/ui/blocks/OnThisPage";
+import { PreviousNextNav } from "@/ui/blocks/PreviousNextNav";
+
+const toPostLink = (post: BlogPost | undefined) =>
+  post && { title: post.title, href: `/blog/${post.slug}` };
 
 export async function BlogPostContent({ slug }: { slug: string }) {
   const post = getPost(slug);
@@ -55,7 +59,12 @@ export async function BlogPostContent({ slug }: { slug: string }) {
         </DocsBody>
         {/* The column holding the share buttons hides on narrow screens, so they show here instead. */}
         <ShareLinks url={url} title={post.title} className="mt-12 xl:hidden" />
-        <PostNav older={posts[index + 1]} newer={posts[index - 1]} />
+        <PreviousNextNav
+          label="More posts"
+          previous={toPostLink(posts[index + 1])}
+          next={toPostLink(posts[index - 1])}
+          className="mt-14"
+        />
       </article>
       <aside className="sticky top-28 hidden w-64 shrink-0 flex-col gap-8 self-start xl:flex">
         {post.headings.length > 0 && <OnThisPage headings={post.headings} />}

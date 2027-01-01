@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { getEditUrl, ROUTES } from "@/lib/config";
-import { getNavSection } from "@/lib/utils";
+import { getNavSection, getSidebarTitle } from "@/lib/utils";
 import {
   getPagePlace,
   getPageComponent,
@@ -8,7 +7,6 @@ import {
   getDocsPageContent,
   getDocsPageMarkdown,
   getLastUpdated,
-  isCatalogComponent,
   toDocsHref,
 } from "@/lib/server";
 import type { DocsPageSource } from "@/lib/server/data/docs.data";
@@ -19,24 +17,12 @@ import { getMDXComponents } from "@/ui/mdx/mdx-components";
 import { AiTip } from "@/components/docs/AiTip";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
 import { DOCS_BLOCKS } from "./docs-blocks";
+import { DocText } from "./DocText";
 import { DocsBody, DocsDescription, DocsTitle } from "@/ui/base/docs";
-
-/* A lead may name code in backticks, as the page's own text does. */
-function withInlineCode(text: string): ReactNode {
-  return text.split(/`([^`]+)`/).map((part, index) =>
-    index % 2 === 1 ? (
-      <code key={index} className="font-mono text-base text-text">
-        {part}
-      </code>
-    ) : (
-      part
-    ),
-  );
-}
 
 export interface DocsPageViewProps {
   source: DocsPageSource;
-  /** The page's address, such as "/docs/base/button" or "/changelog". */
+  /** The page's address, such as "/docs/base/button". */
   href: string;
 }
 
@@ -86,9 +72,8 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const components = getMDXComponents(DOCS_BLOCKS);
   const slug = href.replace(/^\/(docs\/?)?/, "");
   /* The AI tip, unless the page's body opens with a PageTip of its own; never on the two
-     pages it links to, nor outside the docs, such as the changelog. */
+     pages it links to. */
   const showAiTip =
-    href.startsWith("/docs") &&
     !/^\s*<PageTip\b/.test(source.body) &&
     slug !== "get-started/ai-tools" &&
     slug !== "get-started/mcp-server";
@@ -98,15 +83,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
     <DocsPage
       groupTitle={groupTitle}
       headings={source.headings}
-      searchSection={
-        component && isCatalogComponent(component)
-          ? "Components"
-          : place.group?.id === "guides"
-            ? "Guides"
-            : place.group?.id === "cli"
-              ? "CLI"
-              : "Docs"
-      }
+      searchSection={getSidebarTitle(href)}
       searchGroup={place.group?.title}
       full={source.full}
       unlisted={source.unlisted}
@@ -118,7 +95,9 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
         sourceUrl={getEditUrl(source.file).replace("/edit/", "/blob/")}
       />
       <DocsTitle>{source.title}</DocsTitle>
-      <DocsDescription>{withInlineCode(source.description)}</DocsDescription>
+      <DocsDescription>
+        <DocText text={source.description} />
+      </DocsDescription>
       {(component || tip) && (
         <div data-pagefind-ignore className="mt-5 flex flex-col gap-4 text-sm">
           {component && (

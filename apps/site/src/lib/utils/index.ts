@@ -39,6 +39,7 @@ export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
 export { readHighContrastColors } from "./high-contrast.utils";
 export { formatStarCount } from "./github.utils";
+export { getListSeparator } from "./list.utils";
 export { getNavSection, getSidebar, getSidebarTitle } from "./nav.utils";
 export {
   clampNumber,

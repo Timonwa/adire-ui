@@ -54,13 +54,6 @@ export const UPLOAD_HEARS: Record<UploadState, string> = {
 export const isUploadState = (value: unknown): value is UploadState =>
   typeof value === "string" && value in UPLOAD_HEARS;
 
-/** The seeds the style demo's card takes, in rem and px as the theme writes them. */
-export interface StyleCardSeeds {
-  radius: number;
-  density: number;
-  depth: number;
-}
-
 export type OrderStatus = "ready" | "dyeing";
 
 export interface Order {
