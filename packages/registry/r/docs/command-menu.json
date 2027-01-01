@@ -105,6 +105,22 @@
           "description": "The search text and the commands' size"
         },
         {
+          "name": "width",
+          "type": "CommandMenuWidth",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The menu's maximum width; `size` sets the text"
+        },
+        {
           "name": "labels",
           "type": "Partial<CommandMenuLabels>",
           "required": false,
@@ -120,7 +136,7 @@
       "passesThrough": []
     }
   ],
-  "setup": "import { useRef, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuItem,\n  type CommandMenuProps,\n  type CommandMenuSize,\n} from \"@/ui/composites/command-menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nconst PAGES: CommandMenuItem[] = [\n  {\n    value: \"oniko\",\n    label: \"Oniko\",\n    description: \"Tied with raffia before it's dyed\",\n    href: \"#oniko\",\n  },\n  {\n    value: \"eleko\",\n    label: \"Eleko\",\n    description: \"Painted with cassava paste before it's dyed\",\n    href: \"#eleko\",\n  },\n  {\n    value: \"alabere\",\n    label: \"Alabere\",\n    description: \"Sewn by hand before it's dyed\",\n    href: \"#alabere\",\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
+  "setup": "import { useRef, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuItem,\n  type CommandMenuProps,\n  type CommandMenuSize,\n  type CommandMenuWidth,\n} from \"@/ui/composites/command-menu\";\nimport { PANEL_WIDTHS, SIZES } from \"@/lib/utils/scales\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nconst PAGES: CommandMenuItem[] = [\n  {\n    value: \"oniko\",\n    label: \"Oniko\",\n    description: \"Tied with raffia before it's dyed\",\n    href: \"#oniko\",\n  },\n  {\n    value: \"eleko\",\n    label: \"Eleko\",\n    description: \"Painted with cassava paste before it's dyed\",\n    href: \"#eleko\",\n  },\n  {\n    value: \"alabere\",\n    label: \"Alabere\",\n    description: \"Sewn by hand before it's dyed\",\n    href: \"#alabere\",\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -133,6 +149,12 @@
       "kind": "example",
       "description": "Each size sets the search text and the commands together.",
       "code": "function Example() {\n  const [open, setOpen] = useState<CommandMenuSize | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpen(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {open && (\n        <CommandMenu\n          items={COMMANDS}\n          open\n          size={open}\n          label={`Command menu (${open})`}\n          onOpenChange={() => setOpen(null)}\n        />\n      )}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Widths",
+      "kind": "example",
+      "description": "How wide the menu can get. A wider one suits long names and descriptions, such as search results.",
+      "code": "function Example() {\n  const [open, setOpen] = useState<CommandMenuWidth | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {PANEL_WIDTHS.map((width) => (\n        <Button\n          key={width}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpen(width)}\n        >\n          {width}\n        </Button>\n      ))}\n      {open && (\n        <CommandMenu\n          items={COMMANDS}\n          open\n          width={open}\n          label={`Command menu (${open})`}\n          onOpenChange={() => setOpen(null)}\n        />\n      )}\n    </div>\n  );\n}"
     },
     {
       "name": "WithShortcut",
@@ -242,6 +264,11 @@
       "name": "LayoutFooterStaysAsTheCommandsScroll",
       "kind": "behavior",
       "description": "The footer stays in view under the commands as they scroll."
+    },
+    {
+      "name": "LayoutWidthWidensTheMenu",
+      "kind": "behavior",
+      "description": "`width` sets how wide the menu can get."
     },
     {
       "name": "RightToLeft",

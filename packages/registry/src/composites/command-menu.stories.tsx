@@ -16,8 +16,9 @@ import {
   type CommandMenuItem,
   type CommandMenuProps,
   type CommandMenuSize,
+  type CommandMenuWidth,
 } from "@/ui/composites/command-menu";
-import { SIZES } from "@/lib/utils/scales";
+import { PANEL_WIDTHS, SIZES } from "@/lib/utils/scales";
 
 const COMMANDS: CommandMenuGroup[] = [
   {
@@ -146,6 +147,11 @@ const meta = {
       options: [...SIZES],
       description: "The search text and the commands' size",
     },
+    width: {
+      control: "select",
+      options: [...PANEL_WIDTHS],
+      description: "The menu's maximum width; `size` sets the text",
+    },
     labels: {
       control: false,
       description: "The words the menu shows and reads",
@@ -192,6 +198,36 @@ export const Sizes: Story = {
             {...args}
             open
             size={open}
+            label={`Command menu (${open})`}
+            onOpenChange={() => setOpen(null)}
+          />
+        )}
+      </div>
+    );
+  },
+};
+
+/** How wide the menu can get. A wider one suits long names and descriptions, such as search results. */
+export const Widths: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<CommandMenuWidth | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {PANEL_WIDTHS.map((width) => (
+          <Button
+            key={width}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(width)}
+          >
+            {width}
+          </Button>
+        ))}
+        {open && (
+          <CommandMenu
+            {...args}
+            open
+            width={open}
             label={`Command menu (${open})`}
             onOpenChange={() => setOpen(null)}
           />
@@ -547,6 +583,20 @@ export const LayoutFooterStaysAsTheCommandsScroll: Story = {
     list.scrollTop = list.scrollHeight;
     await expect(list.scrollTop).toBeGreaterThan(0);
     await expect(link.getBoundingClientRect().top).toBe(before);
+  },
+};
+
+/** `width` sets how wide the menu can get. */
+export const LayoutWidthWidensTheMenu: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: true, width: "xl" },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const menu = await body.findByRole("dialog");
+    /* 28rem is the default, `md`. */
+    await expect(
+      Number.parseFloat(getComputedStyle(menu).maxWidth),
+    ).toBeGreaterThan(28 * 16);
   },
 };
 

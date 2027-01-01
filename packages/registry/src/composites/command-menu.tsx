@@ -12,6 +12,7 @@ import {
   TEXT_CLASSES,
   TEXT_SUPPORTING_CLASSES,
   type SelectOption,
+  type PanelWidth,
   type Size,
   BARE_INPUT,
   FIELD_BUTTON_SIZE_FOR,
@@ -30,6 +31,9 @@ import {
 
 /** A value of `size`: the search text and the commands' padding and text, from `xs` to `3xl`. */
 export type CommandMenuSize = Size;
+
+/** A value of `width`: the menu's maximum width, from `xs` to `3xl`. */
+export type CommandMenuWidth = PanelWidth;
 
 /** One command: an option with words to find it by, a shortcut to show and what it does. */
 export interface CommandMenuItem extends SelectOption {
@@ -171,6 +175,8 @@ export interface CommandMenuProps {
   footer?: ReactNode;
   /** Sets the search text, and the commands' and footer's padding and text. */
   size?: CommandMenuSize;
+  /** The menu's maximum width, for long commands or descriptions. It doesn't change the text size, which `size` sets. */
+  width?: CommandMenuWidth;
   /** The words CommandMenu shows and reads, merged over `DEFAULT_COMMAND_MENU_LABELS`. */
   labels?: Partial<CommandMenuLabels>;
   /** Classes for the panel. */
@@ -198,6 +204,7 @@ export function CommandMenu({
   placeholder = "Type a command or search…",
   footer,
   size = "md",
+  width = "md",
   labels,
   className,
 }: CommandMenuProps) {
@@ -315,7 +322,7 @@ export function CommandMenu({
       padded={false}
       /* It sits beside the search field instead, in the menu's own row. */
       hideClose
-      width="md"
+      width={width}
       /* Near the top rather than centered, so the list grows down without the field moving. */
       className={cn("mt-[12vh] self-start", className)}
     >
