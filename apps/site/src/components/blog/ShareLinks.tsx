@@ -54,7 +54,7 @@ export function ShareLinks({
   return (
     <section aria-labelledby="share-title" className={className}>
       <h2 id="share-title" className="text-sm font-medium text-heading">
-        Share this article
+        Share this post
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <IconButton

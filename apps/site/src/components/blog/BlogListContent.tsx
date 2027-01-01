@@ -1,4 +1,5 @@
 import { DocsDescription, DocsTitle } from "@/ui/base/docs";
+import { ListItem } from "@/ui/base/list";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { listCategories, listPosts } from "@/lib/server";
@@ -25,7 +26,7 @@ export function BlogListContent({ category }: { category?: BlogCategory }) {
       ) : (
         <ArticleGrid wide>
           {posts.map((post) => (
-            <li key={post.slug} className="flex">
+            <ListItem key={post.slug}>
               <ArticleCard
                 title={post.title}
                 description={post.description}
@@ -43,9 +44,8 @@ export function BlogListContent({ category }: { category?: BlogCategory }) {
                     version={post.version}
                   />
                 }
-                actionLabel="Read the post"
               />
-            </li>
+            </ListItem>
           ))}
         </ArticleGrid>
       )}

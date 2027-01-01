@@ -3,7 +3,7 @@ export type ReleasePackage = "cli" | "ui";
 export interface ReleaseGroup {
   /** "Major changes", "Minor changes" or "Patch changes". */
   title: string;
-  /** Each change as one line of Markdown text, with its `code` marks kept. */
+  /** Each change as Markdown text, with its `code` marks kept and each point under it on a line of its own, after "- ". */
   items: string[];
 }
 

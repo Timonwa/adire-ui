@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { Link } from "@/ui/base/link";
+import { List } from "@/ui/base/list";
 import {
   Card,
   CardDescription,
@@ -20,10 +20,7 @@ export interface ArticleCardProps {
   actionLabel?: string;
 }
 
-/**
- * A guide or a post, from Card's own parts. Card's `href` would make the card one link,
- * but a post's tags are links too, so the title's link covers the card instead.
- */
+/** A guide or a post: one card, and one link. */
 export function ArticleCard({
   title,
   description,
@@ -35,33 +32,20 @@ export function ArticleCard({
 }: ArticleCardProps) {
   return (
     <Card
-      as="article"
+      href={href}
       variant="outline"
       size="sm"
       radius="xl"
-      className="relative w-full bg-surface-raised transition-colors focus-within:border-border-strong hover:border-border-strong"
+      className="h-full"
     >
-      <CardHeader
-        action={aside && <div className="relative z-10">{aside}</div>}
-      >
+      <CardHeader action={aside}>
         {meta && <p className="mb-1 text-xs text-muted">{meta}</p>}
-        <CardTitle headingLevel={2}>
-          {/* The whole card is the link's target, through this overlay. */}
-          <Link
-            href={href}
-            variant="plain"
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-          >
-            {title}
-          </Link>
-        </CardTitle>
+        <CardTitle headingLevel={2}>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       {(footer || actionLabel) && (
         <CardFooter className="mt-auto">
-          {footer ? (
-            <div className="relative z-10">{footer}</div>
-          ) : (
+          {footer ?? (
             <p
               aria-hidden="true"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-link"
@@ -76,6 +60,7 @@ export function ArticleCard({
   );
 }
 
+/** The cards in a grid, each in a `ListItem`. */
 export function ArticleGrid({
   children,
   wide = false,
@@ -84,14 +69,14 @@ export function ArticleGrid({
   wide?: boolean;
 }) {
   return (
-    <ul
-      role="list"
+    <List
+      marker="none"
       className={cn(
         "not-prose mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4",
         wide && "lg:grid-cols-3",
       )}
     >
       {children}
-    </ul>
+    </List>
   );
 }

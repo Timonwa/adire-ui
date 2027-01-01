@@ -38,7 +38,9 @@ function readDate(file: string, version: string): string | null {
   }
 }
 
-/* "- abc1234: Fixes the thing" loses its commit hash; a wrapped line joins the item above. */
+/* An item loses what Changesets puts before its text: a commit hash, or links to the pull
+   request, the commit and its author. A wrapped line joins the item above, and a point
+   under an item keeps a line of its own. */
 function parseGroups(body: string): ReleaseGroup[] {
   const groups: ReleaseGroup[] = [];
   let current: ReleaseGroup | null = null;
@@ -52,12 +54,15 @@ function parseGroups(body: string): ReleaseGroup[] {
       groups.push(current);
       continue;
     }
-    const item = line.match(/^- (?:[0-9a-f]{7,}: )?(.+)$/);
+    const item = line.match(
+      /^- +(?:[0-9a-f]{7,}: |\[(?:#\d+|`[0-9a-f]+`)\]\(.*?! - )?(.+)$/,
+    );
     if (item?.[1] && current) {
       current.items.push(item[1].trim());
     } else if (/^\s+\S/.test(line) && current && current.items.length > 0) {
       const last = current.items.length - 1;
-      current.items[last] = `${current.items[last]} ${line.trim()}`;
+      const joint = /^\s+- /.test(line) ? "\n" : " ";
+      current.items[last] = `${current.items[last]}${joint}${line.trim()}`;
     }
   }
   return groups.filter((group) => group.items.length > 0);
@@ -110,7 +115,7 @@ export function getReleasesMarkdown(): string {
         `## ${release.name}${release.date ? ` (${release.date})` : ""}`,
         ...release.groups.map(
           (group) =>
-            `### ${group.title}\n\n${group.items.map((item) => `- ${item}`).join("\n")}`,
+            `### ${group.title}\n\n${group.items.map((item) => `- ${item.replaceAll("\n", "\n  ")}`).join("\n")}`,
         ),
       ].join("\n\n"),
     ),

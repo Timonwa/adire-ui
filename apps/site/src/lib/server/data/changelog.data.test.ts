@@ -7,7 +7,10 @@ const SOURCE = `# adire-ui-registry
 
 ### Patch Changes
 
-- 1a2b3c4: Theme descriptions in the registry describe how each one works.
+- [#12](https://github.com/o/r/pull/12) [\`1a2b3c4\`](https://github.com/o/r/commit/1a2b3c4) Thanks [@dyer](https://github.com/dyer)! - Themes say more:
+
+  - What each one is for.
+  - How each one works.
 
 ## 0.4.0
 
@@ -41,7 +44,7 @@ describe("a Changesets changelog read as releases", () => {
     expect(releases[1]?.date).toBeNull();
   });
 
-  it("groups the changes, drops the commit hash, and joins a wrapped line", () => {
+  it("groups the changes, drops the links before each one, joins a wrapped line and keeps its points", () => {
     expect(releases[1]?.groups).toEqual([
       {
         title: "Minor changes",
@@ -51,7 +54,9 @@ describe("a Changesets changelog read as releases", () => {
       },
       { title: "Patch changes", items: ["Hooks cover more edge cases."] },
     ]);
-    expect(releases[0]?.groups[0]?.items[0]).not.toMatch(/^1a2b3c4/);
+    expect(releases[0]?.groups[0]?.items).toEqual([
+      "Themes say more:\n- What each one is for.\n- How each one works.",
+    ]);
   });
 
   it("finds nothing in a file with no versions", () => {

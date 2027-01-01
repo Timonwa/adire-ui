@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { DocsBody, DocsTitle } from "@/ui/base/docs";
+import { Link } from "@/ui/base/link";
 import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
 import { ROUTES, SITE_URL } from "@/lib/config";
 import { toCategoryTitle } from "@/lib/constants";
@@ -35,7 +36,12 @@ export async function BlogPostContent({ slug }: { slug: string }) {
           ]}
         />
         <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <CategoryBadge category={post.category} version={post.version} />
+          <Link
+            href={`/blog/category/${post.category}`}
+            className="inline-flex"
+          >
+            <CategoryBadge category={post.category} version={post.version} />
+          </Link>
           <time dateTime={post.date}>{formatDay(post.date)}</time>
           <span aria-hidden="true">·</span>
           <span>{post.readingMinutes} min read</span>

@@ -1,5 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import { Link } from "@/ui/base/link";
+import { ListItem } from "@/ui/base/list";
+import { EmptyState } from "@/ui/composites/empty-state";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { CardGrid } from "@/ui/blocks/CardGrid";
 import { GITHUB_URL } from "@/lib/config";
@@ -50,7 +52,7 @@ function GuideGrid({ folder }: { folder: string }) {
   return (
     <ArticleGrid>
       {getFolderPages(folder).map((link) => (
-        <li key={link.href} className="flex">
+        <ListItem key={link.href}>
           <ArticleCard
             title={link.title}
             description={
@@ -60,7 +62,7 @@ function GuideGrid({ folder }: { folder: string }) {
             href={link.href}
             actionLabel="Read the guide"
           />
-        </li>
+        </ListItem>
       ))}
     </ArticleGrid>
   );
@@ -74,20 +76,18 @@ function Releases() {
       {releases.length > 0 ? (
         <ReleaseList releases={releases} />
       ) : (
-        <div className="mt-10 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-6 py-14 text-center">
-          <p className="font-medium text-heading">No release is out</p>
-          <p className="text-sm text-muted">
-            Each release of the CLI and the components lists here when it ships.
-          </p>
-        </div>
+        <EmptyState
+          className="mt-10"
+          title="No releases yet"
+          description="Each release of the CLI and the components shows here once it's out."
+        />
       )}
-      <p className="mt-8 text-xs text-subtle">
+      <p className="mt-8 text-sm">
         <Link
           external
-          variant="plain"
+          variant="underline"
           href={`${GITHUB_URL}/releases`}
           externalIcon={null}
-          className="underline-offset-4 transition-colors hover:text-heading hover:underline"
         >
           Every release on GitHub
         </Link>

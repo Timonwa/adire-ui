@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isBlogCategory } from "@/lib/constants";
+import { isBlogCategory, toCategoryTitle } from "@/lib/constants";
 import { listCategories } from "@/lib/server";
 import { BlogListContent } from "@/components/blog/BlogListContent";
 
@@ -17,9 +17,11 @@ export async function generateMetadata({
   params,
 }: PageProps<"/blog/category/[category]">): Promise<Metadata> {
   const { category } = await params;
+  if (!isBlogCategory(category)) return {};
+  const title = toCategoryTitle(category);
   return {
-    title: `Blog: ${category}`,
-    description: `Adire UI blog posts in ${category}.`,
+    title: `Blog: ${title}`,
+    description: `${title} posts on the Adire UI blog.`,
   };
 }
 
