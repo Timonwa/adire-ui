@@ -221,11 +221,6 @@
       "description": "With `filter={false}` every item stays, whatever is typed, and each change of text is reported."
     },
     {
-      "name": "ActionsServerResultsArrive",
-      "kind": "behavior",
-      "description": "Results from a server replace the hint, and a search that finds nothing says what it looked for."
-    },
-    {
       "name": "ActionsLinksFollowTheirAddress",
       "kind": "behavior",
       "description": "A command with an `href` is a link. A click follows it and closes the menu; with Cmd or Ctrl held, the menu stays open."
@@ -264,11 +259,6 @@
       "name": "LayoutFooterStaysAsTheCommandsScroll",
       "kind": "behavior",
       "description": "The footer stays in view under the commands as they scroll."
-    },
-    {
-      "name": "LayoutWidthWidensTheMenu",
-      "kind": "behavior",
-      "description": "`width` sets how wide the menu can get."
     },
     {
       "name": "RightToLeft",

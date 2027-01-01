@@ -83,11 +83,6 @@
       "description": "One panel at a time: opening another group closes the first, and pressing the open one again closes it."
     },
     {
-      "name": "ActionsTakeARef",
-      "kind": "behavior",
-      "description": "A `ref` reaches the navigation landmark."
-    },
-    {
       "name": "KeyboardOpensThePanel",
       "kind": "behavior",
       "description": "A group's button shows its panel, Tab moves into the links, and Escape closes and returns."

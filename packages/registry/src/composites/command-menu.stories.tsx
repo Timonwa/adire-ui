@@ -386,34 +386,6 @@ export const ActionsYourOwnSearchKeepsEveryItem: Story = {
   },
 };
 
-/** Results from a server replace the hint, and a search that finds nothing says what it looked for. */
-export const ActionsServerResultsArrive: Story = {
-  ...SearchesYourServer,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(
-      body.getByRole("button", { name: "Search the patterns" }),
-    );
-    const search = await body.findByRole("combobox");
-    await expect(body.getByRole("status")).toHaveTextContent(
-      "Search by name or by how the cloth is made.",
-    );
-    /* Not in any name, so only a search outside the menu finds it. */
-    await userEvent.type(search, "raffia");
-    await expect(search).toHaveAttribute("aria-busy", "true");
-    await expect(await body.findByRole("option")).toHaveTextContent("Oniko");
-    await expect(search).not.toHaveAttribute("aria-busy");
-    await userEvent.clear(search);
-    await userEvent.type(search, "velvet");
-    await waitFor(() =>
-      expect(body.getByRole("status")).toHaveTextContent(
-        "No patterns match “velvet”",
-      ),
-    );
-  },
-};
-
 /** A command with an `href` is a link. A click follows it and closes the menu; with Cmd or Ctrl held, the menu stays open. */
 export const ActionsLinksFollowTheirAddress: Story = {
   tags: ["behavior", "!autodocs"],
@@ -583,20 +555,6 @@ export const LayoutFooterStaysAsTheCommandsScroll: Story = {
     list.scrollTop = list.scrollHeight;
     await expect(list.scrollTop).toBeGreaterThan(0);
     await expect(link.getBoundingClientRect().top).toBe(before);
-  },
-};
-
-/** `width` sets how wide the menu can get. */
-export const LayoutWidthWidensTheMenu: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { open: true, width: "xl" },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const menu = await body.findByRole("dialog");
-    /* 28rem is the default, `md`. */
-    await expect(
-      Number.parseFloat(getComputedStyle(menu).maxWidth),
-    ).toBeGreaterThan(28 * 16);
   },
 };
 

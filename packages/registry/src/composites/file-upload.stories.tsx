@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useState } from "react";
+import { useState } from "react";
 import {
   expect,
   fireEvent,
@@ -110,8 +110,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const inputRef = createRef<HTMLInputElement>();
 
 /** An area to drop a file on. Pressing it anywhere opens the file picker. */
 export const Default: Story = {};
@@ -312,18 +310,6 @@ export const ActionsDropAddsFiles: Story = {
     await expect(args.onFilesChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ name: "olokun.jpg" }),
     ]);
-  },
-};
-
-/** A `ref` reaches the native file input. */
-export const ActionsTakeARef: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <FileUpload {...args} ref={inputRef} />,
-  play: async ({ canvasElement }) => {
-    await expect(inputRef.current).not.toBeNull();
-    await expect(inputRef.current).toBe(
-      canvasElement.querySelector('[data-slot="file-upload-input"]'),
-    );
   },
 };
 

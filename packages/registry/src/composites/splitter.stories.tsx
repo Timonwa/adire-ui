@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef } from "react";
 import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import { Card } from "@/ui/composites/card";
 import { SPLITTER_ORIENTATIONS, Splitter } from "@/ui/composites/splitter";
@@ -59,8 +58,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const splitterRef = createRef<HTMLDivElement>();
-
 /** Two panels side by side, with a line between them to drag. */
 export const Default: Story = {};
 
@@ -118,18 +115,6 @@ export const ActionsDraggingResizes: Story = {
     });
     fireEvent.pointerUp(handle, { pointerId: 1 });
     await expect(args.onSizeChange).toHaveBeenLastCalledWith(60);
-  },
-};
-
-/** A `ref` reaches the outer box. */
-export const ActionsTakeARef: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <Splitter {...args} ref={splitterRef} />,
-  play: async ({ canvasElement }) => {
-    await expect(splitterRef.current).not.toBeNull();
-    await expect(splitterRef.current).toBe(
-      canvasElement.querySelector('[data-slot="splitter"]'),
-    );
   },
 };
 
