@@ -47,7 +47,7 @@ export function ComponentsSection() {
           reader messages. These are four of them.
         </p>
         <Button
-          href={ROUTES.docs.catalog}
+          href={ROUTES.docs.components}
           variant="outline"
           tone="neutral"
           end={<ArrowRight aria-hidden="true" />}

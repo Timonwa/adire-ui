@@ -11,7 +11,7 @@ export const MAIN_NAV: SiteNavLink[] = [
   { title: "Docs", href: ROUTES.docs.root, section: "docs" },
   {
     title: "Components",
-    href: ROUTES.docs.catalog,
+    href: ROUTES.docs.components,
     section: "components",
   },
   { title: "CLI", href: ROUTES.docs.cli, section: "cli" },

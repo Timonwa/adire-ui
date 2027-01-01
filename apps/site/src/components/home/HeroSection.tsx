@@ -14,7 +14,7 @@ export function HeroSection({ components }: { components: number }) {
       />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-24 text-center lg:pt-32">
         <Button
-          href={ROUTES.docs.catalog}
+          href={ROUTES.docs.components}
           variant="outline"
           tone="neutral"
           size="sm"

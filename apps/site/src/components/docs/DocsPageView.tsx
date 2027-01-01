@@ -49,7 +49,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const Content = await getDocsPageContent(source);
   const place = getPagePlace(href);
   const component = getPageComponent(source);
-  /* Pages in the Components sidebar start from its catalog, as the docs start from "Docs";
+  /* Pages in the Components sidebar start from its overview, as the docs start from "Docs";
      a folder titled "Components" isn't repeated after it. */
   const isComponentsSection = getNavSection(href) === "components";
   const groupTitle =
@@ -57,9 +57,9 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const groupHref = place.group ? toDocsHref(place.group.id) : undefined;
   const sectionCrumb = isComponentsSection
     ? [
-        href === ROUTES.docs.catalog
+        href === ROUTES.docs.components
           ? { label: "Components" }
-          : { label: "Components", href: ROUTES.docs.catalog },
+          : { label: "Components", href: ROUTES.docs.components },
       ]
     : [];
   const groupCrumb =
