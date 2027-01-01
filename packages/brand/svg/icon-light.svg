@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="120" height="120" role="img" aria-labelledby="adire-ui-icon-title">
-  <!-- Adire UI icon: the logo's mark on its own, the same geometry. Light artwork, for dark backgrounds: tile in lilac's dark accent (primary-400 #c6a0ce), rings in its dark on-accent (primary-950 #302333).
-       Mark: Sharpner file "Adire UI", Website/Shell header (9e0654e1). Colors: packages/registry/src/css/themes/lilac.css. -->
+  <!-- Adire UI icon, for dark backgrounds. -->
   <title id="adire-ui-icon-title">Adire UI</title>
   <rect id="tile" width="30" height="30" rx="8" fill="#c6a0ce"/>
   <g id="rings" fill="none" stroke="#302333" stroke-width="1.8">

@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 105.48 30" width="422" height="120" role="img" aria-labelledby="adire-ui-logo-title">
-  <!-- Adire UI logo, horizontal lockup. Light artwork, for dark backgrounds: tile in lilac's dark accent (primary-400 #c6a0ce), rings in its dark on-accent (primary-950 #302333), name in its dark heading (base-50 #fbfafb).
-       Wordmark: "Adire UI" in Geist SemiBold (600), Geist 1.800, SIL Open Font License 1.1 (github.com/vercel/geist-font), outlined with opentype.js from fonts.gstatic.com/s/geist/v5/gyBhhwUxId8gMGYQMKR3pzfaWI_RQuQ4nQ.ttf. Size 18.75 and gap 10 on the 30-unit mark (the design's 15px text and 8px gap beside a 24px icon), tracking -0.025em, caps centred on the mark.
-       Mark: Sharpner file "Adire UI", Website/Shell header (9e0654e1). Colors: packages/registry/src/css/themes/lilac.css. -->
+  <!-- Adire UI logo, for dark backgrounds.
+       The name is Geist SemiBold drawn as paths (SIL Open Font License 1.1, github.com/vercel/geist-font). -->
   <title id="adire-ui-logo-title">Adire UI</title>
   <rect id="tile" width="30" height="30" rx="8" fill="#c6a0ce"/>
   <g id="rings" fill="none" stroke="#302333" stroke-width="1.8">

@@ -1,7 +1,5 @@
-// Renders every brand file from the four authored SVGs in svg/, so a logo change is
-// one SVG edit and a re-run: `pnpm --filter @adire-ui/brand generate`. Writes the path
-// data the AdireUiLogo component draws (src/adire-ui-logo-paths.ts) and every raster in
-// rasters/. Commit what it writes.
+// Draws rasters/ and src/adire-ui-logo-paths.ts from the four files in svg/. The logo is
+// finished, so this runs again only for a new one: `pnpm generate:brand`.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";

@@ -88,7 +88,7 @@ const RASTER_FILES = [
   [
     "favicon.ico",
     faviconIco,
-    "Browser tabs and search results, 16, 32 and 48px",
+    "Browser tabs and search results, 16, 32, and 48px",
   ],
   ["icon.png", iconPng, "The linked 192px icon search engines prefer"],
   ["apple-icon.png", appleIconPng, "iOS home-screen bookmarks, 180px"],
@@ -96,7 +96,7 @@ const RASTER_FILES = [
   [
     "banner-x-light.png",
     bannerXLightPng,
-    "X header, 1500 by 500, on dark lilac",
+    "X header, 1500 by 500, on dark purple",
   ],
 ] as const;
 
@@ -146,13 +146,13 @@ export const OnEachMode: Story = {
   ),
 };
 
-/** Every brand file as SVG and PNG, and the icon files rendered from them. */
+/** Every logo and icon file, as SVG and PNG, and the files for browser tabs, phones, and X. */
 export const Downloads: Story = {
   render: () => (
     <Page>
       <Section
         title="Logo and icon files"
-        description="The SVG is the source of every file; use it wherever SVG works. Use the PNG where it doesn't: email, which drops SVG, and social profiles. Every PNG is opaque: the logos sit on the color of their own rings, and the icons fill their square with the tile's color."
+        description="Use the SVG wherever SVG works, and the PNG where it doesn't, such as in email and on social profiles. Every PNG is opaque: the logos sit on the color of their own rings, and the icons fill their square with the tile's color."
       >
         <ul className="grid gap-6 sm:grid-cols-2">
           {BRAND_FILES.map((file) => {
@@ -195,7 +195,7 @@ export const Downloads: Story = {
       </Section>
       <Section
         title="Icon and social files"
-        description="Rendered from icon.svg and the logos by pnpm --filter @adire-ui/brand generate. The icon's own tile color fills each square, since every platform masks it to its own shape."
+        description="The same logo and icon at the sizes other places ask for. The icon's own tile color fills each square, since every platform masks it to its own shape."
       >
         <ul className="flex flex-col divide-y divide-border">
           {RASTER_FILES.map(([name, url, use]) => (
