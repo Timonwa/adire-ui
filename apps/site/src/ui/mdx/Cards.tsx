@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { Card as AdireUiCard } from "@/ui/composites/card";
+import { List, ListItem } from "@/ui/base/list";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
+import {
+  Card as AdireUiCard,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
 
 export interface CardsProps {
   children?: ReactNode;
@@ -8,9 +14,12 @@ export interface CardsProps {
 /** A grid of linking cards, two across from small screens up. */
 export function Cards({ children }: CardsProps) {
   return (
-    <div className="not-prose grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+    <List
+      marker="none"
+      className="not-prose grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
+    >
       {children}
-    </div>
+    </List>
   );
 }
 
@@ -22,36 +31,36 @@ export interface CardProps {
   children?: ReactNode;
 }
 
-/** A card with a title and a line about where it leads; with `href` the whole card is one link. */
+/** One card in `Cards`: a title and a line about where it leads; with `href` the whole card is one link. */
 export function Card({ title, href, icon, children }: CardProps) {
-  const body = (
+  const isExternal = href !== undefined && /^https?:\/\//.test(href);
+  const content = (
     <>
       {icon && (
         <span aria-hidden="true" className="text-muted [&_svg]:size-4">
           {icon}
         </span>
       )}
-      <span className="block font-medium text-heading">{title}</span>
-      {children && (
-        <span className="block text-muted [&_p]:m-0">{children}</span>
-      )}
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        {children && <div className="text-muted">{children}</div>}
+      </CardHeader>
+      {isExternal && <VisuallyHidden> (opens in new tab)</VisuallyHidden>}
     </>
   );
-  const isExternal = href !== undefined && /^https?:\/\//.test(href);
   return (
-    <AdireUiCard
-      variant="outline"
-      radius="xl"
-      size="sm"
-      className="bg-surface-raised transition-colors hover:border-border-strong"
-      {...(href
-        ? isExternal
-          ? { href, target: "_blank", rel: "noopener noreferrer" }
-          : { href }
-        : {})}
-    >
-      {body}
-      {isExternal && <span className="sr-only"> (opens in new tab)</span>}
-    </AdireUiCard>
+    <ListItem>
+      {href ? (
+        <AdireUiCard
+          href={href}
+          className="h-full"
+          {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+        >
+          {content}
+        </AdireUiCard>
+      ) : (
+        <AdireUiCard className="h-full">{content}</AdireUiCard>
+      )}
+    </ListItem>
   );
 }

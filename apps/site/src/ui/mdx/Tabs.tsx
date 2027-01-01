@@ -29,10 +29,16 @@ export function Tabs({ items, label, defaultValue, children }: TabsProps) {
       label={label ?? items.join(", ")}
       defaultValue={defaultValue}
       size="sm"
-      className="not-prose [&>[data-slot=tabs-panel]]:pt-4 [&>[data-slot=tabs-panel]>*+*]:mt-4"
+      className="not-prose"
       items={tabs.map((tab, index) => {
         const value = tab.props.value ?? items[index] ?? String(index);
-        return { value, label: value, content: tab.props.children };
+        return {
+          value,
+          label: value,
+          content: (
+            <div className="flex flex-col gap-4">{tab.props.children}</div>
+          ),
+        };
       })}
     />
   );
