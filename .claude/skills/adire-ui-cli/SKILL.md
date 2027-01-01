@@ -47,7 +47,7 @@ The registry is chosen in this order: `--registry`, then `ADIRE_UI_REGISTRY`, th
 1. Make the change in the command's file, or in the shared step it belongs to (see Know how a command runs).
 2. For a new command, add `src/<command>.ts` exporting `run<Command>(options, io)` and its error class, and add it to `COMMANDS` in `index.ts` with its summary, its options, and its `run`. The help and the argument checks come from that entry.
 3. For a new flag, add it to `FLAGS` in `index.ts`, name it in the `flags` of each command that takes it, and pass it on in that command's `run`. A command stops on any option it doesn't list.
-4. Write the tests (see Test it automatically).
+4. Write a test when a break would go unnoticed (see Test it automatically).
 5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt, or written file changes. Every command has a page of its own there, listed in that folder's `meta.json` and on its `index.mdx`; a new command gets its page in the same change. Update `FEATURES.md` when it describes the behavior.
 6. Run `pnpm build` when the change affects the registry's build, and commit the rebuilt `r/`, `tokens/`, and `src/css/themes/` in `packages/registry/` (AGENTS.md, Workflow).
 7. Add a changeset for `adire-ui` with `pnpm changeset` (AGENTS.md, Workflow).
@@ -77,7 +77,9 @@ Test it in a real app outside this repo, in two ways:
 
 The tests run in Node.js with Vitest, from `packages/cli/vitest.config.ts`. They run commands in-process against temporary folders, so they never touch the network or install packages.
 
-- **A pure function** gets a test in `<file>.test.ts` beside it, such as `setup.test.ts` for `addVitePlugin`.
+Write one for what could harm an app unnoticed: a file overwritten, edited wrongly, or deleted, a command that writes something broken, or a value read wrongly. Don't test a message's wording, a refusal you'd see by running the command once, or what another test already covers. Add a case to an existing test before you write a new one.
+
+- **A pure function** that can go wrong unnoticed gets a test in `<file>.test.ts` beside it, such as `setup.test.ts` for `addVitePlugin`.
 - **A command** runs through `run<Command>(options, io)` with a fake `Io` that records logs and answers questions (`makeIo` in `init.test.ts`). Pass `interactive: false` to test the `--yes` message.
 - **The project** is a temporary folder (`mkdtempSync`) holding only the files the case needs, such as a `package.json` and a layout, written inline.
 - **The registry** is a small one built with `buildRegistry` in another temporary folder (`makeRegistry` in `init.test.ts`), passed as `registry`. Never read the network.

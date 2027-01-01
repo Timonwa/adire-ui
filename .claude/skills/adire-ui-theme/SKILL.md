@@ -30,7 +30,7 @@ Use this skill when you change how Adire UI looks: a value in a style, a theme's
 - **Name tokens so they never collide with Tailwind CSS's own names.** A token or utility named like one of Tailwind CSS's palettes or utilities replaces it in every app, which is why the gray ramp is `base`, not `neutral`. A font-size token never shares a name with a color token, because Tailwind CSS builds `text-<name>` from both and the color wins (`packages/registry/tests/classes.test.ts`).
 - When you add a custom utility, register it in `packages/registry/src/lib/cn.ts` so `cn()` merges it by its kind.
 - Never edit `@theme inline` except to add a role's utility: it maps roles to class names, so changing a line renames a class.
-- Keep derived values calculated from their seeds. `packages/registry/tests/themes.test.ts` fails when a radius, type, or duration step is a fixed value.
+- Keep derived values calculated from their seeds. A radius, type, or duration step written as a fixed value stops following its seed, and no check catches it.
 - Contrast is checked at WCAG 2.2 AA in light and dark: 4.5:1 for text and 3:1 for controls. Increased contrast is checked at 7:1 for text and 4.5:1 for controls, on purpose. Fix a failing pair by changing colors; don't add a `<theme>.contrast.json` to accept it.
 - Modes are attribute-based (`data-mode`), with a `prefers-color-scheme: dark` copy of each dark block. Don't convert them to `light-dark()` (#9).
 - Themes load no fonts. A theme's font stacks read the app's `--font-family`, `--font-family-display`, and `--font-family-mono` first, then fall back to fonts the device already has.

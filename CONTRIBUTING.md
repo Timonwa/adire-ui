@@ -105,7 +105,7 @@ Keep Storybook open while you work, with `pnpm storybook`. It's the main place t
 - The first story is `Default`, with the least code the component needs. Each of the others shows one option or state.
 - Every story has a doc comment, which Storybook shows as its description.
 - Stories to look at never have a `play` function. Put each test in a story of its own after them, with `tags: ["behavior", "!autodocs"]`. To see those in Storybook, pick the `behavior` tag in the sidebar's filter.
-- Write a test for what you can't see by looking, such as the keyboard, focus, screen readers, and forms.
+- For a new component and for a change alike, write a test only for a break you couldn't see by looking, in code this repo wrote, such as its keyboard handling, focus, screen reader text, and forms.
 - Sample text comes from the world of adire cloth: dyers, patterns, markets.
 
 ## Check accessibility
@@ -117,7 +117,7 @@ cd apps/storybook
 ADIRE_UI_PASS=rtl pnpm exec vitest run --project storybook ../../packages/registry/src/base/switch.stories.tsx
 ```
 
-The names are in `apps/storybook/.storybook/passes.ts`. If part of your component mirrors in right-to-left, end its stories with a `RightToLeft` story that checks what does.
+The names are in `apps/storybook/.storybook/passes.ts`. The `rtl` pass runs every story right to left, so add a `RightToLeft` story only when your own code does the flipping, such as placing a panel.
 
 When your component works in Storybook, two last checks cover what Storybook's toolbar can't show you: every mode side by side, and what a screen reader says. Run them before you open the pull request if you changed how a component looks or behaves. These examples use `button`; put your component's name in its place.
 

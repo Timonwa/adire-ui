@@ -113,9 +113,9 @@ Open the skill for the job before you start it:
 
 - The first story is `Default`, with the least code the component needs. Each of the others shows one option or state, and every story has a doc comment.
 - A story that people look at has no `play` function. Tests go in stories of their own after them, tagged `["behavior", "!autodocs"]`.
-- Write a test for what looking can't show, such as the keyboard, focus, screen readers, and forms, or for a bug that could come back unnoticed. Check that it fails when the behavior breaks.
+- For new code and for changes alike, write a test only when our own code could break in a way nobody would see and no other test would catch: our keyboard code, focus, screen readers, forms, or a bug that could come back unnoticed. Never test a look, the browser's own behavior, or a prop passed along. Check that it fails when the behavior breaks.
 - Axe checks every story in every pass in `apps/storybook/.storybook/passes.ts`. An assertion that can't hold in one pass checks what does hold there, with a comment.
-- A component where something mirrors ends its stories with `RightToLeft`, and every story file has a screen-reader test in `apps/storybook/tests/screen-reader/`.
+- Every story file has a screen-reader test in `apps/storybook/tests/screen-reader/`. A component gets a `RightToLeft` story, always last, only where our own code does the flipping and no other test checks it.
 
 ## Firebase twins
 

@@ -1,6 +1,6 @@
 ---
 name: adire-ui-stories
-description: How Adire UI writes and fixes Storybook stories and tests. Covers the story file's shape, titles, which stories to write and in what order, play tests, the RightToLeft story, screen-reader tests, unit tests, negative checks, checks by hand, and the -story registry item. Use when writing or changing a story, a play test, a screen-reader test, or a .test.ts, or when a test fails.
+description: How Adire UI writes and fixes Storybook stories and tests. Covers the story file's shape, titles, which stories to write and in what order, when a test is worth writing and when it isn't, play tests, the RightToLeft story, screen-reader tests, unit tests, negative checks, checks by hand, and the -story registry item. Use when writing or changing a story, a play test, a screen-reader test, or a .test.ts, or when a test fails.
 # Hidden from npx skills: this is for contributors, not apps that use Adire UI.
 metadata:
   internal: "true"
@@ -10,7 +10,7 @@ metadata:
 
 Use this skill when you write or change a Storybook story, a play test, a screen-reader test, or a unit test, or when a test fails.
 
-In Adire UI, every story is also a test. The `storybook` Vitest project renders each story in a real browser and runs Axe on it, and runs the `play` function of a behavior story. A violation fails the run. Every story runs once in each pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast, right-to-left, forced colors, the Compact style, WebKit, and Firefox. Write a story only when it shows or proves something, because each one adds a Storybook page and a test in every pass.
+In Adire UI, every story is also a test. The `storybook` Vitest project renders each story in a real browser and runs Axe on it, and runs the `play` function of a behavior story. A violation fails the run. Every story runs once in each pass in `apps/storybook/.storybook/passes.ts`: light, dark, increased contrast, right-to-left, forced colors, the Compact style, WebKit, and Firefox. Write a story only when it shows something, and a test only when it would catch a break nobody would see, because each one runs in every pass.
 
 `packages/registry/src/base/switch.stories.tsx`, `packages/registry/src/base/button.stories.tsx`, and `packages/registry/src/composites/alert-dialog.stories.tsx` are complete examples. The test projects, the commands, and the integrity checks are in [references/test-projects.md](references/test-projects.md).
 
@@ -65,19 +65,50 @@ Name stories in whole words without repeating the kind: `Sizes` and `Small`, not
 
 Give every story a `/** … */` doc comment that says what it shows and, where it helps, when to use it. Storybook shows it as the story's description. A `//` comment isn't picked up, and `stories.test.ts` fails on a story without a doc comment.
 
+## Decide whether to write a test
+
+These rules are the same for a new component, hook, helper, or command, and for a change to one that exists. Write a test only when the answer to all three questions is yes:
+
+1. **Could it break without anyone noticing?** If a look at the story, or one click in it, would show the break, don't test it.
+2. **Is it our own code that could break?** The browser, React, and the packages we use have their own tests.
+3. **Is nothing else checking it?** Search the component's stories, its screen-reader test, and any `.test.ts` first. When one comes close, add an assertion to it instead of a new test.
+
+What passes is usually keyboard code we wrote, where focus goes, what a screen reader hears, what a form sends and resets, a callback that must stay silent, a target bigger than it looks, or a real bug that could come back unnoticed.
+
+Never write a test for:
+
+- **Something visible:** position, size, spacing, color, an icon, or text being there. A close button moving from one layout to another is a look, not a behavior.
+- **The browser's own work:** Tab reaching a native button, Enter pressing it, arrow keys in native radios or a range input, a `<details>` opening, or a native `disabled`.
+- **A prop passed straight along,** such as a `ref`, an `id`, an `href`, or a label, or a click calling `onClick`.
+- **The story's own code,** such as state it holds to stand in for an app.
+- **Shared code, once per component.** Test a shared hook or panel in one place, not in every component that uses it.
+- **A coverage number,** or another test's own code.
+
+**For something new,** list what it does that nobody would see break, and write one test for each. Start from its code, not from the groups under Order the tests or from a similar component's tests:
+
+- **A component** has its stories and its one screen-reader test. It gets more only for what its own code does, such as handling keys, moving focus, or sending a form value. One that only draws something, such as Badge, needs nothing more.
+- **A hook or a helper** gets a test for its result, and for the edges its code handles on purpose.
+- **A command** gets a test for what it writes, changes, or deletes in an app, and for what it must leave alone.
+
+**For a change,** run the tests that already exist. A refactor, a restyle, or a renamed prop needs no new one. Add a test only when the change brings in behavior that passes the three questions, or fixes a bug that could come back unnoticed.
+
+One behavior gets one test. When two would fail for the same break, keep the stricter one. Before you remove a test because another covers it, open the other one and check that it's staying.
+
+When you finish, say which tests you added and what unnoticed break each one catches. Delete any you can't say that for.
+
 ## Order the tests
 
-A story shows how the component looks. A test proves it works for everyone and keeps working after a change. Write one only for what looking can't show, such as the keyboard, focus, screen readers, and forms, or for a bug that could come back unnoticed. Every check goes in a behavior story, after every story above: it has a `play` function, spreads the story it tests where it needs that one's props (`...WithDescription`), and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. Put them in this order, using only the ones that apply:
+Every check goes in a behavior story, after every story above: it has a `play` function, spreads the story it tests where it needs that one's props (`...WithDescription`), and carries `tags: ["behavior", "!autodocs"]`, which keeps it off the docs page and, until its tag is picked in the filter, out of the sidebar. The groups come in this order. They're an order, not a checklist: most components need only a few, and many need none.
 
-1. **Names:** a screen reader is told what each part is.
-2. **Actions:** pressing something does the right thing and tells the app. The app keeping the value itself, with `value` and `onValueChange`, is a test here, `ActionsLetTheAppKeepTheValue`, never a UI story, because it looks the same until it's used.
-3. **Keyboard:** everything works without a mouse.
-4. **Focus:** the reader can see where they are and never loses their place.
+1. **Names:** our code joins up what a screen reader hears, and the screen-reader test can't check it.
+2. **Actions:** a press does something you can't see, or must not report.
+3. **Keyboard:** keys our own code handles.
+4. **Focus:** our code moves focus, or must not lose it.
 5. **Announcements:** a change is read aloud.
-6. **States:** loading, busy, disabled, and error behave properly.
-7. **Forms:** the value is sent, reset, and required correctly.
-8. **Layout:** it holds up when space is tight.
-9. **`RightToLeft`:** always last, for a component where something mirrors. See Check what mirrors.
+6. **States:** loading, busy, disabled, or error blocks something that still looks as if it works.
+7. **Forms:** the value is sent, reset, and required correctly, where our code does it.
+8. **Layout:** only what nobody would see, such as a hit area bigger than the drawing, or a page that must not scroll behind a dialog.
+9. **`RightToLeft`:** always last, and rare. See Check what mirrors.
 
 `stories.test.ts` checks the order. Start each name with its group and say the one thing it proves, such as `KeyboardResizesAColumn` or `FocusStartsOnTheSafeAnswer`. Every story, tests included, is already checked by Axe in every pass, so don't write a test for contrast or for a mode.
 
@@ -116,27 +147,26 @@ An overlay story renders its own trigger, such as `<Button onClick={() => setOpe
 - **Find elements the way a person does:** by role and accessible name (`canvas.getByRole("button", { name: "Open dialog" })`), then by label or text. A query by role also checks that the role and name exist.
 - **Check what a person would notice:** a spy called or not, focus moved, text shown, a control disabled, or an element gone (`expect(canvas.queryByRole("dialog")).toBeNull()`).
 - **Wait for a change with `findBy…` or `waitFor`.** Use a fixed wait only to prove something stays, and wait past the component's own timer, as the autoplay tests in `carousel.stories.tsx` do.
-- **Give every interactive component a keyboard test:** reach it with `userEvent.tab()`, press the keys its pattern defines (Enter, Space, arrows, Escape), and check where focus lands, including where it returns on close.
-- **Check styles on computed values:** `getComputedStyle(element).borderTopLeftRadius` in `button.stories.tsx`, `.color` in `link.stories.tsx`. Compare against a sibling or a value that must differ, so the check can fail.
-- **Don't test a hover style with `userEvent.hover`.** A simulated hover never matches CSS `:hover`, so the test passes without proving anything. Check the class instead, as `tabs.stories.tsx` does.
-- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `FocusReturnsWhenItCloses` in `alert-dialog.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
+- **Test the keys our own code handles,** and only those: reach the component with `userEvent.tab()`, press the keys, and check where focus lands, including where it returns on close. A native button, link, checkbox, or radio needs no keyboard test.
+- **Check a style only when it carries meaning nobody would see break,** such as a shape that must survive forced colors. Read it with `getComputedStyle`, and compare it with a value that must differ, so the check can fail.
+- **Don't test a hover style.** A simulated hover never matches CSS `:hover`, so the test passes without proving anything.
+- **Don't press Escape to close a modal `<dialog>`.** A simulated key press doesn't trigger the browser's close request. Call `dialog.close()`, then `fireEvent(dialog, new Event("close"))`, then check state and focus, as `FocusReturnsWhenItCloses` in `modal.stories.tsx` does. Check real key presses by hand and say so in the doc comment.
 - **To prove the page behind an overlay is inert**, click it with `userEvent.click(trigger, { pointerEventsCheck: 0 })` and check that nothing changed.
 - **Stub a browser API with `spyOn` in the story's `beforeEach`**, and return the restore function so Storybook runs it after the story (`ActionsDangerScrollsOnlyWithReveal` in `alert.stories.tsx`).
-- **Make each check hold in every pass.** Where one can't hold by design, check what does hold there and say why in a comment. `StatesOnAndOffReadApart` in `switch.stories.tsx` checks the thumb's position in every pass and the fill colors outside forced colors. A position check reads `document.documentElement.dir` so it holds in the `rtl` pass.
+- **Make each check hold in every pass.** Where one can't hold by design, check what does hold there and say why in a comment. `StatesColorsAndChoiceSurviveForcedColors` in `swatch-picker.stories.tsx` checks the colors in every pass, and one more property only where forced colors are on. A check that depends on direction reads `document.documentElement.dir` so it holds in the `rtl` pass.
 - **Fix the component when Axe fails.** `preview.tsx` sets `a11y: { test: "error" }` and runs the WCAG 2.2 A and AA rules plus best practices. Never turn a rule off, set `test: "todo"` or `"off"`, or tag a story to skip it. `passes.ts` turns off `color-contrast` only in the forced-colors pass, where Axe can't read the forced colors.
 
 ## Check what mirrors
 
-A component where something mirrors, such as start and end parts, arrow keys, a slider, or an overlay placed at the start or end, ends its story file with a `RightToLeft` story, with `globals: { dir: "rtl" }`, the `behavior` tag, and a one-sentence doc comment. It proves what mirrors:
+Every story already runs in the `rtl` pass, and Storybook's Direction switch shows any of them right to left. Logical classes mirror by themselves, so a component that only changes sides needs no test.
 
-- Compare positions with `getBoundingClientRect()`. In `switch.stories.tsx`, the thumb sits right of the track's middle when off; in `alert-dialog.stories.tsx`, the close button sits at the panel's left.
-- Press the horizontal arrow keys where the pattern reverses them.
+Write a `RightToLeft` story only when our own code does the flipping and no other test would fail if it stopped, such as an overlay placed at the start or end, a slide moved by a transform, or a code that must keep its order. It comes last, with `globals: { dir: "rtl" }`, the `behavior` tag, and a one-sentence doc comment. Check only what our code flips.
 
-A component with nothing that mirrors goes on the `NOTHING_MIRRORS` list in `packages/registry/tests/stories.test.ts` and has no `RightToLeft` story; the `rtl` pass still runs its stories.
+Arrow keys that swap don't need one: a keyboard test that picks its keys from `document.documentElement.dir` already checks them in the `rtl` pass.
 
 ## Write the screen-reader test
 
-Every story file has a screen-reader test at `apps/storybook/tests/screen-reader/<component>.test.tsx`; `apps/storybook/tests/screen-reader-coverage.test.ts` fails when one is missing. These tests live outside the story files because story files ship to apps. Copy `switch.test.tsx`:
+Every story file has a screen-reader test at `apps/storybook/tests/screen-reader/<component>.test.tsx`; `apps/storybook/tests/screen-reader-coverage.test.ts` fails when one is missing. Names, roles, descriptions, errors, and states belong here, once each, and not in a behavior story too. Test only what our code sets: one short test is enough for a component that's a plain native element. These tests live outside the story files because story files ship to apps. Copy `switch.test.tsx`:
 
 1. Import the stories (`import * as stories from "@/ui/base/switch.stories";`) and get them with `composeStories(stories)`.
 2. Render a story with `render` from `./render`, and start the virtual screen reader on the container: `await virtual.start({ container: await render(<Default />) })`.
@@ -165,7 +195,7 @@ The commands are in [references/test-projects.md](references/test-projects.md).
 
 ## Write unit tests
 
-Give logic outside rendering a `.test.ts` beside its file: `avatar.test.ts` for `getInitialsFromName`, `list-controls.test.ts` for `useListControls`, `packages/registry/src/lib/number.test.ts`. Cover the success path, each edge (empty input, a surrogate pair, a locale), and each refusal.
+Give logic outside rendering a `.test.ts` beside its file when it can go wrong unnoticed: `avatar.test.ts` for `getInitialsFromName`, `list-controls.test.ts` for `useListControls`, `packages/registry/src/lib/number.test.ts`. Cover the result, then only the edges the code handles on purpose, such as empty input, a surrogate pair, or a locale. Put more inputs for one rule in one test, and leave out anything TypeScript already refuses.
 
 - **They run in Chromium** in the `unit` project. A test that imports a new `@/lib/utils/<file>` needs that alias wherever the existing ones are mapped; search for `@/lib/utils/refs` to find each place.
 - **Render a hook with the small `renderHook`** in `list-controls.test.ts`, built on React 19's `act` and `createRoot`. No testing library is installed. Unmount in `afterEach`.
