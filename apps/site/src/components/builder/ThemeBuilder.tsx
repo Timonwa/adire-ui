@@ -2,20 +2,12 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  Code,
-  FolderOpen,
-  Moon,
-  Pencil,
-  Shuffle,
-  Sun,
-  Tag,
-} from "lucide-react";
+import { Code, FolderOpen, Pencil, Shuffle, Tag } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { IconButton } from "@/ui/base/icon-button";
 import { DemoFrame } from "@/ui/blocks/DemoFrame";
 import { WidthPicker } from "@/ui/blocks/WidthPicker";
 import { Alert } from "@/ui/composites/alert";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import {
   composeTheme,
   decodePreset,
@@ -27,7 +19,11 @@ import {
   checkThemeContrast,
   toThemeFileName,
 } from "@/lib/utils";
-import { PREVIEW_WIDTHS, type PreviewWidth } from "@/lib/constants";
+import {
+  PREVIEW_WIDTHS,
+  type PreviewMode,
+  type PreviewWidth,
+} from "@/lib/constants";
 import { ROUTES } from "@/lib/config";
 import type { BuilderSources, LockName } from "@/lib/types";
 import { BuilderControls } from "./BuilderControls";
@@ -52,7 +48,7 @@ export function ThemeBuilder({
   const [name, setName] = useState("my-theme");
   const [dialog, setDialog] = useState<"open" | "code" | null>(null);
   const [width, setWidth] = useState<PreviewWidth>("desktop");
-  const [chosenMode, setChosenMode] = useState<"light" | "dark" | null>(null);
+  const [chosenMode, setChosenMode] = useState<PreviewMode | null>(null);
   const mode = chosenMode ?? pageMode;
   const lastWriteRef = useRef(0);
 
@@ -139,7 +135,7 @@ export function ThemeBuilder({
               aria-label="Theme name"
               size="sm"
               value={name}
-              end={<Pencil aria-hidden="true" />}
+              end={<Pencil />}
               spellCheck={false}
               onChange={(event) => setName(event.currentTarget.value)}
             />
@@ -224,19 +220,15 @@ export function ThemeBuilder({
             )}
             <div className="ms-auto flex items-center gap-1">
               <WidthPicker value={width} onValueChange={setWidth} />
-              <IconButton
-                label={
-                  mode === "dark"
-                    ? "Preview: dark. Switch to light"
-                    : "Preview: light. Switch to dark"
-                }
-                size="sm"
-                onClick={() =>
-                  setChosenMode(mode === "dark" ? "light" : "dark")
-                }
-              >
-                {mode === "dark" ? <Moon /> : <Sun />}
-              </IconButton>
+              <ThemeModeToggle
+                variant="button"
+                modes={["light", "dark"]}
+                label="Preview"
+                mode={mode}
+                onModeChange={(next) => {
+                  if (next === "light" || next === "dark") setChosenMode(next);
+                }}
+              />
             </div>
           </div>
           <div className="dot-field flex min-h-0 flex-1 justify-center overflow-auto bg-surface-raised p-4 md:p-6">

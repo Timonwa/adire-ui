@@ -7,7 +7,6 @@ export {
   SLIDERS,
   SLIDER_ORDER,
   STYLES,
-  PresetError,
   decodePreset,
   encodePreset,
   type Color,
@@ -22,7 +21,6 @@ export {
   type Style,
 } from "adire-ui/dist/preset.js";
 export {
-  FONT_STACKS,
   THEME_PARTS,
   composeTheme,
   type ThemePart,
@@ -37,5 +35,4 @@ export {
   TOKEN_MODES,
   figmaTokenFiles,
   themeTokenSets,
-  type TokenMode,
 } from "adire-ui/dist/design-tokens.js";

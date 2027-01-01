@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
   cn,
-  isPreviewHeight,
   isPreviewReady,
   isPreviewReport,
   postPreviewMessage as post,
@@ -23,8 +22,6 @@ export interface DemoFrameProps {
   args?: Record<string, unknown>;
   /** A theme for the demo to wear over Adire UI's default. */
   themeCss?: string;
-  /** Takes the height the demo reports (its `reportHeight` element) as the frame's min-height. */
-  fitHeight?: boolean;
   /** Called with what the demo reports about itself (`useReportToPage`), for the page around it. */
   onReport?: (report: Record<string, unknown>) => void;
   loading?: "eager" | "lazy";
@@ -40,7 +37,6 @@ export function DemoFrame({
   mode: chosenMode,
   args,
   themeCss,
-  fitHeight = false,
   onReport,
   loading,
   tabIndex,
@@ -61,14 +57,8 @@ export function DemoFrame({
       post(frameRef.current, { type: "adire-ui:theme", css: themeCss });
   }, [themeCss]);
 
-  const [contentHeight, setContentHeight] = useState<number>();
-
   /* The frame paints the saved mode itself (ThemeModeScript); a frame that loads after a change asks for the current state. */
   const onFrameMessage = useEffectEvent((data: unknown) => {
-    if (isPreviewHeight(data)) {
-      if (fitHeight) setContentHeight(data.height);
-      return;
-    }
     if (isPreviewReport(data)) {
       onReport?.(data.report);
       return;
@@ -98,9 +88,6 @@ export function DemoFrame({
       title={title}
       loading={loading}
       tabIndex={tabIndex}
-      style={
-        contentHeight === undefined ? undefined : { minHeight: contentHeight }
-      }
       className={cn("block border-0", className)}
     />
   );

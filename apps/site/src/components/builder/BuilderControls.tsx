@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Input } from "@/ui/base/input";
 import { Select, type SelectOption } from "@/ui/composites/select";
 import {
+  capitalize,
   cn,
   COLORS,
   FONTS,
@@ -104,8 +105,6 @@ const SLIDER_GROUPS: {
 /* A control's width in the phone strip; from md up the column sets it. */
 const ITEM = "max-md:w-38 max-md:shrink-0";
 
-const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
 function Swatch({ color }: { color: string | null }) {
   return (
     <span
@@ -142,6 +141,45 @@ function Heading({ children }: { children: ReactNode }) {
     <h2 className="text-2xs font-semibold tracking-[0.08em] text-subtle uppercase max-md:sr-only">
       {children}
     </h2>
+  );
+}
+
+/* Holds what's typed, since the preset can't hold an empty or untrimmed name. */
+function FontNameInput({
+  label,
+  name,
+  onNameChange,
+}: {
+  label: string;
+  name: string;
+  onNameChange: (name: string) => void;
+}) {
+  const [text, setText] = useState(name);
+  const [lastName, setLastName] = useState(name);
+  /* Names typed here come back later through the address, and mustn't undo newer typing. */
+  const [sent, setSent] = useState<string[]>([]);
+  if (name !== lastName) {
+    setLastName(name);
+    const index = sent.indexOf(name);
+    setSent(index === -1 ? [] : sent.slice(index + 1));
+    /* Any other name is from Back or an opened preset. */
+    if (index === -1) setText(name);
+  }
+  return (
+    <Input
+      aria-label={label}
+      size="sm"
+      placeholder="Font name, such as Inter"
+      description="Load this font in your app. Themes don't load fonts."
+      value={text}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+        const next = event.currentTarget.value.trim();
+        if (!next || next === (sent.at(-1) ?? name)) return;
+        setSent([...sent, next]);
+        onNameChange(next);
+      }}
+    />
   );
 }
 
@@ -185,7 +223,6 @@ export function BuilderControls({
     label: string,
     value: PresetColor | PresetBaseColor | null,
   ) => {
-    const name = title(family);
     const names: readonly string[] = family === "base" ? GRAYS : COLORS;
     const swatches = family === "base" ? GRAY_SWATCHES : PRESET_SWATCHES;
     const current =
@@ -208,7 +245,7 @@ export function BuilderControls({
         value: color,
         label: (
           <SwatchLabel color={swatches[color] ?? null}>
-            {title(color)}
+            {capitalize(color)}
           </SwatchLabel>
         ),
       })),
@@ -251,7 +288,7 @@ export function BuilderControls({
         )}
         {hex !== null && (
           <ColorPicker
-            label={`${name} color`}
+            label={`${capitalize(family)} color`}
             size="sm"
             value={hex}
             onValueChange={(next) =>
@@ -294,16 +331,12 @@ export function BuilderControls({
         />,
       )}
       {"custom" in font && (
-        <Input
-          aria-label={`${label} name`}
-          size="sm"
-          placeholder="Font name, such as Inter"
-          description="Load this font in your app. Themes don't load fonts."
-          defaultValue={font.custom}
-          onChange={(event) => {
-            const name = event.currentTarget.value.trim();
-            if (name) onChange({ [key]: { custom: name } } as Partial<Preset>);
-          }}
+        <FontNameInput
+          label={`${label} name`}
+          name={font.custom}
+          onNameChange={(name) =>
+            onChange({ [key]: { custom: name } } as Partial<Preset>)
+          }
         />
       )}
     </div>

@@ -16,7 +16,7 @@ export function CommandMenuDemo() {
   useReportToPage({ hears: useSpokenOption() });
   const command = COMMANDS.find(({ value }) => value === chosen);
   return (
-    <Stage className="flex flex-col items-center justify-center gap-4 p-5 text-sm text-text">
+    <Stage className="flex flex-col items-center justify-center gap-4 p-5 text-sm">
       <Button onClick={() => setIsOpen(true)}>{COMMAND_MENU_TRIGGER}</Button>
       <p role="status" className="min-h-5 text-muted">
         {command && !isOpen ? `You chose: ${command.label}` : null}

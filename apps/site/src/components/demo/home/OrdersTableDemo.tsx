@@ -169,7 +169,7 @@ export function OrdersTableDemo() {
   });
 
   return (
-    <Stage className="p-5 text-sm text-text">
+    <Stage className="p-5 text-sm">
       <div
         className={
           loading && hasSpun ? "[&_.animate-spin]:animate-none" : undefined
@@ -189,10 +189,7 @@ export function OrdersTableDemo() {
           variant="outline"
           toolbar={
             <DataTableToolbar list={list}>
-              <DataTableSearch
-                list={list}
-                className="min-w-0 flex-1 @lg:w-auto"
-              />
+              <DataTableSearch list={list} className="min-w-0 flex-1" />
               <DataTableFilter list={list} filter="status" />
             </DataTableToolbar>
           }

@@ -16,6 +16,7 @@ import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Menu, type MenuItem } from "@/ui/composites/menu";
 import { useCopyToClipboard } from "@/lib/hooks";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 
 function openAssistant(base: string, markdownUrl: string) {
   /* The Markdown copy carries every code sample and table, so the assistant reads the whole page. */
@@ -127,9 +128,9 @@ export function CopyPageMenu({
           </IconButton>
         }
       />
-      <span role="status" className="sr-only">
+      <VisuallyHidden role="status">
         {isCopied ? "Page copied as Markdown" : ""}
-      </span>
+      </VisuallyHidden>
     </div>
   );
 }

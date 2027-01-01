@@ -21,7 +21,7 @@ import {
 import { resolveBlockItem } from "@/lib/server/data/registry.data";
 import { listThemes } from "@/lib/server/data/themes.data";
 import type { ComponentEntry, ExportDoc } from "@/lib/types";
-import { getListSeparator } from "@/lib/utils/list.utils";
+import { joinList } from "@/lib/utils/list.utils";
 import { getPropsElement } from "@/lib/utils/props.utils";
 import { getThemePreviewUrl } from "@/lib/utils/preview-url.utils";
 
@@ -57,24 +57,18 @@ function table(headers: string[], rows: string[][]): string {
   ].join("\n");
 }
 
-/* The parts as one sentence, as ComponentInstall writes them on the page. */
-const joinWithAnd = (parts: string[]) =>
-  parts
-    .map((part, index) => `${getListSeparator(index, parts.length)}${part}`)
-    .join("");
-
 function installMarkdown(entry: ComponentEntry): string {
   const install = getInstallDetails(entry);
   const brings = [
     ...install.components.map((component) => code(component.title)),
     ...(install.helpers.length
       ? [
-          `the ${joinWithAnd(install.helpers.map(code))} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
+          `the ${joinList(install.helpers.map(code))} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
         ]
       : []),
   ];
   const lead = brings.length
-    ? `${entry.title} comes with what it uses: ${joinWithAnd(brings)}. Each lands in your app as a file you own.\n\n`
+    ? `${entry.title} comes with what it uses: ${joinList(brings)}. Each lands in your app as a file you own.\n\n`
     : "";
   const commands = PACKAGE_MANAGERS.map(
     (manager) =>

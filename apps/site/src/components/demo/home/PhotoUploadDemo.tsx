@@ -50,7 +50,7 @@ export function PhotoUploadDemo() {
   }, [run]);
 
   return (
-    <Stage className="flex justify-center p-5 text-text">
+    <Stage className="flex justify-center p-5">
       <div ref={boxRef} className="w-full max-w-96">
         <FileUpload
           /* Remounted per state, so each one starts with no files or messages. */

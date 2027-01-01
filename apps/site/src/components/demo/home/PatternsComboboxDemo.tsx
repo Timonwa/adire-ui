@@ -15,7 +15,7 @@ export function PatternsComboboxDemo() {
   usePreviewFrame();
   useReportToPage({ hears: useSpokenOption() });
   return (
-    <Stage className="flex justify-center p-5 pt-8 text-text">
+    <Stage className="flex justify-center p-5 pt-8">
       <div className="w-full max-w-80">
         <Combobox
           label={COMBOBOX_LABEL}

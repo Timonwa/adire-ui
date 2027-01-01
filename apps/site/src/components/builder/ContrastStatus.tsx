@@ -6,7 +6,7 @@ import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
 import { List, ListItem } from "@/ui/base/list";
 import { Popover } from "@/ui/composites/popover";
-import type { ContrastFailure } from "@/lib/utils";
+import { joinList, type ContrastFailure } from "@/lib/utils";
 
 const MODE_NAMES: Record<ContrastFailure["mode"], string> = {
   light: "light mode",
@@ -23,11 +23,6 @@ function getControl({ foreground, background }: ContrastFailure): string {
   return "Base";
 }
 
-const joinWords = (words: string[]) =>
-  words.length < 2
-    ? (words[0] ?? "")
-    : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
-
 /* One line per control, naming every mode where its colors are hard to read. */
 function describeFailures(failures: ContrastFailure[]): string[] {
   const modes = new Map<string, Set<string>>();
@@ -42,20 +37,15 @@ function describeFailures(failures: ContrastFailure[]): string[] {
     const where = modes.get(control);
     return where
       ? [
-          `${control}: some text or borders are hard to read in ${joinWords([...where])}. Try another color.`,
+          `${control}: some text or borders are hard to read in ${joinList([...where])}. Try another color.`,
         ]
       : [];
   });
 }
 
 /** Says every color pair passes WCAG AA, or how many problems there are, opening the list of them. */
-export function ContrastStatus({
-  failures,
-}: {
-  failures: ContrastFailure[] | null;
-}) {
+export function ContrastStatus({ failures }: { failures: ContrastFailure[] }) {
   const [isOpen, setIsOpen] = useState(false);
-  if (failures === null) return null;
   const count = failures.length;
   return (
     <div role="status" className="flex">

@@ -1,6 +1,7 @@
 "use client";
 
 import { Code } from "@/ui/base/code";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 import { useCopyToClipboard } from "@/lib/hooks";
 import { FOCUS_RING, cn } from "@/lib/utils";
 
@@ -27,9 +28,9 @@ export function PresetField({ preset }: { preset: string }) {
           {isCopied ? "Copied" : "Copy"}
         </span>
       </button>
-      <span role="status" className="sr-only">
+      <VisuallyHidden role="status">
         {isCopied ? "Copied to the clipboard" : ""}
-      </span>
+      </VisuallyHidden>
     </>
   );
 }

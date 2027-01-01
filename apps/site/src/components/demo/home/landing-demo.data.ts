@@ -71,7 +71,7 @@ export const ORDERS: Order[] = [
     cloth: "Alabere, two-tone",
     buyer: "Tunde Okafor",
     collectBy: "2027-01-08",
-    collectLabel: "Fri 8 Jan",
+    collectLabel: "Fri, Jan 8",
     status: "ready",
   },
   {
@@ -79,7 +79,7 @@ export const ORDERS: Order[] = [
     cloth: "Eleko, indigo",
     buyer: "Bisi Adeyemi",
     collectBy: "2027-01-09",
-    collectLabel: "Sat 9 Jan",
+    collectLabel: "Sat, Jan 9",
     status: "dyeing",
   },
   {
@@ -87,7 +87,7 @@ export const ORDERS: Order[] = [
     cloth: "Oniko, tied",
     buyer: "Ngozi Eze",
     collectBy: "2027-01-11",
-    collectLabel: "Mon 11 Jan",
+    collectLabel: "Mon, Jan 11",
     status: "ready",
   },
   {
@@ -95,7 +95,7 @@ export const ORDERS: Order[] = [
     cloth: "Alabere, indigo",
     buyer: "Kemi Balogun",
     collectBy: "2027-01-12",
-    collectLabel: "Tue 12 Jan",
+    collectLabel: "Tue, Jan 12",
     status: "dyeing",
   },
   {
@@ -103,7 +103,7 @@ export const ORDERS: Order[] = [
     cloth: "Eleko, starch",
     buyer: "Femi Ogunleye",
     collectBy: "2027-01-13",
-    collectLabel: "Wed 13 Jan",
+    collectLabel: "Wed, Jan 13",
     status: "ready",
   },
   {
@@ -111,7 +111,7 @@ export const ORDERS: Order[] = [
     cloth: "Alabere, sewn",
     buyer: "Amaka Obi",
     collectBy: "2027-01-14",
-    collectLabel: "Thu 14 Jan",
+    collectLabel: "Thu, Jan 14",
     status: "dyeing",
   },
   {
@@ -119,7 +119,7 @@ export const ORDERS: Order[] = [
     cloth: "Alabere, deep blue",
     buyer: "Yemi Adeleke",
     collectBy: "2027-01-15",
-    collectLabel: "Fri 15 Jan",
+    collectLabel: "Fri, Jan 15",
     status: "ready",
   },
   {
@@ -127,7 +127,7 @@ export const ORDERS: Order[] = [
     cloth: "Eleko, pale",
     buyer: "Chidi Nwosu",
     collectBy: "2027-01-16",
-    collectLabel: "Sat 16 Jan",
+    collectLabel: "Sat, Jan 16",
     status: "dyeing",
   },
   {
@@ -135,7 +135,7 @@ export const ORDERS: Order[] = [
     cloth: "Oniko, folded",
     buyer: "Sade Bello",
     collectBy: "2027-01-18",
-    collectLabel: "Mon 18 Jan",
+    collectLabel: "Mon, Jan 18",
     status: "ready",
   },
 ];

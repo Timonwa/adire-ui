@@ -3,14 +3,12 @@ import { basename } from "node:path";
 import { STYLE_NOTES } from "@/lib/constants";
 import type { ThemeColor, ThemeFonts, ThemeSummary } from "@/lib/types";
 import { readTheme } from "@/lib/server/data/registry.data";
+import { capitalize } from "@/lib/utils/text.utils";
 import registry from "../../../../../../packages/registry/registry.json";
 
 /* Where a theme item's one file sits in the registry. */
 const REGISTRY_FOLDER = "src/css/themes/";
 const DEFAULT_THEME = "default";
-
-const capitalize = (word: string) =>
-  word.charAt(0).toUpperCase() + word.slice(1);
 
 /* "a rounded face" becomes "Rounded", "the system face" "System font", "Helvetica Neue" stays. */
 function toFaceName(phrase: string): string {

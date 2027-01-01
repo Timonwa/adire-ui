@@ -32,25 +32,6 @@ export function isPreviewReady(value: unknown): boolean {
   );
 }
 
-/** What a frame sends its parent when its measured content changes height (DemoFrame's `fitHeight`). */
-export const PREVIEW_HEIGHT = "adire-ui:height";
-
-export interface PreviewHeightMessage {
-  type: typeof PREVIEW_HEIGHT;
-  height: number;
-}
-
-export function isPreviewHeight(value: unknown): value is PreviewHeightMessage {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    value.type === PREVIEW_HEIGHT &&
-    "height" in value &&
-    typeof value.height === "number"
-  );
-}
-
 /** Sends a frame a message, on the site's own origin only. */
 export function postPreviewMessage(
   frame: HTMLIFrameElement | null,
