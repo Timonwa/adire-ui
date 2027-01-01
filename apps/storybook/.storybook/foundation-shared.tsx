@@ -62,7 +62,7 @@ export function Swatch({
       </div>
       <div className="text-xs leading-tight">
         <div className="truncate font-medium text-text">{label ?? utility}</div>
-        <div className="truncate font-mono text-subtle">
+        <div className="font-mono wrap-break-word text-subtle">
           {formatColor(value)}
         </div>
       </div>
