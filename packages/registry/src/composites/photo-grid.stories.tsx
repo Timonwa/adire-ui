@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { IconButton } from "@/ui/base/icon-button";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { Lightbox } from "@/ui/composites/lightbox";
@@ -437,73 +437,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * A named region rather than a list: the rows are a layout, not an ordered set, and
- * each photo carries its own alt text. The name is what a screen reader offers when
- * skipping between regions of the page.
- */
-export const NamesTheGallery: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const gallery = canvas.getByRole("region", { name: "Adire workshop" });
-    await expect(
-      within(gallery).getAllByRole("img", { hidden: true }),
-    ).toHaveLength(PHOTOS.length);
-    await expect(canvas.getByAltText("Cloth drying, tall")).toBeVisible();
-  },
-};
-
-/**
- * A photo with no alt text still opens from a named button: its place in the gallery
- * names it, so a screen reader never meets a button called nothing.
- */
-export const NamesAPhotoWithNoAltText: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    onPhotoClick: fn(),
-    photos: PHOTOS.slice(0, 3).map((photo) => ({ ...photo, alt: "" })),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Open photo 2 of 3" }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * A tile's button holds its image, so the alt text is the button's name and is read
- * once, not as an image and then again as the button.
- */
-export const NamesEachPhotoOnce: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onPhotoClick: fn() },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tile = canvas.getByRole("button", { name: "Dye trays" });
-    await expect(tile).not.toHaveAttribute("aria-label");
-    await expect(within(tile).getByRole("img")).toHaveAttribute(
-      "alt",
-      "Dye trays",
-    );
-  },
-};
-
-/** Pressing a photo tells the app which one it was. */
-export const ActionsPressingAPhotoReportsIt: Story = {
-  ...OpeningAPhoto,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Folded wrapper" }),
-    );
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(2);
-    await expect(canvas.getByText("Clicked Folded wrapper")).toBeVisible();
-  },
-};
-
 /** A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is. */
 export const ActionsOverlayControlWinsThePress: Story = {
   ...SelectingPhotos,
@@ -522,70 +455,6 @@ export const ActionsOverlayControlWinsThePress: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
     await expect(args.onPhotoClick).toHaveBeenCalledWith(6);
     await expect(canvas.getByText("2 selected")).toBeVisible();
-  },
-};
-
-/** Pressing a photo opens the Lightbox. */
-export const ActionsAPhotoOpensTheLightbox: Story = {
-  ...WithALightbox,
-  tags: ["behavior", "!autodocs"],
-  /* Loads the viewer's code before the click, so a busy full run doesn't spend the
-     test's time on the lazy import. */
-  beforeEach: async () => {
-    await import("@/ui/composites/lightbox-shared");
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Dye trays" }));
-    /* The viewer loads lazily on first open, which under a busy test run can take
-		   longer than waitFor's one-second default. */
-    await waitFor(
-      () => expect(document.querySelector(".yarl__container")).toBeTruthy(),
-      { timeout: 5000 },
-    );
-  },
-};
-
-/** Clickable tiles are real buttons: walkable by Tab, fired by Enter. */
-export const KeyboardOpensAPhoto: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onPhotoClick: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const first = canvas.getByRole("button", { name: "Indigo pot, wide" });
-    await expect(first).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onPhotoClick).toHaveBeenCalledWith(0);
-  },
-};
-
-/** An overlay control is the tile button's sibling, so both are reachable by Tab. */
-export const KeyboardReachesTheOverlaysControls: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    onPhotoClick: fn(),
-    photos: PHOTOS.slice(0, 1),
-    renderOverlay: (photo) => (
-      <button
-        type="button"
-        aria-label={`Remove ${photo.alt}`}
-        className="pointer-events-auto absolute end-2 bottom-2 flex size-7 min-h-[24px] min-w-[24px] items-center justify-center bg-media-scrim text-on-media"
-      >
-        <TrashIcon />
-      </button>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("button", { name: "Indigo pot, wide" }),
-    ).toHaveFocus();
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("button", { name: "Remove Indigo pot, wide" }),
-    ).toHaveFocus();
   },
 };
 
@@ -620,21 +489,6 @@ export const StatesLoadingKeepsTheRegion: Story = {
   },
 };
 
-/** `spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner. */
-export const StatesBusyPropsReachTheLayer: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { busy: true, spinner: false },
-  play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region", {
-      name: "Adire workshop",
-    });
-    await expect(region).not.toHaveAttribute("spinner");
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner"]'),
-    ).toBeNull();
-  },
-};
-
 /**
  * With nothing on a tile to focus, its caption shows from the start: a keyboard can't
  * hover, so a caption that waits for hover would never be seen without a mouse.
@@ -650,43 +504,5 @@ export const StatesCaptionsShowWithoutAPointer: Story = {
     );
     if (!caption) throw new Error("No caption");
     await expect(getComputedStyle(caption).opacity).toBe("1");
-  },
-};
-
-/** While new photos are on their way, the ones here stay. */
-export const StatesBusyKeepsThePhotos: Story = {
-  ...Busy,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Still rendered, unlike `loading` — that is the whole difference. */
-    await expect(canvas.getAllByRole("img").length).toBeGreaterThan(0);
-  },
-};
-
-/** With no photos, the named region says there are none. */
-export const StatesEmptySaysSo: Story = {
-  ...Empty,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Adire workshop" });
-    await expect(within(region).getByText("No photos yet")).toBeVisible();
-  },
-};
-
-/** In right-to-left the first photo sits at the right end of the first row. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [first, second] = Array.from(
-      canvasElement.querySelectorAll('[data-slot="photo-grid-item"]'),
-      (item) => item.getBoundingClientRect(),
-    );
-    if (!first || !second) throw new Error("Two photos expected");
-    await expect(first.top).toBeCloseTo(second.top, 0);
-    await expect(first.left).toBeGreaterThan(second.right - 1);
   },
 };

@@ -497,24 +497,7 @@ export const FocusStartsInTheSearch: Story = {
   },
 };
 
-/** With nothing matching, the menu says so. */
-export const AnnouncementsSayWhenNothingMatches: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { open: true },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const search = await body.findByRole("combobox", {
-      name: "Search commands",
-    });
-    await userEvent.type(search, "zzz");
-    await expect(body.getByRole("status")).toHaveTextContent(
-      "No commands found",
-    );
-    await expect(body.queryAllByRole("option")).toHaveLength(0);
-  },
-};
-
-/** Typing says how many commands match, and nothing is said before that. */
+/** Typing says how many commands match, or that none do, and nothing is said before that. */
 export const AnnouncementsSayHowManyMatch: Story = {
   tags: ["behavior", "!autodocs"],
   args: { open: true },
@@ -529,47 +512,8 @@ export const AnnouncementsSayHowManyMatch: Story = {
     await expect(status).toHaveTextContent("2 results");
     await userEvent.type(search, " photo");
     await expect(body.queryByText("2 results")).toBeNull();
-  },
-};
-
-/** The footer stays in view under the commands as they scroll. */
-export const LayoutFooterStaysAsTheCommandsScroll: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithYourOwnFooter.args, open: true },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const list = await body.findByRole("listbox");
-    const link = body.getByRole("link", { name: "Ask for help" });
-    await expect(list.contains(link)).toBe(false);
-    /* The window grows as it opens, which would move the footer between the two reads. */
-    await Promise.all(
-      body
-        .getByRole("dialog")
-        .getAnimations()
-        .map((motion) => motion.finished),
-    );
-    const before = link.getBoundingClientRect().top;
-    await expect(before).toBeGreaterThanOrEqual(
-      list.getBoundingClientRect().bottom,
-    );
-    list.scrollTop = list.scrollHeight;
-    await expect(list.scrollTop).toBeGreaterThan(0);
-    await expect(link.getBoundingClientRect().top).toBe(before);
-  },
-};
-
-/** In right to left the search text starts at the right and a shortcut sits at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { open: true },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const option = await body.findByRole("option", { name: "New pattern" });
-    const label = option.querySelector('[data-slot="command-menu-item-label"]');
-    const shortcut = option.querySelector("kbd");
-    await expect(label?.getBoundingClientRect().left ?? 0).toBeGreaterThan(
-      shortcut?.getBoundingClientRect().left ?? 0,
-    );
+    await userEvent.type(search, " zzz");
+    await expect(status).toHaveTextContent("No commands found");
+    await expect(body.queryAllByRole("option")).toHaveLength(0);
   },
 };

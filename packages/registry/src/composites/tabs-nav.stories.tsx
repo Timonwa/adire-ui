@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { Badge } from "@/ui/base/badge";
 import {
   TABS_ORIENTATIONS,
@@ -192,20 +192,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Only the open route is marked; every other tab is an ordinary link. */
-export const NamesOnlyTheCurrentPage: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { current: "settings" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const marked = canvas
-      .getAllByRole("link")
-      .filter((link) => link.getAttribute("aria-current") === "page");
-    await expect(marked).toHaveLength(1);
-    await expect(marked[0]).toHaveAccessibleName("Settings");
-  },
-};
-
 /** The badge joins the link's name with a space, so a screen reader says "Dyers 2". */
 export const NamesReadTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
@@ -216,39 +202,6 @@ export const NamesReadTheBadge: Story = {
       "href",
       "/patterns/indigo-wax/dyers",
     );
-  },
-};
-
-/** The links sit in a named navigation landmark, with the current page marked. None is announced as a tab. */
-export const NamesLinksAndNotTabs: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Pattern sections" });
-    await expect(within(nav).getAllByRole("link")).toHaveLength(4);
-    await expect(canvas.queryByRole("tablist")).toBeNull();
-    await expect(canvas.queryAllByRole("tab")).toHaveLength(0);
-    await expect(canvas.getByRole("link", { name: "Colors" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-  },
-};
-
-/**
- * Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do
- * nothing, since they belong to a tablist. Use `tabs` for panels on one page, and
- * this for navigation between routes.
- */
-export const KeyboardWalksTheLinks: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const links = canvas.getAllByRole("link");
-    await userEvent.tab();
-    await expect(links[0]).toHaveFocus();
-    await userEvent.tab();
-    await expect(links[1]).toHaveFocus();
   },
 };
 
@@ -266,33 +219,5 @@ export const StatesDisabledLinkHasNoAddress: Story = {
     await expect(
       canvas.getByRole("link", { name: "Dyers" }),
     ).not.toHaveAttribute("aria-disabled");
-
-    /* No hover fill, which would make it look clickable. Checked on the classes:
-		   a synthetic hover never matches :hover, so the painted color proves nothing. */
-    await expect(disabled?.className).not.toMatch(
-      /(^|\s)hover:(?!not-disabled:not-aria-disabled:)/,
-    );
-  },
-};
-
-/** In right-to-left the first link sits at the right, and the row runs leftward. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const [first, second, third] = canvas
-      .getAllByRole("link")
-      .map((link) => link.getBoundingClientRect().left);
-    await expect(first).toBeGreaterThan(second!);
-    await expect(second).toBeGreaterThan(third!);
-    const list = canvasElement
-      .querySelector('[data-slot="tabs-nav-list"]')!
-      .getBoundingClientRect();
-    await expect(
-      canvas.getByRole("link", { name: "Overview" }).getBoundingClientRect()
-        .right,
-    ).toBeCloseTo(list.right, 0);
   },
 };

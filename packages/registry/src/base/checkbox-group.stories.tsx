@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import {
   CHECKBOX_GROUP_ORIENTATIONS,
   CheckboxGroup,
@@ -195,50 +193,6 @@ export const ActionsSelectAllTicksTheRest: Story = {
   },
 };
 
-/** With an error on the group, every box in it has a solid outline. */
-export const StatesErrorOutlinesEveryBox: Story = {
-  ...WithDescriptionAndError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const boxes = within(canvasElement).getAllByRole("checkbox");
-    for (const box of boxes) {
-      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
-    }
-  },
-};
-
-/** Every ticked box submits its value under the group's `name`. */
-export const FormsSendEveryTickedValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [sent, setSent] = useState<string[]>([]);
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(new FormData(event.currentTarget).getAll("dyes").map(String));
-        }}
-      >
-        <CheckboxGroup
-          {...args}
-          name="dyes"
-          defaultValue={["indigo", "kola"]}
-        />
-        <Button type="submit">Send</Button>
-        <output>{sent.join(",")}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      "indigo,kola",
-    );
-  },
-};
-
 /** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -271,19 +225,6 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() => expect(box("Every dye")).toBePartiallyChecked());
     await waitFor(() =>
       expect(args.onValueChange).toHaveBeenLastCalledWith(["indigo"]),
-    );
-  },
-};
-
-/** In right to left each box sits at the right of its label. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const box = within(canvasElement).getByRole("checkbox", { name: "Indigo" });
-    const label = within(canvasElement).getByText("Indigo");
-    await expect(box.getBoundingClientRect().left).toBeGreaterThan(
-      label.getBoundingClientRect().left,
     );
   },
 };

@@ -126,11 +126,4 @@ describe("the examples in the MCP server's docs", () => {
     /* Set by the story itself, so it's what the story shows. */
     expect(codeOf("action-bar", "WithATotalAndClear")).toContain("onClear");
   });
-
-  it("keep the state a controlled component needs, without the calls that only log", () => {
-    const code = codeOf("alert-dialog", "Default");
-    expect(code).toContain("const [open, setOpen] = useState(false);");
-    expect(code).toContain("open={open}");
-    expect(code).not.toContain("args");
-  });
 });

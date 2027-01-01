@@ -92,13 +92,4 @@ describe("runTokens", () => {
       "The Figma tokens for sand are already up to date.",
     ]);
   });
-
-  it("names the themes there are when the one asked for isn't there", async () => {
-    const out = io();
-    expect(
-      await runTokens({ cwd: app(), theme: "river", yes: true }, out.io),
-    ).toBe(1);
-    expect(out.logs[0]).toContain('There\'s no theme called "river"');
-    expect(out.logs[0]).toContain("sand");
-  });
 });

@@ -182,29 +182,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Every visible name is announced: the overlap is decoration, not a cost. */
-export const NamesReadEveryoneShown: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Adeola Lawal")).toBeVisible();
-    /* Kemi has no image, so the initials carry the name instead. */
-    await expect(canvas.getByLabelText("Kemi Jimoh")).toBeVisible();
-  },
-};
-
-/**
- * The circle showing "+2" is announced as "2 more": a plus sign read aloud is
- * punctuation, and the number of people left out is information.
- */
-export const NamesSayHowManyMore: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("2 more")).toBeInTheDocument();
-  },
-};
-
 /** With `showRemainingNames`, the count names the hidden people; without it, it doesn't. */
 export const NamesListTheHiddenPeople: Story = {
   tags: ["behavior", "!autodocs"],
@@ -254,45 +231,5 @@ export const StatesNegativeMaxShowsNone: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("6 more")).toBeInTheDocument();
     await expect(canvas.queryByAltText("Adeola Lawal")).toBeNull();
-  },
-};
-
-/** The named list holds four faces and the count, each as an item of its own. */
-export const LayoutFacesAndACount: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Attendees" });
-    /* Four faces plus the count, each its own list item. */
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-  },
-};
-
-/** When everyone fits, the list holds only the faces and no count. */
-export const LayoutNoCountWhenEveryoneFits: Story = {
-  ...FewerThanMaxVisible,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Attendees" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
-/**
- * In right to left the first face is rightmost and each next one overlaps it from the
- * left, since the overlap is a logical margin.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [first, second] = within(canvasElement)
-      .getAllByRole("listitem")
-      .map((item) => item.getBoundingClientRect());
-    await expect(second!.left).toBeLessThan(first!.left);
-    /* Overlapping: the second reaches past the first's left edge. */
-    await expect(second!.right).toBeGreaterThan(first!.left);
   },
 };

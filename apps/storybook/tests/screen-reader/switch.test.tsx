@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/switch.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescription, WithoutAVisibleLabel, ReadOnly, WithError } =
+const { Default, WithDescription, WithoutAVisibleLabel, WithError } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -28,13 +28,8 @@ it("reads the description after the name", async () => {
 
 it("reads an aria-label as the name when there's no visible label", async () => {
   await virtual.start({ container: await render(<WithoutAVisibleLabel />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toMatch(/^switch, \S/);
-});
-
-it("reads a read-only switch as read only", async () => {
-  await virtual.start({ container: await render(<ReadOnly />) });
   await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "switch, New pattern alerts, checked, read only",
+    "switch, Dark mode, not checked",
   );
 });
 

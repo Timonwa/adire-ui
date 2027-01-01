@@ -8,28 +8,7 @@ import { COMPONENTS, resolveBlockItem } from "@/lib/server/data/registry.data";
 import { getStorybookPath } from "@/lib/server/data/stats.data";
 
 describe("a block's item", () => {
-  it("resolves Adire UI's own item by name, or by its full id", () => {
-    expect(resolveBlockItem("button")).toMatchObject({
-      item: "button",
-      title: "Button",
-      path: "src/base/button.tsx",
-    });
-    expect(resolveBlockItem("@adire-ui/button").item).toBe("button");
-  });
-
-  it("resolves a theme-mode part the catalogs leave out", () => {
-    const toggle = resolveBlockItem("theme-mode-toggle");
-    expect(toggle).toMatchObject({
-      title: "ThemeModeToggle",
-      path: "src/composites/theme-mode-toggle.tsx",
-    });
-    expect(isCatalogComponent(toggle)).toBe(false);
-    expect(COMPONENTS.some((entry) => entry.name === "theme-mode-toggle")).toBe(
-      false,
-    );
-  });
-
-  it("resolves a Firebase item by its full name, to its -firebase file", () => {
+  it("resolves Adire UI's own item by either name, a Firebase one by its full name, and a theme-mode part, which the catalogs leave out", () => {
     const table = resolveBlockItem("@adire-ui-firebase/data-table");
     expect(table).toMatchObject({
       item: "@adire-ui-firebase/data-table",
@@ -42,6 +21,15 @@ describe("a block's item", () => {
     expect(resolveBlockItem("data-table").path).toBe(
       "src/composites/data-table.tsx",
     );
+
+    expect(resolveBlockItem("button").path).toBe("src/base/button.tsx");
+    expect(resolveBlockItem("@adire-ui/button")).toEqual(
+      resolveBlockItem("button"),
+    );
+    const toggle = resolveBlockItem("theme-mode-toggle");
+    expect(toggle.path).toBe("src/composites/theme-mode-toggle.tsx");
+    expect(isCatalogComponent(toggle)).toBe(false);
+    expect(COMPONENTS).not.toContainEqual(toggle);
   });
 
   it("fails on a missing, unknown or non-component item", () => {
@@ -56,7 +44,7 @@ describe("a block's item", () => {
 
 /* The first read builds the TypeScript program over the whole registry, which takes seconds. */
 describe("what an item reads", { timeout: 30_000 }, () => {
-  it("lists another registry's components and Adire UI's own it brings", () => {
+  it("lists another registry's components, Adire UI's own, and the theme-mode parts it brings, but not itself", () => {
     const install = getInstallDetails(
       resolveBlockItem("@adire-ui-firebase/data-table"),
     );
@@ -65,14 +53,12 @@ describe("what an item reads", { timeout: 30_000 }, () => {
     expect(titles).toContain("Checkbox");
     expect(titles).not.toContain("PagedShared");
     expect(install.helpers).toContain("cn");
-  });
 
-  it("lists a theme-mode part among what a component brings", () => {
-    const titles = getInstallDetails(
+    const toggle = getInstallDetails(
       resolveBlockItem("theme-mode-toggle"),
     ).components.map((component) => component.title);
-    expect(titles).toContain("ThemeModeProvider");
-    expect(titles).not.toContain("ThemeModeToggle");
+    expect(toggle).toContain("ThemeModeProvider");
+    expect(toggle).not.toContain("ThemeModeToggle");
   });
 
   it("reads a Firebase twin's props from its own file", () => {

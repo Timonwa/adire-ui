@@ -229,7 +229,7 @@
       "part": "The row pinned below the body, with `footer`."
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { Input } from \"@/ui/base/input\";\nimport {\n  MODAL_RADII,\n  MODAL_WIDTHS,\n  Modal,\n  type ModalWidth,\n} from \"@/ui/composites/modal\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst swatch = (w: number, h: number) =>\n  `data:image/svg+xml,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(250 45% 55%)\"/></svg>`,\n  )}`;\n\nconst LONG_NOTES = Array.from({ length: 24 }, (_, index) => (\n  <p key={index}>\n    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a\n    shade darker than the last.\n  </p>\n));\n\nfunction SlottedModal({\n  busy: isBusyFromArgs = false,\n  savingMs,\n}: {\n  busy?: boolean;\n  savingMs?: number;\n}) {\n  const [open, setOpen] = useState(false);\n  const [batch, setBatch] = useState(1);\n  const [isSaving, setIsSaving] = useState(false);\n  const busy = isBusyFromArgs || isSaving;\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Dye log\"\n        open={open}\n        busy={busy}\n        onOpenChange={setOpen}\n        bodyKey={batch}\n        header={<h2 className=\"font-semibold text-heading text-lg\">Dye log</h2>}\n        footer={\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setBatch(batch + 1)}\n            >\n              Next batch\n            </Button>\n            <Button\n              onClick={() => {\n                if (savingMs === undefined) return;\n                setIsSaving(true);\n                setTimeout(() => setIsSaving(false), savingMs);\n              }}\n            >\n              Save\n            </Button>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" placeholder=\"Who dyed this batch?\" />\n          {LONG_NOTES}\n        </div>\n      </Modal>\n    </>\n  );\n}",
+  "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { Input } from \"@/ui/base/input\";\nimport {\n  MODAL_RADII,\n  MODAL_WIDTHS,\n  Modal,\n  type ModalWidth,\n} from \"@/ui/composites/modal\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst swatch = (w: number, h: number) =>\n  `data:image/svg+xml,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(250 45% 55%)\"/></svg>`,\n  )}`;\n\nconst LONG_NOTES = Array.from({ length: 24 }, (_, index) => (\n  <p key={index}>\n    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a\n    shade darker than the last.\n  </p>\n));\n\nfunction SlottedModal({ savingMs }: { savingMs?: number }) {\n  const [open, setOpen] = useState(false);\n  const [batch, setBatch] = useState(1);\n  const [isSaving, setIsSaving] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Dye log\"\n        open={open}\n        busy={isSaving}\n        onOpenChange={setOpen}\n        bodyKey={batch}\n        header={<h2 className=\"font-semibold text-heading text-lg\">Dye log</h2>}\n        footer={\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setBatch(batch + 1)}\n            >\n              Next batch\n            </Button>\n            <Button\n              onClick={() => {\n                if (savingMs === undefined) return;\n                setIsSaving(true);\n                setTimeout(() => setIsSaving(false), savingMs);\n              }}\n            >\n              Save\n            </Button>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" placeholder=\"Who dyed this batch?\" />\n          {LONG_NOTES}\n        </div>\n      </Modal>\n    </>\n  );\n}",
   "stories": [
     {
       "name": "Default",
@@ -304,16 +304,6 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        title=\"Edit pattern\"\n        className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Price\" defaultValue=\"₦24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {
-      "name": "NamesTheModal",
-      "kind": "behavior",
-      "description": "Named, so it is not announced as an anonymous \"dialog\"."
-    },
-    {
-      "name": "NamesItByItsTitle",
-      "kind": "behavior",
-      "description": "`title` names the modal, so a screen reader announces it on opening."
-    },
-    {
       "name": "ActionsSelectingTextKeepsItOpen",
       "kind": "behavior",
       "description": "Selecting text inside and letting go past the panel's edge is not a backdrop click, though the browser fires the click on the dialog itself: copying an error message must not throw the panel away."
@@ -322,21 +312,6 @@
       "name": "ActionsClosingItYourselfIsNotReported",
       "kind": "behavior",
       "description": "Closing it from the app, through `open`, is not reported back through `onOpenChange`: the app already knows, and a second close would run its close logic twice."
-    },
-    {
-      "name": "ActionsBodyKeyResetsTheBody",
-      "kind": "behavior",
-      "description": "Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top."
-    },
-    {
-      "name": "ActionsTheButtonOpensIt",
-      "kind": "behavior",
-      "description": "Pressing the button opens the modal, named by its title."
-    },
-    {
-      "name": "ActionsPressingOutsideCloses",
-      "kind": "behavior",
-      "description": "With the close button hidden, a press outside still closes it."
     },
     {
       "name": "ActionsPressingOutsideCanBeTurnedOff",
@@ -369,16 +344,6 @@
       "description": "Pressing Save makes the footer inert, which would drop focus to the page. It waits on the footer instead and goes back to Save when the work ends (2.4.3)."
     },
     {
-      "name": "FocusStaysOutOfThePageBehind",
-      "kind": "behavior",
-      "description": "The page behind is inert while it is open: the platform's doing, not ours."
-    },
-    {
-      "name": "StatesFooterCantBePressedWhileBusy",
-      "kind": "behavior",
-      "description": "While busy, the footer is inert: its buttons can't be reached or pressed mid-request. Focus is what the browser itself refuses, so that is what this checks."
-    },
-    {
       "name": "StatesHiddenWhileOpenFreesThePage",
       "kind": "behavior",
       "description": "Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes with it, so the page behind never stays inert. Shown again, it opens again."
@@ -394,11 +359,6 @@
       "description": "While it's busy, the close button, Escape and a press outside all leave it open. The close button can still take focus."
     },
     {
-      "name": "LayoutContentStaysClearOfTheCloseButton",
-      "kind": "behavior",
-      "description": "With no title or header, the close button still has a row of its own, so content never scrolls under it."
-    },
-    {
       "name": "LayoutPageBehindHoldsStill",
       "kind": "behavior",
       "description": "The page behind stops scrolling while it is open, and scrolls again once it closes."
@@ -407,11 +367,6 @@
       "name": "LayoutIgnoresACenteredParent",
       "kind": "behavior",
       "description": "Opened from a centered block, such as an empty state or a hero, its text still starts at the edge. The top layer lifts it out of the layout, not out of CSS inheritance."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the close button hangs in the panel's top-left corner."
     }
   ]
 }

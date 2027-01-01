@@ -115,31 +115,6 @@
       "kind": "example",
       "description": "`className` styles the placeholder, here with a gradient.",
       "code": "<Skeleton className=\"h-24 w-64 bg-linear-to-r! from-violet-300 via-fuchsia-200 to-violet-300 dark:from-violet-800 dark:via-fuchsia-900 dark:to-violet-800\" />"
-    },
-    {
-      "name": "NamesNothingToAScreenReader",
-      "kind": "behavior",
-      "description": "Every bone is hidden from assistive technology, so a screen reader reads nothing."
-    },
-    {
-      "name": "NamesHideThePlaceholdersInABusyRegion",
-      "kind": "behavior",
-      "description": "The placeholders are hidden from a screen reader, and the region around them is marked busy instead."
-    },
-    {
-      "name": "StatesLoadingSwapsToContent",
-      "kind": "behavior",
-      "description": "While loading, the wrapped content is in the page but invisible and hidden from screen readers; once loading ends, the content shows and the placeholder is gone."
-    },
-    {
-      "name": "StatesStillHasNoAnimation",
-      "kind": "behavior",
-      "description": "`animated={false}` stops the shimmer."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the shorter last line of text sits at the right, where lines start."
     }
   ]
 }

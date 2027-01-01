@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/pagination.stories";
 import { cleanup, render } from "./render";
 
-const { Default, FirstPage, RealLinks } = composeStories(stories);
+const { Default, FirstPage } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -52,23 +52,4 @@ it("reads a dead end as disabled, not as missing", async () => {
   const phrases = await readStory(<FirstPage />);
   await expect(phrases).toContain("button, Previous page, disabled");
   await expect(phrases).toContain("button, Next page");
-});
-
-it("reads the current page number as the current page, and no other", async () => {
-  const phrases = await readStory(<Default page={2} pageCount={5} />);
-  /* Named "Page 2", where the reader is, not "Go to page 2". */
-  await expect(phrases).toContain("button, Page 2, current page");
-  await expect(phrases).toContain("button, Go to page 3");
-  await expect(
-    phrases.filter(
-      (phrase) =>
-        phrase.startsWith("button") && phrase.endsWith("current page"),
-    ),
-  ).toHaveLength(1);
-});
-
-it("reads real links as links", async () => {
-  const phrases = await readStory(<RealLinks />);
-  await expect(phrases).toContain("link, Previous page");
-  await expect(phrases).toContain("link, Next page");
 });

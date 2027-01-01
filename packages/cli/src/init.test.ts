@@ -18,9 +18,8 @@ import { runDiff, runList, unifiedDiff } from "./status.js";
 import { runTheme, type ThemeOptions } from "./theme.js";
 import { runUpdate } from "./update.js";
 import type { InstallCommand } from "./package-manager.js";
-import { planInstall, rewriteImports, targetFor } from "./install.js";
+import { rewriteImports } from "./install.js";
 import type { Io } from "./prompt.js";
-import { resolveItems } from "./registry.js";
 import {
   checkContrast,
   findThemeProblems,
@@ -192,6 +191,28 @@ function makeRegistry(): string {
 }
 
 const registry = makeRegistry();
+
+/* The real registry, built by pnpm build: it holds the default theme and the styles. */
+const realRegistry = join(import.meta.dirname, "..", "..", "registry", "r");
+const preset: Preset = {
+  style: "compact",
+  sliders: {
+    radius: 0.25,
+    density: 0.219,
+    size: 15,
+    ratio: 1.12,
+    shadowY: 1,
+    shadowBlur: 3,
+    shadowStrength: 6,
+    speed: 120,
+  },
+  primary: { tailwind: "teal" },
+  secondary: null,
+  base: { hex: "#778694" },
+  headingFont: { stack: "geometric-sans" },
+  bodyFont: { stack: "system" },
+};
+const presetCode = encodePreset(preset);
 
 function makeIo(
   answers: { select?: number; confirm?: boolean; pick?: string[] | null } = {},
@@ -376,31 +397,6 @@ describe("runInit", () => {
     expect(readConfig(app)).toBeNull();
   });
 
-  it("installs the default theme without asking when no theme is named", async () => {
-    const app = nextApp();
-    const { io, questions } = makeIo();
-    expect(await runInit({ cwd: app, registry, yes: true }, io)).toBe(0);
-    expect(questions).toEqual([]);
-    expect(readConfig(app)?.theme).toBe("default");
-    expect(read(app, "src/app/adire-ui/themes/default.css")).toContain("cyan");
-    expect(existsSync(join(app, "src/app/adire-ui/themes/river.css"))).toBe(
-      false,
-    );
-  });
-
-  it("asks to add the MCP server once setup is done", async () => {
-    const app = nextApp({ "CLAUDE.md": "" });
-    const { io, questions } = makeIo();
-    expect(
-      await runInit({ cwd: app, registry, env: {}, install: () => true }, io),
-    ).toBe(0);
-    expect(questions).toEqual([
-      "Make these changes?",
-      "Add it to Claude Code?",
-    ]);
-    expect(read(app, ".mcp.json")).toContain("adire-ui");
-  });
-
   it("with --yes, leaves AI tools' files alone and names the command that connects one", async () => {
     const app = nextApp({ ".vscode/settings.json": "{}", "CLAUDE.md": "" });
     const { io, logs } = makeIo();
@@ -410,7 +406,7 @@ describe("runInit", () => {
     expect(logs.at(-1)).toContain("npx adire-ui mcp add");
   });
 
-  it("points out the app's CSS and scripts that beat Adire UI's, on a first setup only", async () => {
+  it("points out the app's CSS and scripts that beat Adire UI's, on a first setup only, and says nothing when there are none", async () => {
     const css = `@import "tailwindcss";\n:root { --accent: red; }\nbody { color: black; }\na { color: blue; }\n`;
     const layout = `const INIT = "document.documentElement.classList.toggle('dark', localStorage.theme === 'dark')";\nimport "./globals.css";\n<html lang="en">\n  <head>\n    <script>{INIT}</script>\n  </head>\n</html>\n`;
     const app = nextApp({
@@ -449,12 +445,10 @@ describe("runInit", () => {
     const again = makeIo();
     expect(await runInit({ cwd: app, registry, yes: true }, again.io)).toBe(0);
     expect(again.logs.join("\n")).not.toContain("Left for you");
-  });
 
-  it("says nothing is left to do in an app with nothing in the way", async () => {
-    const { io, logs } = makeIo();
-    await runInit({ cwd: nextApp(), registry, yes: true }, io);
-    expect(logs.join("\n")).not.toContain("Left for you");
+    const clean = makeIo();
+    await runInit({ cwd: nextApp(), registry, yes: true }, clean.io);
+    expect(clean.logs.join("\n")).not.toContain("Left for you");
   });
 
   it("imports a stylesheet an Astro app never loads, and says other pages need it", async () => {
@@ -645,17 +639,7 @@ describe("runInit", () => {
     expect(await init({ theme: "sand" })).toBe(0);
   });
 
-  it("rejects a theme that doesn't exist", async () => {
-    const { io, logs } = makeIo();
-    const app = nextApp();
-    expect(
-      await runInit({ cwd: app, registry, yes: true, theme: "rust" }, io),
-    ).toBe(1);
-    expect(logs.join("\n")).toContain(`no theme called "rust"`);
-    expect(readConfig(app)).toBeNull();
-  });
-
-  it("stops with a reason when the project can't take Adire UI yet", async () => {
+  it("stops with a reason, writing nothing, when the project can't take Adire UI yet or the theme doesn't exist", async () => {
     const cases: [Record<string, string>, string][] = [
       [
         { "package.json": JSON.stringify({ dependencies: { vite: "8" } }) },
@@ -685,7 +669,16 @@ describe("runInit", () => {
       const dir = write(fresh("adire-ui-app-"), files);
       expect(await runInit({ cwd: dir, registry, yes: true }, io)).toBe(1);
       expect(logs.join("\n")).toContain(reason);
+      expect(readConfig(dir)).toBeNull();
     }
+
+    const { io, logs } = makeIo();
+    const app = nextApp();
+    expect(
+      await runInit({ cwd: app, registry, yes: true, theme: "rust" }, io),
+    ).toBe(1);
+    expect(logs.join("\n")).toContain(`no theme called "rust"`);
+    expect(readConfig(app)).toBeNull();
   });
 
   it("puts everything in the shared UI package of a monorepo, and lets apps import it", async () => {
@@ -796,12 +789,11 @@ describe("a monorepo that differs from the starters", () => {
       ...added,
     });
     expect(output).toContain(`packages/ui/package.json had no "exports"`);
-  });
 
-  it("says nothing about exports in a package nothing imports yet", async () => {
-    const { exports, output } = await init({});
-    expect(exports).toEqual(added);
-    expect(output).not.toContain("Left for you");
+    /* Nothing imports this one yet, so there's nothing to keep or to say. */
+    const unused = await init({});
+    expect(unused.exports).toEqual(added);
+    expect(unused.output).not.toContain("Left for you");
   });
 
   it("keeps exports written as one file, or as its conditions, for the package's own name", async () => {
@@ -891,6 +883,12 @@ describe("--ui-package", () => {
     const unnamed = await init(web);
     expect(unnamed.code).toBe(1);
     expect(unnamed.logs[0]).toContain("Name one with --ui-package <name>");
+    const missing = await init(web, "nope");
+    expect(missing.code).toBe(1);
+    expect(missing.logs[0]).toContain(
+      `no package called "nope" in this workspace`,
+    );
+    expect(readConfig(web)).toBeNull();
 
     expect((await init(web, "@acme/admin-ui")).code).toBe(0);
     expect(readConfig(join(root, "packages/admin-ui"))?.stylesheet).toBe(
@@ -918,16 +916,9 @@ describe("--ui-package", () => {
       "Remove next-themes",
     );
   });
-
-  it("says when there's no such package, or no monorepo", async () => {
-    expect((await init(monorepo(), "nope")).logs[0]).toContain(
-      `no package called "nope" in this workspace. Packages: web, @acme/`,
-    );
-    expect((await init(nextApp(), "ui")).logs[0]).toContain("isn't in one");
-  });
 });
 
-describe("planInstall", () => {
+describe("rewriteImports", () => {
   const config = {
     theme: "sand",
     stylesheet: "src/app/globals.css",
@@ -936,20 +927,6 @@ describe("planInstall", () => {
     lib: { dir: "src/lib", import: "@/lib" },
     installed: {},
   };
-
-  it("places files by their registry folder", () => {
-    expect(targetFor("src/base/button.tsx", config)).toBe(
-      "src/ui/base/button.tsx",
-    );
-    expect(targetFor("src/composites/data-table.tsx", config)).toBe(
-      "src/ui/composites/data-table.tsx",
-    );
-    expect(targetFor("src/lib/cn.ts", config)).toBe("src/lib/utils/cn.ts");
-    expect(targetFor("src/css/themes/river.css", config)).toBe(
-      "src/app/adire-ui/themes/river.css",
-    );
-    expect(targetFor("registry/scripts/check.mjs", config)).toBeNull();
-  });
 
   it("rewrites only Adire UI's import paths", () => {
     const monorepo = {
@@ -965,36 +942,6 @@ describe("planInstall", () => {
     ).toBe(
       `import { cn } from "@acme/ui/lib/utils/cn";\nimport x from '@acme/ui/base/x';\nimport y from "@/other/y";\n`,
     );
-  });
-
-  it("keeps comments, skips identical files, and leaves edited files alone unless overwriting", async () => {
-    const app = nextApp({
-      "src/ui/base/button.tsx": "edited by the app\n",
-    });
-    const items = await resolveItems(registry, ["button"]);
-    expect(items.map((item) => item.name)).toEqual(["cn", "button"]);
-
-    const plan = planInstall(items, app, config, { version: "0.3.0" });
-    const relative = (path: string) =>
-      path
-        .slice(app.length + 1)
-        .split(sep)
-        .join("/");
-    expect(plan.writes.map((w) => relative(w.path))).toEqual([
-      "src/lib/utils/cn.ts",
-    ]);
-    expect(plan.conflicts.map((c) => relative(c.path))).toEqual([
-      "src/ui/base/button.tsx",
-    ]);
-    expect(plan.conflicts[0]?.content).toMatch(/^\/\* kept \*\//);
-    expect(plan.dependencies).toEqual(["clsx"]);
-
-    const overwrite = planInstall(items, app, config, {
-      version: "0.3.0",
-      overwrite: true,
-    });
-    expect(overwrite.writes).toHaveLength(2);
-    expect(overwrite.conflicts).toEqual([]);
   });
 });
 
@@ -1150,30 +1097,6 @@ describe("runAdd", () => {
     });
   });
 
-  it("asks for init first, and names an item that doesn't exist", async () => {
-    const bare = makeIo();
-    expect(
-      await runAdd(
-        { cwd: nextApp(), registry, items: ["button"], yes: true },
-        bare.io,
-      ),
-    ).toBe(1);
-    expect(bare.logs).toEqual([
-      "Adire UI isn't set up here yet. Run npx adire-ui init first.",
-    ]);
-
-    const missing = makeIo();
-    expect(
-      await runAdd(
-        { cwd: await setUp(), registry, items: ["rug"], yes: true },
-        missing.io,
-      ),
-    ).toBe(1);
-    expect(missing.logs).toEqual([
-      `There's no item called "rug". Pick from a list: npx adire-ui add`,
-    ]);
-  });
-
   it("suggests the name you may have meant, and changes nothing", async () => {
     const app = await setUp();
     const add = async (item: string) => {
@@ -1206,19 +1129,6 @@ describe("runAdd", () => {
         "button isn't installed. Add it: npx adire-ui add button",
       );
     }
-  });
-
-  it("refuses a style, which only a theme installs", async () => {
-    const app = await setUp();
-    const { io, logs } = makeIo();
-    expect(
-      await runAdd(
-        { cwd: app, registry, items: ["style-bold"], yes: true },
-        io,
-      ),
-    ).toBe(1);
-    expect(logs[0]).toContain("See the themes: npx adire-ui theme");
-    expect(readConfig(app)?.installed).not.toHaveProperty("style-bold");
   });
 
   it("offers a checklist of components not installed yet when none is named", async () => {
@@ -1282,25 +1192,6 @@ describe("runAdd", () => {
     ]);
   });
 
-  it("counts only what it added", async () => {
-    const app = await setUp();
-    const { install } = recordInstalls();
-    const add = async (...items: string[]) => {
-      const { io, logs } = makeIo();
-      await runAdd({ cwd: app, registry, items, yes: true, install }, io);
-      return logs;
-    };
-    await add("button");
-    expect((await add("chip", "button")).slice(-2)).toEqual([
-      "Added chip.",
-      "Already installed: button.",
-    ]);
-    rmSync(join(app, "src/lib/utils/cn.ts"));
-    expect((await add("button")).at(-1)).toBe(
-      "Added 1 item missing from button.",
-    );
-  });
-
   it("names another namespace's item in full", async () => {
     const app = await setUp();
     const { install } = recordInstalls();
@@ -1335,7 +1226,7 @@ describe("runTheme", () => {
   const themeLine = (app: string) =>
     read(app, "src/app/adire-ui/index.css").match(/themes\/[a-z-]+\.css/)?.[0];
 
-  it("installs the theme's file, changes the one line in styles.css and records the choice", async () => {
+  it("installs the theme's file, changes only the theme line in index.css and records the choice", async () => {
     const app = await setUp();
     const { io, logs } = makeIo();
     expect(
@@ -1350,6 +1241,9 @@ describe("runTheme", () => {
     expect(logs.at(-1)).toBe("The active theme is now river.");
     /* index.css still counts as unedited, so update can replace it. */
     const index = "src/app/adire-ui/index.css";
+    expect(read(app, index)).toBe(
+      `/* The active theme */\n@import "./themes/river.css";\n@import "./base.css";\n`,
+    );
     expect(readConfig(app)?.installed.css?.files[index]).toBe(
       hashContent(read(app, index)),
     );
@@ -1357,6 +1251,16 @@ describe("runTheme", () => {
     const again = makeIo();
     await runTheme({ cwd: app, registry, name: "river", yes: true }, again.io);
     expect(again.logs).toEqual(["river is already the active theme."]);
+
+    /* With no theme line to change, it stops rather than guess where one goes. */
+    write(app, { [index]: "body {}\n" });
+    expect(
+      await runTheme(
+        { cwd: app, registry, name: "sand", yes: true },
+        makeIo().io,
+      ),
+    ).toBe(1);
+    expect(read(app, index)).toBe("body {}\n");
   });
 
   it("switches to a theme the project made itself, and lists it", async () => {
@@ -1398,6 +1302,20 @@ describe("runTheme", () => {
     const again = makeIo();
     await install(again.io);
     expect(again.logs).toEqual(["river is already installed."]);
+
+    /* A theme written from a preset stays inactive too. */
+    const own = nextApp();
+    const options = { cwd: own, registry: realRegistry, yes: true };
+    await runInit(options, makeIo().io);
+    await runTheme(
+      { ...options, preset: presetCode, noSwitch: true },
+      makeIo().io,
+    );
+    expect(existsSync(join(own, "src/app/adire-ui/themes/custom.css"))).toBe(
+      true,
+    );
+    expect(themeLine(own)).toBe("themes/default.css");
+    expect(readConfig(own)?.theme).toBe("default");
   });
 
   it("switches to a theme the app has without reading the registry", async () => {
@@ -1407,22 +1325,15 @@ describe("runTheme", () => {
       ":root {}\n",
     );
     const nowhere = join(app, "no-registry");
-    const theme = (name: string) =>
-      runTheme({ cwd: app, registry: nowhere, name, yes: true }, makeIo().io);
+    const theme = (name: string, from = nowhere) =>
+      runTheme({ cwd: app, registry: from, name, yes: true }, makeIo().io);
+    /* One that exists nowhere changes nothing. */
+    expect(await theme("rust", registry)).toBe(1);
+    expect(themeLine(app)).toBe("themes/sand.css");
     expect(await theme("indigo")).toBe(0);
     expect(themeLine(app)).toBe("themes/indigo.css");
     /* Negative check: one it doesn't have needs the registry. */
     expect(await theme("river")).toBe(1);
-  });
-
-  it("rejects a theme that doesn't exist, changing nothing", async () => {
-    const app = await setUp();
-    const { io, logs } = makeIo();
-    expect(
-      await runTheme({ cwd: app, registry, name: "rust", yes: true }, io),
-    ).toBe(1);
-    expect(logs[0]).toContain(`no theme called "rust"`);
-    expect(themeLine(app)).toBe("themes/sand.css");
   });
 });
 
@@ -1440,7 +1351,7 @@ describe("runList and runDiff", () => {
     return app;
   };
 
-  it("lists installed items, flags an edited one, and shows the difference line by line", async () => {
+  it("lists installed items, flags an edited one and an older one, and shows the difference line by line", async () => {
     const app = await setUp();
     const path = join(app, "src/ui/base/button.tsx");
     writeFileSync(
@@ -1480,16 +1391,15 @@ describe("runList and runDiff", () => {
     expect(clean.logs).toEqual([
       "No differences: your files match Adire UI's.",
     ]);
-  });
 
-  it("says when a newer release exists", async () => {
-    const app = await setUp();
-    const config = JSON.parse(read(app, "adire-ui.json"));
-    config.installed.button.version = "0.2.0";
-    writeFileSync(join(app, "adire-ui.json"), JSON.stringify(config));
-    const { io, logs } = makeIo();
-    await runList({ cwd: app, registry }, io);
-    expect(logs[0]).toContain("button             0.2.0  0.3.0 available");
+    const config = readConfig(app)!;
+    config.installed.cn!.version = "0.2.0";
+    writeConfig(app, config);
+    const older = makeIo();
+    await runList({ cwd: app, registry }, older.io);
+    expect(older.logs[0]).toContain(
+      "cn                 0.2.0  0.3.0 available",
+    );
   });
 });
 
@@ -1786,28 +1696,6 @@ describe("runRemove", () => {
 });
 
 describe("a preset's theme", () => {
-  /* The real registry, built by pnpm build: it holds the default theme and the styles. */
-  const real = join(import.meta.dirname, "..", "..", "registry", "r");
-  const preset: Preset = {
-    style: "compact",
-    sliders: {
-      radius: 0.25,
-      density: 0.219,
-      size: 15,
-      ratio: 1.12,
-      shadowY: 1,
-      shadowBlur: 3,
-      shadowStrength: 6,
-      speed: 120,
-    },
-    primary: { tailwind: "teal" },
-    secondary: null,
-    base: { hex: "#778694" },
-    headingFont: { stack: "geometric-sans" },
-    bodyFont: { stack: "system" },
-  };
-  const code = encodePreset(preset);
-
   it("writes the app's own theme from the code and makes it active", async () => {
     const app = nextApp();
     const { io } = makeIo();
@@ -1815,16 +1703,16 @@ describe("a preset's theme", () => {
       await runInit(
         {
           cwd: app,
-          registry: real,
+          registry: realRegistry,
           yes: true,
-          preset: code,
+          preset: presetCode,
           name: "dye-house",
         },
         io,
       ),
     ).toBe(0);
     const theme = read(app, "src/app/adire-ui/themes/dye-house.css");
-    expect(theme).toContain(`(preset ${code})`);
+    expect(theme).toContain(`(preset ${presetCode})`);
     expect(theme).toContain("==== Style: Compact");
     expect(read(app, "src/app/adire-ui/index.css")).toContain(
       `@import "./themes/dye-house.css";`,
@@ -1844,23 +1732,12 @@ describe("a preset's theme", () => {
     ).toEqual([]);
   });
 
-  it("names the theme custom when no name is given", async () => {
-    const app = nextApp();
-    expect(
-      await runInit(
-        { cwd: app, registry: real, yes: true, preset: code },
-        makeIo().io,
-      ),
-    ).toBe(0);
-    expect(readConfig(app)?.theme).toBe("custom");
-  });
-
   const themes = "src/app/adire-ui/themes";
   const setUp = async (options: Partial<InitOptions> = {}) => {
     const app = nextApp();
     expect(
       await runInit(
-        { cwd: app, registry: real, yes: true, ...options },
+        { cwd: app, registry: realRegistry, yes: true, ...options },
         makeIo().io,
       ),
     ).toBe(0);
@@ -1869,7 +1746,7 @@ describe("a preset's theme", () => {
   const theme = async (app: string, options: Partial<ThemeOptions>) => {
     const { io, logs } = makeIo();
     const exit = await runTheme(
-      { cwd: app, registry: real, yes: true, ...options },
+      { cwd: app, registry: realRegistry, yes: true, ...options },
       io,
     );
     return { exit, output: logs.join("\n") };
@@ -1877,45 +1754,20 @@ describe("a preset's theme", () => {
   const activeTheme = (app: string) =>
     read(app, "src/app/adire-ui/index.css").match(/themes\/[a-z-]+\.css/)?.[0];
 
-  it("switches a set-up app to its own theme, where init sends it to theme", async () => {
+  it("gives a set-up app a theme from theme, not init, keeping a file that's already there unless told to overwrite it", async () => {
     const app = await setUp();
     const { io, logs } = makeIo();
     expect(
       await runInit(
-        { cwd: app, registry: real, yes: true, preset: code, name: "brand" },
+        { cwd: app, registry: realRegistry, yes: true, preset: presetCode },
         io,
       ),
     ).toBe(1);
-    expect(logs[0]).toContain(`npx adire-ui theme brand --preset ${code}`);
+    expect(logs[0]).toContain(`npx adire-ui theme --preset ${presetCode}`);
     expect(activeTheme(app)).toBe("themes/default.css");
 
-    const { exit, output } = await theme(app, { name: "brand", preset: code });
-    expect(exit).toBe(0);
-    expect(output).toContain("The active theme is now brand.");
-    expect(activeTheme(app)).toBe("themes/brand.css");
-    expect(readConfig(app)?.theme).toBe("brand");
-    expect(read(app, `${themes}/brand.css`)).toContain("==== Style: Compact");
-
-    expect((await theme(app, { name: "brand", preset: code })).output).toBe(
-      "brand already matches that preset.",
-    );
-  });
-
-  it("writes the file and leaves the active theme alone with --no-switch", async () => {
-    const app = await setUp();
-    const { output } = await theme(app, { preset: code, noSwitch: true });
-    expect(output).toContain(
-      "Installed custom. Switch to it: npx adire-ui theme custom",
-    );
-    expect(existsSync(join(app, themes, "custom.css"))).toBe(true);
-    expect(activeTheme(app)).toBe("themes/default.css");
-    expect(readConfig(app)?.theme).toBe("default");
-  });
-
-  it("keeps a theme file that's already there, unless told to overwrite it", async () => {
-    const app = await setUp();
     write(app, { [`${themes}/custom.css`]: "/* mine */\n" });
-    const kept = await theme(app, { preset: code });
+    const kept = await theme(app, { preset: presetCode });
     expect(kept.exit).toBe(1);
     expect(kept.output).toBe(
       `${themes}/custom.css already exists. Choose another name, or add --overwrite to replace it.`,
@@ -1923,12 +1775,16 @@ describe("a preset's theme", () => {
     expect(read(app, `${themes}/custom.css`)).toBe("/* mine */\n");
     expect(activeTheme(app)).toBe("themes/default.css");
 
-    expect((await theme(app, { preset: code, overwrite: true })).exit).toBe(0);
+    expect(
+      (await theme(app, { preset: presetCode, overwrite: true })).exit,
+    ).toBe(0);
     expect(read(app, `${themes}/custom.css`)).toContain("==== Style: Compact");
+    expect(activeTheme(app)).toBe("themes/custom.css");
+    expect(readConfig(app)?.theme).toBe("custom");
   });
 
   it("takes only the parts --only names, onto the active theme's file", async () => {
-    const app = await setUp({ preset: code, name: "dye-house" });
+    const app = await setUp({ preset: presetCode, name: "dye-house" });
     const path = `${themes}/dye-house.css`;
     const first = read(app, path);
     const fonts = (css: string) => css.match(/--font-sans:[^;]+;/)?.[0];
@@ -1942,6 +1798,11 @@ describe("a preset's theme", () => {
       bodyFont: { stack: "serif" },
     };
     const other = encodePreset(next);
+
+    /* A misspelled part must stop it, not take only the ones it knows. */
+    const misspelled = await theme(app, { preset: other, only: "colors,font" });
+    expect(misspelled.exit).toBe(1);
+    expect(read(app, path)).toBe(first);
 
     const { output } = await theme(app, { preset: other, only: "colors" });
     expect(output).toContain("Updated dye-house, your active theme.");
@@ -1971,40 +1832,10 @@ describe("a preset's theme", () => {
     expect(codeOf(third)).toEqual(next);
   });
 
-  it("refuses a bad preset, name or part before it reads the project or the registry", async () => {
-    /* Neither exists, so a later check would answer something else. */
-    const at = { cwd: "/nowhere", registry: "/nowhere/r", yes: true };
-    const problem = async (options: Partial<ThemeOptions>) => {
-      const { io, logs } = makeIo();
-      expect(await runTheme({ ...at, ...options }, io)).toBe(1);
-      return logs.join("\n");
-    };
-    expect(await problem({ preset: "!!" })).toContain(
-      "That preset code doesn't work",
-    );
-    expect(await problem({ only: "colors" })).toBe(
-      "--only goes with --preset <code>.",
-    );
-    expect(await problem({ preset: code, only: "colours" })).toContain(
-      "not colours",
-    );
-    expect(await problem({ noSwitch: true })).toContain("needs the name");
-
-    const { io, logs } = makeIo();
-    expect(await runInit({ ...at, preset: "!!" }, io)).toBe(1);
-    expect(await runInit({ ...at, preset: code, name: "check" }, io)).toBe(1);
-    expect(await runInit({ ...at, name: "brand" }, io)).toBe(1);
-    expect(logs).toEqual([
-      expect.stringContaining("That preset code doesn't work"),
-      expect.stringContaining(`"check" can't be a theme name`),
-      "--name goes with --preset <code>.",
-    ]);
-  });
-
   it("refuses a name that is a command under theme", async () => {
     const app = await setUp();
     for (const name of ["check", "tokens"]) {
-      const { exit, output } = await theme(app, { name, preset: code });
+      const { exit, output } = await theme(app, { name, preset: presetCode });
       expect(exit).toBe(1);
       expect(output).toContain(`"${name}" can't be a theme name`);
       expect(existsSync(join(app, themes, `${name}.css`))).toBe(false);

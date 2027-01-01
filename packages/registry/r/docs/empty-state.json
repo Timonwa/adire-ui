@@ -193,34 +193,9 @@
       "code": "<EmptyState className=\"mx-auto max-w-md rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12\" />"
     },
     {
-      "name": "NamesTheTitleAsPlainText",
-      "kind": "behavior",
-      "description": "The default words show as plain text, so no heading joins the page's outline."
-    },
-    {
-      "name": "NamesTheTitleAsAHeading",
-      "kind": "behavior",
-      "description": "`headingLevel` makes the title a heading of that level for a screen reader."
-    },
-    {
       "name": "AnnouncementsWordsArriveAfterTheRegion",
       "kind": "behavior",
       "description": "An announcing panel mounts its status empty and its words arrive one commit later, so screen readers announce them; its actions stay out of the region."
-    },
-    {
-      "name": "AnnouncementsPoliteIsAStatus",
-      "kind": "behavior",
-      "description": "`live=\"polite\"` puts the words in a status region, so they're read when the screen reader is next free."
-    },
-    {
-      "name": "LayoutShowsItsActions",
-      "kind": "behavior",
-      "description": "The buttons passed as `actions` show in the panel."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the panel's actions run from the right: the first sits right of the second."
     }
   ]
 }

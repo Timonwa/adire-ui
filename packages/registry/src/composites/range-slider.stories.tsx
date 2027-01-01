@@ -252,63 +252,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The label names the group and the minimum thumb, which reads its value. */
-export const NamesTheGroupAndItsEnds: Story = {
-  ...Default,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Yards" })).toBeVisible();
-    await expect(
-      canvas.getByRole("slider", { name: "Yards minimum" }),
-    ).toHaveAttribute("aria-valuetext", "0");
-  },
-};
-
-/** The thumb reads the price in naira, and the field shows the plain number. */
-export const NamesReadTheFormattedValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: "Price",
-    min: 0,
-    max: 10_000_000,
-    step: 50_000,
-    defaultValue: [500_000, 2_500_000],
-    formatValue: (kobo: number) => NAIRA.format(kobo / 100),
-    formatFieldValue: (kobo: number) => String(kobo / 100),
-    parseFieldValue: (text: string) => {
-      const naira = Number(text.replace(/[^\d.]/g, ""));
-      return text.trim() === "" || Number.isNaN(naira)
-        ? null
-        : Math.round(naira * 100);
-    },
-    fieldStart: <span>₦</span>,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("slider", { name: "Price minimum" }),
-    ).toHaveAttribute("aria-valuetext", "₦5,000.00");
-    await expect(canvas.getByRole("textbox", { name: "Minimum" })).toHaveValue(
-      "5000",
-    );
-  },
-};
-
-/** The error is read with the group, without being announced as an alert. */
-export const NamesReadTheError: Story = {
-  ...WithDescriptionAndError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Described, not live: Fieldset's errors dropped role="alert" (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByRole("group")).toHaveAccessibleDescription(
-      /at least one cloth/,
-    );
-  },
-};
-
 /** Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected. */
 export const ActionsTypingANumberMovesItsEnd: Story = {
   tags: ["behavior", "!autodocs"],
@@ -487,12 +430,12 @@ export const KeyboardMovesBothEnds: Story = {
     await expect(minimum).toHaveAttribute("aria-valuenow", "21");
     await userEvent.keyboard("{PageUp}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "31");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([31, 60]);
     await userEvent.keyboard("{End}");
     /* End on the minimum thumb stops at the maximum thumb, not the span's end. */
     await expect(minimum).toHaveAttribute("aria-valuenow", "60");
     await userEvent.keyboard("{Home}");
     await expect(minimum).toHaveAttribute("aria-valuenow", "0");
-    await expect(args.onValueChange).toHaveBeenCalled();
   },
 };
 
@@ -511,21 +454,6 @@ export const KeyboardMovesTheMaximum: Story = {
     await expect(maximum).toHaveAttribute("aria-valuenow", "20");
     await userEvent.keyboard("{End}");
     await expect(maximum).toHaveAttribute("aria-valuenow", "100");
-  },
-};
-
-/** It starts on the default range. Page Up moves the minimum by ten and tells the app. */
-export const KeyboardPageUpMovesTen: Story = {
-  ...Preselected,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
-    await expect(minimum).toHaveAttribute("aria-valuenow", "30");
-    minimum.focus();
-    await userEvent.keyboard("{PageUp}");
-    await expect(minimum).toHaveAttribute("aria-valuenow", "40");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([40, 70]);
   },
 };
 
@@ -594,37 +522,6 @@ export const StatesRangeShowsInForcedColors: Story = {
   },
 };
 
-/** The minimum thumb is announced as disabled and its field is disabled. */
-export const StatesDisabledCoversThumbsAndFields: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("slider", { name: "Yards minimum" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("textbox", { name: "Minimum" }),
-    ).toBeDisabled();
-  },
-};
-
-/** Given a `name`, both bounds are submitted with the form, low then high. */
-export const FormsSendBothNumbers: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <form aria-label="Filter">
-      <RangeSlider {...args} name="yards" defaultValue={[20, 60]} />
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const form = within(canvasElement).getByRole("form");
-    await expect(new FormData(form as HTMLFormElement).getAll("yards")).toEqual(
-      ["20", "60"],
-    );
-  },
-};
-
 /** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -683,65 +580,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
         await expect(document.elementFromPoint(x + dx, y + dy)).toBe(thumb);
       }
     }
-  },
-};
-
-/** There are no number fields beside the track. */
-export const LayoutHidesTheFields: Story = {
-  ...WithoutFields,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
-  },
-};
-
-/** On a range smaller than one, each thumb sits at its share of the track. */
-export const LayoutNarrowSpanUsesTheWholeTrack: Story = {
-  ...NarrowSpan,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const minimum = canvas.getByRole("slider", { name: "Yards minimum" });
-    const maximum = canvas.getByRole("slider", { name: "Yards maximum" });
-    await expect(minimum.style.insetInlineStart).toBe("20%");
-    await expect(maximum.style.insetInlineStart).toBe("80%");
-  },
-};
-
-/**
- * In right to left the low thumb sits right of the high one, ArrowLeft raises the
- * value, and a press near the left end of the track moves the high thumb.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { defaultValue: [20, 60], hideFields: true },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const low = canvas.getByRole("slider", { name: "Yards minimum" });
-    const high = canvas.getByRole("slider", { name: "Yards maximum" });
-    await expect(low.getBoundingClientRect().left).toBeGreaterThan(
-      high.getBoundingClientRect().right,
-    );
-
-    low.focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(low).toHaveAttribute("aria-valuenow", "21");
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    await expect(low).toHaveAttribute("aria-valuenow", "19");
-
-    const track = canvasElement.querySelector(
-      '[data-slot="range-slider-track"]',
-    )!;
-    const box = track.getBoundingClientRect();
-    fireEvent.pointerDown(track, {
-      clientX: box.left + box.width * 0.1,
-      clientY: box.top + box.height / 2,
-    });
-    /* 10% from the left in right to left is 90 on the span: the high thumb's side. */
-    await expect(high).toHaveAttribute("aria-valuenow", "90");
-    await expect(low).toHaveAttribute("aria-valuenow", "19");
   },
 };

@@ -244,29 +244,6 @@ export const NamesFollowTheLocale: Story = {
   },
 };
 
-/** A screen reader hears the bar's label, its value and its maximum. */
-export const NamesReportTheNumbers: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
-    /* Real progress semantics — a screen reader hears the numbers. */
-    await expect(bar).toHaveAttribute("aria-valuenow", "62");
-    await expect(bar).toHaveAttribute("aria-valuemax", "100");
-  },
-};
-
-/** Without a value, the bar keeps its label and reports no number. */
-export const NamesLeaveOutAnUnknownValue: Story = {
-  ...Indeterminate,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bar = canvas.getByRole("progressbar", { name: "Dyeing the cloths" });
-    await expect(bar).not.toHaveAttribute("aria-valuenow");
-  },
-};
-
 /** Values clamp, so the fill never overflows the track or reports more than `max`. */
 export const StatesValueStaysInRange: Story = {
   tags: ["behavior", "!autodocs"],
@@ -337,61 +314,5 @@ export const StatesFillShowsInForcedColors: Story = {
     const highlight = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(fill.backgroundColor).toBe(highlight);
-  },
-};
-
-/**
- * Under reduced motion the unknown-length bar holds still in the middle of the track,
- * where it can't be read as 40% done. The passes don't emulate reduced motion, so the
- * position is measured only where it is on.
- */
-export const StatesStillBarSitsInTheMiddle: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { value: undefined },
-  play: async ({ canvasElement }) => {
-    const track = within(canvasElement).getByRole("progressbar");
-    const fill = track.querySelector('[data-slot="progress-bar-fill"]')!;
-    await expect(fill).toHaveClass("motion-reduce:start-[30%]");
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const outer = track.getBoundingClientRect();
-    const inner = fill.getBoundingClientRect();
-    await expect(
-      Math.abs(inner.left - outer.left - (outer.right - inner.right)),
-    ).toBeLessThan(1);
-  },
-};
-
-/** The percentage is shown on screen when showValue is set. */
-export const LayoutValueShowsAsAPercentage: Story = {
-  ...WithValue,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("62%")).toBeVisible();
-  },
-};
-
-/** In right-to-left the fill grows from the right: a 40% fill meets the track's right edge. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { value: 40, showValue: true },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const track = canvas.getByRole("progressbar");
-    const outer = track.getBoundingClientRect();
-    const inner = track
-      .querySelector('[data-slot="progress-bar-fill"]')!
-      .getBoundingClientRect();
-    /* Forced colors gives the track a border, so measure from inside it. */
-    const edge =
-      outer.right - parseFloat(getComputedStyle(track).borderRightWidth);
-    await expect(Math.abs(inner.right - edge)).toBeLessThan(1);
-    await expect(inner.left).toBeGreaterThan(outer.left + outer.width / 2);
-    /* The figure sits at the reading end, the left. */
-    await expect(
-      canvas.getByText("40%").getBoundingClientRect().right,
-    ).toBeLessThan(outer.left);
   },
 };

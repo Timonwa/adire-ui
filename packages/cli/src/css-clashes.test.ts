@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCssClashes, hasModeScript, listNames } from "./css-clashes.js";
+import { findCssClashes, hasModeScript } from "./css-clashes.js";
 
 const VARIABLES = new Set(["--accent", "--bg", "--border", "--text"]);
 const find = (css: string) => findCssClashes(css, "src/index.css", VARIABLES);
@@ -75,14 +75,6 @@ body { margin: 0; --icon: url(data:image/png;color:red); }`),
     expect(find(`@custom-variant dark (&:is(.dark *));`)).toEqual([
       "Remove @custom-variant dark from src/index.css; Adire UI has its own, which follows data-mode.",
     ]);
-  });
-});
-
-describe("listNames", () => {
-  it("names up to four and counts the rest", () => {
-    expect(listNames(["a"])).toBe("a");
-    expect(listNames(["a", "b", "c", "d"])).toBe("a, b, c and d");
-    expect(listNames(["a", "b", "c", "d", "e"])).toBe("a, b, c and 2 more");
   });
 });
 

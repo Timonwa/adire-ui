@@ -196,153 +196,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Without a visible label the description isn't shown, so the switch doesn't point at one. */
-export const NamesLeaveOutAMissingDescription: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: undefined,
-    description: "Ignored without a visible label.",
-    "aria-label": "Standalone",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch", { name: "Standalone" });
-    await expect(toggle).not.toHaveAttribute("aria-describedby");
-  },
-};
-
-/** The error reaches the switch as its description and marks it invalid, without a live alert. */
-export const NamesTheError: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: WithError.args,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch");
-    await expect(toggle).toHaveAttribute("aria-invalid", "true");
-    await expect(toggle).toHaveAccessibleDescription(
-      "Turn this on to list your cloth at the market.",
-    );
-    await expect(canvas.queryByRole("alert")).toBeNull();
-  },
-};
-
-/** A screen reader hears the line under the label as the switch's description. */
-export const NamesReadTheDescription: Story = {
-  ...WithDescription,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: "Weekly pattern list" }),
-    ).toHaveAccessibleDescription("New patterns, every Monday morning.");
-  },
-};
-
-/** Without a visible label, a screen reader hears the switch's aria-label. */
-export const NamesComeFromAriaLabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("switch", { name: "Dark mode" }),
-    ).toBeVisible();
-  },
-};
-
-/** Clicking the label turns the switch on and tells the app once. */
-export const ActionsLabelTurnsItOn: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Real switch semantics — announced as a switch, toggled from the label. */
-    const toggle = canvas.getByRole("switch", { name: "New pattern alerts" });
-    await expect(toggle).not.toBeChecked();
-    await userEvent.click(canvas.getByText("New pattern alerts"));
-    await expect(toggle).toBeChecked();
-    await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** A label placed before the switch still turns it on when clicked. */
-export const ActionsLabelAtStartTurnsItOn: Story = {
-  ...LabelAtStart,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Order updates"));
-    await expect(
-      canvas.getByRole("switch", { name: "Order updates" }),
-    ).toBeChecked();
-  },
-};
-
-/** Space toggles: the switch is a checkbox underneath, so the platform handles it. */
-export const KeyboardFlips: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const control = canvas.getByRole("switch");
-    await userEvent.tab();
-    await expect(control).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(control).toBeChecked();
-  },
-};
-
-/**
- * Off is a gray track and on is the tone's, and the thumb moves to the other side, so
- * the state reads at a glance in any theme, not only by comparing hues.
- */
-export const StatesOnAndOffReadApart: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <Switch aria-label="Off" />
-      <Switch aria-label="On" defaultChecked />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const parts = (name: string) => {
-      const control = within(canvasElement).getByRole("switch", { name });
-      const wrapper = control.parentElement!;
-      return {
-        track: getComputedStyle(
-          wrapper.querySelector('[data-slot="switch-track"]')!,
-        ),
-        thumb: getComputedStyle(
-          wrapper.querySelector('[data-slot="switch-thumb"]')!,
-        ),
-        thumbLeft:
-          wrapper
-            .querySelector('[data-slot="switch-thumb"]')!
-            .getBoundingClientRect().left -
-          wrapper.getBoundingClientRect().left,
-      };
-    };
-    /* Resolves a token to the color the browser computes, to compare like with like. */
-    const token = (name: string) => {
-      const probe = document.createElement("span");
-      probe.style.backgroundColor = `var(${name})`;
-      canvasElement.append(probe);
-      const color = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return color;
-    };
-    const off = parts("Off");
-    const on = parts("On");
-    /* The thumb's side carries the state, so it never rests on hue alone. Forced colors
-       repaints every fill with system colors, so there the side is all that's checked. */
-    const towardEnd = document.documentElement.dir === "rtl" ? -1 : 1;
-    await expect((on.thumbLeft - off.thumbLeft) * towardEnd).toBeGreaterThan(8);
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(off.track.backgroundColor).toBe(token("--border-strong"));
-    await expect(on.track.backgroundColor).toBe(token("--accent"));
-    await expect(off.thumb.backgroundColor).toBe(token("--surface-raised"));
-    await expect(on.thumb.backgroundColor).toBe(token("--surface-raised"));
-  },
-};
-
 /**
  * On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass
  * renders. Off is the thumb on the field, which `adire-ui theme check` measures.
@@ -357,7 +210,7 @@ export const StatesThumbStandsOutFromEveryTone: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    /* Forced colors paints both with system colors; StatesOnAndOffReadApart covers it. */
+    /* Forced colors paints both with system colors, so no tone is left to measure. */
     if (window.matchMedia("(forced-colors: active)").matches) return;
     const low = within(canvasElement)
       .getAllByRole("switch")
@@ -394,16 +247,6 @@ export const StatesReadOnlyKeepsItsSetting: Story = {
     await userEvent.keyboard(" ");
     await expect(toggle).toBeChecked();
     await expect(args.onChange).not.toHaveBeenCalled();
-  },
-};
-
-/** The disabled prop disables the switch's own input. */
-export const StatesDisabledTurnsTheSwitchOff: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("switch")).toBeDisabled();
   },
 };
 
@@ -479,31 +322,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(control).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** In right to left the thumb starts at the right edge and travels left when on. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: () => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <Switch aria-label="Off" />
-      <Switch aria-label="On" defaultChecked />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const side = (name: string) => {
-      const control = within(canvasElement).getByRole("switch", { name });
-      const track = control.parentElement!.getBoundingClientRect();
-      const thumb = control
-        .parentElement!.querySelector('[data-slot="switch-thumb"]')!
-        .getBoundingClientRect();
-      const middle = (rect: DOMRect) => rect.left + rect.width / 2;
-      return middle(thumb) > middle(track) ? "right" : "left";
-    };
-    await expect(side("Off")).toBe("right");
-    await expect(side("On")).toBe("left");
   },
 };

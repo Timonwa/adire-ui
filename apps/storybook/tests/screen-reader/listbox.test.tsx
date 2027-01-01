@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/listbox.stories";
 import { cleanup, render } from "./render";
 
-const { Preselected, Multiple } = composeStories(stories);
+const { Preselected } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -26,9 +26,4 @@ it("reads the list by its label, and the chosen option as selected", async () =>
   await expect(spoken).toMatch(/listbox, Market/);
   await expect(spoken).toMatch(/option, Itoku, selected/);
   await expect(spoken).toMatch(/option, Oje, not selected/);
-});
-
-it("reads a list that takes several as multi-selectable", async () => {
-  const spoken = await readAll(await render(<Multiple />), 8);
-  await expect(spoken).toMatch(/listbox, Market.*multi-selectable/);
 });

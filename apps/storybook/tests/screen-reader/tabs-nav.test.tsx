@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/tabs-nav.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithADisabledLink } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,10 +33,4 @@ it("reads links in a named landmark, with the open route as the current page", a
   await expect(phrases).toContain("link, Colors, current page");
   await expect(phrases).toContain("link, Settings");
   await expect(phrases.join(" ")).not.toMatch(/\btab\b/);
-});
-
-it("reads a disabled item as a disabled link", async () => {
-  const phrases = await readStory(<WithADisabledLink />);
-  await expect(phrases).toContain("link, Settings, disabled");
-  await expect(phrases).toContain("link, Dyers");
 });

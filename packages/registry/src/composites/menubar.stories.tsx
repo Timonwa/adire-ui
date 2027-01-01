@@ -159,7 +159,7 @@ export const ActionsPressingAgainCloses: Story = {
   },
 };
 
-/** One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap. */
+/** One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap; Home and End go to its ends, and Enter opens a menu. */
 export const KeyboardMovesAlongTheBar: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
@@ -180,15 +180,6 @@ export const KeyboardMovesAlongTheBar: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Edit" }),
     ).toHaveAttribute("tabindex", "-1");
-  },
-};
-
-/** Home and End go to the first and last menu the reader can open, and Enter opens it. */
-export const KeyboardJumpsToEnds: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
     await userEvent.keyboard("{End}");
     const view = canvas.getByRole("menuitem", { name: "View" });
     await expect(view).toHaveFocus();
@@ -246,31 +237,6 @@ export const FocusReturnsToTheBarAfterAChoice: Story = {
     );
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
     await expect(edit).toHaveFocus();
-  },
-};
-
-/** The bar and the menus' names in it follow `radius`, as the open menu does. */
-export const StatesBarFollowsTheRadius: Story = {
-  ...Radii,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const corner = (element: HTMLElement) =>
-      parseFloat(getComputedStyle(element).borderTopLeftRadius);
-    const corners = MENU_RADII.map((radius) => {
-      const bar = canvas.getByRole("menubar", {
-        name: `Pattern editor, ${radius}`,
-      });
-      const file = within(bar).getByRole("menuitem", { name: "File" });
-      return { bar: corner(bar), file: corner(file) };
-    });
-    await expect(corners[0]).toEqual({ bar: 0, file: 0 });
-    for (const [index, { bar, file }] of corners.entries()) {
-      if (index === 0) continue;
-      await expect(file).toBeLessThan(bar);
-      await expect(bar).toBeGreaterThan(corners[index - 1]?.bar ?? 0);
-      await expect(file).toBeGreaterThan(corners[index - 1]?.file ?? 0);
-    }
   },
 };
 

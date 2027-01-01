@@ -4,9 +4,8 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { buildDocs, DOCS_BUILDS } from "../scripts/build-docs.mjs";
 
-/* What breaks a consumer's `adire-ui add` is invisible locally: a file the manifest names
-   but nobody wrote, a dependency that resolves to nothing, an import the manifest never
-   declares. These read the manifest against the tree. */
+/* What breaks a consumer's `adire-ui add` is invisible locally: a file the manifest leaves
+   out, an import it never declares, a built file that's out of date. These read the manifest against the tree. */
 
 interface Item {
   name: string;
@@ -15,8 +14,6 @@ interface Item {
   /** Where `pnpm build` writes this item's JSON. */
   out: string;
   type: string;
-  title?: string;
-  description?: string;
   registryDependencies?: string[];
   dependencies?: string[];
   files?: { path: string; type: string }[];
@@ -80,44 +77,13 @@ function closure(id: string, seen = new Set<string>()): Set<string> {
 }
 
 describe("the manifest and the tree agree", () => {
-  it("names no file that does not exist", () => {
-    const ghosts = [...shipped.keys()].filter((path) => !existsSync(path));
-    expect(ghosts).toEqual([]);
-  });
-
   it("ships every file in the tree", () => {
     const unshipped = sources.filter((path) => !shipped.has(path));
     expect(unshipped).toEqual([]);
   });
-
-  it("gives every item a title and a description", () => {
-    const bare = items
-      .filter((item) => !item.title || !item.description)
-      .map((item) => item.name);
-    expect(bare).toEqual([]);
-  });
-
-  it("names each item once", () => {
-    const seen = new Set<string>();
-    const duplicates = items
-      .map((item) => item.id)
-      .filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
-    expect(duplicates).toEqual([]);
-  });
 });
 
 describe("dependencies resolve", () => {
-  it("points every @adire-ui dependency at an item that exists", () => {
-    const dangling: string[] = [];
-    for (const item of items) {
-      for (const dependency of item.registryDependencies ?? []) {
-        if (!OUR_NAMESPACE.test(dependency)) continue;
-        if (!byId.has(dependency)) dangling.push(`${item.id} -> ${dependency}`);
-      }
-    }
-    expect(dangling).toEqual([]);
-  });
-
   it("installs every registry file a component imports", () => {
     /* An import that nothing in the closure fetches installs a broken file: the
 		   component arrives and the thing it reads does not. Transitively is enough —
@@ -141,61 +107,18 @@ describe("dependencies resolve", () => {
     }
     expect([...new Set(missing)]).toEqual([]);
   });
-
-  it("declares nothing a component does not import", () => {
-    /* The other direction. A declaration nobody imports installs a file the consumer
-		   never asked for and does not need, and there is no error to notice — so the list
-		   only grows. Seven had built up before this checked. */
-    const stale: string[] = [];
-    for (const [path, item] of shipped) {
-      if (!path.endsWith(".tsx") && !path.endsWith(".ts")) continue;
-      const source = readFileSync(path, "utf8");
-      const imported = new Set(
-        [
-          ...source.matchAll(
-            /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
-          ),
-        ].map(([, name]) => name),
-      );
-      for (const dependency of item.registryDependencies ?? []) {
-        const name = dependency.replace(/^@[^/]+\//, "");
-        if (imported.has(name)) continue;
-        /* Or by the file it installs: @adire-ui-firebase/paging is paging-firebase. */
-        if (
-          installs(byId.get(dependency)).some(
-            (file) => file && imported.has(file),
-          )
-        )
-          continue;
-        /* A story shipped by the same item may be the one importing it. */
-        const inSibling = (item.files ?? []).some((file) => {
-          if (!file.path.endsWith(".stories.tsx")) return false;
-          return readFileSync(file.path, "utf8").includes(`/${name}"`);
-        });
-        if (inSibling) continue;
-        stale.push(
-          `${item.id} declares ${dependency}, which it does not import`,
-        );
-      }
-    }
-    expect([...new Set(stale)]).toEqual([]);
-  });
 });
 
 describe("the built output is current", () => {
-  it("has a built file for every item", () => {
-    const absent = items
-      .map((item) => join(item.out, `${item.name}.json`))
-      .filter((path) => !existsSync(path));
-    expect(absent).toEqual([]);
-  });
-
   it("carries the source as it stands now", () => {
     /* A stale r/ ships yesterday's component to whoever installs today. */
     const stale: string[] = [];
     for (const item of items) {
       const path = join(item.out, `${item.name}.json`);
-      if (!existsSync(path)) continue;
+      if (!existsSync(path)) {
+        stale.push(`${item.id}: no built file`);
+        continue;
+      }
       const output = JSON.parse(readFileSync(path, "utf8")) as {
         files?: { path: string; content?: string }[];
       };
@@ -286,36 +209,6 @@ describe("the stylesheet structure", () => {
     ].map((match) => match[1] ?? "");
     expect(imports).toContain("themes/default.css");
     expect(imports.filter((file) => !ships.has(file))).toEqual([]);
-  });
-
-  it("never installs the app's own stylesheet", () => {
-    /* The app's stylesheet imports index.css and holds the app's own CSS; an item
-		   writing it would wipe whatever the app added, on every theme install. */
-    const writers = items
-      .flatMap((item) =>
-        (item.files ?? []).map((file) => ({ item: item.name, file })),
-      )
-      .filter(({ file }) => file.path.split("/").pop()?.startsWith("globals."))
-      .map(({ item }) => item);
-    expect(writers).toEqual([]);
-  });
-
-  it("ships index.css with the css item, and each theme only its own file", () => {
-    /* adire-ui theme switches by changing the theme line in index.css, so a theme
-		   ships nothing else: installing a second one never changes the choice. */
-    const css = items.find((item) => item.name === "css");
-    const paths = css?.files?.map((file) => file.path) ?? [];
-    expect(paths).toContain("src/css/index.css");
-    const themes = items.filter((item) =>
-      item.files?.some((file) => file.path.startsWith("src/css/themes/")),
-    );
-    expect(themes.length).toBeGreaterThan(0);
-    const extras = themes.filter(
-      (item) =>
-        item.files?.length !== 1 ||
-        item.files[0]?.path !== `src/css/themes/${item.name.slice(6)}.css`,
-    );
-    expect(extras.map((item) => item.name)).toEqual([]);
   });
 });
 

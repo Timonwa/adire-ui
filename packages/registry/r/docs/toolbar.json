@@ -120,11 +120,6 @@
       "name": "KeyboardTextFieldKeepsItsArrows",
       "kind": "behavior",
       "description": "A text field inside keeps its own arrow keys, so the caret moves and focus stays."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first control sits rightmost, and the left arrow moves to the next."
     }
   ]
 }

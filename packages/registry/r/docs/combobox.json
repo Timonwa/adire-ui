@@ -341,7 +341,7 @@
     {
       "name": "ActionsMultipleAddsAndRemovesTags",
       "kind": "behavior",
-      "description": "With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off."
+      "description": "With `multiple`, choosing adds a tag and keeps the list open. Choosing it again takes it off, as Backspace in the empty field does to the last one. A disabled option can't be chosen."
     },
     {
       "name": "ActionsFilterOffShowsEveryOption",
@@ -352,11 +352,6 @@
       "name": "ActionsLeavingSettlesTheText",
       "kind": "behavior",
       "description": "Leaving with a half-typed word puts the choice back, and leaving the field empty clears it."
-    },
-    {
-      "name": "ActionsChoosingAgainTakesItOff",
-      "kind": "behavior",
-      "description": "Pressing a chosen option again takes it off, and a disabled one can't be chosen."
     },
     {
       "name": "ActionsPressingTheFrameFocusesTheText",
@@ -377,11 +372,6 @@
       "name": "KeyboardEnterPassesADisabledMatch",
       "kind": "behavior",
       "description": "When the first match is disabled, Enter chooses the first one that isn't."
-    },
-    {
-      "name": "KeyboardArrowsSkipADisabledOption",
-      "kind": "behavior",
-      "description": "The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over."
     },
     {
       "name": "KeyboardEscapeClosesThenClears",
@@ -409,11 +399,6 @@
       "description": "Taking a value off is read aloud, whether by its button, by Backspace or in the list, because focus says nothing of it."
     },
     {
-      "name": "StatesErrorMatchesAPlainField",
-      "kind": "behavior",
-      "description": "In error and typed in, the frame shows the same border and ring as a plain field."
-    },
-    {
       "name": "FormsSendTheChoice",
       "kind": "behavior",
       "description": "Each chosen value submits under `name`."
@@ -422,11 +407,6 @@
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the text starts at the right and the chevron sits at the left."
     }
   ]
 }

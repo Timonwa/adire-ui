@@ -234,21 +234,6 @@
       "code": "<Tag className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  indigo\n</Tag>"
     },
     {
-      "name": "ActionsRemoveTellsTheApp",
-      "kind": "behavior",
-      "description": "Pressing the remove button tells the app once. The button's name ends with the tag's words."
-    },
-    {
-      "name": "ActionsRemoveLeavesTheOthers",
-      "kind": "behavior",
-      "description": "Removing one tag from a set takes only that tag away."
-    },
-    {
-      "name": "KeyboardRemoves",
-      "kind": "behavior",
-      "description": "The remove control is its own button, so a tag is dismissible without a mouse."
-    },
-    {
       "name": "KeyboardBackspaceRemoves",
       "kind": "behavior",
       "description": "Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field."
@@ -267,11 +252,6 @@
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "The remove glyph is small, so its hit area is held at 24px at any density: a press just above or below the drawn button still removes the tag."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the remove button sits at the left end of the tag, after the words."
     }
   ]
 }

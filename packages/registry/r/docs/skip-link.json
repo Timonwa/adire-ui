@@ -52,19 +52,9 @@
       "code": "<>\n  <SkipLink className=\"focus:rounded-full focus:px-6 focus:bg-linear-to-r focus:from-violet-700 focus:to-fuchsia-700 focus:text-white\" />\n  <nav aria-label=\"Market\">\n    <Link href=\"#dyers\">Dyers</Link> <Link href=\"#cloths\">Cloths</Link>\n  </nav>\n  <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n    Price list\n  </main>\n</>"
     },
     {
-      "name": "KeyboardReachesItBeforeTheMenu",
-      "kind": "behavior",
-      "description": "It points at the main content and comes before the navigation in the Tab order. Following it navigates the page, which would end the test run, so Enter moving focus to `<main>` is checked by hand in a browser."
-    },
-    {
       "name": "FocusShowsTheLink",
       "kind": "behavior",
-      "description": "Hidden at first, it's the first Tab stop and shows while it has focus."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, the focused link shows at the top right, where the page starts."
+      "description": "Hidden at first, it's the first Tab stop, shows while it has focus and points at the main content. Following it navigates the page, which would end the test run, so Enter moving focus to `<main>` is checked by hand in a browser."
     }
   ]
 }

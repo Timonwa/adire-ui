@@ -232,11 +232,6 @@
       "name": "FormsPutTheAppsErrorFirst",
       "kind": "behavior",
       "description": "The app's own `error` shows in place of the range message."
-    },
-    {
-      "name": "FormsSendTheTime",
-      "kind": "behavior",
-      "description": "The time submits under its `name` as 24-hour `HH:mm`."
     }
   ]
 }

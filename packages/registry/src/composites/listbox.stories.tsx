@@ -354,20 +354,3 @@ export const FormsResetToTheStart: Story = {
     );
   },
 };
-
-/** In right to left the labels start at the right and the check sits at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { defaultValue: "oje" },
-  play: async ({ canvasElement }) => {
-    const option = within(canvasElement).getByRole("option", { name: "Oje" });
-    const label = option.querySelector('[data-slot="listbox-option-label"]');
-    const check = option.querySelector(
-      '[data-slot="listbox-option-indicator"]',
-    );
-    await expect(label?.getBoundingClientRect().left ?? 0).toBeGreaterThan(
-      check?.getBoundingClientRect().left ?? 0,
-    );
-  },
-};

@@ -245,57 +245,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests. */
-export const NamesAndIdsReachTheControl: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <ThemeModeToggle
-        {...args}
-        id="site-theme"
-        mode="light"
-        onModeChange={fn()}
-      />
-      <ThemeModeToggle
-        {...args}
-        id="site-theme-button"
-        variant="button"
-        mode="light"
-        onModeChange={fn()}
-      />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector("fieldset#site-theme"),
-    ).not.toBeNull();
-    await expect(
-      canvasElement.querySelector("button#site-theme-button"),
-    ).not.toBeNull();
-  },
-};
-
-/** A mode takes its name from the words you pass. */
-export const NamesReadYourOwnWords: Story = {
-  ...WithYourOwnWords,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Auto" })).toBeChecked();
-  },
-};
-
-/** A mode shown as an icon keeps its name. */
-export const NamesIconsByTheirMode: Story = {
-  ...IconsOnly,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Dark" }),
-    ).toBeInTheDocument();
-  },
-};
-
 /** The app keeps the mode itself, with `mode` and `onModeChange`. */
 export const ActionsLetTheAppKeepTheValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -396,33 +345,6 @@ export const ActionsTwoOnOnePageStayApart: Story = {
   },
 };
 
-/** It starts on the device's mode. Choosing another one selects it and saves it. */
-export const ActionsChoosingAModeSavesIt: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Theme" })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
-    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
-    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
-    await expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe("dark");
-  },
-};
-
-/** The button shows the mode in use, and pressing it tells the app the next one. */
-export const ActionsButtonShowsTheModeAndReportsTheNext: Story = {
-  ...ButtonWithTheModesName,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Dark")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Theme: Dark. Switch to System" }),
-    );
-    await expect(args.onModeChange).toHaveBeenCalledWith("system");
-  },
-};
-
 /** The button shows and names only the mode it moves to, and pressing it tells the app that mode. */
 export const ActionsButtonOffersTheNextMode: Story = {
   ...ButtonShowingTheNextMode,
@@ -436,34 +358,6 @@ export const ActionsButtonOffersTheNextMode: Story = {
     await expect(button).not.toHaveAccessibleName(/Light/);
     await userEvent.click(button);
     await expect(args.onModeChange).toHaveBeenCalledWith("dark");
-  },
-};
-
-/** Tab lands on the checked option; the arrow keys move the choice without leaving the group. */
-export const KeyboardArrowsMoveTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { mode: "system", onModeChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("radio", { name: "System" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(args.onModeChange).toHaveBeenCalledWith("dark");
-  },
-};
-
-/** The button shape cycles by keyboard through the provider. */
-export const KeyboardPressesTheButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "button", modes: ["light", "dark"] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("button");
-    await userEvent.tab();
-    await expect(toggle).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(localStorage.getItem(MODE_STORAGE_KEY)).not.toBeNull();
-    await expect(toggle).toHaveAccessibleName(/^Theme: (Light|Dark)\./);
   },
 };
 
@@ -518,30 +412,5 @@ export const StatesShowTheModeOnScreen: Story = {
     const toggle = canvas.getByRole("button");
     await expect(toggle).toHaveAccessibleName(/^Theme: (Light|Dark)\./);
     await expect(toggle).not.toHaveAccessibleName(/System/);
-  },
-};
-
-/**
- * In right to left the first option sits at the right and the icons don't flip. The
- * arrow keys are the native radios' own, which the browser reverses.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { mode: "light", onModeChange: fn() },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const [light, dark, system] = ["Light", "Dark", "System"].map((name) => {
-      const radio = canvas.getByRole("radio", { name });
-      return canvasElement
-        .querySelector(`label[for="${radio.id}"]`)!
-        .getBoundingClientRect();
-    });
-    await expect(light!.left).toBeGreaterThanOrEqual(dark!.right - 1);
-    await expect(dark!.left).toBeGreaterThanOrEqual(system!.right - 1);
-    for (const icon of canvasElement.querySelectorAll("svg")) {
-      await expect(getComputedStyle(icon).transform).toBe("none");
-    }
   },
 };

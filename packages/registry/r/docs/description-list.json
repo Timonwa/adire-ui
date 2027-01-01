@@ -105,21 +105,6 @@
       "kind": "example",
       "description": "`className` on the component reaches the terms inside it, here for gradient text.",
       "code": "<DescriptionList\n  items={ORDER}\n  className=\"**:data-[slot=description-list-term]:w-fit **:data-[slot=description-list-term]:bg-linear-to-r **:data-[slot=description-list-term]:from-violet-700 **:data-[slot=description-list-term]:to-fuchsia-700 **:data-[slot=description-list-term]:text-gradient dark:**:data-[slot=description-list-term]:from-violet-300 dark:**:data-[slot=description-list-term]:to-fuchsia-300\"\n/>"
-    },
-    {
-      "name": "NamesPairTermsWithDescriptions",
-      "kind": "behavior",
-      "description": "It's a native `<dl>`, so screen readers read each term with its description."
-    },
-    {
-      "name": "LayoutDescriptionsLineUp",
-      "kind": "behavior",
-      "description": "Horizontal lines every description up in one column, clear of the terms, whatever each term's length."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, a horizontal list puts each term at the right and its description to its left."
     }
   ]
 }

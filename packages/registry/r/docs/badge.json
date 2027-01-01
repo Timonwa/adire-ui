@@ -200,34 +200,9 @@
       "code": "<Badge className=\"bg-linear-to-r from-violet-700 to-fuchsia-700 px-3 text-white\">\n  New arrival\n</Badge>"
     },
     {
-      "name": "NamesLeaveOutTheDot",
-      "kind": "behavior",
-      "description": "The dot is decoration and carries no text, so the badge reads as its words alone. Whatever a dot's color means has to be in those words, since a screen reader can't pass on a color."
-    },
-    {
-      "name": "KeyboardReachesALink",
-      "kind": "behavior",
-      "description": "With `href`, the badge is a link named by its text that takes keyboard focus; without it, it's plain text that Tab skips."
-    },
-    {
       "name": "StatesDotShowsInForcedColors",
       "kind": "behavior",
       "description": "The dot is a background color, which forced colors drops, so it takes the system text color there rather than vanishing."
-    },
-    {
-      "name": "LayoutCircleIsSquare",
-      "kind": "behavior",
-      "description": "A circle badge holding one digit is exactly as wide as it's tall."
-    },
-    {
-      "name": "LayoutShowsItsWords",
-      "kind": "behavior",
-      "description": "The badge's words are on the page."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the dot sits at the right of the words, where the badge starts."
     }
   ]
 }

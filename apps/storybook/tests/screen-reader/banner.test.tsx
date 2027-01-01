@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/banner.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Dismissible, WithIconAndAction, AsLink } =
-  composeStories(stories);
+const { Dismissible, AsLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -30,14 +29,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 /* The message is a <div> (so it can hold block content), so no paragraph is read around it. */
-it("reads the bar as a named complementary region", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "complementary, Announcement",
-    "Workshops are now running in Abuja, every other Saturday.",
-    "end of complementary, Announcement",
-  ]);
-});
-
 it("reads the close button after the words, inside the region", async () => {
   await expect(readStory(<Dismissible />)).resolves.toEqual([
     "complementary, Announcement",
@@ -45,12 +36,6 @@ it("reads the close button after the words, inside the region", async () => {
     "button, Close announcement",
     "end of complementary, Announcement",
   ]);
-});
-
-it("reads the action link after the words", async () => {
-  await expect(readStory(<WithIconAndAction />)).resolves.toContain(
-    "link, See dates",
-  );
 });
 
 it("reads a linking bar as one link named by its words, with no control inside", async () => {

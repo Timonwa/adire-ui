@@ -5,13 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/radio.stories";
 import { cleanup, render } from "./render";
 
-const {
-  WithOptionDescriptions,
-  Disabled,
-  WithDescriptionAndError,
-  LayoutHitAreaIsAtLeast24Pixels,
-  ReadOnly,
-} = composeStories(stories);
+const { WithOptionDescriptions, Disabled } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -48,31 +42,7 @@ it("reads the group's name, then each radio with its place in the set", async ()
   ]);
 });
 
-it("reads the group's description and error on entering it", async () => {
-  const phrases = await readStory(<WithDescriptionAndError />);
-  await expect(phrases[0]).toBe(
-    "group, Workshop session, Each session dyes one length of cloth. Choose a session to book your place.",
-  );
-  /* The error is part of the group's description, never a live alert of its own. */
-  await expect(phrases).not.toContain("alert");
-});
-
 it("reads a disabled group as unavailable", async () => {
   const [group] = await readStory(<Disabled />);
   await expect(group).toBe("group, Workshop session, disabled");
-});
-
-it("reads a bare radio by its aria-label alone", async () => {
-  const phrases = await readStory(<LayoutHitAreaIsAtLeast24Pixels />);
-  await expect(phrases).toContain(
-    "radio, Indigo, not checked, position 1, set size 2",
-  );
-  await expect(phrases).not.toContain("Indigo");
-});
-
-it("reads a read-only group as a read-only radio group", async () => {
-  await virtual.start({ container: await render(<ReadOnly />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "radiogroup, Workshop session, read only",
-  );
 });

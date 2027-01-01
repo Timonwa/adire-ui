@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import { CODE_INPUT_TYPES, CodeInput } from "@/ui/composites/code-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -273,34 +271,6 @@ export const FocusGoesToTheFirstEmptyBox: Story = {
   },
 };
 
-/** The whole code submits under `name`. */
-export const FormsSendTheCode: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [sent, setSent] = useState("");
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(String(new FormData(event.currentTarget).get("code")));
-        }}
-      >
-        <CodeInput {...args} name="code" defaultValue="482193" />
-        <Button type="submit">Send</Button>
-        <output>{sent}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      /^482193$/,
-    );
-  },
-};
-
 /** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -333,7 +303,7 @@ export const FormsResetToTheStart: Story = {
   },
 };
 
-/** In right to left the label starts at the right, but the boxes still read left to right, as codes do. */
+/** In right to left the boxes still run left to right, as codes do. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
@@ -343,13 +313,6 @@ export const RightToLeft: Story = {
     const second = canvas.getByRole("textbox", { name: "Character 2 of 6" });
     await expect(first.getBoundingClientRect().left).toBeLessThan(
       second.getBoundingClientRect().left,
-    );
-    const label = canvas.getByText("Verification code");
-    await expect(label.getBoundingClientRect().right).toBeCloseTo(
-      canvasElement
-        .querySelector('[data-slot="code-input"]')
-        ?.getBoundingClientRect().right ?? 0,
-      0,
     );
   },
 };

@@ -88,24 +88,9 @@
       "code": "<div style={{ padding: \"2rem\", minHeight: \"14rem\" }}>\n  <h3>Page content</h3>\n  <p>This text sits behind the overlay.</p>\n  <Overlay\n    open\n    className=\"bg-linear-to-br from-violet-900/80 to-fuchsia-800/80\"\n    opacity=\"light\"\n  />\n</div>"
     },
     {
-      "name": "NamesNothingToAScreenReader",
-      "kind": "behavior",
-      "description": "The scrim is presentational: it dims the page without becoming a thing a screen reader has to walk past. Whatever it covers is made unreachable by the dialog or drawer above it, not by the overlay."
-    },
-    {
       "name": "ActionsClickClosesIt",
       "kind": "behavior",
       "description": "A click on the scrim closes it, through the app's own onClick and state."
-    },
-    {
-      "name": "StatesClosedRendersNothing",
-      "kind": "behavior",
-      "description": "With open set to false, nothing is added to the page."
-    },
-    {
-      "name": "LayoutContainedCoversItsParent",
-      "kind": "behavior",
-      "description": "A contained scrim covers only its parent, not the viewport."
     }
   ]
 }

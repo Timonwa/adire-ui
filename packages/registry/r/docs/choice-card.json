@@ -169,29 +169,9 @@
       "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  className=\"rounded-3xl border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
-      "name": "ActionsTheWholeCardChooses",
-      "kind": "behavior",
-      "description": "A click anywhere on the card ticks its box, named by the title and described by the line under it."
-    },
-    {
-      "name": "KeyboardMovesAcrossARadioSet",
-      "kind": "behavior",
-      "description": "In a radio set, the arrow keys move the choice between cards, and the chosen value submits."
-    },
-    {
-      "name": "StatesChosenCardTakesTheMainColor",
-      "kind": "behavior",
-      "description": "A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border."
-    },
-    {
       "name": "FormsResetKeepsTheAppsValue",
       "kind": "behavior",
       "description": "A form reset leaves the choice alone when the app controls it, so the card still shows what the app holds."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the icon sits at the right and the box at the left."
     }
   ]
 }

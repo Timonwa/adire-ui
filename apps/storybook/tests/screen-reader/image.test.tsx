@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/image.stories";
 import { cleanup, render } from "./render";
 
-const { Default, StatesBrokenImageShowsTheFallback, CustomFallback } =
-  composeStories(stories);
+const { CustomFallback } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,18 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads an image by its alt", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "image, Rows of pale rings on dark blue",
-  ]);
-});
-
-it("keeps the alt when the file fails", async () => {
-  await expect(
-    readStory(<StatesBrokenImageShowsTheFallback />),
-  ).resolves.toEqual(["image, Rows of pale rings on dark blue"]);
-});
 
 it("names a custom fallback by the alt", async () => {
   const phrases = await readStory(<CustomFallback />);

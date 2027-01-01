@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/table-of-contents.stories";
 import { cleanup, render } from "./render";
 
-const { ActionsLetTheAppKeepTheValue } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -13,7 +13,7 @@ afterEach(async () => {
 
 it("reads the landmark by its label, and the current link as the current location", async () => {
   await virtual.start({
-    container: await render(<ActionsLetTheAppKeepTheValue />),
+    container: await render(<Default activeId="toc-dyeing" />),
   });
   const phrases: string[] = [];
   for (let step = 0; step < 30; step++) {

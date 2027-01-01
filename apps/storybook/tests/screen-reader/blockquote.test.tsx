@@ -43,4 +43,8 @@ it("reads an attributed quote in a figure, with the attribution after the quote"
   expect(text.indexOf("hand of the dyer")).toBeLessThan(
     text.indexOf("Adeola Lawal, dyer at the night market"),
   );
+  /* The reader says nothing of a caption, so check the element that ties it to the quote. */
+  expect(
+    document.querySelector("figure > blockquote + figcaption")?.textContent,
+  ).toContain("Adeola Lawal");
 });

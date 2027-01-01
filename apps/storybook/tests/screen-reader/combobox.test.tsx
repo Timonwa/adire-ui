@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/combobox.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Multiple } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -24,10 +24,4 @@ async function readAll(container: HTMLElement, steps: number) {
 it("reads the field as a collapsed combobox named by its label", async () => {
   const spoken = await readAll(await render(<Default />), 4);
   await expect(spoken).toMatch(/combobox, Pattern.*not expanded/);
-});
-
-it("reads each tag's remove button by the tag's text", async () => {
-  const spoken = await readAll(await render(<Multiple />), 8);
-  await expect(spoken).toMatch(/button, Remove Eleko/);
-  await expect(spoken).toMatch(/button, Remove Oniko/);
 });

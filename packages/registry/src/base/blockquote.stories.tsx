@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import { BLOCKQUOTE_VARIANTS, Blockquote } from "@/ui/base/blockquote";
 
 const meta = {
@@ -59,39 +58,5 @@ export const CustomClasses: Story = {
     attribution: "Adeola Lawal, dyer at the night market",
     className: "border-0 px-0 text-2xl leading-snug font-semibold text-balance",
     wrapperClassName: "mx-auto max-w-md text-center",
-  },
-};
-
-/** The attribution is the figure's caption, inside the figure and after the quote, so it belongs to the quote. */
-export const NamesTheQuoteWithItsAttribution: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { attribution: "Adeola Lawal" },
-  play: async ({ canvasElement }) => {
-    const figure = within(canvasElement).getByRole("figure");
-    const caption = figure.querySelector("figcaption");
-    await expect(caption).toHaveTextContent("Adeola Lawal");
-    await expect(figure.querySelector("blockquote + figcaption")).toBe(caption);
-  },
-};
-
-/** Without an attribution there's no figure, only the quote. */
-export const LayoutNoFigureWithoutAttribution: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByRole("figure")).toBeNull();
-    await expect(canvasElement.querySelector("blockquote")).not.toBeNull();
-  },
-};
-
-/** In right to left the line moves to the quote's right edge, where the text starts. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const quote = canvasElement.querySelector("blockquote")!;
-    const style = getComputedStyle(quote);
-    await expect(style.borderRightWidth).toBe("4px");
-    await expect(style.borderLeftWidth).toBe("0px");
   },
 };

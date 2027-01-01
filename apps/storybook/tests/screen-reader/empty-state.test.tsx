@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/empty-state.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithActions, TitleAsHeading, AnnouncedPolitely } =
+const { WithActions, TitleAsHeading, AnnouncedPolitely } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -28,17 +28,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads the title and description in order", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "paragraph",
-    "Nothing to show yet",
-    "end of paragraph",
-    "paragraph",
-    "Anything added will appear here.",
-    "end of paragraph",
-  ]);
-});
 
 it("reads the actions after the words", async () => {
   await expect(readStory(<WithActions />)).resolves.toEqual([

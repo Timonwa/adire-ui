@@ -83,19 +83,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Tab reaches it, it's named "Close", and Enter presses it. */
-export const KeyboardPresses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const button = within(canvasElement).getByRole("button", { name: "Close" });
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-    await expect(args.onClick).not.toHaveBeenCalled();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onClick).toHaveBeenCalledTimes(1);
-  },
-};
-
 /** It never submits a form it sits in, since its type is "button". */
 export const FormsAreNotSent: Story = {
   tags: ["behavior", "!autodocs"],

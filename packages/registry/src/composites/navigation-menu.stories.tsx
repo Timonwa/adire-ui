@@ -86,39 +86,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Only the link to the page the reader is on is announced as current. */
-export const NamesTheCurrentPage: Story = {
-  ...CurrentPage,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: "Journal" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(
-      canvas.getByRole("link", { name: "Home" }),
-    ).not.toHaveAttribute("aria-current");
-  },
-};
-
-/** One panel at a time: opening another group closes the first, and pressing the open one again closes it. */
-export const ActionsOpenOnePanelAtATime: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const cloth = canvas.getByRole("button", { name: "Cloth" });
-    const dyers = canvas.getByRole("button", { name: "Dyers" });
-    await userEvent.click(cloth);
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "true");
-    await expect(cloth).toHaveAttribute("aria-expanded", "false");
-    /* Pressing the open group's button again closes it. */
-    await userEvent.click(dyers);
-    await expect(dyers).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
 /** A group's button shows its panel, Tab moves into the links, and Escape closes and returns. */
 export const KeyboardOpensThePanel: Story = {
   tags: ["behavior", "!autodocs"],

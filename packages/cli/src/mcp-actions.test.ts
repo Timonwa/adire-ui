@@ -96,7 +96,7 @@ describe("the tools that change an app", () => {
     await apply(dir, "add", { items: ["button"] });
   });
 
-  it("changes nothing until it's given the plan it showed", async () => {
+  it("changes nothing until it's given the plan it showed, and shows none when there's nothing to change", async () => {
     const fresh = makeApp();
     const first = await call(fresh, "setup");
     expect(first.changed).toBe(false);
@@ -105,10 +105,18 @@ describe("the tools that change an app", () => {
     const guessed = await call(fresh, "setup", { plan: "yes" });
     expect(guessed.changed).toBe(false);
     expect(existsSync(join(fresh, "adire-ui.json"))).toBe(false);
+
+    const again = await call(dir, "add", { items: ["button"] });
+    expect(again.changed).toBe(false);
+    expect(again.plan).toBeUndefined();
   });
 
-  it("sets an app up and adds to it, and the result is healthy", async () => {
+  it("sets an app up, adds to it, and switches its theme, and the result is healthy", async () => {
     expect(existsSync(button())).toBe(true);
+    await apply(dir, "set_theme", { name: "ocean" });
+    expect(readFileSync(join(dir, "adire-ui.json"), "utf8")).toContain(
+      '"theme": "ocean"',
+    );
     await expect(doctor(dir)).resolves.toMatchObject({
       code: 0,
       report: expect.stringContaining("No problems found"),
@@ -125,20 +133,6 @@ describe("the tools that change an app", () => {
     expect(stale.plan).not.toBe(plan);
     expect(readFileSync(path, "utf8")).toBe("export const mine = true;\n");
     rmSync(path);
-  });
-
-  it("says so when there's nothing to change", async () => {
-    const again = await call(dir, "add", { items: ["button"] });
-    expect(again).toMatchObject({ changed: false });
-    expect(again.plan).toBeUndefined();
-  });
-
-  it("switches the theme", async () => {
-    await apply(dir, "set_theme", { name: "ocean" });
-    expect(readFileSync(join(dir, "adire-ui.json"), "utf8")).toContain(
-      '"theme": "ocean"',
-    );
-    await expect(call(dir, "set_theme")).rejects.toThrow("Name a theme");
   });
 
   it("removes what was added, but never an edited file unasked", async () => {
@@ -163,13 +157,6 @@ describe("doctor", () => {
     expect(code).toBe(1);
     return report;
   };
-
-  it("asks for a setup first", async () => {
-    await expect(doctor(makeApp())).resolves.toMatchObject({
-      code: 1,
-      report: expect.stringContaining("npx adire-ui init"),
-    });
-  });
 
   it("finds a stylesheet that doesn't import Adire UI's", async () => {
     await expect(

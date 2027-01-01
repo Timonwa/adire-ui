@@ -72,26 +72,6 @@
       "kind": "example",
       "description": "`className` styles the group, here as one gradient bar that holds the buttons. The buttons keep their own look.",
       "code": "<ButtonGroup\n  label=\"Pattern view\"\n  className=\"rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/30 to-fuchsia-500/30 p-2\"\n>\n  <Button variant=\"outline\">Grid</Button>\n  <Button variant=\"outline\">List</Button>\n  <Button variant=\"outline\">Map</Button>\n</ButtonGroup>"
-    },
-    {
-      "name": "KeyboardStopsAtEachButton",
-      "kind": "behavior",
-      "description": "It's a named group, and each button keeps its own Tab stop."
-    },
-    {
-      "name": "LayoutJoinedButtonsShareCorners",
-      "kind": "behavior",
-      "description": "Joined buttons lose the corners they share; the outer corners stay, unlike spaced buttons."
-    },
-    {
-      "name": "LayoutALinePartsJoinedButtons",
-      "kind": "behavior",
-      "description": "A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the row starts at the right, and the outer corners follow it."
     }
   ]
 }

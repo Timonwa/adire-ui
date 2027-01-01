@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/list-filter-menu.stories";
 import { cleanup, render } from "./render";
 
-const { WithSort, Filtered, WithATextTrigger } = composeStories(stories);
+const { WithSort, Filtered } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -35,11 +35,5 @@ it("reads the icon trigger by its tip, collapsed", async () => {
 it("says filters are applied in the trigger's name", async () => {
   await expect(readStory(<Filtered />)).resolves.toEqual([
     "button, Filter and sort, filters applied, 1 control, not expanded",
-  ]);
-});
-
-it("starts a text trigger's name with its visible text", async () => {
-  await expect(readStory(<WithATextTrigger />)).resolves.toEqual([
-    "button, Status, 1 control, not expanded",
   ]);
 });

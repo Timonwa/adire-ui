@@ -11,7 +11,7 @@ afterEach(async () => {
   await cleanup();
 });
 
-it("reads the group by its label, then each chip as a toggle button", async () => {
+it("reads the group by its label, shown or hidden, then each chip as a toggle button", async () => {
   await virtual.start({ container: await render(<Preselected />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Pattern");
   const phrases: string[] = [];
@@ -21,9 +21,8 @@ it("reads the group by its label, then each chip as a toggle button", async () =
   }
   await expect(phrases).toContain("button, Eleko, pressed");
   await expect(phrases).toContain("button, Oniko, not pressed");
-});
-
-it("keeps a hidden label as the group's name", async () => {
+  await virtual.stop();
+  await cleanup();
   await virtual.start({ container: await render(<HiddenLabel />) });
   await expect(await virtual.lastSpokenPhrase()).toBe("group, Pattern");
 });

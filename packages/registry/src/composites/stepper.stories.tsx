@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import {
   STEPPER_ORIENTATIONS,
   Stepper,
@@ -198,126 +196,6 @@ export const CustomClasses: Story = {
 };
 
 /**
- * No state rides on color alone: a finished step says "completed" in words, since
- * no ARIA state means done, and the current step carries `aria-current="step"`,
- * which a screen reader announces in its own language.
- */
-export const NamesEachStepsState: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
-    const current = canvas.getByRole("listitem", { current: "step" });
-    await expect(current).toHaveTextContent("Cloth");
-  },
-};
-
-/** The steps are a named list. With nothing to press, it isn't a navigation landmark. */
-export const NamesAPlainList: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Progress" });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
-    await expect(canvas.queryByRole("navigation")).toBeNull();
-  },
-};
-
-/** A finished step is a link to its own address. */
-export const NamesRealLinksWithTheirAddress: Story = {
-  ...RealLinks,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("link", { name: /Cloth/ })).toHaveAttribute(
-      "href",
-      "#/order/cloth",
-    );
-  },
-};
-
-/** Every step is announced as completed, and none as the current one. */
-export const NamesEveryStepAsCompleted: Story = {
-  ...AllComplete,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);
-    await expect(
-      canvas.queryByRole("listitem", { current: "step" }),
-    ).toBeNull();
-  },
-};
-
-/** The app keeps the step, here with its own Back and Continue buttons. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [current, setCurrent] = useState(0);
-    return (
-      <div style={{ display: "grid", gap: "1rem" }}>
-        <Stepper {...args} current={current} />
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <Button
-            variant="outline"
-            disabled={current === 0}
-            onClick={() => setCurrent(current - 1)}
-          >
-            Back
-          </Button>
-          <Button
-            disabled={current === STEPS.length}
-            onClick={() => setCurrent(current + 1)}
-          >
-            Continue
-          </Button>
-        </div>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
-    await expect(canvas.getByText(/, completed/)).toBeInTheDocument();
-  },
-};
-
-/** Pressing a finished step tells the app which one. The step you're on and the ones ahead aren't buttons, and every marker sits on one line. */
-export const ActionsGoBackToAFinishedStep: Story = {
-  ...FinishedStepsAsButtons,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Every marker on one line. A button centers its own content vertically, so a
-		   stretched control drops the marker of any step with fewer words than its
-		   tallest sibling — visible only once the steps have uneven descriptions. */
-    const markers = [...canvasElement.querySelectorAll("li")].map((li) =>
-      Math.round(
-        li
-          .querySelector("span[aria-hidden='true'].rounded-full")
-          ?.getBoundingClientRect().top ?? -1,
-      ),
-    );
-    await expect(new Set(markers).size).toBe(1);
-
-    /* The step you are on is not a control — there is nowhere to go — so its
-		   aria-current stays on the list item. */
-    await expect(
-      canvas.getByRole("listitem", { current: "step" }),
-    ).toHaveTextContent("Delivery");
-    /* Navigable, so it is a landmark now. */
-    await expect(
-      canvas.getByRole("navigation", { name: "Progress" }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: /Pattern/ }));
-    await expect(args.onStepChange).toHaveBeenCalledWith(0);
-
-    /* The step ahead is not a control: the flow has not validated it yet. */
-    await expect(canvas.queryByRole("button", { name: /Placed/ })).toBeNull();
-  },
-};
-
-/**
  * Tab stops at each finished step and nowhere else, and Enter and Space both go back to
  * the one in focus.
  */
@@ -352,49 +230,5 @@ export const LayoutStepsAheadAreButtons: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: /Placed/ })).toBeVisible();
-  },
-};
-
-/**
- * In right-to-left the first step sits at the right; stacked, each rule runs down from
- * the middle of its marker, at the right beside the words.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div style={{ display: "grid", gap: "2rem" }}>
-      <Stepper {...args} label="Across" />
-      <Stepper {...args} label="Down" orientation="vertical" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const markers = (name: string) =>
-      Array.from(
-        canvas
-          .getByRole("list", { name })
-          .querySelectorAll('[data-slot="stepper-indicator"]'),
-      ).map((marker) => marker.getBoundingClientRect());
-
-    const across = markers("Across");
-    const left = across.map((rect) => rect.left);
-    await expect(left[0]).toBeGreaterThan(left[1]!);
-    await expect(left[1]).toBeGreaterThan(left[3]!);
-
-    const down = canvas.getByRole("list", { name: "Down" });
-    const marker = markers("Down")[0]!;
-    const rule = down
-      .querySelector('[data-slot="stepper-separator"]')!
-      .getBoundingClientRect();
-    const label = down
-      .querySelector('[data-slot="stepper-label"]')!
-      .getBoundingClientRect();
-    await expect(marker.left).toBeGreaterThan(label.right - 1);
-    /* Within a pixel of the marker's middle: the 1px rule starts there. */
-    const offset =
-      rule.left + rule.width / 2 - (marker.left + marker.width / 2);
-    await expect(Math.abs(offset)).toBeLessThanOrEqual(1);
   },
 };

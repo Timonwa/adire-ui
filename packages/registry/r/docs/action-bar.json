@@ -118,19 +118,9 @@
       "code": "<ActionBar\n  count={2}\n  placement=\"inline\"\n  className=\"max-w-md rounded-full border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 ps-6 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n>\n  <Button>Move to collection</Button>\n</ActionBar>"
     },
     {
-      "name": "ActionsClearNeedsOnClear",
-      "kind": "behavior",
-      "description": "Without `onClear`, there's no clear button."
-    },
-    {
       "name": "AnnouncementsSayTheCountAsItChanges",
       "kind": "behavior",
       "description": "The bar shows only while something is selected, and the status says the count as it changes."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the count sits at the right and the actions at the left."
     }
   ]
 }

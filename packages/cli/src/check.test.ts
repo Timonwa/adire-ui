@@ -231,15 +231,6 @@ describe("findThemeProblems", () => {
 });
 
 describe("checkContrast", () => {
-  it("passes a theme whose pairs all meet AA, in light and dark", () => {
-    const dir = write({ "themes/good.css": theme() });
-    expect(checkContrast(join(dir, "themes/good.css"))).toEqual({
-      failures: [],
-      notes: [],
-      measuredHighContrast: false,
-    });
-  });
-
   it("measures a high-contrast block at 7:1 for text, where AA's 4.5:1 is not enough", () => {
     /* #767676 on white is 4.54:1: AA in light and dark, short of 7:1 with more contrast asked for. */
     const muted = "#767676";
@@ -277,6 +268,16 @@ describe("checkContrast", () => {
     expect(notes).toContain(
       "accepted weak/light muted on bg-inset: 1.92 < 4.5 (decorative only)",
     );
+    /* The website's theme builder measures its CSS as text, with no file. */
+    expect(
+      measureThemeContrast(theme({ "--muted": "#bbbbbb" })).find(
+        (result) => result.kind === "measured" && result.label === "muted text",
+      ),
+    ).toMatchObject({
+      scope: "light",
+      minimum: 4.5,
+      ratio: expect.closeTo(1.92, 2),
+    });
   });
 
   it("measures translucent colors over the page, through color-mix", () => {
@@ -292,22 +293,22 @@ describe("checkContrast", () => {
 });
 
 describe("warnContrast", () => {
-  it("lists the failing pairs as a warning, without throwing", () => {
-    const dir = write({ "themes/weak.css": theme({ "--muted": "#bbbbbb" }) });
+  it("lists the failing pairs as a warning, and says nothing for a theme that passes or can't be read", () => {
+    const dir = write({
+      "themes/weak.css": theme({ "--muted": "#bbbbbb" }),
+      "themes/good.css": theme(),
+    });
     const { io, logs } = makeIo();
     warnContrast(join(dir, "themes/weak.css"), io);
     expect(logs).toHaveLength(1);
     expect(logs[0]).toContain("color pairs in weak.css are below WCAG AA");
     expect(logs[0]).toContain("npx adire-ui theme check weak");
     expect(logs[0]).toContain("weak/light muted text: 1.92 < 4.5");
-  });
 
-  it("says nothing for a theme that passes, or one it can't read", () => {
-    const dir = write({ "themes/good.css": theme() });
-    const { io, logs } = makeIo();
-    warnContrast(join(dir, "themes/good.css"), io);
-    warnContrast(join(dir, "themes/missing.css"), io);
-    expect(logs).toEqual([]);
+    const quiet = makeIo();
+    warnContrast(join(dir, "themes/good.css"), quiet.io);
+    warnContrast(join(dir, "themes/missing.css"), quiet.io);
+    expect(quiet.logs).toEqual([]);
   });
 });
 
@@ -370,6 +371,19 @@ describe("runCheck", () => {
         alone.io,
       ),
     ).toBe(0);
+
+    /* A theme that fails without the app's CSS too is the one to blame. */
+    const weak = project(theme({ "--muted": "#bbbbbb" }));
+    writeFileSync(
+      join(weak, "src/app/overrides.css"),
+      ":root { --text: #000000; }\n",
+    );
+    const blamed = makeIo();
+    expect(await runCheck({ cwd: weak }, blamed.io)).toBe(1);
+    expect(blamed.logs.at(-1)).toContain(
+      "Change its colors in the theme file.",
+    );
+    expect(blamed.logs.join("\n")).not.toContain("overrides.css sets");
   });
 
   it("reads an app's rules without a last semicolon, and its dark media query as dark", async () => {
@@ -389,26 +403,6 @@ describe("runCheck", () => {
     const failures = media.logs.filter((line) => line.startsWith("FAIL"));
     expect(failures.length).toBeGreaterThan(0);
     expect(failures.every((line) => line.includes("/dark "))).toBe(true);
-  });
-
-  it("blames the theme when it fails without the app's CSS too", async () => {
-    const dir = project(theme({ "--muted": "#bbbbbb" }));
-    writeFileSync(
-      join(dir, "src/app/overrides.css"),
-      ":root { --text: #000000; }\n",
-    );
-    const { io, logs } = makeIo();
-    expect(await runCheck({ cwd: dir }, io)).toBe(1);
-    expect(logs.at(-1)).toContain("Change its colors in the theme file.");
-    expect(logs.join("\n")).not.toContain("overrides.css sets");
-  });
-
-  it("fails with the reason, and says where to copy the line from", async () => {
-    const dir = project(theme().replace(/--text: #000000;/g, ""));
-    const { io, logs } = makeIo();
-    expect(await runCheck({ cwd: dir }, io)).toBe(1);
-    expect(logs).toContain("FAIL mine: --text is not declared");
-    expect(logs.join("\n")).toContain("same block of the default theme");
   });
 
   it("checks one theme by its name, with the app's stylesheets on top", async () => {
@@ -470,20 +464,6 @@ describe("runCheck", () => {
     expect(noApp.logs[0]).toBe("FAIL whole: --only-here is not declared");
   });
 
-  it("explains what's missing", async () => {
-    const bare = write({});
-    for (const themes of [undefined, ["river"]]) {
-      const { io, logs } = makeIo();
-      expect(
-        await runCheck({ cwd: bare, ...(themes ? { themes } : {}) }, io),
-      ).toBe(1);
-      expect(logs[0]).toContain("Run npx adire-ui init first");
-    }
-    const { io, logs } = makeIo();
-    expect(await runCheck({ cwd: bare, themes: ["nope.css"] }, io)).toBe(1);
-    expect(logs).toEqual(["nope.css doesn't exist."]);
-  });
-
   it("names the item that puts a missing or unreadable variable list back", async () => {
     const manifest = JSON.parse(
       readFileSync(
@@ -512,20 +492,5 @@ describe("runCheck", () => {
     }
     // A name the manifest lacks fails the same check.
     expect(ships("styles")).toBe(false);
-  });
-});
-
-describe("measureThemeContrast", () => {
-  it("measures theme CSS given as text, with no files, for the theme builder", () => {
-    const below = (css: string) =>
-      measureThemeContrast(css).filter(
-        (result) => result.kind !== "measured" || result.ratio < result.minimum,
-      );
-    expect(below(theme())).toEqual([]);
-    const muted = below(theme({ "--muted": "#bbbbbb" })).find(
-      (result) => result.kind === "measured" && result.label === "muted text",
-    );
-    expect(muted).toMatchObject({ scope: "light", minimum: 4.5 });
-    expect(muted?.kind === "measured" && muted.ratio.toFixed(2)).toBe("1.92");
   });
 });

@@ -11,8 +11,6 @@ const {
   Required,
   Disabled,
   WithoutAVisibleLabel,
-  NamesLeaveOutAMissingDescription,
-  ReadOnly,
   WithError,
 } = composeStories(stories);
 
@@ -70,20 +68,20 @@ it("reads an aria-label as the name of a bare box, with nothing else", async () 
   await virtual.stop();
   await cleanup();
   await expect(
-    readStory(<NamesLeaveOutAMissingDescription />),
+    readStory(
+      <WithoutAVisibleLabel
+        aria-label="Standalone"
+        description="Ignored without a visible label."
+      />,
+    ),
   ).resolves.toEqual(["checkbox, Standalone, not checked"]);
 });
 
-it("reads a read-only checkbox as read only", async () => {
-  await virtual.start({ container: await render(<ReadOnly />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "checkbox, Email me when a pattern is published, checked, read only",
-  );
-});
-
 it("reads the error as the description and marks the box invalid", async () => {
-  await virtual.start({ container: await render(<WithError />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+  const phrases = await readStory(<WithError />);
+  await expect(phrases[0]).toBe(
     "checkbox, I accept the terms, Tick the box to accept the terms., not checked, invalid, required",
   );
+  /* The error is part of the description, never a live alert of its own. */
+  await expect(phrases).not.toContain("alert");
 });

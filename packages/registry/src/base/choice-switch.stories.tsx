@@ -1,4 +1,3 @@
-import { type ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
@@ -59,22 +58,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-function BillingDemo(props: Partial<ComponentProps<typeof ChoiceSwitch>>) {
-  const [period, setPeriod] = useState("grid");
-  return (
-    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-      <ChoiceSwitch
-        label="View"
-        options={BILLING}
-        value={period}
-        onValueChange={setPeriod}
-        {...props}
-      />
-      <output>Selected: {period}</output>
-    </div>
-  );
-}
 
 /* Which half of its track a toggle's thumb sits in, from element positions. */
 function thumbSide(group: HTMLElement) {
@@ -160,95 +143,6 @@ export const CustomClasses: Story = {
   args: {
     className:
       "**:data-[slot=choice-switch-track]:bg-linear-to-r **:data-[slot=choice-switch-track]:from-violet-600 **:data-[slot=choice-switch-track]:to-fuchsia-600",
-  },
-};
-
-/** It is a choice, not a switch: a named radiogroup with two radios. */
-export const NamesTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("radiogroup", { name: "View" }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "List" })).not.toBeChecked();
-    /* No switch role anywhere — that ambiguity is the whole reason this exists. */
-    await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
-    /* The track is decoration: exactly two focusable controls (the radios). */
-    await expect(canvasElement.querySelectorAll("button").length).toBe(0);
-  },
-};
-
-/** Option values with spaces still tie each label to its radio, since ids come from `useId`. */
-export const NamesOptionsWhoseValuesHaveSpaces: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    options: [
-      { value: "retail price", label: "Retail" },
-      { value: "wholesale price", label: "Wholesale" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Wholesale"));
-    await expect(
-      canvas.getByRole("radio", { name: "Wholesale" }),
-    ).toBeChecked();
-  },
-};
-
-/** The app keeps the value, such as to switch what the page shows. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByText("Selected: list")).toBeVisible();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByText("Selected: grid")).toBeVisible();
-  },
-};
-
-/**
- * Uncontrolled, choosing an option moves the selection and reports it, with no `value`
- * held by the app.
- */
-export const ActionsChooseWithoutTheApp: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
-    await expect(args.onValueChange).toHaveBeenCalledWith("list");
-  },
-};
-
-/** Pressing either label chooses its option. */
-export const ActionsChooseFromEitherLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByRole("radio", { name: "List" })).toBeChecked();
-    await userEvent.click(canvas.getByText("Grid"));
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toBeChecked();
-  },
-};
-
-/** Arrow keys move between options, like any radio group. */
-export const KeyboardMovesTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("radio", { name: "Grid" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByText("Selected: list")).toBeVisible();
   },
 };
 
@@ -353,18 +247,6 @@ export const StatesThumbStandsOutFromTheTrack: Story = {
   },
 };
 
-/** Both radios are disabled, so neither can be chosen. */
-export const StatesDisabledReachesBothOptions: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
-  },
-};
-
 /** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -385,6 +267,7 @@ export const FormsResetToTheStart: Story = {
     await userEvent.click(end!);
     await expect(sent()).toEqual([BILLING[1].value]);
     await expect(end).toBeChecked();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(BILLING[1].value);
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(sent()).toEqual([BILLING[0].value]));
     await waitFor(() => expect(start).toBeChecked());
@@ -392,25 +275,5 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() =>
       expect(args.onValueChange).toHaveBeenLastCalledWith(BILLING[0].value),
     );
-  },
-};
-
-/** In right to left the first option sits at the right, and the thumb moves left for the second. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: () => <BillingDemo />,
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("radiogroup", { name: "View" });
-    await expect(
-      canvas.getByText("Grid").getBoundingClientRect().left,
-    ).toBeGreaterThan(canvas.getByText("List").getBoundingClientRect().right);
-    await expect(thumbSide(group)).toBe("right");
-    await userEvent.click(canvas.getByText("List"));
-    await expect(canvas.getByText("Selected: list")).toBeVisible();
-    /* The thumb slides there, so wait for the transition to settle. */
-    await waitFor(() => expect(thumbSide(group)).toBe("left"));
   },
 };

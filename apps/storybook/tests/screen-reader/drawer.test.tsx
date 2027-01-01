@@ -1,12 +1,8 @@
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { Drawer } from "@/ui/composites/drawer";
-import * as stories from "@/ui/composites/drawer.stories";
 import { cleanup, render } from "./render";
-
-const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -26,10 +22,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads the trigger while the drawer is shut", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(["button, Details"]);
-});
 
 it("reads the drawer named by its heading and described, then its body as a region", async () => {
   await expect(

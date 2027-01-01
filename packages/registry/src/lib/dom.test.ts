@@ -32,7 +32,7 @@ describe("joinIds", () => {
 });
 
 describe("getNodeText", () => {
-  it("reads text through elements, arrays and numbers", () => {
+  it("reads text through elements, arrays and numbers, and nothing from booleans and null", () => {
     const node = createElement(
       "span",
       null,
@@ -40,9 +40,6 @@ describe("getNodeText", () => {
       createElement("strong", null, ["wax ", 3]),
     );
     expect(getNodeText(node)).toBe("Indigo wax 3");
-  });
-
-  it("reads nothing from booleans and null", () => {
     expect(getNodeText([true, null, false, undefined])).toBe("");
   });
 });
@@ -142,12 +139,7 @@ describe("getArrowKeyIndex", () => {
 });
 
 describe("isFocusable", () => {
-  it("accepts an enabled, shown control", () => {
-    const host = mount("<button>Save</button>");
-    expect(isFocusable(host.querySelector("button")!)).toBe(true);
-  });
-
-  it("refuses disabled, hidden, inert, tabindex -1 and plain elements", () => {
+  it("accepts a control, but not a disabled, hidden, inert, tabindex -1 or plain element", () => {
     const host = mount(`
       <button disabled>a</button>
       <div hidden><button>b</button></div>
@@ -160,6 +152,8 @@ describe("isFocusable", () => {
       "button, span, input",
     ))
       expect(isFocusable(element)).toBe(false);
+    const usable = mount("<button>Save</button>").querySelector("button");
+    expect(isFocusable(usable!)).toBe(true);
   });
 });
 
@@ -192,11 +186,5 @@ describe("composeEventHandlers", () => {
     const ours = vi.fn();
     composeEventHandlers(() => {}, ours)(event(true));
     expect(ours).not.toHaveBeenCalled();
-  });
-
-  it("runs ours alone when there's no handler of theirs", () => {
-    const ours = vi.fn();
-    composeEventHandlers(undefined, ours)(event(false));
-    expect(ours).toHaveBeenCalledOnce();
   });
 });

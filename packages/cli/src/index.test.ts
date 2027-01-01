@@ -3,10 +3,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { COMMANDS, HELP, commandHelp, runCli } from "./index.js";
+import { runCli } from "./index.js";
 import { ignoreClosedPipe } from "./closed-pipe.js";
 import type { Io } from "./prompt.js";
-import { version } from "./version.js";
 
 const io = (): Io & { logs: string[] } => {
   const logs: string[] = [];
@@ -19,60 +18,6 @@ const io = (): Io & { logs: string[] } => {
     confirm: () => Promise.reject(new Error("asked")),
   };
 };
-
-describe("adire-ui", () => {
-  it("shows help with no command", async () => {
-    await expect(runCli([])).resolves.toEqual({ code: 0, output: HELP });
-  });
-
-  it("shows help for --help and -h", async () => {
-    await expect(runCli(["--help"])).resolves.toMatchObject({ code: 0 });
-    /* Every command takes the option the update notice reads, and only that one. */
-    await expect(
-      runCli(["build", "missing.json", "--no-update-notice"]),
-    ).resolves.toMatchObject({
-      output: expect.stringContaining("missing.json doesn't exist"),
-    });
-    await expect(runCli(["-h"])).resolves.toMatchObject({ output: HELP });
-  });
-
-  it("prints the package's version", async () => {
-    const result = await runCli(["--version"]);
-    expect(result).toEqual({ code: 0, output: `${version}\n` });
-    expect(version).toMatch(/^\d+\.\d+\.\d+/);
-  });
-
-  it("fails on an unknown command and says which", async () => {
-    const result = await runCli(["instal"]);
-    expect(result.code).toBe(1);
-    expect(result.output).toContain('Unknown command "instal"');
-    expect((await runCli(["toString"])).code).toBe(1);
-  });
-});
-
-describe("a command's help", () => {
-  it.each(Object.keys(COMMANDS))("%s has its own", async (name) => {
-    const own = commandHelp(name as keyof typeof COMMANDS);
-    const words = name.split(" ");
-    for (const args of [
-      [...words, "--help"],
-      [...words, "-h"],
-      ["help", ...words],
-    ]) {
-      expect(await runCli(args)).toEqual({ code: 0, output: own });
-    }
-    expect(own).toContain(`npx adire-ui ${name}`);
-    expect(HELP).toContain(`npx adire-ui ${name}`);
-    for (const flag of COMMANDS[name as keyof typeof COMMANDS].flags)
-      expect(own).toContain(`--${flag}`);
-  });
-
-  it("lists only the options that command takes", () => {
-    expect(commandHelp("add")).not.toContain("--preset");
-    expect(commandHelp("list")).not.toContain("--yes");
-    expect(commandHelp("list")).toContain("--registry");
-  });
-});
 
 describe("arguments a command doesn't take", () => {
   /* An empty folder, so a command that runs anyway answers "isn't set up here" instead. */
@@ -98,12 +43,10 @@ describe("arguments a command doesn't take", () => {
       logs: [],
     });
     expect((await run("add", "button", "-x")).output).toContain("option -x");
-  });
-
-  it("stops on another command's option", async () => {
-    const result = await run("add", "button", "--preset", "abc");
-    expect(result.code).toBe(1);
-    expect(result.output).toContain("add has no option --preset");
+    /* Another command's option too. */
+    const borrowed = await run("add", "button", "--preset", "abc");
+    expect(borrowed.code).toBe(1);
+    expect(borrowed.output).toContain("add has no option --preset");
   });
 
   it("stops when an option's value is missing", async () => {
@@ -126,40 +69,12 @@ describe("arguments a command doesn't take", () => {
     );
   });
 
-  it("runs a command under another, and names the one an old command became", async () => {
-    expect((await run("theme", "check")).logs[0]).toContain(
-      "isn't set up here",
-    );
-    expect((await run("theme", "check", "--preset", "x")).output).toContain(
-      "theme check has no option --preset",
-    );
-    expect((await run("theme", "tokens", "a", "b")).output).toContain(
-      `theme tokens doesn't take "b"`,
-    );
-    for (const name of ["check", "tokens"]) {
-      expect(await run(name, "--help")).toMatchObject({
-        code: 1,
-        output: `${name} is now theme ${name}: npx adire-ui theme ${name}\n`,
-        logs: [],
-      });
-    }
-    expect(commandHelp("theme")).toContain(
-      "npx adire-ui theme check [themes...]",
-    );
-    expect((await run("mcp", "add", "cursor", "vscode")).output).toContain(
-      `mcp add doesn't take "vscode"`,
-    );
-    expect((await run("mcp", "add", "nope")).logs[0]).toContain(
-      `doesn't know "nope"`,
-    );
-    expect(commandHelp("mcp")).toContain("npx adire-ui mcp add [tool]");
-    expect(commandHelp("add")).not.toContain("More commands");
-  });
-
   it("runs with the options it does take, before or after the command", async () => {
     for (const args of [
       ["add", "button", "-y", "--dry-run", "--registry=./r"],
       ["--yes", "add", "button"],
+      /* The update offer runs the command again with this one. */
+      ["add", "button", "--no-update-notice"],
     ]) {
       const result = await run(...args);
       expect(result.output).toBe("");

@@ -327,21 +327,6 @@
       "code": "<RangeSlider\n  label=\"Yards\"\n  min={0}\n  max={100}\n  defaultValue={[20, 60]}\n  className=\"max-w-md **:data-[slot=range-slider-thumb]:border-violet-600 **:data-[slot=range-slider-fill]:bg-linear-to-r **:data-[slot=range-slider-fill]:from-violet-600 **:data-[slot=range-slider-fill]:to-fuchsia-600\"\n/>"
     },
     {
-      "name": "NamesTheGroupAndItsEnds",
-      "kind": "behavior",
-      "description": "The label names the group and the minimum thumb, which reads its value."
-    },
-    {
-      "name": "NamesReadTheFormattedValue",
-      "kind": "behavior",
-      "description": "The thumb reads the price in naira, and the field shows the plain number."
-    },
-    {
-      "name": "NamesReadTheError",
-      "kind": "behavior",
-      "description": "The error is read with the group, without being announced as an alert."
-    },
-    {
       "name": "ActionsTypingANumberMovesItsEnd",
       "kind": "behavior",
       "description": "Typing a bound moves its thumb; an out-of-range entry is clamped, never rejected."
@@ -377,11 +362,6 @@
       "description": "On the maximum thumb, Home stops at the minimum thumb and End reaches the end; a letter does nothing."
     },
     {
-      "name": "KeyboardPageUpMovesTen",
-      "kind": "behavior",
-      "description": "It starts on the default range. Page Up moves the minimum by ten and tells the app."
-    },
-    {
       "name": "KeyboardStopsAtTheGap",
       "kind": "behavior",
       "description": "End takes the minimum as far as the gap allows and no farther."
@@ -397,16 +377,6 @@
       "description": "Forced colors drops the track and fill backgrounds, so the track keeps an edge and the chosen span is painted in the system highlight; outside it the fill is the tone."
     },
     {
-      "name": "StatesDisabledCoversThumbsAndFields",
-      "kind": "behavior",
-      "description": "The minimum thumb is announced as disabled and its field is disabled."
-    },
-    {
-      "name": "FormsSendBothNumbers",
-      "kind": "behavior",
-      "description": "Given a `name`, both bounds are submitted with the form, low then high."
-    },
-    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
@@ -415,21 +385,6 @@
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "Without the typed fields there is no other way to set a bound, so each thumb's hit area is at least 24px across even at the smallest size: a press 11.5px from its center still lands on it."
-    },
-    {
-      "name": "LayoutHidesTheFields",
-      "kind": "behavior",
-      "description": "There are no number fields beside the track."
-    },
-    {
-      "name": "LayoutNarrowSpanUsesTheWholeTrack",
-      "kind": "behavior",
-      "description": "On a range smaller than one, each thumb sits at its share of the track."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the low thumb sits right of the high one, ArrowLeft raises the value, and a press near the left end of the track moves the high thumb."
     }
   ]
 }

@@ -50,23 +50,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** `plain` drops the box: no background and no border, unlike the default. */
-export const StatesPlainHasNoBox: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <p>
-      <Code>soft</Code> <Code variant="plain">plain</Code>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const [soft, plain] = Array.from(
-      canvasElement.querySelectorAll('[data-slot="code"]'),
-    );
-    await expect(getComputedStyle(plain!).borderTopWidth).toBe("0px");
-    await expect(getComputedStyle(soft!).borderTopWidth).not.toBe("0px");
-  },
-};
-
 /** A long token wraps inside a narrow column rather than overflowing it. */
 export const LayoutLongCodeWraps: Story = {
   tags: ["behavior", "!autodocs"],

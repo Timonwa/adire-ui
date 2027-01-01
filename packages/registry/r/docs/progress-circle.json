@@ -169,16 +169,6 @@
       "name": "NamesFollowTheLocale",
       "kind": "behavior",
       "description": "`locale` puts the percent sign where the language puts it, here Turkish, which writes \"%62\"."
-    },
-    {
-      "name": "StatesRingFollowsTheValue",
-      "kind": "behavior",
-      "description": "The ring's drawn length follows the value: 25 draws less than 75."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the ring is mirrored, so it fills counterclockwise, in the reading direction."
     }
   ]
 }

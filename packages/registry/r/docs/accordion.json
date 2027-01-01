@@ -280,16 +280,6 @@
       "code": "<Accordion\n  items={ITEMS}\n  className=\"max-w-lg **:data-[slot=accordion-item]:bg-linear-to-r **:data-[slot=accordion-item]:from-violet-500/20 **:data-[slot=accordion-item]:to-fuchsia-500/20 **:data-[slot=accordion-trigger]:bg-linear-to-r **:data-[slot=accordion-trigger]:from-violet-700 **:data-[slot=accordion-trigger]:to-fuchsia-700 **:data-[slot=accordion-trigger]:text-white **:data-[slot=accordion-trigger]:hover:text-white\"\n/>"
     },
     {
-      "name": "NamesEachPanelWithAHeading",
-      "kind": "behavior",
-      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps one panel open or closed, with `open` and `onOpenChange`."
-    },
-    {
       "name": "ActionsReportOpening",
       "kind": "behavior",
       "description": "`onOpenChange` reports each open and close, and `open` from outside opens the panel."
@@ -300,29 +290,9 @@
       "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
     },
     {
-      "name": "ActionsPressOpensAndCloses",
-      "kind": "behavior",
-      "description": "Pressing a panel's title opens it, and pressing it again closes it."
-    },
-    {
-      "name": "ActionsOpeningOneClosesTheOther",
-      "kind": "behavior",
-      "description": "With `exclusive`, opening a second panel closes the first."
-    },
-    {
-      "name": "KeyboardReachesEachTitle",
-      "kind": "behavior",
-      "description": "Tab reaches each title in order with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. ActionsPressOpensAndCloses covers the same toggle by a press."
-    },
-    {
       "name": "StatesDisabledPanelStaysShut",
       "kind": "behavior",
       "description": "A disabled panel ignores a press and leaves the Tab order; its neighbors still open."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the title starts at the right and the chevron sits at the left."
     }
   ]
 }

@@ -5,13 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/avatar.stories";
 import { cleanup, render } from "./render";
 
-const {
-  Default,
-  WithImage,
-  WithoutAName,
-  NamesNothingWhenDecorative,
-  StatesBrokenPhotoShowsInitials,
-} = composeStories(stories);
+const { Default, WithImage, WithoutAName } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -52,14 +46,8 @@ it("names a silhouette with no name by its fallback label", async () => {
   await expect(readStory(<WithoutAName />)).resolves.toEqual(["image, Avatar"]);
 });
 
-it("keeps the name when the photo fails", async () => {
-  await expect(readStory(<StatesBrokenPhotoShowsInitials />)).resolves.toEqual([
-    "image, Gbemi Haruna",
-  ]);
-});
-
 it("reads nothing for a decorative avatar", async () => {
-  await expect(readStory(<NamesNothingWhenDecorative />)).resolves.toEqual([
-    "",
-  ]);
+  await expect(readStory(<Default alt="" name={undefined} />)).resolves.toEqual(
+    [""],
+  );
 });

@@ -200,49 +200,14 @@
       "code": "<IconButton\n  label=\"Open menu\"\n  className=\"rounded-full border-0 bg-linear-to-br from-violet-700 to-fuchsia-700 text-white\"\n>\n  <Icon path={MENU} />\n</IconButton>"
     },
     {
-      "name": "ActionsReportAPress",
+      "name": "StatesPressedIsAnnounced",
       "kind": "behavior",
-      "description": "The button is named by its `label`, and pressing it tells the app once."
-    },
-    {
-      "name": "ActionsGoToTheAddress",
-      "kind": "behavior",
-      "description": "With `href` it's a link named by its `label` that points to the address."
-    },
-    {
-      "name": "KeyboardPresses",
-      "kind": "behavior",
-      "description": "An icon-only control is still a button: focusable, and fired by Enter and Space."
-    },
-    {
-      "name": "StatesPressedLooksPushedIn",
-      "kind": "behavior",
-      "description": "`pressed` sets `aria-pressed` and draws the edge of the hollow, which a button that isn't pressed keeps clear."
+      "description": "`pressed` sets `aria-pressed`, on or off."
     },
     {
       "name": "StatesLoadingIgnoresAPress",
       "kind": "behavior",
       "description": "A loading button keeps its name and is marked busy and unavailable without being natively disabled. A press doesn't reach the app."
-    },
-    {
-      "name": "StatesDisabledReachesTheButton",
-      "kind": "behavior",
-      "description": "`disabled` lands on the native button, which keeps its name."
-    },
-    {
-      "name": "LayoutMatchesButtonHeights",
-      "kind": "behavior",
-      "description": "It's as tall as Button at every size, so the two line up in a row."
-    },
-    {
-      "name": "LayoutToneComesFromTheContainer",
-      "kind": "behavior",
-      "description": "A button with no tone takes the container's, and one with its own tone keeps it."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left `edge` pulls the button out on the other side: the end is the left, the start the right. The icon isn't flipped, since only the caller knows if it points."
     }
   ]
 }

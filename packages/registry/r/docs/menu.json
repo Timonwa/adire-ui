@@ -270,29 +270,9 @@
       "code": "<Menu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  trigger={<Button>Actions</Button>}\n  className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 p-2\"\n/>"
     },
     {
-      "name": "NamesSeparatorIsNotAnAction",
-      "kind": "behavior",
-      "description": "The line is announced as a separator and isn't counted as an action."
-    },
-    {
       "name": "NamesTheGroupByItsLabel",
       "kind": "behavior",
-      "description": "The heading names its group of items and isn't counted as an action."
-    },
-    {
-      "name": "NamesALinkWithItsAddress",
-      "kind": "behavior",
-      "description": "An item with an address is a menu item that carries the link."
-    },
-    {
-      "name": "ActionsRunAndClose",
-      "kind": "behavior",
-      "description": "A click runs the item's action and closes the menu."
-    },
-    {
-      "name": "ActionsTheMenuHearsEveryItem",
-      "kind": "behavior",
-      "description": "The menu's `onSelect` hears every item chosen, with the item."
+      "description": "The heading names its group of items. It and the line above it aren't actions: neither is counted, and the arrows pass over both."
     },
     {
       "name": "ActionsTheButtonKeepsItsOwnClick",
@@ -320,49 +300,14 @@
       "description": "A trigger that isn't an element can't open the menu, so the console says so while you develop."
     },
     {
-      "name": "ActionsTheButtonOpensTheMenu",
-      "kind": "behavior",
-      "description": "Pressing the button opens a named menu with every action in it."
-    },
-    {
       "name": "KeyboardMovesFocusOntoItems",
       "kind": "behavior",
-      "description": "The menu pattern moves focus onto the item, which is what separates it from a select: a menu item is a control, so focus belongs where the action is."
-    },
-    {
-      "name": "KeyboardWrapsAround",
-      "kind": "behavior",
-      "description": "Arrows wrap around the ends, because a list of actions is a loop."
-    },
-    {
-      "name": "KeyboardJumpsToEnds",
-      "kind": "behavior",
-      "description": "Home and End jump to the ends."
-    },
-    {
-      "name": "KeyboardTypingFindsAnItem",
-      "kind": "behavior",
-      "description": "Typing jumps to a label."
+      "description": "The menu pattern moves focus onto the item, which is what separates it from a select: a menu item is a control, so focus belongs where the action is. The arrows wrap, Home and End go to the ends, and typing finds a label."
     },
     {
       "name": "KeyboardTypingAgainMovesOn",
       "kind": "behavior",
       "description": "Typing the same letter again moves on to the next match, past a disabled one."
-    },
-    {
-      "name": "KeyboardSkipsTheGroupLabel",
-      "kind": "behavior",
-      "description": "Arrows and typing pass over a group's heading: it is text, never an item to land on."
-    },
-    {
-      "name": "KeyboardRunsAnAction",
-      "kind": "behavior",
-      "description": "Enter runs the focused item."
-    },
-    {
-      "name": "KeyboardSpaceFollowsALink",
-      "kind": "behavior",
-      "description": "Space runs a link item too, as the menu pattern asks, though a link has no Space of its own."
     },
     {
       "name": "KeyboardArrowsOpenAndCloseASubmenu",
@@ -380,24 +325,9 @@
       "description": "A disabled item takes focus in arrow order, as the menu pattern recommends, so a screen reader user hears it is there; Enter and a click leave it unrun and the menu open."
     },
     {
-      "name": "StatesItemCornersFollowTheRadius",
-      "kind": "behavior",
-      "description": "The items' corners grow with the panel's, so the highlight under the pointer nests inside it."
-    },
-    {
       "name": "StatesDisabledLinkHasNoAddress",
       "kind": "behavior",
       "description": "A disabled link has no address, so neither a click nor a middle-click opens it."
-    },
-    {
-      "name": "LayoutDangerousActionStandsApart",
-      "kind": "behavior",
-      "description": "The dangerous action takes the danger color, with a line above it."
-    },
-    {
-      "name": "LayoutSuccessActionTakesItsColor",
-      "kind": "behavior",
-      "description": "The success action takes the success color."
     },
     {
       "name": "RightToLeft",

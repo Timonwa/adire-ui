@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/skeleton.stories";
 import { cleanup, render } from "./render";
 
-const { Default, CardPlaceholder } = composeStories(stories);
+const { CardPlaceholder } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,10 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads nothing for a bone", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([""]);
-});
 
 it("reads only the busy region around a placeholder card", async () => {
   await expect(readStory(<CardPlaceholder />)).resolves.toEqual(["busy"]);

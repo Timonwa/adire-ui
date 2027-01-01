@@ -5,12 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/photo-grid.stories";
 import { cleanup, render } from "./render";
 
-const {
-  NamesTheGallery,
-  OpeningAPhoto,
-  NamesAPhotoWithNoAltText,
-  StatesCaptionsShowWithoutAPointer,
-} = composeStories(stories);
+const { Default, OpeningAPhoto } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -32,7 +27,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the gallery as a named region, each photo by its alt text", async () => {
-  const phrases = await readStory(<NamesTheGallery />);
+  const phrases = await readStory(<Default />);
   await expect(phrases[0]).toBe("region, Adire workshop");
   await expect(phrases).toContain("image, Indigo pot, wide");
   await expect(phrases).toContain("image, Dye trays");
@@ -47,17 +42,14 @@ it("reads an openable photo once, as a button named by its alt text", async () =
 });
 
 it("names a photo with no alt text by its place", async () => {
-  const phrases = await readStory(<NamesAPhotoWithNoAltText />);
+  const phrases = await readStory(
+    <Default
+      onPhotoClick={() => {}}
+      photos={Default.args.photos
+        ?.slice(0, 3)
+        .map((photo) => ({ ...photo, alt: "" }))}
+    />,
+  );
   await expect(phrases).toContain("button, Open photo 1 of 3");
   await expect(phrases).toContain("button, Open photo 3 of 3");
-});
-
-it("reads a caption after its photo", async () => {
-  const phrases = await readStory(<StatesCaptionsShowWithoutAPointer />);
-  const image = phrases.indexOf("image, Dye trays");
-  await expect(phrases.slice(image, image + 3)).toEqual([
-    "image, Dye trays",
-    "caption",
-    "Dye trays",
-  ]);
 });

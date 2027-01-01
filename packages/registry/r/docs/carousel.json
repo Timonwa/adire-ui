@@ -116,17 +116,12 @@
     {
       "name": "ActionsMoveAndStopAtTheEnds",
       "kind": "behavior",
-      "description": "Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus."
+      "description": "Next, Previous, and a slide's own button move, stop at the ends without `loop`, and only the shown slide takes focus. The new slide is read aloud."
     },
     {
       "name": "ActionsPlayUntilPaused",
       "kind": "behavior",
       "description": "Auto-play starts by itself, stops with Pause, and starts again as soon as Play is pressed, with the pointer and focus still on the button."
-    },
-    {
-      "name": "AnnouncementsReadTheShownSlide",
-      "kind": "behavior",
-      "description": "A slide's button shows it, and the slides read aloud as they change."
     },
     {
       "name": "StatesHoldStillForTheReader",
@@ -141,7 +136,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the Previous arrow points right, and Next moves the slides the other way."
+      "description": "In right to left Next moves the slides the other way."
     }
   ]
 }

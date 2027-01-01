@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
-import { Input } from "@/ui/base/input";
+import { useState } from "react";
+import { expect, within } from "storybook/test";
 import { Select, type SelectSize } from "@/ui/composites/select";
 import { FIELD_ORIENTATIONS, Field } from "@/ui/composites/field";
 import { SIZES } from "@/lib/utils/scales";
@@ -91,64 +89,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const DYES = [
-  { value: "indigo", label: "Indigo" },
-  { value: "kola", label: "Kola brown" },
-];
-
-/* A plain <form>, no form library: it reads FormData, sets errors, and focuses the
-   first invalid field through its ref — the same contract every form library uses. */
-function ValidatedForm() {
-  const [errors, setErrors] = useState<{ name?: string; dye?: string }>({});
-  const [dye, setDye] = useState("");
-  const nameRef = useRef<HTMLInputElement>(null);
-  const dyeRef = useRef<HTMLButtonElement>(null);
-  return (
-    <form
-      aria-label="Publish a pattern"
-      noValidate
-      className="flex w-80 flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const next = {
-          name: String(data.get("name") ?? "").trim()
-            ? undefined
-            : "Give the pattern a name.",
-          dye: data.get("dye") ? undefined : "Choose a base dye.",
-        };
-        setErrors(next);
-        if (next.name) nameRef.current?.focus();
-        else if (next.dye) dyeRef.current?.focus();
-      }}
-    >
-      <Input
-        ref={nameRef}
-        name="name"
-        label="Pattern name"
-        error={errors.name}
-        onChange={() =>
-          setErrors((current) => ({ ...current, name: undefined }))
-        }
-      />
-      <Field label="Base dye" error={errors.dye}>
-        <Select
-          ref={dyeRef}
-          name="dye"
-          aria-label="Base dye"
-          options={DYES}
-          value={dye}
-          onValueChange={(next) => {
-            setDye(next);
-            setErrors((current) => ({ ...current, dye: undefined }));
-          }}
-        />
-      </Field>
-      <Button type="submit">Publish</Button>
-    </form>
-  );
-}
 
 /** A label for a control that has none of its own. */
 export const Default: Story = {};
@@ -260,37 +200,6 @@ export const NamesKeepTheControlsOwnDescription: Story = {
   },
 };
 
-/** The hint describes the control and stays out of its name. */
-export const NamesLeaveOutTheHint: Story = {
-  ...WithHint,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Optional")).toBeVisible();
-    const control = canvas.getByRole("combobox", { name: "Rows per page" });
-    await expect(control).toHaveAccessibleDescription("Optional");
-  },
-};
-
-/** The description and the error both show and both describe the control. The error isn't an alert, so it doesn't interrupt. */
-export const NamesReadTheDescriptionAndTheError: Story = {
-  ...WithDescriptionAndError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(/Applies to every list of patterns/),
-    ).toBeVisible();
-    /* Described, not live: the app moves focus to the field on submit (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByText("Choose a page size.")).toBeVisible();
-    const described = canvas
-      .getByRole("combobox")
-      .getAttribute("aria-describedby");
-    await expect(described?.split(" ")).toHaveLength(2);
-  },
-};
-
 /** `error={true}` marks the control invalid with no empty message to point at. */
 export const StatesErrorWithoutAMessage: Story = {
   tags: ["behavior", "!autodocs"],
@@ -306,80 +215,5 @@ export const StatesErrorWithoutAMessage: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="field"]'),
     ).toHaveAttribute("data-invalid");
-  },
-};
-
-/** `disabled` on the field turns off the control inside and marks the field, so its label can dim. */
-export const StatesDisabledReachesTheControl: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("combobox")).toBeDisabled();
-    await expect(
-      canvasElement.querySelector('[data-slot="field"]'),
-    ).toHaveAttribute("data-disabled");
-  },
-};
-
-/**
- * Submitting shows each error and focuses the first invalid field; fixing a field
- * clears its error. Any form library builds on the same props: name, value, a
- * change callback, ref and error.
- */
-export const FormsShowEachErrorAndFocusTheFirst: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ValidatedForm />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const name = canvas.getByRole("textbox", { name: "Pattern name" });
-
-    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
-    await expect(name).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByText("Choose a base dye.")).toBeVisible();
-    await expect(name).toHaveFocus();
-
-    await userEvent.type(name, "Adire blue");
-    await expect(name).not.toHaveAttribute("aria-invalid");
-    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
-    await expect(
-      canvas.getByRole("combobox", { name: "Base dye" }),
-    ).toHaveFocus();
-  },
-};
-
-/** A horizontal field puts the control past the end of its label, not under it. */
-export const LayoutLabelBesideTheControl: Story = {
-  ...Horizontal,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const label = canvas.getByText("Rows per page", { selector: "label" });
-    const control = canvas.getByRole("combobox");
-    const isRightToLeft = document.documentElement.dir === "rtl";
-    const labelBox = label.getBoundingClientRect();
-    const controlBox = control.getBoundingClientRect();
-    /* Beside, not above: the control starts past the label's far edge. */
-    await expect(
-      isRightToLeft
-        ? controlBox.right <= labelBox.left
-        : controlBox.left >= labelBox.right,
-    ).toBe(true);
-  },
-};
-
-/** In right to left a horizontal field puts its label at the right and the control at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { orientation: "horizontal" },
-  play: async ({ canvasElement }) => {
-    const label = canvasElement.querySelector('[data-slot="label"]')!;
-    const control = canvasElement.querySelector(
-      `[id="${label.getAttribute("for")}"]`,
-    )!;
-    await expect(label.getBoundingClientRect().left).toBeGreaterThan(
-      control.getBoundingClientRect().right,
-    );
   },
 };

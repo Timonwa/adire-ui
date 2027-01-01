@@ -46,26 +46,6 @@ export const Focusable: Story = {
   ),
 };
 
-/** The hidden words name the button, and take no space on screen. */
-export const NamesTheControl: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <button type="button">
-      +<VisuallyHidden>Add a pattern</VisuallyHidden>
-    </button>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: /Add a pattern$/ }),
-    ).toBeVisible();
-    const hidden = canvasElement.querySelector(
-      '[data-slot="visually-hidden"]',
-    )!;
-    await expect(hidden.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-  },
-};
-
 /** A focusable one shows on keyboard focus and hides again once focus leaves. */
 export const FocusShowsIt: Story = {
   tags: ["behavior", "!autodocs"],

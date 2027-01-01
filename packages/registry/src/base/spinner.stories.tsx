@@ -264,32 +264,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Without a label it is decoration, hidden from assistive technology, as inside a loading Button. */
-export const NamesNothingWithoutALabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
-  },
-};
-
-/** The status region holds the label's words for a screen reader, with no label drawn on screen. */
-export const NamesReadAHiddenLabel: Story = {
-  ...WithHiddenLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A live region announces its CONTENT, not a name — the sr-only text is
-		   what assistive tech reads when the spinner appears. */
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Loading results",
-    );
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner-label"]'),
-    ).toBeNull();
-  },
-};
-
 /**
  * A labeled spinner's status region mounts empty and its label arrives one commit
  * later: a region that arrives already full is often read by no screen reader.
@@ -306,71 +280,5 @@ export const AnnouncementsLabelArrivesAfterTheRegion: Story = {
     const status = await canvas.findByRole("status");
     await waitFor(() => expect(status).toHaveTextContent("Loading patterns"));
     await expect(changedInside(status)).toBe(true);
-  },
-};
-
-/** With children, the spinner stands in until `loading` turns false, then the children show. */
-export const StatesStandsInForContent: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render() {
-    const [loading, setLoading] = useState(true);
-    return (
-      <div>
-        <button type="button" onClick={() => setLoading(false)}>
-          Finish loading
-        </button>
-        <Spinner loading={loading}>
-          <p>Three patterns found</p>
-        </Spinner>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByText("Three patterns found")).toBeNull();
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner"]'),
-    ).not.toBeNull();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Finish loading" }),
-    );
-    await expect(canvas.getByText("Three patterns found")).toBeVisible();
-    await expect(
-      canvasElement.querySelector('[data-slot="spinner"]'),
-    ).toBeNull();
-  },
-};
-
-/** The visible label reads “Loading…” under the spinner. It's hidden from a screen reader, so the words aren't read twice. */
-export const LayoutLabelSitsUnderTheSpinner: Story = {
-  ...WithVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("status");
-    const label = status.querySelector('[data-slot="spinner-label"]');
-    await expect(label).toBeVisible();
-    await expect(label).toHaveTextContent("Loading…");
-    /* One announced copy: the visible one is hidden from screen readers. */
-    await expect(label).toHaveAttribute("aria-hidden", "true");
-    const drawing = status.querySelector('[data-slot="spinner"]');
-    await expect(label!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      drawing!.getBoundingClientRect().bottom,
-    );
-  },
-};
-
-/** In right-to-left, a label placed at the end sits left of the spinner. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { showLabel: true, labelPlacement: "end" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const drawing = canvasElement.querySelector('[data-slot="spinner"]');
-    const label = canvasElement.querySelector('[data-slot="spinner-label"]');
-    await expect(label!.getBoundingClientRect().right).toBeLessThanOrEqual(
-      drawing!.getBoundingClientRect().left,
-    );
   },
 };

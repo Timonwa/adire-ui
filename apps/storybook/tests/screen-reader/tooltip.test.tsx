@@ -2,11 +2,11 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
+import { Tooltip } from "@/ui/composites/tooltip";
 import * as stories from "@/ui/composites/tooltip.stories";
 import { cleanup, render } from "./render";
 
-const { Default, AsTheControlsName, NamesReadTheTipWhileItIsShut } =
-  composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,21 +27,20 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the tip as the control's description while it is shut", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+it("reads a shut tip as the control's description, or as the name of a control that has no other", async () => {
+  await expect(
+    readStory(
+      <>
+        <Default />
+        <Tooltip asLabel content="Archive pattern">
+          <button type="button">
+            <svg aria-hidden="true" />
+          </button>
+        </Tooltip>
+      </>,
+    ),
+  ).resolves.toEqual([
     "button, Pending, Orders you have not shipped yet",
-  ]);
-});
-
-it("reads the tip as the name of a control that has no other", async () => {
-  await expect(readStory(<NamesReadTheTipWhileItIsShut />)).resolves.toEqual([
-    "button, Pending, Orders you have not shipped yet",
-    "button, Archive pattern",
-  ]);
-});
-
-it("reads an asLabel tip once, as the name", async () => {
-  await expect(readStory(<AsTheControlsName />)).resolves.toEqual([
     "button, Archive pattern",
   ]);
 });

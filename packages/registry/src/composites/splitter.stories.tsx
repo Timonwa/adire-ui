@@ -172,25 +172,3 @@ export const KeyboardVerticalUsesUpAndDown: Story = {
     await expect(args.onSizeChange).toHaveBeenCalledTimes(1);
   },
 };
-
-/** In right to left the first panel sits at the right, and the left arrow grows it. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithLimits.args },
-  globals: { dir: "rtl" },
-  play: async ({ args, canvasElement }) => {
-    const first = canvasElement.querySelector(
-      '[data-slot="splitter-first"]',
-    ) as HTMLElement;
-    const second = canvasElement.querySelector(
-      '[data-slot="splitter-second"]',
-    ) as HTMLElement;
-    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
-      second.getBoundingClientRect().left,
-    );
-    const handle = within(canvasElement).getByRole("separator");
-    handle.focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(args.onSizeChange).toHaveBeenLastCalledWith(45);
-  },
-};

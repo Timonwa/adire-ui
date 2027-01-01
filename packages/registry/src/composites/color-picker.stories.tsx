@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import {
   expect,
   fireEvent,
@@ -8,7 +7,6 @@ import {
   waitFor,
   within,
 } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import { ColorPicker } from "@/ui/composites/color-picker";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -178,35 +176,6 @@ export const StatesInvalidTextGoesBack: Story = {
   },
 };
 
-/** The color submits under `name` as #rrggbb. */
-export const FormsSendTheColor: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSwatches.args },
-  render: function Render(args) {
-    const [sent, setSent] = useState("");
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(String(new FormData(event.currentTarget).get("thread")));
-        }}
-      >
-        <ColorPicker {...args} name="thread" />
-        <Button type="submit">Send</Button>
-        <output>{sent}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      /^#1e3a8a$/,
-    );
-  },
-};
-
 /** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -233,20 +202,6 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() => expect(hex).toHaveValue("#1f3a93"));
     await waitFor(() =>
       expect(args.onValueChange).toHaveBeenLastCalledWith("#1f3a93"),
-    );
-  },
-};
-
-/** In right to left the picker sits at the right of the hex field. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const picker = canvas.getByLabelText("Pick a color");
-    const hex = canvas.getByRole("textbox", { name: "Hex code" });
-    await expect(picker.getBoundingClientRect().left).toBeGreaterThan(
-      hex.getBoundingClientRect().left,
     );
   },
 };

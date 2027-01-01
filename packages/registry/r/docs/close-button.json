@@ -149,11 +149,6 @@
       "code": "<CloseButton className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 text-white hover:text-white\" />"
     },
     {
-      "name": "KeyboardPresses",
-      "kind": "behavior",
-      "description": "Tab reaches it, it's named \"Close\", and Enter presses it."
-    },
-    {
       "name": "FormsAreNotSent",
       "kind": "behavior",
       "description": "It never submits a form it sits in, since its type is \"button\"."

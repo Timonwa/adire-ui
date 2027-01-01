@@ -138,11 +138,6 @@
       "name": "KeyboardVerticalUsesUpAndDown",
       "kind": "behavior",
       "description": "In a column, Down grows the first panel and the separator runs across."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first panel sits at the right, and the left arrow grows it."
     }
   ]
 }

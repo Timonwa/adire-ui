@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/copy-button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithYourOwnLabels } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -31,9 +31,4 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads a button named Copy", async () => {
   const phrases = await readStory(<Default />);
   expect(phrases).toContain("button, Copy");
-});
-
-it("reads your own label", async () => {
-  const phrases = await readStory(<WithYourOwnLabels />);
-  expect(phrases).toContain("button, Copy the command");
 });

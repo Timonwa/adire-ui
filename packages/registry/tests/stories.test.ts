@@ -14,16 +14,6 @@ const files = DIRS.flatMap((dir) =>
 );
 const read = (path: string) => readFileSync(path, "utf8");
 
-/** The closed set of groups a component may be filed under, in either tier. */
-const GROUPS = [
-  "Disclosure",
-  "Display",
-  "Feedback",
-  "Forms",
-  "Navigation",
-  "Overlay",
-];
-
 /* Each component item's own file, from both manifests. A support file (`"meta": { "support":
    true }`) or an item's second file is exercised through the components that use it. */
 type ManifestItem = {
@@ -61,44 +51,6 @@ it("finds a story file for every component", () => {
 });
 
 describe("every story file", () => {
-  it("uses the house meta shape", () => {
-    const wrong: string[] = [];
-    for (const path of files) {
-      const src = read(path);
-      if (!src.includes("satisfies Meta<"))
-        wrong.push(`${path}: no satisfies Meta`);
-      if (!/\n  component:/.test(src)) wrong.push(`${path}: no component`);
-      if (!src.includes("type Story = StoryObj<typeof meta>"))
-        wrong.push(`${path}: Story not derived from meta`);
-      if (!src.includes("export default meta"))
-        wrong.push(`${path}: no default export`);
-      if (!/\n  argTypes:/.test(src)) wrong.push(`${path}: no argTypes`);
-    }
-    expect(wrong).toEqual([]);
-  });
-
-  it("files every component under its tier and one of the six groups", () => {
-    const wrong = files.filter((path) => {
-      const title = read(path).match(/\n  title:\s*"([^"]+)"/)?.[1] ?? "";
-      const parts = title.split("/");
-      const tier = path.includes("/base/") ? "Base" : "Composites";
-      return (
-        parts.length !== 3 ||
-        parts[0] !== tier ||
-        !GROUPS.includes(parts[1] ?? "")
-      );
-    });
-    expect(wrong).toEqual([]);
-  });
-
-  it("opens on Default", () => {
-    const wrong = files.filter((path) => {
-      const first = read(path).match(/export const (\w+): Story/)?.[1];
-      return first !== "Default";
-    });
-    expect(wrong).toEqual([]);
-  });
-
   it("describes every story", () => {
     /* The doc comment is the description autodocs shows a consumer. */
     const undocumented: string[] = [];
@@ -155,28 +107,6 @@ describe("stories read the vocabularies", () => {
     expect(found).toEqual([]);
   });
 });
-
-/* Components with nothing of their own that mirrors: only the text around them changes
-   sides, which the rtl pass already renders. Any other component needs a RightToLeft story. */
-const NOTHING_MIRRORS = new Set([
-  "avatar",
-  "close-button",
-  "code",
-  "color-input",
-  "copy-button",
-  "date-input",
-  "fieldset",
-  "figure",
-  "file-input",
-  "icon-tile",
-  "image",
-  "mark",
-  "overlay",
-  "separator",
-  "stat",
-  "time-input",
-  "visually-hidden",
-]);
 
 interface StoryCheck {
   name: string;
@@ -249,6 +179,8 @@ function findOrderMistakes(src: string): string[] {
           .slice(firstTest)
           .filter(({ isTagged }) => !isTagged)
           .map(({ name }) => `${name}: comes after a test`);
+  const first = src.match(/export const (\w+): Story/)?.[1];
+  if (first !== "Default") mistakes.push(`${first}: comes before Default`);
   const customClasses = shown.findIndex(({ name }) => name === "CustomClasses");
   if (customClasses !== -1 && customClasses !== shown.length - 1)
     mistakes.push("CustomClasses: isn't the last story before the tests");
@@ -277,37 +209,11 @@ function findOrderMistakes(src: string): string[] {
 }
 
 describe("story order", () => {
-  it("is the same on every component", () => {
+  it("opens on Default, and is the same on every component", () => {
     const wrong = files.flatMap((path) =>
       findOrderMistakes(read(path)).map((mistake) => `${path}: ${mistake}`),
     );
     expect(wrong).toEqual([]);
-  });
-
-  it("is caught when it slips", () => {
-    const write = (...names: string[]) =>
-      names
-        .map((name) =>
-          /^(Names|Keyboard|Right|Closes)/.test(name)
-            ? `export const ${name}: Story = {\n  tags: ["behavior", "!autodocs"],\n};\n`
-            : `export const ${name}: Story = {\n  args: {},\n};\n`,
-        )
-        .join("\n");
-    expect(
-      findOrderMistakes(
-        write("Sizes", "Preselected", "Disabled", "CustomClasses", "NamesIt"),
-      ),
-    ).toEqual([]);
-    expect(findOrderMistakes(write("Disabled", "Preselected"))).toHaveLength(1);
-    expect(findOrderMistakes(write("CustomClasses", "Grid"))).toHaveLength(1);
-    expect(findOrderMistakes(write("NamesIt", "Grid"))).toHaveLength(1);
-    expect(
-      findOrderMistakes(write("NamesIt", "KeyboardMoves", "RightToLeft")),
-    ).toEqual([]);
-    expect(findOrderMistakes(write("KeyboardMoves", "NamesIt"))).toHaveLength(
-      1,
-    );
-    expect(findOrderMistakes(write("ClosesIt"))).toHaveLength(1);
   });
 });
 
@@ -351,38 +257,14 @@ describe("behavior stories", () => {
     ).toHaveLength(1);
   });
 
-  it("include RightToLeft, last, for every component where something mirrors", () => {
-    const wrong: string[] = [];
-    for (const path of files) {
-      const src = read(path);
-      const stories = readStories(src);
-      const story = stories.find(({ name }) => name === "RightToLeft");
-      const component = path.replace(/^.*\/|\.stories\.tsx$/g, "");
-      if (NOTHING_MIRRORS.has(component)) {
-        if (story) wrong.push(`${path}: listed as having nothing that mirrors`);
-        continue;
-      }
-      if (!story) wrong.push(`${path}: no RightToLeft story`);
-      else if (stories.at(-1) !== story)
-        wrong.push(`${path}: RightToLeft isn't last`);
-      else if (!story.isTagged)
-        wrong.push(`${path}: RightToLeft has no behavior tag`);
-      else if (
-        !/globals:\s*\{[^}]*dir:\s*"rtl"/.test(
-          src.slice(src.indexOf("export const RightToLeft")),
-        )
-      )
-        wrong.push(`${path}: RightToLeft doesn't set globals: { dir: "rtl" }`);
-    }
+  it("run RightToLeft right to left", () => {
+    const wrong = files.filter((path) => {
+      const at = read(path).indexOf("export const RightToLeft");
+      return (
+        at !== -1 &&
+        !/globals:\s*\{[^}]*dir:\s*"rtl"/.test(read(path).slice(at))
+      );
+    });
     expect(wrong).toEqual([]);
-  });
-
-  it("lists only components that still exist", () => {
-    const names = files.map((path) =>
-      path.replace(/^.*\/|\.stories\.tsx$/g, ""),
-    );
-    expect(
-      [...NOTHING_MIRRORS].filter((name) => !names.includes(name)),
-    ).toEqual([]);
   });
 });

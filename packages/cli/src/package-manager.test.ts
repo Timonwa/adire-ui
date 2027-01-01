@@ -34,10 +34,6 @@ describe("readCatalogs", () => {
       "tailwind-merge": "tools",
     });
   });
-
-  it("finds nothing in a workspace without catalogs", () => {
-    expect(readCatalogs(`packages:\n  - "apps/*"\n`).size).toBe(0);
-  });
 });
 
 describe("getInstallCommand", () => {

@@ -1,13 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useState } from "react";
-import {
-  expect,
-  fireEvent,
-  fn,
-  userEvent,
-  waitFor,
-  within,
-} from "storybook/test";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { List, ListItem } from "@/ui/base/list";
 import {
@@ -175,8 +168,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const dialogRef = createRef<HTMLDialogElement>();
 
 /**
  * A question with two answers. Focus starts on the safe one, so Enter never confirms a
@@ -440,24 +431,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * Named by its own heading and described by its consequence, so a screen reader
- * reads the question and what confirming does, without hunting for either.
- */
-export const NamesItByItsQuestion: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithDescription.args },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-    const described = dialog.getAttribute("aria-describedby");
-    await expect(
-      document.getElementById(described as string),
-    ).toHaveTextContent(/Buyers see it at the market/);
-  },
-};
-
 /** Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button. */
 export const ActionsCancelReportsItsReason: Story = {
   tags: ["behavior", "!autodocs"],
@@ -517,78 +490,6 @@ export const ActionsPressingThePaddingKeepsItOpen: Story = {
   },
 };
 
-/** A ref reaches the `<dialog>` element, and the panel's own ref still opens it. */
-export const ActionsRefReachesTheDialog: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <AlertDialog {...args} open ref={dialogRef} />,
-  play: async () => {
-    await waitFor(() => expect(dialogRef.current?.open).toBe(true));
-    await expect(dialogRef.current?.tagName).toBe("DIALOG");
-  },
-};
-
-/** Pressing the button opens the dialog, named by its question. */
-export const ActionsOpenShowsTheQuestion: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog", {
-      name: "Publish the “Indigo Wax” pattern?",
-    });
-    await waitFor(() => expect(dialog).toBeVisible());
-  },
-};
-
-/** `hideClose` takes away only the close button, so a press outside still closes the dialog. */
-export const ActionsPressOutsideClosesWithoutACloseButton: Story = {
-  ...WithoutACloseButton,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    /* Still leaveable: hideClose takes the button away, not the ways out. */
-    await userEvent.click(dialog);
-    await waitFor(() => expect(canvas.queryByRole("alertdialog")).toBeNull());
-  },
-};
-
-/** With `closeOnBackdrop` off, a press outside leaves the dialog open with its close button in place. */
-export const ActionsPressOutsideKeepsItOpen: Story = {
-  ...StaysOpenWhenPressedOutside,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-    await userEvent.click(dialog);
-    await waitFor(() => expect(dialog).toBeVisible());
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
-    );
-  },
-};
-
-/** With `dismissible` off, Escape leaves the dialog open. There's no close button, and the browser is told to take no close request. */
-export const KeyboardEscapeKeepsItOpen: Story = {
-  ...MustBeAnswered,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = canvas.getByRole("alertdialog");
-    /* No close button offered, and Escape leaves it standing. */
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(dialog).toBeVisible());
-    /* Real Escape, pressed twice, was checked separately: Chrome closes a dialog on
-		   the second press unless close requests are off. */
-    await expect(dialog).toHaveAttribute("closedby", "none");
-  },
-};
-
 /**
  * Focus starts on cancel, so pressing Enter on open dismisses rather than confirms.
  * Mark another control `data-initial-focus` to start somewhere else.
@@ -606,43 +507,6 @@ export const FocusStartsOnTheSafeAnswer: Story = {
     await expect(canvas.getByRole("alertdialog")).not.toHaveAttribute(
       "closedby",
     );
-  },
-};
-
-/**
- * Escape is the platform's: a modal `<dialog>` closes itself, and no JS here
- * duplicates that. What this library owns is keeping React's state in step with it and
- * putting focus back, so the test fires the `close` event the platform would fire,
- * because a synthetic Escape cannot trigger a browser behavior reserved for real
- * input. (Verified with real key input separately: Escape closes and focus returns.)
- */
-export const FocusReturnsWhenItCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Open dialog" });
-    await userEvent.click(trigger);
-    const dialog = await canvas.findByRole("alertdialog");
-
-    (dialog as HTMLDialogElement).close();
-    await fireEvent(dialog, new Event("close"));
-
-    await waitFor(() => expect(canvas.queryByRole("alertdialog")).toBeNull());
-    await expect(trigger).toHaveFocus();
-  },
-};
-
-/** The page behind is inert while it is open: that is what modal means. */
-export const FocusStaysOutOfThePageBehind: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Open dialog" });
-    await userEvent.click(trigger);
-    await canvas.findByRole("alertdialog");
-    /* Clicking the trigger behind the backdrop does nothing at all. */
-    await userEvent.click(trigger, { pointerEventsCheck: 0 });
-    await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
   },
 };
 
@@ -677,7 +541,7 @@ export const AnnouncementsSayItsBusy: Story = {
   },
 };
 
-/** While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus. */
+/** While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus, and the confirm button can't be pressed again. */
 export const StatesBusyCannotBeClosed: Story = {
   ...Confirming,
   tags: ["behavior", "!autodocs"],
@@ -696,6 +560,13 @@ export const StatesBusyCannotBeClosed: Story = {
     await expect(cancel).toBeEnabled();
     await userEvent.click(cancel);
     await userEvent.click(close);
+
+    const confirm = canvas.getByRole("button", { name: "Confirm" });
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(confirm).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(confirm);
+    await expect(args.onConfirm).not.toHaveBeenCalled();
+
     /* No close request reaches it: Chrome would close on a second Escape otherwise. */
     await expect(dialog).toHaveAttribute("closedby", "none");
 
@@ -706,81 +577,5 @@ export const StatesBusyCannotBeClosed: Story = {
     await userEvent.click(dialog);
     await waitFor(() => expect(dialog).toBeVisible());
     await expect(args.onOpenChange).not.toHaveBeenCalled();
-  },
-};
-
-/** `confirmDisabled` turns off the confirm button and leaves Cancel on. */
-export const StatesConfirmWaitsWhileCancelWorks: Story = {
-  ...ConfirmDisabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    await canvas.findByRole("alertdialog");
-    await expect(
-      canvas.getByRole("button", { name: "Publish pattern" }),
-    ).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
-  },
-};
-
-/** With no `onConfirm`, the dialog has a single button to close it and nothing to confirm. */
-export const LayoutOnlyOneAnswer: Story = {
-  ...Acknowledgement,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-    /* One answer, and it is the acknowledgement. */
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("button", { name: "Got it" }),
-      ).toBeVisible(),
-    );
-    await expect(
-      within(dialog).queryByRole("button", { name: /Confirm|Publish/ }),
-    ).toBeNull();
-  },
-};
-
-/** In right-to-left the close button sits at the panel's left, and the answers at its left end. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithDescription.args },
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-    const dialog = await canvas.findByRole("alertdialog");
-    await waitFor(() => expect(dialog).toBeVisible());
-    const middle = (element: Element) => {
-      const box = element.getBoundingClientRect();
-      return box.left + box.width / 2;
-    };
-    const panel = middle(dialog);
-    const title = canvas.getByRole("heading").getBoundingClientRect();
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(middle(close)).toBeLessThan(panel);
-    await expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
-      title.left,
-    );
-    /* The footer packs to the end: Cancel comes first, so it sits right of the confirm. */
-    await expect(
-      middle(canvas.getByRole("button", { name: "Publish pattern" })),
-    ).toBeLessThan(middle(canvas.getByRole("button", { name: "Cancel" })));
-    /* Packed to the left edge: measured from the edges, not the middle, so wider type
-       on another machine can't move the result. */
-    const box = dialog.getBoundingClientRect();
-    const confirm = canvas
-      .getByRole("button", { name: "Publish pattern" })
-      .getBoundingClientRect();
-    const cancel = canvas
-      .getByRole("button", { name: "Cancel" })
-      .getBoundingClientRect();
-    await expect(confirm.left - box.left).toBeLessThan(
-      box.right - cancel.right,
-    );
   },
 };

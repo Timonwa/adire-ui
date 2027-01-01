@@ -369,44 +369,9 @@
       "code": "<PhotoGrid\n  photos={PHOTOS}\n  label=\"Adire workshop\"\n  className=\"**:data-[slot=photo-grid-item]:bg-linear-to-br **:data-[slot=photo-grid-item]:from-violet-600 **:data-[slot=photo-grid-item]:to-fuchsia-600 **:data-[slot=photo-grid-item]:p-1.5 **:data-[slot=photo-grid-image]:rounded-sm\"\n/>"
     },
     {
-      "name": "NamesTheGallery",
-      "kind": "behavior",
-      "description": "A named region rather than a list: the rows are a layout, not an ordered set, and each photo carries its own alt text. The name is what a screen reader offers when skipping between regions of the page."
-    },
-    {
-      "name": "NamesAPhotoWithNoAltText",
-      "kind": "behavior",
-      "description": "A photo with no alt text still opens from a named button: its place in the gallery names it, so a screen reader never meets a button called nothing."
-    },
-    {
-      "name": "NamesEachPhotoOnce",
-      "kind": "behavior",
-      "description": "A tile's button holds its image, so the alt text is the button's name and is read once, not as an image and then again as the button."
-    },
-    {
-      "name": "ActionsPressingAPhotoReportsIt",
-      "kind": "behavior",
-      "description": "Pressing a photo tells the app which one it was."
-    },
-    {
       "name": "ActionsOverlayControlWinsThePress",
       "kind": "behavior",
       "description": "A control on the photo takes its own press, so the photo isn't reported. A press on the photo itself is."
-    },
-    {
-      "name": "ActionsAPhotoOpensTheLightbox",
-      "kind": "behavior",
-      "description": "Pressing a photo opens the Lightbox."
-    },
-    {
-      "name": "KeyboardOpensAPhoto",
-      "kind": "behavior",
-      "description": "Clickable tiles are real buttons: walkable by Tab, fired by Enter."
-    },
-    {
-      "name": "KeyboardReachesTheOverlaysControls",
-      "kind": "behavior",
-      "description": "An overlay control is the tile button's sibling, so both are reachable by Tab."
     },
     {
       "name": "FocusShowsInsideTheTile",
@@ -419,29 +384,9 @@
       "description": "While `loading`, the named region stays, says it's busy and announces the wait."
     },
     {
-      "name": "StatesBusyPropsReachTheLayer",
-      "kind": "behavior",
-      "description": "`spinner` reaches the busy layer, not the region, so `spinner={false}` drops the spinner."
-    },
-    {
       "name": "StatesCaptionsShowWithoutAPointer",
       "kind": "behavior",
       "description": "With nothing on a tile to focus, its caption shows from the start: a keyboard can't hover, so a caption that waits for hover would never be seen without a mouse."
-    },
-    {
-      "name": "StatesBusyKeepsThePhotos",
-      "kind": "behavior",
-      "description": "While new photos are on their way, the ones here stay."
-    },
-    {
-      "name": "StatesEmptySaysSo",
-      "kind": "behavior",
-      "description": "With no photos, the named region says there are none."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the first photo sits at the right end of the first row."
     }
   ]
 }

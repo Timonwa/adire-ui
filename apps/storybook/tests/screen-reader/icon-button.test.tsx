@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/icon-button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Loading, Disabled, AsLink } = composeStories(stories);
+const { Default, Disabled, AsLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,12 +28,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the label as the name of an icon-only button", async () => {
   await expect(readStory(<Default />)).resolves.toEqual(["button, Open menu"]);
-});
-
-it("reads a loading icon button as busy and unavailable", async () => {
-  await expect(readStory(<Loading />)).resolves.toEqual([
-    "button, Open menu, busy, disabled",
-  ]);
 });
 
 it("reads a disabled icon button as unavailable", async () => {

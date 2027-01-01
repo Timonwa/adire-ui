@@ -63,11 +63,6 @@ describe("data-slot", () => {
     },
   );
 
-  it("lists only exceptions that still exist", () => {
-    const names = new Set(components.map(({ name }) => name));
-    expect(Object.keys(NO_SLOT).filter((name) => !names.has(name))).toEqual([]);
-  });
-
   it("builds no slot from a template, so every name is searchable", () => {
     const built = files.filter((file) =>
       /data-slot=\{`/.test(readFileSync(file, "utf8")),

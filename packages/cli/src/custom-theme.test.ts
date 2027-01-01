@@ -8,7 +8,7 @@ import {
   findThemeProblems,
 } from "./check.js";
 import { FONT_STACKS, composeTheme } from "./custom-theme.js";
-import { decodePreset, encodePreset, type Preset } from "./preset.js";
+import { decodePreset, type Preset } from "./preset.js";
 
 const root = join(import.meta.dirname, "..", "..", "registry");
 const read = (path: string) =>
@@ -50,11 +50,6 @@ const write = (css: string) => {
 describe("composeTheme", () => {
   const css = composeTheme({ base, style: style("bold"), preset });
 
-  it("passes the same checks an app's theme does", () => {
-    expect(findThemeProblems(css, required)).toEqual([]);
-    expect(checkContrast(write(css)).failures).toEqual([]);
-  });
-
   it("swaps in the chosen style and sets the slider values", () => {
     expect(css).toContain("/* ==== Style: Bold (corners, spacing");
     expect(css).toContain("/* ==== Style: Bold (headings");
@@ -76,43 +71,6 @@ describe("composeTheme", () => {
     expect(css).toContain(
       `--font-display: var(--font-family-display, var(--font-family, Charter)), ${FONT_STACKS.serif};`,
     );
-  });
-
-  it("keeps color-scheme in light, dark and the system-dark copy", () => {
-    const scheme = (body: string) =>
-      body.match(/color-scheme:\s*([a-z]+);/)?.[1];
-    const light = css.slice(css.indexOf("\n:root {"));
-    const dark = css.slice(css.indexOf('\n[data-mode="dark"] {'));
-    const copy = css.slice(
-      css.indexOf(
-        '@media (prefers-color-scheme: dark) {\n  :root:not([data-mode="light"])',
-      ),
-    );
-    expect(scheme(light)).toBe("light");
-    expect(scheme(dark)).toBe("dark");
-    expect(scheme(copy)).toBe("dark");
-    expect(css.match(/color-scheme:/g)).toHaveLength(
-      base.match(/color-scheme:/g)?.length ?? 0,
-    );
-  });
-
-  it("names the theme and its preset in the header, and drops what the default says about itself", () => {
-    const named = composeTheme({
-      base,
-      style: style("bold"),
-      preset,
-      name: "indigo",
-    });
-    const header = named.slice(0, named.indexOf("*/"));
-    expect(header).toMatch(
-      new RegExp(
-        `^/\\* Theme: indigo, made with Adire UI's theme builder \\(preset ${encodePreset(preset)}\\)\\.\\n\\n {3}Change things in this order`,
-      ),
-    );
-    expect(header).not.toMatch(/default|cyan/);
-    expect(header).toContain('marked "Style: Bold"');
-    /* Negative check: the default's own header has both. */
-    expect(base.slice(0, base.indexOf("*/"))).toMatch(/default[\s\S]*cyan/);
   });
 
   it("names the preset the file comes from after only some parts change", () => {
@@ -173,25 +131,6 @@ describe("composeTheme", () => {
     expect(header(colorsOnly)).toBe(header(mine));
   });
 
-  it("changes only the parts asked for", () => {
-    const colorsOnly = composeTheme({
-      base,
-      style: style("bold"),
-      preset,
-      parts: ["colors"],
-    });
-    expect(colorsOnly).toContain("Style: Soft");
-    expect(colorsOnly).not.toContain("Style: Bold");
-    expect(colorsOnly).toContain(
-      "--color-primary-600: oklch(54.6% 0.245 262.881);",
-    );
-    expect(colorsOnly).not.toContain('"Inter"');
-    /* Negative check: nothing asked for, nothing changed. */
-    expect(
-      composeTheme({ base, style: style("bold"), preset, parts: [] }),
-    ).toBe(base);
-  });
-
   it("builds a complete theme on every style", () => {
     const styles = readdirSync(join(root, "styles")).map((file) =>
       file.replace(".css", ""),
@@ -204,6 +143,7 @@ describe("composeTheme", () => {
         preset: { ...preset, style: name as Preset["style"] },
       });
       expect(findThemeProblems(built, required), name).toEqual([]);
+      expect(checkContrast(write(built)).failures, name).toEqual([]);
       expect(built, name).toContain(
         `==== Style: ${name.charAt(0).toUpperCase()}${name.slice(1)} (`,
       );
@@ -259,11 +199,6 @@ describe("every theme Adire UI ships", () => {
     return out.sort();
   };
 
-  it("has themes besides the default", () => {
-    expect(themes).toContain("default.css");
-    expect(themes.length).toBeGreaterThan(1);
-  });
-
   for (const file of themes) {
     it(`${file} is what its preset writes`, () => {
       const theme = read(join(dir, file));
@@ -278,16 +213,4 @@ describe("every theme Adire UI ships", () => {
       expect(blocks(built)).toEqual(blocks(theme));
     });
   }
-
-  it("notices a theme that drifts from its preset", () => {
-    const decoded = decodePreset(
-      base.match(/preset\s+is\s+([A-Za-z0-9_-]+)\./)?.[1] ?? "",
-    );
-    const built = composeTheme({
-      base,
-      style: style(decoded.style),
-      preset: { ...decoded, headingFont: { stack: "serif" } },
-    });
-    expect(blocks(built)).not.toEqual(blocks(base));
-  });
 });

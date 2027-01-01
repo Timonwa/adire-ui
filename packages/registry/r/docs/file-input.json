@@ -166,34 +166,9 @@
       "code": "<FileInput\n  label=\"Photo of the cloth\"\n  className=\"h-12 rounded-full border-violet-500 bg-linear-to-r from-violet-500/15 to-fuchsia-500/15 text-text file:bg-violet-700 file:text-white hover:file:bg-violet-800\"\n  wrapperClassName=\"rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
-      "name": "NamesTheError",
-      "kind": "behavior",
-      "description": "The error reaches the field as its description, and marks it invalid."
-    },
-    {
-      "name": "NamesTheFieldWithoutALabel",
-      "kind": "behavior",
-      "description": "With no label on screen, `aria-label` names the field."
-    },
-    {
       "name": "ActionsReportTheFiles",
       "kind": "behavior",
       "description": "The field is a native file input, and reports the files as a list."
-    },
-    {
-      "name": "KeyboardReachesTheField",
-      "kind": "behavior",
-      "description": "Tab reaches the field. The browser's own picker opens outside the page, so its keys are checked by hand."
-    },
-    {
-      "name": "FormsSendTheFile",
-      "kind": "behavior",
-      "description": "The file submits under the field's `name`, and a disabled field's is left out."
-    },
-    {
-      "name": "LayoutGrowsWithEachSize",
-      "kind": "behavior",
-      "description": "Each size is taller than the one before it."
     }
   ]
 }

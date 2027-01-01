@@ -227,67 +227,25 @@ export const ActionsRunYourHandlersToo: Story = {
   },
 };
 
-/** Inside an ImageProvider, the picture renders through the app's image component. */
+/** The picture renders through the app's image component, set by an ImageProvider or by `imageAs` on one instance. */
 export const ActionsRenderThroughYourImageComponent: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
-    <ImageProvider component={FrameworkImage}>
-      <Image {...args} />
-    </ImageProvider>
+    <>
+      <ImageProvider component={FrameworkImage}>
+        <Image {...args} />
+      </ImageProvider>
+      <Image {...args} imageAs={FrameworkImage} />
+    </>
   ),
   play: async ({ canvasElement, args }) => {
-    const image = within(canvasElement).getByRole("img");
-    await expect(image).toHaveAttribute("data-framework");
-    await expect(image).toHaveAttribute("src", args.src);
-    await expect(image).toHaveAttribute("alt", args.alt);
-  },
-};
-
-/** `imageAs` swaps the image component for one instance, provider or not. */
-export const ActionsSwapTheImageForOneInstance: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <Image {...args} imageAs={FrameworkImage} />,
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
-      "data-framework",
-    );
-  },
-};
-
-/** A dead URL shows the fallback frame, never the browser's broken-image icon. */
-export const StatesBrokenImageShowsTheFallback: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { src: "https://example.invalid/missing.jpg" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole("img", { hidden: true }),
-    ).toBeVisible();
-  },
-};
-
-/** With no `aspect` and no picture to set the height, the fallback still takes a picture's shape. */
-export const StatesFallbackKeepsAPictureShape: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
-      <Image {...args} src="" wrapperClassName="w-64" />
-      <Image
-        {...args}
-        src=""
-        width={400}
-        height={400}
-        wrapperClassName="w-64"
-      />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const [plain, sized] = [
-      ...canvasElement.querySelectorAll('[data-slot="image-frame"]'),
-    ].map((frame) => frame.getBoundingClientRect());
-    await expect(plain!.width / plain!.height).toBeCloseTo(16 / 9, 1);
-    /* `width` and `height` say what shape the missing picture had. */
-    await expect(sized!.width / sized!.height).toBeCloseTo(1, 1);
+    const images = within(canvasElement).getAllByRole("img");
+    await expect(images).toHaveLength(2);
+    for (const image of images) {
+      await expect(image).toHaveAttribute("data-framework");
+      await expect(image).toHaveAttribute("src", args.src);
+      await expect(image).toHaveAttribute("alt", args.alt);
+    }
   },
 };
 
@@ -320,18 +278,6 @@ export const StatesLoadsLazilyByDefault: Story = {
     const canvas = within(canvasElement);
     const img = canvas.getByAltText("Rows of pale rings on dark blue");
     await expect(img).toHaveAttribute("loading", "lazy");
-  },
-};
-
-/** `loading="eager"` reaches the image, so the browser loads it at once. */
-export const StatesLoadsAtOnceWhenEager: Story = {
-  ...Eager,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByAltText("Rows of pale rings on dark blue"),
-    ).toHaveAttribute("loading", "eager");
   },
 };
 

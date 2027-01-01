@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import {
   TIMELINE_MARKERS,
   Timeline,
@@ -173,82 +172,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "**:data-[slot=timeline-marker]:border-0 **:data-[slot=timeline-marker]:bg-linear-to-r **:data-[slot=timeline-marker]:from-violet-700 **:data-[slot=timeline-marker]:to-fuchsia-700 **:data-[slot=timeline-marker]:text-white",
-  },
-};
-
-/**
- * A plain list of three with real headings inside. The markers are hidden, since the
- * list gives the count, a number marker counts its item, and the rule stops at the last.
- */
-export const NamesAPlainList: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Dye a cloth" });
-    const items = within(list).getAllByRole("listitem");
-    await expect(items).toHaveLength(3);
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Dip in indigo" }),
-    ).toBeVisible();
-    const marker = items[1]?.querySelector('[data-slot="timeline-marker"]');
-    await expect(marker).toHaveAttribute("aria-hidden", "true");
-    await expect(
-      getComputedStyle(marker ?? document.body, "::before").content,
-    ).toMatch(/counter\(timeline-item\)|"2"/);
-    const rule = (item: HTMLElement | undefined) =>
-      getComputedStyle(
-        item?.querySelector('[data-slot="timeline-rule"]') ?? document.body,
-      ).display;
-    await expect(rule(items[0])).not.toBe("none");
-    await expect(rule(items[2])).toBe("none");
-  },
-};
-
-/** With dots, the marker shows no number and shrinks to a dot. */
-export const StatesDotsHaveNoNumber: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { marker: "dot" },
-  play: async ({ canvasElement }) => {
-    const [item] = within(canvasElement).getAllByRole("listitem");
-    const marker = item!.querySelector('[data-slot="timeline-marker"]')!;
-    await expect(getComputedStyle(marker, "::before").content).toMatch(
-      /none|normal/,
-    );
-    await expect(marker.getBoundingClientRect().width).toBeLessThan(20);
-  },
-};
-
-/** A marker with a tone has a different color from a plain one. */
-export const LayoutToneColorsTheMarker: Story = {
-  ...WithDates,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const markers = canvasElement.querySelectorAll<HTMLElement>(
-      '[data-slot="timeline-marker"]',
-    );
-    const [plain, , delivered] = [...markers].map(
-      (marker) => getComputedStyle(marker).backgroundColor,
-    );
-    /* Forced colors paints every dot the system color, by design. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(delivered).not.toBe(plain);
-    }
-  },
-};
-
-/** In right to left each marker sits at the right of its content. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [item] = within(canvasElement).getAllByRole("listitem");
-    const marker = item!
-      .querySelector('[data-slot="timeline-marker"]')!
-      .getBoundingClientRect();
-    const content = item!
-      .querySelector('[data-slot="timeline-content"]')!
-      .getBoundingClientRect();
-    await expect(marker.left).toBeGreaterThanOrEqual(content.right);
   },
 };

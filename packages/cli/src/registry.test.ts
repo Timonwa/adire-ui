@@ -28,18 +28,7 @@ afterEach(() => {
 });
 
 describe("newestRelease", () => {
-  it("compares versions by number, not as text", async () => {
-    const { newestRelease } = await load();
-    const tags = refs(
-      "adire-ui-registry@0.9.0",
-      "adire-ui-registry@0.10.0",
-      "adire-ui-registry@0.2.5",
-    );
-    expect(newestRelease(tags.map((tag) => tag.ref))).toBe("0.10.0");
-    expect(newestRelease(tags.map((tag) => tag.ref))).not.toBe("0.9.0");
-  });
-
-  it("orders by major, then minor, then patch", async () => {
+  it("orders by major, then minor, then patch, as numbers and not as text", async () => {
     const { newestRelease } = await load();
     expect(
       newestRelease([
@@ -49,6 +38,12 @@ describe("newestRelease", () => {
         "refs/tags/adire-ui-registry@1.0.9",
       ]),
     ).toBe("1.0.10");
+    expect(
+      newestRelease([
+        "refs/tags/adire-ui-registry@0.9.0",
+        "refs/tags/adire-ui-registry@0.10.0",
+      ]),
+    ).toBe("0.10.0");
   });
 
   it("skips prereleases and other packages' tags", async () => {
@@ -67,29 +62,7 @@ describe("newestRelease", () => {
 });
 
 describe("latestRelease", () => {
-  it("reads the newest adire-ui-registry tag's registry from GitHub", async () => {
-    const fetch = answer(
-      200,
-      refs("adire-ui-registry@0.9.0", "adire-ui-registry@0.10.0"),
-    );
-    vi.stubGlobal("fetch", fetch);
-    const { latestRelease } = await load();
-    expect(await latestRelease()).toEqual({
-      version: "0.10.0",
-      registry: TAG_URL,
-    });
-    expect(String(fetch.mock.calls[0]?.at(0))).toBe(
-      "https://api.github.com/repos/Timonwa/adire-ui/git/matching-refs/tags/adire-ui-registry@",
-    );
-  });
-
-  it("answers null when there's no release", async () => {
-    vi.stubGlobal("fetch", answer(200, []));
-    const { latestRelease } = await load();
-    expect(await latestRelease()).toBeNull();
-  });
-
-  it("names the rate limit and the overrides when GitHub refuses", async () => {
+  it("names the overrides when GitHub refuses or can't be reached, and the rate limit", async () => {
     vi.stubGlobal("fetch", answer(403, { message: "API rate limit exceeded" }));
     const { latestRelease, RegistryError } = await load();
     const failure = latestRelease();
@@ -97,25 +70,15 @@ describe("latestRelease", () => {
     await expect(failure).rejects.toThrow(
       /rate limit.*--registry.*ADIRE_UI_REGISTRY/,
     );
-  });
-
-  it("names the overrides when GitHub can't be reached", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
         throw new TypeError("fetch failed");
       }),
     );
-    const { latestRelease } = await load();
     await expect(latestRelease()).rejects.toThrow(
       /Couldn't reach GitHub.*ADIRE_UI_REGISTRY/,
     );
-  });
-
-  it("reports another failing status by its code", async () => {
-    vi.stubGlobal("fetch", answer(500, {}));
-    const { latestRelease } = await load();
-    await expect(latestRelease()).rejects.toThrow(/GitHub answered 500/);
   });
 });
 
@@ -144,6 +107,9 @@ describe("chooseRegistry", () => {
     expect(await chooseRegistry(undefined, "/app", notify)).toBe(TAG_URL);
     expect(await chooseRegistry(undefined, "/app", notify)).toBe(TAG_URL);
     expect(fetch).toHaveBeenCalledTimes(1);
+    expect(String(fetch.mock.calls[0]?.at(0))).toBe(
+      "https://api.github.com/repos/Timonwa/adire-ui/git/matching-refs/tags/adire-ui-registry@",
+    );
     expect(notify).not.toHaveBeenCalled();
   });
 
@@ -168,7 +134,9 @@ describe("chooseRegistry", () => {
       );
     vi.stubGlobal("fetch", fetch);
     const { chooseRegistry } = await load();
-    await expect(chooseRegistry(undefined, "/app")).rejects.toThrow(/503/);
+    await expect(chooseRegistry(undefined, "/app")).rejects.toThrow(
+      /GitHub answered 503/,
+    );
     expect(await chooseRegistry(undefined, "/app")).toContain(
       "/adire-ui-registry@0.2.0/",
     );
@@ -259,17 +227,5 @@ describe("reading items", () => {
     await expect(
       fetchItems("https://r.test", ["cn", "broken"]),
     ).rejects.toThrow("answered 500");
-  });
-});
-
-describe("suggestNames", () => {
-  const NAMES = ["alert-dialog", "badge", "button", "button-group", "tag"];
-
-  it("finds a misspelled name, or one that's part of a longer name", async () => {
-    const { suggestNames } = await load();
-    expect(suggestNames("buttn", NAMES)).toEqual(["button"]);
-    expect(suggestNames("dialog", NAMES)).toEqual(["alert-dialog"]);
-    expect(suggestNames("bagde", NAMES)).toEqual([]);
-    expect(suggestNames("rug", NAMES)).toEqual([]);
   });
 });

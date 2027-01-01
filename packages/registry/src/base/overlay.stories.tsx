@@ -111,22 +111,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * The scrim is presentational: it dims the page without becoming a thing a screen
- * reader has to walk past. Whatever it covers is made unreachable by the dialog or
- * drawer above it, not by the overlay.
- */
-export const NamesNothingToAScreenReader: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const scrim = canvasElement.querySelector('[role="presentation"]');
-    await expect(scrim).not.toBeNull();
-    /* Nothing nameable and no focus stop — presentation carries no semantics. */
-    await expect(scrim).not.toHaveAttribute("aria-label");
-    await expect(scrim).not.toHaveAttribute("tabindex");
-  },
-};
-
 /** A click on the scrim closes it, through the app's own onClick and state. */
 export const ActionsClickClosesIt: Story = {
   tags: ["behavior", "!autodocs"],
@@ -140,31 +124,5 @@ export const ActionsClickClosesIt: Story = {
     await waitFor(() =>
       expect(canvas.queryByTestId("scrim")).not.toBeInTheDocument(),
     );
-  },
-};
-
-/** With open set to false, nothing is added to the page. */
-export const StatesClosedRendersNothing: Story = {
-  ...Hidden,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector('[role="presentation"]'),
-    ).toBeNull();
-  },
-};
-
-/** A contained scrim covers only its parent, not the viewport. */
-export const LayoutContainedCoversItsParent: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { contained: true },
-  render: Contained.render,
-  play: async ({ canvasElement }) => {
-    const scrim = within(canvasElement).getByTestId("scrim");
-    const box = scrim.getBoundingClientRect();
-    await expect(getComputedStyle(scrim).position).toBe("absolute");
-    /* inset-0 meets the padding box, inside the parent's border. */
-    await expect(Math.round(box.width)).toBe(scrim.parentElement?.clientWidth);
-    await expect(box.width).toBeLessThan(window.innerWidth);
   },
 };

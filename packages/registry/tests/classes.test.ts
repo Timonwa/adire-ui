@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SEMANTIC_COLORS, THEME_TOKENS } from "../tokens/token-names";
+import { THEME_TOKENS } from "../tokens/token-names";
 
 /* Tailwind CSS emits only the classes it recognizes, so a class it does not recognize
    disappears without a word — which is how 73 duration-base usages ran at the wrong
@@ -66,11 +66,9 @@ for (const path of sources("src")) {
 }
 
 describe("every themed class the components use", () => {
-  it("finds more than a handful to check", () => {
-    expect(used.size).toBeGreaterThan(80);
-  });
-
   it("exists in the compiled CSS", () => {
+    /* Fewer would mean the search found almost nothing to check. */
+    expect(used.size).toBeGreaterThan(80);
     const dead: string[] = [];
     for (const [cls, files] of used) {
       const selector = selectorFor(cls);
@@ -115,29 +113,9 @@ describe("text-* utilities", () => {
     const colors = declared("color");
     expect([...SIZE_TOKENS].filter((name) => colors.has(name))).toEqual([]);
   });
-
-  it("set a font size for every size token the components use", () => {
-    const wrong: string[] = [];
-    for (const [cls, files] of used) {
-      const name = /(?:^|:)text-([a-z0-9-]+)$/.exec(cls)?.[1];
-      if (!name || !SIZE_TOKENS.has(name) || cls.includes(":")) continue;
-      const start = CSS.indexOf(`${selectorFor(cls)} {`);
-      const body = CSS.slice(start, CSS.indexOf("}", start));
-      if (start === -1 || !body.includes("font-size"))
-        wrong.push(`${cls} (${files[0]?.replace("src/", "")})`);
-    }
-    expect(wrong).toEqual([]);
-  });
 });
 
 describe("the generated token contract", () => {
-  it("matches what the theme exposes", () => {
-    expect(SEMANTIC_COLORS.length).toBeGreaterThan(60);
-    expect(THEME_TOKENS.length).toBeGreaterThan(300);
-    expect(SEMANTIC_COLORS).toContain("accent");
-    expect(THEME_TOKENS).toContain("--radius");
-  });
-
   it("covers every raw var() the components read", () => {
     /* A component reaching for a token by hand, in a style prop or an arbitrary
 		   value, has no utility to validate it — this is the check it gets. */

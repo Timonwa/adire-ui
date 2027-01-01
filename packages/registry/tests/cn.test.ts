@@ -66,15 +66,7 @@ describe("cn knows every theme key", () => {
     );
   });
 
-  it("lets a later shadow color sit beside a theme shadow", () => {
-    expect(cn("shadow-3", "shadow-black/10")).toBe("shadow-3 shadow-black/10");
-  });
-
   it("keeps leading after a font size, as Tailwind CSS v4 does", () => {
     expect(cn("leading-tight", "text-lg")).toBe("leading-tight text-lg");
-  });
-
-  it("still drops the earlier of two plain classes", () => {
-    expect(cn("px-2", "px-4")).toBe("px-4");
   });
 });

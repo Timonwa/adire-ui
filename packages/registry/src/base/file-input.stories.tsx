@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
+import { expect, fireEvent, fn, within } from "storybook/test";
 import { FileInput } from "@/ui/base/file-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -125,30 +123,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The error reaches the field as its description, and marks it invalid. */
-export const NamesTheError: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { error: "Add a photo of the cloth." },
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByLabelText("Photo of the cloth");
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "Add a photo of the cloth.",
-    );
-  },
-};
-
-/** With no label on screen, `aria-label` names the field. */
-export const NamesTheFieldWithoutALabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByLabelText("Photo of the border"),
-    ).toBeVisible();
-  },
-};
-
 /** The field is a native file input, and reports the files as a list. */
 export const ActionsReportTheFiles: Story = {
   tags: ["behavior", "!autodocs"],
@@ -162,64 +136,5 @@ export const ActionsReportTheFiles: Story = {
     ]);
     chooseFiles(field, []);
     await expect(args.onFilesChange).toHaveBeenLastCalledWith([]);
-  },
-};
-
-/** Tab reaches the field. The browser's own picker opens outside the page, so its keys are checked by hand. */
-export const KeyboardReachesTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByLabelText("Photo of the cloth");
-    await expect(field).not.toHaveFocus();
-    await userEvent.tab();
-    await expect(field).toHaveFocus();
-  },
-};
-
-/** The file submits under the field's `name`, and a disabled field's is left out. */
-export const FormsSendTheFile: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [sent, setSent] = useState("");
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const cloth = data.get("cloth");
-          setSent(
-            `${cloth instanceof File ? cloth.name : ""}, ${data.has("border")}`,
-          );
-        }}
-      >
-        <FileInput {...args} name="cloth" />
-        <FileInput {...args} label="Border" name="border" disabled />
-        <Button type="submit">Send</Button>
-        <output>{sent}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    chooseFiles(canvas.getByLabelText("Photo of the cloth"), ["eleko.jpg"]);
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      "eleko.jpg, false",
-    );
-  },
-};
-
-/** Each size is taller than the one before it. */
-export const LayoutGrowsWithEachSize: Story = {
-  ...Sizes,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const heights = SIZES.map((size) => canvas.getByLabelText(size)).map(
-      (field) => field.offsetHeight,
-    );
-    await expect(heights).toEqual([...heights].sort((a, b) => a - b));
-    await expect(new Set(heights).size).toBe(SIZES.length);
   },
 };

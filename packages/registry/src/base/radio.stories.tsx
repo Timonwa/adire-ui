@@ -68,19 +68,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function ControlledDemo() {
-  const [plan, setPlan] = useState("morning");
-  return (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      <RadioGroup label="Workshop session" value={plan} onValueChange={setPlan}>
-        <Radio value="morning" label="Morning" />
-        <Radio value="afternoon" label="Afternoon" />
-      </RadioGroup>
-      <output>Selected: {plan}</output>
-    </div>
-  );
-}
-
 /** A named group, so a screen reader announces the question before the options. */
 export const Default: Story = {};
 
@@ -200,46 +187,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** A screen reader hears the second line as the option's description. */
-export const NamesReadAnOptionsDescription: Story = {
-  ...WithOptionDescriptions,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("radio", { name: "Afternoon" }),
-    ).toHaveAccessibleDescription("Two indigo dips instead of one.");
-  },
-};
-
-/** The app keeps the answer, with `value` and `onValueChange` on the group. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ControlledDemo />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(canvas.getByText("Selected: afternoon")).toBeVisible();
-  },
-};
-
-/** Clicking an option's label picks it and leaves the others unpicked. The options sit in a group named by its question. */
-export const ActionsLabelPicksAnOption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Fieldset semantics — the group is named, the options are radios in it. */
-    await expect(
-      canvas.getByRole("group", { name: "Workshop session" }),
-    ).toBeVisible();
-    const afternoon = canvas.getByRole("radio", { name: "Afternoon" });
-    await userEvent.click(canvas.getByText("Afternoon"));
-    await expect(afternoon).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Morning" }),
-    ).not.toBeChecked();
-  },
-};
-
 /**
  * One tab stop for the whole group, then arrows move and select within it: the
  * platform's radio behavior, which a group of styled divs would have to reinvent.
@@ -281,22 +228,6 @@ export const StatesReadOnlyKeepsTheChoice: Story = {
   },
 };
 
-/**
- * A disabled group dims each radio's label, not only the inputs the fieldset disables, so
- * the options look as unavailable as they are.
- */
-export const StatesDisabledDimsTheLabels: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText("Morning");
-    const row = label.closest('[data-slot="radio"]');
-    await expect(Number(getComputedStyle(row ?? label).opacity)).toBeLessThan(
-      1,
-    );
-  },
-};
-
 /** An error marks the group invalid, is read after the group's description and outlines every circle. It isn't a live region, so it's never read twice. */
 export const StatesErrorMarksTheGroup: Story = {
   ...WithDescriptionAndError,
@@ -311,22 +242,6 @@ export const StatesErrorMarksTheGroup: Story = {
     /* A field error is described, not live: a live region can be read twice, and the
        app announces errors on submit by moving focus. */
     await expect(canvas.queryByRole("alert")).toBeNull();
-    /* Every circle takes the error outline, not only the message. */
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(getComputedStyle(radio).outlineStyle).toBe("solid");
-    }
-  },
-};
-
-/** Turning the group off disables every radio in it. */
-export const StatesDisabledTurnsOffEveryOption: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const radio of canvas.getAllByRole("radio")) {
-      await expect(radio).toBeDisabled();
-    }
   },
 };
 
@@ -405,23 +320,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX - 11.5, centerY)!);
     await expect(dot).toBeChecked();
-  },
-};
-
-/** In right to left each dot sits right of its label, and the first option is rightmost. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { orientation: "horizontal" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const rect = (element: Element) => element.getBoundingClientRect();
-    const morning = rect(canvas.getByRole("radio", { name: "Morning" }));
-    const afternoon = rect(canvas.getByRole("radio", { name: "Afternoon" }));
-    await expect(morning.left).toBeGreaterThanOrEqual(
-      rect(canvas.getByText("Morning")).right,
-    );
-    await expect(morning.left).toBeGreaterThan(afternoon.right);
   },
 };

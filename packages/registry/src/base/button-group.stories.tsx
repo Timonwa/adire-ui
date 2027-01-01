@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
 import { Button, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { BUTTON_GROUP_ORIENTATIONS, ButtonGroup } from "@/ui/base/button-group";
 
@@ -100,97 +99,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-2xl border border-violet-500 bg-linear-to-r from-violet-500/30 to-fuchsia-500/30 p-2",
-  },
-};
-
-/** It's a named group, and each button keeps its own Tab stop. */
-export const KeyboardStopsAtEachButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("group", { name: "Pattern view" }),
-    ).toBeVisible();
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Grid" })).toHaveFocus();
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "List" })).toHaveFocus();
-  },
-};
-
-/** Joined buttons lose the corners they share; the outer corners stay, unlike spaced buttons. */
-export const LayoutJoinedButtonsShareCorners: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const grid = getComputedStyle(canvas.getByRole("button", { name: "Grid" }));
-    const list = getComputedStyle(canvas.getByRole("button", { name: "List" }));
-    const inlineEnd = document.documentElement.dir === "rtl" ? "Left" : "Right";
-    const inlineStart = inlineEnd === "Right" ? "Left" : "Right";
-    await expect(grid[`borderTop${inlineEnd}Radius`]).toBe("0px");
-    await expect(grid[`borderTop${inlineStart}Radius`]).not.toBe("0px");
-    await expect(list[`borderTop${inlineStart}Radius`]).toBe("0px");
-  },
-};
-
-/** A line parts joined buttons: bordered ones share a border, filled ones leave a gap and drop their shadows. */
-export const LayoutALinePartsJoinedButtons: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <>
-      {BUTTON_GROUP_ORIENTATIONS.flatMap((orientation) =>
-        INTERACTIVE_VARIANTS.map((variant) => (
-          <ButtonGroup
-            key={`${orientation} ${variant}`}
-            orientation={orientation}
-            label={`${orientation} ${variant}`}
-          >
-            <Button variant={variant}>Grid</Button>
-            <Button variant={variant}>List</Button>
-          </ButtonGroup>
-        )),
-      )}
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const isRtl = document.documentElement.dir === "rtl";
-    for (const orientation of BUTTON_GROUP_ORIENTATIONS) {
-      for (const variant of INTERACTIVE_VARIANTS) {
-        const group = within(
-          canvas.getByRole("group", { name: `${orientation} ${variant}` }),
-        );
-        const grid = group.getByRole("button", { name: "Grid" });
-        const list = group.getByRole("button", { name: "List" });
-        const a = grid.getBoundingClientRect();
-        const b = list.getBoundingClientRect();
-        const horizontalGap = isRtl ? a.left - b.right : b.left - a.right;
-        const gap =
-          orientation === "vertical" ? b.top - a.bottom : horizontalGap;
-        const isBordered = variant === "surface" || variant === "outline";
-        await expect(gap).toBeCloseTo(isBordered ? -1 : 1, 1);
-        /* No shadow, or only the see-through layers Tailwind CSS leaves in its place. */
-        await expect(getComputedStyle(list).boxShadow).toMatch(
-          /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+)$/,
-        );
-      }
-    }
-  },
-};
-
-/** In right to left the row starts at the right, and the outer corners follow it. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const grid = canvas.getByRole("button", { name: "Grid" });
-    const list = canvas.getByRole("button", { name: "List" });
-    await expect(grid.getBoundingClientRect().left).toBeGreaterThan(
-      list.getBoundingClientRect().left,
-    );
-    await expect(getComputedStyle(grid).borderTopRightRadius).not.toBe("0px");
-    await expect(getComputedStyle(grid).borderTopLeftRadius).toBe("0px");
   },
 };

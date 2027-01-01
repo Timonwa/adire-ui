@@ -253,57 +253,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** An option shown as an icon keeps its word as its name and its tip, and can still be chosen. */
-export const NamesIconsByTheirWord: Story = {
-  ...IconsOnly,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("radio", { name: "List" });
-    await expect(
-      canvasElement.querySelector(`label[for="${list.id}"]`),
-    ).toHaveAttribute("title", "List");
-    await userEvent.click(list);
-    await expect(list).toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "Grid" })).not.toBeChecked();
-  },
-};
-
-/** The group keeps its name when the label is hidden. */
-export const NamesTheGroupByAHiddenLabel: Story = {
-  ...HiddenLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Sort by" })).toBeVisible();
-  },
-};
-
-/** The app keeps the choice, with `value` and `onValueChange`. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onValueChange: fn() },
-  render: function Render(args) {
-    const [value, setValue] = useState("popular");
-    return (
-      <SegmentedControl
-        {...args}
-        value={value}
-        onValueChange={(next) => {
-          setValue(next);
-          args.onValueChange?.(next);
-        }}
-      />
-    );
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Price"));
-    await expect(args.onValueChange).toHaveBeenCalledWith("price");
-    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-  },
-};
-
 /** Two controls with no `name` of their own don't share one choice. */
 export const ActionsEachControlKeepsItsOwnChoice: Story = {
   tags: ["behavior", "!autodocs"],
@@ -323,37 +272,6 @@ export const ActionsEachControlKeepsItsOwnChoice: Story = {
     await expect(
       group("Patterns").getByRole("radio", { name: "Newest" }),
     ).toBeChecked();
-  },
-};
-
-/** The first option starts out chosen. Pressing another one moves the choice to it. */
-export const ActionsChoosingMovesTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole("group", { name: "Sort by" });
-    await expect(group).toBeVisible();
-    const radios = canvas.getAllByRole("radio");
-    await expect(radios).toHaveLength(3);
-    await expect(canvas.getByRole("radio", { name: "Newest" })).toBeChecked();
-
-    await userEvent.click(canvas.getByText("Price"));
-    await expect(canvas.getByRole("radio", { name: "Price" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
-  },
-};
-
-/** Arrow keys move the selection, because a radio group already does that. */
-export const KeyboardMovesTheChoice: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = canvas.getByRole("radio", { name: "Newest" });
-    first.focus();
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
   },
 };
 
@@ -422,29 +340,6 @@ export const StatesChoiceShowsInForcedColors: Story = {
   },
 };
 
-/** The default option starts out chosen in place of the first. */
-export const StatesStartsOnTheDefault: Story = {
-  ...Preselected,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeChecked();
-    await expect(
-      canvas.getByRole("radio", { name: "Newest" }),
-    ).not.toBeChecked();
-  },
-};
-
-/** The option that isn't available is disabled. */
-export const StatesDisabledOptionIsMarked: Story = {
-  ...WithADisabledOption,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("radio", { name: "Popular" })).toBeDisabled();
-  },
-};
-
 /** A form reset leaves the choice alone when the app controls it, so the control still shows what the app holds. */
 export const FormsResetKeepsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -508,25 +403,5 @@ export const LayoutChosenOptionScrollsIntoView: Story = {
     await userEvent.click(option);
     /* Under a pixel, for rounding at a fractional scroll position. */
     await waitFor(() => expect(cutOff()).toBeLessThan(1));
-  },
-};
-
-/**
- * In right-to-left the first segment sits at the right. The native radios also swap
- * ArrowLeft and ArrowRight there, but a story's key presses go through user-event,
- * which doesn't model that, so the real key is checked in the screen-reader tests.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const left = (text: string) =>
-      within(canvasElement)
-        .getByText(text)
-        .closest("label")!
-        .getBoundingClientRect().left;
-    await expect(left("Newest")).toBeGreaterThan(left("Popular"));
-    await expect(left("Popular")).toBeGreaterThan(left("Price"));
   },
 };

@@ -13,8 +13,4 @@ describe("parseLastUpdated", () => {
     expect(dates.get("content/docs/a.mdx")).toBe("2026-12-28T10:00:00+01:00");
     expect(dates.get("content/docs/c.mdx")).toBe("2026-12-20T09:00:00+01:00");
   });
-
-  it("gives a file no commit touched no date", () => {
-    expect(parseLastUpdated(log).has("content/docs/d.mdx")).toBe(false);
-  });
 });

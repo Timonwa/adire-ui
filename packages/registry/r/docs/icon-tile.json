@@ -123,11 +123,6 @@
       "kind": "example",
       "description": "`className` styles the tile, here with the look of an app icon.",
       "code": "<IconTile className=\"rounded-lg bg-linear-to-br from-violet-600 to-fuchsia-700 text-white shadow-lg\">\n  <SparkIcon />\n</IconTile>"
-    },
-    {
-      "name": "NamesOnlyALabeledTile",
-      "kind": "behavior",
-      "description": "Screen readers skip an icon tile unless it has a `label`."
     }
   ]
 }

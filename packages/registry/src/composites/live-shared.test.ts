@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
-import { createRoot, hydrateRoot } from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LiveText } from "@/ui/composites/live-shared";
 
 (
@@ -13,7 +13,7 @@ afterEach(() => {
   for (const container of containers.splice(0)) container.remove();
 });
 
-function makeContainer(html = "") {
+function makeContainer(html: string) {
   const container = document.createElement("div");
   container.innerHTML = html;
   document.body.append(container);
@@ -35,28 +35,14 @@ describe("LiveText", () => {
       createElement(LiveText, null, "Saved"),
     );
     const container = makeContainer(renderToString(element));
+    /* React repairs a mismatch by rendering again, so the final text alone can't show one. */
+    const onRecoverableError = vi.fn();
     let root: ReturnType<typeof hydrateRoot> | undefined;
     act(() => {
-      root = hydrateRoot(container, element);
+      root = hydrateRoot(container, element, { onRecoverableError });
     });
+    expect(onRecoverableError).not.toHaveBeenCalled();
     expect(container.textContent).toBe("Saved");
     act(() => root?.unmount());
-  });
-
-  it("fills its words in when new on the client", async () => {
-    const container = makeContainer();
-    const root = createRoot(container);
-    /* Rendered without act, so the first commit can be seen before the effect fills it. */
-    root.render(
-      createElement(
-        "p",
-        { role: "status" },
-        createElement(LiveText, null, "Saved"),
-      ),
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    await act(async () => {});
-    expect(container.textContent).toBe("Saved");
-    act(() => root.unmount());
   });
 });

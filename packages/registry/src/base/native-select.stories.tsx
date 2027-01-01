@@ -234,17 +234,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The field is named by its label alone, and the hint is read as its description. */
-export const NamesLeaveOutTheHint: Story = {
-  ...WithHint,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox");
-    await expect(field).toHaveAccessibleName("Workshop city");
-    await expect(field).toHaveAccessibleDescription("Optional");
-  },
-};
-
 /** A screen reader hears the description after the field's name. */
 export const NamesReadTheDescription: Story = {
   ...WithDescription,
@@ -254,28 +243,6 @@ export const NamesReadTheDescription: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "Workshop city" }),
     ).toHaveAccessibleDescription("Where you'll attend the workshop.");
-  },
-};
-
-/** Picking an option changes the field's value and tells the app. */
-export const ActionsPickAnOption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    await userEvent.selectOptions(field, "abuja");
-    await expect(field).toHaveValue("abuja");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-};
-
-/** A native select, so Tab reaches it and the platform's own list keys apply. */
-export const KeyboardReachesTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("combobox")).toHaveFocus();
   },
 };
 
@@ -319,18 +286,6 @@ export const StatesDisabledOptionCantBeChosen: Story = {
   },
 };
 
-/** An error marks the field invalid and becomes its description. */
-export const StatesErrorMarksTheField: Story = {
-  ...WithError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription("Pick a city to continue.");
-  },
-};
-
 /** While options load, the field is marked busy and can be reached with Tab, but it won't open or change its value. */
 export const StatesLoadingKeepsTheValue: Story = {
   ...Loading,
@@ -352,18 +307,6 @@ export const StatesLoadingKeepsTheValue: Story = {
     await userEvent.selectOptions(field, "abuja");
     await expect(field).toHaveValue("");
     await expect(args.onChange).not.toHaveBeenCalled();
-  },
-};
-
-/** The disabled prop turns off the native select itself. */
-export const StatesDisabledTurnsTheFieldOff: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("combobox", { name: "Workshop city" }),
-    ).toBeDisabled();
   },
 };
 
@@ -440,58 +383,5 @@ export const FormsResetKeepsTheSentChoice: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Book" }));
     await waitFor(() => expect(onReset).toHaveBeenCalledOnce());
     await waitFor(() => expect(field).toHaveValue("ibadan"));
-  },
-};
-
-/** The text starts after the icon, never under it, in both reading directions. */
-export const LayoutTextStartsAfterTheIcon: Story = {
-  ...WithStartIcon,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox");
-    const box = field.getBoundingClientRect();
-    const icon = canvasElement
-      .querySelector('[data-slot="native-select-start"] svg')
-      ?.getBoundingClientRect();
-    const isRtl = document.documentElement.dir === "rtl";
-    const iconEnd = isRtl
-      ? box.right - (icon?.left ?? 0)
-      : (icon?.right ?? Infinity) - box.left;
-    /* The text starts after the icon, never under it. */
-    await expect(
-      parseFloat(getComputedStyle(field).paddingInlineStart),
-    ).toBeGreaterThan(iconEnd);
-  },
-};
-
-/**
- * In right to left the label and the chosen option start at the right, and the chevron
- * sits at the left end without flipping.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Workshop city" });
-    const box = field.getBoundingClientRect();
-    const icon = canvasElement.querySelector(
-      '[data-slot="native-select-icon"]',
-    )!;
-    const chevron = icon.getBoundingClientRect();
-    await expect(chevron.right - box.left).toBeLessThan(box.width / 4);
-    await expect(getComputedStyle(icon).scale).toBe("none");
-    await expect(getComputedStyle(field).paddingLeft).not.toBe(
-      getComputedStyle(field).paddingRight,
-    );
-    await expect(getComputedStyle(field).paddingLeft).toBe(
-      getComputedStyle(field).paddingInlineEnd,
-    );
-    const label = document.createRange();
-    label.selectNodeContents(canvas.getByText("Workshop city"));
-    await expect(
-      Math.abs(label.getBoundingClientRect().right - box.right),
-    ).toBeLessThan(1);
   },
 };

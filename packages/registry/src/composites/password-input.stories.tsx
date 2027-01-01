@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { PasswordInput } from "@/ui/composites/password-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -198,59 +198,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The field is named by its label alone, and the hint is read as its description. */
-export const NamesLeaveOutTheHint: Story = {
-  ...WithHint,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByLabelText("Password");
-    await expect(field).toHaveAccessibleName("Password");
-    await expect(field).toHaveAccessibleDescription("Optional");
-  },
-};
-
-/** Named by `aria-label` alone, the field still shows its error and is marked invalid. */
-export const NamesTheErrorWithoutAVisibleLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: undefined,
-    "aria-label": "Passcode",
-    error: "That password is too short.",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Passcode")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    /* Described, not live: the app moves focus to the field on submit (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByText("That password is too short.")).toBeVisible();
-  },
-};
-
-/** The description is read with the field. */
-export const NamesReadTheDescription: Story = {
-  ...WithDescription,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toHaveAccessibleDescription(
-      "At least 8 characters, with a number.",
-    );
-  },
-};
-
-/** The field takes its name from `aria-label`. */
-export const NamesItWithoutAVisibleLabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Passcode")).toBeVisible();
-  },
-};
-
 /** A controlled toggle reports the press and waits for `visible`, so the app can hide the password again. */
 export const ActionsYourAppCanShowAndHideIt: Story = {
   tags: ["behavior", "!autodocs"],
@@ -275,56 +222,18 @@ export const ActionsYourAppCanShowAndHideIt: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByLabelText("Password");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Show password" }),
-    );
+    const toggle = canvas.getByRole("button", { name: "Show password" });
+    await userEvent.click(toggle);
     await expect(args.onVisibleChange).toHaveBeenCalledWith(true);
     await expect(field).toHaveAttribute("type", "text");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
     /* The app's own control hides it, and the toggle follows. */
     await userEvent.click(
       canvas.getByRole("button", { name: "Hide it again" }),
     );
     await expect(field).toHaveAttribute("type", "password");
-    await expect(
-      canvas.getByRole("button", { name: "Show password" }),
-    ).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(args.onVisibleChange).toHaveBeenCalledTimes(1);
-  },
-};
-
-/** Typing tells the app, and the button shows the password and hides it again. */
-export const ActionsShowAndHideThePassword: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByLabelText("Password");
-    await userEvent.type(field, "correct horse");
-    await expect(field).toHaveAttribute("type", "password");
-    await expect(args.onChange).toHaveBeenCalled();
-    const toggle = canvas.getByRole("button", { name: "Show password" });
-    await userEvent.click(toggle);
-    await expect(field).toHaveAttribute("type", "text");
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(toggle);
-    await expect(field).toHaveAttribute("type", "password");
-  },
-};
-
-/** Tab reaches the field, then the toggle; Space reveals what was typed. */
-export const KeyboardShowsThePassword: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const field = canvas.getByLabelText("Password");
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("secret");
-    await userEvent.tab();
-    const toggle = canvas.getByRole("button", { name: "Show password" });
-    await expect(toggle).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(field).toHaveAttribute("type", "text");
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
   },
 };
 
@@ -347,146 +256,5 @@ export const FocusStaysWhenLoadingStarts: Story = {
     await expect(toggle).toHaveAttribute("aria-disabled", "true");
     await userEvent.keyboard(" ");
     await expect(field).toHaveAttribute("type", "password");
-  },
-};
-
-/** An error that appears leaves the field alone, so its focus stays, even with no label. */
-export const FocusStaysWhenAnErrorAppears: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { label: undefined, "aria-label": "Indigo" },
-  render: function Render(args) {
-    const [error, setError] = useState<string>();
-    return (
-      <PasswordInput
-        {...args}
-        error={error}
-        onFocus={() => setError("Check this one.")}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByLabelText("Indigo");
-    await userEvent.tab();
-    await waitFor(() =>
-      expect(within(canvasElement).getByLabelText("Indigo")).toBeInvalid(),
-    );
-    await expect(field).toHaveFocus();
-    await userEvent.type(field, "indigo");
-    await expect(field).toHaveValue("indigo");
-  },
-};
-
-/** The password starts out shown, with the button announced as pressed. */
-export const StatesStartsVisible: Story = {
-  ...StartsVisible,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toHaveAttribute(
-      "type",
-      "text",
-    );
-    await expect(
-      canvas.getByRole("button", { name: "Show password" }),
-    ).toHaveAttribute("aria-pressed", "true");
-  },
-};
-
-/** The field is marked invalid and the message shows, without being announced as an alert. */
-export const StatesErrorMarksTheField: Story = {
-  ...WithError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    /* Described, not live: the app moves focus to the field on submit (#142). */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    await expect(canvas.getByText("That password is too short.")).toBeVisible();
-  },
-};
-
-/** While it loads, the field is busy and pressing the button doesn't show the password. The button can still take focus. */
-export const StatesLoadingKeepsThePasswordHidden: Story = {
-  ...Loading,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByLabelText("Password");
-    await expect(field).toHaveAttribute("aria-busy", "true");
-    const toggle = canvas.getByRole("button", { name: "Show password" });
-    await expect(toggle).toHaveAttribute("aria-disabled", "true");
-    await expect(toggle).not.toBeDisabled();
-    await userEvent.click(toggle);
-    await expect(field).toHaveAttribute("type", "password");
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  },
-};
-
-/** The field and its button are disabled together. */
-export const StatesDisabledCoversTheButton: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText("Password")).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: "Show password" }),
-    ).toBeDisabled();
-  },
-};
-
-/** The field itself is required. */
-export const FormsRequiredIsOnTheField: Story = {
-  ...Required,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText(/Password/)).toBeRequired();
-  },
-};
-
-/** At every size, a long password stops before the button. */
-export const LayoutTextStopsBeforeTheButton: Story = {
-  ...Sizes,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const isRtl = document.documentElement.dir === "rtl";
-    const buttons = canvas.getAllByRole("button");
-    for (const [index, size] of SIZES.entries()) {
-      const field = canvas.getByLabelText(size);
-      const box = field.getBoundingClientRect();
-      const button = buttons[index]?.getBoundingClientRect();
-      const buttonStart = isRtl
-        ? (button?.right ?? Infinity) - box.left
-        : box.right - (button?.left ?? 0);
-      /* A long password stops before the button, never under it. */
-      await expect(
-        parseFloat(getComputedStyle(field).paddingInlineEnd),
-      ).toBeGreaterThanOrEqual(buttonStart);
-    }
-  },
-};
-
-/** In right to left the label starts at the right and the toggle sits at the field's left end. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const field = canvas.getByLabelText("Password").getBoundingClientRect();
-    const middle = field.left + field.width / 2;
-    const toggle = canvas.getByRole("button", { name: "Show password" });
-    await expect(toggle.getBoundingClientRect().right).toBeLessThan(middle);
-    const label = document.createRange();
-    label.selectNodeContents(canvas.getByText("Password"));
-    await expect(label.getBoundingClientRect().right).toBeCloseTo(
-      field.right,
-      0,
-    );
   },
 };

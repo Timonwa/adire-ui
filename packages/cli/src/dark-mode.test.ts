@@ -103,20 +103,6 @@ describe("planDarkMode", () => {
     return root;
   };
 
-  it("loads the script file from a client-only app's index.html", () => {
-    const root = app({
-      "index.html": `<html>\n  <head>\n    <title>x</title>\n  </head>\n</html>\n`,
-    });
-    const plan = planDarkMode(root, "vite", IMPORT);
-    expect(plan.manual).toEqual([]);
-    expect(
-      plan.writes.map((write) => toPosix(write.path.slice(root.length + 1))),
-    ).toEqual(["index.html"]);
-    expect(plan.writes[0]?.content).toContain(
-      `<head>\n    <script src="/adire-ui-mode.js"></script>`,
-    );
-  });
-
   it("falls back to a manual step for a layout it can't find or edit", () => {
     expect(planDarkMode(app({}), "next", IMPORT).manual.join()).toContain(
       "<ThemeModeScript />",
@@ -130,7 +116,7 @@ describe("planDarkMode", () => {
     ).toContain("<ThemeModeScript />");
   });
 
-  it("gives a setup it doesn't recognize a step to load the script file when there's no index.html", () => {
+  it("gives a client-only app, or a setup it doesn't recognize, a step to load the script file when there's no index.html", () => {
     const root = app({});
     const plan = planDarkMode(root, "unknown", IMPORT);
     expect(plan.writes).toEqual([]);
@@ -138,19 +124,9 @@ describe("planDarkMode", () => {
       `<script src="/adire-ui-mode.js"></script>`,
     );
     expect(plan.manual.join()).not.toContain("ThemeModeScript");
-  });
-
-  it("gives a client-only app whose page it can't edit the same step, such as one with no index.html", () => {
-    const root = app({});
-    const plan = planDarkMode(root, "vite", IMPORT);
-    expect(plan.writes).toEqual([]);
-    expect(plan.manual.join()).toContain("<head>");
-  });
-
-  it("keeps ThemeModeScript, and no script file, for a server-rendered framework", () => {
-    const plan = planDarkMode(app({}), "next", IMPORT);
-    expect(plan.writes).toEqual([]);
-    expect(plan.manual.join()).toContain("<ThemeModeScript />");
+    const client = planDarkMode(root, "vite", IMPORT);
+    expect(client.writes).toEqual([]);
+    expect(client.manual.join()).toContain("<head>");
   });
 
   const plan = (files: Record<string, string>) => {

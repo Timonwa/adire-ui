@@ -197,29 +197,9 @@
       "code": "<Table\n  className={\n    \"[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_caption]:px-3 [&_caption]:pb-2 [&_thead_th]:text-white\"\n  }\n  wrapperClassName=\"rounded-2xl border border-violet-500\"\n>\n  <TableCaption>Price list, night market</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Cloth</TableHead>\n      <TableHead>Dyer</TableHead>\n      <TableHead className=\"text-end\">Price</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {PRICES.map((row) => (\n      <TableRow key={row.cloth}>\n        <TableCell>{row.cloth}</TableCell>\n        <TableCell>{row.dyer}</TableCell>\n        <TableCell className=\"text-end\">{row.price}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>"
     },
     {
-      "name": "NamesTheTableWithItsCaption",
-      "kind": "behavior",
-      "description": "The caption names the table, and header cells name their columns."
-    },
-    {
-      "name": "NamesTheFooterRow",
-      "kind": "behavior",
-      "description": "A screen reader finds the footer's first cell as the header of its row."
-    },
-    {
       "name": "KeyboardReachesTheScrollingBox",
       "kind": "behavior",
       "description": "With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't."
-    },
-    {
-      "name": "LayoutSizeSetsThePadding",
-      "kind": "behavior",
-      "description": "Size changes the cells' padding: `sm` is tighter than `lg`."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first column sits at the right, and text starts at each cell's right."
     }
   ]
 }

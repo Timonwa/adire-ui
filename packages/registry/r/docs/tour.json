@@ -124,16 +124,6 @@
       "name": "KeyboardEscapeEndsTheTour",
       "kind": "behavior",
       "description": "Escape and the close button end the tour without finishing it."
-    },
-    {
-      "name": "LayoutSitsBesideEachTarget",
-      "kind": "behavior",
-      "description": "Each panel sits beside its own element."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the panel's text starts at the right and Next sits at the left."
     }
   ]
 }

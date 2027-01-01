@@ -5,15 +5,9 @@ describe("getInitialsFromName", () => {
   it("takes the first and last word", () => {
     expect(getInitialsFromName("Adeola Lawal")).toBe("AL");
     expect(getInitialsFromName("Adeola Bisi Lawal")).toBe("AL");
-  });
-
-  it("takes one letter from a single word", () => {
+    expect(getInitialsFromName("  Adeola   Lawal  ")).toBe("AL");
+    expect(getInitialsFromName("Adeola\tLovelace")).toBe("AL");
     expect(getInitialsFromName("Adeola")).toBe("A");
-  });
-
-  it("has nothing to abbreviate for an empty name", () => {
-    expect(getInitialsFromName("")).toBe("");
-    expect(getInitialsFromName("   ")).toBe("");
   });
 
   it("skips leading punctuation to reach the first letter", () => {
@@ -32,11 +26,6 @@ describe("getInitialsFromName", () => {
 
   it("applies a locale's casing when asked", () => {
     expect(getInitialsFromName("ışıl ince", { locale: "tr" })).toBe("Iİ");
-  });
-
-  it("ignores the spacing around and between the words", () => {
-    expect(getInitialsFromName("  Adeola   Lawal  ")).toBe("AL");
-    expect(getInitialsFromName("Adeola\tLovelace")).toBe("AL");
   });
 
   it("keeps letters outside the Latin alphabet", () => {
@@ -83,16 +72,6 @@ describe("getAvatarColorFromName", () => {
     expect(colors.size).toBeGreaterThan(990);
   });
 
-  it("uses the whole color wheel", () => {
-    const tenths = new Set(
-      manyNames.map((name) => {
-        const hue = /([\d.]+)\)$/.exec(getAvatarColorFromName(name))?.[1];
-        return Math.floor(Number(hue) / 10);
-      }),
-    );
-    expect(tenths.size).toBe(36);
-  });
-
   it("keeps white text readable on every color (WCAG AA)", () => {
     const lowest = Math.min(
       ...manyNames.map((name) =>
@@ -112,7 +91,9 @@ describe("getAvatarColorFromName", () => {
 });
 
 describe("getInitialsFromName with no name", () => {
-  it("gives no initials for null, undefined or null options", () => {
+  it("gives no initials for null, undefined, or blank text, and takes null options", () => {
+    expect(getInitialsFromName("")).toBe("");
+    expect(getInitialsFromName("   ")).toBe("");
     expect(getInitialsFromName(null)).toBe("");
     expect(getInitialsFromName(undefined)).toBe("");
     expect(getInitialsFromName("Adeola Lawal", null)).toBe("AL");

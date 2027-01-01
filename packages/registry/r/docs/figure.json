@@ -52,16 +52,6 @@
       "kind": "example",
       "description": "`className` styles the figure, here as a framed print, and `captionClassName` its caption.",
       "code": "<Figure\n  caption=\"Oniko cloth, tied with raffia before dyeing\"\n  className=\"max-w-sm rounded-2xl border border-violet-500/40 bg-linear-to-br from-violet-500/20 to-fuchsia-500/20 p-3 shadow-3\"\n  captionClassName=\"mt-3 text-center font-medium text-text italic\"\n>\n  <Image src={CLOTH_SRC} alt=\"Rows of pale rings on dark blue\" />\n</Figure>"
-    },
-    {
-      "name": "NamesThePictureWithItsCaption",
-      "kind": "behavior",
-      "description": "The caption is a `<figcaption>` inside the figure, after the picture, so a screen reader reads the two as one group."
-    },
-    {
-      "name": "LayoutNoEmptyCaption",
-      "kind": "behavior",
-      "description": "With no caption to show, the content stands alone, with no empty line under it."
     }
   ]
 }

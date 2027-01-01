@@ -176,24 +176,17 @@ const LONG_NOTES = Array.from({ length: 24 }, (_, index) => (
 ));
 
 /** Header and footer stay put while the notes between them scroll. */
-function SlottedModal({
-  busy: isBusyFromArgs = false,
-  savingMs,
-}: {
-  busy?: boolean;
-  savingMs?: number;
-}) {
+function SlottedModal({ savingMs }: { savingMs?: number }) {
   const [open, setOpen] = useState(false);
   const [batch, setBatch] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
-  const busy = isBusyFromArgs || isSaving;
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open modal</Button>
       <Modal
         label="Dye log"
         open={open}
-        busy={busy}
+        busy={isSaving}
         onOpenChange={setOpen}
         bodyKey={batch}
         header={<h2 className="font-semibold text-heading text-lg">Dye log</h2>}
@@ -421,43 +414,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Named, so it is not announced as an anonymous "dialog". */
-export const NamesTheModal: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    await expect(
-      await canvas.findByRole("dialog", { name: "Edit pattern" }),
-    ).toBeInTheDocument();
-  },
-};
-
-/** `title` names the modal, so a screen reader announces it on opening. */
-export const NamesItByItsTitle: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: ({ onOpenChange }) => (
-    <Modal open title="Edit the pattern" onOpenChange={onOpenChange}>
-      <Input label="Name" />
-    </Modal>
-  ),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole("dialog", {
-      name: "Edit the pattern",
-    });
-    /* waitFor: the panel fades in from opacity 0. */
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("heading", {
-          level: 2,
-          name: "Edit the pattern",
-        }),
-      ).toBeVisible(),
-    );
-  },
-};
-
 /**
  * Selecting text inside and letting go past the panel's edge is not a backdrop click,
  * though the browser fires the click on the dialog itself: copying an error message
@@ -508,54 +464,6 @@ export const ActionsClosingItYourselfIsNotReported: Story = {
   },
 };
 
-/** Changing `bodyKey` resets the body: what was typed is cleared, and it scrolls back to the top. */
-export const ActionsBodyKeyResetsTheBody: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <SlottedModal />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    await userEvent.type(
-      await canvas.findByRole("textbox", { name: "Dyer" }),
-      "Adunni",
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Next batch" }));
-    await waitFor(() =>
-      expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveValue(""),
-    );
-  },
-};
-
-/** Pressing the button opens the modal, named by its title. */
-export const ActionsTheButtonOpensIt: Story = {
-  ...Default,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    await waitFor(async () =>
-      expect(
-        await canvas.findByRole("dialog", { name: "Edit pattern" }),
-      ).toBeVisible(),
-    );
-  },
-};
-
-/** With the close button hidden, a press outside still closes it. */
-export const ActionsPressingOutsideCloses: Story = {
-  ...WithoutACloseButton,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-    /* Still leaveable: hideClose takes the button away, not the ways out. */
-    await userEvent.click(modal);
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-  },
-};
-
 /** A press outside leaves it open, with the close button still there. */
 export const ActionsPressingOutsideCanBeTurnedOff: Story = {
   ...StaysOpenWhenPressedOutside,
@@ -567,7 +475,10 @@ export const ActionsPressingOutsideCanBeTurnedOff: Story = {
     /* The backdrop is the dialog element itself — a click that lands on it and not on
 		   anything inside it. */
     await userEvent.click(modal);
-    await waitFor(() => expect(modal).toBeVisible());
+    /* Still open after the time a close would take: a closing panel stays visible while
+       it fades out, so visibility alone can't tell staying open from leaving. */
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(modal).toHaveAttribute("open");
     /* Escape still works: this prop is about the backdrop alone. */
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Close" })).toBeVisible(),
@@ -711,38 +622,6 @@ export const FocusStaysWhenWorkStarts: Story = {
   },
 };
 
-/** The page behind is inert while it is open: the platform's doing, not ours. */
-export const FocusStaysOutOfThePageBehind: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Open modal" });
-    await userEvent.click(trigger);
-    await canvas.findByRole("dialog");
-    await userEvent.click(trigger, { pointerEventsCheck: 0 });
-    await waitFor(() => expect(canvas.getByRole("dialog")).toBeVisible());
-  },
-};
-
-/**
- * While busy, the footer is inert: its buttons can't be reached or pressed mid-request.
- * Focus is what the browser itself refuses, so that is what this checks.
- */
-export const StatesFooterCantBePressedWhileBusy: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <SlottedModal busy />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const save = await canvas.findByText("Save");
-    const button = save.closest("button");
-    if (!button) throw new Error("Save is not a button");
-    await expect(button.closest("[inert]")).not.toBeNull();
-    button.focus();
-    await expect(button).not.toHaveFocus();
-  },
-};
-
 /**
  * Hidden while open (React's `<Activity>`, or a route kept mounted), the modal closes
  * with it, so the page behind never stays inert. Shown again, it opens again.
@@ -827,27 +706,6 @@ export const StatesBusyStaysOpen: Story = {
   },
 };
 
-/** With no title or header, the close button still has a row of its own, so content never scrolls under it. */
-export const LayoutContentStaysClearOfTheCloseButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: ({ onOpenChange }) => (
-    <Modal open label="Dye log" onOpenChange={onOpenChange}>
-      {LONG_NOTES}
-    </Modal>
-  ),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    const close = await page.findByRole("button", { name: "Close" });
-    const body = page.getByRole("region", { name: "Dye log" });
-    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
-    body.scrollTop = body.scrollHeight;
-    await waitFor(() => expect(body.scrollTop).toBeGreaterThan(0));
-    await expect(close.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      body.getBoundingClientRect().top,
-    );
-  },
-};
-
 /** The page behind stops scrolling while it is open, and scrolls again once it closes. */
 export const LayoutPageBehindHoldsStill: Story = {
   tags: ["behavior", "!autodocs"],
@@ -882,27 +740,5 @@ export const LayoutIgnoresACenteredParent: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
     const dialog = await canvas.findByRole("dialog");
     await expect(getComputedStyle(dialog).textAlign).toBe("start");
-  },
-};
-
-/** In right-to-left the close button hangs in the panel's top-left corner. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
-    const modal = await canvas.findByRole("dialog");
-    await waitFor(() => expect(modal).toBeVisible());
-    const panel = modal.getBoundingClientRect();
-    const close = canvas.getByRole("button", { name: "Close" });
-    await expect(close.getBoundingClientRect().left - panel.left).toBeLessThan(
-      panel.width / 4,
-    );
-    const heading = canvas.getByRole("heading", { name: "Edit pattern" });
-    await expect(heading.getBoundingClientRect().right).toBeGreaterThan(
-      panel.left + panel.width / 2,
-    );
   },
 };

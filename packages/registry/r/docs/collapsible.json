@@ -90,19 +90,9 @@
       "code": "<Collapsible\n  trigger=\"Show the dyeing steps\"\n  defaultOpen\n  className=\"max-w-md overflow-hidden rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 **:data-[slot=collapsible-trigger]:ms-0 **:data-[slot=collapsible-trigger]:flex **:data-[slot=collapsible-trigger]:justify-between **:data-[slot=collapsible-trigger]:rounded-none **:data-[slot=collapsible-trigger]:px-4 **:data-[slot=collapsible-trigger]:py-3 **:data-[slot=collapsible-trigger]:bg-linear-to-r **:data-[slot=collapsible-trigger]:from-violet-700 **:data-[slot=collapsible-trigger]:to-fuchsia-700 **:data-[slot=collapsible-trigger]:text-white **:data-[slot=collapsible-trigger]:hover:text-white **:data-[slot=collapsible-content]:p-4\"\n>\n  <List marker=\"decimal\">\n    <ListItem>Draw the pattern in cassava paste.</ListItem>\n    <ListItem>Dip the cloth in indigo four times.</ListItem>\n    <ListItem>Wash the paste out and dry the cloth in the sun.</ListItem>\n  </List>\n</Collapsible>"
     },
     {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "Kept in your state, such as to open it from a link elsewhere on the page."
-    },
-    {
       "name": "ActionsOpenAndReport",
       "kind": "behavior",
-      "description": "A press on the trigger opens the content and reports it, and a second press closes it. Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses with the pointer, and the keys are checked by hand."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the chevron sits at the trigger's left, after its words."
+      "description": "A press on the trigger opens the content and reports it, and a second press closes it. With `open` in your state, the app can open it from elsewhere on the page. Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses with the pointer, and the keys are checked by hand."
     }
   ]
 }

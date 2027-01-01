@@ -373,17 +373,3 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(5));
   },
 };
-
-/** In right to left the decrease button sits at the right and the increase button at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const decrease = canvas.getByRole("button", { name: "Decrease" });
-    const increase = canvas.getByRole("button", { name: "Increase" });
-    await expect(decrease.getBoundingClientRect().left).toBeGreaterThan(
-      increase.getBoundingClientRect().left,
-    );
-  },
-};

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/list.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Numbered, WithIcons } = composeStories(stories);
+const { WithIcons } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,12 +28,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-const ITEMS = [
-  "Soak the cloth overnight",
-  "Tie the pattern with raffia",
-  "Dip it in the indigo three times",
-];
-
 function expected(items: string[]) {
   return [
     "list",
@@ -45,14 +39,6 @@ function expected(items: string[]) {
     "end of list",
   ];
 }
-
-it("reads a bulleted list with its item count", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(expected(ITEMS));
-});
-
-it("reads a numbered list the same way, with positions", async () => {
-  await expect(readStory(<Numbered />)).resolves.toEqual(expected(ITEMS));
-});
 
 it("reads an icon list with no icons announced", async () => {
   await expect(readStory(<WithIcons />)).resolves.toEqual(

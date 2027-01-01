@@ -88,7 +88,7 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Next and Previous move, stop at the ends without `loop`, and only the shown slide takes focus. */
+/** Next, Previous, and a slide's own button move, stop at the ends without `loop`, and only the shown slide takes focus. The new slide is read aloud. */
 export const ActionsMoveAndStopAtTheEnds: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
@@ -96,6 +96,9 @@ export const ActionsMoveAndStopAtTheEnds: Story = {
     await expect(
       canvas.getByRole("region", { name: "New cloths" }),
     ).toHaveAttribute("aria-roledescription", "carousel");
+    await expect(
+      canvasElement.querySelector('[data-slot="carousel-track"]'),
+    ).toHaveAttribute("aria-live", "polite");
     const previous = canvas.getByRole("button", { name: "Previous slide" });
     await expect(previous).toBeDisabled();
     await expect(
@@ -109,13 +112,13 @@ export const ActionsMoveAndStopAtTheEnds: Story = {
     await expect(
       canvas.getByRole("group", { name: "2 of 3" }),
     ).not.toHaveAttribute("inert");
-    await userEvent.click(canvas.getByRole("button", { name: "Next slide" }));
+    const third = canvas.getByRole("button", { name: "Show slide 3" });
+    await userEvent.click(third);
+    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
+    await expect(third).toHaveAttribute("aria-current", "true");
     await expect(
       canvas.getByRole("button", { name: "Next slide" }),
     ).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: "Show slide 3" }),
-    ).toHaveAttribute("aria-current", "true");
   },
 };
 
@@ -141,21 +144,6 @@ export const ActionsPlayUntilPaused: Story = {
     await userEvent.click(play);
     await expect(play).toHaveFocus();
     await waitFor(() => expect(moves).toHaveBeenCalled(), { timeout: 2000 });
-  },
-};
-
-/** A slide's button shows it, and the slides read aloud as they change. */
-export const AnnouncementsReadTheShownSlide: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const track = canvasElement.querySelector('[data-slot="carousel-track"]');
-    await expect(track).toHaveAttribute("aria-live", "polite");
-    await userEvent.click(canvas.getByRole("button", { name: "Show slide 3" }));
-    await expect(args.onIndexChange).toHaveBeenLastCalledWith(2);
-    await expect(
-      canvas.getByRole("link", { name: "See the Alabere cloth" }),
-    ).toBeVisible();
   },
 };
 
@@ -214,7 +202,7 @@ export const StatesReducedMotionWaitsForPlay: Story = {
   },
 };
 
-/** In right to left the Previous arrow points right, and Next moves the slides the other way. */
+/** In right to left Next moves the slides the other way. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },

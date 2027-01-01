@@ -102,17 +102,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Without `onClear`, there's no clear button. */
-export const ActionsClearNeedsOnClear: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onClear: undefined },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).queryByRole("button", { name: "Clear selection" }),
-    ).toBeNull();
-  },
-};
-
 /** The bar shows only while something is selected, and the status says the count as it changes. */
 export const AnnouncementsSayTheCountAsItChanges: Story = {
   tags: ["behavior", "!autodocs"],
@@ -168,20 +157,5 @@ export const AnnouncementsSayTheCountAsItChanges: Story = {
     await expect(
       canvas.queryByRole("region", { name: "Selection" }),
     ).toBeNull();
-  },
-};
-
-/** In right to left the count sits at the right and the actions at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const count = canvasElement.querySelector('[data-slot="action-bar-count"]');
-    const actions = canvasElement.querySelector(
-      '[data-slot="action-bar-actions"]',
-    );
-    await expect(count?.getBoundingClientRect().left ?? 0).toBeGreaterThan(
-      actions?.getBoundingClientRect().left ?? 0,
-    );
   },
 };

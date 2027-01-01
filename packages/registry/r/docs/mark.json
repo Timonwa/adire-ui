@@ -36,11 +36,6 @@
       "kind": "example",
       "description": "`className` styles the highlight, here with the yellow of a highlighter pen.",
       "code": "<p>\n  Adire cloth dyed in{\" \"}\n  <Mark className=\"bg-linear-to-r from-yellow-300 to-lime-300 px-1 text-slate-950\">\n    indigo\n  </Mark>{\" \"}\n  with a cassava starch pattern.\n</p>"
-    },
-    {
-      "name": "NamesANativeMark",
-      "kind": "behavior",
-      "description": "It renders a native `<mark>`, so a screen reader that announces highlights can."
     }
   ]
 }

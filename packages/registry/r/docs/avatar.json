@@ -226,74 +226,19 @@
       "code": "<Avatar\n  name=\"Adeola Lawal\"\n  className=\"bg-linear-to-br from-violet-700 to-fuchsia-700 text-white\"\n/>"
     },
     {
-      "name": "NamesTheSilhouetteInYourOwnWords",
-      "kind": "behavior",
-      "description": "With neither a name nor an alt, `fallbackLabel` names the silhouette, so an app can translate it."
-    },
-    {
       "name": "NamesEveryLink",
       "kind": "behavior",
       "description": "A linked avatar keeps a name even with `alt=\"\"`, since a link with no name can't be understood. A plain avatar with `alt=\"\"` is hidden."
     },
     {
-      "name": "NamesNothingWhenDecorative",
-      "kind": "behavior",
-      "description": "`alt=\"\"` marks it decorative, so it is hidden from assistive tech rather than left unnamed."
-    },
-    {
-      "name": "NamesThePhoto",
-      "kind": "behavior",
-      "description": "The photo shows with the person's name as its alternative text."
-    },
-    {
-      "name": "NamesTheSilhouette",
-      "kind": "behavior",
-      "description": "With no name to use, the silhouette is an image named \"Avatar\"."
-    },
-    {
-      "name": "NamesALinkAndNoImage",
-      "kind": "behavior",
-      "description": "A linked avatar is a link named after the person that points to its `href`, with no image role inside it."
-    },
-    {
       "name": "ActionsRenderThroughYourImageComponent",
       "kind": "behavior",
-      "description": "Inside an ImageProvider, the portrait renders through the app's image component."
-    },
-    {
-      "name": "ActionsSwapTheImageForOneAvatar",
-      "kind": "behavior",
-      "description": "`imageAs` swaps the image component for one avatar."
-    },
-    {
-      "name": "KeyboardFollowsALink",
-      "kind": "behavior",
-      "description": "A linked avatar is in the Tab order and follows its link on Enter."
-    },
-    {
-      "name": "StatesBrokenPhotoShowsInitials",
-      "kind": "behavior",
-      "description": "A portrait that fails to load falls back to the initials, never a broken glyph."
+      "description": "The portrait renders through the app's image component, set by an ImageProvider or by `imageAs` on one avatar."
     },
     {
       "name": "StatesNewPhotoReplacesABrokenOne",
       "kind": "behavior",
       "description": "A new photo after a failed one shows, rather than the initials staying for good."
-    },
-    {
-      "name": "LayoutShowsFirstAndLastInitials",
-      "kind": "behavior",
-      "description": "The initials come from the first and last words of the name, and the full name is what a screen reader hears."
-    },
-    {
-      "name": "LayoutGivesEachNameItsOwnColor",
-      "kind": "behavior",
-      "description": "Six different names get six different colors, except in forced colors, which paints them all alike."
-    },
-    {
-      "name": "LayoutFallbackReplacesTheInitials",
-      "kind": "behavior",
-      "description": "Your own fallback shows and the initials don't, while the avatar keeps the person's name."
     }
   ]
 }

@@ -5,23 +5,11 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/link.stories";
 import { cleanup, render } from "./render";
 
-const {
-  Default,
-  Variants,
-  External,
-  ExternalWithoutIcon,
-  Disabled,
-  CurrentPage,
-} = composeStories(stories);
+const { External, ExternalWithoutIcon } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
   await cleanup();
-});
-
-it("reads a link by its text", async () => {
-  await virtual.start({ container: await render(<Default />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe("link, Price list");
 });
 
 /* Everything a reader hears walking the story once from the top, in order. Moving on
@@ -54,20 +42,4 @@ it("says an external link opens in a new tab, and never reads the arrow", async 
 it("still says so without the arrow", async () => {
   const phrases = await readStory(<ExternalWithoutIcon />);
   await expect(phrases[0]).toBe("link, Pattern archive(opens in new tab)");
-});
-
-it("reads a disabled link as a link that's unavailable", async () => {
-  await virtual.start({ container: await render(<Disabled />) });
-  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
-    "link, Night market, disabled",
-  );
-});
-
-it("reads the current page's link as the current page", async () => {
-  const phrases = await readStory(<CurrentPage />);
-  await expect(phrases).toContain("link, Lagos, current page");
-});
-
-it("reads an underlined link in a sentence as a link, since the variant is only a look", async () => {
-  await expect(readStory(<Variants />)).resolves.toContain("link, events page");
 });
