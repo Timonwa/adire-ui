@@ -43,7 +43,7 @@ export function CodeSurface({
       className={cn(
         "relative overflow-hidden",
         toneStyle.frame,
-        !bare && "rounded-xl border",
+        !bare && "rounded-lg border",
         className,
       )}
       {...props}

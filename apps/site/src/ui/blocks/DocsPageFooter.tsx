@@ -26,25 +26,28 @@ export function DocsPageFooter({
           className="grid grid-cols-1 gap-3 border-t border-border pt-8 text-sm sm:grid-cols-2 sm:gap-4"
         >
           {previous && (
-            <Card href={previous.href} variant="outline" radius="xl" size="sm">
-              <span className="text-xs text-muted">Previous</span>
-              <span className="mt-1 block font-medium text-heading">
-                {previous.title}
-              </span>
+            <Card href={previous.href} variant="outline">
+              {/* One block, so the card's own gap doesn't part the label from the name. */}
+              <div>
+                <span className="text-xs text-muted">Previous</span>
+                <span className="mt-1 block font-medium text-heading">
+                  {previous.title}
+                </span>
+              </div>
             </Card>
           )}
           {next && (
             <Card
               href={next.href}
               variant="outline"
-              radius="xl"
-              size="sm"
               className="text-end sm:col-start-2"
             >
-              <span className="text-xs text-muted">Next</span>
-              <span className="mt-1 block font-medium text-heading">
-                {next.title}
-              </span>
+              <div>
+                <span className="text-xs text-muted">Next</span>
+                <span className="mt-1 block font-medium text-heading">
+                  {next.title}
+                </span>
+              </div>
             </Card>
           )}
         </nav>

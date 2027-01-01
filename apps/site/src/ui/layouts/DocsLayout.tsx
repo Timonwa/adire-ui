@@ -1,13 +1,24 @@
 "use client";
 
-import { createContext, use, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { usePathname } from "next/navigation";
 import { PanelLeftOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Drawer } from "@/ui/composites/drawer";
 import type { DocsNav } from "@/lib/types";
 import { getSidebar, getSidebarTitle } from "@/lib/utils";
-import { DocsSidebar, normalizePath } from "@/ui/blocks/DocsSidebar";
+import {
+  DocsSidebar,
+  normalizePath,
+  showCurrentLink,
+} from "@/ui/blocks/DocsSidebar";
 
 interface DocsLayoutValue {
   openSidebar: () => void;
@@ -34,6 +45,12 @@ export function DocsLayout({
   const path = normalizePath(usePathname());
   const sidebar = getSidebar(nav, path);
   const title = getSidebarTitle(path);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+
+  /* The sidebar does this itself when it mounts, but in the drawer nothing can scroll until it opens. */
+  useEffect(() => {
+    if (isDrawerOpen && drawerRef.current) showCurrentLink(drawerRef.current);
+  }, [isDrawerOpen]);
 
   return (
     <DocsLayoutContext value={{ openSidebar: () => setIsDrawerOpen(true) }}>
@@ -71,6 +88,7 @@ export function DocsLayout({
         </div>
       </div>
       <Drawer
+        ref={drawerRef}
         open={isDrawerOpen}
         onOpenChange={setIsDrawerOpen}
         title={title}

@@ -44,7 +44,6 @@ export function SiteMenu() {
         onOpenChange={setOpen}
         title="Menu"
         edge="top"
-        size="md"
         /* Sized to its content, not the depth ladder's cap, which cut the footer off on
            phones; the screen's height still caps it, and the body scrolls under the header. */
         className="max-h-dvh"
@@ -72,14 +71,12 @@ export function SiteMenu() {
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
           {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
           <ThemeModeToggle
-            variant="segmented"
             modes={["light", "dark"]}
             mode={resolvedMode}
             onModeChange={(next) => {
               setMode(next);
               setOpen(false);
             }}
-            size="sm"
           />
         </div>
         <div className="mt-4 border-t border-border pt-4">

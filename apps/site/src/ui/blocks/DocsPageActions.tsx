@@ -20,11 +20,7 @@ export function DocsPageActions({
       data-pagefind-ignore
       className="flex flex-wrap items-center justify-between gap-3"
     >
-      <Breadcrumbs
-        items={breadcrumbs}
-        size="sm"
-        className="[&_[aria-current=page]]:text-text"
-      />
+      <Breadcrumbs items={breadcrumbs} />
       <CopyPageMenu
         markdown={markdown}
         markdownUrl={markdownUrl}

@@ -104,9 +104,9 @@ export function SearchDialog({
   })).filter((group) => group.options.length > 0);
 
   const messages: Record<Status, ReactNode> = {
-    idle: "Search components, commands and guides.",
+    idle: "Search components, commands, and guides.",
     searching: undefined,
-    done: `No results for “${query}”. Check the spelling, or search for a component, a theme or a command.`,
+    done: `No results for “${query}”. Check the spelling, or search for a component, a theme, or a command.`,
     unavailable: (
       <>
         Search runs on the built site. Run{" "}
@@ -131,7 +131,8 @@ export function SearchDialog({
       width="xl"
       label="Search the docs"
       placeholder="Search the docs"
-      labels={{ search: "Search the docs", choose: "Open" }}
+      labels={{ search: "Search the docs" }}
+      footer={null}
     />
   );
 }

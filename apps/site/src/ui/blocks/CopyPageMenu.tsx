@@ -20,7 +20,7 @@ import { useCopyToClipboard } from "@/lib/hooks";
 function openAssistant(base: string, markdownUrl: string) {
   /* The Markdown copy carries every code sample and table, so the assistant reads the whole page. */
   const markdown = new URL(markdownUrl, window.location.origin).href;
-  const prompt = `I'm looking at this Adire UI documentation: ${window.location.href} (also as Markdown: ${markdown}). Help me understand how to use it. Be ready to explain concepts, give examples or help debug my code based on it.`;
+  const prompt = `I'm looking at this Adire UI documentation: ${window.location.href} (also as Markdown: ${markdown}). Help me understand how to use it. Be ready to explain concepts, give examples, or help debug my code based on it.`;
   window.open(`${base}${encodeURIComponent(prompt)}`, "_blank", "noopener");
 }
 

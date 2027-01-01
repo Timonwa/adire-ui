@@ -4,12 +4,16 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown, PanelLeft } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Link } from "@/ui/base/link";
 import { Overlay } from "@/ui/base/overlay";
-import { useActiveHeading } from "@/lib/hooks";
+import { Separator } from "@/ui/base/separator";
+import { TocList } from "@/ui/composites/docs";
 import type { Heading } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useDocsLayout } from "@/ui/layouts/DocsLayout";
+
+/* Where a heading lands when its link is pressed: under this bar, and under the Themes page's
+   Previews bar where that's pinned too (ThemeEntry's scroll-mt-44). */
+const HEADING_TOP = 176;
 
 export interface PageBarProps {
   groupTitle: string;
@@ -20,7 +24,7 @@ export interface PageBarProps {
 export function PageBar({ groupTitle, headings }: PageBarProps) {
   const { openSidebar } = useDocsLayout();
   const [isTocOpen, setIsTocOpen] = useState(false);
-  const active = useActiveHeading(headings);
+  const [active, setActive] = useState<string>();
   const tocId = useId();
   const tocButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -71,25 +75,30 @@ export function PageBar({ groupTitle, headings }: PageBarProps) {
           </IconButton>
           {headings.length > 0 && (
             <>
-              <span
-                aria-hidden="true"
-                className="h-4 w-px shrink-0 bg-border lg:hidden"
-              />
+              <div className="h-4 shrink-0 lg:hidden">
+                <Separator orientation="vertical" />
+              </div>
               <Button
                 ref={tocButtonRef}
                 variant="ghost"
                 tone="neutral"
                 size="sm"
+                fullWidth
+                justify="start"
                 aria-expanded={isTocOpen}
                 aria-controls={tocId}
                 onClick={() => setIsTocOpen(!isTocOpen)}
                 onKeyDown={closeOnEscape}
                 end={
                   <ChevronDown
-                    className={isTocOpen ? "rotate-180" : undefined}
+                    aria-hidden="true"
+                    className={cn(
+                      "transition-transform",
+                      isTocOpen && "rotate-180",
+                    )}
                   />
                 }
-                className="w-full min-w-0 justify-start [&_svg]:transition-transform"
+                className="min-w-0"
               >
                 <span className="shrink-0 text-muted">On this page</span>
                 <span aria-hidden="true" className="text-subtle">
@@ -104,26 +113,25 @@ export function PageBar({ groupTitle, headings }: PageBarProps) {
         </div>
         {headings.length > 0 && (
           /* One height for every page, short or long: 24rem, or less on a short screen; a long list scrolls inside. */
-          <ul
+          <div
             id={tocId}
             hidden={!isTocOpen}
-            className="mt-1.5 flex h-[min(24rem,calc(100dvh-9rem))] flex-col overflow-y-auto overscroll-contain border-t border-border pt-2 pb-1 text-sm"
+            className="mt-1.5 h-[min(24rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain border-t border-border py-2 ps-3"
           >
-            {headings.map((heading) => (
-              <li key={heading.id}>
-                <Link
-                  href={`#${heading.id}`}
-                  onClick={() => setIsTocOpen(false)}
-                  onKeyDown={closeOnEscape}
-                  aria-current={heading.id === active ? "location" : undefined}
-                  data-level={heading.level}
-                  className="block rounded-md px-3 py-2 text-muted transition-colors hover:bg-neutral-soft hover:text-text aria-[current=location]:font-medium aria-[current=location]:text-accent-text data-[level=3]:ps-6"
-                >
-                  {heading.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+            <TocList
+              headings={headings}
+              offset={HEADING_TOP}
+              onActiveChange={setActive}
+              onKeyDown={closeOnEscape}
+              onClick={(event) => {
+                if (
+                  event.target instanceof Element &&
+                  event.target.closest("a")
+                )
+                  setIsTocOpen(false);
+              }}
+            />
+          </div>
         )}
       </div>
     </div>

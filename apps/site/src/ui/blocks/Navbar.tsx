@@ -18,7 +18,7 @@ export async function Navbar() {
       <div className="flex h-16 items-center gap-3 px-4 md:gap-6 md:px-6">
         <Link
           href={ROUTES.site.home}
-          className="flex shrink-0 items-center gap-2 rounded-md"
+          className="flex shrink-0 items-center rounded-md"
         >
           <SiteLogo />
         </Link>
@@ -56,7 +56,7 @@ export async function Navbar() {
             href={ROUTES.site.builder}
             size="sm"
             start={<Plus />}
-            className="hidden shadow-cta md:inline-flex"
+            className="hidden md:inline-flex"
           >
             New<span className="sr-only"> theme</span>
           </Button>
