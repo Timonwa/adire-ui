@@ -241,10 +241,6 @@ const CARD_LINE = /^[ \t]*<Card\b([^\n]*?)>(.*)<\/Card>[ \t]*$/;
 const cardItem = (attributes: TagAttributes, body: string) =>
   `- [${attributes.title ?? attributes.href ?? ""}](${attributes.href ?? ""})${body ? `: ${body}` : ""}`;
 
-/**
- * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
- * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
- */
 /* Prettier wraps a long component tag over several lines; outside fences, join each back
    into one line so it's read as a tag rather than copied as text. */
 function joinWrappedTags(lines: string[]): string[] {
@@ -277,6 +273,10 @@ function joinWrappedTags(lines: string[]): string[] {
   return joined;
 }
 
+/**
+ * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
+ * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
+ */
 export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
   const lines = joinWrappedTags(body.split("\n"));
   const out: string[] = [];

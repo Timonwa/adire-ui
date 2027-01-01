@@ -14,7 +14,7 @@ The rules here apply every time. Lookup material is in `references/`:
 - [references/site-docs.md](references/site-docs.md): how a docs page is built: frontmatter, `meta.json`, the MDX components, preview blocks, the Markdown copy for AI tools and moving a page.
 - [references/word-lists.md](references/word-lists.md): words and phrases to cut, with plain replacements.
 
-Adire UI's docs follow the Google developer documentation style guide. This skill adds Adire UI's own rules on top, and in three places Adire UI does it differently, which win: no serial comma, no em dashes and placeholders in lowercase angle brackets. For anything this skill doesn't cover, Google's guide is the answer.
+Adire UI's docs follow the Google developer documentation style guide. This skill adds Adire UI's own rules on top, and in two places Adire UI does it differently, which win: no em dashes, and placeholders in lowercase angle brackets. For anything this skill doesn't cover, Google's guide is the answer.
 
 ## Before you write
 
@@ -27,7 +27,7 @@ Adire UI's docs follow the Google developer documentation style guide. This skil
 
 - **American English:** color, gray, behavior, center, canceled.
 - **Sentence case** for every title, heading, table header, label and link text.
-- **No serial comma:** "light, dark and high contrast".
+- **Oxford comma:** "light, dark, and high contrast".
 - **No em dashes.** Use a comma, a colon, parentheses or a new sentence.
 - **Never hard-wrap prose** in Markdown or MDX: one physical line per paragraph or list item.
 - **Describe Adire UI by what it does**, as `FEATURES.md` does. Never compare it with other component libraries. Name any tool the reader uses, such as a router, an icon set or a React API.
@@ -214,7 +214,7 @@ Check each as a yes or no:
 
 - [ ] Every prop, default, command, path and label is checked against the code, and anything unchecked is reported.
 - [ ] On a component page, every prop and export has a doc comment and every `argTypes` entry a description that says what it's for.
-- [ ] No em dashes, no serial commas, no hard-wrapped lines, no padding words and American spelling.
+- [ ] Oxford commas, no em dashes, no hard-wrapped lines, no padding words and American spelling.
 - [ ] Headings are sentence case and in order, and say what's under them.
 - [ ] Every code block has a sentence before it and a language label, and every preview block builds.
 - [ ] Every link resolves; on the website, check the page with `pnpm dev:site`.

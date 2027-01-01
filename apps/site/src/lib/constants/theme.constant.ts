@@ -1,5 +1,4 @@
-/* What each style sets, in plain words, from the header of its file in packages/registry/styles/.
-   The release ships built themes only, so the site keeps these here. */
+/* What each style sets, in plain words. When a style in packages/registry/styles/ changes, update its line here. */
 export const STYLE_NOTES: Readonly<Record<string, string>> = {
   Balanced: "medium corners, standard spacing, quick motion",
   Compact: "small corners, compact spacing, smaller text",
