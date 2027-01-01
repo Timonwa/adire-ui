@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { BuilderPageContent } from "@/components/builder/BuilderPageContent";
+import { SITE_NAME } from "@/lib/config";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { toBuilderData } from "@/components/seo/structured-data";
 import { pageMetadata } from "@/components/share/share-metadata";
 
+const TITLE = "Theme builder for React and Tailwind CSS v4";
+const DESCRIPTION =
+  "Make an Adire UI theme: pick a style, colors, and fonts, and see them on a sample app. It checks the contrast, then gives you one command to add the theme.";
+
 export const metadata: Metadata = {
-  title: "Theme builder",
-  description:
-    "Pick a style, colors, and fonts, watch real components change, and take the theme into your app with one command.",
+  title: TITLE,
+  description: DESCRIPTION,
   ...pageMetadata({
     path: "/builder/",
     image: "builder",
@@ -14,5 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default function BuilderPage() {
-  return <BuilderPageContent />;
+  return (
+    <>
+      <JsonLd data={toBuilderData(`${SITE_NAME} theme builder`, DESCRIPTION)} />
+      <BuilderPageContent />
+    </>
+  );
 }

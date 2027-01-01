@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   ),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  robots: { "max-image-preview": "large" },
   openGraph: { siteName: SITE_NAME, type: "website" },
 };
 

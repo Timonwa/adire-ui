@@ -2,12 +2,19 @@ import { notFound } from "next/navigation";
 import { DocsBody, DocsTitle } from "@/ui/base/docs";
 import { Link } from "@/ui/base/link";
 import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
-import { ROUTES, SITE_URL } from "@/lib/config";
+import { ROUTES } from "@/lib/config";
 import { toCategoryTitle } from "@/lib/constants";
-import { getPost, getPostContent, listPosts } from "@/lib/server";
+import {
+  getPost,
+  getPostContent,
+  getPostLastModified,
+  listPosts,
+} from "@/lib/server";
 import type { BlogPost } from "@/lib/types";
-import { formatDay } from "@/lib/utils";
+import { formatDay, toPageUrl } from "@/lib/utils";
 import { getMDXComponents } from "@/ui/mdx/mdx-components";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { toBreadcrumbData, toPostData } from "@/components/seo/structured-data";
 import { AuthorByline } from "./BlogAuthor";
 import { CategoryBadge } from "./BlogCategory";
 import { ShareLinks } from "./ShareLinks";
@@ -24,20 +31,22 @@ export async function BlogPostContent({ slug }: { slug: string }) {
   const posts = listPosts();
   const index = posts.findIndex((entry) => entry.slug === slug);
   const Content = await getPostContent(post);
-  const url = `${SITE_URL}/blog/${post.slug}/`;
+  const url = toPageUrl(`/blog/${post.slug}`);
+  const breadcrumbs = [
+    { label: "Blog", href: ROUTES.site.blog },
+    {
+      label: toCategoryTitle(post.category),
+      href: `/blog/category/${post.category}`,
+    },
+    { label: post.title },
+  ];
+  const breadcrumbData = toBreadcrumbData(breadcrumbs);
   return (
     <div className="mx-auto flex w-full max-w-6xl gap-12 px-6 pt-10 pb-24">
       <article className="min-w-0 max-w-3xl flex-1">
-        <Breadcrumbs
-          items={[
-            { label: "Blog", href: ROUTES.site.blog },
-            {
-              label: toCategoryTitle(post.category),
-              href: `/blog/category/${post.category}`,
-            },
-            { label: post.title },
-          ]}
-        />
+        <JsonLd data={toPostData(post, getPostLastModified(post))} />
+        {breadcrumbData && <JsonLd data={breadcrumbData} />}
+        <Breadcrumbs items={breadcrumbs} />
         <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted">
           <Link
             href={`/blog/category/${post.category}`}

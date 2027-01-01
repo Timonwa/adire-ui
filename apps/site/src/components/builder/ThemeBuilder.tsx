@@ -27,6 +27,7 @@ import {
 import { ROUTES } from "@/lib/config";
 import type { BuilderSources, LockName } from "@/lib/types";
 import { BuilderControls } from "./BuilderControls";
+import { BuilderTitle } from "./BuilderTitle";
 import { ContrastStatus } from "./ContrastStatus";
 import { GetCodeDialog } from "./GetCodeDialog";
 import { OpenPresetDialog } from "./OpenPresetDialog";
@@ -124,9 +125,7 @@ export function ThemeBuilder({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3 md:gap-3 md:px-6">
         <div className="flex items-center gap-1.5">
-          <h1 className="text-base font-semibold text-heading">
-            Theme builder
-          </h1>
+          <BuilderTitle />
           <span aria-hidden="true" className="text-subtle">
             /
           </span>

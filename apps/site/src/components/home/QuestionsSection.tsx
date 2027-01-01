@@ -1,13 +1,19 @@
 import { Code } from "@/ui/base/code";
 import { Accordion } from "@/ui/composites/accordion";
+import { SITE_DESCRIPTION } from "@/lib/config";
 
 const QUESTIONS = [
+  {
+    id: "what",
+    title: "What is Adire UI?",
+    content: `${SITE_DESCRIPTION} You add components with a command, and they become files in your app to read and change.`,
+    defaultOpen: true,
+  },
   {
     id: "package",
     title: "Is there a package to install?",
     content:
       "No. You add each component with a command, and it becomes a file in your app. The command also adds the few npm packages it needs.",
-    defaultOpen: true,
   },
   {
     id: "updates",

@@ -28,6 +28,7 @@ export async function generateMetadata({
       path: source.slug ? `/docs/${source.slug}/` : "/docs/",
       image: `docs/${toShareImageName(source.slug)}`,
       imageAlt: "Adire UI docs",
+      markdown: `/markdown/${source.slug || "index"}.md`,
     }),
     ...(source.unlisted ? { robots: { index: false } } : {}),
   };

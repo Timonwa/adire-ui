@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "@/lib/config";
+import { SITE_NAME, X_HANDLE } from "@/lib/config";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
@@ -15,17 +15,37 @@ export function pageMetadata({
   path,
   image,
   imageAlt,
+  markdown,
+  article,
 }: {
   /** The page's address, starting and ending in a slash. */
   path: string;
   image: string;
   imageAlt: string;
-}): Pick<Metadata, "alternates" | "openGraph"> {
+  markdown?: string;
+  article?: {
+    publishedTime: string;
+    modifiedTime: string;
+    section: string;
+    authorHandle: string;
+  };
+}): Pick<Metadata, "alternates" | "openGraph" | "twitter"> {
   return {
-    alternates: { canonical: path, types: FEED },
+    alternates: {
+      canonical: path,
+      types: { ...FEED, ...(markdown && { "text/markdown": markdown }) },
+    },
     openGraph: {
       siteName: SITE_NAME,
-      type: "website",
+      ...(article
+        ? {
+            type: "article",
+            publishedTime: article.publishedTime,
+            modifiedTime: article.modifiedTime,
+            section: article.section,
+            authors: `https://x.com/${article.authorHandle}`,
+          }
+        : { type: "website" }),
       url: path,
       images: [
         {
@@ -35,6 +55,11 @@ export function pageMetadata({
           alt: imageAlt,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: X_HANDLE,
+      ...(article && { creator: `@${article.authorHandle}` }),
     },
   };
 }

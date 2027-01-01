@@ -10,6 +10,7 @@ export { getBuilderSources } from "./data/builder.data";
 export {
   getPost,
   getPostContent,
+  getPostLastModified,
   listCategories,
   listPosts,
 } from "./data/blog.data";
@@ -30,7 +31,7 @@ export {
 } from "./data/docs-markdown.data";
 export { fetchStarCount } from "./data/github.data";
 export { listShowcaseProjects } from "./data/showcase.data";
-export { getLastUpdated } from "./data/last-updated.data";
+export { getLastModified, getLastUpdated } from "./data/last-updated.data";
 export {
   getExports,
   getFileExports,

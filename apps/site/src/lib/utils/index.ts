@@ -38,6 +38,7 @@ export { readHighContrastColors } from "./high-contrast.utils";
 export { formatStarCount } from "./github.utils";
 export { getListSeparator, joinList } from "./list.utils";
 export { capitalize } from "./text.utils";
+export { toPageUrl } from "./page-url.utils";
 export { getNavSection, getSidebar, getSidebarTitle } from "./nav.utils";
 export {
   clampNumber,

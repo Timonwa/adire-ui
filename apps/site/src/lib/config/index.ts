@@ -7,6 +7,7 @@ export {
   SITE_URL,
   NEW_TAB,
   GITHUB_URL,
+  X_HANDLE,
   X_URL,
   STORYBOOK_URL,
   CODE_OF_CONDUCT_URL,

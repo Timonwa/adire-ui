@@ -21,8 +21,8 @@ export async function generateMetadata({
   if (!isBlogCategory(category)) return {};
   const title = toCategoryTitle(category);
   return {
-    title: `Blog: ${title}`,
-    description: `${title} posts on the Adire UI blog.`,
+    title: `${title} posts on React components and themes`,
+    description: `${title} posts on the Adire UI blog, about the components, themes, and tools in this React component library for Tailwind CSS v4. Newest posts come first.`,
     ...pageMetadata({
       path: `/blog/category/${category}/`,
       image: "blog",

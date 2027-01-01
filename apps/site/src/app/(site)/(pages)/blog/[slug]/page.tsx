@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getPost, listPosts } from "@/lib/server";
+import { toCategoryTitle } from "@/lib/constants";
+import { getPost, getPostLastModified, listPosts } from "@/lib/server";
 import { BlogPostContent } from "@/components/blog/BlogPostContent";
 import { pageMetadata } from "@/components/share/share-metadata";
 
@@ -20,10 +21,17 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.description,
+    authors: { name: post.author.name },
     ...pageMetadata({
       path: `/blog/${post.slug}/`,
       image: `blog/${post.slug}`,
       imageAlt: "An Adire UI blog post",
+      article: {
+        publishedTime: post.date,
+        modifiedTime: getPostLastModified(post),
+        section: toCategoryTitle(post.category),
+        authorHandle: post.author.x,
+      },
     }),
   };
 }

@@ -6,6 +6,7 @@ import {
   getStorybookPath,
   getDocsPageContent,
   getDocsPageMarkdown,
+  getLastModified,
   getLastUpdated,
   toDocsHref,
 } from "@/lib/server";
@@ -14,6 +15,12 @@ import { DocsPage } from "@/ui/layouts/DocsPage";
 import { DocsPageActions } from "@/ui/blocks/DocsPageActions";
 import { DocsPageFooter } from "@/ui/blocks/DocsPageFooter";
 import { getMDXComponents } from "@/ui/mdx/mdx-components";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  toBreadcrumbData,
+  toDocsPageData,
+} from "@/components/seo/structured-data";
+import { toShareImageName } from "@/components/share/docs-share-image";
 import { AiTip } from "@/components/docs/AiTip";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
 import { DOCS_BLOCKS } from "./docs-blocks";
@@ -68,6 +75,11 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
     /* The page's name in the sidebar, so an overview reads "Components › Overview". */
     { label: source.sidebarTitle || source.title },
   ];
+  const breadcrumbData = toBreadcrumbData(
+    isComponentsSection || href === "/docs"
+      ? breadcrumbs
+      : [{ label: "Docs", href: ROUTES.docs.root }, ...breadcrumbs],
+  );
   const components = getMDXComponents(DOCS_BLOCKS);
   const slug = href.replace(/^\/(docs\/?)?/, "");
   /* The AI tip, unless the page's body opens with a PageTip of its own; never on the two
@@ -87,6 +99,16 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
       full={source.full}
       unlisted={source.unlisted}
     >
+      <JsonLd
+        data={toDocsPageData({
+          title: source.title,
+          description: source.summary,
+          href,
+          image: `docs/${toShareImageName(source.slug)}`,
+          lastModified: getLastModified(source.file),
+        })}
+      />
+      {breadcrumbData && <JsonLd data={breadcrumbData} />}
       <DocsPageActions
         breadcrumbs={breadcrumbs}
         markdown={getDocsPageMarkdown(source)}

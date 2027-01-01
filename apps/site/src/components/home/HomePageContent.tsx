@@ -1,4 +1,6 @@
 import { getLibraryStats } from "@/lib/server";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { HOME_DATA } from "@/components/seo/structured-data";
 import { AccessibilitySection } from "./AccessibilitySection";
 import { AiSection } from "./AiSection";
 import { ComponentsSection } from "./ComponentsSection";
@@ -15,6 +17,7 @@ export function HomePageContent() {
   const stats = getLibraryStats();
   return (
     <>
+      <JsonLd data={HOME_DATA} />
       <HeroSection components={stats.base + stats.composites} />
       <ComponentsSection />
       <ThemeSection />
