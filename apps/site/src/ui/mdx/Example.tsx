@@ -42,8 +42,6 @@ export async function Example({ id, code, title }: ExampleProps) {
             <CopyButton
               value={code}
               labels={{ copy: "Copy the code" }}
-              variant="ghost"
-              tone="neutral"
               size="xs"
             />
           </span>
@@ -51,8 +49,6 @@ export async function Example({ id, code, title }: ExampleProps) {
           <CopyButton
             value={code}
             labels={{ copy: "Copy the code" }}
-            variant="ghost"
-            tone="neutral"
             size="xs"
           />
         )

@@ -2,7 +2,7 @@ import type { PropDoc } from "@/lib/types";
 import { getPropsElement } from "@/lib/utils";
 import { Badge } from "@/ui/base/badge";
 import { Code } from "@/ui/base/code";
-import { DocsTable } from "@/ui/base/docs";
+import { DocsTable, DocText } from "@/ui/base/docs";
 import {
   TableBody,
   TableCell,
@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/base/table";
-import { DocText } from "./DocText";
 
 /** Every prop the component declares itself, read from its types. */
 export function ComponentProps({

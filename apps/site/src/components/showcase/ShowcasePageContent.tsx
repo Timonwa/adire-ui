@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/ui/composites/card";
 import { SitePage } from "@/ui/layouts/SitePage";
-import { GITHUB_URL } from "@/lib/config";
+import { GITHUB_URL, NEW_TAB } from "@/lib/config";
 import { listShowcaseProjects } from "@/lib/server";
 
 export function ShowcasePageContent() {
@@ -26,12 +26,7 @@ export function ShowcasePageContent() {
       >
         {projects.map((project) => (
           <ListItem key={project.url}>
-            <Card
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-full"
-            >
+            <Card href={project.url} {...NEW_TAB} className="h-full">
               <CardImage>
                 {/* Decorative: the title names the project. */}
                 <Image

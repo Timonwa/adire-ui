@@ -91,8 +91,6 @@ export function CodeFrame({
             <CopyButton
               value={copyText}
               labels={{ copy: "Copy the code" }}
-              variant="ghost"
-              tone="neutral"
               size="xs"
             />
           )}
@@ -114,8 +112,6 @@ export function CodeFrame({
         <CopyButton
           value={copyText}
           labels={{ copy: "Copy the code" }}
-          variant="ghost"
-          tone="neutral"
           size="xs"
           className="absolute end-2.5 top-2.5"
         />

@@ -29,7 +29,6 @@ export async function BlogPostContent({ slug }: { slug: string }) {
     <div className="mx-auto flex w-full max-w-6xl gap-12 px-6 pt-10 pb-24">
       <article className="min-w-0 max-w-3xl flex-1">
         <Breadcrumbs
-          size="sm"
           items={[
             { label: "Blog", href: ROUTES.site.blog },
             {

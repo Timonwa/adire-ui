@@ -117,8 +117,6 @@ export function HeroPlayground() {
           <CopyButton
             value={code}
             labels={{ copy: "Copy the code" }}
-            variant="ghost"
-            tone="neutral"
             size="xs"
             className="absolute end-2.5 top-2.5"
           />

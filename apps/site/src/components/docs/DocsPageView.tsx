@@ -17,8 +17,7 @@ import { getMDXComponents } from "@/ui/mdx/mdx-components";
 import { AiTip } from "@/components/docs/AiTip";
 import { ComponentMeta } from "@/components/docs/ComponentMeta";
 import { DOCS_BLOCKS } from "./docs-blocks";
-import { DocText } from "./DocText";
-import { DocsBody, DocsDescription, DocsTitle } from "@/ui/base/docs";
+import { DocsBody, DocsDescription, DocsTitle, DocText } from "@/ui/base/docs";
 
 export interface DocsPageViewProps {
   source: DocsPageSource;

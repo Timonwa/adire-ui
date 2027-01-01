@@ -29,8 +29,6 @@ export function CommandTabs({ command }: { command: string }) {
           <CopyButton
             value={commandFor(selected)}
             labels={{ copy: "Copy the command" }}
-            variant="ghost"
-            tone="neutral"
             size="xs"
           />
         }

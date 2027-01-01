@@ -1,6 +1,6 @@
 import type { SlotDoc } from "@/lib/types";
 import { Code } from "@/ui/base/code";
-import { DocsTable } from "@/ui/base/docs";
+import { DocsTable, DocText } from "@/ui/base/docs";
 import {
   TableBody,
   TableCell,
@@ -8,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/base/table";
-import { DocText } from "./DocText";
 
 /** Every part the component names with a `data-slot`, read from its markup. */
 export function ComponentSlots({ slots }: { slots: SlotDoc[] }) {

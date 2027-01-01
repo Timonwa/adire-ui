@@ -2,7 +2,7 @@ import type { ExportDoc, ExportShape } from "@/lib/types";
 import { Code } from "@/ui/base/code";
 import { Collapsible } from "@/ui/base/collapsible";
 import { DescriptionList } from "@/ui/base/description-list";
-import { DocsTable } from "@/ui/base/docs";
+import { DocsTable, DocText } from "@/ui/base/docs";
 import {
   TableBody,
   TableCell,
@@ -12,7 +12,6 @@ import {
 } from "@/ui/base/table";
 import { VisuallyHidden } from "@/ui/base/visually-hidden";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { DocText } from "./DocText";
 
 /** Everything the component's file exports, with its kind and doc comment. */
 export function ComponentExports({

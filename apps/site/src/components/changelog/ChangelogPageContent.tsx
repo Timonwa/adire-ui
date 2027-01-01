@@ -14,12 +14,7 @@ export async function ChangelogPageContent() {
     >
       <ReleaseList releases={releases} />
       <p className="mt-12 text-muted">
-        <Link
-          external
-          variant="underline"
-          href={`${GITHUB_URL}/releases`}
-          externalIcon={null}
-        >
+        <Link external variant="underline" href={`${GITHUB_URL}/releases`}>
           Every release on GitHub
         </Link>
       </p>

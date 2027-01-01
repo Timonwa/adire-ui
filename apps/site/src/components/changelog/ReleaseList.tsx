@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Badge, type BadgeTone } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { Code } from "@/ui/base/code";
+import { DocText } from "@/ui/base/docs";
 import { IconButton } from "@/ui/base/icon-button";
 import { List, ListItem } from "@/ui/base/list";
 import { Separator } from "@/ui/base/separator";
@@ -15,6 +15,7 @@ import { Timeline, TimelineItem } from "@/ui/composites/timeline";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
 import { GITHUB_URL, NEW_TAB } from "@/lib/config";
 import type { Release, ReleasePackage } from "@/lib/types";
+import { formatDay } from "@/lib/utils";
 
 type Filter = ReleasePackage | "all";
 
@@ -37,32 +38,6 @@ const PAGE_SIZE = 10;
 
 const isFilter = (value: string): value is Filter =>
   FILTERS.some((filter) => filter.value === value);
-
-/* Dates read in the reader's language but always as the same day, wherever they are. */
-function formatDate(date: string): string {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function ItemText({ text }: { text: string }) {
-  return (
-    <>
-      {text
-        .split("`")
-        .map((part, index) =>
-          index % 2 === 1 ? (
-            <Code key={index}>{part}</Code>
-          ) : (
-            <Fragment key={index}>{part}</Fragment>
-          ),
-        )}
-    </>
-  );
-}
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -158,7 +133,7 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
                       dateTime={release.date}
                       className="text-sm text-muted"
                     >
-                      {formatDate(release.date)}
+                      {formatDay(release.date)}
                     </time>
                   )}
                 </div>
@@ -193,12 +168,12 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
                           const [text = "", ...points] = item.split("\n- ");
                           return (
                             <ListItem key={item}>
-                              <ItemText text={text} />
+                              <DocText text={text} />
                               {points.length > 0 && (
                                 <List marker="dot" className="mt-2">
                                   {points.map((point) => (
                                     <ListItem key={point}>
-                                      <ItemText text={point} />
+                                      <DocText text={point} />
                                     </ListItem>
                                   ))}
                                 </List>

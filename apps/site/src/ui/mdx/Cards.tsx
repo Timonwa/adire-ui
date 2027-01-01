@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NEW_TAB } from "@/lib/config";
 import { List, ListItem } from "@/ui/base/list";
 import { VisuallyHidden } from "@/ui/base/visually-hidden";
 import {
@@ -54,7 +55,7 @@ export function Card({ title, href, icon, children }: CardProps) {
         <AdireUiCard
           href={href}
           className="h-full"
-          {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+          {...(isExternal && NEW_TAB)}
         >
           {content}
         </AdireUiCard>

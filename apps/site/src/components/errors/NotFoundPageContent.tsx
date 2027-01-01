@@ -77,12 +77,7 @@ export function NotFoundPageContent() {
             <Separator className="mt-10" />
             <p className="mt-6 text-sm text-muted">
               Followed a link here?{" "}
-              <Link
-                external
-                variant="underline"
-                href={REPORT_URL}
-                externalIcon={null}
-              >
+              <Link external variant="underline" href={REPORT_URL}>
                 Report a broken link on GitHub
               </Link>
             </p>
