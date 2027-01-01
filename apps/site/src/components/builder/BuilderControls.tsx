@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Input } from "@/ui/base/input";
 import { Select, type SelectOption } from "@/ui/composites/select";
 import {
+  capitalize,
   cn,
   COLORS,
   FONTS,
@@ -18,13 +19,16 @@ import {
   type SliderName,
 } from "@/lib/utils";
 import type { LockName } from "@/lib/types";
+import { ColorPicker } from "@/ui/composites/color-picker";
 import { Slider } from "@/ui/composites/slider";
 import { LockButton } from "./LockButton";
-import { Label } from "@/ui/base/label";
 
 /* Listed as AGENTS.md orders the styles: Balanced, then each opposite pair. */
 const STYLE_OPTIONS = [
-  { label: "The middle", options: [{ value: "balanced", label: "Balanced" }] },
+  {
+    label: "In the middle",
+    options: [{ value: "balanced", label: "Balanced" }],
+  },
   {
     label: "Spacing",
     options: [
@@ -101,9 +105,6 @@ const SLIDER_GROUPS: {
 /* A control's width in the phone strip; from md up the column sets it. */
 const ITEM = "max-md:w-38 max-md:shrink-0";
 
-const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-const HEX = /^#[0-9a-f]{6}$/i;
-
 function Swatch({ color }: { color: string | null }) {
   return (
     <span
@@ -140,6 +141,45 @@ function Heading({ children }: { children: ReactNode }) {
     <h2 className="text-2xs font-semibold tracking-[0.08em] text-subtle uppercase max-md:sr-only">
       {children}
     </h2>
+  );
+}
+
+/* Holds what's typed, since the preset can't hold an empty or untrimmed name. */
+function FontNameInput({
+  label,
+  name,
+  onNameChange,
+}: {
+  label: string;
+  name: string;
+  onNameChange: (name: string) => void;
+}) {
+  const [text, setText] = useState(name);
+  const [lastName, setLastName] = useState(name);
+  /* Names typed here come back later through the address, and mustn't undo newer typing. */
+  const [sent, setSent] = useState<string[]>([]);
+  if (name !== lastName) {
+    setLastName(name);
+    const index = sent.indexOf(name);
+    setSent(index === -1 ? [] : sent.slice(index + 1));
+    /* Any other name is from Back or an opened preset. */
+    if (index === -1) setText(name);
+  }
+  return (
+    <Input
+      aria-label={label}
+      size="sm"
+      placeholder="Font name, such as Inter"
+      description="Load this font in your app. Themes don't load fonts."
+      value={text}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+        const next = event.currentTarget.value.trim();
+        if (!next || next === (sent.at(-1) ?? name)) return;
+        setSent([...sent, next]);
+        onNameChange(next);
+      }}
+    />
   );
 }
 
@@ -193,7 +233,7 @@ export function BuilderControls({
         ? [
             {
               value: "none",
-              label: <SwatchLabel color={null}>None, uses Base</SwatchLabel>,
+              label: <SwatchLabel color={null}>None (uses Base)</SwatchLabel>,
             },
           ]
         : []),
@@ -201,17 +241,24 @@ export function BuilderControls({
         value: "custom",
         label: <SwatchLabel color={hex}>Custom</SwatchLabel>,
       },
-      ...names.map((name) => ({
-        value: name,
+      ...names.map((color) => ({
+        value: color,
         label: (
-          <SwatchLabel color={swatches[name] ?? null}>
-            {title(name)}
+          <SwatchLabel color={swatches[color] ?? null}>
+            {capitalize(color)}
           </SwatchLabel>
         ),
       })),
     ];
     return (
-      <div className={cn("flex flex-col gap-1.5", ITEM)}>
+      <div
+        className={cn(
+          "flex flex-col gap-1.5",
+          ITEM,
+          /* The color picker is wider than the phone strip's fields. */
+          hex !== null && "max-md:w-42",
+        )}
+      >
         {withLock(
           label,
           family,
@@ -240,37 +287,14 @@ export function BuilderControls({
           />,
         )}
         {hex !== null && (
-          <div className="flex items-center gap-2">
-            <Label className="relative mb-0 size-8 shrink-0 cursor-pointer overflow-hidden rounded-md ring-1 ring-border-strong">
-              <span className="sr-only">{label} color</span>
-              <input
-                type="color"
-                value={hex}
-                onChange={(event) =>
-                  onChange({
-                    [family]: { hex: event.currentTarget.value.toLowerCase() },
-                  })
-                }
-                className="absolute -inset-2 size-[calc(100%+1rem)] cursor-pointer border-0 p-0"
-              />
-            </Label>
-            <div className="min-w-0 flex-1">
-              <Input
-                aria-label={`${label} color, as a hex code`}
-                size="sm"
-                spellCheck={false}
-                defaultValue={hex}
-                key={hex}
-                start={<Swatch color={hex} />}
-                onChange={(event) => {
-                  const typed = event.currentTarget.value.trim();
-                  if (HEX.test(typed))
-                    onChange({ [family]: { hex: typed.toLowerCase() } });
-                }}
-                className="font-mono"
-              />
-            </div>
-          </div>
+          <ColorPicker
+            label={`${capitalize(family)} color`}
+            size="sm"
+            value={hex}
+            onValueChange={(next) =>
+              onChange({ [family]: { hex: next } } as Partial<Preset>)
+            }
+          />
         )}
       </div>
     );
@@ -307,15 +331,12 @@ export function BuilderControls({
         />,
       )}
       {"custom" in font && (
-        <Input
-          aria-label={`${label} name`}
-          size="sm"
-          placeholder="Font name, such as Inter"
-          defaultValue={font.custom}
-          onChange={(event) => {
-            const name = event.currentTarget.value.trim();
-            if (name) onChange({ [key]: { custom: name } } as Partial<Preset>);
-          }}
+        <FontNameInput
+          label={`${label} name`}
+          name={font.custom}
+          onNameChange={(name) =>
+            onChange({ [key]: { custom: name } } as Partial<Preset>)
+          }
         />
       )}
     </div>

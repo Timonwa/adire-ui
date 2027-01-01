@@ -67,6 +67,8 @@ export interface ComboboxLabels {
   create: (text: string) => string;
   /** The first word of each tag's remove button, which ends with the tag's text. */
   remove: string;
+  /** Read aloud, and never shown, when a chosen value is taken off, given its text, such as "Eleko removed". */
+  removed: (text: string) => string;
 }
 
 /** The English words, which `labels` overrides one by one. */
@@ -75,6 +77,7 @@ export const DEFAULT_COMBOBOX_LABELS: ComboboxLabels = {
   loading: "Loading…",
   create: (text) => `Add "${text}"`,
   remove: "Remove",
+  removed: (text) => `${text} removed`,
 };
 
 /** Whether an option shows for what's typed. The default matches its text anywhere, ignoring case. */
@@ -325,6 +328,8 @@ export function Combobox(props: ComboboxProps) {
      opening a filled field shows every option. */
   const [narrowing, setNarrowing] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  /* What a screen reader hears when a tag goes: focus stays on the field, or comes back to it, and neither says so. */
+  const [announcement, setAnnouncement] = useState("");
 
   const query = narrowing ? text.trim() : "";
   const narrow = (typed: string) =>
@@ -386,6 +391,11 @@ export function Combobox(props: ComboboxProps) {
     );
   });
 
+  const takeOff = (value: string) => {
+    setChosen(chosen.filter((v) => v !== value));
+    setAnnouncement(words.removed(textOf(value)));
+  };
+
   const choose = (index: number) => {
     const item = items[index];
     if (!item || item.disabled) return;
@@ -396,17 +406,20 @@ export function Combobox(props: ComboboxProps) {
       return;
     }
     /* Choosing a chosen option again takes it off, as a checkbox list would. */
-    const next = chosen.includes(item.value)
-      ? chosen.filter((v) => v !== item.value)
-      : [...chosen, item.value];
-    setChosen(next);
+    if (chosen.includes(item.value)) takeOff(item.value);
+    else {
+      setChosen([...chosen, item.value]);
+      /* Emptied, so taking the same one off again is read again. */
+      setAnnouncement("");
+    }
     if (text !== "") setText("");
     setNarrowing(false);
-    setActiveIndex(index);
+    /* The list goes back to every option, where this one may sit at another place. */
+    setActiveIndex(all.findIndex((option) => option.value === item.value));
   };
 
   const remove = (value: string) => {
-    setChosen(chosen.filter((v) => v !== value));
+    takeOff(value);
     inputRef.current?.focus();
   };
 
@@ -606,6 +619,7 @@ export function Combobox(props: ComboboxProps) {
             onBlur?.(event);
             if (panelRef.current?.contains(event.relatedTarget)) return;
             close();
+            setAnnouncement("");
             /* Emptying the text and leaving clears a single choice. */
             if (!multiple && text.trim() === "" && chosen.length > 0)
               setChosen([]);
@@ -640,6 +654,17 @@ export function Combobox(props: ComboboxProps) {
           )}
         </span>
       </div>
+
+      {multiple && (
+        <span
+          /* The words read aloud when a chosen value is taken off, never shown. */
+          data-slot="combobox-announcement"
+          role="status"
+          className="sr-only"
+        >
+          {announcement}
+        </span>
+      )}
 
       {/* popover puts the list in the top layer, so no ancestor's overflow can clip it. */}
       <div

@@ -60,8 +60,8 @@ export interface ModalBaseProps extends PanelAxes {
   /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
   busyLabel?: string;
   /**
-   * A row pinned above the body, with the close button beside it. The body scrolls on its
-   * own under it. Without a header or `title`, the row holds only the close button.
+   * Content pinned above the body, which scrolls on its own under it. It goes under the
+   * `title` at full width, or beside the close button when there's no `title`.
    */
   header?: ReactNode;
   /** A row pinned below the body, for the actions. It's dimmed and blocked while `busy`. */
@@ -118,7 +118,7 @@ export type ModalProps = ModalBaseProps &
 export function Modal({
   padded = true,
   busyLabel = "Working…",
-  header: headerProp,
+  header,
   footer,
   bodyKey,
   children,
@@ -139,28 +139,25 @@ export function Modal({
       ? "m-0 h-dvh max-h-none w-dvw max-w-none rounded-none border-0"
       : undefined,
   };
-  /* A title goes in the header row, beside the close button, before any header you pass. */
-  const header = hasTitle ? (
-    <>
-      <Heading
-        id={titleId}
-        /* The title, a heading at `headingLevel`. */
-        data-slot="modal-title"
-        className={`${TITLE_TEXT} text-lg`}
-      >
-        {title}
-      </Heading>
-      {headerProp}
-    </>
+  /* Only the title shares a row with the close button, so the header under it gets the full width. */
+  const besideClose = hasTitle ? (
+    <Heading
+      id={titleId}
+      /* The title, a heading at `headingLevel`. */
+      data-slot="modal-title"
+      className={`${TITLE_TEXT} text-lg`}
+    >
+      {title}
+    </Heading>
   ) : (
-    headerProp
+    header
   );
   const footerRef = useRef<HTMLDivElement>(null);
   const footerFocus = useFocusHeldWhileInert(footerRef, {
     inert: Boolean(panel.busy),
   });
 
-  const hasHeader = header !== undefined;
+  const hasHeader = hasTitle || header !== undefined;
   const hasClose = rest.dismissible !== false && !rest.hideClose;
 
   if (hasHeader || footer !== undefined || hasClose) {
@@ -185,10 +182,10 @@ export function Modal({
           <>
             {(hasHeader || close) && (
               <div
-                /* The row pinned above the body, with `header` and the close button, so neither covers the other or the content. */
+                /* The region pinned above the body: the title and the close button in one row, with `header` under them, or beside the button without a title. */
                 data-slot="modal-header"
                 className={cn(
-                  `${PANEL_HEADER} shrink-0`,
+                  "shrink-0 wrap-break-word",
                   /* Without padding a header sets its own, but the title and the button alone have none. */
                   pad ??
                     (hasTitle
@@ -197,8 +194,11 @@ export function Modal({
                   hasHeader ? "border-b border-border" : "pb-2",
                 )}
               >
-                <div className="min-w-0 flex-1">{header}</div>
-                {close && <span className="shrink-0">{close}</span>}
+                <div className={PANEL_HEADER}>
+                  <div className="min-w-0 flex-1">{besideClose}</div>
+                  {close && <span className="shrink-0">{close}</span>}
+                </div>
+                {hasTitle && header}
               </div>
             )}
             {/* Focusable so a keyboard reader can scroll a body with nothing focusable

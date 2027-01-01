@@ -136,15 +136,15 @@ describe("a component page's copy", () => {
 
 describe("a page's copy without a component", () => {
   it("lists a PageGrid folder's pages with their descriptions", () => {
-    const catalog = pageMarkdown("catalog");
-    expect(catalog).toMatch(/^- \[Button\]\(\/docs\/base\/button\): \S/m);
-    expect(catalog).not.toContain("<PageGrid");
+    const overview = pageMarkdown("components");
+    expect(overview).toMatch(/^- \[Button\]\(\/docs\/base\/button\): \S/m);
+    expect(overview).not.toContain("<PageGrid");
   });
 
   it("gives a page with no item blocks no component", () => {
-    const catalog = getDocsPageSource("catalog");
-    if (!catalog) throw new Error("content/docs has no catalog page.");
-    expect(getPageComponent(catalog)).toBeNull();
+    const overview = getDocsPageSource("components");
+    if (!overview) throw new Error("content/docs has no components page.");
+    expect(getPageComponent(overview)).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getDocsPageSource, listDocsSlugs } from "@/lib/server";
 import { DocsPageContent } from "@/components/docs/DocsPageContent";
 import { toShareImageName } from "@/components/share/docs-share-image";
+import { pageMetadata } from "@/components/share/share-metadata";
 
 export const dynamicParams = false;
 
@@ -23,7 +24,12 @@ export async function generateMetadata({
   return {
     title: source.title,
     description: source.summary,
-    openGraph: { images: [`/og/docs/${toShareImageName(source.slug)}`] },
+    ...pageMetadata({
+      path: source.slug ? `/docs/${source.slug}/` : "/docs/",
+      image: `docs/${toShareImageName(source.slug)}`,
+      imageAlt: "Adire UI docs",
+      markdown: `/markdown/${source.slug || "index"}.md`,
+    }),
     ...(source.unlisted ? { robots: { index: false } } : {}),
   };
 }

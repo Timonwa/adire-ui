@@ -14,7 +14,6 @@ import {
   getFilterValues,
   useListControls,
 } from "@/ui/composites/list-controls";
-import { cn } from "@/lib/utils/cn";
 import { useSequence } from "@/lib/hooks";
 import { Stage } from "../Stage";
 import { usePreviewFrame, useReportToPage } from "../use-preview-frame";
@@ -61,10 +60,7 @@ const COLUMNS: DataColumn<Order>[] = [
     id: "status",
     header: "Status",
     cell: (order) => (
-      <Badge
-        tone={STATUS_BADGE[order.status].tone}
-        className="px-2 py-0.5 text-xs"
-      >
+      <Badge tone={STATUS_BADGE[order.status].tone}>
         {STATUS_BADGE[order.status].label}
       </Badge>
     ),
@@ -173,13 +169,11 @@ export function OrdersTableDemo() {
   });
 
   return (
-    <Stage className="p-5 text-sm text-text">
-      {/* One card around toolbar, chips, table and paging, as drawn; the table's own frame goes flat inside it. */}
+    <Stage className="p-5 text-sm">
       <div
-        className={cn(
-          "overflow-hidden rounded-lg border border-border bg-surface-raised [&_[data-slot=data-table-container]]:gap-0 [&_tbody_th]:font-normal [&_thead]:bg-bg-subtle [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted [&_thead_th[aria-sort=ascending]]:text-heading [&_thead_th[aria-sort=descending]]:text-heading",
-          loading && hasSpun && "[&_.animate-spin]:animate-none",
-        )}
+        className={
+          loading && hasSpun ? "[&_.animate-spin]:animate-none" : undefined
+        }
       >
         <DataTable
           list={list}
@@ -193,17 +187,9 @@ export function OrdersTableDemo() {
           loading={loading}
           labels={labels}
           variant="outline"
-          size="md"
-          radius="none"
           toolbar={
-            <DataTableToolbar
-              list={list}
-              className="border-b border-border p-3"
-            >
-              <DataTableSearch
-                list={list}
-                className="min-w-0 flex-1 @lg:w-auto"
-              />
+            <DataTableToolbar list={list}>
+              <DataTableSearch list={list} className="min-w-0 flex-1" />
               <DataTableFilter list={list} filter="status" />
             </DataTableToolbar>
           }

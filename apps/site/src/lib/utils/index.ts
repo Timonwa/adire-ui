@@ -8,16 +8,13 @@ export {
   SLIDERS,
   SLIDER_ORDER,
   STYLES,
-  PresetError,
   decodePreset,
   encodePreset,
-  FONT_STACKS,
   THEME_PARTS,
   composeTheme,
   TOKEN_MODES,
   figmaTokenFiles,
   themeTokenSets,
-  type TokenMode,
   type Color,
   type Font,
   type Gray,
@@ -37,7 +34,11 @@ export {
 } from "./builder-preset.utils";
 export { cn } from "@/lib/utils/cn";
 export { checkThemeContrast, type ContrastFailure } from "./contrast.utils";
+export { readHighContrastColors } from "./high-contrast.utils";
 export { formatStarCount } from "./github.utils";
+export { getListSeparator, joinList } from "./list.utils";
+export { capitalize } from "./text.utils";
+export { toPageUrl } from "./page-url.utils";
 export { getNavSection, getSidebar, getSidebarTitle } from "./nav.utils";
 export {
   clampNumber,
@@ -104,15 +105,12 @@ export {
 } from "@/lib/utils/scales";
 export { scopeTheme } from "./scope-theme.utils";
 export {
-  PREVIEW_HEIGHT,
   PREVIEW_READY,
   PREVIEW_REPORT,
-  isPreviewHeight,
   isPreviewMessage,
   isPreviewReady,
   isPreviewReport,
   postPreviewMessage,
-  type PreviewHeightMessage,
   type PreviewMessage,
   type PreviewReportMessage,
 } from "./preview-message.utils";

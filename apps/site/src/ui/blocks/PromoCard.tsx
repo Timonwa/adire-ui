@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
 
 export interface PromoCardProps {
   title: string;
@@ -9,17 +14,11 @@ export interface PromoCardProps {
 /** A card beside On this page that promotes one thing; the page layout decides what it says. */
 export function PromoCard({ title, children }: PromoCardProps) {
   return (
-    <Card
-      variant="outline"
-      size="sm"
-      radius="xl"
-      /* Raised, so it stands out beside the page outline rather than sinking into the page. */
-      className="shrink-0 bg-surface-raised"
-    >
-      <CardTitle headingLevel={2} className="text-heading">
-        {title}
-      </CardTitle>
-      <CardDescription className="mt-1">{children}</CardDescription>
+    <Card className="shrink-0">
+      <CardHeader>
+        <CardTitle headingLevel={2}>{title}</CardTitle>
+        <CardDescription className="text-sm">{children}</CardDescription>
+      </CardHeader>
     </Card>
   );
 }

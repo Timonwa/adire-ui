@@ -1,7 +1,8 @@
 import { DOCS_EXAMPLES } from "@/generated/examples";
 import { highlightCode } from "@/lib/utils";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
+import { ScrollArea } from "@/ui/base/scroll-area";
 import { Tabs } from "@/ui/composites/tabs";
 import {
   ExampleLanguageDemo,
@@ -33,16 +34,23 @@ export async function Example({ id, code, title }: ExampleProps) {
     <Tabs
       label={name}
       size="xs"
-      listClassName="bg-bg-inset px-1"
-      className="[&>[data-slot=tabs-panel]]:p-0"
+      listClassName="px-1"
       actions={
         English ? (
           <span className="flex items-center gap-2">
             <ExampleLanguagePicker />
-            <CopyButton text={code} />
+            <CopyButton
+              value={code}
+              labels={{ copy: "Copy the code" }}
+              size="xs"
+            />
           </span>
         ) : (
-          <CopyButton text={code} />
+          <CopyButton
+            value={code}
+            labels={{ copy: "Copy the code" }}
+            size="xs"
+          />
         )
       }
       items={[
@@ -50,7 +58,7 @@ export async function Example({ id, code, title }: ExampleProps) {
           value: "preview",
           label: "Preview",
           content: (
-            <div className="bg-surface-raised flex min-h-80 items-center justify-center">
+            <div className="-mt-2 flex min-h-80 items-center justify-center bg-surface-raised">
               <div className="flex w-full flex-wrap items-center justify-center gap-3 p-6">
                 {English ? (
                   <ExampleLanguageDemo
@@ -68,24 +76,23 @@ export async function Example({ id, code, title }: ExampleProps) {
           value: "code",
           label: "Code",
           content: (
-            <div
-              /* The preview takes its example's height; the code keeps one fixed height and scrolls. */
-              className="h-80 overflow-auto [&_pre]:max-h-none"
+            <ScrollArea
+              /* The preview takes its example's height; the code keeps one fixed height and scrolls.
+                 A group, since a region for every example would crowd the page's landmarks. */
+              role="group"
+              label="Code"
+              className="-mt-2 h-80 bg-surface-raised focus-visible:-outline-offset-2 [&_pre]:max-h-none"
             >
-              <CodePanel
-                code={code}
-                lines={lines}
-                bare
-                className="bg-surface-raised"
-              />
-            </div>
+              <CodePanel code={code} lines={lines} bare />
+            </ScrollArea>
           ),
         },
       ]}
     />
   );
   return (
-    <div className="not-prose overflow-hidden rounded-xl border border-border bg-surface-raised">
+    /* Each panel's content pulls up over the gap Tabs leaves, so it fills the frame. */
+    <div className="not-prose overflow-hidden rounded-lg border border-border bg-bg-inset">
       {/* A right-to-left example that also exports `English` gets a language picker; the code tab shows the whole file. */}
       {English ? (
         <ExampleLanguageProvider>{tabs}</ExampleLanguageProvider>

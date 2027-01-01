@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentEntry, Tier } from "@/lib/types";
+import { capitalize } from "@/lib/utils/text.utils";
 import registryPackage from "../../../../../../packages/registry/package.json";
 import firebaseRegistry from "../../../../../../packages/registry/firebase/registry.json";
 import registry from "../../../../../../packages/registry/registry.json";
@@ -42,10 +43,7 @@ const THEME_MODE_PARTS = new Set([
 ]);
 
 function toExportName(name: string): string {
-  return name
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join("");
+  return name.split("-").map(capitalize).join("");
 }
 
 function getTier(path: string): Tier | null {

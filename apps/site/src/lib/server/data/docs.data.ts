@@ -10,10 +10,8 @@ import { getSidebar } from "@/lib/utils/nav.utils";
 
 export type { Heading };
 
-/* Read from the app's folder: next dev and next build both run there. Docs pages live under
-   /docs; a few pages of the same kind (the components index, the changelog) sit at the root. */
+/* Read from the app's folder: next dev and next build both run there. */
 const CONTENT_DIR = join(process.cwd(), "content/docs");
-const PAGES_DIR = join(process.cwd(), "content/pages");
 
 export interface DocsPageSource {
   /** The page's path under /docs, "" for the introduction. */
@@ -135,20 +133,17 @@ function splitFrontmatter(source: string): {
   };
 }
 
-function readPage(
-  dir: string,
-  folder: string,
-  slug: string,
-): DocsPageSource | null {
-  const file = findFile(dir, slug);
+/** A page under /docs by its slug, "" for the introduction. */
+export function getDocsPageSource(slug: string): DocsPageSource | null {
+  const file = findFile(CONTENT_DIR, slug);
   if (!file) return null;
   const { data, body } = splitFrontmatter(
-    readFileSync(join(dir, file), "utf8"),
+    readFileSync(join(CONTENT_DIR, file), "utf8"),
   );
   return {
     slug,
-    file: `${folder}/${file}`,
-    unlisted: dir === CONTENT_DIR && isUnlisted(slug),
+    file: `docs/${file}`,
+    unlisted: isUnlisted(slug),
     ...data,
     summary: data.description.replace(/`/g, ""),
     body,
@@ -156,19 +151,9 @@ function readPage(
   };
 }
 
-/** A page under /docs by its slug, "" for the introduction. */
-export function getDocsPageSource(slug: string): DocsPageSource | null {
-  return readPage(CONTENT_DIR, "docs", slug);
-}
-
 /** A page's MDX, compiled into the component its renderer draws. */
 export function getDocsPageContent(source: DocsPageSource) {
   return compileMdx(source.body);
-}
-
-/** A page at the site's root, such as "components" or "changelog". */
-export function getRootPageSource(slug: string): DocsPageSource | null {
-  return readPage(PAGES_DIR, "pages", slug);
 }
 
 /** A docs page's address as the sidebar writes it, "/docs" for the introduction. */
@@ -363,7 +348,10 @@ export function getPagePlace(href: string): PagePlace {
       }
     }
   }
-  const pages = order.filter(({ link }) => !link.external);
+  /* The sidebar also links to pages outside the docs, such as the changelog. */
+  const pages = order.filter(
+    ({ link }) => !link.external && link.href.startsWith("/docs"),
+  );
   const index = pages.findIndex(({ link }) => link.href === href);
   const here = pages[index];
   return {

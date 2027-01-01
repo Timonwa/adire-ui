@@ -15,8 +15,6 @@ export interface PreviewStageProps {
   mode?: PreviewMode;
   /** A ring and rounded corners, where no box around the stage already frames it. */
   framed?: boolean;
-  /** Grows the frame to the height its demo reports, past the height the classes give it. */
-  fitHeight?: boolean;
   onReport?: (report: Record<string, unknown>) => void;
   /** -1 keeps the frame out of the Tab order, for a page of previews that are only to look at. */
   tabIndex?: number;
@@ -32,7 +30,6 @@ export function PreviewStage({
   args,
   mode,
   framed = false,
-  fitHeight,
   onReport,
   tabIndex,
   className,
@@ -44,7 +41,6 @@ export function PreviewStage({
         title={title}
         args={args}
         mode={mode}
-        fitHeight={fitHeight}
         onReport={onReport}
         loading="lazy"
         tabIndex={tabIndex}

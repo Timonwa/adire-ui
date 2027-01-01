@@ -1,0 +1,33 @@
+name: Refresh the website
+
+# The website is static files, so its star count and changelog are only as new as its last
+# build. This asks Vercel for a new one: daily, and when a release is published or edited.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  release:
+    types: [published, edited, deleted]
+  # The Release workflow dispatches this, because releases it creates start no workflow.
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: refresh-site
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    if: github.repository == 'Timonwa/adire-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Without the build cache, so the build asks GitHub again rather than reuse its last answer.
+      - run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::notice::Add the VERCEL_SITE_DEPLOY_HOOK secret to rebuild the website."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --output /dev/null --request POST "$DEPLOY_HOOK?buildCache=false"
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_SITE_DEPLOY_HOOK }}

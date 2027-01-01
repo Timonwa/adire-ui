@@ -43,3 +43,6 @@ next-env.d.ts
 
 # written by scripts/fetch-release.mjs and scripts/build-examples.mjs
 /src/generated/
+
+# sample releases for previewing the changelog on the dev server
+/content/examples/changelog.sample.json

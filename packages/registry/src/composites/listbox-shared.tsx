@@ -1,4 +1,5 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { Link } from "@/ui/base/link";
 import { cn } from "@/lib/utils/cn";
 import { getNodeText } from "@/lib/utils/dom";
 import type { SelectOption, SelectOptionGroup, Size } from "@/lib/utils/scales";
@@ -197,8 +198,10 @@ export interface ListOptionProps {
   children?: ReactNode;
   /** Something at the option's end, before the check, such as a keyboard shortcut. It's hidden from screen readers, so keep it a repeat of what the label says or does. */
   end?: ReactNode;
-  /** Called on a click. */
-  onChoose: () => void;
+  /** The page the option opens, which makes it a link the reader can also open in a new tab. */
+  href?: string;
+  /** Called on a click, with its event, so the host can tell a click that opens a new tab. */
+  onChoose: (event: MouseEvent<HTMLElement>) => void;
   /** Called when the pointer moves onto it. */
   onHover: () => void;
 }
@@ -218,41 +221,45 @@ export function ListOption({
   slots,
   children,
   end,
+  href,
   onChoose,
   onHover,
 }: ListOptionProps) {
-  return (
-    <div
-      id={`${listId}-${index}`}
-      data-index={index}
-      role="option"
-      {...slots.option}
-      aria-selected={isSelected}
-      aria-disabled={option.disabled || undefined}
-      tabIndex={-1}
-      /* Keeps focus on the host, so the keys keep working after a click. */
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => {
-        if (!option.disabled) onChoose();
-      }}
-      onMouseEnter={() => {
-        if (!option.disabled) onHover();
-      }}
-      className={cn(
-        /* In px, so the smallest step stays a 24px target at any density (2.5.8). */
-        "flex min-h-[24px] cursor-pointer items-center gap-2",
-        INNER_RADIUS_CLASSES.md,
-        OPTION_PADDING[size],
-        ROW_ICON,
-        /* The tint alone is under 3:1 on the list, and this is the keyboard's only
+  const optionProps = {
+    id: `${listId}-${index}`,
+    "data-index": index,
+    role: "option",
+    ...slots.option,
+    "aria-selected": isSelected,
+    "aria-disabled": option.disabled || undefined,
+    tabIndex: -1,
+    /* Keeps focus on the host, so the keys keep working after a click. */
+    onMouseDown: (event: MouseEvent<HTMLElement>) => event.preventDefault(),
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      if (!option.disabled) onChoose(event);
+    },
+    /* Not onMouseEnter, which also fires when the list changes or scrolls under a resting
+       pointer, and would take the highlight from the keyboard. */
+    onMouseMove: () => {
+      if (!option.disabled) onHover();
+    },
+    className: cn(
+      /* In px, so the smallest step stays a 24px target at any density (2.5.8). */
+      "flex min-h-[24px] cursor-pointer items-center gap-2",
+      INNER_RADIUS_CLASSES.md,
+      OPTION_PADDING[size],
+      ROW_ICON,
+      /* The tint alone is under 3:1 on the list, and this is the keyboard's only
            focus indicator, so an inset ring in the focus color marks it too. */
-        isActive &&
-          !option.disabled &&
-          "bg-neutral-soft outline-2 -outline-offset-2 outline-border-focus forced-colors:outline-[Highlight]",
-        isSelected && "font-semibold text-accent-text",
-        option.disabled && OPTION_DISABLED,
-      )}
-    >
+      isActive &&
+        !option.disabled &&
+        "bg-neutral-soft outline-2 -outline-offset-2 outline-border-focus forced-colors:outline-[Highlight]",
+      isSelected && "font-semibold text-accent-text",
+      option.disabled && OPTION_DISABLED,
+    ),
+  };
+  const content = (
+    <>
       {option.icon}
       <span className="flex min-w-0 flex-col">
         <span {...slots.label} className="truncate">
@@ -275,7 +282,15 @@ export function ListOption({
       >
         {isSelected ? CHECK : null}
       </span>
-    </div>
+    </>
+  );
+  /* The link is the option itself, because an option can't hold a link of its own. */
+  return href !== undefined && !option.disabled ? (
+    <Link {...optionProps} href={href}>
+      {content}
+    </Link>
+  ) : (
+    <div {...optionProps}>{content}</div>
   );
 }
 

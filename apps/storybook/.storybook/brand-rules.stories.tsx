@@ -105,7 +105,7 @@ export const Rules: Story = {
                     />
                   ))}
                 </g>
-                <path d={WORDMARK_PATH} className="fill-accent" />
+                <path d={WORDMARK_PATH} className="fill-heading" />
               </svg>
             </div>
             <p className="text-sm font-medium text-danger-text">

@@ -1,21 +1,10 @@
 # Third-party notices
 
-Some of Adire UI's icons are paths copied from [Lucide](https://lucide.dev) and written into the source as inline SVG. Adire UI doesn't depend on the Lucide package. The copied icons are in these files under `packages/registry/src/composites/`:
-
-| File                                           | Lucide icons                      |
-| ---------------------------------------------- | --------------------------------- |
-| `card-grid.tsx` and `card-grid-firebase.tsx`   | `layout-grid`                     |
-| `data-table.tsx` and `data-table-firebase.tsx` | `table`                           |
-| `empty-state.tsx`                              | `inbox`                           |
-| `error-state.tsx`                              | `triangle-alert`, `copy`, `check` |
-| `list-filter-menu.tsx`                         | `sliders-horizontal`              |
-| `password-input.tsx`                           | `eye`, `eye-off`                  |
-| `search-input.tsx`                             | `search`, `x`                     |
-| `theme-mode-toggle.tsx`                        | `sun`, `moon`, `monitor`          |
-
-The stories for `Select`, `EmptyState` and `ErrorState` also use Lucide icons in their examples. Lucide's license follows, as published in the [Lucide repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+Adire UI includes work by other people, under these licenses.
 
 ## Lucide
+
+Some of the icons in Adire UI's components and stories are copied from [Lucide](https://lucide.dev) as inline SVG, and some of those are changed. This is Lucide's license, as published in the [Lucide repository](https://github.com/lucide-icons/lucide/blob/main/LICENSE):
 
 ```text
 ISC License

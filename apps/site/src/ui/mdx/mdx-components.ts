@@ -8,16 +8,17 @@ import { Card, Cards } from "./Cards";
 import { CodeBlock } from "./CodeBlock";
 import { Heading } from "./Heading";
 import { Example } from "./Example";
+import { MarkdownTable } from "./MarkdownTable";
 import { PageTip } from "./PageTip";
 import { Step, Steps } from "./Steps";
 import { Tab, Tabs } from "./Tabs";
 import {
-  DocsTable,
-  DocsTableBody,
-  DocsTableCell,
-  DocsTableHead,
-  DocsTableHeader,
-} from "@/ui/base/docs";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
 
 /* Markdown's own elements, drawn as the design draws them. Lists, blockquotes and inline code
    need no component: the prose styles and globals.css draw them. */
@@ -30,11 +31,12 @@ const ELEMENTS: MDXComponents = {
     createElement(Heading, { as: "h3", ...props }),
   h4: (props: ComponentProps<"h4">) =>
     createElement(Heading, { as: "h4", ...props }),
-  table: DocsTable,
-  thead: DocsTableHead,
-  tbody: DocsTableBody,
-  th: DocsTableHeader,
-  td: DocsTableCell,
+  table: MarkdownTable,
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
+  th: TableHead,
+  td: TableCell,
   hr: () => createElement(Separator, { className: "my-8" }),
   img: ({ src, alt, width, height, title }: ComponentProps<"img">) =>
     createElement(Image, {

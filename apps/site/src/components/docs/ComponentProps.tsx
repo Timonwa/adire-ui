@@ -1,13 +1,15 @@
 import type { PropDoc } from "@/lib/types";
 import { getPropsElement } from "@/lib/utils";
+import { Badge } from "@/ui/base/badge";
+import { Code } from "@/ui/base/code";
+import { DocsTable, DocText } from "@/ui/base/docs";
 import {
-  DocsTable,
-  DocsTableBody,
-  DocsTableCell,
-  DocsTableHead,
-  DocsTableHeader,
-} from "@/ui/base/docs";
-import { DocText } from "./DocText";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
 
 /** Every prop the component declares itself, read from its types. */
 export function ComponentProps({
@@ -40,39 +42,56 @@ export function ComponentProps({
       ) : (
         <p>{title} takes these props:</p>
       )}
-      <DocsTable className="min-w-[44rem]">
-        <DocsTableHead>
-          <tr>
-            <DocsTableHeader>Prop</DocsTableHeader>
-            <DocsTableHeader>Type</DocsTableHeader>
-            <DocsTableHeader>Default</DocsTableHeader>
-            <DocsTableHeader>What it&apos;s for</DocsTableHeader>
-          </tr>
-        </DocsTableHead>
-        <DocsTableBody>
+      <DocsTable regionLabel={`${title} props`} className="min-w-[44rem]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Prop</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Default</TableHead>
+            <TableHead>What it&apos;s for</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {props.map((prop) => (
-            <tr key={prop.name}>
-              <DocsTableHeader scope="row" className="py-3 font-normal">
-                <code className="font-mono text-heading">{prop.name}</code>
+            <TableRow key={prop.name}>
+              <TableHead scope="row" className="align-top">
+                <Code variant="plain">{prop.name}</Code>{" "}
                 {prop.required && (
-                  <span className="ms-1.5 rounded-sm bg-danger-soft px-1.5 py-0.5 text-2xs font-medium text-danger-text">
+                  <Badge tone="danger" size="xs">
                     required
-                  </span>
+                  </Badge>
                 )}
-              </DocsTableHeader>
-              <DocsTableCell className="font-mono text-xs leading-5 text-secondary-text">
-                {prop.type}
-              </DocsTableCell>
-              <DocsTableCell className="font-mono text-xs text-muted">
-                {prop.defaultValue ?? "–"}
-              </DocsTableCell>
-              <DocsTableCell>
+              </TableHead>
+              <TableCell>
+                <Code
+                  variant="plain"
+                  /* The site keeps inline code on one line; a long type has to wrap. */
+                  className="whitespace-normal text-secondary-text"
+                >
+                  {prop.type}
+                </Code>
+              </TableCell>
+              <TableCell>
+                <DefaultValue value={prop.defaultValue} />
+              </TableCell>
+              <TableCell>
                 {prop.description ? <DocText text={prop.description} /> : "–"}
-              </DocsTableCell>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </DocsTableBody>
+        </TableBody>
       </DocsTable>
     </>
+  );
+}
+
+/* A default said in words names its code in backticks; any other is code itself. */
+function DefaultValue({ value }: { value: PropDoc["defaultValue"] }) {
+  if (!value) return "–";
+  if (value.includes("`")) return <DocText text={value} />;
+  return (
+    <Code variant="plain" className="whitespace-normal">
+      {value}
+    </Code>
   );
 }

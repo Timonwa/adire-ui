@@ -6,7 +6,6 @@ import { getDemoUrl } from "@/lib/utils";
 import {
   ORDERS,
   ORDERS_TABLE_STATES,
-  quote,
   type OrdersTableState,
 } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoStateSwitch } from "./ComponentDemoPanel";
@@ -53,12 +52,12 @@ export function OrdersTableDemoPanel() {
         if (typeof report.hears === "string") setHears(report.hears);
       }}
       handles={[
-        "Search, filters and chips",
+        "Search and filters",
         "Sorting and paging",
         "Empty and loading states",
-        "A result count, announced",
+        "The result count, read aloud",
       ]}
-      hears={quote(hears)}
+      hears={hears}
     />
   );
 }

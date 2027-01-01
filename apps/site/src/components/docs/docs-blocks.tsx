@@ -1,8 +1,7 @@
 import type { MDXComponents } from "mdx/types";
-import { Link } from "@/ui/base/link";
+import { ListItem } from "@/ui/base/list";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { CardGrid } from "@/ui/blocks/CardGrid";
-import { GITHUB_URL } from "@/lib/config";
 import {
   getDocsPageSource,
   getFolderPages,
@@ -10,13 +9,11 @@ import {
   getFileExports,
   getInstallDetails,
   getProps,
-  getReleases,
   getRootElements,
   getSlots,
   resolveBlockItem,
   takesOtherProps,
 } from "@/lib/server";
-import { ReleaseList } from "@/components/changelog/ReleaseList";
 import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
@@ -50,7 +47,7 @@ function GuideGrid({ folder }: { folder: string }) {
   return (
     <ArticleGrid>
       {getFolderPages(folder).map((link) => (
-        <li key={link.href} className="flex">
+        <ListItem key={link.href}>
           <ArticleCard
             title={link.title}
             description={
@@ -60,43 +57,13 @@ function GuideGrid({ folder }: { folder: string }) {
             href={link.href}
             actionLabel="Read the guide"
           />
-        </li>
+        </ListItem>
       ))}
     </ArticleGrid>
   );
 }
 
-/** Every release of the CLI and the components, from their changelogs. */
-function Releases() {
-  const releases = getReleases();
-  return (
-    <div className="not-prose">
-      {releases.length > 0 ? (
-        <ReleaseList releases={releases} />
-      ) : (
-        <div className="mt-10 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-6 py-14 text-center">
-          <p className="font-medium text-heading">No release is out</p>
-          <p className="text-sm text-muted">
-            Each release of the CLI and the components lists here when it ships.
-          </p>
-        </div>
-      )}
-      <p className="mt-8 text-xs text-subtle">
-        <Link
-          external
-          variant="plain"
-          href={`${GITHUB_URL}/releases`}
-          externalIcon={null}
-          className="underline-offset-4 transition-colors hover:text-heading hover:underline"
-        >
-          Every release on GitHub
-        </Link>
-      </p>
-    </div>
-  );
-}
-
-/** Blocks any page may use: data the site reads from the registries and the changelogs. */
+/** Blocks any page may use: data the site reads from the registries. */
 export const DOCS_BLOCKS: MDXComponents = {
   /* A utility page's reference: chosen exports of any registry file, read from the code. */
   ExportReference: ({ file, names }: { file: string; names: string }) => (
@@ -111,7 +78,6 @@ export const DOCS_BLOCKS: MDXComponents = {
   ),
   GuideGrid,
   PageGrid,
-  Releases,
   ThemeList,
   /* A component's blocks name its registry item, as `npx adire-ui add` takes it, like Fumadocs'
      <AutoTypeTable path name />; an unknown item throws, so the build fails on it. */

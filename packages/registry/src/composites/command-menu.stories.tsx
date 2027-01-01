@@ -1,15 +1,24 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useRef, useState } from "react";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
 import {
   CommandMenu,
   type CommandMenuGroup,
+  type CommandMenuItem,
   type CommandMenuProps,
   type CommandMenuSize,
+  type CommandMenuWidth,
 } from "@/ui/composites/command-menu";
-import { SIZES } from "@/lib/utils/scales";
+import { PANEL_WIDTHS, SIZES } from "@/lib/utils/scales";
 
 const COMMANDS: CommandMenuGroup[] = [
   {
@@ -35,6 +44,27 @@ const COMMANDS: CommandMenuGroup[] = [
       { value: "dyers", label: "Dyers" },
       { value: "archive", label: "Archive", disabled: true },
     ],
+  },
+];
+
+const PAGES: CommandMenuItem[] = [
+  {
+    value: "oniko",
+    label: "Oniko",
+    description: "Tied with raffia before it's dyed",
+    href: "#oniko",
+  },
+  {
+    value: "eleko",
+    label: "Eleko",
+    description: "Painted with cassava paste before it's dyed",
+    href: "#eleko",
+  },
+  {
+    value: "alabere",
+    label: "Alabere",
+    description: "Sewn by hand before it's dyed",
+    href: "#alabere",
   },
 ];
 
@@ -76,6 +106,28 @@ const meta = {
       control: false,
       description: "Called with the chosen command's value",
     },
+    inputValue: {
+      control: false,
+      description: "The typed text, to control it",
+    },
+    onInputValueChange: {
+      control: false,
+      description:
+        "Called with the typed text, and with an empty string on close",
+    },
+    filter: {
+      control: false,
+      description:
+        "Which commands show for the typed text, or `false` when you search yourself",
+    },
+    loading: {
+      control: "boolean",
+      description: "Shows that results are arriving",
+    },
+    empty: {
+      control: "text",
+      description: "What shows when there are no commands",
+    },
     shortcut: {
       control: "text",
       description: "The key that opens the menu with Cmd or Ctrl",
@@ -94,6 +146,11 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description: "The search text and the commands' size",
+    },
+    width: {
+      control: "select",
+      options: [...PANEL_WIDTHS],
+      description: "The menu's maximum width; `size` sets the text",
     },
     labels: {
       control: false,
@@ -150,6 +207,36 @@ export const Sizes: Story = {
   },
 };
 
+/** How wide the menu can get. A wider one suits long names and descriptions, such as search results. */
+export const Widths: Story = {
+  render: function Render(args) {
+    const [open, setOpen] = useState<CommandMenuWidth | null>(null);
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {PANEL_WIDTHS.map((width) => (
+          <Button
+            key={width}
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(width)}
+          >
+            {width}
+          </Button>
+        ))}
+        {open && (
+          <CommandMenu
+            {...args}
+            open
+            width={open}
+            label={`Command menu (${open})`}
+            onOpenChange={() => setOpen(null)}
+          />
+        )}
+      </div>
+    );
+  },
+};
+
 /**
  * `shortcut` opens the menu from anywhere on the page, with ⌘ and the key on a Mac or
  * Ctrl and the key elsewhere.
@@ -175,6 +262,79 @@ export const WithYourOwnFooter: Story = {
 /** `footer={null}` leaves only the search and the commands. Open it to see. */
 export const WithoutAFooter: Story = {
   args: { footer: null },
+};
+
+/** `empty` puts your own message in place of the commands when there are none, here before any are added. Open it to see. */
+export const WithYourOwnMessage: Story = {
+  args: { items: [], empty: "Search for a pattern, a dyer or an order." },
+};
+
+/** While `loading`, a spinner sits beside the search, and "Loading…" shows until there are commands. Open it to see. */
+export const Loading: Story = {
+  args: { items: [], loading: true },
+};
+
+/** `href` makes a command open a page, which the reader can also open in a new tab with Cmd or Ctrl and a click. Open it to see. */
+export const OpensPages: Story = {
+  args: { items: PAGES },
+};
+
+/**
+ * `filter={false}` shows `items` as you give them, so your server can do the searching.
+ * `onInputValueChange` says what to search for. Open it and type "raffia".
+ */
+export const SearchesYourServer: Story = {
+  args: { items: [] },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    const [text, setText] = useState("");
+    const [results, setResults] = useState<CommandMenuItem[]>([]);
+    const [loading, setLoading] = useState(false);
+    const request = useRef<number | undefined>(undefined);
+
+    function search(next: string) {
+      setText(next);
+      window.clearTimeout(request.current);
+      setLoading(next !== "");
+      if (next === "") {
+        setResults([]);
+        return;
+      }
+      /* Your request to the server goes here. */
+      request.current = window.setTimeout(() => {
+        const word = next.toLowerCase();
+        setResults(
+          PAGES.filter((page) =>
+            `${page.label} ${page.description}`.toLowerCase().includes(word),
+          ),
+        );
+        setLoading(false);
+      }, 400);
+    }
+
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Search the patterns</Button>
+        <CommandMenu
+          {...args}
+          open={open}
+          onOpenChange={setOpen}
+          items={results}
+          filter={false}
+          inputValue={text}
+          onInputValueChange={search}
+          loading={loading}
+          label="Search the patterns"
+          placeholder="Search the patterns"
+          empty={
+            text === ""
+              ? "Search by name or by how the cloth is made."
+              : `No patterns match “${text}”`
+          }
+        />
+      </>
+    );
+  },
 };
 
 /** The menu as it opens, with its commands in groups. */
@@ -209,6 +369,53 @@ export const ActionsSearchNarrowsAndEnterRuns: Story = {
   },
 };
 
+/** With `filter={false}` every item stays, whatever is typed, and each change of text is reported. */
+export const ActionsYourOwnSearchKeepsEveryItem: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: true, filter: false, onInputValueChange: fn() },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const search = await body.findByRole("combobox", {
+      name: "Search commands",
+    });
+    await userEvent.type(search, "zz");
+    await expect(body.getAllByRole("option")).toHaveLength(6);
+    await expect(args.onInputValueChange).toHaveBeenLastCalledWith("zz");
+    await userEvent.click(body.getByRole("button", { name: "Close" }));
+    await expect(args.onInputValueChange).toHaveBeenLastCalledWith("");
+  },
+};
+
+/** A command with an `href` is a link. A click follows it and closes the menu; with Cmd or Ctrl held, the menu stays open. */
+export const ActionsLinksFollowTheirAddress: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...OpensPages.args, open: true },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const option = await body.findByRole("option", { name: /^Eleko/ });
+    await expect(option.tagName).toBe("A");
+    await expect(option).toHaveAttribute("href", "#eleko");
+    /* Stopped here, so the test opens no tab and leaves the story's address alone. */
+    const followed = fn((event: Event) => event.preventDefault());
+    canvasElement.ownerDocument.addEventListener("click", followed);
+    try {
+      const user = userEvent.setup();
+      await user.keyboard("{Meta>}");
+      await user.click(option);
+      await user.keyboard("{/Meta}");
+      await expect(followed).toHaveBeenCalledTimes(1);
+      await expect(args.onSelect).not.toHaveBeenCalled();
+      await expect(args.onOpenChange).not.toHaveBeenCalled();
+      await userEvent.click(option);
+      await expect(followed).toHaveBeenCalledTimes(2);
+      await expect(args.onSelect).toHaveBeenCalledWith("eleko");
+      await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    } finally {
+      canvasElement.ownerDocument.removeEventListener("click", followed);
+    }
+  },
+};
+
 /** The arrows move the active command and skip a disabled one. */
 export const KeyboardArrowsSkipADisabledCommand: Story = {
   tags: ["behavior", "!autodocs"],
@@ -232,6 +439,43 @@ export const KeyboardArrowsSkipADisabledCommand: Story = {
     );
     await userEvent.keyboard("{Enter}");
     await expect(args.onSelect).toHaveBeenCalledWith("dyers");
+  },
+};
+
+/** A pointer resting where a command appears leaves the keyboard's place alone; moving it takes over. */
+export const KeyboardIgnoresARestingPointer: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: true },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const search = await body.findByRole("combobox");
+    const first = body.getByRole("option", { name: "New pattern" });
+    const orders = body.getByRole("option", { name: "Orders" });
+    /* What the browser sends when a list changes under a pointer that hasn't moved. */
+    await fireEvent.mouseOver(orders);
+    await expect(search).toHaveAttribute("aria-activedescendant", first.id);
+    await fireEvent.mouseMove(orders);
+    await expect(search).toHaveAttribute("aria-activedescendant", orders.id);
+  },
+};
+
+/** Enter follows the active link, as a click does. */
+export const KeyboardEnterFollowsALink: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { ...OpensPages.args, open: true },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("combobox"));
+    const followed = fn((event: Event) => event.preventDefault());
+    canvasElement.ownerDocument.addEventListener("click", followed);
+    try {
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      await expect(followed).toHaveBeenCalledTimes(1);
+      await expect(args.onSelect).toHaveBeenCalledWith("eleko");
+      await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    } finally {
+      canvasElement.ownerDocument.removeEventListener("click", followed);
+    }
   },
 };
 
@@ -267,6 +511,24 @@ export const AnnouncementsSayWhenNothingMatches: Story = {
       "No commands found",
     );
     await expect(body.queryAllByRole("option")).toHaveLength(0);
+  },
+};
+
+/** Typing says how many commands match, and nothing is said before that. */
+export const AnnouncementsSayHowManyMatch: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { open: true },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const search = await body.findByRole("combobox", {
+      name: "Search commands",
+    });
+    const status = body.getByRole("status");
+    await expect(status).toBeEmptyDOMElement();
+    await userEvent.type(search, "pattern");
+    await expect(status).toHaveTextContent("2 results");
+    await userEvent.type(search, " photo");
+    await expect(body.queryByText("2 results")).toBeNull();
   },
 };
 

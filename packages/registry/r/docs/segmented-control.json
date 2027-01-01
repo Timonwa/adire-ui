@@ -271,6 +271,11 @@
       "description": "The option that isn't available is disabled."
     },
     {
+      "name": "LayoutChosenOptionScrollsIntoView",
+      "kind": "behavior",
+      "description": "In a space too narrow for the row, choosing a half-hidden option brings all of it into view."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
       "description": "In right-to-left the first segment sits at the right. The native radios also swap ArrowLeft and ArrowRight there, but a story's key presses go through user-event, which doesn't model that, so the real key is checked in the screen-reader tests."

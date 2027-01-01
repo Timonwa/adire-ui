@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { getHeadings } from "@/lib/server/data/docs.data";
+import { getLastModified } from "@/lib/server/data/last-updated.data";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
 import {
   BLOG_CATEGORIES,
@@ -118,6 +119,12 @@ export function listCategories(): BlogCategory[] {
 
 export function getPost(slug: string): BlogPost | null {
   return listPosts().find((post) => post.slug === slug) ?? null;
+}
+
+/* A post finished before its publishing day can't have changed before it. */
+export function getPostLastModified(post: BlogPost): string {
+  const modified = getLastModified(`blog/${post.slug}.mdx`);
+  return modified && modified.slice(0, 10) > post.date ? modified : post.date;
 }
 
 export function getPostContent(post: BlogPost) {

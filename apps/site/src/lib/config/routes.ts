@@ -24,7 +24,7 @@ export const ROUTES = {
     installation: route("/docs/get-started/installation"),
     composites: route("/docs/composites"),
     /* Every component and utility on one page, the Components sidebar's overview. */
-    catalog: route("/docs/catalog"),
+    components: route("/docs/components"),
     cli: route("/docs/cli"),
     guides: route("/docs/guides"),
   },

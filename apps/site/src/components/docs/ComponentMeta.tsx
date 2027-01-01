@@ -9,8 +9,7 @@ export interface ComponentMetaProps {
   storybookPath: string | null;
 }
 
-const LINK =
-  "inline-flex items-center gap-1.5 text-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-heading";
+const LINK = "inline-flex items-center gap-1.5";
 
 /** Links to the component's source and its Storybook page. */
 export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
@@ -19,7 +18,7 @@ export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
       <Link
         external
         href={`${GITHUB_URL}/blob/main/packages/registry/${entry.path}`}
-        variant="plain"
+        variant="underline"
         className={LINK}
       >
         <FileCode aria-hidden="true" className="size-4" />
@@ -29,7 +28,7 @@ export function ComponentMeta({ entry, storybookPath }: ComponentMetaProps) {
         <Link
           external
           href={`${STORYBOOK_URL}?path=/docs/${storybookPath}--docs`}
-          variant="plain"
+          variant="underline"
           className={LINK}
         >
           <BookOpen aria-hidden="true" className="size-4" />

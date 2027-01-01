@@ -1,19 +1,20 @@
 ---
 name: adire-ui-docs
-description: How Adire UI's technical documentation is written. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING.md, SECURITY.md, the AGENTS.md files and project skills, code and prop comments, registry.json descriptions, changesets, commits and PRs. Use before writing or updating any of them. Not for marketing copy such as the landing page.
+description: How Adire UI's technical documentation is written. Covers the website's docs pages in apps/site/content/docs/, the READMEs, CONTRIBUTING.md, SECURITY.md, the AGENTS.md files and project skills, code and prop comments, registry.json descriptions, changesets, commits and PRs. Also holds Adire UI's voice and its shared wording, which the website's own copy, the blog and the CLI's messages follow too. Use before writing or updating any of them.
 ---
 
 # Write Adire UI's documentation
 
-Use this skill when you write or update any of Adire UI's technical documentation: a docs page on the website, a README, `CONTRIBUTING.md`, `SECURITY.md`, an `AGENTS.md` or a project skill, a code comment, a `registry.json` description, a changeset, a commit message or a pull request. It's for maintainers, outside contributors and the coding agents they work with. Marketing copy, such as the website's landing page, is out of scope.
+Use this skill when you write or update any of Adire UI's technical documentation: a docs page on the website, a README, `CONTRIBUTING.md`, `SECURITY.md`, an `AGENTS.md` or a project skill, a code comment, a `registry.json` description, a changeset, a commit message or a pull request. It's for maintainers, outside contributors and the coding agents they work with. For the website's own copy, such as the landing page, the blog and the CLI's messages, follow [references/voice.md](references/voice.md); the rest of this skill is about documentation.
 
 The rules here apply every time. Lookup material is in `references/`:
 
+- [references/voice.md](references/voice.md): how Adire UI sounds, the sentence that introduces it, what it says about itself and one word for each thing. Read it before writing anything.
 - [references/where-it-goes.md](references/where-it-goes.md): which file each reader opens, and where each kind of text shows up (cards, props tables, the MCP server, `llms.txt`).
 - [references/site-docs.md](references/site-docs.md): how a docs page is built: frontmatter, `meta.json`, the MDX components, preview blocks, the Markdown copy for AI tools and moving a page.
 - [references/word-lists.md](references/word-lists.md): words and phrases to cut, with plain replacements.
 
-Adire UI's docs follow the Google developer documentation style guide. This skill adds Adire UI's own rules on top, and in three places Adire UI does it differently, which win: no serial comma, no em dashes and placeholders in lowercase angle brackets. For anything this skill doesn't cover, Google's guide is the answer.
+Adire UI's docs follow the Google developer documentation style guide. This skill adds Adire UI's own rules on top, and in two places Adire UI does it differently, which win: no em dashes, and placeholders in lowercase angle brackets. For anything this skill doesn't cover, Google's guide is the answer.
 
 ## Before you write
 
@@ -26,7 +27,7 @@ Adire UI's docs follow the Google developer documentation style guide. This skil
 
 - **American English:** color, gray, behavior, center, canceled.
 - **Sentence case** for every title, heading, table header, label and link text.
-- **No serial comma:** "light, dark and high contrast".
+- **Oxford comma:** "light, dark, and high contrast".
 - **No em dashes.** Use a comma, a colon, parentheses or a new sentence.
 - **Never hard-wrap prose** in Markdown or MDX: one physical line per paragraph or list item.
 - **Describe Adire UI by what it does**, as `FEATURES.md` does. Never compare it with other component libraries. Name any tool the reader uses, such as a router, an icon set or a React API.
@@ -39,7 +40,7 @@ Adire UI's docs follow the Google developer documentation style guide. This skil
 Use one term per concept, defined once and then used exactly. A synonym reads as a second concept. These are Adire UI's:
 
 - **Tiers:** base, composites, blocks and templates, each built from the one before it. Name a tier by its bare name: "base", "composites", and later "blocks" and "templates", never "base components" or "composite components". Everything Adire UI ships is a component: "a component in base", "a composite". Say "item" only for a registry entry.
-  - **Base:** renders one element, such as a button or an input, in `packages/registry/src/base/`.
+  - **Base:** renders one element, such as a button or an input, or a group of one base component, such as AvatarGroup, in `packages/registry/src/base/`.
   - **Composite:** built from base, such as a dialog or a data table, in `packages/registry/src/composites/`.
   - **Block:** a page section built from composites.
   - **Template:** a whole page built from blocks.
@@ -213,7 +214,7 @@ Check each as a yes or no:
 
 - [ ] Every prop, default, command, path and label is checked against the code, and anything unchecked is reported.
 - [ ] On a component page, every prop and export has a doc comment and every `argTypes` entry a description that says what it's for.
-- [ ] No em dashes, no serial commas, no hard-wrapped lines, no padding words and American spelling.
+- [ ] Oxford commas, no em dashes, no hard-wrapped lines, no padding words and American spelling.
 - [ ] Headings are sentence case and in order, and say what's under them.
 - [ ] Every code block has a sentence before it and a language label, and every preview block builds.
 - [ ] Every link resolves; on the website, check the page with `pnpm dev:site`.

@@ -1,6 +1,5 @@
-"use client";
-
-import { Check, Link2 } from "lucide-react";
+import { useId } from "react";
+import { CopyButton } from "@/ui/base/copy-button";
 import { IconButton } from "@/ui/base/icon-button";
 import { XMark } from "@/ui/assets/XMark";
 import {
@@ -10,7 +9,6 @@ import {
   WhatsAppMark,
 } from "@/ui/assets/share-marks";
 import { NEW_TAB } from "@/lib/config";
-import { useCopyToClipboard } from "@/lib/hooks";
 
 export function ShareLinks({
   url,
@@ -21,7 +19,8 @@ export function ShareLinks({
   title: string;
   className?: string;
 }) {
-  const { isCopied, copy } = useCopyToClipboard();
+  /* A post shows these twice, one for narrow screens and one for wide. */
+  const titleId = useId();
   const text = encodeURIComponent(title);
   const link = encodeURIComponent(url);
   const sites = [
@@ -52,20 +51,16 @@ export function ShareLinks({
     },
   ];
   return (
-    <section aria-labelledby="share-title" className={className}>
-      <h2 id="share-title" className="text-sm font-medium text-heading">
-        Share this article
+    <section aria-labelledby={titleId} className={className}>
+      <h2 id={titleId} className="text-sm font-medium text-heading">
+        Share this post
       </h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        <IconButton
-          label={isCopied ? "Link copied" : "Copy link"}
+        <CopyButton
+          value={url}
+          labels={{ copy: "Copy link", copied: "Link copied" }}
           variant="outline"
-          tone="neutral"
-          size="sm"
-          onClick={() => void copy(url)}
-        >
-          {isCopied ? <Check /> : <Link2 />}
-        </IconButton>
+        />
         {sites.map((site) => (
           <IconButton
             key={site.label}
@@ -74,7 +69,6 @@ export function ShareLinks({
             {...NEW_TAB}
             label={`Share on ${site.label} (opens in a new tab)`}
             variant="outline"
-            tone="neutral"
             size="sm"
           >
             {site.icon}

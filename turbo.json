@@ -34,6 +34,7 @@
     "@adire-ui/site#build": {
       "dependsOn": ["^build"],
       "cache": false,
+      "passThroughEnv": ["GITHUB_ACCESS_TOKEN", "VERCEL_ENV"],
       "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     },
     "@adire-ui/site#typecheck": {

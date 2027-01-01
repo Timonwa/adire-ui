@@ -141,6 +141,23 @@ export function Frame({
   );
 }
 
+/** A field's label and outlined box: the start of every field drawing. */
+export function FieldBox({ y = 44, w = 96 }: { y?: number; w?: number }) {
+  const x = 120 - w / 2;
+  return (
+    <>
+      <Bar x={x} y={y - 10} w={32} className="fill-muted" />
+      <Box
+        x={x}
+        y={y}
+        w={w}
+        h={28}
+        className="fill-surface-raised stroke-border-strong"
+      />
+    </>
+  );
+}
+
 /** A few lines of page text, for behind an overlay or inside a panel. */
 export function Lines({
   x,

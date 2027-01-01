@@ -1,12 +1,13 @@
 import type { SlotDoc } from "@/lib/types";
+import { Code } from "@/ui/base/code";
+import { DocsTable, DocText } from "@/ui/base/docs";
 import {
-  DocsTable,
-  DocsTableBody,
-  DocsTableCell,
-  DocsTableHead,
-  DocsTableHeader,
-} from "@/ui/base/docs";
-import { DocText } from "./DocText";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
 
 /** Every part the component names with a `data-slot`, read from its markup. */
 export function ComponentSlots({ slots }: { slots: SlotDoc[] }) {
@@ -18,32 +19,33 @@ export function ComponentSlots({ slots }: { slots: SlotDoc[] }) {
         <code>{`[data-slot="${slots[0]?.slot}"]`}</code> in your{" "}
         <code>overrides.css</code> styles every instance of it.
       </p>
-      <DocsTable>
-        <DocsTableHead>
-          <tr>
-            <DocsTableHeader>Slot</DocsTableHeader>
-            <DocsTableHeader>Element</DocsTableHeader>
-            <DocsTableHeader>What it is</DocsTableHeader>
-          </tr>
-        </DocsTableHead>
-        <DocsTableBody>
+      <DocsTable regionLabel="Slots">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Slot</TableHead>
+            <TableHead>Element</TableHead>
+            <TableHead>What it is</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {slots.map((slot) => (
-            <tr key={slot.slot}>
-              <DocsTableHeader
-                scope="row"
-                className="py-3 font-mono text-xs font-normal text-heading"
-              >
-                {slot.slot}
-              </DocsTableHeader>
-              <DocsTableCell className="font-mono text-xs">
-                {slot.element || "–"}
-              </DocsTableCell>
-              <DocsTableCell>
+            <TableRow key={slot.slot}>
+              <TableHead scope="row" className="align-top">
+                <Code variant="plain">{slot.slot}</Code>
+              </TableHead>
+              <TableCell>
+                {slot.element ? (
+                  <Code variant="plain">{slot.element}</Code>
+                ) : (
+                  "–"
+                )}
+              </TableCell>
+              <TableCell>
                 {slot.description ? <DocText text={slot.description} /> : "–"}
-              </DocsTableCell>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </DocsTableBody>
+        </TableBody>
       </DocsTable>
     </>
   );

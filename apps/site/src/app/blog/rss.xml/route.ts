@@ -33,7 +33,7 @@ export function GET() {
     "  <channel>",
     `    <title>${SITE_NAME} blog</title>`,
     `    <link>${SITE_URL}/blog/</link>`,
-    "    <description>News, releases and stories from building Adire UI.</description>",
+    "    <description>News, releases, and stories from building Adire UI.</description>",
     "    <language>en-us</language>",
     items,
     "  </channel>",

@@ -8,6 +8,7 @@ import { useAnchoredPanel } from "@/lib/utils/anchor";
 import { getRowClasses } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
 import { useDismiss } from "@/lib/utils/dismiss";
+import { useMergedRefs } from "@/lib/utils/refs";
 import {
   INNER_RADIUS_CLASSES,
   PANEL,
@@ -192,10 +193,12 @@ export function NavigationMenu({
   currentHref,
   size = "md",
   className,
+  ref,
   ...props
 }: NavigationMenuProps) {
   const id = useId();
   const navRef = useRef<HTMLElement>(null);
+  const mergedRef = useMergedRefs(navRef, ref);
   const [openId, setOpenId] = useState<string | null>(null);
   const close = () => setOpenId(null);
   /* Closes the open panel on a press or focus outside the nav, so it never hangs over the page. */
@@ -204,7 +207,7 @@ export function NavigationMenu({
   return (
     <nav
       {...props}
-      ref={navRef}
+      ref={mergedRef}
       aria-label={label}
       /* The navigation landmark. It takes `className`. */
       data-slot="navigation-menu"

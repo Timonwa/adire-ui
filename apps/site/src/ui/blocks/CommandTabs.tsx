@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Tabs } from "@/ui/composites/tabs";
 import { CodePanel, CodeSurface } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
 import {
   PACKAGE_MANAGERS,
   PACKAGE_RUNNERS,
@@ -25,19 +25,27 @@ export function CommandTabs({ command }: { command: string }) {
         value={selected}
         onValueChange={(value) => isPackageManager(value) && setSelected(value)}
         listClassName="gap-0.5 px-2 pt-2 sm:gap-1"
-        className="[&>[data-slot=tabs-panel]]:p-0"
-        actions={<CopyButton text={commandFor(selected)} />}
+        actions={
+          <CopyButton
+            value={commandFor(selected)}
+            labels={{ copy: "Copy the command" }}
+            size="xs"
+          />
+        }
         items={PACKAGE_MANAGERS.map((manager) => ({
           value: manager,
           label: PACKAGE_RUNNERS[manager].label,
           content: (
-            <CodePanel
-              code={commandFor(manager)}
-              lang="bash"
-              prompt="$"
-              tone="dark"
-              bare
-            />
+            /* Up over the gap Tabs leaves, since the code has its own padding. */
+            <div className="-mt-2">
+              <CodePanel
+                code={commandFor(manager)}
+                lang="bash"
+                prompt="$"
+                tone="dark"
+                bare
+              />
+            </div>
           ),
         }))}
       />

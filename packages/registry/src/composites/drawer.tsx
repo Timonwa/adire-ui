@@ -331,36 +331,36 @@ export function Drawer({
       {(close) => (
         <>
           <div
-            /* The row with the title, the description and the close button. */
+            /* The region pinned above the body: the title and the close button in one row, with the description under them. */
             data-slot="drawer-header"
             {...swipe}
             className={cn(
-              `${PANEL_HEADER} border-b border-border`,
+              "flex flex-col gap-1 border-b border-border wrap-break-word",
               isBottom && "touch-none",
               sizes.pad,
             )}
           >
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className={PANEL_HEADER}>
               <Heading
                 /* The title. */
                 data-slot="drawer-title"
                 id={headingId}
-                className={cn(TITLE_TEXT, sizes.title)}
+                className={cn("min-w-0", TITLE_TEXT, sizes.title)}
               >
                 {title}
               </Heading>
-              {description && (
-                <p
-                  /* The description under the title. */
-                  data-slot="drawer-description"
-                  id={descriptionId}
-                  className={cn("text-muted", sizes.description)}
-                >
-                  {description}
-                </p>
-              )}
+              {close && <span className="shrink-0">{close}</span>}
             </div>
-            {close && <span className="shrink-0">{close}</span>}
+            {description && (
+              <p
+                /* The description under the title. */
+                data-slot="drawer-description"
+                id={descriptionId}
+                className={cn("text-muted", sizes.description)}
+              >
+                {description}
+              </p>
+            )}
           </div>
 
           <BusyWrap

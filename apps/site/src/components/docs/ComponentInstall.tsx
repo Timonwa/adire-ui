@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { CommandTabs } from "@/ui/blocks/CommandTabs";
+import { getListSeparator } from "@/lib/utils";
 import type { InstallDetails } from "@/lib/server/data/component-pages.data";
 
 export interface ComponentInstallProps {
@@ -9,11 +10,11 @@ export interface ComponentInstallProps {
   install: InstallDetails;
 }
 
-/** "A, B and C", for a short list read as a sentence. */
+/* The parts as one sentence, with its commas and "and". */
 function joinWithAnd(parts: ReactNode[]): ReactNode {
   return parts.map((part, index) => (
     <Fragment key={index}>
-      {index > 0 && (index === parts.length - 1 ? ", and " : ", ")}
+      {getListSeparator(index, parts.length)}
       {part}
     </Fragment>
   ));
@@ -25,12 +26,9 @@ export function ComponentInstall({
   item,
   install,
 }: ComponentInstallProps) {
-  const helpers = install.helpers.map((helper, index) => (
-    <Fragment key={helper}>
-      {index > 0 && " and "}
-      <code>{helper}</code>
-    </Fragment>
-  ));
+  const helpers = joinWithAnd(
+    install.helpers.map((helper) => <code key={helper}>{helper}</code>),
+  );
   const brings: ReactNode[] = [
     ...install.components.map((component) => (
       <code key={component.title}>{component.title}</code>

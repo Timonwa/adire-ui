@@ -1,77 +1,86 @@
 import {
+  AppWindow,
   ArrowLeftRight,
   Atom,
   Languages,
   Route,
-  Server,
   SunMoon,
 } from "lucide-react";
 import { IconTile } from "@/ui/base/icon-tile";
+import { List, ListItem } from "@/ui/base/list";
+import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
+import { HomeSection } from "./HomeSection";
+import { SectionHeading } from "./SectionHeading";
 
 const POINTS = [
   {
     Icon: SunMoon,
-    title: "Light, dark and system",
-    detail: "Set before the first paint, so dark mode never flashes.",
+    title: "Light, dark, and system",
+    detail:
+      "The mode is set before the page shows, so dark mode never flashes white.",
   },
   {
     Icon: Route,
     title: "Your router, your images",
     detail:
-      "Pass your link and image components once with LinkProvider and ImageProvider.",
+      "Set your app's link and image components once, and Adire UI uses them everywhere.",
   },
   {
-    Icon: Server,
-    title: "Server components",
-    detail: '"use client" only where a component needs the browser.',
+    Icon: Atom,
+    title: "React 19 and server components",
+    detail:
+      "Components render on the server unless they need the browser, and they all work with the React Compiler.",
   },
   {
     Icon: ArrowLeftRight,
     title: "Right to left",
-    detail:
-      "Logical start and end throughout, so layouts follow the page's direction.",
+    detail: "Layouts and arrow keys follow the page's direction.",
   },
   {
-    Icon: Atom,
-    title: "React 19 and the React Compiler",
+    Icon: AppWindow,
+    title: "Built on the browser",
     detail:
-      "ref is a plain prop, and every component compiles under the compiler.",
+      "Dialogs, menus, and accordions use the browser's own elements, with no animation library to load.",
   },
   {
     Icon: Languages,
     title: "In your language",
-    detail:
-      "Every word a component shows is a prop, so you can translate all of it.",
+    detail: "Every word a component shows is a prop, so you can translate it.",
   },
 ];
 
 /** The everyday things a component library should just handle. */
 export function EverythingSection() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
+    <HomeSection>
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-heading lg:text-4xl">
-          And the rest you&apos;d{" "}
-          <span className="font-serif font-normal text-accent-text italic">
-            expect
-          </span>
-          .
-        </h2>
+        <SectionHeading
+          accent="expect"
+          className="text-3xl tracking-[-0.03em] lg:text-4xl"
+        >
+          And the rest you&apos;d
+        </SectionHeading>
         <p className="max-w-sm text-muted">
-          The everyday things a component library should just handle.
+          The everyday things, already taken care of.
         </p>
       </div>
-      <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <List
+        marker="none"
+        size="sm"
+        className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {POINTS.map(({ Icon, title, detail }) => (
-          <li key={title} className="flex flex-col gap-3 bg-surface-raised p-6">
-            <IconTile tone="primary" size="sm">
-              <Icon />
-            </IconTile>
-            <p className="font-medium text-heading">{title}</p>
-            <p className="mt-1 text-muted">{detail}</p>
-          </li>
+          <ListItem key={title}>
+            <Card size="lg" className="h-full">
+              <IconTile size="sm">
+                <Icon />
+              </IconTile>
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{detail}</CardDescription>
+            </Card>
+          </ListItem>
         ))}
-      </ul>
-    </section>
+      </List>
+    </HomeSection>
   );
 }

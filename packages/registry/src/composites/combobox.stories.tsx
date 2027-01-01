@@ -494,6 +494,27 @@ export const KeyboardEscapeClosesThenClears: Story = {
   },
 };
 
+/** After a choice clears the typed letters, the arrow keys and Enter carry on from the option just chosen. */
+export const KeyboardStaysOnTheChosenOption: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    const body = within(canvasElement.ownerDocument.body);
+    /* Fourth of all the patterns, and the first that matches. */
+    await userEvent.type(field, "olo{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["olokun"]);
+    await expect(body.getAllByRole("option")).toHaveLength(PATTERNS.length);
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      body.getByRole("option", { name: /^Olokun/ }).id,
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith([]);
+  },
+};
+
 /** Typing opens the list again after a choice, on the option already chosen. */
 export const KeyboardReopensOnTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
@@ -526,6 +547,30 @@ export const AnnouncementsSayWhenNothingMatches: Story = {
     await expect(
       within(canvasElement.ownerDocument.body).getByRole("status"),
     ).toHaveTextContent("No matches");
+  },
+};
+
+/** Taking a value off is read aloud, whether by its button, by Backspace or in the list, because focus says nothing of it. */
+export const AnnouncementsSayWhatWasRemoved: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { multiple: true, defaultValue: ["eleko", "oniko", "alabere"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const field = canvas.getByRole("combobox", { name: "Pattern" });
+    const status = canvas.getByRole("status");
+    await expect(status).toBeEmptyDOMElement();
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Eleko" }));
+    await expect(field).toHaveFocus();
+    await expect(status).toHaveTextContent("Eleko removed");
+    await userEvent.keyboard("{Backspace}");
+    await expect(status).toHaveTextContent("Alabere removed");
+    await userEvent.click(field);
+    await userEvent.click(body.getByRole("option", { name: "Oniko" }));
+    await expect(status).toHaveTextContent("Oniko removed");
+    /* Choosing empties it, so taking the same one off again is a change to read. */
+    await userEvent.click(body.getByRole("option", { name: "Oniko" }));
+    await expect(status).toBeEmptyDOMElement();
   },
 };
 

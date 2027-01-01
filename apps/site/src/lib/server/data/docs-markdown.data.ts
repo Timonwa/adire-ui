@@ -4,7 +4,6 @@ import {
   PACKAGE_MANAGERS,
   PACKAGE_RUNNERS,
 } from "@/lib/constants/package-runner.constant";
-import { getReleasesMarkdown } from "@/lib/server/data/changelog.data";
 import { getInstallDetails } from "@/lib/server/data/component-pages.data";
 import {
   getDocsPageSource,
@@ -22,6 +21,7 @@ import {
 import { resolveBlockItem } from "@/lib/server/data/registry.data";
 import { listThemes } from "@/lib/server/data/themes.data";
 import type { ComponentEntry, ExportDoc } from "@/lib/types";
+import { joinList } from "@/lib/utils/list.utils";
 import { getPropsElement } from "@/lib/utils/props.utils";
 import { getThemePreviewUrl } from "@/lib/utils/preview-url.utils";
 
@@ -57,28 +57,18 @@ function table(headers: string[], rows: string[][]): string {
   ].join("\n");
 }
 
-/** "A, B, and C", as ComponentInstall joins what a component brings. */
-const joinWithAnd = (parts: string[]) =>
-  parts
-    .map((part, index) =>
-      index === 0
-        ? part
-        : `${index === parts.length - 1 ? ", and " : ", "}${part}`,
-    )
-    .join("");
-
 function installMarkdown(entry: ComponentEntry): string {
   const install = getInstallDetails(entry);
   const brings = [
     ...install.components.map((component) => code(component.title)),
     ...(install.helpers.length
       ? [
-          `the ${install.helpers.map(code).join(" and ")} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
+          `the ${joinList(install.helpers.map(code))} ${install.helpers.length === 1 ? "helper" : "helpers"}`,
         ]
       : []),
   ];
   const lead = brings.length
-    ? `${entry.title} comes with what it uses: ${joinWithAnd(brings)}. Each lands in your app as a file you own.\n\n`
+    ? `${entry.title} comes with what it uses: ${joinList(brings)}. Each lands in your app as a file you own.\n\n`
     : "";
   const commands = PACKAGE_MANAGERS.map(
     (manager) =>
@@ -219,7 +209,6 @@ export function getMarkdownBlocks(): MarkdownBlocks {
       folder === undefined ? "" : pageGridMarkdown(folder),
     GuideGrid: ({ folder }) =>
       folder === undefined ? "" : pageGridMarkdown(folder),
-    Releases: () => getReleasesMarkdown(),
     ThemeList: themesMarkdown,
   };
 }
@@ -243,10 +232,6 @@ const CARD_LINE = /^[ \t]*<Card\b([^\n]*?)>(.*)<\/Card>[ \t]*$/;
 const cardItem = (attributes: TagAttributes, body: string) =>
   `- [${attributes.title ?? attributes.href ?? ""}](${attributes.href ?? ""})${body ? `: ${body}` : ""}`;
 
-/**
- * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
- * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
- */
 /* Prettier wraps a long component tag over several lines; outside fences, join each back
    into one line so it's read as a tag rather than copied as text. */
 function joinWrappedTags(lines: string[]): string[] {
@@ -279,6 +264,10 @@ function joinWrappedTags(lines: string[]): string[] {
   return joined;
 }
 
+/**
+ * The page as plain Markdown. Code fences pass through untouched; outside them, each block's
+ * tag becomes its Markdown, cards become a list of links, and other tags drop, keeping what they wrap.
+ */
 export function toMarkdown(body: string, blocks: MarkdownBlocks = {}): string {
   const lines = joinWrappedTags(body.split("\n"));
   const out: string[] = [];

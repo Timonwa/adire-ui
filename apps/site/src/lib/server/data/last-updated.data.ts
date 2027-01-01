@@ -43,10 +43,14 @@ function readLastUpdated(): Map<string, string> {
   }
 }
 
+export function getLastModified(file: string): string | null {
+  cache ??= readLastUpdated();
+  return cache.get(`content/${file}`) ?? null;
+}
+
 /** The date a page's file last changed in Git, such as "December 28, 2026"; null when Git can't tell. */
 export function getLastUpdated(file: string): string | null {
-  cache ??= readLastUpdated();
-  const date = cache.get(`content/${file}`);
+  const date = getLastModified(file);
   return date
     ? new Intl.DateTimeFormat("en-US", {
         dateStyle: "long",

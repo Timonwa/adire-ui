@@ -1,6 +1,7 @@
-import { DocsDescription, DocsTitle } from "@/ui/base/docs";
+import { ListItem } from "@/ui/base/list";
 import { EmptyState } from "@/ui/composites/empty-state";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
+import { SitePage } from "@/ui/layouts/SitePage";
 import { listCategories, listPosts } from "@/lib/server";
 import { formatDay } from "@/lib/utils";
 import { AuthorPhoto } from "./BlogAuthor";
@@ -10,22 +11,21 @@ import type { BlogCategory } from "@/lib/constants";
 export function BlogListContent({ category }: { category?: BlogCategory }) {
   const posts = listPosts(category);
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24">
-      <DocsTitle>Blog</DocsTitle>
-      <DocsDescription>
-        News, releases and stories from building Adire UI.
-      </DocsDescription>
+    <SitePage
+      title="Blog"
+      description="News, releases, and stories from building Adire UI."
+    >
       <CategoryFilter categories={listCategories()} current={category} />
       {posts.length === 0 ? (
         <EmptyState
           className="mt-12"
           title="No posts yet"
-          description="News, releases and stories show here once they're published."
+          description="News, releases, and stories show here once they're published."
         />
       ) : (
         <ArticleGrid wide>
           {posts.map((post) => (
-            <li key={post.slug} className="flex">
+            <ListItem key={post.slug}>
               <ArticleCard
                 title={post.title}
                 description={post.description}
@@ -43,12 +43,11 @@ export function BlogListContent({ category }: { category?: BlogCategory }) {
                     version={post.version}
                   />
                 }
-                actionLabel="Read the post"
               />
-            </li>
+            </ListItem>
           ))}
         </ArticleGrid>
       )}
-    </div>
+    </SitePage>
   );
 }

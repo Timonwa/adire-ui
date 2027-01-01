@@ -8,7 +8,7 @@ import {
 } from "react";
 import { cn, highlightCode } from "@/lib/utils";
 import type { CodeLang, HighlightedLine } from "@/lib/types";
-import { CopyButton } from "@/ui/composites/docs";
+import { CopyButton } from "@/ui/base/copy-button";
 
 export type CodeTone = "light" | "dark";
 
@@ -43,7 +43,7 @@ export function CodeSurface({
       className={cn(
         "relative overflow-hidden",
         toneStyle.frame,
-        !bare && "rounded-xl border",
+        !bare && "rounded-lg border",
         className,
       )}
       {...props}
@@ -52,8 +52,8 @@ export function CodeSurface({
 }
 
 export interface CodeFrameProps extends ComponentProps<"pre"> {
-  /** The text Copy puts on the clipboard. */
-  copyText: string;
+  /** The text Copy puts on the clipboard. Without it, the panel has no Copy. */
+  copyText?: string;
   tone?: CodeTone;
   /** A file name shown in a bar above the code, with Copy beside it. */
   title?: string;
@@ -76,7 +76,7 @@ export function CodeFrame({
   children,
   ...props
 }: CodeFrameProps) {
-  const showCopy = !bare && !hideCopy;
+  const showCopy = copyText !== undefined && !bare && !hideCopy;
   return (
     <CodeSurface tone={tone} bare={bare} className={frameClassName}>
       {title && (
@@ -87,7 +87,13 @@ export function CodeFrame({
           )}
         >
           <span className="font-mono text-xs text-muted">{title}</span>
-          {showCopy && <CopyButton text={copyText} />}
+          {showCopy && (
+            <CopyButton
+              value={copyText}
+              labels={{ copy: "Copy the code" }}
+              size="xs"
+            />
+          )}
         </div>
       )}
       <pre
@@ -95,7 +101,7 @@ export function CodeFrame({
           CODE_TEXT,
           /* Long code scrolls inside the panel rather than stretching the page. */
           "max-h-96",
-          showCopy && !title && "pe-20",
+          showCopy && !title && "pe-14",
           className,
         )}
         {...props}
@@ -103,7 +109,12 @@ export function CodeFrame({
         {children}
       </pre>
       {showCopy && !title && (
-        <CopyButton text={copyText} className="absolute end-2.5 top-2.5" />
+        <CopyButton
+          value={copyText}
+          labels={{ copy: "Copy the code" }}
+          size="xs"
+          className="absolute end-2.5 top-2.5"
+        />
       )}
     </CodeSurface>
   );

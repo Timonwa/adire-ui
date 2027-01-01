@@ -16,11 +16,12 @@ import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Menu, type MenuItem } from "@/ui/composites/menu";
 import { useCopyToClipboard } from "@/lib/hooks";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 
 function openAssistant(base: string, markdownUrl: string) {
   /* The Markdown copy carries every code sample and table, so the assistant reads the whole page. */
   const markdown = new URL(markdownUrl, window.location.origin).href;
-  const prompt = `I'm looking at this Adire UI documentation: ${window.location.href} (also as Markdown: ${markdown}). Help me understand how to use it. Be ready to explain concepts, give examples or help debug my code based on it.`;
+  const prompt = `I'm looking at this Adire UI documentation: ${window.location.href} (also as Markdown: ${markdown}). Help me understand how to use it. Be ready to explain concepts, give examples, or help debug my code based on it.`;
   window.open(`${base}${encodeURIComponent(prompt)}`, "_blank", "noopener");
 }
 
@@ -120,7 +121,6 @@ export function CopyPageMenu({
           <IconButton
             label="More ways to use this page"
             variant="outline"
-            tone="neutral"
             size="sm"
             className="-ms-px rounded-s-none bg-surface-raised"
           >
@@ -128,9 +128,9 @@ export function CopyPageMenu({
           </IconButton>
         }
       />
-      <span role="status" className="sr-only">
+      <VisuallyHidden role="status">
         {isCopied ? "Page copied as Markdown" : ""}
-      </span>
+      </VisuallyHidden>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { AccordionItem } from "@/ui/composites/accordion";
 import { SearchInput } from "@/ui/composites/search-input";
 import type { DocsLink, DocsNav } from "@/lib/types";
@@ -23,8 +24,10 @@ function matches(link: DocsLink, query: string): boolean {
   );
 }
 
+/* Plain links, since the library has no side navigation: a Button's weight is too much for a list this long.
+   The focus ring is inside the edge, where an open group would clip it. */
 const ITEM =
-  "block rounded-md px-3 py-1.5 text-muted transition-colors hover:bg-neutral-soft hover:text-text aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent-text";
+  "block rounded-md px-3 py-1.5 text-muted transition-colors hover:bg-neutral-soft hover:text-text focus-visible:-outline-offset-2 aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent-text";
 
 function NavItem({
   link,
@@ -41,42 +44,64 @@ function NavItem({
     (child) => !query || matches(child, query),
   );
   return (
-    <li>
-      {link.external ? (
-        <Link
-          external
-          variant="plain"
-          href={link.href}
-          externalIcon={null}
-          className={ITEM}
-        >
-          {link.title}
-        </Link>
-      ) : (
-        <Link
-          href={link.href}
-          onClick={onNavigate}
-          aria-current={normalizePath(link.href) === path ? "page" : undefined}
-          className={ITEM}
-        >
-          {link.title}
-        </Link>
-      )}
+    <ListItem>
+      <Link
+        href={link.href}
+        className={ITEM}
+        {...(link.external
+          ? { external: true, externalIcon: null }
+          : {
+              onClick: onNavigate,
+              "aria-current":
+                normalizePath(link.href) === path ? "page" : undefined,
+            })}
+      >
+        {link.title}
+      </Link>
       {children.length > 0 && (
-        <ul className="ms-3 border-s border-border ps-1">
-          {children.map((child) => (
-            <NavItem
-              key={child.href}
-              link={child}
-              path={path}
-              query={query}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
+        <div className="ms-3 border-s border-border ps-1">
+          <NavList
+            links={children}
+            path={path}
+            query={query}
+            onNavigate={onNavigate}
+          />
+        </div>
       )}
-    </li>
+    </ListItem>
   );
+}
+
+function NavList({
+  links,
+  ...props
+}: {
+  links: DocsLink[];
+  path: string;
+  query: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <List marker="none" size="sm" className="gap-0">
+      {links.map((link) => (
+        <NavItem key={link.href} link={link} {...props} />
+      ))}
+    </List>
+  );
+}
+
+/* Centers the current page's link in the box the sidebar scrolls in, when it's out of view.
+   Scrolled by hand, not scrollIntoView, which could move the page as well. */
+export function showCurrentLink(sidebar: HTMLElement) {
+  const link = sidebar.querySelector("[aria-current=page]");
+  let box = link?.parentElement;
+  while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY))
+    box = box.parentElement;
+  if (!link || !box) return;
+  const linkRect = link.getBoundingClientRect();
+  const boxRect = box.getBoundingClientRect();
+  if (linkRect.top >= boxRect.top && linkRect.bottom <= boxRect.bottom) return;
+  box.scrollTop += linkRect.top - boxRect.top - box.clientHeight / 2;
 }
 
 export interface DocsSidebarProps {
@@ -96,6 +121,12 @@ export function DocsSidebar({
 }: DocsSidebarProps) {
   const path = normalizePath(usePathname());
   const [find, setFind] = useState("");
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (sidebarRef.current) showCurrentLink(sidebarRef.current);
+  }, [path]);
+
   const query = find.trim().toLowerCase();
 
   const groups = nav.groups
@@ -105,90 +136,71 @@ export function DocsSidebar({
     }))
     .filter((group) => group.links.length > 0);
 
+  const list = { path, query, onNavigate };
+
   return (
-    <div className="text-sm">
+    <div ref={sidebarRef} className="text-sm">
       <div className="mb-3 flex items-center gap-1.5">
         <div className="min-w-0 flex-1">
           <SearchInput
             aria-label="Find in the menu"
             placeholder="Find"
             size="sm"
-            className="border-border bg-surface-raised"
+            className="bg-surface-raised"
             value={find}
             onChange={(event) => setFind(event.currentTarget.value)}
             onClear={() => setFind("")}
           />
         </div>
         {onHide && (
-          <IconButton
-            label="Hide the sidebar"
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            onClick={onHide}
-          >
+          <IconButton label="Hide the sidebar" size="sm" onClick={onHide}>
             <PanelLeftClose />
           </IconButton>
         )}
       </div>
       <nav aria-label={label}>
         {nav.introduction && (!query || matches(nav.introduction, query)) && (
-          <ul className="mb-2">
-            <NavItem
-              link={nav.introduction}
-              path={path}
-              query={query}
-              onNavigate={onNavigate}
-            />
-          </ul>
+          <div className="mb-2">
+            <NavList links={[nav.introduction]} {...list} />
+          </div>
         )}
         {groups.map((group, index) =>
           group.flat ? (
             /* A divider only when something comes before it, such as the introduction. */
-            <ul
+            <div
               key={group.id}
               className={
                 index > 0 || nav.introduction
-                  ? "mt-1 border-t border-border pt-2"
+                  ? "border-t border-border pt-2"
                   : undefined
               }
             >
-              {group.links.map((link) => (
-                <NavItem
-                  key={link.href}
-                  link={link}
-                  path={path}
-                  query={query}
-                  onNavigate={onNavigate}
-                />
-              ))}
-            </ul>
+              <NavList links={group.links} {...list} />
+            </div>
           ) : (
-            <AccordionItem
-              /* Remounted when a search starts or ends, so every group opens to show its matches. */
-              key={`${group.id}-${query ? "found" : "browse"}`}
-              title={group.title}
-              headingLevel={2}
-              defaultOpen={
-                Boolean(query) ||
-                group.links.some((link) => contains(link, path))
-              }
-              variant="plain"
-              size="sm"
-              className="rounded-none border-t border-border bg-transparent pt-1 pb-2 [&>[data-slot=accordion-content]]:p-0 [&>[data-slot=accordion-trigger]]:rounded-md [&>[data-slot=accordion-trigger]]:px-3 [&>[data-slot=accordion-trigger]]:py-2 [&>[data-slot=accordion-trigger]]:text-2xs [&>[data-slot=accordion-trigger]]:font-semibold [&>[data-slot=accordion-trigger]]:tracking-[0.08em] [&>[data-slot=accordion-trigger]]:text-subtle [&>[data-slot=accordion-trigger]]:uppercase [&>[data-slot=accordion-trigger]]:hover:text-text"
-            >
-              <ul>
-                {group.links.map((link) => (
-                  <NavItem
-                    key={link.href}
-                    link={link}
-                    path={path}
-                    query={query}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </ul>
-            </AccordionItem>
+            <div key={group.id} className="border-t border-border">
+              <AccordionItem
+                /* Remounted when a search starts or ends, so every group opens to show its matches. */
+                key={query ? "found" : "browse"}
+                title={
+                  <span className="text-2xs font-semibold tracking-[0.08em] text-subtle uppercase">
+                    {group.title}
+                  </span>
+                }
+                headingLevel={2}
+                defaultOpen={
+                  Boolean(query) ||
+                  group.links.some((link) => contains(link, path))
+                }
+                variant="plain"
+                size="sm"
+              >
+                {/* Out to the panel's edges, so the links line up with the group's title. */}
+                <div className="-mx-3">
+                  <NavList links={group.links} {...list} />
+                </div>
+              </AccordionItem>
+            </div>
           ),
         )}
         {query &&

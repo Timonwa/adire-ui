@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-
-export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
+import { SHARE_IMAGE_SIZE } from "./share-metadata";
 
 /* The lilac ramp, written out: the image is drawn at build, outside the page's CSS. */
 const BG = "#302333";
@@ -13,6 +12,17 @@ const LOGO = `data:image/svg+xml;base64,${readFileSync(
   join(process.cwd(), "public/brand/logo-light.svg"),
 ).toString("base64")}`;
 
+/* The renderer's built-in Geist has no bold, so both weights are read from files. */
+const readFont = (name: string) =>
+  readFileSync(join(process.cwd(), "src/components/share/fonts", name));
+const FONTS = [
+  { name: "Geist", data: readFont("geist-regular.ttf"), weight: 400 as const },
+  { name: "Geist", data: readFont("geist-bold.ttf"), weight: 700 as const },
+];
+
+/* A title longer than this is set smaller, so it stays on two or three lines. */
+const LONG_TITLE = 30;
+
 /* The logo's two rings, scaled up: radii 8 and 4.25 with a 1.8 stroke on its 30-unit mark
    (RING_RADII and RING_STROKE_WIDTH in @adire-ui/brand). A quarter of the outer ring runs off the right edge. */
 const SCALE = 42;
@@ -22,16 +32,10 @@ const CENTER_X = SHARE_IMAGE_SIZE.width - RINGS[0]! * 0.5;
 const CENTER_Y = SHARE_IMAGE_SIZE.height / 2;
 
 /**
- * A share image: the brand, a badge naming the kind of page and a short label the page's
- * title can't say. Platforms show the title and description beside the image, so it never repeats them.
+ * A share image: the brand, the page's title, and a badge naming where the page belongs. The title is
+ * in the image because some platforms show little else of the page.
  */
-export function shareImage({
-  badge,
-  label,
-}: {
-  badge?: string;
-  label: string;
-}) {
+export function shareImage({ badge, title }: { badge: string; title: string }) {
   return new ImageResponse(
     <div
       style={{
@@ -41,7 +45,7 @@ export function shareImage({
         justifyContent: "center",
         width: "100%",
         height: "100%",
-        padding: "0 80px",
+        padding: "60px 80px 0",
         background: BG,
         overflow: "hidden",
       }}
@@ -72,36 +76,35 @@ export function shareImage({
           backgroundSize: "211px 60px",
         }}
       />
-      {badge && (
-        <div
-          style={{
-            display: "flex",
-            alignSelf: "flex-start",
-            marginBottom: 28,
-            padding: "10px 24px",
-            border: `2px solid ${RING}`,
-            borderRadius: 999,
-            color: RING,
-            fontSize: 30,
-          }}
-        >
-          {badge}
-        </div>
-      )}
+      <div
+        style={{
+          display: "flex",
+          alignSelf: "flex-start",
+          marginBottom: 28,
+          padding: "10px 24px",
+          border: `2px solid ${RING}`,
+          borderRadius: 999,
+          color: RING,
+          fontSize: 30,
+        }}
+      >
+        {badge}
+      </div>
       <div
         style={{
           display: "flex",
           color: TEXT,
-          fontSize: 96,
+          maxWidth: 900,
+          fontSize: title.length > LONG_TITLE ? 72 : 96,
           fontWeight: 700,
-          lineHeight: 1,
+          lineHeight: 1.08,
           letterSpacing: -3,
-          whiteSpace: "nowrap",
+          textWrap: "balance",
         }}
       >
-        {label}
+        {title}
       </div>
     </div>,
-    SHARE_IMAGE_SIZE,
+    { ...SHARE_IMAGE_SIZE, fonts: FONTS },
   );
 }

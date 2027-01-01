@@ -1,6 +1,7 @@
 import "server-only";
 import type { StyleSeeds } from "@/lib/types";
 import { readStyle } from "@/lib/server/data/registry.data";
+import { capitalize } from "@/lib/utils/text.utils";
 
 /* Listed as AGENTS.md orders them: Balanced, then the four opposite pairs. */
 const ORDER = [
@@ -25,7 +26,7 @@ export function getStyleSeeds(): StyleSeeds[] {
     const source = readStyle(id);
     return {
       id,
-      name: id.charAt(0).toUpperCase() + id.slice(1),
+      name: capitalize(id),
       radius: parseFloat(read(source, "radius")) || 0,
       density: parseFloat(read(source, "density")) || 0.25,
       depth: parseFloat(read(source, "depth-y")) || 0,

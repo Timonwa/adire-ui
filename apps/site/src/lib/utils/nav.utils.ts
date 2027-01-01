@@ -1,5 +1,6 @@
 import { ROUTES } from "@/lib/config";
 import type { DocsNav, SiteNavLink } from "@/lib/types";
+import type { SearchSection } from "./pagefind.utils";
 
 type DocsSection = "docs" | "components" | "cli" | "guides";
 
@@ -13,9 +14,9 @@ const SECTION_FOLDERS: Record<Exclude<DocsSection, "docs">, string[]> = {
 const isUnder = (pathname: string, folder: string) =>
   pathname === `/docs/${folder}` || pathname.startsWith(`/docs/${folder}/`);
 
-/* The docs section a path belongs to; the catalog leads the Components section. */
+/* The docs section a path belongs to; /docs/components leads the Components section. */
 function getDocsSection(pathname: string): DocsSection {
-  if (isUnder(pathname, "catalog")) return "components";
+  if (isUnder(pathname, "components")) return "components";
   for (const [section, folders] of Object.entries(SECTION_FOLDERS))
     if (folders.some((folder) => isUnder(pathname, folder)))
       return section as DocsSection;
@@ -30,14 +31,15 @@ export function getNavSection(pathname: string): SiteNavLink["section"] | null {
   return null;
 }
 
-/** The section's name, for the sidebar's label and the phone's drawer. */
-export function getSidebarTitle(pathname: string): string {
-  return {
+/** The section's name, for the sidebar's label, the phone's drawer, and the search results' groups. */
+export function getSidebarTitle(pathname: string): SearchSection {
+  const titles: Record<DocsSection, SearchSection> = {
     docs: "Docs",
     components: "Components",
     cli: "CLI",
     guides: "Guides",
-  }[getDocsSection(pathname)];
+  };
+  return titles[getDocsSection(pathname)];
 }
 
 /** The sidebar a docs page shows: only its own section's groups. A section of one group lists its pages flat. */
@@ -56,7 +58,7 @@ export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
   return {
     introduction:
       section === "components"
-        ? { title: "Overview", href: ROUTES.docs.catalog }
+        ? { title: "Overview", href: ROUTES.docs.components }
         : null,
     groups:
       groups.length === 1

@@ -1,16 +1,17 @@
 # AGENTS.md: the CLI
 
-This package is Adire UI's CLI, published to npm as `adire-ui`: TypeScript with no runtime dependencies, built into `dist/`. It installs from the registry in `packages/registry/r` at the newest `adire-ui-registry@x.y.z` tag on GitHub by default, and `adire-ui mcp` serves the same registry to AI coding tools. The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for a change are in the `adire-ui-cli` skill. [README.md](README.md) documents the commands for users.
+This package is `npx adire-ui`, published to npm as `adire-ui`. The rules for the whole repo are in the root [AGENTS.md](../../AGENTS.md), and the `adire-ui-cli` skill has the steps for a change.
 
 Run these from the repo root:
 
 ```bash
 pnpm --filter adire-ui build       # compile src/ into dist/
-pnpm --filter adire-ui test        # the CLI's tests (src/**/*.test.ts), in Node.js
-pnpm --filter adire-ui typecheck   # tsc over src/
-pnpm test:samples                  # the built CLI in a copy of each app in sample-apps/; add names to run only those
+pnpm --filter adire-ui test        # the CLI's tests
+pnpm --filter adire-ui typecheck   # tsc
+pnpm test:samples vite             # the built CLI in one sample app; leave out the name for all of them
 ```
 
-- The tests run from `vitest.config.ts` here; CI also runs them on Windows.
-- `sample-apps/` holds one small app per kind of project, and `scripts/test-sample-apps.mjs` sets each one up and builds it. CI runs one job per app, so a new app goes in the `samples` matrix in `ci.yml` too; `src/sample-apps.test.ts` checks it.
-- The registry's build and checks run `dist/index.js`, so build the CLI before them; the root `pnpm build` does.
+- The registry's build and the website run `dist/`, so build the CLI before either one. The root `pnpm build` does.
+- The website's theme builder runs the preset, color, and contrast modules in the browser, so they import nothing from Node.js.
+- CI also runs the tests on Windows. Write paths with forward slashes in files and output.
+- The sample apps are the folders in `sample-apps/`, and each folder's name is the name `pnpm test:samples` takes. A new one goes in the `samples` matrix in `.github/workflows/ci.yml` too. A test compares them.

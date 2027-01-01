@@ -66,11 +66,8 @@ export function DocsPage({
             {/* OnThisPage scrolls its own list, so a long page's list never pushes the card out of view. */}
             <OnThisPage headings={headings} />
             <PromoCard title="Make your theme">
-              Pick colors, fonts and a style in the{" "}
-              <Link
-                href={ROUTES.site.builder}
-                className="text-text underline decoration-border-strong underline-offset-2 transition-colors hover:text-heading hover:decoration-heading"
-              >
+              Pick colors, fonts, and a style in the{" "}
+              <Link variant="underline" href={ROUTES.site.builder}>
                 theme builder
               </Link>
               , then install it with one command.

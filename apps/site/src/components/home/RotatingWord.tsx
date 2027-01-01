@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useInView, useReducedMotion, useSequence } from "@/lib/hooks";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 
 /* Types each word in and back out, round and round, while the heading is on screen;
    paused or with reduced motion it rests on the last word. */
@@ -65,7 +66,7 @@ export function RotatingWord({ words, paused = false }: RotatingWordProps) {
           <span className="ms-0.5 inline-block h-[0.9em] w-[0.06em] translate-y-[0.1em] bg-current" />
         )}
       </span>
-      <span className="sr-only">{finalWord}</span>
+      <VisuallyHidden>{finalWord}</VisuallyHidden>
     </span>
   );
 }

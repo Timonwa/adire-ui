@@ -1,6 +1,6 @@
 import { Link } from "@/ui/base/link";
-import { Card } from "@/ui/composites/card";
 import type { DocsLink } from "@/lib/types";
+import { PreviousNextNav } from "./PreviousNextNav";
 
 export interface DocsPageFooterProps {
   previous: DocsLink | null;
@@ -20,39 +20,10 @@ export function DocsPageFooter({
 }: DocsPageFooterProps) {
   return (
     <footer data-pagefind-ignore className="mt-14">
-      {(previous || next) && (
-        <nav
-          aria-label="Pages"
-          className="grid grid-cols-1 gap-3 border-t border-border pt-8 text-sm sm:grid-cols-2 sm:gap-4"
-        >
-          {previous && (
-            <Card href={previous.href} variant="outline" radius="xl" size="sm">
-              <span className="text-xs text-muted">Previous</span>
-              <span className="mt-1 block font-medium text-heading">
-                {previous.title}
-              </span>
-            </Card>
-          )}
-          {next && (
-            <Card
-              href={next.href}
-              variant="outline"
-              radius="xl"
-              size="sm"
-              className="text-end sm:col-start-2"
-            >
-              <span className="text-xs text-muted">Next</span>
-              <span className="mt-1 block font-medium text-heading">
-                {next.title}
-              </span>
-            </Card>
-          )}
-        </nav>
-      )}
+      <PreviousNextNav label="Pages" previous={previous} next={next} />
       <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-subtle">
         <Link
           external
-          variant="plain"
           href={editUrl}
           externalIcon={null}
           className="underline-offset-4 transition-colors hover:text-heading hover:underline"

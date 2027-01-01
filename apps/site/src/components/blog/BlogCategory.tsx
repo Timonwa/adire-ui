@@ -1,5 +1,4 @@
 import { Badge } from "@/ui/base/badge";
-import { Link } from "@/ui/base/link";
 import { TabsNav } from "@/ui/composites/tabs-nav";
 import {
   BLOG_CATEGORY_TONES,
@@ -7,6 +6,7 @@ import {
   type BlogCategory,
 } from "@/lib/constants";
 
+/** A post's category, and its version when it's a release. */
 export function CategoryBadge({
   category,
   version,
@@ -14,18 +14,11 @@ export function CategoryBadge({
   category: BlogCategory;
   version?: string;
 }) {
+  const tone = BLOG_CATEGORY_TONES[category];
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <Link href={`/blog/category/${category}`} variant="plain">
-        <Badge tone={BLOG_CATEGORY_TONES[category]} variant="soft" size="sm">
-          {category}
-        </Badge>
-      </Link>
-      {version && (
-        <Badge tone={BLOG_CATEGORY_TONES[category]} variant="soft" size="sm">
-          v{version}
-        </Badge>
-      )}
+      <Badge tone={tone}>{toCategoryTitle(category)}</Badge>
+      {version && <Badge tone={tone}>v{version}</Badge>}
     </span>
   );
 }
