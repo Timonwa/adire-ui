@@ -1,11 +1,12 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, PartyPopper } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { CopyCommand } from "./CopyCommand";
 import { HeroPlayground } from "./HeroPlayground";
 import { ROUTES } from "@/lib/config";
+import { ANNOUNCEMENT } from "@/lib/constants";
 
 /** The first screen: what Adire UI is, the way in, and a Button to try. */
-export function HeroSection({ components }: { components: number }) {
+export function HeroSection() {
   return (
     <section className="relative">
       <div
@@ -14,15 +15,13 @@ export function HeroSection({ components }: { components: number }) {
       />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pt-24 text-center lg:pt-32">
         <Button
-          href={ROUTES.docs.components}
-          variant="outline"
-          tone="neutral"
-          size="sm"
-          radius="full"
+          href={ANNOUNCEMENT.href}
+          variant="soft"
+          start={<PartyPopper aria-hidden="true" />}
           end={<ArrowRight aria-hidden="true" />}
-          className="mb-8 bg-surface-raised"
+          className="mb-8"
         >
-          {components} components
+          {ANNOUNCEMENT.text}
         </Button>
         <h1 className="max-w-4xl text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-[4.5rem]">
           React components you{" "}
