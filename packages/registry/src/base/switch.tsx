@@ -1,9 +1,11 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useCheckedAfterReset } from "@/lib/utils/state";
 import {
   CHOICE_INVALID_PEER,
   FOCUS_RING_PEER,
@@ -175,8 +177,13 @@ export function Switch({
   onChange,
   "aria-describedby": consumerDescribedBy,
   "aria-invalid": consumerInvalid,
+  checked,
+  ref,
   ...props
 }: SwitchProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+  useCheckedAfterReset(inputRef, checked);
   const autoId = useId();
   const inputId = id ?? autoId;
   const descriptionId = `${inputId}-description`;
@@ -199,6 +206,8 @@ export function Switch({
       <input
         /* The checkbox under the drawn switch, which takes `ref` and every native prop. */
         data-slot="switch-input"
+        ref={mergedRef}
+        checked={checked}
         type="checkbox"
         role="switch"
         id={inputId}

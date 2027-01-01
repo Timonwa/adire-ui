@@ -49,6 +49,21 @@ export function useFormReset(
   }, [ref]);
 }
 
+/**
+ * Keeps a native checkbox or radio showing the `checked` your app holds when its form is
+ * reset. With `checked` undefined, the browser resets the field as usual.
+ */
+export function useCheckedAfterReset(
+  ref: RefObject<HTMLInputElement | null>,
+  checked: boolean | undefined,
+) {
+  /* The browser puts the field back to how it first rendered, and React leaves alone what
+     it thinks hasn't changed. */
+  useFormReset(ref, () => {
+    if (ref.current && checked !== undefined) ref.current.checked = checked;
+  });
+}
+
 /** What `useRangeMessage` takes besides the field: the props its message depends on. */
 export interface RangeMessageOptions {
   /** The value, when the caller controls it. */

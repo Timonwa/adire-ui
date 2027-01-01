@@ -269,6 +269,11 @@
       "description": "The switch itself is required, so the browser and a screen reader both know."
     },
     {
+      "name": "FormsResetKeepsTheAppsValue",
+      "kind": "behavior",
+      "description": "A form reset leaves the choice alone when the app controls it, so the switch still shows what the app holds."
+    },
+    {
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A switch with no visible label is under 24px tall at the small sizes, so a label around the track grows the hit area: a press just above or below it still flips it."

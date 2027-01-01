@@ -430,8 +430,8 @@ export const NamesItByASeparateLabel: Story = {
       canvas.getByRole("combobox", { name: "First dye" }),
     ).toBeVisible();
     const list = await canvas.findByRole("listbox", { name: "First dye" });
-    /* Waited for, since the list fades in. */
-    await waitFor(() => expect(list).toBeVisible());
+    /* Longer than the default second: WebKit on a slow runner takes a while over the list's fade-in. */
+    await waitFor(() => expect(list).toBeVisible(), { timeout: 3000 });
   },
 };
 

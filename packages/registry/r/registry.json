@@ -301,7 +301,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue, and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
+      "description": "useControllableState: a value a component's caller may control through value, defaultValue, and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useCheckedAfterReset: keeps a native checkbox or radio showing the checked your app holds when its form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -760,7 +760,9 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
-        "@adire-ui/scales"
+        "@adire-ui/refs",
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -786,8 +788,10 @@
         "@adire-ui/dom",
         "@adire-ui/field-shared",
         "@adire-ui/label",
+        "@adire-ui/refs",
         "@adire-ui/scales",
-        "@adire-ui/spinner"
+        "@adire-ui/spinner",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -904,7 +908,9 @@
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
-        "@adire-ui/scales"
+        "@adire-ui/refs",
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -1270,11 +1276,13 @@
       "name": "choice-card",
       "type": "registry:ui",
       "title": "Choice card",
-      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it, and an icon. It's a label around a native checkbox or radio, so the keys and a form work as they do in HTML, and it renders on the server.",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it, and an icon. It's a label around a native checkbox or radio, so the keys and a form work as they do in HTML.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
-        "@adire-ui/scales"
+        "@adire-ui/refs",
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {
@@ -2109,11 +2117,12 @@
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",
-      "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group, and a form submits the choice, read-only too. With defaultValue it needs no client JavaScript. Options can show their icon alone, keeping the label as the accessible name.",
+      "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group, and a form submits the choice, read-only too. With defaultValue it works before any JavaScript loads. Options can show their icon alone, keeping the label as the accessible name.",
       "registryDependencies": [
         "@adire-ui/button-classes",
         "@adire-ui/cn",
-        "@adire-ui/scales"
+        "@adire-ui/scales",
+        "@adire-ui/state"
       ],
       "files": [
         {

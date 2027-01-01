@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import {
   expect,
   fireEvent,
@@ -376,6 +376,70 @@ export const FormsMarkTheFieldRequired: Story = {
     await expect(
       canvas.getByRole("combobox", { name: /Workshop city/ }),
     ).toBeRequired();
+  },
+};
+
+/** A form reset leaves the choice alone when the app controls it, so the field still shows what the app holds. */
+export const FormsResetKeepsTheAppsValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [city, setCity] = useState("lagos");
+    return (
+      <form
+        aria-label="Order"
+        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+      >
+        <NativeSelect
+          {...args}
+          name="city"
+          value={city}
+          onChange={(event) => setCity(event.target.value)}
+        />
+        <button type="reset">Start over</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const field = canvas.getByRole("combobox");
+    await userEvent.selectOptions(field, "ibadan");
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await expect(onReset).toHaveBeenCalledOnce();
+    await waitFor(() => expect(field).toHaveValue("ibadan"));
+  },
+};
+
+/**
+ * React resets a form once its `action` is done. With the sent choice passed back as
+ * `defaultValue`, the field still shows that choice and sends it again.
+ */
+export const FormsResetKeepsTheSentChoice: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [sent, send] = useActionState(
+      (_: string, data: FormData) => String(data.get("city")),
+      "lagos",
+    );
+    return (
+      <form aria-label="Order" action={send}>
+        <NativeSelect {...args} name="city" defaultValue={sent} />
+        <button type="submit">Book</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const field = canvas.getByRole("combobox");
+    await userEvent.selectOptions(field, "ibadan");
+    await userEvent.click(canvas.getByRole("button", { name: "Book" }));
+    await waitFor(() => expect(onReset).toHaveBeenCalledOnce());
+    await waitFor(() => expect(field).toHaveValue("ibadan"));
   },
 };
 
