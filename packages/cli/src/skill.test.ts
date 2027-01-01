@@ -73,7 +73,7 @@ describe("detectSkillFolders", () => {
 });
 
 describe("runSkill", () => {
-  it("asks where and whether, then installs the skill with its references", async () => {
+  it("asks where and whether, then installs the skill", async () => {
     const dir = project("CLAUDE.md");
     const { io, questions } = answering(true);
     expect(await runSkill(options(dir), io)).toBe(0);
@@ -84,9 +84,6 @@ describe("runSkill", () => {
     expect(readFileSync(join(dir, SKILL), "utf8")).toMatch(
       /^---\nname: adire-ui\n/,
     );
-    expect(
-      existsSync(join(dir, ".claude/skills/adire-ui/references/components.md")),
-    ).toBe(true);
   });
 
   it("writes nothing when the user says no, or on a dry run", async () => {
