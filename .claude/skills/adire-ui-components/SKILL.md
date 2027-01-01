@@ -23,7 +23,7 @@ Lookup material is in `references/`:
 
 ## Pick the tier and the file
 
-- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/composites/`, because installing a button must never fetch a table.
+- **Base renders one element.** A button, an input, a badge: `packages/registry/src/base/`. A group made only of one base component, such as `AvatarGroup` or `ChipGroup`, stays in base beside it. Base imports only other base files and `src/lib/`; `packages/registry/tests/registry.test.ts` fails on a base file that imports from `@/ui/composites/`, because installing a button must never fetch a table.
 - **A composite is built from base.** A dialog, a select, a data table: `packages/registry/src/composites/`. A block (a page section) and a template (a whole page) are later tiers built from components; don't put either in `components/`.
 - **Search `packages/registry/src/` before you build.** A new need is often an existing component with one more prop. Never paste a near-copy of a component; the Firebase twins are the one recorded exception (AGENTS.md, Firebase twins).
 - **Internals two or more components share go in a `*-shared.tsx` file** in `src/composites/`, named for what it holds: `busy-shared.tsx`, `live-shared.tsx`, `state-shared.tsx`. It installs as its own registry item, marked `"meta": { "support": true }` in `registry.json`, as is any file in `src/composites/` that isn't a component of its own (`modal-dialog.tsx`, `paging.tsx`, `list-controls.tsx`): the story check, the docs check and the website's catalogs read that mark.

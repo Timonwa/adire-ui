@@ -401,6 +401,23 @@
       ]
     },
     {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar group",
+      "description": "A row of overlapping avatars with a count for anyone not shown, including a server `total`. It renders a named list, so a screen reader reads each person's name and hears the count in words, such as \"2 more\", with the hidden names when you ask. `ringClassName` matches the ring to the surface the group sits on.",
+      "registryDependencies": [
+        "@adire-ui/avatar",
+        "@adire-ui/cn",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/avatar-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -2489,23 +2506,6 @@
       ]
     },
     {
-      "name": "avatar-group",
-      "type": "registry:ui",
-      "title": "Avatar group",
-      "description": "A row of overlapping avatars with a count for anyone not shown, including a server `total`. It renders a named list, so a screen reader reads each person's name and hears the count in words, such as \"2 more\", with the hidden names when you ask. `ringClassName` matches the ring to the surface the group sits on.",
-      "registryDependencies": [
-        "@adire-ui/avatar",
-        "@adire-ui/cn",
-        "@adire-ui/scales"
-      ],
-      "files": [
-        {
-          "path": "src/composites/avatar-group.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "list-filter-menu",
       "type": "registry:ui",
       "title": "List filter menu",
@@ -3711,6 +3711,28 @@
       ]
     },
     {
+      "name": "avatar-group-story",
+      "type": "registry:item",
+      "title": "Avatar group — Storybook story",
+      "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
+      "devDependencies": [
+        "@storybook/react-vite",
+        "storybook"
+      ],
+      "registryDependencies": [
+        "@adire-ui/avatar",
+        "@adire-ui/avatar-group",
+        "@adire-ui/card",
+        "@adire-ui/scales"
+      ],
+      "files": [
+        {
+          "path": "src/base/avatar-group.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "badge-story",
       "type": "registry:item",
       "title": "Badge — Storybook story",
@@ -4331,28 +4353,6 @@
       "files": [
         {
           "path": "src/composites/card-grid.stories.tsx",
-          "type": "registry:file"
-        }
-      ]
-    },
-    {
-      "name": "avatar-group-story",
-      "type": "registry:item",
-      "title": "Avatar group — Storybook story",
-      "description": "Optional: the AvatarGroup story with interaction tests, for projects that run Storybook.",
-      "devDependencies": [
-        "@storybook/react-vite",
-        "storybook"
-      ],
-      "registryDependencies": [
-        "@adire-ui/avatar",
-        "@adire-ui/avatar-group",
-        "@adire-ui/card",
-        "@adire-ui/scales"
-      ],
-      "files": [
-        {
-          "path": "src/composites/avatar-group.stories.tsx",
           "type": "registry:file"
         }
       ]

@@ -2,6 +2,7 @@
   "stories": 2082,
   "playTests": 1078,
   "pages": {
+    "base/avatar-group": "base-display-avatargroup",
     "base/avatar": "base-display-avatar",
     "base/badge": "base-display-badge",
     "base/blockquote": "base-display-blockquote",
@@ -53,7 +54,6 @@
     "composites/action-bar": "composites-feedback-actionbar",
     "composites/alert-dialog": "composites-overlay-alertdialog",
     "composites/alert": "composites-feedback-alert",
-    "composites/avatar-group": "composites-display-avatargroup",
     "composites/banner": "composites-display-banner",
     "composites/breadcrumbs": "composites-navigation-breadcrumbs",
     "composites/card-grid": "composites-display-cardgrid",

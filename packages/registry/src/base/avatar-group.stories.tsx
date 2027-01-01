@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import {
-  AvatarGroup,
-  type AvatarGroupPerson,
-} from "@/ui/composites/avatar-group";
+import { AvatarGroup, type AvatarGroupPerson } from "@/ui/base/avatar-group";
 import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 import { AVATAR_TONES } from "@/ui/base/avatar";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -25,7 +22,7 @@ const PEOPLE: AvatarGroupPerson[] = [
 ];
 
 const meta = {
-  title: "Composites/Display/AvatarGroup",
+  title: "Base/Display/AvatarGroup",
   component: AvatarGroup,
   args: {
     people: PEOPLE,

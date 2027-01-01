@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/composites/avatar-group.stories";
+import * as stories from "@/ui/base/avatar-group.stories";
 import { cleanup, render } from "./render";
 
 const { Default, FewerThanMaxVisible } = composeStories(stories);

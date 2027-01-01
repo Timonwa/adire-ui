@@ -82,7 +82,7 @@ The changesets collect on `main` until a release. Changesets then opens a `chore
 
 ## Add a component
 
-Each component lives in one of two tiers: `packages/registry/src/base/` for a single element, or `packages/registry/src/composites/` for one built from base. A `base/` file never imports from `components/`.
+Each component lives in one of two tiers: `packages/registry/src/base/` for a single element or a group of one base component, or `packages/registry/src/composites/` for one built from base. A `base/` file never imports from `composites/`.
 
 To add a component:
 

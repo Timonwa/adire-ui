@@ -4,7 +4,7 @@ description: "Shows a row of overlapping faces, with a count for anyone not show
 ---
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 export default function Dyers() {
   return (
@@ -32,7 +32,7 @@ export default function Dyers() {
 Import AvatarGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
 
 ```tsx
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 ```
 
 Pass the people, each with a `name`. `label` names the list for screen readers, such as who the people are:
@@ -60,7 +60,7 @@ Use AvatarGroup to show who's part of something in a small space, such as the pe
 `maxVisible` sets how many faces show before the count. It defaults to `4`. A value below `0` shows no faces and counts everyone:
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 const people = [
   { name: "Adeola Lawal" },
@@ -79,7 +79,7 @@ export default function TwoFaces() {
 `total` sets how many people there are in all, when `people` holds only the ones you fetched, such as the first five of 48 sign-ups. The count covers everyone not shown:
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 export default function SignUps() {
   return (
@@ -102,7 +102,7 @@ export default function SignUps() {
 `showRemainingNames` adds the hidden people's names to the count. They show as a tooltip on hover, and screen readers hear them after the number, such as "2 more: Musa Jibril, Dumisani Vilakazi". Only names you passed in `people` can be listed:
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 export default function NamedCount() {
   return (
@@ -138,7 +138,7 @@ export default function NamedCount() {
 `size` sets each face's diameter, the count's size and the overlap together, from `xs` to `3xl`. It defaults to `md`. `radius` sets the corners of each face and the count, and defaults to `full`. `tone` sets the color behind the initials. It defaults to `auto`, which picks a color from each name, so a person keeps the same color everywhere:
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 const people = [
   { name: "Adeola Lawal" },
@@ -174,7 +174,7 @@ In a right-to-left (RTL) layout, the first face is at the right, each next face 
 This example's Arabic names are Laila Hassan, Amina Yusuf and Huda Karim, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
-import { AvatarGroup } from "@/ui/composites/avatar-group";
+import { AvatarGroup } from "@/ui/base/avatar-group";
 
 export default function RightToLeft() {
   return (
@@ -235,7 +235,7 @@ AvatarGroup takes no keyboard input, so it has no keys of its own.
 }
 ```
 
-AvatarGroup is your own file in `ui/composites/avatar-group.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+AvatarGroup is your own file in `ui/base/avatar-group.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
