@@ -1,6 +1,6 @@
 ---
 name: Feature or component request
-about: Suggest a new component, prop or CLI behavior
+about: Suggest a new component, prop, or CLI behavior
 title: "[FEATURE] "
 labels: enhancement
 assignees: ""
@@ -8,7 +8,7 @@ assignees: ""
 
 ## What you need
 
-The component, prop or behavior, in a sentence or two.
+The component, prop, or behavior, in a sentence or two.
 
 ## Why you need it
 
