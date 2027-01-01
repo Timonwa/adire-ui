@@ -1,9 +1,8 @@
-// Drives a real screen reader through every component story and saves what it says:
-// `node scripts/screen-reader.mjs voiceover` on a Mac, `nvda` on Windows (the
-// screen-readers workflow). Run `pnpm build-storybook` first, and once per machine
-// `npx @guidepup/setup`, which lets this terminal control the screen reader. The screen
-// reader speaks and takes the keyboard while it runs. Pass story ids after the reader's
-// name to run only those. Output: storybook-screen-reader/<reader>.json and .md.
+// Drives a real screen reader through a component's stories and saves what it says:
+// `node scripts/screen-reader.mjs voiceover button` on a Mac, or `nvda` on Windows. Name
+// `all` for every component, as the screen-readers workflow does. Run `pnpm build-storybook`
+// first, and once per machine `npx @guidepup/setup`, which lets this terminal control the
+// screen reader. The screen reader speaks and takes the keyboard while it runs.
 import {
   createReadStream,
   existsSync,
@@ -12,9 +11,10 @@ import {
 } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { nvda, voiceOver } from "@guidepup/guidepup";
 import { chromium, webkit } from "playwright";
+import { listStories, pickStories } from "./pick-stories.mjs";
 
 const READERS = {
   voiceover: { reader: voiceOver, browser: webkit },
@@ -23,10 +23,16 @@ const READERS = {
 /* How far to read into each story: enough for a component and its parts. */
 const STEPS = 12;
 
-const [name, ...only] = process.argv.slice(2);
+const [name, ...components] = process.argv.slice(2);
 const setup = READERS[name ?? ""];
 if (!setup) {
   console.error(`Name a screen reader: ${Object.keys(READERS).join(" or ")}.`);
+  process.exit(1);
+}
+if (components.length === 0) {
+  console.error(
+    `Name the component you changed, such as \`screen-reader ${name} button\`, or \`all\` for every one.`,
+  );
   process.exit(1);
 }
 
@@ -66,12 +72,13 @@ const address = server.address();
 const base = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
 
 const index = await (await fetch(`${base}/index.json`)).json();
-const stories = Object.values(index.entries).filter(
-  (entry) =>
-    entry.type === "story" &&
-    !entry.title.startsWith("Foundations") &&
-    (only.length === 0 || only.includes(entry.id)),
-);
+let stories;
+try {
+  stories = pickStories(listStories(index), components);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 /* Headed: a screen reader reads the window in front, not a headless page. */
 const browser = await setup.browser.launch({ headless: false });
@@ -116,4 +123,6 @@ writeFileSync(
     )
     .join("\n")}`,
 );
-console.log(`Saved to ${join(out, `${name}.md`)}`);
+console.log(
+  `\nDone. Open this link to read what it said:\n${pathToFileURL(join(out, `${name}.md`))}`,
+);
