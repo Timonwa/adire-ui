@@ -284,6 +284,16 @@
       "description": "The field itself is required, so the browser and a screen reader both know."
     },
     {
+      "name": "FormsResetKeepsTheAppsValue",
+      "kind": "behavior",
+      "description": "A form reset leaves the choice alone when the app controls it, so the field still shows what the app holds."
+    },
+    {
+      "name": "FormsResetKeepsTheSentChoice",
+      "kind": "behavior",
+      "description": "React resets a form once its `action` is done. With the sent choice passed back as `defaultValue`, the field still shows that choice and sends it again."
+    },
+    {
       "name": "LayoutTextStartsAfterTheIcon",
       "kind": "behavior",
       "description": "The text starts after the icon, never under it, in both reading directions."

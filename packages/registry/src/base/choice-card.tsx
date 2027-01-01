@@ -1,7 +1,11 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useCheckedAfterReset } from "@/lib/utils/state";
 import {
   FIELD_HELPER_CLASSES,
   FIELD_LABEL_CLASSES,
@@ -57,7 +61,7 @@ export interface ChoiceCardProps extends Omit<
 /**
  * A card the reader chooses as a whole, such as a delivery option or a plan, with a title,
  * a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the
- * keys, a form and what a screen reader says come from the browser, and it renders on the server.
+ * keys, a form and what a screen reader says come from the browser.
  */
 export function ChoiceCard({
   label,
@@ -69,8 +73,13 @@ export function ChoiceCard({
   className,
   id,
   "aria-describedby": consumerDescribedBy,
+  checked,
+  ref,
   ...props
 }: ChoiceCardProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+  useCheckedAfterReset(inputRef, checked);
   const autoId = useId();
   const inputId = id ?? autoId;
   const labelId = `${inputId}-label`;
@@ -88,7 +97,7 @@ export function ChoiceCard({
       className={cn(
         "relative flex cursor-pointer items-start border border-border bg-surface ring-0 ring-inset transition-colors duration-fast",
         "hover:border-border-strong has-checked:ring-1",
-        /* Read from the input inside through :has, so a server-rendered card needs no state. */
+        /* Read from the input inside through :has, so a card your app doesn't control needs no state. */
         "has-checked:border-accent has-checked:ring-accent",
         /* forced-colors drops the color; a chosen card takes the system's selection border. */
         "forced-colors:has-checked:border-[Highlight] forced-colors:has-checked:ring-[Highlight]",
@@ -137,6 +146,8 @@ export function ChoiceCard({
       <input
         /* The native checkbox or radio, which takes `ref` and every `<input>` prop. */
         data-slot="choice-card-input"
+        ref={mergedRef}
+        checked={checked}
         id={inputId}
         type={type}
         /* Named by the title alone: the label wraps the whole card, description included. */

@@ -342,6 +342,11 @@
       "description": "Marking the group required makes every radio in it required."
     },
     {
+      "name": "FormsResetKeepsTheAppsValue",
+      "kind": "behavior",
+      "description": "A form reset leaves the choice alone when the app controls it, so the group still shows what the app holds."
+    },
+    {
       "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A radio with no visible label is smaller than 24px at the compact sizes, so a label around it grows the hit area: a press just outside the dot still selects it."

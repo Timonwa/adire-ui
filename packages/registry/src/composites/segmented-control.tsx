@@ -1,4 +1,6 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useRef } from "react";
 import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { GHOST_ITEM_CLASSES } from "@/lib/utils/button-classes";
 import { cn } from "@/lib/utils/cn";
@@ -13,6 +15,7 @@ import {
   FIELD_LABEL_CLASSES,
   CHOICE_DISABLED,
 } from "@/lib/utils/scales";
+import { useFormReset } from "@/lib/utils/state";
 
 /** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
@@ -143,7 +146,7 @@ const showOption = (radio: HTMLInputElement) =>
 /**
  * A row of options where the reader picks one, such as a sort order or a view. It's a
  * `<fieldset>` of native radios, so the arrow keys move between options and a form
- * submits the choice. Uncontrolled, it needs no client JavaScript.
+ * submits the choice. Uncontrolled, it works before any JavaScript loads.
  */
 export function SegmentedControl({
   label,
@@ -163,7 +166,6 @@ export function SegmentedControl({
   className,
   ...props
 }: SegmentedControlProps) {
-  /* useId is one of the hooks a server component may call, so this stays server-safe. */
   const baseId = useId();
   const name = nameProp ?? baseId;
   const vertical = orientation === "vertical";
@@ -172,6 +174,16 @@ export function SegmentedControl({
   /* One view is always showing, so one option is always chosen. */
   const initialValue =
     defaultValue ?? options.find((option) => !option.disabled)?.value;
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  /* The browser puts the radios back to how they first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(trackRef, () => {
+    if (value === undefined) return;
+    const radios =
+      trackRef.current?.querySelectorAll<HTMLInputElement>("input");
+    for (const radio of radios ?? []) radio.checked = radio.value === value;
+  });
 
   return (
     <fieldset
@@ -200,6 +212,7 @@ export function SegmentedControl({
       <div
         /* The track that holds the options. */
         data-slot="segmented-control-track"
+        ref={trackRef}
         className={cn(
           "inline-flex gap-0.5 bg-neutral-soft",
           vertical && "flex-col",
@@ -217,8 +230,8 @@ export function SegmentedControl({
           const id = `${baseId}-${index}`;
           const checked = controlled ? value === option.value : undefined;
           const isChosen = (controlled ? value : initialValue) === option.value;
-          /* Read-only with no handler, so it stays server-safe: only the chosen radio stays
-             enabled, focusable and submitted; the others can't be picked. */
+          /* Read-only: only the chosen radio stays enabled, focusable and submitted; the
+             others can't be picked. */
           const isLocked = readOnly && !isChosen;
           /* Without an icon, hiding the text would leave the segment blank. */
           const iconOnly = hideOptionLabels && Boolean(option.icon);

@@ -116,7 +116,7 @@ The repo compiles with `strict` and `noUncheckedIndexedAccess`, so the code pass
 
 - **A native control submits itself.** `Input`, `Checkbox`, `Radio`, `Switch`, and `NativeSelect` render the real element, so `name`, `required`, autofill, and form reset work as they do in HTML.
 - **A custom control with a `name` submits through a hidden native element.** `Select` renders a hidden `<select>` with `name`, `form`, `required`, and `autoComplete`, and shows the browser's validation message as the field's error. Any form setup, from a plain `<form>` to a form Action reading `FormData`, then gets the value.
-- **Every form control goes back to its starting value when its form is reset.** Pass `resetWith`, a ref to an element in the form, to `useControllableState` (`lib/state.ts`), and use `useFormReset` for anything else to put back, such as a draft, an error, or a count. Give it a `FormsResetToTheStart` story.
+- **Every form control goes back to its starting value when its form is reset.** Pass `resetWith`, a ref to an element in the form, to `useControllableState` (`lib/state.ts`), and use `useFormReset` for anything else to put back, such as a draft, an error, or a count. A native checkbox or radio whose `checked` the app holds keeps the app's value instead, through `useCheckedAfterReset`, because the browser would put back the first one without telling React. Give it a `FormsResetToTheStart` or `FormsResetKeepsTheAppsValue` story.
 
 ### Compose parts
 

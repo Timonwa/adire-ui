@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   RADIO_GROUP_ORIENTATIONS,
   RADIO_LABEL_PLACEMENTS,
@@ -339,6 +339,38 @@ export const FormsMarkEveryOptionRequired: Story = {
     for (const radio of canvas.getAllByRole("radio")) {
       await expect(radio).toBeRequired();
     }
+  },
+};
+
+/** A form reset leaves the choice alone when the app controls it, so the group still shows what the app holds. */
+export const FormsResetKeepsTheAppsValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [dye, setDye] = useState("indigo");
+    return (
+      <form
+        aria-label="Order"
+        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+      >
+        <RadioGroup {...args} name="dye" value={dye} onValueChange={setDye}>
+          <Radio value="indigo" label="Indigo" />
+          <Radio value="kola" label="Kola nut" />
+        </RadioGroup>
+        <button type="reset">Start over</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const choice = canvas.getByRole("radio", { name: "Kola nut" });
+    await userEvent.click(choice);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await expect(onReset).toHaveBeenCalledOnce();
+    await waitFor(() => expect(choice).toBeChecked());
+    await expect(new FormData(form).get("dye")).toBe("kola");
   },
 };
 

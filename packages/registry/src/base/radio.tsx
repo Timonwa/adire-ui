@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, use, useId } from "react";
+import { createContext, use, useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useCheckedAfterReset } from "@/lib/utils/state";
 import {
   ACCENT_TONE_CLASSES,
   TARGET_FLOOR,
@@ -327,6 +329,7 @@ export function Radio({
   onClick,
   disabled,
   "aria-describedby": consumerDescribedBy,
+  ref,
   ...props
 }: RadioProps) {
   const group = use(RadioGroupContext);
@@ -343,16 +346,21 @@ export function Radio({
   );
   const sizes = SIZES[size ?? group.size];
   const isControlled = group.value !== undefined && value !== undefined;
+  const isChecked = isControlled ? group.value === String(value) : checked;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+  useCheckedAfterReset(inputRef, isChecked);
 
   const input = (
     <input
       /* The native radio inside, which takes `ref` and every `<input>` prop. */
       data-slot="radio-input"
+      ref={mergedRef}
       type="radio"
       id={inputId}
       name={name ?? group.name}
       value={value}
-      checked={isControlled ? group.value === String(value) : checked}
+      checked={isChecked}
       defaultChecked={
         isControlled || checked !== undefined
           ? undefined

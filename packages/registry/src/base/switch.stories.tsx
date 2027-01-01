@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   SWITCH_LABEL_PLACEMENTS,
   SWITCH_TONES,
@@ -415,6 +416,40 @@ export const FormsMarkTheSwitchRequired: Story = {
     await expect(
       canvas.getByRole("switch", { name: /Accept the stall rules/ }),
     ).toBeRequired();
+  },
+};
+
+/** A form reset leaves the choice alone when the app controls it, so the switch still shows what the app holds. */
+export const FormsResetKeepsTheAppsValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [on, setOn] = useState(false);
+    return (
+      <form
+        aria-label="Order"
+        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+      >
+        <Switch
+          {...args}
+          name="alerts"
+          checked={on}
+          onChange={(event) => setOn(event.target.checked)}
+        />
+        <button type="reset">Start over</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const choice = canvas.getByRole("switch", { name: "New pattern alerts" });
+    await userEvent.click(choice);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await expect(onReset).toHaveBeenCalledOnce();
+    await waitFor(() => expect(choice).toBeChecked());
+    await expect(new FormData(form).get("alerts")).toBe("on");
   },
 };
 

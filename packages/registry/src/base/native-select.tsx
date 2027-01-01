@@ -4,6 +4,8 @@ import { useId, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { joinIds } from "@/lib/utils/dom";
+import { useMergedRefs } from "@/lib/utils/refs";
+import { useFormReset } from "@/lib/utils/state";
 import {
   FIELD_HEIGHT_CLASSES,
   FIELD_VARIANT_CLASSES,
@@ -131,6 +133,7 @@ export function NativeSelect({
   id,
   disabled,
   required,
+  value,
   defaultValue,
   children,
   onChange,
@@ -138,11 +141,12 @@ export function NativeSelect({
   onMouseDown,
   onFocus,
   "aria-describedby": consumerDescribedBy,
+  ref,
   ...props
 }: NativeSelectProps) {
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
   const showsHint = Boolean(label && hint);
-  const showsPlaceholder = Boolean(placeholder) && props.value === undefined;
+  const showsPlaceholder = Boolean(placeholder) && value === undefined;
   const autoId = useId();
   const selectId = id ?? autoId;
   const hintId = `${selectId}-hint`;
@@ -153,6 +157,19 @@ export function NativeSelect({
   const hasHelper = Boolean(errorText || description);
   /* The value before a change, to put back one that slips through while loading. */
   const settledValue = useRef("");
+  const startValue = defaultValue ?? (showsPlaceholder ? "" : undefined);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const mergedRef = useMergedRefs(selectRef, ref);
+  /* The browser puts the field back to how it first rendered, which may not be the value
+     or `defaultValue` now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(selectRef, () => {
+    const shown = value ?? startValue;
+    if (shown === undefined) return;
+    const chosen = Array.isArray(shown) ? shown.map(String) : [String(shown)];
+    const shownOptions = selectRef.current?.querySelectorAll("option");
+    for (const option of shownOptions ?? [])
+      option.selected = chosen.includes(option.value);
+  });
 
   /* Merge, never replace: a form library may pass its own describedby. */
   const describedBy = joinIds(
@@ -184,6 +201,8 @@ export function NativeSelect({
       <select
         /* The select itself. */
         data-slot="native-select"
+        ref={mergedRef}
+        value={value}
         id={selectId}
         /* Stays focusable while loading: a disabled field vanishes from the
 				   tab order and aria-busy on it is never announced. */
@@ -193,7 +212,7 @@ export function NativeSelect({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        defaultValue={defaultValue ?? (showsPlaceholder ? "" : undefined)}
+        defaultValue={startValue}
         /* aria-disabled alone leaves the native control working, so while loading it
            opens on no press or key, and a change a touch picker still makes is undone. */
         onMouseDown={(event) => {

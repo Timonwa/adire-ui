@@ -445,6 +445,40 @@ export const StatesDisabledOptionIsMarked: Story = {
   },
 };
 
+/** A form reset leaves the choice alone when the app controls it, so the control still shows what the app holds. */
+export const FormsResetKeepsTheAppsValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [sort, setSort] = useState("newest");
+    return (
+      <form
+        aria-label="Order"
+        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+      >
+        <SegmentedControl
+          {...args}
+          name="sort"
+          value={sort}
+          onValueChange={setSort}
+        />
+        <button type="reset">Start over</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const choice = canvas.getByRole("radio", { name: "Price" });
+    await userEvent.click(choice);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await expect(onReset).toHaveBeenCalledOnce();
+    await waitFor(() => expect(choice).toBeChecked());
+    await expect(new FormData(form).get("sort")).toBe("price");
+  },
+};
+
 /** In a space too narrow for the row, choosing a half-hidden option brings all of it into view. */
 export const LayoutChosenOptionScrollsIntoView: Story = {
   ...ManyOptions,

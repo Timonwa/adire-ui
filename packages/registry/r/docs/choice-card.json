@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ChoiceCard",
-      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form and what a screen reader says come from the browser, and it renders on the server.",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form and what a screen reader says come from the browser.",
       "props": [
         {
           "name": "label",
@@ -182,6 +182,11 @@
       "name": "StatesChosenCardTakesTheMainColor",
       "kind": "behavior",
       "description": "A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border."
+    },
+    {
+      "name": "FormsResetKeepsTheAppsValue",
+      "kind": "behavior",
+      "description": "A form reset leaves the choice alone when the app controls it, so the card still shows what the app holds."
     },
     {
       "name": "RightToLeft",

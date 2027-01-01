@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "SegmentedControl",
-      "description": "A row of options where the reader picks one, such as a sort order or a view. It's a `<fieldset>` of native radios, so the arrow keys move between options and a form submits the choice. Uncontrolled, it needs no client JavaScript.",
+      "description": "A row of options where the reader picks one, such as a sort order or a view. It's a `<fieldset>` of native radios, so the arrow keys move between options and a form submits the choice. Uncontrolled, it works before any JavaScript loads.",
       "props": [
         {
           "name": "label",
@@ -287,6 +287,11 @@
       "name": "StatesDisabledOptionIsMarked",
       "kind": "behavior",
       "description": "The option that isn't available is disabled."
+    },
+    {
+      "name": "FormsResetKeepsTheAppsValue",
+      "kind": "behavior",
+      "description": "A form reset leaves the choice alone when the app controls it, so the control still shows what the app holds."
     },
     {
       "name": "LayoutChosenOptionScrollsIntoView",

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { CHOICE_CARD_TYPES, ChoiceCard } from "@/ui/base/choice-card";
 import { Fieldset } from "@/ui/composites/fieldset";
@@ -235,6 +235,41 @@ export const StatesChosenCardTakesTheMainColor: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "Chosen" }),
     ).toBeChecked();
+  },
+};
+
+/** A form reset leaves the choice alone when the app controls it, so the card still shows what the app holds. */
+export const FormsResetKeepsTheAppsValue: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [chosen, setChosen] = useState(false);
+    return (
+      <form
+        aria-label="Order"
+        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
+      >
+        <ChoiceCard
+          {...args}
+          label="Gift wrap"
+          name="wrap"
+          checked={chosen}
+          onChange={(event) => setChosen(event.target.checked)}
+        />
+        <button type="reset">Start over</button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvas.getByRole<HTMLFormElement>("form");
+    const onReset = fn();
+    form.addEventListener("reset", onReset);
+    const choice = canvas.getByRole("checkbox", { name: "Gift wrap" });
+    await userEvent.click(choice);
+    await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
+    await expect(onReset).toHaveBeenCalledOnce();
+    await waitFor(() => expect(choice).toBeChecked());
+    await expect(new FormData(form).get("wrap")).toBe("on");
   },
 };
 

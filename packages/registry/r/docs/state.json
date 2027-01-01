@@ -7,6 +7,11 @@
       "description": "Runs `onReset` when the form holding `ref`'s element is reset, just after the browser has put its own fields back, so a field that keeps state of its own can follow them. A reset that your code cancels with `preventDefault` doesn't run it."
     },
     {
+      "name": "useCheckedAfterReset",
+      "signature": "useCheckedAfterReset( ref: RefObject<HTMLInputElement | null>, checked: boolean | undefined, )",
+      "description": "Keeps a native checkbox or radio showing the `checked` your app holds when its form is reset. With `checked` undefined, the browser resets the field as usual."
+    },
+    {
       "name": "useRangeMessage",
       "signature": "useRangeMessage( ref: RefObject<HTMLInputElement | null>, { value, min, max }: RangeMessageOptions = {}, ): RangeMessage",
       "description": "The browser's message for a native field whose value is outside its `min` and `max`, for a field whose picker still offers those values. It clears when the value or the range changes from outside, and when the form is reset."
