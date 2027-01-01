@@ -128,6 +128,35 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "getInitialsFromName",
+      "signature": "getInitialsFromName( name: string | null | undefined, options: GetInitialsFromNameOptions | null = {}, ): string",
+      "description": "Returns up to two initials, the first letter of the first and last words, uppercased: `\"Adeola Bisi Lawal\"` gives `\"AL\"`. A name with no letter or digit gives `\"\"`."
+    },
+    {
+      "name": "getAvatarColorFromName",
+      "signature": "getAvatarColorFromName(name: string): string",
+      "description": "Returns the color `tone=\"auto\"` makes for a name, as a CSS color. The hue can be any around the wheel, so two people rarely share one, and the same name always gets the same color, whatever its casing or outer spaces. White text is readable on every one."
+    }
+  ],
+  "types": [
+    "interface GetInitialsFromNameOptions {\n  /** The locale whose casing rules apply, such as `\"tr\"`. With none, or an invalid one, letters are uppercased without a locale. */\n  locale?: string;\n}"
+  ],
+  "slots": [
+    {
+      "slot": "avatar-image",
+      "part": "The photo, rendered through your image component."
+    },
+    {
+      "slot": "avatar-icon",
+      "part": "The silhouette shown when there's no photo and no name."
+    },
+    {
+      "slot": "avatar",
+      "part": "The box holding the photo, the initials or the silhouette."
+    }
+  ],
   "setup": "import { AVATAR_TONES, Avatar } from \"@/ui/base/avatar\";\nimport { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
   "stories": [
     {

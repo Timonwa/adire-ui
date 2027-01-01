@@ -137,6 +137,43 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "getPageItems",
+      "signature": "getPageItems( page: number, pageCount: number, { siblingCount = 1, boundaryCount = 1 }: PageItemsOptions = {}, ): PageItem[]",
+      "description": "Returns the pages the `numbers` shape shows, given the current page and the page count: every page while they fit, otherwise the pages at each end, the current page's neighbors and a gap for each stretch left out."
+    }
+  ],
+  "types": [
+    "interface PageItemsOptions {\n  /**\n   * Pages shown on each side of the current page.\n   * @default 1\n   */\n  siblingCount?: number;\n  /**\n   * Pages always shown at each end.\n   * @default 1\n   */\n  boundaryCount?: number;\n}",
+    "type PageItem = number | \"gap-start\" | \"gap-end\";"
+  ],
+  "slots": [
+    {
+      "slot": "pagination-item",
+      "part": "One control: previous, next, first, last or a page."
+    },
+    {
+      "slot": "pagination-icon",
+      "part": "A chevron in a previous, next, first or last control."
+    },
+    {
+      "slot": "pagination",
+      "part": "The navigation landmark around the controls."
+    },
+    {
+      "slot": "pagination-list",
+      "part": "The list holding the controls and the summary."
+    },
+    {
+      "slot": "pagination-summary",
+      "part": "The text between the controls, such as \"Page 4 of 20\"."
+    },
+    {
+      "slot": "pagination-ellipsis",
+      "part": "A gap in the row of pages, hidden from screen readers."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport {\n  Pagination,\n  PAGINATION_VARIANTS,\n  type PaginationProps,\n} from \"@/ui/composites/pagination\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onPageChange: (page: number) => void }\n>;",
   "stories": [
     {

@@ -138,6 +138,52 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "file-upload-description",
+      "part": "The description under the drop area."
+    },
+    {
+      "slot": "file-upload-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "file-upload-field",
+      "part": "The outer box: the label, the drop area, the lines under it and the list. It takes `wrapperClassName`."
+    },
+    {
+      "slot": "file-upload-label",
+      "part": "What the files are for, which also names the file input."
+    },
+    {
+      "slot": "file-upload",
+      "part": "The drop area, which is the file input's label, so pressing it anywhere opens the file picker. It takes `className`."
+    },
+    {
+      "slot": "file-upload-input",
+      "part": "The native file input, hidden but focusable."
+    },
+    {
+      "slot": "file-upload-choose",
+      "part": "The words that invite the reader to choose a file."
+    },
+    {
+      "slot": "file-upload-limits",
+      "part": "The kinds, sizes and number of files the area takes."
+    },
+    {
+      "slot": "file-upload-rejections",
+      "part": "The messages for files that weren't added."
+    },
+    {
+      "slot": "file-upload-list",
+      "part": "The chosen files."
+    },
+    {
+      "slot": "file-upload-item",
+      "part": "One chosen file, with its size and remove button."
+    }
+  ],
   "setup": "import { FileUpload } from \"@/ui/composites/file-upload\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction makeFile(name: string, bytes: number, type: string) {\n  return new File([new Uint8Array(bytes)], name, { type });\n}",
   "stories": [
     {

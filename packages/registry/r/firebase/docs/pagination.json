@@ -121,6 +121,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "pagination-item",
+      "part": "One control: previous, next, first or last."
+    },
+    {
+      "slot": "pagination-icon",
+      "part": "A chevron in a previous, next, first or last control."
+    },
+    {
+      "slot": "pagination",
+      "part": "The navigation landmark around the controls."
+    },
+    {
+      "slot": "pagination-list",
+      "part": "The list holding the controls and the summary."
+    },
+    {
+      "slot": "pagination-summary",
+      "part": "The text between the controls, such as \"Page 3\"."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport {\n  PAGINATION_VARIANTS,\n  Pagination,\n  type CursorDirection,\n  type PaginationProps,\n} from \"@/ui/composites/pagination-firebase\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\ntype ButtonMode = Extract<\n  PaginationProps,\n  { onNavigate: (direction: CursorDirection) => void }\n>;",
   "stories": [
     {

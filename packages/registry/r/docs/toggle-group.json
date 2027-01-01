@@ -121,6 +121,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "toggle-group",
+      "part": "The group holding the label and the buttons. It takes `className`."
+    },
+    {
+      "slot": "toggle-group-label",
+      "part": "The group's name, hidden unless `showLabel`."
+    },
+    {
+      "slot": "toggle-group-items",
+      "part": "The row or column of buttons."
+    },
+    {
+      "slot": "toggle-group-item",
+      "part": "One toggle button in the group."
+    }
+  ],
   "setup": "import {\n  ToggleGroup,\n  type ToggleGroupOption,\n} from \"@/ui/composites/toggle-group\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction Icon({ d }: { d: string }) {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={d} />\n    </svg>\n  );\n}\n\nconst ALIGNMENTS: ToggleGroupOption[] = [\n  {\n    value: \"start\",\n    label: \"Align start\",\n    icon: <Icon d=\"M4 6h16M4 12h10M4 18h14\" />,\n  },\n  {\n    value: \"center\",\n    label: \"Align center\",\n    icon: <Icon d=\"M4 6h16M7 12h10M5 18h14\" />,\n  },\n  {\n    value: \"end\",\n    label: \"Align end\",\n    icon: <Icon d=\"M4 6h16M10 12h10M6 18h14\" />,\n  },\n];\n\nconst STYLES: ToggleGroupOption[] = [\n  { value: \"bold\", label: \"Bold\" },\n  { value: \"italic\", label: \"Italic\" },\n  { value: \"underline\", label: \"Underline\" },\n];",
   "stories": [
     {

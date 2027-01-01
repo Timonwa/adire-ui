@@ -79,6 +79,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "choice-switch-item",
+      "part": "One option: its hidden radio and its label."
+    },
+    {
+      "slot": "choice-switch-label",
+      "part": "An option's visible label, which shows the focus ring for its radio."
+    },
+    {
+      "slot": "choice-switch",
+      "part": "The radio group holding both options and the track."
+    },
+    {
+      "slot": "choice-switch-track",
+      "part": "The track between the labels. Clicking it chooses the other option."
+    },
+    {
+      "slot": "choice-switch-thumb",
+      "part": "The round thumb, on the side of the chosen option."
+    }
+  ],
   "setup": "import { ChoiceSwitch } from \"@/ui/base/choice-switch\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst BILLING: [\n  { value: string; label: string },\n  { value: string; label: string },\n] = [\n  { value: \"grid\", label: \"Grid\" },\n  { value: \"list\", label: \"List\" },\n];",
   "stories": [
     {

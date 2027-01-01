@@ -1,6 +1,6 @@
 ---
 name: adire-ui-cli
-description: Change and test Adire UI's CLI, npx adire-ui (packages/cli/, published to npm as adire-ui). Covers its commands (init, add, remove, update, theme, theme check, theme tokens, list, diff, mcp, mcp add, skill, and build), how it detects and edits an app, how it picks the registry, and how to test a change in a real app. Use when changing any file in packages/cli/src/ or how the CLI reads or writes a project.
+description: Change and test Adire UI's CLI, npx adire-ui (packages/cli/, published to npm as adire-ui). Covers its commands (init, add, remove, update, theme, theme check, theme tokens, list, diff, doctor, mcp, mcp add, skill, and build), how it detects and edits an app, how it picks the registry, and how to test a change in a real app. Use when changing any file in packages/cli/src/ or how the CLI reads or writes a project.
 # Hidden from npx skills: this is for contributors, not apps that use Adire UI.
 metadata:
   internal: "true"
@@ -51,6 +51,27 @@ The registry is chosen in this order: `--registry`, then `ADIRE_UI_REGISTRY`, th
 5. Update `packages/cli/README.md` and the command's page in `apps/site/content/docs/cli/` when a command, flag, prompt, or written file changes. Every command has a page of its own there, listed in that folder's `meta.json` and on its `index.mdx`; a new command gets its page in the same change. Update `FEATURES.md` when it describes the behavior.
 6. Run `pnpm build` when the change affects the registry's build, and commit the rebuilt `r/`, `tokens/`, and `src/css/themes/` in `packages/registry/` (AGENTS.md, Workflow).
 7. Add a changeset for `adire-ui` with `pnpm changeset` (AGENTS.md, Workflow).
+
+## Change the MCP server
+
+The server is how an AI tool uses the CLI without a terminal, so it has to work with no skill installed and from an old copy of the CLI.
+
+- **Keep a tool to the command it runs.** A tool in `mcp-actions.ts` calls `run<Command>` and adds no logic of its own. When a command gains an option an AI tool needs, add it to the tool's `inputSchema`.
+- **Change an app only through a plan.** The first call is a dry run that returns a plan and its id, and the second applies it only when the id still matches. Give a tool `isDestructive` when it can replace or delete a file, and `warn` when the plan has something the person must decide.
+- **Write for the model.** A tool's `description` says what it does, when to call it, and what comes back. An error says what to do next. Name other tools by their names, not by CLI commands.
+- **Read what changes live.** Components, themes, search words, and docs come from the registry or the website on each call, never from a list in the code.
+- **Follow the newest protocol version.** Read the changelog at modelcontextprotocol.io when you change `mcp.ts` and before a release. Add a new version to the list it belongs to, and keep the older ones, because people's tools update at different times.
+- **Update its docs with it:** the `mcp` page in `apps/site/content/docs/cli/`, the `mcp-server` and `ai-tools` pages in `apps/site/content/docs/get-started/`, `packages/cli/README.md`, `FEATURES.md`, and the scope table in `SECURITY.md`.
+
+Test it in a real app outside this repo, in two ways:
+
+1. **With the official MCP Inspector**, in each protocol mode (`legacy`, `auto`, and `modern`). Replace `<path-to-adire-ui>` with the path to your clone, and end with the method to call, such as `tools/list --strict`:
+
+   ```bash
+   npx @modelcontextprotocol/inspector --cli --protocol-era modern node <path-to-adire-ui>/packages/cli/dist/index.js mcp --registry <path-to-adire-ui>/packages/registry/r --method tools/list --strict
+   ```
+
+2. **With an AI tool**, asked in everyday words to set Adire UI up, build something, and fix a fault you made. Read which tools it called and what came back, then build and open the app.
 
 ## Test it automatically
 

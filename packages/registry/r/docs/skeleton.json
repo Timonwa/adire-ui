@@ -66,6 +66,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "skeleton",
+      "part": "The placeholder, shaped by the hidden content inside it."
+    }
+  ],
   "setup": "import { Skeleton } from \"@/ui/base/skeleton\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";",
   "stories": [
     {

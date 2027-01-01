@@ -104,6 +104,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "avatar-group",
+      "part": "The box holding the list."
+    },
+    {
+      "slot": "avatar-group-list",
+      "part": "The list, named by `label`."
+    },
+    {
+      "slot": "avatar-group-item",
+      "part": "One list item, holding a face or the count."
+    },
+    {
+      "slot": "avatar-group-count",
+      "part": "The circle showing how many people aren't shown."
+    }
+  ],
   "setup": "import { AvatarGroup, type AvatarGroupPerson } from \"@/ui/base/avatar-group\";\nimport { Card, CardDescription, CardTitle } from \"@/ui/composites/card\";\nimport { AVATAR_TONES } from \"@/ui/base/avatar\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst portrait = (from: string, to: string) =>\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"${from}\"/><stop offset=\"1\" stop-color=\"${to}\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );\n\nconst PEOPLE: AvatarGroupPerson[] = [\n  { name: \"Adeola Lawal\", src: portrait(\"#c9b3d1\", \"#7c5b83\") },\n  { name: \"Gbemi Haruna\", src: portrait(\"#b3c6d1\", \"#2f5f7c\") },\n  { name: \"Kemi Jimoh\" },\n  { name: \"Amaka Eze\", src: portrait(\"#d1c2b3\", \"#7c5f2f\") },\n  { name: \"Musa Jibril\" },\n  { name: \"Dumisani Vilakazi\" },\n];",
   "stories": [
     {

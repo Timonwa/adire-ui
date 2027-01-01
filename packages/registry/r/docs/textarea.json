@@ -132,6 +132,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "textarea-description",
+      "part": "The description under the field."
+    },
+    {
+      "slot": "textarea-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "textarea-field",
+      "part": "The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`."
+    },
+    {
+      "slot": "textarea",
+      "part": "The textarea itself."
+    },
+    {
+      "slot": "textarea-count",
+      "part": "The character count under the field at its end."
+    }
+  ],
   "setup": "import { TEXTAREA_RESIZES, Textarea } from \"@/ui/base/textarea\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

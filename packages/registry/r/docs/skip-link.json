@@ -25,6 +25,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "skip-link",
+      "part": "The skip link."
+    }
+  ],
   "setup": "import { Link } from \"@/ui/base/link\";\nimport { SkipLink } from \"@/ui/base/skip-link\";",
   "stories": [
     {

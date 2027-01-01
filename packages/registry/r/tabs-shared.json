@@ -2,7 +2,7 @@
   "name": "tabs-shared",
   "type": "registry:ui",
   "title": "Tabs — shared strip",
-  "description": "The size, orientation and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
+  "description": "The size, orientation, and variant types and the class builders Tabs and TabsNav share, plus the wrapper for a tab's badge. Installed with either one.",
   "registryDependencies": [
     "@adire-ui/button-classes",
     "@adire-ui/cn",

@@ -111,6 +111,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "stat",
+      "part": "The figure with its label and change. It takes `className`."
+    },
+    {
+      "slot": "stat-label",
+      "part": "What the figure counts."
+    },
+    {
+      "slot": "stat-value",
+      "part": "The figure."
+    },
+    {
+      "slot": "stat-change",
+      "part": "How much the figure moved, and the line after it."
+    }
+  ],
   "setup": "import { STAT_VARIANTS, Stat } from \"@/ui/composites/stat\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst STAT_RADII = RADIUS_STEPS.filter((radius) => radius !== \"full\");",
   "stories": [
     {

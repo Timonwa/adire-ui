@@ -77,7 +77,7 @@ export async function offerMcp(
   const used = TOOLS.filter((tool) => isUsed(root, tool));
   const names = used.map(({ name }) => name).join(" and ");
   io.log(
-    "\nAdire UI's MCP server lets an AI coding tool look up the components, their props and examples.",
+    "\nAdire UI's MCP server lets an AI coding tool look up components, props, and docs, and add and update components for you.",
   );
   const isWanted = await io.confirm(
     names ? `Add it to ${names}?` : "Add it to your AI coding tool?",

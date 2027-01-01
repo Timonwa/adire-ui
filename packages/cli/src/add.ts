@@ -16,7 +16,7 @@ import {
   targetsFor,
 } from "./install.js";
 import {
-  type InstallCommand,
+  type RunInstall,
   type InstallTarget,
   installPackages,
 } from "./package-manager.js";
@@ -40,7 +40,7 @@ export interface AddOptions {
   yes?: boolean;
   dryRun?: boolean;
   /** Runs the package manager; tests pass their own so nothing is installed. */
-  install?: (command: InstallCommand) => boolean;
+  install?: RunInstall;
 }
 
 class AddError extends UserError {}
@@ -156,7 +156,7 @@ async function add(options: AddOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (!installDependencies(root, plan, options.install, io)) return 1;
+  if (!(await installDependencies(root, plan, options.install, io))) return 1;
   /* An item whose place your own file holds wasn't added; its note says so. */
   const blocked = new Set(
     plan.conflicts.filter((file) => file.isOwn).map((file) => file.item),
@@ -241,19 +241,19 @@ function keptNotes(conflicts: KeptFile[], root: string): string[] {
 }
 
 /** Installs the npm packages the items need, saying how to finish by hand when it fails. */
-export function installDependencies(
+export async function installDependencies(
   root: string,
   plan: Pick<InstallPlan, "dependencies" | "devDependencies">,
-  install: ((command: InstallCommand) => boolean) | undefined,
+  install: RunInstall | undefined,
   io: Io,
-): boolean {
+): Promise<boolean> {
   let isDone = true;
   for (const { packages, dev } of [
     { packages: plan.dependencies, dev: false },
     { packages: plan.devDependencies, dev: true },
   ]) {
     if (packages.length === 0) continue;
-    const { isInstalled, command } = installPackages(
+    const { isInstalled, command } = await installPackages(
       installTarget(root),
       packages,
       dev,

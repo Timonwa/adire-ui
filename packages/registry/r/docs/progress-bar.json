@@ -133,6 +133,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "progress-bar",
+      "part": "The bar with its label and value."
+    },
+    {
+      "slot": "progress-bar-label",
+      "part": "The visible label, with `showLabel`."
+    },
+    {
+      "slot": "progress-bar-track",
+      "part": "The track, which carries the progressbar role and its values."
+    },
+    {
+      "slot": "progress-bar-fill",
+      "part": "The fill: here a sweeping bar, since the length is unknown."
+    },
+    {
+      "slot": "progress-bar-value",
+      "part": "The value shown at the end of the bar, written by `valueLabel`."
+    }
+  ],
   "setup": "import { ProgressBar } from \"@/ui/base/progress-bar\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";",
   "stories": [
     {

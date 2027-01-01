@@ -240,6 +240,36 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "input-group-description",
+      "part": "The description under the frame."
+    },
+    {
+      "slot": "input-group-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "input-group-frame",
+      "part": "The frame holding the input and its addons, which draws the border and focus ring."
+    },
+    {
+      "slot": "input-group-start",
+      "part": "What sits before the input, divided from it by a rule."
+    },
+    {
+      "slot": "input-group",
+      "part": "The input, which takes `className`."
+    },
+    {
+      "slot": "input-group-end",
+      "part": "What sits after the input, divided from it by a rule."
+    },
+    {
+      "slot": "input-group-text",
+      "part": "Text inside the frame, such as a unit or a prefix."
+    }
+  ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport {\n  InputGroup,\n  InputGroupSelect,\n  InputGroupText,\n} from \"@/ui/composites/input-group\";\nimport { SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst CURRENCIES: SelectOption[] = [\n  { value: \"USD\", label: \"USD\" },\n  { value: \"EUR\", label: \"EUR\" },\n  { value: \"NGN\", label: \"NGN\" },\n];\n\nconst DIAL_CODES: SelectOption[] = [\n  { value: \"+1\", label: \"+1\" },\n  { value: \"+44\", label: \"+44\" },\n  { value: \"+234\", label: \"+234\" },\n];",
   "stories": [
     {

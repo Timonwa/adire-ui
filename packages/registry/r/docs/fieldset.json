@@ -94,6 +94,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "fieldset",
+      "part": "The `<fieldset>` around the whole group."
+    },
+    {
+      "slot": "fieldset-legend",
+      "part": "The `<legend>` that names the group."
+    },
+    {
+      "slot": "fieldset-description",
+      "part": "The description under the legend."
+    },
+    {
+      "slot": "fieldset-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "fieldset-content",
+      "part": "The box that lays out the controls."
+    }
+  ],
   "setup": "import { Input } from \"@/ui/base/input\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport {\n  FIELDSET_LAYOUTS,\n  FIELDSET_VARIANTS,\n  Fieldset,\n} from \"@/ui/composites/fieldset\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ADDRESS_FIELDS = (\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n    <Input label=\"State\" placeholder=\"Lagos\" />\n    <Input label=\"Postcode\" placeholder=\"101241\" />\n  </>\n);",
   "stories": [
     {

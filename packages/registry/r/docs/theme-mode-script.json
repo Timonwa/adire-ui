@@ -44,5 +44,42 @@
       ],
       "passesThrough": []
     }
+  ],
+  "functions": [
+    {
+      "name": "readStoredMode",
+      "signature": "readStoredMode( storageKey = MODE_STORAGE_KEY, fallback: ThemeMode = \"system\", storage?: ThemeModeStorage, ): ThemeMode",
+      "description": "The stored choice, or `fallback` when nothing valid is stored."
+    },
+    {
+      "name": "readSystemMode",
+      "signature": "readSystemMode(): ResolvedThemeMode",
+      "description": "The OS preference, or light where the browser can't say (old webviews, jsdom, the server)."
+    },
+    {
+      "name": "setModeAttribute",
+      "signature": "setModeAttribute(resolved: ResolvedThemeMode)",
+      "description": "Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme."
+    },
+    {
+      "name": "saveMode",
+      "signature": "saveMode( mode: ThemeMode, storageKey = MODE_STORAGE_KEY, storage?: ThemeModeStorage, )",
+      "description": "Saves a choice without changing the page, for code that paints the mode itself. When the browser refuses the write, the choice is kept for the page's life."
+    },
+    {
+      "name": "applyMode",
+      "signature": "applyMode( mode: ThemeMode, storageKey = MODE_STORAGE_KEY, storage?: ThemeModeStorage, ): ResolvedThemeMode",
+      "description": "Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on screen, with `system` resolved to `light` or `dark`. Saves to `localStorage` unless you pass another `storage`."
+    },
+    {
+      "name": "clearStoredMode",
+      "signature": "clearStoredMode( storageKey = MODE_STORAGE_KEY, storage?: ThemeModeStorage, )",
+      "description": "Forgets the saved choice, so the next read falls back to the default mode."
+    }
+  ],
+  "types": [
+    "type ThemeMode = (typeof THEME_MODES)[number];",
+    "type ThemeModeStorage = Pick<\n  Storage,\n  \"getItem\" | \"setItem\" | \"removeItem\"\n>;",
+    "type ResolvedThemeMode = Exclude<ThemeMode, \"system\">;"
   ]
 }

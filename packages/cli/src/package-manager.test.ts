@@ -2,7 +2,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { getInstallCommand, readCatalogs } from "./package-manager.js";
+import {
+  getInstallCommand,
+  readCatalogs,
+  runInstallQuietly,
+} from "./package-manager.js";
 
 const WORKSPACE = `packages:
   - "apps/*"
@@ -89,5 +93,35 @@ describe("getInstallCommand", () => {
     expect(args("yarn", workspace)).toBe("workspace web add -D tailwindcss");
     expect(args("pnpm")).toBe("add -D tailwindcss");
     expect(args("bun")).toBe("add -d tailwindcss");
+  });
+});
+
+describe("runInstallQuietly", () => {
+  const run = (script: string, log: (message: string) => void = () => {}) =>
+    runInstallQuietly({ command: "node", args: [script], cwd: tmpdir() }, log);
+
+  it("lets other work go on while it runs", async () => {
+    const order: string[] = [];
+    const install = run("--version").then((isDone) => {
+      order.push("installed");
+      return isDone;
+    });
+    await Promise.resolve().then(() => order.push("answered"));
+    await expect(install).resolves.toBe(true);
+    expect(order).toEqual(["answered", "installed"]);
+  });
+
+  it("says why when it fails, or when the package manager isn't there", async () => {
+    const said: string[] = [];
+    const log = (message: string) => void said.push(message);
+    await expect(run("--not-an-option", log)).resolves.toBe(false);
+    expect(said.join("\n")).toContain("not-an-option");
+    await expect(
+      runInstallQuietly(
+        { command: "adire-ui-no-such-tool", args: [], cwd: tmpdir() },
+        log,
+      ),
+    ).resolves.toBe(false);
+    expect(said.length).toBeGreaterThan(1);
   });
 });

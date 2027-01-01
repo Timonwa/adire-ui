@@ -2,7 +2,7 @@
   "name": "theme-slate",
   "type": "registry:item",
   "title": "Theme: Slate",
-  "description": "The Compact style in steel blue, periwinkle and a cool graphite gray, with the system face throughout. `adire-ui theme slate` installs it and makes it the active theme.",
+  "description": "The Compact style in steel blue, periwinkle, and a cool graphite gray, with the system face throughout. `adire-ui theme slate` installs it and makes it the active theme.",
   "registryDependencies": [
     "@adire-ui/css"
   ],

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { UserError } from "./errors.js";
+import { readUrl } from "./http.js";
 
 const REPOSITORY = "Timonwa/adire-ui";
 const TAG_PREFIX = "adire-ui-registry@";
@@ -37,9 +38,9 @@ export async function latestRelease(): Promise<{
   version: string;
   registry: string;
 } | null> {
-  let response: Response;
+  let response: Awaited<ReturnType<typeof readUrl>>;
   try {
-    response = await fetch(TAGS_API, {
+    response = await readUrl(TAGS_API, {
       headers: { accept: "application/vnd.github+json" },
     });
   } catch {
@@ -56,7 +57,7 @@ export async function latestRelease(): Promise<{
       `Couldn't find Adire UI's latest release: ${reason}. ${OVERRIDE_HINT}`,
     );
   }
-  const refs: unknown = await response.json();
+  const refs: unknown = JSON.parse(response.text);
   const version = newestRelease(
     Array.isArray(refs)
       ? refs
@@ -134,8 +135,8 @@ export interface RegistryIndexItem {
   title: string;
   description: string;
   files: { path: string; type: string }[];
-  /** `support` marks a file other components share, which isn't a component of its own. */
-  meta?: { support?: boolean };
+  /** `support` marks a file other components share, which isn't a component of its own. `keywords` are the everyday words people search for it by, the closest first. */
+  meta?: { support?: boolean; keywords?: string[] };
 }
 
 export interface RegistryIndex {
@@ -188,9 +189,9 @@ export const isUrl = (base: string) => /^https?:\/\//.test(base);
 /* A registry is a URL, or a folder on disk (a local build, and the tests). */
 async function readJson(location: string): Promise<unknown> {
   if (isUrl(location)) {
-    let response: Response;
+    let response: Awaited<ReturnType<typeof readUrl>>;
     try {
-      response = await fetch(location);
+      response = await readUrl(location);
     } catch {
       throw new RegistryError(`Couldn't reach ${location}.`);
     }
@@ -199,7 +200,7 @@ async function readJson(location: string): Promise<unknown> {
     if (!response.ok) {
       throw new RegistryError(`${location} answered ${response.status}.`);
     }
-    return response.json();
+    return JSON.parse(response.text);
   }
   const path = resolve(location);
   if (!existsSync(path)) throw new NotFoundError(`Not found: ${path}`);

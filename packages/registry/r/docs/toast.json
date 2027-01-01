@@ -83,6 +83,54 @@
       "passesThrough": []
     }
   ],
+  "functions": [
+    {
+      "name": "toast",
+      "signature": "toast(input: ToastInput)",
+      "description": "Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`, `toast.warning`, `toast.danger` and `toast.info` set the tone; `toast.update(id, changes)` changes one in place; `toast.promise(task, stages)` follows a promise; and `toast.dismiss(id)` closes one, or every one with no id."
+    },
+    {
+      "name": "getToasts",
+      "signature": "getToasts(): readonly Toast[]",
+      "description": "Returns the queue as it stands, for code outside React, such as a test or an event handler."
+    },
+    {
+      "name": "useToasts",
+      "signature": "useToasts()",
+      "description": "Returns the live queue with `toast` and `dismiss`, for a component that renders toasts itself or reads how many are queued."
+    }
+  ],
+  "types": [
+    "type ToastInput = Omit<Toast, \"id\"> & { id?: string };",
+    "interface Toast {\n  /** Identifies the toast for `toast.dismiss(id)` and `onDismiss`. A new toast with the same id replaces the old one. */\n  id: string;\n  /**\n   * The outcome it reports, which sets its border and icon.\n   * @default \"neutral\"\n   */\n  tone?: ToastTone;\n  /** The bold first line, announced with the description. */\n  title: ReactNode;\n  /** A line under the title. */\n  description?: ReactNode;\n  /** One control under the words, such as an Undo button. A toast with an action stays until it's closed, unless it sets `duration`. */\n  action?: ReactNode;\n  /**\n   * Milliseconds on screen before it leaves on its own. `0` keeps it until it's closed.\n   * @default Toaster's `duration`, or 0 when the toast has an `action`\n   */\n  duration?: number;\n  /** Called with `false` once the toast has closed, whether the reader closed it or its time ran out. */\n  onOpenChange?: (open: boolean) => void;\n}",
+    "type ToastTone = (typeof TOAST_TONES)[number];"
+  ],
+  "slots": [
+    {
+      "slot": "toaster",
+      "part": "The region holding the stack, named by `label`; an empty box while there are no toasts."
+    },
+    {
+      "slot": "toast",
+      "part": "One toast: its icon, words, action and close button in a row."
+    },
+    {
+      "slot": "toast-icon",
+      "part": "The tone's icon, hidden from screen readers."
+    },
+    {
+      "slot": "toast-title",
+      "part": "The bold first line, from `title`."
+    },
+    {
+      "slot": "toast-description",
+      "part": "The line under the title, from `description`."
+    },
+    {
+      "slot": "toast-actions",
+      "part": "The box around the control from `action`."
+    }
+  ],
   "setup": "import { useEffect, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  TOAST_POSITIONS,\n  TOAST_TONES,\n  Toaster,\n  toast,\n  type Toast,\n  type ToastPosition,\n} from \"@/ui/composites/toast\";\n\nconst SAMPLE: Toast[] = [\n  {\n    id: \"1\",\n    tone: \"success\",\n    title: \"Pattern published\",\n    description: \"Indigo wax is live in your shop.\",\n  },\n  {\n    id: \"2\",\n    tone: \"warning\",\n    title: \"Stall almost full\",\n    description: \"48 of 50 pattern slots used.\",\n  },\n];",
   "stories": [
     {

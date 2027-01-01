@@ -298,13 +298,14 @@ const SKIP = new Set([
   ".vercel",
   "coverage",
 ]);
-const IMPORT =
+/** Finds each path a source file or stylesheet imports. */
+export const IMPORT =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+(?:url\(\s*)?)["']([^"'\n]+)["']/g;
 const stripExtension = (path: string) =>
   path.replace(/\.(?:[cm]?[jt]sx?|css)$/, "").replace(/\/index$/, "");
 
-/* Source files under a folder, skipping dependencies and build output. */
-function sourceFiles(dir: string, out: string[] = []): string[] {
+/** Source files under a folder, skipping dependencies and build output. */
+export function sourceFiles(dir: string, out: string[] = []): string[] {
   let entries: string[];
   try {
     entries = readdirSync(dir);

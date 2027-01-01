@@ -119,6 +119,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "icon-button",
+      "part": "The icon button, or the link when it has `href`."
+    }
+  ],
   "setup": "import { ButtonToneContext, INTERACTIVE_VARIANTS } from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction Icon({ path }: { path: string }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={path} />\n    </svg>\n  );\n}\n\nconst MENU = \"M4 6h16M4 12h16M4 18h16\";\n\nconst SLIDERS = \"M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4\";\n\nconst BIN = \"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\";\n\nconst GRID = \"M4 4h16v16H4zM4 12h16M12 4v16\";\n\nconst RULER = \"M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4\";",
   "stories": [
     {

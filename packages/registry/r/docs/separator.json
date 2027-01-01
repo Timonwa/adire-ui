@@ -78,6 +78,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "separator",
+      "part": "The separator: the line, or the row holding the label and its lines."
+    },
+    {
+      "slot": "separator-label",
+      "part": "The text on the line, with `label`."
+    }
+  ],
   "setup": "import {\n  SEPARATOR_LABEL_PLACEMENTS,\n  SEPARATOR_THICKNESSES,\n  SEPARATOR_VARIANTS,\n  Separator,\n} from \"@/ui/base/separator\";\nimport { Card } from \"@/ui/composites/card\";",
   "stories": [
     {

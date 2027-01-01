@@ -98,6 +98,23 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "rating-stars",
+      "part": "The row of stars."
+    },
+    {
+      "slot": "rating-star",
+      "part": "One star, filled as far as the rating reaches."
+    },
+    {
+      "slot": "rating",
+      "part": "The fieldset holding the stars, named by its legend. It takes `className`."
+    },
+    {
+      "slot": "rating-label"
+    }
+  ],
   "setup": "import { Rating } from \"@/ui/composites/rating\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

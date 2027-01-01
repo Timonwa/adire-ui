@@ -118,6 +118,48 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "listbox-description",
+      "part": "The description under the list."
+    },
+    {
+      "slot": "listbox-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "listbox-option",
+      "part": "One option in the list."
+    },
+    {
+      "slot": "listbox-option-label",
+      "part": "The option's label."
+    },
+    {
+      "slot": "listbox-option-description",
+      "part": "The option's second line, from its `description`."
+    },
+    {
+      "slot": "listbox-option-indicator",
+      "part": "The box at the option's end that holds the check while chosen."
+    },
+    {
+      "slot": "listbox-label",
+      "part": "The visible label above the list."
+    },
+    {
+      "slot": "listbox",
+      "part": "The list of options, the one Tab stop. It takes `className`."
+    },
+    {
+      "slot": "listbox-group",
+      "part": "A group of options under one heading."
+    },
+    {
+      "slot": "listbox-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport { Listbox, type ListboxProps } from \"@/ui/composites/listbox\";\nimport { SelectOption, SelectOptionGroup } from \"@/lib/utils/scales\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst MARKETS: SelectOption[] = [\n  { value: \"oje\", label: \"Oje\" },\n  { value: \"itoku\", label: \"Itoku\" },\n  { value: \"bodija\", label: \"Bodija\" },\n  { value: \"balogun\", label: \"Balogun\", description: \"Lagos, weekdays only\" },\n  { value: \"kurmi\", label: \"Kurmi\", disabled: true },\n];\n\nconst GROUPED: SelectOptionGroup[] = [\n  {\n    label: \"Ibadan\",\n    options: [\n      { value: \"oje\", label: \"Oje\" },\n      { value: \"bodija\", label: \"Bodija\" },\n    ],\n  },\n  {\n    label: \"Abeokuta\",\n    options: [\n      { value: \"itoku\", label: \"Itoku\" },\n      { value: \"kuto\", label: \"Kuto\" },\n    ],\n  },\n];\n\ntype ChooseOne = Extract<ListboxProps, { multiple?: false }>;",
   "stories": [
     {

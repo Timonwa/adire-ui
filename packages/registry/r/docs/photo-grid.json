@@ -226,6 +226,44 @@
       "passesThrough": []
     }
   ],
+  "slots": [
+    {
+      "slot": "photo-grid",
+      "part": "The gallery region, holding the skeleton while `loading`."
+    },
+    {
+      "slot": "photo-grid-image",
+      "part": "The photo."
+    },
+    {
+      "slot": "photo-grid-item",
+      "part": "One photo's box, holding the image, its caption and its overlay."
+    },
+    {
+      "slot": "photo-grid-trigger",
+      "part": "The button around the photo, with `onPhotoClick`."
+    },
+    {
+      "slot": "photo-grid-caption",
+      "part": "The caption over the bottom of the photo."
+    },
+    {
+      "slot": "photo-grid-backdrop",
+      "part": "The gradient behind the overlay, with `renderOverlay`."
+    },
+    {
+      "slot": "photo-grid-overlay",
+      "part": "The layer holding what `renderOverlay` returns."
+    },
+    {
+      "slot": "photo-grid-busy",
+      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+    },
+    {
+      "slot": "photo-grid-skeleton",
+      "part": "The skeleton's outer box."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { EmptyState } from \"@/ui/composites/empty-state\";\nimport { Lightbox } from \"@/ui/composites/lightbox\";\nimport {\n  type Photo,\n  PHOTO_GRID_LAYOUTS,\n  PHOTO_GRID_RADII,\n  PhotoGrid,\n} from \"@/ui/composites/photo-grid\";\nimport { GAPS } from \"@/lib/utils/scales\";\n\nconst CheckIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"3\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3\"\n  >\n    <path d=\"M20 6 9 17l-5-5\" />\n  </svg>\n);\n\nconst TrashIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n    className=\"size-3.5\"\n  >\n    <path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\" />\n  </svg>\n);\n\nconst swatch = (w: number, h: number, hue: number) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(${hue} 45% 62%)\"/></svg>`,\n  )}`;\n\nconst PHOTOS: Photo[] = [\n  {\n    src: swatch(1600, 1000, 20),\n    alt: \"Indigo pot, wide\",\n    width: 1600,\n    height: 1000,\n  },\n  {\n    src: swatch(900, 1200, 200),\n    alt: \"Cloth drying, tall\",\n    width: 900,\n    height: 1200,\n  },\n  {\n    src: swatch(1200, 1200, 140),\n    alt: \"Folded wrapper\",\n    width: 1200,\n    height: 1200,\n  },\n  {\n    src: swatch(1800, 900, 300),\n    alt: \"Workshop bench\",\n    width: 1800,\n    height: 900,\n  },\n  {\n    src: swatch(1000, 1400, 40),\n    alt: \"Tied resist pattern\",\n    width: 1000,\n    height: 1400,\n  },\n  {\n    src: swatch(1500, 1100, 260),\n    alt: \"Stamped motif\",\n    width: 1500,\n    height: 1100,\n  },\n  { src: swatch(1300, 800, 90), alt: \"Dye trays\", width: 1300, height: 800 },\n];",
   "stories": [
     {
