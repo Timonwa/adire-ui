@@ -111,6 +111,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "loading-state",
+      "part": "The panel, or with `overlay`, the element around the content and the panel over it."
+    },
+    {
+      "slot": "loading-state-content",
+      "part": "The covered content, with `overlay`."
+    },
+    {
+      "slot": "loading-state-description",
+      "part": "The label, visible or hidden."
+    },
+    {
+      "slot": "loading-state-text",
+      "part": "The live region holding the label."
+    },
+    {
+      "slot": "loading-state-panel",
+      "part": "The box over the content, with `overlay`: its own surface, so the label reads on any content."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Card } from \"@/ui/composites/card\";\nimport { LoadingState } from \"@/ui/composites/loading-state\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\nimport { STATE_VARIANTS } from \"@/ui/composites/state-shared\";",
   "stories": [
     {

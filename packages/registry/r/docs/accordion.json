@@ -191,6 +191,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "accordion-title",
+      "part": "The title, a heading at `headingLevel`."
+    },
+    {
+      "slot": "accordion-icon",
+      "part": "The chevron, which points down while the panel is closed and up while it's open."
+    },
+    {
+      "slot": "accordion-item",
+      "part": "One panel: the `<details>` holding the trigger and the content."
+    },
+    {
+      "slot": "accordion-trigger",
+      "part": "The `<summary>` the reader presses to open and close the panel."
+    },
+    {
+      "slot": "accordion-content",
+      "part": "The panel's content, shown while it's open."
+    },
+    {
+      "slot": "accordion",
+      "part": "The stack holding every panel."
+    }
+  ],
   "setup": "import type { ComponentProps } from \"react\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({\n  variant,\n  size,\n  radius,\n  headingLevel,\n});",
   "stories": [
     {

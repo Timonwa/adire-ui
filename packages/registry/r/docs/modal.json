@@ -199,6 +199,36 @@
       "passesThrough": []
     }
   ],
+  "slots": [
+    {
+      "slot": "modal-title",
+      "part": "The title, a heading at `headingLevel`."
+    },
+    {
+      "slot": "modal-close",
+      "part": "The close button."
+    },
+    {
+      "slot": "modal",
+      "part": "The `<dialog>` element, which takes `className` and `ref`."
+    },
+    {
+      "slot": "modal-header",
+      "part": "The region pinned above the body: the title and the close button in one row, with `header` under them, or beside the button without a title."
+    },
+    {
+      "slot": "modal-body",
+      "part": "The body that scrolls between the header and the footer."
+    },
+    {
+      "slot": "modal-busy",
+      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+    },
+    {
+      "slot": "modal-footer",
+      "part": "The row pinned below the body, with `footer`."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { Input } from \"@/ui/base/input\";\nimport {\n  MODAL_RADII,\n  MODAL_WIDTHS,\n  Modal,\n  type ModalWidth,\n} from \"@/ui/composites/modal\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst swatch = (w: number, h: number) =>\n  `data:image/svg+xml,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(250 45% 55%)\"/></svg>`,\n  )}`;\n\nconst LONG_NOTES = Array.from({ length: 24 }, (_, index) => (\n  <p key={index}>\n    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a\n    shade darker than the last.\n  </p>\n));\n\nfunction SlottedModal({\n  busy: isBusyFromArgs = false,\n  savingMs,\n}: {\n  busy?: boolean;\n  savingMs?: number;\n}) {\n  const [open, setOpen] = useState(false);\n  const [batch, setBatch] = useState(1);\n  const [isSaving, setIsSaving] = useState(false);\n  const busy = isBusyFromArgs || isSaving;\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Dye log\"\n        open={open}\n        busy={busy}\n        onOpenChange={setOpen}\n        bodyKey={batch}\n        header={<h2 className=\"font-semibold text-heading text-lg\">Dye log</h2>}\n        footer={\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setBatch(batch + 1)}\n            >\n              Next batch\n            </Button>\n            <Button\n              onClick={() => {\n                if (savingMs === undefined) return;\n                setIsSaving(true);\n                setTimeout(() => setIsSaving(false), savingMs);\n              }}\n            >\n              Save\n            </Button>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" placeholder=\"Who dyed this batch?\" />\n          {LONG_NOTES}\n        </div>\n      </Modal>\n    </>\n  );\n}",
   "stories": [
     {

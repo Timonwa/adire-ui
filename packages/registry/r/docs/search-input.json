@@ -117,6 +117,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "search-input",
+      "part": "The search input itself, renamed from Input's slot; the label, icon, description and error keep Input's."
+    }
+  ],
   "setup": "import { SearchInput } from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

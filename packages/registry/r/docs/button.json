@@ -184,6 +184,28 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "getButtonClasses",
+      "signature": "getButtonClasses({ variant = \"solid\", tone = \"primary\", size = \"md\", radius = \"md\", fullWidth = false, justify = \"center\", pressed, className, }: ButtonClassesOptions = {}): string",
+      "description": "Returns Button's classes for an element that can't be a Button, such as the label of a file input."
+    }
+  ],
+  "types": [
+    "interface ButtonClassesOptions extends ButtonStyleProps {\n  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. `link` ignores it, since a link has nothing to push in. */\n  pressed?: boolean;\n}",
+    "interface ButtonStyleProps {\n  /** How much the button stands out. Give the main action on a screen `solid`, and the actions beside it a quieter variant. */\n  variant?: ButtonVariant;\n  /**\n   * The color family. Use `danger` for an action that deletes something.\n   * @default The tone of a container that sets `ButtonToneContext`, such as Alert, or \"primary\"\n   */\n  tone?: ButtonTone;\n  /** Sets the height, padding, text size and icon size together. */\n  size?: ButtonSize;\n  /** Defaults to `md`, the step form fields use, so a button beside an input shares its corners. */\n  radius?: ButtonRadius;\n  /** Stretches the button to the width of its container. */\n  fullWidth?: boolean;\n  /**\n   * Where the content sits, for a `fullWidth` button: `between` pushes `start` and `end` to the edges.\n   * @default \"center\"\n   */\n  justify?: ButtonJustify;\n  /** Classes added after Button's own, which win where they clash. */\n  className?: string;\n}",
+    "type ButtonVariant = InteractiveVariant;",
+    "type ButtonTone = Tone;",
+    "type ButtonSize = Size;",
+    "type ButtonRadius = Radius;",
+    "type ButtonJustify = (typeof BUTTON_JUSTIFY)[number];"
+  ],
+  "slots": [
+    {
+      "slot": "button",
+      "part": "The button, or the link when it has `href`."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  type ButtonVariant,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\nconst PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(\n  (variant) => variant !== \"link\",\n);",
   "stories": [
     {

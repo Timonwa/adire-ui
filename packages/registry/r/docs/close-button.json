@@ -110,6 +110,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "close-button",
+      "part": "The close button."
+    }
+  ],
   "setup": "import { CloseButton } from \"@/ui/base/close-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

@@ -75,5 +75,21 @@
       ],
       "passesThrough": []
     }
+  ],
+  "functions": [
+    {
+      "name": "useOptionalThemeMode",
+      "signature": "useOptionalThemeMode(): ThemeModeContextValue | null",
+      "description": "The provider's value, or null outside one: for a part that also works without it."
+    },
+    {
+      "name": "useThemeMode",
+      "signature": "useThemeMode(): ThemeModeContextValue",
+      "description": "The provider's mode, the mode on screen and `setMode`. Throws outside a `ThemeModeProvider`."
+    }
+  ],
+  "types": [
+    "interface ThemeModeContextValue {\n  /** The reader's choice: light, dark, or follow the OS. */\n  mode: ThemeMode;\n  /** The mode on screen now, with `system` resolved to `light` or `dark`, or `forcedMode` when it's set. */\n  resolvedMode: ResolvedThemeMode;\n  /** The operating system's setting, `light` or `dark`, whatever the reader chose. */\n  systemMode: ResolvedThemeMode;\n  /** Applies a new choice to the page, saves it (unless the provider has `mode`) and calls `onModeChange`. Takes a mode, or a function of the current choice. */\n  setMode: (next: ThemeModeUpdate) => void;\n  /** Switches to the opposite of the mode on screen: `light` to `dark`, or `dark` to `light`. From `system`, it picks the opposite of what the OS shows. */\n  toggleMode: () => void;\n  /** Forgets the saved choice and goes back to `defaultMode`, and calls `onModeChange` with it. */\n  resetMode: () => void;\n}",
+    "type ThemeModeUpdate = ThemeMode | ((current: ThemeMode) => ThemeMode);"
   ]
 }

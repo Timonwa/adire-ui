@@ -109,6 +109,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "copy-button",
+      "part": "The copy button."
+    },
+    {
+      "slot": "copy-button-status",
+      "part": "Announces the copy; rendered empty first, so screen readers hear the change."
+    }
+  ],
   "setup": "import { Code } from \"@/ui/base/code\";\nimport { CopyButton } from \"@/ui/base/copy-button\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

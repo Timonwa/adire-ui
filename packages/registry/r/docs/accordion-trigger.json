@@ -9,5 +9,11 @@
         "summary"
       ]
     }
+  ],
+  "slots": [
+    {
+      "slot": "accordion-trigger",
+      "part": "The `<summary>` the reader presses to open and close the panel."
+    }
   ]
 }

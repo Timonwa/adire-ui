@@ -296,5 +296,33 @@
         "p"
       ]
     }
+  ],
+  "functions": [
+    {
+      "name": "getListLabels",
+      "signature": "getListLabels( locale: string = DEFAULT_LOCALE, ): DataTableListLabels",
+      "description": "The list parts' English words with the result count written in `locale`, which `labels` replaces one by one."
+    }
+  ],
+  "types": [
+    "interface DataTableListLabels {\n  /** The button after the chips that removes every applied filter. */\n  clearAll: string;\n  /** The title of the state shown when a search or filter matches nothing. */\n  noMatchesTitle: string;\n  /** The line under that title. */\n  noMatchesDescription: string;\n  /** The button in that state that clears the search and every filter. */\n  clearSearchAndFilters: string;\n  /** Announced after the list changes. Given the number, so a replacement can pluralize. */\n  results: (count: number) => string;\n}"
+  ],
+  "slots": [
+    {
+      "slot": "data-table-toolbar",
+      "part": "The toolbar above the table, with `list`."
+    },
+    {
+      "slot": "data-table-search",
+      "part": "The search form in the toolbar."
+    },
+    {
+      "slot": "data-table-chips",
+      "part": "The row of applied-filter chips."
+    },
+    {
+      "slot": "data-table-no-matches",
+      "part": "The state shown when a search or filter matches nothing."
+    }
   ]
 }

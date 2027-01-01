@@ -46,6 +46,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "navigation-menu-trigger",
+      "part": "A group's button, which shows and hides its links."
+    },
+    {
+      "slot": "navigation-menu-panel",
+      "part": "A group's panel of links."
+    },
+    {
+      "slot": "navigation-menu-panel-link",
+      "part": "One link in a group's panel."
+    },
+    {
+      "slot": "navigation-menu",
+      "part": "The navigation landmark. It takes `className`."
+    },
+    {
+      "slot": "navigation-menu-list",
+      "part": "The bar of items."
+    },
+    {
+      "slot": "navigation-menu-link",
+      "part": "A link of its own in the bar."
+    }
+  ],
   "setup": "import {\n  NavigationMenu,\n  type NavigationMenuItem,\n} from \"@/ui/composites/navigation-menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: NavigationMenuItem[] = [\n  { id: \"home\", label: \"Home\", href: \"#\" },\n  {\n    id: \"cloth\",\n    label: \"Cloth\",\n    links: [\n      {\n        label: \"Indigo cloth\",\n        href: \"#indigo\",\n        description: \"Dyed in Abeokuta\",\n      },\n      { label: \"Kola cloth\", href: \"#kola\" },\n      { label: \"Starch resist\", href: \"#starch\" },\n    ],\n  },\n  {\n    id: \"dyers\",\n    label: \"Dyers\",\n    links: [\n      { label: \"Meet the dyers\", href: \"#meet\" },\n      { label: \"Visit a workshop\", href: \"#visit\" },\n    ],\n  },\n  { id: \"journal\", label: \"Journal\", href: \"#journal\" },\n];",
   "stories": [
     {

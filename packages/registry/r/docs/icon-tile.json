@@ -80,6 +80,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "icon-tile",
+      "part": "The tile holding the icon."
+    }
+  ],
   "setup": "import { ICON_TILE_VARIANTS, IconTile } from \"@/ui/base/icon-tile\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction SparkIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1\" />\n    </svg>\n  );\n}",
   "stories": [
     {

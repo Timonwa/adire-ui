@@ -214,6 +214,50 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "name": "resolveRangeStep",
+      "signature": "resolveRangeStep( min: number, max: number, step?: number, ): number",
+      "description": "Returns `step` when given, or the default: about a hundred stops across the span, in whole numbers for a span of 1 or more, and in hundredths of a narrower one."
+    },
+    {
+      "name": "snapRangeValue",
+      "signature": "snapRangeValue( amount: number, step: number, min: number, max: number, ): number",
+      "description": "Moves an amount to the nearest step counted from `min`, and keeps it between `min` and `max`."
+    },
+    {
+      "name": "resolveRangeKeyDelta",
+      "signature": "resolveRangeKeyDelta( key: string, step: number, isRtl: boolean, ): number | null",
+      "description": "How far a key moves a thumb: one step for the arrow keys, ten for Page Up and Page Down, and `null` for any other key. Left and Right follow the writing direction; Up and Down never flip."
+    },
+    {
+      "name": "parseRangeFieldValue",
+      "signature": "parseRangeFieldValue(text: string): number | null",
+      "description": "Reads a typed bound as a number, the default for `parseFieldValue`, through `parseStringToNumber`: units and spaces drop, a typographic minus reads, `1.234,5` and `1,234.5` both work, and `1e3` reads. Text that isn't a number yet returns `null`, so the field can be emptied mid-edit."
+    }
+  ],
+  "slots": [
+    {
+      "slot": "range-slider-thumb",
+      "part": "One of the two thumbs, with the slider role."
+    },
+    {
+      "slot": "range-slider",
+      "part": "The `<fieldset>` holding the legend, summary, track and fields."
+    },
+    {
+      "slot": "range-slider-value",
+      "part": "The selected range as text, above the track."
+    },
+    {
+      "slot": "range-slider-track",
+      "part": "The whole track, behind the fill."
+    },
+    {
+      "slot": "range-slider-fill",
+      "part": "The span of the track between the two thumbs."
+    }
+  ],
   "setup": "import {\n  parseRangeFieldValue,\n  RangeSlider,\n} from \"@/ui/composites/range-slider\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst NAIRA = new Intl.NumberFormat(\"en-NG\", {\n  style: \"currency\",\n  currency: \"NGN\",\n});",
   "stories": [
     {

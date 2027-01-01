@@ -1,39 +1,34 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { UserError } from "./errors.js";
-import { findConfigRoot } from "./add.js";
-import { readConfig, type AdireUiConfig } from "./config.js";
-import { parseScopes } from "./contrast.js";
-import { rewriteImports, targetFor } from "./install.js";
+import { ACTIONS } from "./mcp-actions.js";
+import { getDocs } from "./mcp-docs.js";
+import { LOOKUPS } from "./mcp-lookups.js";
 import {
-  chooseRegistry,
-  fetchDocs,
-  fetchIndex,
-  fetchItem,
-  NotFoundError,
-  recordedName,
-  toItemId,
-  type RegistryIndexItem,
-} from "./registry.js";
+  checkArgs,
+  type Args,
+  type McpOptions,
+  type Tool,
+} from "./mcp-tool.js";
 import { version } from "./version.js";
 
-/* Newest first; a client asking for one of these gets it back, any other gets the newest. */
-export const PROTOCOL_VERSIONS = [
+/* Versions whose every request names the version it uses. Newest first. */
+export const PROTOCOL_VERSIONS = ["2026-07-28"];
+
+/* Versions that start with an `initialize` handshake. Newest first; a client asking for one of these gets it back, any other gets the newest. */
+export const HANDSHAKE_VERSIONS = [
   "2025-11-25",
   "2025-06-18",
   "2025-03-26",
   "2024-11-05",
 ];
 
-const INSTRUCTIONS = `Adire UI is a themeable React component library for Tailwind CSS v4. Components install into the app as source it owns, with npx adire-ui add <name>.
-Before writing UI, call list_components and build from Adire UI's components. Call get_component for a component's props, its examples and the import path; set how a component looks, such as its color, size and corners, through its props (tone, size, radius, variant) rather than Tailwind CSS color or size classes.
-When raw classes are needed, use the theme's tokens through Tailwind CSS utilities (bg-accent, text-on-accent, border-border, rounded-md); call get_tokens to see them. Never edit Adire UI's base stylesheets (index.css and the files beside it in the adire-ui folder); to change how components look across the app, edit the app's theme file or its overrides.css.`;
-
-const NAMESPACES = ["@adire-ui", "@adire-ui-firebase"] as const;
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+const INSTRUCTIONS = `Adire UI is a React component library for Tailwind CSS v4. Its components are files the app owns, and one theme file sets how they all look.
+Before writing UI, search list_components and build from what it finds. Call get_component before using one, and set how it looks with its props (tone, size, radius, variant), not with color or size classes. For your own markup, use the theme's tokens through Tailwind CSS utilities (bg-accent, text-on-accent, border-border, rounded-md); get_tokens lists them.
+If the app has no adire-ui.json, offer to run setup. add, update, remove and set_theme change it from there. Each of these first returns a plan and changes nothing: show the person the plan, and call the tool again with the plan's id only after they agree.
+When something looks wrong, call doctor. For how to do something, such as connecting a router or setting up dark mode, read get_docs.
+Don't edit Adire UI's base stylesheets (index.css and the files beside it in the adire-ui folder), because updates replace them. Change the app's theme file or its overrides.css.
+Messages can name Adire UI's commands. You don't need a terminal for them: init is setup, theme is set_theme, theme check is part of doctor, and the others have a tool of the same name. An option such as --overwrite is the argument of that name.`;
 
 interface Request {
   jsonrpc: "2.0";
@@ -46,438 +41,127 @@ interface Response {
   jsonrpc: "2.0";
   id: string | number | null;
   result?: unknown;
-  error?: { code: number; message: string };
+  error?: { code: number; message: string; data?: unknown };
 }
 
-export interface McpOptions {
-  cwd: string;
-  /** --registry, ahead of ADIRE_UI_REGISTRY and adire-ui.json. */
-  registry?: string;
-}
+const SERVER_INFO = { name: "adire-ui", title: "Adire UI", version };
+const CAPABILITIES = { tools: {} };
 
-const TIERS = ["base", "composites", "lib", "css", "theme", "style"] as const;
-type Tier = (typeof TIERS)[number];
+const META = "io.modelcontextprotocol";
+/* The tools never change while the server runs, and are the same for everyone. */
+const CACHING = { ttlMs: 3_600_000, cacheScope: "public" };
 
-const TOOLS = [
-  {
-    name: "list_components",
-    title: "List Adire UI's components",
-    description:
-      "Every item Adire UI's registry offers: components, utilities, themes and styles, each with its tier, what it is, and whether this app has it installed.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        tier: {
-          type: "string",
-          enum: [...TIERS],
-          description:
-            "Only this tier: base (one element), composites (built from base), lib, css, theme or style",
-        },
-        query: {
-          type: "string",
-          description:
-            "Only items whose name, title or description has these words",
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: "get_component",
-    title: "Get an Adire UI component",
-    description:
-      "One item's props (type, allowed values, default, what each does), the native elements it passes other props to, its examples (with code on request), the behavior its tests guarantee, the install command, the import path in this app, and on request its source as it installs.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        name: {
-          type: "string",
-          description:
-            'The item, such as "button" or "data-table"; a Firebase twin as "@adire-ui-firebase/data-table"',
-        },
-        examples: {
-          type: "boolean",
-          description:
-            "Include each example's code as JSX to copy, and exampleSetup, the imports and sample data they share (default false: names and what each shows)",
-        },
-        source: {
-          type: "boolean",
-          description:
-            "Include the source files as they install (default false)",
-        },
-      },
-      required: ["name"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
-    name: "get_tokens",
-    title: "Get the theme's tokens",
-    description:
-      "The design tokens of this app's theme (its own file when installed, so an edited or custom theme shows as it is), or a named Adire UI theme, as CSS variables with their values, plus the shared word sets component props take (sizes, tones, radius steps).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        theme: {
-          type: "string",
-          description:
-            "The theme, such as default; defaults to the app's theme in adire-ui.json",
-        },
-        mode: {
-          type: "string",
-          enum: ["light", "dark", "high-contrast-light", "high-contrast-dark"],
-          description: "Which mode's values (default light)",
-        },
-        group: {
-          type: "string",
-          description:
-            'Only tokens starting with this, such as "color", "accent", "radius" or "text"',
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-];
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-class ToolError extends UserError {}
-
-interface Context {
-  registry: string;
-  /** The folder holding adire-ui.json, when the app has one. */
-  root: string | null;
-  config: AdireUiConfig | null;
-}
-
-/* Read on every call, so an install or theme change mid-session shows in the next answer. */
-async function context(options: McpOptions): Promise<Context> {
-  const root = findConfigRoot(options.cwd);
-  const config = root ? readConfig(root) : null;
-  const registry = await chooseRegistry(
-    options.registry,
-    options.cwd,
-    undefined,
-    { registry: config?.registry, root: root ?? options.cwd },
-  );
-  return { registry, root, config };
-}
-
-function tierOf(item: Pick<RegistryIndexItem, "name" | "files">): Tier {
-  if (
-    item.name.startsWith("theme-") &&
-    item.files.some((f) => f.path.startsWith("src/css/themes/"))
-  )
-    return "theme";
-  if (item.name.startsWith("style-")) return "style";
-  const path = item.files[0]?.path ?? "";
-  if (path.startsWith("src/base/")) return "base";
-  if (path.startsWith("src/composites/")) return "composites";
-  if (path.startsWith("src/lib/")) return "lib";
-  return "css";
-}
-
-/* How the registry imports a file, which install rewrites to the app's aliases. */
-function registryImport(path: string): string | null {
-  const match = path.match(/^src\/(base|composites|lib)\/(.+)\.tsx?$/);
-  if (!match) return null;
-  return match[1] === "lib"
-    ? `@/lib/utils/${match[2]}`
-    : `@/ui/${match[1]}/${match[2]}`;
-}
-
-async function listItems(
-  { registry, config }: Context,
-  args: Record<string, unknown>,
-): Promise<Json> {
-  const words =
-    typeof args.query === "string"
-      ? args.query.toLowerCase().split(/\s+/).filter(Boolean)
-      : [];
-  const listed: Json[] = [];
-  for (const namespace of NAMESPACES) {
-    const base =
-      namespace === "@adire-ui"
-        ? registry
-        : `${registry.replace(/[/\\]$/, "")}/firebase`;
-    let index;
-    try {
-      index = await fetchIndex(base);
-    } catch (error) {
-      /* A fork or local build may have no Firebase twins. */
-      if (namespace !== "@adire-ui" && error instanceof NotFoundError) continue;
-      throw error;
-    }
-    for (const item of index.items) {
-      if (item.name.endsWith("-story")) continue;
-      const tier = tierOf(item);
-      if (typeof args.tier === "string" && args.tier !== tier) continue;
-      const text =
-        `${item.name} ${item.title} ${item.description}`.toLowerCase();
-      if (!words.every((word) => text.includes(word))) continue;
-      const name =
-        namespace === "@adire-ui" ? item.name : `${namespace}/${item.name}`;
-      listed.push({
-        name,
-        tier,
-        title: item.title,
-        description: item.description,
-        ...(config
-          ? { installed: recordedName(name) in config.installed }
-          : {}),
-      });
-    }
-  }
-  return listed;
-}
-
-async function getComponent(
-  { registry, config }: Context,
-  args: Record<string, unknown>,
-): Promise<Json> {
-  if (typeof args.name !== "string" || args.name === "")
-    throw new ToolError("Name the item, such as button.");
-  const name = args.name.replace(/^@adire-ui\//, "");
-  let item;
-  try {
-    item = await fetchItem(registry, name);
-  } catch (error) {
-    if (error instanceof NotFoundError)
-      throw new ToolError(
-        `Adire UI has no item "${name}". Call list_components for the names.`,
-      );
-    throw error;
-  }
-  const docs = (await fetchDocs(registry, name)) ?? {};
-  const stories = Array.isArray(docs.stories)
-    ? (docs.stories as {
-        name: string;
-        kind: string;
-        description: string;
-        code?: string;
-      }[])
-    : [];
-  const imports = item.files
-    .map((file) => registryImport(file.path))
-    .filter((path): path is string => path !== null)
-    .map((path) =>
-      config ? rewriteImports(`"${path}"`, config).slice(1, -1) : path,
-    );
-  const recorded = recordedName(toItemId(name));
-  return {
-    name: recorded,
-    title: item.title,
-    description: item.description,
-    tier: tierOf(item),
-    install: `npx adire-ui add ${recorded}`,
-    ...(config ? { installed: recorded in config.installed } : {}),
-    ...(imports.length
-      ? { import: imports.length === 1 ? imports[0]! : imports }
-      : {}),
-    ...(config
-      ? {}
-      : {
-          note: "No adire-ui.json here: run npx adire-ui init first; imports follow the aliases it sets up.",
-        }),
-    dependsOn: item.registryDependencies,
-    ...(item.dependencies.length ? { packages: item.dependencies } : {}),
-    ...(Array.isArray(docs.components)
-      ? { components: docs.components as Json }
-      : {}),
-    ...(docs.wordSets ? { wordSets: docs.wordSets as Json } : {}),
-    ...(stories.length
-      ? {
-          ...(args.examples === true && typeof docs.setup === "string"
-            ? {
-                exampleSetup: config
-                  ? rewriteImports(docs.setup, config)
-                  : docs.setup,
-              }
-            : {}),
-          examples: stories
-            .filter((story) => story.kind === "example")
-            .map((story) => ({
-              name: story.name,
-              shows: story.description,
-              ...(args.examples === true ? { code: story.code ?? "" } : {}),
-            })),
-          guarantees: stories
-            .filter((story) => story.kind === "behavior")
-            .map((story) => ({ name: story.name, checks: story.description })),
-        }
-      : {}),
-    ...(args.source !== true
-      ? {}
-      : {
-          files: item.files.map((file) => ({
-            path: file.path,
-            content: config
-              ? rewriteImports(file.content, config)
-              : file.content,
-          })),
-        }),
-  };
-}
-
-const MODES = [
-  "light",
-  "dark",
-  "high-contrast-light",
-  "high-contrast-dark",
-] as const;
-
-/* The theme as the app has it: its own file when installed (an edited or custom theme), else Adire UI's copy. */
-async function themeCss(
-  { registry, config, root }: Context,
-  theme: string,
-): Promise<{ css: string; from: string } | null> {
-  if (config && root) {
-    const target = targetFor(`src/css/themes/${theme}.css`, config);
-    const path = target ? join(root, target) : null;
-    if (path && existsSync(path))
-      return { css: readFileSync(path, "utf8"), from: target! };
-  }
-  try {
-    const item = await fetchItem(registry, `theme-${theme}`);
-    const file = item.files.find((f) => f.path.endsWith(`/${theme}.css`));
-    return file
-      ? { css: file.content, from: `Adire UI's ${theme} theme` }
-      : null;
-  } catch (error) {
-    if (error instanceof NotFoundError) return null;
-    throw error;
-  }
-}
-
-async function getTokens(
-  context: Context,
-  args: Record<string, unknown>,
-): Promise<Json> {
-  const theme =
-    typeof args.theme === "string"
-      ? args.theme
-      : (context.config?.theme ?? "default");
-  const mode = MODES.find((m) => m === args.mode) ?? "light";
-  const found = await themeCss(context, theme);
-  if (!found) {
-    throw new ToolError(
-      `There's no theme "${theme}" in this app or in Adire UI. Call list_components with tier "theme" for Adire UI's.`,
-    );
-  }
-  const scopes = parseScopes(found.css);
-  /* Each mode builds on light, as the cascade does. */
-  const layers = {
-    light: [scopes.light],
-    dark: [scopes.light, scopes.dark],
-    "high-contrast-light": [scopes.light, scopes.contrastLight],
-    "high-contrast-dark": [scopes.light, scopes.dark, scopes.contrastDark],
-  }[mode];
-  let tokens: Record<string, string> = Object.assign({}, ...layers);
-  if (typeof args.group === "string") {
-    const prefix = `--${args.group.replace(/^--/, "")}`;
-    tokens = Object.fromEntries(
-      Object.entries(tokens).filter(([name]) => name.startsWith(prefix)),
-    );
-  }
-  const scales = await fetchDocs(context.registry, "scales");
-  return {
-    theme,
-    mode,
-    from: found.from,
-    usage:
-      "Use tokens through the Tailwind CSS utilities named after them (bg-accent, text-on-accent, border-border, rounded-md, shadow-md), never their raw values. Prefer a component's props, which take the word sets.",
-    tokens,
-    ...(scales?.wordSets ? { wordSets: scales.wordSets as Json } : {}),
-  };
-}
-
-const HANDLERS: Record<
-  string,
-  (context: Context, args: Record<string, unknown>) => Promise<Json>
-> = {
-  list_components: listItems,
-  get_component: getComponent,
-  get_tokens: getTokens,
-};
+const TOOLS = [...LOOKUPS, getDocs, ...ACTIONS];
 
 /** Answers one JSON-RPC message; null for a notification, which gets no reply. */
 export async function handleMessage(
   message: unknown,
   options: McpOptions,
 ): Promise<Response | null> {
-  const request = message as Partial<Request>;
-  const id = request?.id ?? null;
-  const isNotification = request?.id === undefined;
-  if (
-    typeof request !== "object" ||
-    request === null ||
-    typeof request.method !== "string"
-  ) {
-    return {
-      jsonrpc: "2.0",
-      id,
-      error: { code: -32600, message: "Invalid request" },
-    };
+  const request = (isRecord(message) ? message : {}) as Partial<Request>;
+  const id = request.id ?? null;
+  const fail = (code: number, text: string, data?: unknown): Response => ({
+    jsonrpc: "2.0",
+    id,
+    error: { code, message: text, ...(data === undefined ? {} : { data }) },
+  });
+  if (typeof request.method !== "string")
+    return fail(-32600, "Invalid request");
+  if (request.id === undefined) return null;
+
+  const params = isRecord(request.params) ? request.params : {};
+  const meta = isRecord(params._meta) ? params._meta : {};
+  const asked = meta[`${META}/protocolVersion`];
+  const capabilities = meta[`${META}/clientCapabilities`];
+  const isHandshake =
+    request.method !== "server/discover" &&
+    asked === undefined &&
+    capabilities === undefined;
+  if (!isHandshake) {
+    if (typeof asked !== "string" || !isRecord(capabilities))
+      return fail(
+        -32602,
+        `Every request needs ${META}/protocolVersion and ${META}/clientCapabilities in _meta.`,
+      );
+    if (!PROTOCOL_VERSIONS.includes(asked))
+      return fail(-32022, "Unsupported protocol version", {
+        supported: PROTOCOL_VERSIONS,
+        requested: asked,
+      });
   }
-  const reply = (result: unknown): Response | null =>
-    isNotification ? null : { jsonrpc: "2.0", id, result };
+  const reply = (result: object, caching: object = {}): Response => ({
+    jsonrpc: "2.0",
+    id,
+    result: isHandshake
+      ? result
+      : {
+          resultType: "complete",
+          ...result,
+          ...caching,
+          _meta: { [`${META}/serverInfo`]: SERVER_INFO },
+        },
+  });
 
   switch (request.method) {
-    case "initialize": {
-      const asked = request.params?.protocolVersion;
+    case "tools/list":
+      return reply(
+        { tools: TOOLS.map(({ run: _run, ...tool }) => tool) },
+        CACHING,
+      );
+    case "tools/call": {
+      const tool = TOOLS.find(({ name }) => name === params.name);
+      if (!tool) return fail(-32602, `Unknown tool: ${String(params.name)}`);
+      return reply(
+        await callTool(tool, options, (params.arguments ?? {}) as Args),
+      );
+    }
+    case "server/discover":
+      return reply(
+        {
+          supportedVersions: PROTOCOL_VERSIONS,
+          capabilities: CAPABILITIES,
+          instructions: INSTRUCTIONS,
+        },
+        CACHING,
+      );
+  }
+  if (isHandshake) {
+    if (request.method === "ping") return reply({});
+    if (request.method === "initialize") {
+      const wanted = params.protocolVersion;
       return reply({
         protocolVersion:
-          typeof asked === "string" && PROTOCOL_VERSIONS.includes(asked)
-            ? asked
-            : PROTOCOL_VERSIONS[0],
-        capabilities: { tools: {} },
-        serverInfo: { name: "adire-ui", title: "Adire UI", version },
+          typeof wanted === "string" && HANDSHAKE_VERSIONS.includes(wanted)
+            ? wanted
+            : HANDSHAKE_VERSIONS[0],
+        capabilities: CAPABILITIES,
+        serverInfo: SERVER_INFO,
         instructions: INSTRUCTIONS,
       });
     }
-    case "ping":
-      return reply({});
-    case "tools/list":
-      return reply({ tools: TOOLS });
-    case "tools/call": {
-      const name = request.params?.name;
-      const handler = typeof name === "string" ? HANDLERS[name] : undefined;
-      if (!handler) {
-        return isNotification
-          ? null
-          : {
-              jsonrpc: "2.0",
-              id,
-              error: { code: -32602, message: `Unknown tool: ${String(name)}` },
-            };
-      }
-      const args = (request.params?.arguments ?? {}) as Record<string, unknown>;
-      try {
-        const result = await handler(await context(options), args);
-        return reply({
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-        });
-      } catch (error) {
-        /* A tool's failure goes back to the model as a result it can read and recover from. */
-        const text =
-          error instanceof UserError
-            ? error.message
-            : `Adire UI's MCP server failed: ${error instanceof Error ? error.message : String(error)}`;
-        return reply({ content: [{ type: "text", text }], isError: true });
-      }
-    }
-    default:
-      return isNotification
-        ? null
-        : {
-            jsonrpc: "2.0",
-            id,
-            error: {
-              code: -32601,
-              message: `Method not found: ${request.method}`,
-            },
-          };
+  }
+  return fail(-32601, `Method not found: ${request.method}`);
+}
+
+async function callTool(
+  tool: Tool,
+  options: McpOptions,
+  args: Args,
+): Promise<object> {
+  try {
+    checkArgs(tool, args);
+    const result = await tool.run(options, args);
+    return { content: [{ type: "text", text: JSON.stringify(result) }] };
+  } catch (error) {
+    /* A tool's failure goes back to the model as a result it can read and recover from. */
+    const text =
+      error instanceof UserError
+        ? error.message
+        : `Adire UI's MCP server failed: ${error instanceof Error ? error.message : String(error)}`;
+    return { content: [{ type: "text", text }], isError: true };
   }
 }
 
@@ -488,23 +172,41 @@ export async function runMcp(
   output: Writable = process.stdout,
 ): Promise<number> {
   const lines = createInterface({ input, crlfDelay: Infinity });
-  const pending: Promise<void>[] = [];
+  const write = (response: Response) =>
+    void output.write(`${JSON.stringify(response)}\n`);
+  const running = new Map<unknown, AbortController>();
+  const pending = new Set<Promise<void>>();
   for await (const line of lines) {
     if (line.trim() === "") continue;
     let message: unknown;
     try {
       message = JSON.parse(line);
     } catch {
-      output.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`,
-      );
+      write({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32700, message: "Parse error" },
+      });
       continue;
     }
-    pending.push(
-      handleMessage(message, options).then((response) => {
-        if (response) output.write(`${JSON.stringify(response)}\n`);
-      }),
-    );
+    const { id, method, params } = (
+      isRecord(message) ? message : {}
+    ) as Partial<Request>;
+    if (method === "notifications/cancelled") {
+      running.get(params?.requestId)?.abort();
+      continue;
+    }
+    const call = new AbortController();
+    if (id !== undefined) running.set(id, call);
+    const answer = handleMessage(message, {
+      ...options,
+      signal: call.signal,
+    }).then((response) => {
+      if (running.get(id) === call) running.delete(id);
+      if (response && !call.signal.aborted) write(response);
+    });
+    pending.add(answer);
+    void answer.finally(() => pending.delete(answer));
   }
   await Promise.all(pending);
   return 0;

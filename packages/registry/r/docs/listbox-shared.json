@@ -89,5 +89,65 @@
       ],
       "passesThrough": []
     }
+  ],
+  "functions": [
+    {
+      "name": "isOptionGroup",
+      "signature": "isOptionGroup( option: SelectOption | SelectOptionGroup, ): option is SelectOptionGroup",
+      "description": "Tells an option group from an option."
+    },
+    {
+      "name": "flattenOptions",
+      "signature": "flattenOptions<Option extends SelectOption>( options: readonly (Option | { options: readonly Option[] })[], ): Option[]",
+      "description": "Every option in order, with the groups opened out. Generic, so a richer option shape such as a command keeps its type."
+    },
+    {
+      "name": "getOptionText",
+      "signature": "getOptionText(option: SelectOption): string",
+      "description": "An option's text, for typeahead, filtering and a hidden native option."
+    },
+    {
+      "name": "stepOption",
+      "signature": "stepOption( items: readonly SelectOption[], from: number, direction: 1 | -1, ): number",
+      "description": "The next enabled option from `from` in `direction`, or `from` at the end."
+    },
+    {
+      "name": "jumpOption",
+      "signature": "jumpOption( items: readonly SelectOption[], from: number, direction: 1 | -1, ): number",
+      "description": "Ten enabled options from `from`, stopping at the ends, for Page Up and Page Down."
+    },
+    {
+      "name": "firstEnabledOption",
+      "signature": "firstEnabledOption(items: readonly SelectOption[]): number",
+      "description": "The first enabled option, or -1."
+    },
+    {
+      "name": "lastEnabledOption",
+      "signature": "lastEnabledOption(items: readonly SelectOption[]): number",
+      "description": "The last enabled option, or -1."
+    },
+    {
+      "name": "moveActiveOption",
+      "signature": "moveActiveOption( items: readonly SelectOption[], active: number, key: string, ): number | null",
+      "description": "The active option after a navigation key, or `null` for any other key. Arrows step, Page keys jump ten, Home and End go to the ends."
+    },
+    {
+      "name": "findTypedOption",
+      "signature": "findTypedOption( items: readonly SelectOption[], state: TypeaheadState, event: KeyboardEvent, ): number",
+      "description": "Finds the next option whose text starts with what's been typed, letters within 700ms joining one query. Timed by the key event's own `timeStamp`, so render stays pure."
+    },
+    {
+      "name": "isPrintableKey",
+      "signature": "isPrintableKey(event: KeyboardEvent): boolean",
+      "description": "Whether a key types a character, rather than moving or a shortcut."
+    },
+    {
+      "name": "scrollOptionIntoView",
+      "signature": "scrollOptionIntoView(list: HTMLElement | null, index: number)",
+      "description": "Keeps the active option in view by scrolling the list alone, never the page under it."
+    }
+  ],
+  "types": [
+    "interface TypeaheadState {\n  query: string;\n  at: number;\n}"
   ]
 }

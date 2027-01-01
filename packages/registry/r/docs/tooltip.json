@@ -147,6 +147,20 @@
       "passesThrough": []
     }
   ],
+  "slots": [
+    {
+      "slot": "tooltip-trigger",
+      "part": "The box around the child, which the tip is placed against. It takes `wrapperClassName`."
+    },
+    {
+      "slot": "tooltip",
+      "part": "The tip, in the top layer. It takes `className`."
+    },
+    {
+      "slot": "tooltip-arrow",
+      "part": "The arrow pointing at the control, on the edge facing it."
+    }
+  ],
   "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tooltip } from \"@/ui/composites/tooltip\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport { ANCHOR_ALIGNS, ANCHOR_SIDES } from \"@/lib/utils/anchor\";",
   "stories": [
     {

@@ -74,6 +74,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "splitter",
+      "part": "The two panels and the separator. It takes `className`."
+    },
+    {
+      "slot": "splitter-first",
+      "part": "The first panel, the one the size measures."
+    },
+    {
+      "slot": "splitter-handle",
+      "part": "The separator the reader drags or moves with the arrows."
+    },
+    {
+      "slot": "splitter-second",
+      "part": "The second panel, which takes the rest of the space."
+    }
+  ],
   "setup": "import { Splitter } from \"@/ui/composites/splitter\";\n\nfunction Panel({ children }: { children: string }) {\n  return <div style={{ padding: \"1rem\", height: \"100%\" }}>{children}</div>;\n}",
   "stories": [
     {

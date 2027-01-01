@@ -311,7 +311,12 @@ export function Select({
     onDismiss: () => setOpen(false),
   });
 
-  useFormReset(triggerRef, () => setInvalidMessage(""));
+  /* The browser puts the native select back to how it first rendered, which may not be the
+     value now, and React leaves alone what it thinks hasn't changed. */
+  useFormReset(triggerRef, () => {
+    setInvalidMessage("");
+    if (nativeRef.current) nativeRef.current.value = selected?.value ?? "";
+  });
 
   const hidePanel = () => {
     const panel = panelRef.current;

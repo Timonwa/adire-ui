@@ -43,6 +43,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "overlay",
+      "part": "The scrim."
+    }
+  ],
   "setup": "import { OVERLAY_OPACITIES, Overlay } from \"@/ui/base/overlay\";\nimport { Card } from \"@/ui/composites/card\";",
   "stories": [
     {

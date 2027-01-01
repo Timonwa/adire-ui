@@ -24,6 +24,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "visually-hidden",
+      "part": "The hidden content."
+    }
+  ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport { VisuallyHidden } from \"@/ui/base/visually-hidden\";",
   "stories": [
     {

@@ -99,6 +99,36 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "color-picker-description",
+      "part": "The description under the fields."
+    },
+    {
+      "slot": "color-picker-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "color-picker",
+      "part": "The fieldset holding the picker, the hex field and the swatches. It takes `className`."
+    },
+    {
+      "slot": "color-picker-label",
+      "part": "What the color is for."
+    },
+    {
+      "slot": "color-picker-input",
+      "part": "The browser's own color picker."
+    },
+    {
+      "slot": "color-picker-hex",
+      "part": "The hex code, which the reader can type."
+    },
+    {
+      "slot": "color-picker-swatches",
+      "part": "The swatches under the fields."
+    }
+  ],
   "setup": "import { ColorPicker } from \"@/ui/composites/color-picker\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES = [\n  { color: \"#1e3a8a\", label: \"Indigo\" },\n  { color: \"#9a3412\", label: \"Camwood\" },\n  { color: \"#a16207\", label: \"Kola nut\" },\n  { color: \"#14532d\", label: \"Leaf green\" },\n];",
   "stories": [
     {

@@ -234,5 +234,25 @@
       ],
       "passesThrough": []
     }
+  ],
+  "functions": [
+    {
+      "name": "useModalDialog",
+      "signature": "useModalDialog( dialogRef: RefObject<HTMLDialogElement | null>, { open, onClose, initialFocus, finalFocus }: ModalDialogOptions, )",
+      "description": "Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes it when `open` turns false. It calls `onClose` only when the dialog closes itself, such as on Escape, and puts focus back on whatever had it before the dialog opened. Focus starts on `initialFocus`, or else on the element marked `data-initial-focus`: React's `autoFocus` does nothing on a control already mounted when the dialog opens."
+    },
+    {
+      "name": "isOnBackdrop",
+      "signature": "isOnBackdrop(event: MouseEvent<HTMLDialogElement>): boolean",
+      "description": "Whether a pointer event on a `<dialog>` landed on its backdrop. The backdrop isn't an element, so a press on it lands on the dialog, as does a press on the panel's padding; only a point outside the panel's box counts."
+    },
+    {
+      "name": "backdropClose",
+      "signature": "backdropClose( event: MouseEvent<HTMLDialogElement>, pressedOnBackdrop: boolean, onClose: () => void, )",
+      "description": "Calls `onClose` for a click on the backdrop, but only when the press began there too, since a text selection released past the panel's edge also clicks the dialog."
+    }
+  ],
+  "types": [
+    "interface ModalDialogOptions {\n  /** Whether the dialog is open. It opens with `showModal()` when this turns true. */\n  open: boolean;\n  /** Called when the dialog closes itself, such as on Escape, so your state can follow. */\n  onClose: () => void;\n  /** The element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */\n  initialFocus?: RefObject<HTMLElement | null>;\n  /** The element to focus when the dialog closes, in place of the one that had focus before it opened. */\n  finalFocus?: RefObject<HTMLElement | null>;\n}"
   ]
 }

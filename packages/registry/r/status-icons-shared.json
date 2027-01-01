@@ -2,7 +2,7 @@
   "name": "status-icons-shared",
   "type": "registry:ui",
   "title": "Status icons (shared)",
-  "description": "The success, warning, danger and info icons Alert, AlertDialog, ErrorState and Toast draw. Installed with any of them.",
+  "description": "The success, warning, danger, and info icons Alert, AlertDialog, ErrorState, and Toast draw. Installed with any of them.",
   "registryDependencies": [],
   "files": [
     {

@@ -12,5 +12,10 @@
       "type": "registry:ui",
       "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** The values of `variant`: whether the code sits in a box. */\nexport const CODE_VARIANTS = [\"soft\", \"plain\"] as const;\n/** A value of `variant`: a tinted box with a border, or the monospace font alone. */\nexport type CodeVariant = (typeof CODE_VARIANTS)[number];\n\nconst VARIANTS: Record<CodeVariant, string> = {\n  soft: \"code-soft\",\n  plain: \"border-0 bg-transparent p-0\",\n};\n\n/** Code's props, plus a `<code>`'s attributes. */\nexport interface CodeProps extends ComponentProps<\"code\"> {\n  /**\n   * How the code's box is drawn.\n   * @default \"soft\"\n   */\n  variant?: CodeVariant;\n}\n\n/**\n * A short piece of code inside a line of text, such as a prop name or a command, in a\n * monospace font. It sizes with the text around it, and a long token wraps rather than\n * overflowing.\n */\nexport function Code({ variant = \"soft\", className, ...props }: CodeProps) {\n  return (\n    <code\n      /* The code. */\n      data-slot=\"code\"\n      className={cn(\"wrap-break-word\", VARIANTS[variant], className)}\n      {...props}\n    />\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "keywords": [
+      "snippet"
+    ]
+  }
 }

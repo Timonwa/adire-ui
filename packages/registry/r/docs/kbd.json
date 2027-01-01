@@ -23,6 +23,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "kbd",
+      "part": "The keycap."
+    }
+  ],
   "setup": "import { Fragment } from \"react\";\nimport {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\nimport { Kbd } from \"@/ui/base/kbd\";",
   "stories": [
     {

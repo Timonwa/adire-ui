@@ -2,7 +2,7 @@
   "name": "theme-bloom",
   "type": "registry:item",
   "title": "Theme: Bloom",
-  "description": "The Roomy style in green, pink and slate, with a rounded face for headings and a geometric one for body text. `adire-ui theme bloom` installs it and makes it the active theme.",
+  "description": "The Roomy style in green, pink, and slate, with a rounded face for headings and a geometric one for body text. `adire-ui theme bloom` installs it and makes it the active theme.",
   "registryDependencies": [
     "@adire-ui/css"
   ],

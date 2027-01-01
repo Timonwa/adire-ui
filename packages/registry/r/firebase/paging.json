@@ -2,7 +2,7 @@
   "name": "paging",
   "type": "registry:ui",
   "title": "Paging, Firebase (shared)",
-  "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
+  "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control, and page controls under the list.",
   "registryDependencies": [
     "@adire-ui-firebase/pagination",
     "@adire-ui/cn",

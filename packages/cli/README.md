@@ -42,20 +42,21 @@ Every command that changes files lists the changes first, then asks. When `init`
 
 Each command's page has its options, examples, and errors:
 
-| Command                                                                                          | What it does                                                         |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [`adire-ui init`](https://www.adire-ui.com/docs/cli/init)                                        | Sets Adire UI up: its stylesheets, a theme, and dark mode            |
-| [`adire-ui add [items...]`](https://www.adire-ui.com/docs/cli/add)                               | Adds components by name, from a list, or all of them with `--all`    |
-| [`adire-ui update [items...]`](https://www.adire-ui.com/docs/cli/update)                         | Brings what's installed to the newest release, merging in your edits |
-| [`adire-ui remove <items...>`](https://www.adire-ui.com/docs/cli/remove)                         | Uninstalls components, keeping files others still use                |
-| [`adire-ui list`](https://www.adire-ui.com/docs/cli/list)                                        | Shows what's installed, and what has an update                       |
-| [`adire-ui diff [items...]`](https://www.adire-ui.com/docs/cli/diff)                             | Shows how your files differ from Adire UI's                          |
-| [`adire-ui theme [name]`](https://www.adire-ui.com/docs/cli/theme)                               | Lists the themes, installs one, or writes your own from a preset     |
-| [`adire-ui theme check [themes...]`](https://www.adire-ui.com/docs/cli/theme#check-your-themes)  | Checks your themes' variables and color contrast                     |
-| [`adire-ui theme tokens [theme]`](https://www.adire-ui.com/docs/cli/theme#write-figma-variables) | Writes a theme as Figma variables, one file per mode                 |
-| [`adire-ui mcp`](https://www.adire-ui.com/docs/cli/mcp)                                          | Runs the MCP server your AI coding tool starts                       |
-| [`adire-ui mcp add [tool]`](https://www.adire-ui.com/docs/cli/mcp)                               | Connects Claude Code, Cursor, or VS Code to the MCP server           |
-| [`adire-ui build [manifest]`](https://www.adire-ui.com/docs/cli/build)                           | Builds a registry, for people who maintain Adire UI or a fork        |
+| Command                                                                                          | What it does                                                                           |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [`adire-ui init`](https://www.adire-ui.com/docs/cli/init)                                        | Sets Adire UI up: its stylesheets, a theme, and dark mode                              |
+| [`adire-ui add [items...]`](https://www.adire-ui.com/docs/cli/add)                               | Adds components by name, from a list, or all of them with `--all`                      |
+| [`adire-ui update [items...]`](https://www.adire-ui.com/docs/cli/update)                         | Brings what's installed to the newest release, merging in your edits                   |
+| [`adire-ui remove <items...>`](https://www.adire-ui.com/docs/cli/remove)                         | Uninstalls components, keeping files others still use                                  |
+| [`adire-ui list`](https://www.adire-ui.com/docs/cli/list)                                        | Shows what's installed, and what has an update                                         |
+| [`adire-ui diff [items...]`](https://www.adire-ui.com/docs/cli/diff)                             | Shows how your files differ from Adire UI's                                            |
+| [`adire-ui theme [name]`](https://www.adire-ui.com/docs/cli/theme)                               | Lists the themes, installs one, or writes your own from a preset                       |
+| [`adire-ui theme check [themes...]`](https://www.adire-ui.com/docs/cli/theme#check-your-themes)  | Checks your themes' variables and color contrast                                       |
+| [`adire-ui theme tokens [theme]`](https://www.adire-ui.com/docs/cli/theme#write-figma-variables) | Writes a theme as Figma variables, one file per mode                                   |
+| `adire-ui doctor`                                                                                | Checks the setup, and says how to fix what's wrong                                     |
+| [`adire-ui mcp`](https://www.adire-ui.com/docs/cli/mcp)                                          | Runs the MCP server, which finds, adds, and updates components for your AI coding tool |
+| [`adire-ui mcp add [tool]`](https://www.adire-ui.com/docs/cli/mcp)                               | Connects Claude Code, Cursor, or VS Code to the MCP server                             |
+| [`adire-ui build [manifest]`](https://www.adire-ui.com/docs/cli/build)                           | Builds a registry, for people who maintain Adire UI or a fork                          |
 
 `npx adire-ui <command> --help` shows a command's options. These work on every command that takes them:
 

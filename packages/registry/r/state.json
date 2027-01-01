@@ -2,7 +2,7 @@
   "name": "state",
   "type": "registry:lib",
   "title": "state",
-  "description": "useControllableState: a value a component's caller may control through value, defaultValue and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
+  "description": "useControllableState: a value a component's caller may control through value, defaultValue, and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
   "files": [
     {
       "path": "src/lib/state.ts",

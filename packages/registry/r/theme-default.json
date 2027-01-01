@@ -2,7 +2,7 @@
   "name": "theme-default",
   "type": "registry:item",
   "title": "Theme: Default",
-  "description": "The default theme: the Soft style in cyan, yellow and slate, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire-ui theme <name>`.",
+  "description": "The default theme: the Soft style in cyan, yellow, and slate, declaring every token a theme must. Edit it in place, or copy it under a new name and make the copy active with `adire-ui theme <name>`.",
   "registryDependencies": [
     "@adire-ui/css"
   ],

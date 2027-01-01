@@ -136,6 +136,67 @@
       "passesThrough": []
     }
   ],
+  "functions": [
+    {
+      "name": "matchCommand",
+      "signature": "matchCommand(item, text)",
+      "description": "The default filter: every typed word is in the command's text or keywords, in any order, ignoring case."
+    }
+  ],
+  "slots": [
+    {
+      "slot": "command-menu-item",
+      "part": "One command in the list."
+    },
+    {
+      "slot": "command-menu-item-label",
+      "part": "The command's label."
+    },
+    {
+      "slot": "command-menu-item-description",
+      "part": "The command's second line, from its `description`."
+    },
+    {
+      "slot": "command-menu-item-indicator",
+      "part": "The box at the command's end, empty since a command is run, not chosen."
+    },
+    {
+      "slot": "command-menu",
+      "part": "The search field and the commands under it."
+    },
+    {
+      "slot": "command-menu-search",
+      "part": "The search field, a combobox whose list is always open."
+    },
+    {
+      "slot": "command-menu-close",
+      "part": "The close button."
+    },
+    {
+      "slot": "command-menu-list",
+      "part": "The commands that match the search."
+    },
+    {
+      "slot": "command-menu-group",
+      "part": "Commands under one heading."
+    },
+    {
+      "slot": "command-menu-group-label",
+      "part": "The group's heading, which names it."
+    },
+    {
+      "slot": "command-menu-status",
+      "part": "The live region that says how many commands match, or that none do."
+    },
+    {
+      "slot": "command-menu-empty",
+      "part": "The message shown when there are no commands."
+    },
+    {
+      "slot": "command-menu-footer",
+      "part": "The row under the commands, with the keys or your own content."
+    }
+  ],
   "setup": "import { useRef, useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  CommandMenu,\n  type CommandMenuGroup,\n  type CommandMenuItem,\n  type CommandMenuProps,\n  type CommandMenuSize,\n  type CommandMenuWidth,\n} from \"@/ui/composites/command-menu\";\nimport { PANEL_WIDTHS, SIZES } from \"@/lib/utils/scales\";\n\nconst COMMANDS: CommandMenuGroup[] = [\n  {\n    label: \"Patterns\",\n    options: [\n      { value: \"new-pattern\", label: \"New pattern\", shortcut: \"⌘ N\" },\n      {\n        value: \"import\",\n        label: \"Import a pattern\",\n        description: \"From a photo or a file\",\n      },\n      {\n        value: \"dye\",\n        label: \"Change the dye\",\n        keywords: [\"colour\", \"color\", \"indigo\"],\n      },\n    ],\n  },\n  {\n    label: \"Go to\",\n    options: [\n      { value: \"orders\", label: \"Orders\" },\n      { value: \"dyers\", label: \"Dyers\" },\n      { value: \"archive\", label: \"Archive\", disabled: true },\n    ],\n  },\n];\n\nconst PAGES: CommandMenuItem[] = [\n  {\n    value: \"oniko\",\n    label: \"Oniko\",\n    description: \"Tied with raffia before it's dyed\",\n    href: \"#oniko\",\n  },\n  {\n    value: \"eleko\",\n    label: \"Eleko\",\n    description: \"Painted with cassava paste before it's dyed\",\n    href: \"#eleko\",\n  },\n  {\n    value: \"alabere\",\n    label: \"Alabere\",\n    description: \"Sewn by hand before it's dyed\",\n    href: \"#alabere\",\n  },\n];\n\nfunction Demo(args: CommandMenuProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open the command menu</Button>\n      <CommandMenu\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </>\n  );\n}",
   "stories": [
     {

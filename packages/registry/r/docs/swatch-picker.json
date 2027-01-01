@@ -109,6 +109,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "swatch-picker",
+      "part": "The group holding every swatch."
+    },
+    {
+      "slot": "swatch-picker-item",
+      "part": "Each swatch, a toggle button painted with its color."
+    },
+    {
+      "slot": "swatch-picker-check",
+      "part": "The check mark on the chosen swatch, with `showCheck`."
+    }
+  ],
   "setup": "import { SwatchPicker } from \"@/ui/base/swatch-picker\";\nimport { RADIUS_STEPS, SIZES, SWATCHES } from \"@/lib/utils/scales\";",
   "stories": [
     {

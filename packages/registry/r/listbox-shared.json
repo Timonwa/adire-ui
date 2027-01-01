@@ -2,7 +2,7 @@
   "name": "listbox-shared",
   "type": "registry:ui",
   "title": "Listbox internals",
-  "description": "The list Select, Combobox, Listbox and CommandMenu share: the option shape opened out of its groups, the keys that step through it, typeahead, and how one option draws.",
+  "description": "The list Select, Combobox, Listbox, and CommandMenu share: the option shape opened out of its groups, the keys that step through it, typeahead, and how one option draws.",
   "registryDependencies": [
     "@adire-ui/cn",
     "@adire-ui/dom",
