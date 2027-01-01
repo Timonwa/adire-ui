@@ -22,14 +22,21 @@ const isAmount = (value: unknown, units: string[]) =>
   units.includes(String(value.unit));
 const isDimension = (value: unknown) => isAmount(value, ["px", "rem"]);
 
-/* Adire UI writes sRGB only, so another color space here is a mistake. */
+/* Adire UI writes sRGB and OKLCH only, so another color space here is a mistake. */
+const COMPONENTS: Record<string, (components: unknown[]) => boolean> = {
+  srgb: (components) => components.every((one) => isWithin(one, 0, 1)),
+  oklch: ([lightness, chroma, hue]) =>
+    isWithin(lightness, 0, 1) &&
+    isWithin(chroma, 0, Infinity) &&
+    isWithin(hue, 0, 360) &&
+    hue !== 360,
+};
 const isColor = (value: unknown) =>
   isRecord(value) &&
   hasOnly(value, ["colorSpace", "components", "alpha", "hex"]) &&
-  value.colorSpace === "srgb" &&
   Array.isArray(value.components) &&
   value.components.length === 3 &&
-  value.components.every((one) => isWithin(one, 0, 1)) &&
+  COMPONENTS[String(value.colorSpace)]?.(value.components) === true &&
   (value.alpha === undefined || isWithin(value.alpha, 0, 1)) &&
   (value.hex === undefined || /^#[0-9a-f]{6}$/i.test(String(value.hex)));
 

@@ -12,7 +12,7 @@ import {
 /* A theme in the shape the build writes: light, dark and its system copy, high contrast in light and dark and its system copy. */
 const THEME = `
 @theme {
-  --color-primary-500: #0092b8;
+  --color-primary-500: oklch(60.9% 0.126 221.723);
   --color-primary-700: #007595;
   --radius: 0.75rem;
   --duration-base: 200ms;
@@ -104,6 +104,16 @@ describe("themeTokenSets", () => {
     });
   });
 
+  it("keeps an oklch() color's own values, with the hex for tools that read only sRGB", () => {
+    const tokens = tokensOf("--accent: oklch(72.3% 0.219 149.579);");
+    expect(tokens.get("accent")?.$value).toEqual({
+      colorSpace: "oklch",
+      components: [0.723, 0.219, 149.579],
+      alpha: 1,
+      hex: "#00c950",
+    });
+  });
+
   it("names a stack's first font once, and types a border's width as a size", () => {
     const tokens = tokensOf(`
       --font-mono: Menlo, Menlo, monospace;
@@ -178,7 +188,7 @@ describe("themeTokenSets", () => {
   it("leaves out a value the format has no shape for, and what points at it", () => {
     const tokens = tokensOf(`
       --border-style: dashed;
-      --border: oklch(0.7 0.1 200);
+      --border: hsl(200 50% 40%);
       --link: var(--border);
       --card-border: var(--link);
       --accent: #0092b8;
@@ -197,7 +207,7 @@ describe("tokenDocument", () => {
 });
 
 describe("parseColor", () => {
-  it("reads hex, rgba and color-mix in sRGB, and refuses what Figma can't take", () => {
+  it("reads hex, rgba, oklch and color-mix as sRGB, and refuses anything else", () => {
     expect(parseColor("#ff0000")).toEqual([1, 0, 0, 1]);
     expect(parseColor("rgba(0, 0, 0, 0.5)")).toEqual([0, 0, 0, 0.5]);
     expect(parseColor("color-mix(in srgb, #ff0000 14%, transparent)")).toEqual([
@@ -206,7 +216,14 @@ describe("parseColor", () => {
     expect(parseColor("color-mix(in srgb, #ff0000, #0000ff)")).toEqual([
       0.5, 0, 0.5, 1,
     ]);
-    expect(parseColor("oklch(0.7 0.1 200)")).toBeNull();
+    /* More vivid than sRGB, so clipped as a browser clips it: Tailwind CSS's green-500. */
+    const green = [0, 201 / 255, 80 / 255];
+    expect(parseColor("oklch(72.3% 0.219 149.579)")).toEqual([...green, 1]);
+    expect(parseColor("oklch(0.723 0.219 149.579deg / 50%)")).toEqual([
+      ...green,
+      0.5,
+    ]);
+    expect(parseColor("hsl(200 50% 40%)")).toBeNull();
   });
 });
 
@@ -239,6 +256,13 @@ describe("figmaTokenFiles", () => {
     expect(light.get("font.sans")).toEqual({
       $type: "fontFamily",
       $value: "system-ui",
+    });
+    /* Figma takes sRGB only, so an oklch() color arrives as its hex. */
+    expect(light.get("color.primary.500")?.$value).toEqual({
+      colorSpace: "srgb",
+      components: [0, 0.5725, 0.7216],
+      alpha: 1,
+      hex: "#0092b8",
     });
     /* An alias keeps its link and carries its target's type, which Figma needs. */
     expect(light.get("accent.base")).toEqual({

@@ -7,6 +7,7 @@ import {
   STEPS,
   STYLES,
   colorRamp,
+  colorToHex,
   type Preset,
   type SliderName,
 } from "./adire-ui-cli.utils";
@@ -14,11 +15,8 @@ import type { BuilderSources, LockName } from "@/lib/types";
 
 /* The default theme's own colors, as the custom values the builder opens with. */
 function themeHex(css: string, ramp: string, fallback: string): string {
-  return (
-    css
-      .match(new RegExp(`--color-${ramp}:\\s*(#[0-9a-f]{6})`, "i"))?.[1]
-      ?.toLowerCase() ?? fallback
-  );
+  const color = css.match(new RegExp(`--color-${ramp}:\\s*([^;]+);`))?.[1];
+  return color ? colorToHex(color) : fallback;
 }
 
 /* The named option whose whole ramp is the theme's, so the builder shows "Cyan", not
@@ -31,7 +29,7 @@ function themeColor<T extends string>(
   const values = STEPS.map((step) => themeHex(css, `${ramp}-${step}`, ""));
   return names.find((name) =>
     colorRamp({ preset: name }, ramp === "base").every(
-      (hex, i) => hex.toLowerCase() === values[i],
+      (color, i) => colorToHex(color) === values[i],
     ),
   );
 }
